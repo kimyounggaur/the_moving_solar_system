@@ -26,6 +26,11 @@
   </div>
 
   <div id="ui">
+    <div id="cockpit-frame" aria-hidden="true" hidden>
+      <div class="canopy-post port"></div>
+      <div class="canopy-post starboard"></div>
+      <div class="canopy-sill"></div>
+    </div>
     <header class="topbar">
       <div class="brand" aria-label="태양계 관측실">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -38,6 +43,23 @@
         <button class="navroll" id="navSettings" aria-expanded="false" aria-controls="panel">표시 설정</button>
       </nav>
     </header>
+
+    <div id="ship-views" hidden>
+      <button id="ship-view-toggle" type="button" aria-controls="ship-view-choices" aria-expanded="false">
+        <span>시점</span><b id="ship-view-name">조종석</b><i aria-hidden="true"></i>
+      </button>
+      <div id="ship-view-choices" role="group" aria-label="우주선 시점">
+        <button type="button" data-mode="1" aria-pressed="true" title="조종석 (1)"><kbd>1</kbd> 조종석</button>
+        <button type="button" data-mode="2" aria-pressed="false" title="근거리 추적 (2)"><kbd>2</kbd> 가까이</button>
+        <button type="button" data-mode="3" aria-pressed="false" title="원거리 추적 (3)"><kbd>3</kbd> 멀리</button>
+        <button type="button" data-mode="4" aria-pressed="false" title="자유 관측 (4)"><kbd>4</kbd> 자유</button>
+      </div>
+      <div id="cockpit-zoom" role="group" aria-label="조종석 광학 줌">
+        <button type="button" data-zoom="out" aria-label="조종석 축소" title="축소">−</button>
+        <button type="button" data-zoom="reset" aria-label="조종석 줌 초기화" title="기본 줌으로 복귀">1.0×</button>
+        <button type="button" data-zoom="in" aria-label="조종석 확대" title="확대">+</button>
+      </div>
+    </div>
 
     <aside id="selector" aria-label="천체 선택">
       <div id="planet-list" role="listbox" aria-label="태양과 행성, 달"></div>

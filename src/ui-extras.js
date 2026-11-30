@@ -27,7 +27,8 @@ export function decodeText(el, text, { duration = 320, reduceMotion = false } = 
 }
 
 export function initExtras(api) {
-  const { camera, controls, renderer, nodes, BODIES, ORDER, POEM, VIEW_NAMES, select, overview, onSelection, reduceMotion } = api;
+  const { camera, activeCamera, getView, changeView, zoomCockpit, isInView,
+    renderer, nodes, BODIES, ORDER, POEM, VIEW_NAMES, select, overview, onSelection, reduceMotion } = api;
   const dom = renderer.domElement;
 
   /* ---------- 观测日志 ---------- */
@@ -81,8 +82,8 @@ export function initExtras(api) {
       setTimeout(() => {
         lastHit = performance.now();
         pending = false;
-        ray.setFromCamera(m2, camera);
-        const meshes = Object.values(nodes).map((n) => n.body).filter(Boolean);
+        ray.setFromCamera(m2, activeCamera());
+        const meshes = Object.values(nodes).map((n) => n.body).filter(isInView);
         const hit = ray.intersectObjects(meshes, false)[0];
         if (hit) {
           const id = hit.object.userData.bodyId;
@@ -121,17 +122,38 @@ export function initExtras(api) {
   /* ---------- 键盘全操控 ---------- */
   const help = document.createElement('div');
   help.id = 'kbd-help';
-  help.innerHTML = `<h3>빠른 조작</h3><p>왼쪽·오른쪽 화살표: 이전·다음 천체<br>위·아래 화살표: 확대·축소<br>빈칸: 일시정지 · 숫자: 천체 바로 가기<br>알파벳 오: 전체 · 디: 자세히 · 에스: 설정 · 에이치: 도움말</p>`;
+  help.innerHTML = `<h3>빠른 조작</h3><p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>
+    Shift+1~4 태양·수성·금성·지구 · 5~0 나머지 천체<br>
+    ← → 이전·다음 천체 · ↑ ↓ 조종석·자유 관측 줌<br>
+    Space 재생·정지 · O 전체 보기 · D 자세히 · S 설정 · H 도움말</p>`;
   document.getElementById('ui').appendChild(help);
   addEventListener('keydown', (e) => {
-    if (e.target.matches('input, select, textarea')) return;
-    const idx = ORDER.indexOf(api.getCurrent());
+    if (document.getElementById('intro') || e.defaultPrevented || e.isComposing ||
+        e.altKey || e.ctrlKey || e.metaKey || e.target.isContentEditable ||
+        e.target.closest?.('input, select, textarea, [role="textbox"], [aria-modal="true"]')) return;
+    const mode = getView();
+    const digit = e.code.match(/^Digit([1-4])$/) ||
+      (/^Numpad[1-4]$/.test(e.code) && e.key.match(/^([1-4])$/));
+    if (mode && digit) {
+      const number = Number(digit[1]);
+      if (e.shiftKey) select(ORDER[number - 1]);
+      else changeView(number);
+      e.preventDefault();
+      return;
+    }
     switch (e.key) {
       case 'ArrowLeft': document.getElementById('previous').click(); break;
       case 'ArrowRight': document.getElementById('next').click(); break;
-      case 'ArrowUp': dolly(0.85); e.preventDefault(); break;
-      case 'ArrowDown': dolly(1.18); e.preventDefault(); break;
-      case ' ': document.getElementById('pp').click(); e.preventDefault(); break;
+      case 'ArrowUp': case 'ArrowDown': {
+        const factor = e.key === 'ArrowUp' ? 0.85 : 1.18;
+        if (mode === 1) zoomCockpit(factor);
+        else if (!mode || mode === 4) dolly(factor);
+        e.preventDefault();
+        break;
+      }
+      case ' ':
+        if (e.target.closest?.('button, a, summary, [role="button"]')) return;
+        document.getElementById('pp').click(); e.preventDefault(); break;
       case 'o': case 'O': overview(); break;
       case 'd': case 'D': document.getElementById('details').click(); break;
       case 's': case 'S': document.getElementById('navSettings').click(); break;

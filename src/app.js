@@ -6,6 +6,8 @@ import { initTextureStore, get, loadSelected } from './textures.js';
 import { earthNight, makeAtmosphere, makeClouds, makeSaturnRing } from './materials.js';
 import { startIntro } from './intro.js';
 import { initExtras } from './ui-extras.js';
+import { createShipView } from './ship-view.js';
+import { createShipUI } from './ship-ui.js';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -287,6 +289,9 @@ function applyQualityToBody(cfg) {
 let focused = null;
 let followHold = false;
 let camAnim = null;
+let shipView = null;
+let shipUI = null;
+const activeCamera = () => shipView?.activeCamera ?? camera;
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
 function frameDistance(radius, fill) {
@@ -313,6 +318,8 @@ function camOffset(dirKey, d, p) {
   }
 }
 function flyCamTo(pos, target, ms = 850) {
+  const now = performance.now();
+  shipView?.flyTo(pos, target, reduceMotion ? 0 : ms, now);
   const anchor = focused ? focused.node : null;
   const offVec = anchor ? pos.clone().sub(anchor.body.getWorldPosition(new THREE.Vector3())) : pos.clone();
   if (captureMode || reduceMotion || ms <= 0) {
@@ -323,7 +330,7 @@ function flyCamTo(pos, target, ms = 850) {
   }
   followHold = true;
   camAnim = {
-    t0: performance.now(), dur: ms,
+    t0: now, dur: ms,
     fromPos: camera.position.clone(),
     fromTgt: controls.target.clone(),
     offVec, anchorNode: anchor,
@@ -332,6 +339,7 @@ function flyCamTo(pos, target, ms = 850) {
   };
 }
 controls.addEventListener('start', () => {
+  shipView?.cancelFlight();
   camAnim = null;
   followHold = false;
 });
@@ -344,18 +352,61 @@ function onSelection(fn) { selectHooks.push(fn); }
 function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, preset); }
 
 function setSolo(id) {
+  const wideView = shipView?.mode === 3;
   const isMoon = id === 'moon';
   for (const [k, n] of Object.entries(nodes)) {
     if (k === 'sun') continue;
     const keep = (k === id) || (isMoon && k === 'earth') || (n.cfg.of && (k === id || n.cfg.of === id));
-    if (n.orbit) n.orbit.visible = keep;
+    if (n.orbit) n.orbit.visible = wideView || keep;
   }
-  for (const ol of orbitLines) ol.visible = (id === null) && showOrbits;
-  sunMesh.visible = !isMoon;
-  sunGlow.visible = !isMoon;
+  for (const ol of orbitLines) ol.visible = (!id || wideView) && showOrbits;
+  sunMesh.visible = wideView || !isMoon;
+  sunGlow.visible = wideView || !isMoon;
   labLayer.style.display = id ? 'none' : '';
   sunLight.intensity = isMoon ? 140 : 500;
   ambient.intensity = isMoon ? 0.07 : 0.16;
+}
+
+function changeView(mode, immediate = false) {
+  if (!shipView || shipView.mode === mode) return;
+  shipView.setMode(mode, performance.now(), immediate);
+  controls.enabled = mode === 4;
+  setSolo(currentId);
+  shipUI.update(mode, shipView.cockpitFov);
+}
+
+function zoomCockpit(factor) {
+  if (shipView?.mode !== 1) return;
+  shipView.zoomBy(factor);
+  shipUI.update(1, shipView.cockpitFov);
+}
+
+function useOriginalView(error) {
+  console.warn('우주선 시점 초기화 또는 갱신 실패', error);
+  if (shipView) scene.remove(shipView.ship);
+  shipUI?.setVisible(false);
+  shipView = null;
+  controls.enabled = true;
+  setSolo(currentId);
+}
+
+function startShipViews() {
+  try {
+    shipView = createShipView({ scene, camera, controls, reduceMotion });
+    shipUI = createShipUI({
+      canvas: renderer.domElement, setMode: changeView, zoomBy: zoomCockpit,
+      getMode: () => shipView?.mode ?? 4,
+      resetZoom() {
+        if (shipView?.mode !== 1) return;
+        shipView.resetZoom();
+        shipUI.update(1, shipView.cockpitFov);
+      },
+    });
+    changeView(1, true);
+    shipUI.setVisible(true);
+  } catch (error) {
+    useOriginalView(error);
+  }
 }
 
 function select(id, preset) {
@@ -554,7 +605,7 @@ function renderSettingsPanel() {
       <button class="chip" id="sPol">극지</button><button class="chip" id="sNight">밤쪽</button>
       <button class="chip" id="sDetail">세부 관찰</button>
     </div>
-    <p class="kv">화면을 끌거나 두 손가락으로 확대하면 언제든지 직접 시점을 바꿀 수 있습니다.</p>
+    <p class="kv">조종석에서는 휠이나 두 손가락으로 확대합니다. 자유 관측에서는 화면을 끌어 방향도 바꿀 수 있습니다.</p>
     <h3>화면 표시</h3>
     <div class="row"><span>천체 이름</span><button class="chip" id="sLab" aria-pressed="${showLabels}">${showLabels ? '켜짐' : '꺼짐'}</button></div>
     <div class="row" id="earthLayers" style="display:${currentId === 'earth' ? '' : 'none'}"><span>지구 표시 요소</span>
@@ -717,7 +768,7 @@ document.getElementById('labelT').onclick = () => setLabels(!showLabels);
 document.getElementById('spd').oninput = (e) => timeScale = parseFloat(e.target.value);
 document.getElementById('orbitT').onclick = () => {
   showOrbits = !showOrbits;
-  for (const ol of orbitLines) ol.visible = focused ? false : showOrbits;
+  for (const ol of orbitLines) ol.visible = (!focused || shipView?.mode === 3) && showOrbits;
   document.getElementById('orbitT').setAttribute('aria-pressed', String(showOrbits));
 };
 document.getElementById('resetV').onclick = () => { if (focused) select(currentId); else overview(); };
@@ -732,10 +783,19 @@ function stepBody(dir) {
 /* 点选 */
 const ray = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown', (e) => {
+sunMesh.userData.bodyId = 'sun';
+const selectableMeshes = [sunMesh, ...hitMeshes];
+function isInView(object) {
+  for (let part = object; part; part = part.parent) {
+    if (part.visible === false) return false;
+  }
+  return true;
+}
+renderer.domElement.addEventListener('click', (e) => {
+  if (e.button !== 0 || shipUI?.consumeTap(e)) return;
   mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(hitMeshes, false)[0];
+  ray.setFromCamera(mouse, activeCamera());
+  const hit = ray.intersectObjects(selectableMeshes, false).find(({ object }) => isInView(object));
   if (hit && hit.object.userData.bodyId) select(hit.object.userData.bodyId);
 });
 
@@ -777,14 +837,15 @@ function applySceneTime() {
 }
 
 
-function updateLabels() {
+function updateLabels(view = activeCamera()) {
   const placed = [];
   for (const { el, obj } of labelEls) {
     const vis = showLabels && !focused;
     if (!vis) { el.style.display = 'none'; continue; }
     obj.getWorldPosition(_v);
-    _v.project(camera);
-    const ok0 = _v.z < 1 && obj.getWorldPosition(new THREE.Vector3()).distanceTo(camera.position) < 90;
+    const distance = _v.distanceTo(view.position);
+    _v.project(view);
+    const ok0 = _v.z >= -1 && _v.z < 1 && distance < 90;
     let x = 0, y = 0, ok = ok0;
     if (ok) {
       x = (_v.x * 0.5 + 0.5) * innerWidth;
@@ -833,11 +894,22 @@ function frame(now) {
   }
   controls.update();
 
+  if (shipView) {
+    const center = focused ? focused.node.body.getWorldPosition(_v2) : null;
+    try {
+      shipView.update(now, center, focused ? boundingRadius(focused.node.cfg) : 0);
+    } catch (error) {
+      useOriginalView(error);
+    }
+  }
+
   nodes.earth.body.getWorldPosition(_v);
   uSunDir.value.copy(_v).normalize().negate();
 
-  updateLabels();
-  renderer.render(scene, camera);
+  const view = activeCamera();
+  view.updateMatrixWorld();
+  updateLabels(view);
+  renderer.render(scene, view);
   window.__SCENE_READY__ = true;
 }
 if (!captureMode) {
@@ -849,6 +921,7 @@ if (!captureMode) {
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  shipView?.resize();
   renderer.setSize(innerWidth, innerHeight);
 });
 
@@ -869,13 +942,17 @@ window.__openInfo = () => openPanel('details');
 window.__screenPosOf = (id) => {
   const n = nodes[id];
   if (!n) return null;
-  const v = n.body.getWorldPosition(new THREE.Vector3()).project(camera);
+  const v = n.body.getWorldPosition(new THREE.Vector3()).project(activeCamera());
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
   focused: focused ? focused.node.cfg.id : null,
   cam: camera.position.toArray().map((x) => +x.toFixed(3)),
   tgt: controls.target.toArray().map((x) => +x.toFixed(3)),
+  viewMode: shipView?.mode ?? 4, cockpitFov: shipView?.cockpitFov ?? camera.fov,
+  viewFov: activeCamera().fov, viewPosition: activeCamera().position.toArray(),
+  viewQuaternion: activeCamera().quaternion.toArray(),
+  shipPosition: shipView?.ship.position.toArray() ?? null, shipVisible: shipView?.ship.visible ?? false,
   quality, currentHl, simOrbit, simSpin, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
 });
 
@@ -893,7 +970,7 @@ function renderStill(t = simOrbit) {
     focused.prev.copy(p);
   }
   controls.update();
-  updateLabels();
+  updateLabels(camera);
   renderer.render(scene, camera);
 }
 window.__seek = (t) => { setPlaying(false); renderStill(t); };
@@ -923,7 +1000,9 @@ if (captureMode) {
     getProgress: () => (booted ? 1 : 1 - pendingAssets / pendingPeak),
     onEnter: () => {
       overview();
+      startShipViews();
       last = performance.now();
+      frame(last);
       renderer.setAnimationLoop(frame);
     },
   });
@@ -932,7 +1011,8 @@ if (captureMode) {
 initExtras({
   camera, controls, renderer, nodes, BODIES, ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
-  getCurrent: () => currentId,
+  activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
+  changeView, zoomCockpit, isInView,
 });
 window.__intro = intro;
 window.__ready.then(() => {
