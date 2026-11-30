@@ -11,7 +11,7 @@
 </head>
 <body>
   <main id="experience" aria-label="직접 조작할 수 있는 태양계">
-    <div id="viewport" role="img" aria-label="태양과 행성의 삼차원 장면. 아래 천체 목록으로도 같은 내용을 선택할 수 있습니다."></div>
+    <div id="viewport" role="region" tabindex="0" aria-label="태양계 탐험 화면. 조종 도움말은 H 키로 엽니다."></div>
   </main>
 
   <div id="intro" aria-label="시작 화면">
@@ -61,8 +61,23 @@
       </div>
     </div>
 
+    <div id="flight-controls" hidden>
+      <div id="flight-pad" role="group" aria-label="방향 조종">
+        <button type="button" data-steer="forward" aria-label="전진"><span aria-hidden="true">↑</span></button>
+        <button type="button" data-steer="left" aria-label="좌회전"><span aria-hidden="true">←</span></button>
+        <span class="pad-center" aria-hidden="true"></span>
+        <button type="button" data-steer="right" aria-label="우회전"><span aria-hidden="true">→</span></button>
+        <button type="button" data-steer="reverse" aria-label="후진"><span aria-hidden="true">↓</span></button>
+      </div>
+      <div id="flight-lift" role="group" aria-label="높이 조종">
+        <button type="button" data-lift="1"><span aria-hidden="true">↑</span> 상승</button>
+        <button type="button" data-lift="-1"><span aria-hidden="true">↓</span> 하강</button>
+      </div>
+    </div>
+    <button type="button" id="flight-tools-toggle" aria-controls="time-toolbar" aria-expanded="false" hidden>시간·표시</button>
+
     <aside id="selector" aria-label="천체 선택">
-      <div id="planet-list" role="listbox" aria-label="태양과 행성, 달"></div>
+      <div id="planet-list" role="listbox" aria-label="태양과 행성, 위성"></div>
     </aside>
 
     <section class="caption" aria-live="polite" aria-atomic="true">
@@ -84,7 +99,7 @@
       <button id="use-standard">표준 화질 사용</button>
     </div>
 
-    <footer class="toolbar" role="toolbar" aria-label="시간과 표시 방식 조절">
+    <footer id="time-toolbar" class="toolbar" role="toolbar" aria-label="시간과 표시 방식 조절">
       <div class="tb-group">
         <button id="pp" class="tb" aria-pressed="true"><span class="ic" aria-hidden="true">⏸</span>일시정지</button>
         <button id="spn" class="tb" aria-pressed="true"><span class="ic" aria-hidden="true">↻</span>자전</button>
@@ -93,6 +108,7 @@
         <button id="orbitT" class="tb" aria-pressed="true"><span class="ic" aria-hidden="true">⋯</span>궤도선</button>
         <button id="labelT" class="tb" aria-pressed="true"><span class="ic" aria-hidden="true">◇</span>이름</button>
         <button id="resetV" class="tb"><span class="ic" aria-hidden="true">↺</span>시점 복원</button>
+        <button type="button" id="flight-help" class="tb" aria-controls="kbd-help" aria-expanded="false" hidden>조작법</button>
       </div>
       <div class="stepper" aria-label="이전 또는 다음 천체 선택">
         <button id="previous" aria-label="이전 천체">←</button>

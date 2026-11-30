@@ -1,8 +1,47 @@
 // UI 附加体验：字符解码 / 观测十字线 / 悬停预览 / 键盘操控 / 观测日志 / 系统罗盘
 import * as THREE from 'three';
 
+const PILOT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight']);
+const CONTROL_FOCUS = 'button, a, summary, input, select, textarea, [role="button"], [role="option"], [contenteditable="true"]';
+export const viewDigit = (event) => event.code.match(/^Digit([1-4])$/)?.[1]
+  || (/^Numpad[1-4]$/.test(event.code) && event.key.match(/^([1-4])$/)?.[1]);
+
+export function createFlightKeyboard(now = () => performance.now()) {
+  const down = new Set();
+  let shiftAt = Infinity;
+  let shiftUsed = false;
+  function shiftDown() { return down.has('ShiftLeft') || down.has('ShiftRight'); }
+  return {
+    press(event) {
+      if (event.shiftKey && viewDigit(event)) shiftUsed = true;
+      if (!PILOT_KEYS.has(event.code)) return false;
+      if (!event.repeat && !down.has(event.code)) {
+        if (event.code.startsWith('Shift') && !shiftDown()) {
+          shiftAt = now();
+          shiftUsed = false;
+        }
+        down.add(event.code);
+      }
+      return true;
+    },
+    release(code) {
+      down.delete(code);
+      if (!shiftDown()) { shiftAt = Infinity; shiftUsed = false; }
+    },
+    clear() { down.clear(); shiftAt = Infinity; shiftUsed = false; },
+    read() {
+      return {
+        forward: Number(down.has('ArrowUp')) - Number(down.has('ArrowDown')),
+        turn: Number(down.has('ArrowRight')) - Number(down.has('ArrowLeft')),
+        lift: Number(down.has('Space')) - Number(!shiftUsed && now() - shiftAt >= 160),
+      };
+    },
+  };
+}
+
 const GLYPHS = '01△▢▣◆◇#$%&*+=?';
 let glyphState = 20260914;
+const decoding = new WeakMap();
 function randGlyph() {
   glyphState = (Math.imul(glyphState, 1664525) + 1013904223) >>> 0;
   return GLYPHS[Math.floor((glyphState / 4294967296) * GLYPHS.length)];
@@ -11,6 +50,8 @@ function randGlyph() {
 /** 字符解码：乱码 → 逐位落定 */
 export function decodeText(el, text, { duration = 320, reduceMotion = false } = {}) {
   if (!el) return;
+  cancelAnimationFrame(decoding.get(el));
+  decoding.delete(el);
   if (reduceMotion || el.textContent === text) { el.textContent = text; return; }
   const n = text.length;
   const t0 = performance.now();
@@ -21,13 +62,14 @@ export function decodeText(el, text, { duration = 320, reduceMotion = false } = 
       out += i / n < k ? text[i] : (text[i] === ' ' ? ' ' : randGlyph());
     }
     el.textContent = out;
-    if (k < 1) requestAnimationFrame(tick);
+    if (k < 1) decoding.set(el, requestAnimationFrame(tick));
+    else decoding.delete(el);
   }
-  requestAnimationFrame(tick);
+  decoding.set(el, requestAnimationFrame(tick));
 }
 
 export function initExtras(api) {
-  const { camera, activeCamera, getView, changeView, zoomCockpit, isInView,
+  const { camera, activeCamera, getView, changeView, handleFlightKey, isInView,
     renderer, nodes, BODIES, ORDER, POEM, VIEW_NAMES, select, overview, onSelection, reduceMotion } = api;
   const dom = renderer.domElement;
 
@@ -54,8 +96,13 @@ export function initExtras(api) {
       decodeText(elName, cfg.cn, { reduceMotion });
       const poemEl = document.getElementById('body-description');
       decodeText(poemEl, POEM[cfg.id] || cfg.brief, { duration: 420, reduceMotion });
-      obs(`${cfg.cn}에 초점${preset && preset !== 'default' ? ' · ' + (VIEW_NAMES[preset] || preset) : ''}`);
+      const action = getView() >= 1 && getView() <= 3 ? '비행 목표' : '관측 초점';
+      obs(`${action} · ${cfg.cn}${preset && preset !== 'default' ? ' · ' + (VIEW_NAMES[preset] || preset) : ''}`);
     } else {
+      for (const el of [elName, document.getElementById('body-description')]) {
+        cancelAnimationFrame(decoding.get(el));
+        decoding.delete(el);
+      }
       obs('전체 보기로 돌아왔습니다');
     }
   });
@@ -111,7 +158,7 @@ export function initExtras(api) {
     if (!b) return;
     const cfg = BODIES.find((x) => x.id === b.dataset.id);
     if (!cfg) return;
-    prev.innerHTML = `<b>${cfg.cn}</b><p>지름 ${cfg.dia}</p><p>${cfg.au !== '—' ? '태양과의 거리 ' + cfg.au : cfg.kind}</p><p class="poem">${POEM[cfg.id] || cfg.brief}</p>`;
+    prev.innerHTML = `<b>${cfg.cn}</b><p>지름 ${cfg.dia}</p><p>${cfg.au && cfg.au !== '—' ? '태양과의 거리 ' + cfg.au : cfg.kind}</p><p class="poem">${POEM[cfg.id] || cfg.brief}</p>`;
     const r = b.getBoundingClientRect();
     prev.style.left = Math.min(innerWidth - 240, r.right + 14) + 'px';
     prev.style.top = Math.max(60, r.top - 6) + 'px';
@@ -122,32 +169,66 @@ export function initExtras(api) {
   /* ---------- 键盘全操控 ---------- */
   const help = document.createElement('div');
   help.id = 'kbd-help';
-  help.innerHTML = `<h3>빠른 조작</h3><p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>
-    Shift+1~4 태양·수성·금성·지구 · 5~0 나머지 천체<br>
-    ← → 이전·다음 천체 · ↑ ↓ 조종석·자유 관측 줌<br>
-    Space 재생·정지 · O 전체 보기 · D 자세히 · S 설정 · H 도움말</p>`;
+  help.hidden = true;
+  help.setAttribute('role', 'region');
+  help.setAttribute('aria-label', '조작법');
+  const helpButton = document.getElementById('flight-help');
+  help.innerHTML = `<header><h3>조작법</h3><button type="button" aria-label="조작법 닫기">닫기</button></header>
+    <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>Space 상승 · Shift를 길게 눌러 하강<br>모바일은 왼손 방향 패드와 오른손 상승·하강으로 조종합니다.<br>조종석에서 휠·두 손가락으로 확대합니다.<br>U는 기체에서 천체 표면까지의 모형 거리입니다.</p>
+    <p class="observer-help">← → 이전·다음 천체 · ↑ ↓ 거리 확대·축소<br>드래그로 둘러보기 · Space 재생·정지</p>
+    <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 나머지 천체<br>O 전체 보기 · D 자세히 · S 설정 · H 조작법</p>`;
   document.getElementById('ui').appendChild(help);
+  let helpReturnFocus;
+  function showHelp(open) {
+    if (open === !help.hidden) return;
+    help.hidden = !open;
+    help.classList.toggle('show', open);
+    helpButton.setAttribute('aria-expanded', String(open));
+    if (open) {
+      helpReturnFocus = document.activeElement;
+      help.querySelector('button').focus({ preventScroll: true });
+    } else if (helpReturnFocus?.isConnected && helpReturnFocus !== document.body) {
+      helpReturnFocus.focus({ preventScroll: true });
+    } else {
+      document.getElementById('viewport').focus({ preventScroll: true });
+    }
+  }
+  helpButton.onclick = () => showHelp(help.hidden);
+  help.querySelector('button').onclick = () => showHelp(false);
   addEventListener('keydown', (e) => {
     if (document.getElementById('intro') || e.defaultPrevented || e.isComposing ||
         e.altKey || e.ctrlKey || e.metaKey || e.target.isContentEditable ||
         e.target.closest?.('input, select, textarea, [role="textbox"], [aria-modal="true"]')) return;
-    const mode = getView();
-    const digit = e.code.match(/^Digit([1-4])$/) ||
-      (/^Numpad[1-4]$/.test(e.code) && e.key.match(/^([1-4])$/));
-    if (mode && digit) {
-      const number = Number(digit[1]);
-      if (e.shiftKey) select(ORDER[number - 1]);
-      else changeView(number);
+    if (e.key.toLowerCase() === 'h' || (e.key === 'Escape' && !help.hidden)) {
+      if (!e.repeat) showHelp(help.hidden);
       e.preventDefault();
       return;
     }
+    if (!help.hidden) return;
+    const mode = getView();
+    const pilot = mode >= 1 && mode <= 3;
+    if (pilot && handleFlightKey?.(e)) {
+      e.preventDefault();
+      return;
+    }
+    if (pilot && (PILOT_KEYS.has(e.code) || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key))) return;
+    const digit = viewDigit(e);
+    if (mode && digit) {
+      const number = Number(digit);
+      if (!e.repeat) {
+        if (e.shiftKey) select(ORDER[number - 1]);
+        else changeView(number);
+      }
+      e.preventDefault();
+      return;
+    }
+    if (e.target.closest?.(CONTROL_FOCUS) && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) return;
     switch (e.key) {
       case 'ArrowLeft': document.getElementById('previous').click(); break;
       case 'ArrowRight': document.getElementById('next').click(); break;
       case 'ArrowUp': case 'ArrowDown': {
         const factor = e.key === 'ArrowUp' ? 0.85 : 1.18;
-        if (mode === 1) zoomCockpit(factor);
-        else if (!mode || mode === 4) dolly(factor);
+        dolly(factor);
         e.preventDefault();
         break;
       }
@@ -157,8 +238,6 @@ export function initExtras(api) {
       case 'o': case 'O': overview(); break;
       case 'd': case 'D': document.getElementById('details').click(); break;
       case 's': case 'S': document.getElementById('navSettings').click(); break;
-      case 'h': case 'H': help.classList.toggle('show'); break;
-      case 'Escape': help.classList.remove('show'); break;
       default: {
         const n = parseInt(e.key, 10);
         if (!isNaN(n) && n >= 0 && n <= 9) {

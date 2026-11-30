@@ -1,4 +1,5 @@
 import './ship-view.css';
+import { createFlightKeyboard } from './ui-extras.js';
 
 const BASE_FOV = 50;
 const MIN_FOV = 22;
@@ -18,11 +19,164 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   const buttons = [...choices.querySelectorAll('[data-mode]')];
   const compact = matchMedia('(max-width: 1024px), (max-height: 540px)');
   const pointers = new Map();
+  const viewport = document.getElementById('viewport');
+  const controls = document.getElementById('flight-controls');
+  const pad = document.getElementById('flight-pad');
+  const toolsToggle = document.getElementById('flight-tools-toggle');
+  const helpButton = document.getElementById('flight-help');
+  const panel = document.getElementById('panel');
+  const keyboard = createFlightKeyboard();
+  const held = new Map();
+  const controlContact = new Map();
+  let lastReleaseWasControl = false;
+  const controlButtons = [...controls.querySelectorAll('button')];
+  const toolLayout = matchMedia('(max-width: 720px), (pointer: coarse), (max-height: 500px)');
+  const ui = document.getElementById('ui');
+  const caption = ui.querySelector('.caption');
+  const panelSizes = new ResizeObserver(entries => {
+    for (const { target, borderBoxSize } of entries) {
+      const property = target.id === 'time-toolbar' ? '--toolbar-height' : '--caption-height';
+      ui.style.setProperty(property, (borderBoxSize?.[0]?.blockSize ?? target.offsetHeight) + 'px');
+    }
+  });
+  panelSizes.observe(document.getElementById('time-toolbar'));
+  panelSizes.observe(caption);
   let visible = false;
   let lastMode = 0;
   let fov = BASE_FOV;
   let lastGap = 0;
   let rejectClick = false;
+  let toolsOpen = false;
+
+  function piloting() { return visible && getMode() >= 1 && getMode() <= 3; }
+  function inputAvailable() {
+    return piloting() && !toolsOpen && !panel.classList.contains('open') && !document.querySelector('#kbd-help.show');
+  }
+  function handleFlightKey(event) {
+    if (!inputAvailable() || event.target.closest?.('button, a, summary, input, select, textarea, [contenteditable], [role="option"], [role="button"], [role="dialog"]')) return false;
+    return keyboard.press(event);
+  }
+  window.addEventListener('keyup', event => keyboard.release(event.code));
+
+  function axesForButton(button) {
+    return {
+      forward: Number(button.dataset.steer === 'forward') - Number(button.dataset.steer === 'reverse'),
+      turn: Number(button.dataset.steer === 'right') - Number(button.dataset.steer === 'left'),
+      lift: Number(button.dataset.lift || 0),
+    };
+  }
+  function drawControls() {
+    for (const button of controlButtons) {
+      const { forward, turn, lift } = axesForButton(button);
+      const pressed = [...held.values()].some(point =>
+        (forward && point.forward === forward) || (turn && point.turn === turn) || (lift && point.lift === lift));
+      button.classList.toggle('thrust', pressed);
+    }
+  }
+  function releaseControl(id) {
+    if (held.delete(id)) drawControls();
+  }
+  function clearInput() {
+    keyboard.clear();
+    held.clear();
+    drawControls();
+    discardGesture();
+  }
+  function setTools(open) {
+    toolsOpen = open;
+    toolsToggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('flight-tools-open', open);
+    if (open) clearInput();
+  }
+  toolsToggle.addEventListener('click', () => setTools(!toolsOpen));
+  toolLayout.addEventListener('change', () => setTools(false));
+  document.addEventListener('focusin', event => {
+    if (event.target.closest?.('#panel, #kbd-help, input, select, textarea, [contenteditable]')) clearInput();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Tab' || event.altKey || event.metaKey || event.ctrlKey) clearInput();
+  }, true);
+  function readInput() {
+    const axes = keyboard.read();
+    for (const entry of held.values()) {
+      axes.forward += entry.forward;
+      axes.turn += entry.turn;
+      axes.lift += entry.lift;
+    }
+    axes.forward = Math.sign(axes.forward);
+    axes.turn = Math.sign(axes.turn);
+    axes.lift = Math.sign(axes.lift);
+    return axes;
+  }
+  // Coordinates stay in the original control's frame until that finger is released.
+  function moveControl(event) {
+    const point = held.get(event.pointerId);
+    if (!point) return;
+    const rect = point.surface.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * 2 - 1;
+    const y = (event.clientY - rect.top) / rect.height * 2 - 1;
+    if (Math.abs(x) > 1 || Math.abs(y) > 1) {
+      releaseControl(event.pointerId);
+      return;
+    }
+    if (point.surface === pad) {
+      point.turn = Math.abs(x) > 0.3 ? Math.sign(x) : 0;
+      point.forward = Math.abs(y) > 0.3 ? -Math.sign(y) : 0;
+    }
+    drawControls();
+  }
+  controls.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !inputAvailable()) return;
+    const surface = event.target.closest('#flight-pad, [data-lift]');
+    if (!surface) return;
+    event.preventDefault();
+    controlContact.set(event.pointerId, {});
+    if ([...held.values()].some(point => point.surface === surface)) return;
+    held.set(event.pointerId, { ...axesForButton(surface), surface });
+    if (pointers.size) rejectClick = true;
+    surface.setPointerCapture(event.pointerId);
+    moveControl(event);
+  });
+  document.addEventListener('pointermove', moveControl, true);
+  document.addEventListener('pointerdown', event => {
+    controlContact.delete(event.pointerId);
+    lastReleaseWasControl = false;
+  }, true);
+  document.addEventListener('pointerup', event => {
+    // A panel can cover a pressed pad before release. Some browsers then send
+    // that pad's compatibility click to the control now under the finger.
+    const contact = controlContact.get(event.pointerId);
+    lastReleaseWasControl = !!contact;
+    if (contact) setTimeout(() => {
+      if (controlContact.get(event.pointerId) === contact) controlContact.delete(event.pointerId);
+    }, 800);
+  }, true);
+  document.addEventListener('pointercancel', event => controlContact.delete(event.pointerId), true);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    document.addEventListener(type, event => releaseControl(event.pointerId), true);
+  }
+  controls.addEventListener('contextmenu', event => event.preventDefault());
+  // A focused control has its own keyboard action, just like a touch on that button.
+  controls.addEventListener('keydown', event => {
+    const button = event.target.closest('button');
+    if (!button || !['Space', 'Enter'].includes(event.code) || !inputAvailable()) return;
+    event.preventDefault();
+    held.set(button, axesForButton(button));
+    drawControls();
+  });
+  controls.addEventListener('keyup', event => {
+    if (['Space', 'Enter'].includes(event.code)) releaseControl(event.target);
+  });
+  controls.addEventListener('focusout', event => releaseControl(event.target));
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || event.detail || event.pointerType || !inputAvailable()) return;
+    // Screen readers can synthesize a click without a corresponding key sequence.
+    const id = Symbol();
+    held.set(id, axesForButton(button));
+    drawControls();
+    setTimeout(() => releaseControl(id), 160);
+  });
 
   function openChoices(open, restoreFocus = false) {
     toggle.setAttribute('aria-expanded', String(open));
@@ -38,7 +192,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     const button = event.target.closest('button[data-mode]');
     if (!button) return;
     setMode(Number(button.dataset.mode));
-    openChoices(false, true);
+    openChoices(false, !event.detail && !event.pointerType);
   });
   document.addEventListener('pointerdown', event => {
     if (!views.contains(event.target)) openChoices(false);
@@ -85,7 +239,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
 
   document.addEventListener('pointerdown', event => {
     if (!visible || !isSceneTarget(event.target) || event.button !== 0) return;
-    if (!pointers.size) rejectClick = false;
+    if (!pointers.size) rejectClick = held.size > 0;
     pointers.set(event.pointerId, {
       x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
       touch: event.pointerType === 'touch',
@@ -99,7 +253,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     point.x = event.clientX;
     point.y = event.clientY;
     if (Math.hypot(point.x - point.startX, point.y - point.startY) > TAP_SLOP) rejectClick = true;
-    if (!cockpit()) return;
+    if (!cockpit() || held.size) return;
     const currentGap = gap();
     if (currentGap > 1 && lastGap > 1) {
       if (event.cancelable) event.preventDefault();
@@ -119,8 +273,9 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   document.addEventListener('pointerout', event => {
     if (!event.relatedTarget) endPointer(event);
   }, true);
-  window.addEventListener('blur', discardGesture);
-  window.addEventListener('resize', discardGesture);
+  window.addEventListener('blur', clearInput);
+  window.addEventListener('resize', clearInput);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
 
   function consumeTap(event) {
     // Native keyboard and AT activation has no pointer click count.
@@ -128,14 +283,34 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     return rejectClick || pointers.size > 0;
   }
   document.addEventListener('click', event => {
+    if ((event.detail || event.pointerType) &&
+        (controlContact.has(event.pointerId) || (event.pointerId == null && lastReleaseWasControl))) {
+      controlContact.delete(event.pointerId);
+      lastReleaseWasControl = false;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      return;
+    }
     if (visible && event.target.matches?.('.lbl') && consumeTap(event)) {
       event.stopPropagation();
       event.preventDefault();
+      return;
+    }
+    if ((event.detail || event.pointerType) && event.target.closest?.(
+      '.lbl, #planet-list button, #ship-view-choices button, #flight-observe, #cockpit-zoom button, #close-panel, #previous, #next, #flight-tools-toggle')) {
+      setTimeout(() => { if (inputAvailable()) viewport.focus({ preventScroll: true }); }, 0);
     }
   }, true);
 
   function update(mode, nextFov = fov) {
     if (mode !== lastMode) discardGesture();
+    const pilot = visible && mode >= 1 && mode <= 3;
+    if (!pilot && lastMode !== mode) { clearInput(); setTools(false); }
+    controls.hidden = !pilot;
+    toolsToggle.hidden = !pilot;
+    helpButton.hidden = !visible;
+    document.body.classList.toggle('piloting', pilot);
+    caption.setAttribute('aria-live', pilot ? 'off' : 'polite');
     fov = nextFov;
     lastMode = mode;
     frame.hidden = !visible || mode !== 1;
@@ -156,10 +331,11 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     views.hidden = !value;
     if (!value) {
       openChoices(false);
-      discardGesture();
+      clearInput();
+      setTools(false);
     }
     update(getMode());
   }
 
-  return { update, setVisible, consumeTap };
+  return { update, setVisible, consumeTap, readInput, clearInput, handleFlightKey };
 }
