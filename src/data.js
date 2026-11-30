@@ -1,0 +1,147 @@
+// 열 개 천체의 자료, 관측 지점과 출처를 정의합니다.
+// 크기와 궤도 거리는 실제 비율이 아니라 화면 표시에 맞춰 조정한 값입니다.
+
+export const K = 1 / 8;
+
+export const BODIES = [
+  {
+    id: 'sun', cn: '태양', en: '태양', type: 'star', kind: '항성', R: 12, dia: '약 139만 킬로미터', au: '—',
+    texStd: 'sun', tiers: ['standard', 'high', 'ultra'],
+    brief: '태양계 전체 질량의 약 99.86퍼센트를 차지하는 항성입니다.',
+    intro: '태양은 태양계의 유일한 항성이자 황색 왜성입니다. 중심핵의 핵융합이 행성계 전체에 빛과 열을 공급하며, 표면의 쌀알 조직과 약 11년 주기의 태양 활동은 행성 주변의 우주 환경에 끊임없이 영향을 줍니다.',
+    facts: ['분류: 주계열성(황색 왜성)', '반지름: 약 69만 6천 킬로미터(지구의 약 109배)', '광구 표면 온도: 섭씨 약 5,500도', '자전: 적도에서 약 25일(위도에 따라 다름)'],
+    highlights: [
+      { id: 'surface', title: '표면 관찰', desc: '광구와 쌀알 조직의 무늬를 가까이에서 살펴봅니다.', camDir: 'detail' },
+    ],
+    sources: ['미국 항공우주국 태양 자료', '솔라시스템스코프 고해상도 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 태양', u: 'https://science.nasa.gov/sun/' }],
+  },
+  {
+    id: 'mercury', cn: '수성', en: '수성', type: 'rocky', kind: '행성', R: 0.5, orbitD: 24, dia: '4,879 킬로미터', au: '0.39 천문단위',
+    texStd: 'mercury', tiers: ['standard'], bump: 0.009,
+    brief: '태양에서 가장 가깝고 가장 작은 행성입니다.',
+    intro: '수성은 태양계에서 가장 작고 태양에 가장 가까운 행성입니다. 진정한 대기층이 없어 표면에는 충돌구가 빽빽하며, 낮과 밤의 온도 차가 섭씨 600도를 넘습니다. 햇볕을 받는 면은 납을 녹일 만큼 뜨겁고 그늘진 밤면은 심우주처럼 차갑습니다.',
+    facts: ['반지름: 2,440 킬로미터(지구의 약 0.38배)', '자전 주기: 약 58.6 지구일', '공전 주기: 약 88 지구일', '특징: 대기 부재, 수많은 충돌구, 커다란 철 핵'],
+    highlights: [
+      { id: 'craters', title: '충돌구와 주야 경계', desc: '빛과 어둠이 만나는 곳에서 구멍과 긴 그림자를 관찰합니다.', camDir: 'terminator' },
+    ],
+    sources: ['미국 항공우주국 수성 자료', '솔라시스템스코프 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 수성', u: 'https://science.nasa.gov/mercury/' }],
+  },
+  {
+    id: 'venus', cn: '금성', en: '금성', type: 'rocky', kind: '행성', R: 0.95, orbitD: 32, dia: '12,104 킬로미터', au: '0.72 천문단위',
+    texStd: 'venus_atmo', tiers: ['standard'],
+    brief: '짙은 구름에 덮인 뜨거운 행성입니다.',
+    intro: '금성은 두꺼운 이산화탄소 대기와 황산 구름에 완전히 둘러싸여 있으며, 표면 온도가 섭씨 약 465도로 태양계 행성 중 가장 높습니다. 구름 꼭대기의 대기는 약 4 지구일 만에 행성을 한 바퀴 돌아, 243일에 걸리는 느린 자전보다 훨씬 빠릅니다.',
+    facts: ['반지름: 6,052 킬로미터(지구의 약 0.95배)', '자전 주기: 약 243 지구일(역방향)', '공전 주기: 약 225 지구일', '특징: 극심한 온실 효과, 황산 구름, 빠른 상층 대기 순환'],
+    highlights: [
+      { id: 'clouds', title: '구름의 겉모습', desc: '햇볕을 받는 면에서 뿌연 구름 꼭대기를 살펴봅니다.', camDir: 'lit' },
+    ],
+    sources: ['미국 항공우주국 금성 자료', '솔라시스템스코프 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 금성', u: 'https://science.nasa.gov/venus/' }],
+  },
+  {
+    id: 'earth', cn: '지구', en: '지구', type: 'earth', kind: '행성', R: 1.0, orbitD: 42, dia: '12,742 킬로미터', au: '1.00 천문단위',
+    texStd: 'earth_day', tiers: ['standard', 'high', 'ultra'], night: 'earth_night', clouds: 'earth_clouds',
+    brief: '현재까지 생명체가 존재하는 것으로 확인된 유일한 행성입니다.',
+    intro: '지구는 현재까지 생명체가 존재하는 것으로 확인된 유일한 행성입니다. 액체 상태의 물이 표면의 약 71퍼센트를 덮고 있으며, 대기와 자기장이 생명권을 보호합니다. 우주에서 보면 낮에는 푸른 바다와 흰 구름이, 밤에는 도시의 불빛이 드러납니다.',
+    facts: ['반지름: 6,371 킬로미터', '자전 주기: 23시간 56분(항성일)', '공전 주기: 약 365.25일', '특징: 액체 바다, 판 구조, 하나의 자연 위성인 달'],
+    highlights: [
+      { id: 'day', title: '낮쪽', desc: '햇볕을 받는 바다와 대륙, 흰 구름을 봅니다.', camDir: 'lit' },
+      { id: 'night', title: '밤쪽 불빛', desc: '밤 반구에 나타나는 도시의 불빛을 관찰합니다.', camDir: 'nightside', layer: 'night' },
+      { id: 'clouds', title: '구름층', desc: '독립된 구름 껍질을 켜고 끄며 비교합니다.', camDir: 'lit', layer: 'clouds' },
+      { id: 'atmo', title: '대기의 가장자리', desc: '행성의 가장자리에서 푸른 대기의 빛을 봅니다.', camDir: 'limb', layer: 'atmo' },
+    ],
+    sources: ['미국 항공우주국 지구 관측 자료', '솔라시스템스코프 구름 그림'],
+    more: [{ t: '미국 항공우주국 · 지구', u: 'https://science.nasa.gov/earth/' }],
+  },
+  {
+    id: 'moon', cn: '달', en: '달', type: 'moon', kind: '위성', of: 'earth', R: 0.27, orbitD: 2.4, dia: '3,474 킬로미터', au: '—',
+    texStd: 'moon', tiers: ['standard', 'high', 'ultra'], bump: 0.009,
+    brief: '지구의 유일한 자연 위성으로, 언제나 같은 면을 지구에 보여 줍니다.',
+    intro: '달은 지구의 유일한 자연 위성입니다. 자전 주기와 공전 주기가 같아 조석 고정 상태에 있으므로 지구에서는 언제나 거의 같은 면을 보게 됩니다. 어두운 바다는 고대 화산 활동이 만든 평원이고, 밝은 지역은 충돌구가 많은 고지대입니다.',
+    facts: ['반지름: 1,737 킬로미터(지구의 약 0.27배)', '지구 공전 주기: 약 27.3일(항성월)', '지구와의 관계: 조석 고정으로 언제나 거의 같은 면이 지구를 향함', '특징: 달의 바다, 충돌구, 대기 부재'],
+    highlights: [
+      { id: 'maria', title: '달의 바다', desc: '햇볕을 받는 면에서 어두운 화산 평원을 관찰합니다.', camDir: 'lit' },
+      { id: 'craters', title: '충돌구 세부', desc: '충돌구의 표면 무늬를 가까이에서 살펴봅니다.', camDir: 'detail' },
+      { id: 'terminator', title: '주야 경계', desc: '빛과 어둠의 경계에서 긴 그림자와 구멍을 봅니다.', camDir: 'terminator' },
+    ],
+    sources: ['미국 항공우주국 달 자료', '달 정찰 궤도선의 고해상도 달 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 달', u: 'https://science.nasa.gov/moon/' }],
+  },
+  {
+    id: 'mars', cn: '화성', en: '화성', type: 'rocky', kind: '행성', R: 0.6, orbitD: 54, dia: '6,779 킬로미터', au: '1.52 천문단위',
+    texStd: 'mars', tiers: ['standard', 'high', 'ultra'], bump: 0.009,
+    brief: '붉은 사막 행성으로, 수많은 탐사선이 찾은 세계입니다.',
+    intro: '화성은 표면의 산화철 때문에 붉게 보입니다. 태양계에서 가장 큰 화산인 올림포스 산과 거대한 마리너 계곡이 있으며, 양극의 얼음 덮개는 계절에 따라 변합니다. 지금까지 수많은 탐사선이 화성을 방문했습니다.',
+    facts: ['반지름: 3,390 킬로미터(지구의 약 0.53배)', '자전 주기: 약 24.6시간', '공전 주기: 약 687 지구일', '특징: 극관, 거대한 화산과 계곡, 두 개의 작은 위성'],
+    highlights: [
+      { id: 'surface', title: '붉은 표면', desc: '햇볕을 받는 사막과 어두운 지역을 관찰합니다.', camDir: 'lit' },
+      { id: 'polar', title: '극지방', desc: '극관과 주변 지형을 위에서 내려다봅니다.', camDir: 'polar' },
+    ],
+    sources: ['미국 항공우주국 화성 자료', '솔라시스템스코프 고해상도 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 화성', u: 'https://science.nasa.gov/mars/' }],
+  },
+  {
+    id: 'jupiter', cn: '목성', en: '목성', type: 'gas', kind: '행성', R: 6.0, orbitD: 78, dia: '139,820 킬로미터', au: '5.20 천문단위',
+    texStd: 'jupiter', tiers: ['standard', 'high', 'ultra'],
+    brief: '태양계에서 가장 큰 행성으로, 띠 모양 구름이 흐르는 거인입니다.',
+    intro: '목성의 질량은 나머지 행성을 모두 합친 것의 두 배가 넘습니다. 표면에 평행하게 늘어선 구름띠는 암모니아와 황화수소암모늄 등으로 이루어져 있으며, 위도에 따라 다른 속도로 흐릅니다. 대적점은 수백 년 동안 이어져 온 거대한 폭풍입니다.',
+    facts: ['반지름: 약 69,911 킬로미터(지구의 약 11배)', '자전 주기: 약 9.9시간으로 행성 중 가장 빠름', '공전 주기: 약 11.9 지구년', '특징: 소용돌이치는 구름띠, 대적점, 수많은 위성'],
+    highlights: [
+      { id: 'bands', title: '구름띠', desc: '빛과 어둠의 경계에서 구름띠의 층을 관찰합니다.', camDir: 'terminator' },
+      { id: 'surface', title: '표면 관찰', desc: '햇볕을 받는 면에서 평행한 구름띠를 봅니다.', camDir: 'lit' },
+    ],
+    sources: ['미국 항공우주국 목성 자료', '솔라시스템스코프 고해상도 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 목성', u: 'https://science.nasa.gov/jupiter/' }],
+  },
+  {
+    id: 'saturn', cn: '토성', en: '토성', type: 'gas', kind: '행성', R: 5.0, orbitD: 104, dia: '116,460 킬로미터', au: '9.58 천문단위',
+    texStd: 'saturn', tiers: ['standard', 'high', 'ultra'], ring: true,
+    brief: '얼음 알갱이의 고리로 유명한 가벼운 거대 행성입니다.',
+    intro: '토성은 태양계에서 가장 눈에 띄는 고리를 가지고 있습니다. 수많은 얼음 알갱이와 돌조각으로 이루어진 고리는 폭이 20만 킬로미터를 넘지만 두께는 수십 미터에 불과한 경우가 많습니다. 토성의 평균 밀도는 물보다 낮으며, 약 27도 기울어진 자전축 때문에 고리가 태양을 향하는 각도가 바뀝니다.',
+    facts: ['반지름: 약 58,232 킬로미터(지구의 약 9.4배)', '자전 주기: 약 10.7시간', '공전 주기: 약 29.4 지구년', '특징: 얼음 고리, 낮은 밀도, 수많은 위성'],
+    highlights: [
+      { id: 'rings', title: '고리의 층', desc: '고리의 층과 틈을 비스듬히 관찰합니다.', camDir: 'terminator' },
+      { id: 'tilt', title: '기울어진 고리와 극지방', desc: '비스듬한 위에서 27도 기울어진 고리를 봅니다.', camDir: 'polar' },
+    ],
+    sources: ['미국 항공우주국 토성 자료', '솔라시스템스코프 표면 및 고리 그림'],
+    more: [{ t: '미국 항공우주국 · 토성', u: 'https://science.nasa.gov/saturn/' }],
+  },
+  {
+    id: 'uranus', cn: '천왕성', en: '천왕성', type: 'gas', kind: '행성', R: 2.5, orbitD: 130, dia: '50,724 킬로미터', au: '19.2 천문단위',
+    texStd: 'uranus', tiers: ['standard'],
+    brief: '거의 옆으로 누운 채 태양 주위를 도는 얼음 거인입니다.',
+    intro: '천왕성은 자전축이 약 98도 기울어져 공전 궤도면에 거의 누운 상태로 자전합니다. 그래서 두 극이 수십 년씩 번갈아 태양을 정면으로 향합니다. 대기 속 메탄이 붉은빛을 흡수해 균일한 청록색으로 보입니다.',
+    facts: ['반지름: 25,362 킬로미터(지구의 약 4배)', '자전 주기: 약 17.2시간(역방향)', '공전 주기: 약 84 지구년', '특징: 극단적인 자전축 기울기, 메탄이 만드는 청록색, 얼음 거인'],
+    highlights: [
+      { id: 'axis', title: '누워 있는 자전축', desc: '옆에서 거의 누운 자전축의 기울기를 관찰합니다.', camDir: 'limb' },
+    ],
+    sources: ['미국 항공우주국 천왕성 자료', '솔라시스템스코프 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 천왕성', u: 'https://science.nasa.gov/uranus/' }],
+  },
+  {
+    id: 'neptune', cn: '해왕성', en: '해왕성', type: 'gas', kind: '행성', R: 2.4, orbitD: 152, dia: '49,244 킬로미터', au: '30.1 천문단위',
+    texStd: 'neptune', tiers: ['standard'],
+    brief: '가장 멀리 있는 행성으로, 짙은 푸른색의 바람 세계입니다.',
+    intro: '해왕성은 태양에서 가장 멀리 떨어진 행성으로, 지구가 받는 햇빛의 약 900분의 1만 받습니다. 태양계에서 가장 강한 폭풍이 부는 곳 중 하나이며, 바람 속도가 시속 2,000킬로미터를 넘기도 합니다. 메탄이 풍부한 대기가 짙은 푸른색을 만듭니다.',
+    facts: ['반지름: 24,622 킬로미터(지구의 약 3.9배)', '자전 주기: 약 16.1시간', '공전 주기: 약 165 지구년', '특징: 짙은 푸른 대기, 강한 폭풍, 얼음 거인'],
+    highlights: [
+      { id: 'atmo', title: '푸른 대기', desc: '햇볕을 받는 면에서 짙은 푸른색과 구름 무늬를 봅니다.', camDir: 'lit' },
+    ],
+    sources: ['미국 항공우주국 해왕성 자료', '솔라시스템스코프 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 해왕성', u: 'https://science.nasa.gov/neptune/' }],
+  },
+];
+
+export const MOONS_MINOR = [
+  { id: 'io', cn: '이오', of: 'jupiter', R: 0.26, D: 7.3, T: 3, tex: 'io' },
+  { id: 'europa', cn: '유로파', of: 'jupiter', R: 0.22, D: 8.2, T: 4, tex: 'europa' },
+  { id: 'ganymede', cn: '가니메데', of: 'jupiter', R: 0.38, D: 9.3, T: 6, tex: 'ganymede' },
+  { id: 'callisto', cn: '칼리스토', of: 'jupiter', R: 0.34, D: 10.7, T: 9, tex: 'callisto' },
+  { id: 'titan', cn: '타이탄', of: 'saturn', R: 0.36, D: 13.0, T: 10, tex: null },
+];
+
+export const TILTS = { venus: 3, earth: 23.4, mars: 25, jupiter: 3, saturn: 27, uranus: 82, neptune: 28 };
+export const SPIN_T = { mercury: 24, venus: -30, earth: 10, mars: 10.5, jupiter: 4, saturn: 4.4, uranus: -6, neptune: 5.6, moon: 9, sun: 60 };
+export const ORBIT_T = { mercury: 10, venus: 15, earth: 20, mars: 25, jupiter: 60, saturn: 80, uranus: 96, neptune: 110, moon: 9 };
