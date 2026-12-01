@@ -140,3 +140,128 @@ body:has(#cockpit-frame:not([hidden])) .lbl { touch-action: none; }
 @media (max-height: 500px) and (min-width: 721px) {
   #ship-views { top: calc(66px + env(safe-area-inset-top)); }
 }
+
+#flight-controls, #flight-tools-toggle, #flight-help[hidden], #kbd-help[hidden],
+body.piloting .observer-help, body:not(.piloting) .pilot-help { display: none; }
+#kbd-help { max-height: calc(100dvh - 112px); overflow: auto; z-index: 24; }
+#kbd-help header { display: flex; align-items: center; justify-content: space-between; }
+#kbd-help h3 { margin: 0; }
+#kbd-help header button { min-width: 44px; min-height: 44px; color: var(--ink-2); }
+#kbd-help p + p { margin-top: .5em; }
+#viewport:focus-visible { outline: 1px solid var(--ink-2); outline-offset: -2px; }
+#ui #panel:not(.open), #ui #panel:not(.open) * { pointer-events: none; }
+#ui:has(#ship-views:not([hidden])) .caption {
+  padding: 6px 10px;
+  width: fit-content;
+  max-width: min(46vw, 500px);
+  background: rgba(12, 13, 12, .88);
+  border-left: 1px solid var(--line-2);
+}
+@media (min-width: 721px) and (min-height: 501px) {
+  #ui:has(#ship-views:not([hidden])) .caption { bottom: calc(var(--toolbar-height, 62px) + 24px); }
+  #ui:has(#ship-views:not([hidden])) #selector {
+    max-height: none;
+    bottom: calc(var(--toolbar-height, 62px) + var(--caption-height, 160px) + 52px);
+    padding: 0 8px 0 2px;
+    background: rgba(12, 13, 12, .80);
+  }
+  #ui:has(#ship-views:not([hidden])) #obslog { bottom: calc(var(--toolbar-height, 62px) + 24px); }
+  #time-toolbar { width: max-content; max-width: calc(100vw - 26px); }
+  #time-toolbar .tb-group { flex-wrap: wrap; justify-content: center; gap: 0 9px; }
+}
+
+@media (max-width: 720px), (pointer: coarse), (max-height: 500px) {
+  body.piloting .topbar { background: linear-gradient(#090a09f2 65%, transparent); }
+  body.piloting #selector { background: rgba(12, 13, 12, .90); }
+  body.piloting #planet-list button:not(.on) { color: var(--ink-2); }
+  body.piloting #flight-controls:not([hidden]) { display: block; }
+  #flight-pad, #flight-lift, #flight-tools-toggle {
+    position: fixed;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 8;
+    font: 12px var(--mono);
+  }
+  #flight-pad, #flight-lift { user-select: none; -webkit-user-select: none; touch-action: none; pointer-events: auto; }
+  #flight-pad {
+    left: max(10px, env(safe-area-inset-left));
+    display: grid;
+    grid-template: repeat(3, 44px) / repeat(3, 44px);
+    border-radius: 12px;
+    background: rgba(24, 27, 25, .60);
+  }
+  #flight-pad [data-steer="forward"] { grid-area: 1 / 2; }
+  #flight-pad [data-steer="left"] { grid-area: 2 / 1; }
+  #flight-pad [data-steer="right"] { grid-area: 2 / 3; }
+  #flight-pad [data-steer="reverse"] { grid-area: 3 / 2; }
+  #flight-pad .pad-center {
+    grid-area: 2 / 2;
+    place-self: center;
+    width: 8px; height: 8px;
+    border: 1px solid #989a88;
+    border-radius: 50%;
+  }
+  #flight-lift {
+    right: max(10px, env(safe-area-inset-right));
+    display: grid;
+    gap: 5px;
+  }
+  #flight-controls button, #flight-tools-toggle {
+    min-width: 44px; min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid #55594e;
+    border-radius: 7px;
+    color: #f2f0df;
+    background: rgba(18, 21, 19, .94);
+  }
+  #flight-controls button span { font: 20px / 1 var(--mono); vertical-align: middle; }
+  #flight-controls button.thrust { color: #171913; background: #dedecb; border-color: #f1f1df; }
+  body.piloting #flight-tools-toggle:not([hidden]) {
+    display: block; left: 53%; transform: translateX(-50%); white-space: nowrap;
+  }
+  body.piloting:not(.flight-tools-open) #time-toolbar,
+  body.piloting.flight-tools-open #flight-controls,
+  #ui:has(#panel.open) #flight-controls, #ui:has(#panel.open) #flight-tools-toggle,
+  #ui:has(#kbd-help.show) #flight-controls { display: none; }
+  body.piloting.flight-tools-open #time-toolbar { bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 9; }
+  body.piloting.flight-tools-open .caption { visibility: hidden; }
+  .piloting #obslog, .piloting #hover-preview { display: none; }
+}
+@media (min-width: 721px) and (min-height: 501px) and (pointer: coarse) {
+  body.piloting #ui:has(#ship-views:not([hidden])) .caption { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.piloting #ui:has(#ship-views:not([hidden])) #selector {
+    bottom: calc(160px + env(safe-area-inset-bottom) + var(--caption-height, 160px));
+  }
+}
+@media (max-width: 720px) {
+  #ui:has(#ship-views:not([hidden])) .caption { max-width: calc(100vw - 32px); }
+  .piloting .caption { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  #ui:has(#panel.open) #ship-views { visibility: hidden; }
+}
+@media (max-width: 720px) and (max-height: 740px) and (orientation: portrait) {
+  body.piloting .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; }
+  body.piloting .caption-index, body.piloting .caption p { grid-column: 1 / -1; }
+  body.piloting .caption-index { margin-bottom: 1px; }
+  body.piloting .caption .name-row { grid-area: 2 / 1; align-self: center; }
+  body.piloting .caption #details { grid-area: 2 / 2; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .piloting #selector {
+    left: max(12px, env(safe-area-inset-left)); right: auto;
+    top: calc(62px + env(safe-area-inset-top));
+    width: min(43vw, 420px); max-height: 46px; padding: 0;
+  }
+  .piloting #selector .group { display: none; }
+  .piloting #planet-list { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+  .piloting #planet-list button { white-space: nowrap; min-width: 44px; align-items: center; }
+  .piloting #planet-list .no, .piloting #planet-list .en { display: none; }
+  .piloting #ship-views { top: calc(62px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+  .piloting .caption {
+    left: max(154px, calc(env(safe-area-inset-left) + 144px)); right: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 27vw;
+  }
+  .piloting .caption-index, .piloting .caption p, .piloting .caption .tag { display: none; }
+  .piloting .caption h1 { font-size: 20px; }
+  .piloting .caption .name-row { flex-wrap: wrap; gap: 3px; }
+  .piloting #time-toolbar { width: calc(100vw - 32px); justify-content: center; flex-wrap: wrap; }
+  .piloting .tb-group { flex-wrap: wrap; justify-content: center; }
+}

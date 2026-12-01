@@ -8,6 +8,9 @@ import { startIntro } from './intro.js';
 import { initExtras } from './ui-extras.js';
 import { createShipView } from './ship-view.js';
 import { createShipUI } from './ship-ui.js';
+import { createFlight } from './flight.js';
+import { createFlightBodies, minorMoonConfig, orbitAngularSpeed } from './flight-bodies.js';
+import { createFlightHUD } from './flight-hud.js';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -57,6 +60,12 @@ controls.dampingFactor = 0.07;
 controls.minDistance = 0.01;
 controls.maxDistance = 300;
 
+// A paused, parked observer can leave the last frame on the canvas. Scene
+// edits and late texture loads must wake the renderer even with a fixed camera.
+let sceneNeedsRender = true;
+function invalidateScene() { sceneNeedsRender = true; }
+controls.addEventListener('change', invalidateScene);
+
 initTextureStore(renderer);
 
 /* ================= 加载状态 ================= */
@@ -88,6 +97,7 @@ function track(p, label) {
     loadErrors.push(String(e.message || e));
     showError(label ? `${label} 자료를 불러오지 못했습니다` : '표면 자료를 불러오지 못했습니다', () => track(p, label));
   }).finally(() => {
+    invalidateScene();
     pendingAssets--;
     if (pendingAssets <= 0) {
       clearStatus();
@@ -252,8 +262,13 @@ for (const mc of MOONS_MINOR) {
   const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K, 32, 24), mat);
   mo.position.x = mc.D * K;
   drv.add(mo);
-  minorMoons.push({ drv, mo, T: mc.T, angle: phaseFor(mc.id) });
+  mo.userData.bodyId = mc.id;
+  const cfg = minorMoonConfig(mc);
+  nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null };
+  minorMoons.push({ drv, mo, cfg });
 }
+
+const flightBodies = createFlightBodies(nodes);
 
 /* ================= 纹理质量 ================= */
 let quality = 'high';
@@ -262,24 +277,27 @@ function applyQualityToBody(cfg) {
   const n = nodes[cfg.id];
   showStatus('현재 천체의 표면을 불러오는 중…');
   loadSelected('body-' + cfg.id, cfg.texStd, quality).then((t) => {
-    if (!t) return;
+    if (!t || currentId !== cfg.id) return;
     n.body.material.map = t;
     if (cfg.bump) n.body.material.bumpMap = t;
     n.body.material.needsUpdate = true;
-    clearStatus();
+    invalidateScene();
+    if (currentId === cfg.id) clearStatus();
   }).catch(() => {});
   if (cfg.type === 'earth') {
     loadSelected('earth-night', cfg.night, quality).then((t) => {
-      if (!t) return;
+      if (!t || currentId !== cfg.id) return;
       const u = n.body.material.userData.shader?.uniforms?.atlasNight;
       if (u) u.value = t;
       n.body.material.needsUpdate = true;
+      invalidateScene();
     }).catch(() => {});
     if (nodes.earth.clouds) {
       loadSelected('earth-clouds', cfg.clouds, quality, { srgb: false }).then((t) => {
-        if (!t) return;
+        if (!t || currentId !== cfg.id) return;
         nodes.earth.clouds.material.alphaMap = t;
         nodes.earth.clouds.material.needsUpdate = true;
+        invalidateScene();
       }).catch(() => {});
     }
   }
@@ -291,6 +309,13 @@ let followHold = false;
 let camAnim = null;
 let shipView = null;
 let shipUI = null;
+let flight = null;
+let flightHUD = null;
+let exploring = false;
+let contextLost = false;
+let resetMotionSamples = true;
+let lastOrbitRate = 0;
+const isFlightView = () => !!shipView && shipView.mode !== 4;
 const activeCamera = () => shipView?.activeCamera ?? camera;
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
@@ -319,10 +344,11 @@ function camOffset(dirKey, d, p) {
 }
 function flyCamTo(pos, target, ms = 850) {
   const now = performance.now();
-  shipView?.flyTo(pos, target, reduceMotion ? 0 : ms, now);
   const anchor = focused ? focused.node : null;
   const offVec = anchor ? pos.clone().sub(anchor.body.getWorldPosition(new THREE.Vector3())) : pos.clone();
   if (captureMode || reduceMotion || ms <= 0) {
+    camAnim = null;
+    followHold = false;
     camera.position.copy(pos);
     controls.target.copy(target);
     if (focused) focused.prev.copy(focused.node.body.getWorldPosition(new THREE.Vector3()));
@@ -339,7 +365,6 @@ function flyCamTo(pos, target, ms = 850) {
   };
 }
 controls.addEventListener('start', () => {
-  shipView?.cancelFlight();
   camAnim = null;
   followHold = false;
 });
@@ -352,24 +377,30 @@ function onSelection(fn) { selectHooks.push(fn); }
 function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, preset); }
 
 function setSolo(id) {
-  const wideView = shipView?.mode === 3;
-  const isMoon = id === 'moon';
+  invalidateScene();
+  const wideView = isFlightView();
+  const isMoon = id === 'moon' && !wideView;
   for (const [k, n] of Object.entries(nodes)) {
     if (k === 'sun') continue;
-    const keep = (k === id) || (isMoon && k === 'earth') || (n.cfg.of && (k === id || n.cfg.of === id));
+    const keep = (k === id) || (k === nodes[id]?.cfg.of) || (n.cfg.of && (k === id || n.cfg.of === id));
     if (n.orbit) n.orbit.visible = wideView || keep;
   }
   for (const ol of orbitLines) ol.visible = (!id || wideView) && showOrbits;
   sunMesh.visible = wideView || !isMoon;
   sunGlow.visible = wideView || !isMoon;
-  labLayer.style.display = id ? 'none' : '';
+  labLayer.style.display = id && !wideView ? 'none' : '';
   sunLight.intensity = isMoon ? 140 : 500;
   ambient.intensity = isMoon ? 0.07 : 0.16;
 }
 
-function changeView(mode, immediate = false) {
+function changeView(mode, immediate = false, alignFree = true) {
   if (!shipView || shipView.mode === mode) return;
+  if (mode === 4) shipUI.clearInput();
+  flight.setParked(mode === 4);
   shipView.setMode(mode, performance.now(), immediate);
+  if (mode === 4 && alignFree && currentId && focused?.node.cfg.id !== currentId) {
+    observeBody(nodes[currentId]);
+  }
   controls.enabled = mode === 4;
   setSolo(currentId);
   shipUI.update(mode, shipView.cockpitFov);
@@ -383,16 +414,26 @@ function zoomCockpit(factor) {
 
 function useOriginalView(error) {
   console.warn('우주선 시점 초기화 또는 갱신 실패', error);
+  shipUI?.clearInput();
+  flightHUD?.dispose();
+  flightHUD = null;
   if (shipView) scene.remove(shipView.ship);
   shipUI?.setVisible(false);
   shipView = null;
+  flight = null;
   controls.enabled = true;
   setSolo(currentId);
+  if (currentId && nodes[currentId]) observeBody(nodes[currentId]);
 }
 
 function startShipViews() {
   try {
-    shipView = createShipView({ scene, camera, controls, reduceMotion });
+    flight = createFlight({ reduceMotion });
+    flight.spawn(flightBodies.sample(playing && orbitPlaying ? timeScale : 0));
+    shipView = createShipView({ scene, camera, reduceMotion,
+      cameraArmFraction: (eye, end) => flight.cameraArmFraction(eye, end),
+    });
+    shipView.update(performance.now(), flight);
     shipUI = createShipUI({
       canvas: renderer.domElement, setMode: changeView, zoomBy: zoomCockpit,
       getMode: () => shipView?.mode ?? 4,
@@ -402,11 +443,24 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
+    flightHUD = createFlightHUD({ onObserve: () => flight?.toggleObserve() });
     changeView(1, true);
+    select('moon');
     shipUI.setVisible(true);
+    document.getElementById('viewport').focus({ preventScroll: true });
   } catch (error) {
     useOriginalView(error);
   }
+}
+
+function observeBody(n, preset) {
+  focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
+  // 太阳用带黑边的远景构图（0.45 填充），避免"身处太阳中心"的压迫感
+  const fill = n.cfg.id === 'sun' ? 0.45 : (n.cfg.id === 'moon' ? 0.78 : 0.7);
+  const d = frameDistance(boundingRadius(n.cfg), fill);
+  const p = n.body.getWorldPosition(new THREE.Vector3());
+  const off = camOffset(preset || 'default', d, p);
+  flyCamTo(p.clone().add(off), p);
 }
 
 function select(id, preset) {
@@ -414,21 +468,20 @@ function select(id, preset) {
   if (!n) return;
   currentId = id;
   currentHl = null;
-  focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
+  flight?.setTarget(id);
+  if (preset && isFlightView()) changeView(4, false, false);
   setSolo(id);
+  if (!isFlightView()) observeBody(n, preset);
+  clearStatus();
   applyQualityToBody(n.cfg);
-  // 太阳用带黑边的远景构图（0.45 填充），避免"身处太阳中心"的压迫感
-  const fill = n.cfg.id === 'sun' ? 0.45 : (n.cfg.id === 'moon' ? 0.78 : 0.7);
-  const d = frameDistance(boundingRadius(n.cfg), fill);
-  const p = n.body.getWorldPosition(new THREE.Vector3());
-  const off = camOffset(preset || 'default', d, p);
-  flyCamTo(p.clone().add(off), p);
   syncUI(n.cfg);
   notifySelection(n.cfg, preset);
   if (captureMode) renderStill(simOrbit);
 }
 
 function overview() {
+  if (isFlightView()) changeView(4, false, false);
+  flight?.setTarget(null);
   currentId = null;
   currentHl = null;
   focused = null;
@@ -436,8 +489,12 @@ function overview() {
   for (const cfg of BODIES) {
     if (cfg.tiers.length > 1 && nodes[cfg.id]) {
       get(cfg.texStd, 'standard').then((t) => {
-        nodes[cfg.id].body.material.map = t;
-        nodes[cfg.id].body.material.needsUpdate = true;
+        if (currentId === cfg.id) return;
+        const material = nodes[cfg.id].body.material;
+        material.map = t;
+        if (cfg.bump) material.bumpMap = t;
+        material.needsUpdate = true;
+        invalidateScene();
       }).catch(() => {});
     }
   }
@@ -473,11 +530,17 @@ function pixelReveal(container) {
   requestAnimationFrame(() => requestAnimationFrame(() => mask.classList.add('go')));
   setTimeout(() => mask.remove(), 280);
 }
+let captionTimer = 0;
 function fadeCaption(fn) {
   const cap = document.querySelector('.caption');
-  if (captureMode || reduceMotion) { fn(); return; }
+  clearTimeout(captionTimer);
+  if (captureMode || reduceMotion) {
+    cap.classList.remove('fading');
+    fn();
+    return;
+  }
   cap.classList.add('fading');
-  setTimeout(() => { fn(); cap.classList.remove('fading'); }, 190);
+  captionTimer = setTimeout(() => { fn(); cap.classList.remove('fading'); }, 190);
 }
 for (const b of document.querySelectorAll('.navroll')) rollify(b);
 
@@ -494,42 +557,92 @@ const planetList = document.getElementById('planet-list');
 const selector = document.getElementById('selector');
 
 const ORDER = BODIES.map((b) => b.id);
+const NAV_ORDER = captureMode ? ORDER : flightBodies.list.map(body => body.id);
 const GROUPS = [['항성', ['sun']], ['행성', ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']], ['위성', ['moon']]];
+const moonDisclosures = new Map();
+
+function addBodyButton(parent, id) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.id = id;
+  button.setAttribute('aria-pressed', 'false');
+  const number = document.createElement('span');
+  number.className = 'no';
+  number.textContent = String(NAV_ORDER.indexOf(id) + 1).padStart(2, '0');
+  const label = document.createElement('span');
+  label.textContent = flightBodies.byId.get(id).name;
+  button.append(number, label);
+  button.onclick = () => select(id);
+  parent.appendChild(button);
+}
+
+function addMoonGroup(parent, moons) {
+  const toggle = document.createElement('button');
+  const group = document.createElement('div');
+  toggle.type = 'button';
+  group.id = `moons-${parent.id}`;
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', `${parent.name}의 위성`);
+  toggle.setAttribute('aria-controls', group.id);
+  toggle.setAttribute('aria-label', `${parent.name}의 위성 ${moons.length}개`);
+  const setOpen = open => {
+    group.hidden = !open;
+    group.style.display = open ? 'contents' : '';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = `${open ? '▾' : '▸'} 위성 ${moons.length}개`;
+  };
+  toggle.onclick = () => setOpen(group.hidden);
+  setOpen(false);
+  for (const moon of moons) {
+    addBodyButton(group, moon.id);
+    moonDisclosures.set(moon.id, () => setOpen(true));
+  }
+  planetList.append(toggle, group);
+}
+
 {
-  const byId = Object.fromEntries(BODIES.map((b) => [b.id, b]));
+  planetList.setAttribute('role', 'group');
+  planetList.setAttribute('aria-label', '태양과 행성, 위성 선택');
   for (const [gname, ids] of GROUPS) {
     const gh = document.createElement('div');
     gh.className = 'group';
     gh.textContent = gname;
     planetList.appendChild(gh);
     for (const id of ids) {
-      const cfg = byId[id];
-      const i = ORDER.indexOf(id);
-      const b = document.createElement('button');
-      b.dataset.id = id;
-      b.setAttribute('role', 'option');
-      b.innerHTML = `<span class="no">${String(i + 1).padStart(2, '0')}</span><span>${cfg.cn}</span>`;
-      b.onclick = () => select(id);
-      planetList.appendChild(b);
+      addBodyButton(planetList, id);
+      if (captureMode) continue;
+      const moons = flightBodies.list.filter(body => body.parentId === id && !ORDER.includes(body.id));
+      if (moons.length) addMoonGroup(flightBodies.byId.get(id), moons);
     }
   }
 }
 
 function syncUI(cfg) {
+  moonDisclosures.get(currentId)?.();
+  for (const button of planetList.querySelectorAll('button[data-id]')) {
+    const selected = button.dataset.id === currentId;
+    button.classList.toggle('on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+    if (selected && isMobile && !selector.classList.contains('hidden')) {
+      button.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  }
+  if (panelMode && panelBody.dataset.bodyId !== (currentId || '')) renderPanel();
+  setNavStates();
   fadeCaption(() => {
     if (cfg) {
-      const idx = ORDER.indexOf(cfg.id) + 1;
-      elIndex.textContent = `${idx}번째 · 전체 ${ORDER.length}개`;
+      const idx = NAV_ORDER.indexOf(cfg.id) + 1;
+      elIndex.textContent = `${idx}번째 · 전체 ${NAV_ORDER.length}개`;
       elName.textContent = cfg.cn;
       elEn.textContent = '';
-      elKind.textContent = cfg.kind;
+      elKind.textContent = moonDisclosures.has(cfg.id) ? `${flightBodies.byId.get(cfg.of).name}의 위성` : cfg.kind;
       elKind.hidden = false;
       elDesc.textContent = POEM[cfg.id] || cfg.brief;
       elDia.textContent = `지름 ${cfg.dia} · 실제 크기와 거리는 화면용으로 조정했습니다.`;
       elStepLabel.textContent = cfg.cn;
       elDetails.style.display = '';
     } else {
-      elIndex.textContent = '태양과 여덟 행성, 달';
+      elIndex.textContent = captureMode ? '태양과 여덟 행성, 달' : '태양과 여덟 행성, 여섯 위성';
       elName.textContent = '움직이는 태양계';
       elEn.textContent = '';
       elKind.hidden = true;
@@ -537,12 +650,6 @@ function syncUI(cfg) {
       elDia.textContent = '크기와 거리, 운동 속도는 보기 좋게 조정한 값입니다.';
       elStepLabel.textContent = '전체';
       elDetails.style.display = 'none';
-    }
-    for (const b of planetList.querySelectorAll('button')) {
-      const on = cfg && b.dataset.id === cfg.id;
-      b.classList.toggle('on', !!on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on && isMobile) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   });
 }
@@ -557,9 +664,13 @@ let panelHideTimer = 0;
 let panelReturnFocus = null;
 
 function openPanel(mode) {
+  if (mode === 'details' && !currentId) return;
+  shipUI?.clearInput();
   clearTimeout(panelHideTimer);
   if (panel.hidden) panelReturnFocus = document.activeElement;
   panelMode = mode;
+  elDetails.setAttribute('aria-expanded', String(mode === 'details'));
+  document.getElementById('navSettings').setAttribute('aria-expanded', String(mode === 'settings'));
   panel.hidden = false;
   requestAnimationFrame(() => {
     panel.classList.add('open');
@@ -572,6 +683,7 @@ function closePanel() {
   clearTimeout(panelHideTimer);
   panel.classList.remove('open');
   panelMode = null;
+  setNavStates();
   elDetails.setAttribute('aria-expanded', 'false');
   document.getElementById('navSettings').setAttribute('aria-expanded', 'false');
   panelHideTimer = setTimeout(() => { panel.hidden = true; }, 260);
@@ -583,12 +695,13 @@ function closePanel() {
 document.getElementById('close-panel').onclick = closePanel;
 
 function renderPanel() {
+  panelBody.dataset.bodyId = currentId || '';
   if (panelMode === 'settings') {
     panelTitle.textContent = '표시 설정';
     renderSettingsPanel();
   } else if (panelMode === 'details' && currentId) {
     panelTitle.textContent = '천체 자료';
-    renderDetailsPanel(nodes[currentId].cfg);
+    renderDetailsPanel(flightBodies.byId.get(currentId).cfg);
   }
 }
 
@@ -625,7 +738,7 @@ function renderSettingsPanel() {
   q.value = quality;
   q.onchange = (e) => {
     quality = e.target.value;
-    if (focused) applyQualityToBody(nodes[currentId].cfg);
+    if (currentId) applyQualityToBody(flightBodies.byId.get(currentId).cfg);
   };
   panelBody.querySelector('#sPause').onclick = () => setPlaying(!playing);
   panelBody.querySelector('#sSpin').onclick = () => setSpin(!spinPlaying);
@@ -658,6 +771,7 @@ function renderSettingsPanel() {
 }
 
 function setLayerState(btn, on) {
+  invalidateScene();
   const label = btn.textContent.replace(/·켜짐|·꺼짐|켜짐|꺼짐/g, '');
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.textContent = label + (on ? '·켜짐' : '·꺼짐');
@@ -673,7 +787,7 @@ function renderDetailsPanel(cfg) {
     <div class="hl" id="iHl"></div>
     <h3>자료 출처</h3>
     <p class="kv">${cfg.sources.join('；')}</p>
-    <details><summary>더 알아보기</summary>${cfg.more.map((m) => `<p><a href="${m.u}" target="_blank" rel="noopener">${m.t} ↗</a></p>`).join('')}</details>`;
+    ${cfg.more.length ? `<details><summary>더 알아보기</summary>${cfg.more.map((m) => `<p><a href="${m.u}" target="_blank" rel="noopener">${m.t} ↗</a></p>`).join('')}</details>` : ''}`;
   const hl = panelBody.querySelector('#iHl');
   for (const h of cfg.highlights) {
     const b = document.createElement('button');
@@ -687,21 +801,21 @@ function renderDetailsPanel(cfg) {
 }
 
 elDetails.onclick = () => {
+  if (!currentId) return;
   if (panelMode === 'details') { closePanel(); return; }
-  elDetails.setAttribute('aria-expanded', 'true');
   openPanel('details');
 };
 
 /* 观察重点 */
 function runHighlight(cfg, h) {
-  currentHl = currentHl === h.id ? null : h.id;
-  const active = currentHl === h.id;
+  const active = currentHl !== h.id;
   if (h.layer === 'night' && nodes.earth.body.material.userData.shader) {
     nodes.earth.body.material.userData.shader.uniforms.atlasNightOn.value = 1;
   }
   if (h.layer === 'clouds' && nodes.earth.clouds) nodes.earth.clouds.visible = true;
   if (h.layer === 'atmo' && atmoMesh) atmoMesh.visible = true;
   select(cfg.id, active ? h.camDir : 'default');
+  currentHl = active ? h.id : null;
   if (panelMode === 'details') {
     for (const b of panelBody.querySelectorAll('.hlbtn')) {
       b.setAttribute('aria-pressed', b.dataset.hl === currentHl ? 'true' : 'false');
@@ -767,16 +881,23 @@ document.getElementById('orb').onclick = () => setOrbit(!orbitPlaying);
 document.getElementById('labelT').onclick = () => setLabels(!showLabels);
 document.getElementById('spd').oninput = (e) => timeScale = parseFloat(e.target.value);
 document.getElementById('orbitT').onclick = () => {
+  invalidateScene();
   showOrbits = !showOrbits;
-  for (const ol of orbitLines) ol.visible = (!focused || shipView?.mode === 3) && showOrbits;
+  for (const ol of orbitLines) ol.visible = (!focused || isFlightView()) && showOrbits;
   document.getElementById('orbitT').setAttribute('aria-pressed', String(showOrbits));
 };
-document.getElementById('resetV').onclick = () => { if (focused) select(currentId); else overview(); };
+document.getElementById('resetV').onclick = () => {
+  if (isFlightView()) {
+    shipView.resetZoom();
+    shipUI.update(shipView.mode, shipView.cockpitFov);
+  } else if (currentId) select(currentId, 'default');
+  else overview();
+};
 document.getElementById('previous').onclick = () => stepBody(-1);
 document.getElementById('next').onclick = () => stepBody(1);
 function stepBody(dir) {
-  const idx = ORDER.indexOf(currentId);
-  const next = ORDER[(idx + dir + ORDER.length) % ORDER.length];
+  const index = currentId ? NAV_ORDER.indexOf(currentId) : (dir > 0 ? -1 : 0);
+  const next = NAV_ORDER[(index + dir + NAV_ORDER.length) % NAV_ORDER.length];
   select(next);
 }
 
@@ -785,64 +906,144 @@ const ray = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 sunMesh.userData.bodyId = 'sun';
 const selectableMeshes = [sunMesh, ...hitMeshes];
+const pickSphere = new THREE.Sphere();
+const pickPoint = new THREE.Vector3();
+const projectedCenter = new THREE.Vector3();
+const centerRay = new THREE.Ray();
+const ringPlane = new THREE.Plane();
+
 function isInView(object) {
   for (let part = object; part; part = part.parent) {
     if (part.visible === false) return false;
   }
   return true;
 }
+
+// Intersect the tilted annulus analytically. This runs for every label as well
+// as taps, so it must not walk the ring's triangles or allocate hit records.
+function firstSurface(line, view) {
+  let closest = null;
+  let bestDistanceSq = Infinity;
+  const ring = nodes.saturn.ring;
+  if (ring && isInView(ring)) {
+    const saturn = flightBodies.byId.get('saturn');
+    ringPlane.setFromNormalAndCoplanarPoint(saturn.ringNormal, saturn.center);
+    if (line.intersectPlane(ringPlane, pickPoint)) {
+      const radiusSq = pickPoint.distanceToSquared(saturn.center) / (saturn.radius * saturn.radius);
+      if (radiusSq >= 1.24 ** 2 && radiusSq <= 2.27 ** 2) {
+        const distanceSq = line.origin.distanceToSquared(pickPoint);
+        if (Math.abs(pickPoint.project(view).z) <= 1) {
+          closest = saturn;
+          bestDistanceSq = distanceSq;
+        }
+      }
+    }
+  }
+  for (const body of flightBodies.list) {
+    if (!isInView(body.mesh)) continue;
+    pickSphere.set(body.center, body.radius);
+    if (!line.intersectSphere(pickSphere, pickPoint)) continue;
+    const distanceSq = line.origin.distanceToSquared(pickPoint);
+    if (distanceSq >= bestDistanceSq || Math.abs(pickPoint.project(view).z) > 1) continue;
+    closest = body;
+    bestDistanceSq = distanceSq;
+  }
+  return closest;
+}
+
+function centerIsVisible(body, view) {
+  centerRay.origin.setFromMatrixPosition(view.matrixWorld);
+  centerRay.direction.subVectors(body.center, centerRay.origin).normalize();
+  return firstSurface(centerRay, view) === body;
+}
+
+function centerOnScreen(body, view) {
+  projectedCenter.copy(body.center).project(view);
+  return Math.abs(projectedCenter.x) <= 1 && Math.abs(projectedCenter.y) <= 1 &&
+    projectedCenter.z >= -1 && projectedCenter.z <= 1;
+}
+
+function pickBody(event, view, bounds) {
+  const direct = firstSurface(ray.ray, view);
+  if (direct) return direct;
+
+  // A tiny moon's extra tap area stays the same size at every optical zoom.
+  let closest = null;
+  let bestError = (event.pointerType === 'touch' ? 22 : 10) ** 2;
+  for (const body of flightBodies.list) {
+    if (!isInView(body.mesh) || !centerOnScreen(body, view)) continue;
+    const dx = (projectedCenter.x - mouse.x) * bounds.width / 2;
+    const dy = (projectedCenter.y - mouse.y) * bounds.height / 2;
+    const error = dx * dx + dy * dy;
+    if (error < bestError && centerIsVisible(body, view)) {
+      closest = body;
+      bestError = error;
+    }
+  }
+  return closest;
+}
+
 renderer.domElement.addEventListener('click', (e) => {
   if (e.button !== 0 || shipUI?.consumeTap(e)) return;
-  mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(mouse, activeCamera());
-  const hit = ray.intersectObjects(selectableMeshes, false).find(({ object }) => isInView(object));
-  if (hit && hit.object.userData.bodyId) select(hit.object.userData.bodyId);
+  const bounds = renderer.domElement.getBoundingClientRect();
+  mouse.set((e.clientX - bounds.left) / bounds.width * 2 - 1,
+    1 - (e.clientY - bounds.top) / bounds.height * 2);
+  const view = activeCamera();
+  ray.setFromCamera(mouse, view);
+  if (captureMode) {
+    const hit = ray.intersectObjects(selectableMeshes, false).find(({ object }) => isInView(object));
+    if (hit) select(hit.object.userData.bodyId);
+    return;
+  }
+  const body = pickBody(e, view, bounds);
+  if (body) select(body.id);
 });
 
 /* 总览标签 */
-function makeLabel(cfg, obj) {
+function makeLabel(body) {
   const el = document.createElement('button');
   el.className = 'lbl';
-  el.textContent = cfg.cn;
-  el.onclick = (e) => { e.stopPropagation(); select(cfg.id); };
+  el.textContent = body.name;
+  el.onclick = (e) => { e.stopPropagation(); select(body.id); };
   labLayer.appendChild(el);
-  labelEls.push({ el, obj, id: cfg.id });
+  labelEls.push({ el, body, width: Math.max(44, body.name.length * 12 + 8), visible: true, x: null, y: null });
 }
-for (const cfg of BODIES) {
-  if (cfg.id === 'sun') makeLabel(cfg, sunMesh);
-  else if (nodes[cfg.id]) makeLabel(cfg, nodes[cfg.id].body);
+for (const body of flightBodies.list) {
+  if (!captureMode || BODIES.some(cfg => cfg.id === body.id)) makeLabel(body);
 }
 
 /* ================= 主循环 ================= */
 const TWO_PI = Math.PI * 2;
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
+const lastFreeWorld = new THREE.Matrix4();
+const lastFreeProjection = new THREE.Matrix4();
 let last = performance.now();
 let simOrbit = 0, simSpin = 0;
 
 function applySceneTime() {
   for (const [k, n] of Object.entries(nodes)) {
     if (!n.orbit) continue;
-    n.orbit.rotation.y = simOrbit * TWO_PI / (ORBIT_T[k] * 2.5);
+    n.orbit.rotation.y = k === 'moon' ? simOrbit * TWO_PI / (ORBIT_T[k] * 2.5) : simOrbit * orbitAngularSpeed(n.cfg);
     n.body.rotation.y = simSpin * TWO_PI / (SPIN_T[k] * 3);
   }
-  if (nodes.earth?.moonDrive) nodes.earth.moonDrive.rotation.y = simOrbit * TWO_PI / (ORBIT_T.moon * 3);
+  if (nodes.earth?.moonDrive) nodes.earth.moonDrive.rotation.y = simOrbit * orbitAngularSpeed(nodes.moon.cfg);
   if (nodes.earth?.clouds) nodes.earth.clouds.rotation.y = simSpin * TWO_PI / 22;
   for (const mn of minorMoons) {
-    mn.angle = simOrbit * TWO_PI / (mn.T * 3);
-    mn.drv.rotation.y = mn.angle;
-    mn.mo.rotation.y = mn.angle;
+    const angle = simOrbit * orbitAngularSpeed(mn.cfg);
+    mn.drv.rotation.y = angle;
+    mn.mo.rotation.y = angle;
   }
   sunMesh.rotation.y = simSpin * TWO_PI / (SPIN_T.sun * 3);
 }
 
 
-function updateLabels(view = activeCamera()) {
+function updateCaptureLabels(view) {
   const placed = [];
-  for (const { el, obj } of labelEls) {
+  for (const { el, body } of labelEls) {
     const vis = showLabels && !focused;
     if (!vis) { el.style.display = 'none'; continue; }
-    obj.getWorldPosition(_v);
+    body.mesh.getWorldPosition(_v);
     const distance = _v.distanceTo(view.position);
     _v.project(view);
     const ok0 = _v.z >= -1 && _v.z < 1 && distance < 90;
@@ -863,8 +1064,39 @@ function updateLabels(view = activeCamera()) {
   }
 }
 
+function updateLabels(view = activeCamera()) {
+  if (captureMode) return updateCaptureLabels(view);
+  if (!shipView) flightBodies.sample(0);
+  const flying = isFlightView();
+  const placed = [];
+  for (const label of labelEls) {
+    const { el, body, width } = label;
+    let visible = showLabels && (flying ? body.id !== currentId : !focused) &&
+      isInView(body.mesh) && centerOnScreen(body, view);
+    if (visible) {
+      const x = Math.round(Math.max(width / 2, Math.min(innerWidth - width / 2, (projectedCenter.x + 1) * innerWidth / 2)));
+      const y = Math.round((1 - projectedCenter.y) * innerHeight / 2);
+      visible = y >= 70 && !placed.some(other =>
+        Math.abs(other.x - x) < (other.width + width) / 2 && Math.abs(other.y - y) < 44) &&
+        centerIsVisible(body, view);
+      if (visible) {
+        if (x !== label.x) el.style.left = x + 'px';
+        if (y !== label.y) el.style.top = y + 'px';
+        label.x = x;
+        label.y = y;
+        placed.push(label);
+      }
+    }
+    if (label.visible !== visible) {
+      el.style.display = visible ? '' : 'none';
+      label.visible = visible;
+    }
+  }
+}
+
 function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.05);
+  if (contextLost || document.hidden) return;
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
   if (playing && spinPlaying) simSpin += dt * timeScale;
@@ -895,9 +1127,23 @@ function frame(now) {
   controls.update();
 
   if (shipView) {
-    const center = focused ? focused.node.body.getWorldPosition(_v2) : null;
     try {
-      shipView.update(now, center, focused ? boundingRadius(focused.node.cfg) : 0);
+      const orbitRate = playing && orbitPlaying ? timeScale : 0;
+      const previousTarget = flight.targetId;
+      const recovery = flight.update(dt, flightBodies.sample(orbitRate), shipUI.readInput(),
+        resetMotionSamples || orbitRate !== lastOrbitRate);
+      if (recovery === 'recovered') shipUI.clearInput();
+      if (previousTarget && !flight.targetId) {
+        currentId = null;
+        currentHl = null;
+        focused = null;
+        setSolo(null);
+        syncUI(null);
+        notifySelection(null);
+      }
+      resetMotionSamples = false;
+      lastOrbitRate = orbitRate;
+      shipView.update(now, flight);
     } catch (error) {
       useOriginalView(error);
     }
@@ -909,7 +1155,21 @@ function frame(now) {
   const view = activeCamera();
   view.updateMatrixWorld();
   updateLabels(view);
-  renderer.render(scene, view);
+  if (flightHUD) flightHUD.update({
+    camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
+    canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now,
+  });
+  const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
+    !(playing && timeScale && (orbitPlaying || spinPlaying));
+  if (!staticFreeView || sceneNeedsRender ||
+      !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
+    renderer.render(scene, view);
+    sceneNeedsRender = !staticFreeView;
+    if (staticFreeView) {
+      lastFreeWorld.copy(view.matrixWorld);
+      lastFreeProjection.copy(view.projectionMatrix);
+    }
+  }
   window.__SCENE_READY__ = true;
 }
 if (!captureMode) {
@@ -917,8 +1177,34 @@ if (!captureMode) {
   renderer.setAnimationLoop(null);
 }
 
+function resetFrameClock() {
+  invalidateScene();
+  last = performance.now();
+  resetMotionSamples = true;
+  flight?.resetSamples();
+  shipUI?.clearInput();
+}
+for (const event of ['visibilitychange', 'freeze', 'resume']) {
+  document.addEventListener(event, resetFrameClock);
+}
+window.addEventListener('pagehide', resetFrameClock);
+window.addEventListener('pageshow', resetFrameClock);
+renderer.domElement.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  contextLost = true;
+  renderer.setAnimationLoop(null);
+  resetFrameClock();
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  contextLost = false;
+  resetFrameClock();
+  if (captureMode) renderStill(simOrbit);
+  else if (exploring) renderer.setAnimationLoop(frame);
+});
+
 /* ================= resize ================= */
 addEventListener('resize', () => {
+  invalidateScene();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   shipView?.resize();
@@ -926,7 +1212,7 @@ addEventListener('resize', () => {
 });
 
 /* ================= 钩子 ================= */
-window.__render = () => renderer.render(scene, camera);
+window.__render = () => renderer.render(scene, activeCamera());
 window.__views = {
   home: () => overview(),
   moon: () => select('moon', 'terminator'),
@@ -953,11 +1239,19 @@ window.__dbgState = () => ({
   viewFov: activeCamera().fov, viewPosition: activeCamera().position.toArray(),
   viewQuaternion: activeCamera().quaternion.toArray(),
   shipPosition: shipView?.ship.position.toArray() ?? null, shipVisible: shipView?.ship.visible ?? false,
+  targetId: flight?.targetId ?? currentId, anchorId: flight?.anchorId ?? null,
+  parked: flight?.parked ?? false, input: shipUI?.readInput() ?? null,
+  shipVelocity: flight?.velocity.toArray() ?? null, heading: flight?.heading ?? null,
+  yawRate: flight?.yawRate ?? null, clearance: flight?.clearance ?? null,
+  canObserve: flight?.canObserve ?? false, relativeSpeed: flight?.relativeSpeed ?? null,
+  surfaceDistance: flight?.targetId ? Math.max(0, flight.position.distanceTo(flightBodies.byId.get(flight.targetId).center) - flightBodies.byId.get(flight.targetId).radius) : null,
+  targets: flightBodies.list.map(body => ({ id: body.id, parentId: body.parentId, center: body.center.toArray(), radius: body.radius, velocity: body.velocity.toArray() })),
   quality, currentHl, simOrbit, simSpin, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
 });
 
 /* 임의 시점으로 이동하고 그 프레임을 명시적으로 그립니다. */
 function renderStill(t = simOrbit) {
+  invalidateScene();
   simOrbit = Number.isFinite(Number(t)) ? Math.max(0, Number(t)) : 0;
   simSpin = simOrbit;
   camAnim = null;
@@ -999,6 +1293,7 @@ if (captureMode) {
     reduceMotion,
     getProgress: () => (booted ? 1 : 1 - pendingAssets / pendingPeak),
     onEnter: () => {
+      exploring = true;
       overview();
       startShipViews();
       last = performance.now();
@@ -1009,10 +1304,10 @@ if (captureMode) {
 }
 
 initExtras({
-  camera, controls, renderer, nodes, BODIES, ORDER, POEM, VIEW_NAMES,
+  camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
-  changeView, zoomCockpit, isInView,
+  changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
 });
 window.__intro = intro;
 window.__ready.then(() => {
