@@ -11,6 +11,9 @@ import { createShipUI } from './ship-ui.js';
 import { createFlight } from './flight.js';
 import { createFlightBodies, minorMoonConfig, orbitAngularSpeed } from './flight-bodies.js';
 import { createFlightHUD } from './flight-hud.js';
+import { createSolarActivity, prominencePoint } from './solar-activity.js';
+import { createSolarVisuals } from './solar-visuals.js';
+import { createSolarUI } from './solar-ui.js';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -142,6 +145,37 @@ function glowTexture() {
 const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
 sunGlow.scale.setScalar(12 * K * 2.2);
 scene.add(sunGlow);
+const solarActivity = createSolarActivity();
+if (QUERY.get('solar') === 'off') solarActivity.setOptions({ enabled: false });
+let solarVisuals = null;
+try {
+  solarVisuals = createSolarVisuals({ sunMesh, sunGlow, activity: solarActivity, reduceMotion });
+} catch (error) {
+  console.warn('태양 활동 표시를 준비하지 못했습니다.', error);
+  solarActivity.setOptions({ enabled: false });
+}
+const solarUI = createSolarUI({
+  activity: solarActivity,
+  onObserve: preset => select('sun', preset === 'surface' ? 'detail' : preset),
+  onChange() {
+    invalidateScene();
+    solarUI.update(!playing || !timeScale);
+    if (captureMode) window.__render();
+  },
+});
+function updateSolarVisuals(view) {
+  if (!solarVisuals) return;
+  try {
+    solarVisuals.update(view, innerHeight);
+  } catch (error) {
+    console.warn('태양 활동 표시를 기본 표면으로 복원했습니다.', error);
+    solarVisuals.dispose();
+    solarVisuals = null;
+    solarActivity.setOptions({ enabled: false });
+    invalidateScene();
+  }
+}
+
 
 /* ================= 天体构建 ================= */
 const sysGroup = new THREE.Group();
@@ -342,16 +376,23 @@ function camOffset(dirKey, d, p) {
     default: return toSun.multiplyScalar(d * 0.62).add(side.multiplyScalar(d * 0.66)).add(up.multiplyScalar(d * 0.34));
   }
 }
+function focusPoint(node = focused?.node, localTarget = focused?.localTarget) {
+  if (localTarget) return node.body.localToWorld(localTarget.clone());
+  return node.body.getWorldPosition(new THREE.Vector3());
+}
 function flyCamTo(pos, target, ms = 850) {
   const now = performance.now();
   const anchor = focused ? focused.node : null;
-  const offVec = anchor ? pos.clone().sub(anchor.body.getWorldPosition(new THREE.Vector3())) : pos.clone();
+  const offVec = anchor ? pos.clone().sub(focusPoint(anchor)) : pos.clone();
+  const anchorLocalOffset = focused?.localTarget
+    ? anchor.body.worldToLocal(pos.clone()).sub(focused.localTarget) : null;
+  if (focused) focused.localOffset = anchorLocalOffset;
   if (captureMode || reduceMotion || ms <= 0) {
     camAnim = null;
     followHold = false;
     camera.position.copy(pos);
     controls.target.copy(target);
-    if (focused) focused.prev.copy(focused.node.body.getWorldPosition(new THREE.Vector3()));
+    if (focused) focused.prev.copy(focusPoint());
     return;
   }
   followHold = true;
@@ -359,14 +400,21 @@ function flyCamTo(pos, target, ms = 850) {
     t0: now, dur: ms,
     fromPos: camera.position.clone(),
     fromTgt: controls.target.clone(),
-    offVec, anchorNode: anchor,
+    offVec, anchorNode: anchor, anchorLocalTarget: focused?.localTarget, anchorLocalOffset,
     staticPos: anchor ? null : pos.clone(),
     staticTgt: anchor ? null : target.clone(),
   };
 }
 controls.addEventListener('start', () => {
+  if (focused?.localTarget) focused.localOffset = null;
   camAnim = null;
   followHold = false;
+});
+
+controls.addEventListener('end', () => {
+  if (focused?.localTarget) {
+    focused.localOffset = focused.node.body.worldToLocal(camera.position.clone()).sub(focused.localTarget);
+  }
 });
 
 /* ================= 选择 / 总览 ================= */
@@ -455,6 +503,26 @@ function startShipViews() {
 
 function observeBody(n, preset) {
   focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
+  if (n.cfg.id === 'sun' && ['prominence', 'activity'].includes(preset)) {
+    const region = solarActivity.regions[0];
+    const radius = n.cfg.R * K;
+    const localTarget = preset === 'prominence'
+      ? prominencePoint(region, 0.5, radius)
+      : region.centerDir.clone().multiplyScalar(radius);
+    focused.localTarget = localTarget;
+    const target = focusPoint();
+    focused.prev.copy(target);
+    const normal = region.centerDir.clone().transformDirection(sunMesh.matrixWorld);
+    const tangent = region.footpointDirs[1].clone().sub(region.footpointDirs[0])
+      .transformDirection(sunMesh.matrixWorld);
+    const side = new THREE.Vector3().crossVectors(tangent, normal).normalize();
+    const distance = frameDistance(radius * 0.5, 0.55);
+    const direction = preset === 'prominence'
+      ? side.multiplyScalar(0.9).addScaledVector(normal, 0.45).normalize()
+      : normal;
+    flyCamTo(target.clone().addScaledVector(direction, distance), target);
+    return;
+  }
   // 太阳用带黑边的远景构图（0.45 填充），避免"身处太阳中心"的压迫感
   const fill = n.cfg.id === 'sun' ? 0.45 : (n.cfg.id === 'moon' ? 0.78 : 0.7);
   const d = frameDistance(boundingRadius(n.cfg), fill);
@@ -734,10 +802,16 @@ function renderSettingsPanel() {
     <h3>관측 안내</h3>
     <p class="kv">낮과 밤의 경계에서는 지형의 그림자가 길어져 충돌구를 보기 좋습니다. 지구는 밤쪽에서 도시 불빛을, 토성은 극지에서 고리의 기울기를 관찰해 보세요.</p>
     <p class="kv">천체의 크기·거리·운동 속도는 실제 비율이 아니라 한눈에 살펴기 위해 조정했습니다.</p>`;
+  if (currentId === 'sun') {
+    panelBody.insertBefore(solarUI.element, panelBody.firstChild);
+    solarUI.update(!playing || !timeScale);
+  }
   const q = panelBody.querySelector('#qSel');
   q.value = quality;
   q.onchange = (e) => {
     quality = e.target.value;
+    solarActivity.setOptions({ quality });
+    invalidateScene();
     if (currentId) applyQualityToBody(flightBodies.byId.get(currentId).cfg);
   };
   panelBody.querySelector('#sPause').onclick = () => setPlaying(!playing);
@@ -1100,31 +1174,39 @@ function frame(now) {
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
   if (playing && spinPlaying) simSpin += dt * timeScale;
+  solarActivity.advance(dt, { playing, timeScale });
   applySceneTime();
 
   if (camAnim) {
     const k = easeOut(Math.min((now - camAnim.t0) / camAnim.dur, 1));
     const anchorNow = camAnim.anchorNode
-      ? camAnim.anchorNode.body.getWorldPosition(new THREE.Vector3())
+      ? focusPoint(camAnim.anchorNode, camAnim.anchorLocalTarget)
       : null;
-    const goal = anchorNow ? anchorNow.clone().add(camAnim.offVec) : camAnim.staticPos;
+    const goal = camAnim.anchorLocalOffset
+      ? camAnim.anchorNode.body.localToWorld(camAnim.anchorLocalTarget.clone().add(camAnim.anchorLocalOffset))
+      : anchorNow ? anchorNow.clone().add(camAnim.offVec) : camAnim.staticPos;
     const goalT = anchorNow || camAnim.staticTgt;
     camera.position.lerpVectors(camAnim.fromPos, goal, k);
     controls.target.lerpVectors(camAnim.fromTgt, goalT, k);
     if (k >= 1) {
       camAnim = null;
       followHold = false;
-      if (focused) focused.prev.copy(focused.node.body.getWorldPosition(new THREE.Vector3()));
+      if (focused) focused.prev.copy(focusPoint());
     }
   }
 
   if (focused && !followHold) {
-    focused.node.body.getWorldPosition(_v2);
-    camera.position.add(_v2.clone().sub(focused.prev));
+    _v2.copy(focusPoint());
+    if (focused.localOffset) {
+      camera.position.copy(focused.node.body.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
+    } else camera.position.add(_v2.clone().sub(focused.prev));
     controls.target.copy(_v2);
     focused.prev.copy(_v2);
   }
   controls.update();
+  if (focused?.localOffset && !followHold) {
+    focused.localOffset.copy(focused.node.body.worldToLocal(camera.position.clone())).sub(focused.localTarget);
+  }
 
   if (shipView) {
     try {
@@ -1154,13 +1236,16 @@ function frame(now) {
 
   const view = activeCamera();
   view.updateMatrixWorld();
+  updateSolarVisuals(view);
+  solarUI.update(!playing || !timeScale);
   updateLabels(view);
   if (flightHUD) flightHUD.update({
     camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
     canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now,
   });
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
-    !(playing && timeScale && (orbitPlaying || spinPlaying));
+    !(playing && timeScale && (orbitPlaying || spinPlaying ||
+      (solarActivity.options.animate && solarVisuals?.needsAnimation)));
   if (!staticFreeView || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
     renderer.render(scene, view);
@@ -1212,8 +1297,15 @@ addEventListener('resize', () => {
 });
 
 /* ================= 钩子 ================= */
-window.__render = () => renderer.render(scene, activeCamera());
+window.__render = () => {
+  const view = activeCamera();
+  view.updateMatrixWorld();
+  updateSolarVisuals(view);
+  renderer.render(scene, view);
+};
 window.__views = {
+  sun: () => select('sun', 'detail'),
+  prominence: () => select('sun', 'prominence'),
   home: () => overview(),
   moon: () => select('moon', 'terminator'),
   moonlit: () => select('moon', 'lit'),
@@ -1246,6 +1338,11 @@ window.__dbgState = () => ({
   canObserve: flight?.canObserve ?? false, relativeSpeed: flight?.relativeSpeed ?? null,
   surfaceDistance: flight?.targetId ? Math.max(0, flight.position.distanceTo(flightBodies.byId.get(flight.targetId).center) - flightBodies.byId.get(flight.targetId).radius) : null,
   targets: flightBodies.list.map(body => ({ id: body.id, parentId: body.parentId, center: body.center.toArray(), radius: body.radius, velocity: body.velocity.toArray() })),
+  solar: { time: solarActivity.time, options: { ...solarActivity.options },
+    regionCount: solarActivity.sample().regionCount,
+    demo: solarActivity.demo ? { ...solarActivity.demo } : null,
+    projectedDiameter: solarVisuals?.projectedDiameter ?? 0,
+    needsAnimation: solarVisuals?.needsAnimation ?? false },
   quality, currentHl, simOrbit, simSpin, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
 });
 
@@ -1254,16 +1351,22 @@ function renderStill(t = simOrbit) {
   invalidateScene();
   simOrbit = Number.isFinite(Number(t)) ? Math.max(0, Number(t)) : 0;
   simSpin = simOrbit;
+  solarActivity.seek(simOrbit);
   camAnim = null;
   followHold = false;
   applySceneTime();
   if (focused) {
-    const p = focused.node.body.getWorldPosition(new THREE.Vector3());
-    camera.position.add(p.clone().sub(focused.prev));
+    const p = focusPoint();
+    if (focused.localOffset) {
+      camera.position.copy(focused.node.body.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
+    } else camera.position.add(p.clone().sub(focused.prev));
     controls.target.copy(p);
     focused.prev.copy(p);
   }
   controls.update();
+  camera.updateMatrixWorld();
+  updateSolarVisuals(camera);
+  solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);
 }
@@ -1308,6 +1411,15 @@ initExtras({
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
+  dollyFocus: factor => {
+    if (!focused?.localTarget) return false;
+    camAnim = null;
+    followHold = false;
+    const target = focusPoint();
+    camera.position.sub(target).multiplyScalar(factor).add(target);
+    focused.localOffset = focused.node.body.worldToLocal(camera.position.clone()).sub(focused.localTarget);
+    return true;
+  },
 });
 window.__intro = intro;
 window.__ready.then(() => {

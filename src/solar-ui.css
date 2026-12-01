@@ -1,0 +1,61 @@
+#solar-panel {
+  padding-bottom: 15px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+#solar-panel .solar-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin: 8px 0 12px;
+}
+#solar-panel .solar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+#solar-panel .solar-wide { grid-column: 1 / -1; width: 100%; }
+#solar-panel .chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  line-height: 1.45;
+  font-size: 12px;
+  white-space: normal;
+}
+#solar-panel .chip[aria-pressed="true"] {
+  background: #343027;
+  border-color: #a88d64;
+  color: #f6e2bb;
+}
+#solar-panel .chip:disabled { opacity: .42; cursor: default; }
+#solar-panel .solar-observe,
+#solar-panel .solar-demos { margin-top: 15px; }
+#solar-panel .solar-demo-status { font-size: 12px; margin: 12px 0 6px; }
+#solar-panel .solar-explanation { margin-top: 15px; }
+#solar-panel .solar-explanation summary {
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+#solar-panel dl { margin: 12px 0 0; }
+#solar-panel dt { font-size: 12px; color: var(--ink); margin-top: 12px; }
+#solar-panel dd { font-size: 12px; line-height: 1.65; color: var(--ink-2); margin: 4px 0 0; }
+#solar-panel .solar-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#solar-panel [hidden] { display: none; }
+@media (max-width: 400px) {
+  #solar-panel .solar-grid { gap: 6px; }
+  #solar-panel .chip { padding-inline: 7px; }
+}

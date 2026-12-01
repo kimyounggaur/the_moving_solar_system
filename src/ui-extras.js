@@ -248,6 +248,7 @@ export function initExtras(api) {
     }
   });
   function dolly(f) {
+    if (api.dollyFocus?.(f)) return;
     const cur = api.getCurrent();
     if (!cur) {
       camera.position.multiplyScalar(f);
