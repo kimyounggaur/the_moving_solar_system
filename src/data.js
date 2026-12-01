@@ -53,6 +53,7 @@ export const BODIES = [
     facts: ['반지름: 6,371 킬로미터', '자전 주기: 23시간 56분(항성일)', '공전 주기: 약 365.25일', '특징: 액체 바다, 판 구조, 하나의 자연 위성인 달'],
     highlights: [
       { id: 'day', title: '낮쪽', desc: '햇볕을 받는 바다와 대륙, 흰 구름을 봅니다.', camDir: 'lit' },
+      { id: 'magnetosphere', title: '지구 자기권 보기', desc: '태양풍의 우회 흐름과 자기 꼬리를 관찰합니다.', camDir: 'magnetosphere' },
       { id: 'night', title: '밤쪽 불빛', desc: '밤 반구에 나타나는 도시의 불빛을 관찰합니다.', camDir: 'nightside', layer: 'night' },
       { id: 'clouds', title: '구름층', desc: '독립된 구름 껍질을 켜고 끄며 비교합니다.', camDir: 'lit', layer: 'clouds' },
       { id: 'atmo', title: '대기의 가장자리', desc: '행성의 가장자리에서 푸른 대기의 빛을 봅니다.', camDir: 'limb', layer: 'atmo' },

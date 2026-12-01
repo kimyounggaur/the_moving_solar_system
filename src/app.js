@@ -29,6 +29,8 @@ import './saturn-ring-ui.css';
 import { createWindState, setWindEnabled, setWindReducedMotion, advanceWind } from './solar-wind-model.js';
 import { createSolarWindVisuals } from './solar-wind-visuals.js';
 import { createSolarWindUI } from './solar-wind-ui.js';
+import { createEarthMagnetosphereVisuals } from './earth-magnetosphere-visuals.js';
+import { createMagnetosphereFrame, updateMagnetosphereFrame, MAGNETOSPHERE_CONFIG } from './earth-magnetosphere-model.js';
 import './solar-wind-ui.css';
 
 const POEM = {
@@ -236,8 +238,26 @@ let windOverviewSafeRect = null;
 const windSunPosition = new THREE.Vector3();
 const windMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const windPointerQuery = matchMedia('(pointer: coarse)');
+const magnetosphereState = { active: false, localTime: 0, paused: reduceMotion, error: null };
+let magnetosphereVisuals = null;
+let magnetosphereReturn = null;
+let magnetosphereSafeRect = null;
+const magnetosphereHiddenObjects = new Map();
+const magnetosphereFrame = createMagnetosphereFrame();
+const magnetosphereAnchor = new THREE.Group();
+magnetosphereAnchor.name = 'Earth magnetosphere observation anchor';
+scene.add(magnetosphereAnchor);
+const magnetosphereNode = { cfg: { id: 'earth' }, body: magnetosphereAnchor };
+const earthWorldPosition = new THREE.Vector3();
+const earthWorldScale = new THREE.Vector3();
+const magnetosphereLabelPosition = new THREE.Vector3();
+let windLayoutSignature = '';
+let windBlockedRects = [];
 function syncWindUI() {
-  windUI?.sync({ ...windState, mode: shipView?.mode ?? 4, error: windError });
+  windUI?.sync({ ...windState, mode: shipView?.mode ?? 4, error: windError,
+    magnetosphereActive: magnetosphereState.active, localPaused: magnetosphereState.paused,
+    localTime: magnetosphereState.localTime, earthSelected: currentId === 'earth',
+    magnetosphereError: magnetosphereState.error });
 }
 function windChanged() {
   invalidateScene();
@@ -250,9 +270,11 @@ function setWindScan(on) {
 }
 windMotionQuery.addEventListener('change', event => {
   setWindReducedMotion(windState, event.matches);
+  if (event.matches) magnetosphereState.paused = true;
   windChanged();
 });
 function updateWindVisuals(view, deltaTime = 0) {
+  updateMagnetosphereVisuals(view);
   if (!windVisuals && (windState.enabled || windState.fade > 0) && !windError) {
     try {
       windVisuals = createSolarWindVisuals({ scene, rMin: 12 * K * 1.12,
@@ -267,11 +289,12 @@ function updateWindVisuals(view, deltaTime = 0) {
   if (windVisuals) {
     try {
       sunMesh.getWorldPosition(windSunPosition);
-      windVisuals.update(view, { ...windState, flightView: isFlightView(),
+      windVisuals.update(view, { ...windState, fade: magnetosphereState.active ? 0 : windState.fade,
+        flightView: isFlightView(), viewMode: shipView?.mode ?? 4,
         mobile: windPointerQuery.matches || innerWidth <= 720,
         quality, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
         pixelRatio: renderer.getPixelRatio(),
-        sunPosition: windSunPosition, deltaTime });
+        sunPosition: windSunPosition, deltaTime, blockedRects: getWindBlockedRects() });
     } catch (error) {
       windVisuals.dispose();
       windVisuals = null;
@@ -281,6 +304,196 @@ function updateWindVisuals(view, deltaTime = 0) {
     }
   }
   syncWindUI();
+}
+
+function getWindBlockedRects() {
+  const ids = ['.topbar', '#selector', '#ship-views', '#time-toolbar', '#wind-controls', '#panel', '.caption'];
+  const signature = [innerWidth, innerHeight, currentId, shipView?.mode, windState.enabled,
+    windState.overviewActive, magnetosphereState.active, panelMode,
+    document.getElementById('flight-tools-toggle')?.getAttribute('aria-expanded'),
+    document.getElementById('ship-view-toggle')?.getAttribute('aria-expanded'),
+    document.getElementById('wind-explanation-toggle')?.getAttribute('aria-expanded'),
+    document.getElementById('selector')?.className].join('|');
+  if (signature === windLayoutSignature) return windBlockedRects;
+  windLayoutSignature = signature;
+  windBlockedRects = ids.flatMap(selector => {
+    const element = document.querySelector(selector);
+    if (!element || element.hidden || getComputedStyle(element).display === 'none') return [];
+    const rect = element.getBoundingClientRect();
+    return rect.width && rect.height && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight
+      ? [{ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }] : [];
+  });
+  return windBlockedRects;
+}
+
+function updateMagnetosphereAnchor() {
+  if (!magnetosphereState.active || !nodes.earth) return;
+  nodes.earth.body.getWorldPosition(earthWorldPosition);
+  nodes.earth.body.getWorldScale(earthWorldScale);
+  sunMesh.getWorldPosition(windSunPosition);
+  const radius = nodes.earth.cfg.R * K * Math.max(earthWorldScale.x, earthWorldScale.y, earthWorldScale.z);
+  if (!updateMagnetosphereFrame(magnetosphereFrame, earthWorldPosition, windSunPosition, radius)) return;
+  magnetosphereAnchor.position.copy(earthWorldPosition)
+    .addScaledVector(magnetosphereFrame.xAxis, MAGNETOSPHERE_CONFIG.centerX * radius);
+  magnetosphereAnchor.quaternion.copy(magnetosphereFrame.quaternion);
+  magnetosphereAnchor.updateMatrixWorld();
+}
+
+function fitMagnetosphere(preserve = false) {
+  updateMagnetosphereAnchor();
+  syncWindUI();
+  windUI?.relayout();
+  magnetosphereSafeRect = windOverviewRect();
+  applyNeptuneViewOffset(camera, magnetosphereSafeRect, innerWidth, innerHeight);
+  const rect = magnetosphereSafeRect;
+  const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const radius = magnetosphereFrame.radius;
+  const direction = preserve ? camera.position.clone().sub(magnetosphereAnchor.position).normalize()
+    : new THREE.Vector3(0, .25, 1).normalize().applyQuaternion(magnetosphereFrame.quaternion);
+  const pose = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(direction, new THREE.Vector3(), camera.up));
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(pose);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(pose);
+  const extent = axis => radius * (11 * Math.abs(axis.dot(magnetosphereFrame.xAxis)) +
+    3.6 * Math.abs(axis.dot(magnetosphereFrame.yAxis)) + 3.6 * Math.abs(axis.dot(magnetosphereFrame.zAxis)));
+  const horizontalTangent = tangent * camera.aspect * Math.max(1, rect.right - rect.left) / innerWidth;
+  const verticalTangent = tangent * Math.max(1, rect.bottom - rect.top) / innerHeight;
+  const distance = extent(direction) + Math.max(extent(right) / horizontalTangent,
+    extent(up) / verticalTangent) * 1.08;
+  controls.minDistance = radius * 1.2;
+  controls.maxDistance = Math.max(300, distance * 3);
+  const center = magnetosphereAnchor.position.clone();
+  const offset = preserve ? camera.position.clone().sub(center)
+    : direction.multiplyScalar(distance);
+  if (preserve && offset.length() < distance) offset.setLength(distance);
+  camAnim = null;
+  followHold = false;
+  camera.position.copy(center).add(offset);
+  controls.target.copy(center);
+  controls.update();
+  focused.localOffset = magnetosphereAnchor.worldToLocal(camera.position.clone());
+  focused.prev.copy(center);
+  invalidateScene();
+}
+
+function enterMagnetosphere() {
+  if (magnetosphereState.active) return;
+  const savedFocus = focused ? { ...focused } : null;
+  if (savedFocus) for (const key of ['prev', 'localTarget', 'localOffset', 'saturnEye']) {
+    if (savedFocus[key]?.clone) savedFocus[key] = savedFocus[key].clone();
+  }
+  magnetosphereReturn = { currentId, currentHl, observationKey, focused: savedFocus,
+    position: camera.position.clone(), target: controls.target.clone(), up: camera.up.clone(),
+    view: camera.view ? { ...camera.view } : null, minDistance: controls.minDistance,
+    maxDistance: controls.maxDistance, mode: shipView?.mode ?? 4,
+    overviewActive: windState.overviewActive, panelMode,
+    focusId: document.activeElement?.id || 'wind-toggle' };
+  windState.overviewActive = false;
+  changeView(4, true, false);
+  magnetosphereState.active = true;
+  magnetosphereState.error = null;
+  clearStatus();
+  currentId = 'earth';
+  currentHl = 'magnetosphere';
+  observationKey = 'earth:magnetosphere';
+  updateMagnetosphereAnchor();
+  focused = { node: magnetosphereNode, prev: magnetosphereAnchor.position.clone(),
+    localTarget: new THREE.Vector3(), magnetosphere: true };
+  closePanel();
+  syncUI(nodes.earth.cfg);
+  setSolo('earth');
+  scene.traverse(object => {
+    if (!(object.isMesh || object.isLine || object.isSprite) ||
+        object === nodes.earth.body || object === nodes.earth.clouds || object === atmoMesh) return;
+    for (let parent = object; parent; parent = parent.parent) {
+      if (parent.name === 'earth-magnetosphere') return;
+    }
+    magnetosphereHiddenObjects.set(object, object.visible);
+    object.visible = false;
+  });
+  fitMagnetosphere();
+  windChanged();
+  switchCue();
+}
+
+function endMagnetosphere(restore = true) {
+  if (!magnetosphereState.active) return;
+  const saved = magnetosphereReturn;
+  magnetosphereState.active = false;
+  for (const [object, visible] of magnetosphereHiddenObjects) object.visible = visible;
+  magnetosphereHiddenObjects.clear();
+  magnetosphereReturn = null;
+  magnetosphereSafeRect = null;
+  focused = null;
+  camera.clearViewOffset();
+  windUI?.setMagnetosphereLabels({ sun: null, tail: null });
+  if (restore && saved) {
+    currentId = saved.currentId;
+    currentHl = saved.currentHl;
+    observationKey = saved.observationKey;
+    focused = saved.focused;
+    windState.overviewActive = saved.overviewActive;
+    camera.up.copy(saved.up);
+    camera.position.copy(saved.position);
+    controls.target.copy(saved.target);
+    controls.minDistance = saved.minDistance;
+    controls.maxDistance = saved.maxDistance;
+    if (focused) {
+      const target = focusPoint();
+      if (focused.localOffset) camera.position.copy(focused.node.body.localToWorld(
+        focused.localTarget.clone().add(focused.localOffset)));
+      else camera.position.add(target.clone().sub(focused.prev));
+      controls.target.copy(target);
+      focused.prev.copy(target);
+    }
+    camAnim = null;
+    followHold = false;
+    changeView(saved.mode, true, false, saved.overviewActive);
+    setSolo(currentId);
+    if (saved.view?.enabled) camera.setViewOffset(innerWidth, innerHeight,
+      saved.view.offsetX, saved.view.offsetY, innerWidth, innerHeight);
+    if (saved.overviewActive) fitWindOverview(true);
+    controls.update();
+    syncUI(currentId ? nodes[currentId].cfg : null);
+    if (saved.panelMode) openPanel(saved.panelMode);
+    document.getElementById(saved.focusId)?.focus({ preventScroll: true });
+  }
+  if (!restore || !saved) setSolo(currentId);
+  invalidateScene();
+  syncWindUI();
+  setNavStates();
+}
+
+function updateMagnetosphereVisuals(view) {
+  try {
+    if (magnetosphereState.active && !magnetosphereVisuals) {
+      magnetosphereVisuals = createEarthMagnetosphereVisuals({ scene });
+    }
+    if (magnetosphereVisuals) magnetosphereVisuals.update(view, { ...magnetosphereState,
+      mobile: windPointerQuery.matches || innerWidth <= 720, quality,
+      width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
+      pixelRatio: renderer.getPixelRatio(), earthPosition: earthWorldPosition,
+      sunPosition: windSunPosition, earthRadius: magnetosphereFrame.radius });
+    if (magnetosphereState.active) for (const object of magnetosphereHiddenObjects.keys()) object.visible = false;
+    if (magnetosphereState.active && magnetosphereFrame.valid) {
+      const label = x => {
+        magnetosphereLabelPosition.copy(earthWorldPosition).addScaledVector(magnetosphereFrame.xAxis, x * magnetosphereFrame.radius).project(view);
+        return magnetosphereLabelPosition.z >= -1 && magnetosphereLabelPosition.z <= 1
+          ? { x: (magnetosphereLabelPosition.x + 1) * innerWidth / 2,
+            y: (1 - magnetosphereLabelPosition.y) * innerHeight / 2 } : null;
+      };
+      const earth = label(0);
+      if (earth) earth.y += 26;
+      windUI?.setMagnetosphereLabels({ sun: label(-5), tail: label(15), earth, rect: magnetosphereSafeRect });
+    }
+  } catch (error) {
+    magnetosphereVisuals?.dispose();
+    magnetosphereVisuals = null;
+    endMagnetosphere();
+    magnetosphereState.error = '지구 자기권 표시를 준비하지 못했습니다. 다시 열어 주세요.';
+    showStatus(magnetosphereState.error);
+    syncWindUI();
+    console.warn(magnetosphereState.error, error);
+  }
 }
 
 
@@ -647,7 +860,8 @@ function guardSaturnCamera() {
   else focused.localOffset.copy(pose.localOffset);
 }
 function refitObservationViews() {
-  if (isNeptuneRingView()) fitNeptuneObservation(focused.neptunePreset, true);
+  if (magnetosphereState.active) fitMagnetosphere(true);
+  else if (isNeptuneRingView()) fitNeptuneObservation(focused.neptunePreset, true);
   else if (isSaturnRingCloseView()) fitSaturnObservation(true);
 }
 function updateNeptuneVisuals(view) {
@@ -760,6 +974,7 @@ function setSolo(id) {
 }
 
 function changeView(mode, immediate = false, alignFree = true, keepWindOverview = false) {
+  if (magnetosphereState.active) endMagnetosphere(false);
   const leavingWindOverview = windState.overviewActive && !keepWindOverview;
   if (leavingWindOverview) {
     windState.overviewActive = false;
@@ -906,6 +1121,7 @@ function observeBody(n, preset) {
 function select(id, preset) {
   const n = nodes[id];
   if (!n) return;
+  if (magnetosphereState.active) endMagnetosphere(false);
   windState.overviewActive = false;
   const changed = currentId !== id || (preset && (isFlightView() || observationKey !== `${id}:${preset}`));
   return audioAction(() => {
@@ -936,7 +1152,7 @@ function windOverviewRect() {
   let top = header.bottom + 8;
   if (innerWidth <= 720 && !selector.classList.contains('hidden')) top = Math.max(top, list.bottom + 8);
   if (!views.hidden) top = Math.max(top, views.getBoundingClientRect().bottom + 8);
-  if (windState.enabled && scan && !scan.hidden) top = Math.max(top, scan.getBoundingClientRect().bottom + 8);
+  if ((windState.enabled || magnetosphereState.active) && scan && !scan.hidden) top = Math.max(top, scan.getBoundingClientRect().bottom + 8);
   const bottom = Math.min(innerHeight - 16, toolbar.height ? toolbar.top - 12 : innerHeight - 16);
   return {
     left: innerWidth > 720 && !selector.classList.contains('hidden') ? list.right + 16 : 16,
@@ -988,6 +1204,7 @@ function enterWindOverview() {
   }, { preferredCue: 'switch', changed: !windState.overviewActive });
 }
 function overview() {
+  if (magnetosphereState.active) endMagnetosphere(false);
   if (windState.enabled || windState.overviewActive) return enterWindOverview();
   const changed = !!currentId || isFlightView();
   return audioAction(() => {
@@ -1248,6 +1465,7 @@ function renderSettingsPanel() {
     <div class="row"><span>천체 이름</span><button class="chip" id="sLab" aria-pressed="${showLabels}">${showLabels ? '켜짐' : '꺼짐'}</button></div>
     <div class="row" id="earthLayers" style="display:${currentId === 'earth' ? '' : 'none'}"><span>지구 표시 요소</span>
       <span><button class="chip" id="layClouds" aria-pressed="true">구름</button> <button class="chip" id="layAtmo" aria-pressed="true">대기</button> <button class="chip" id="layNight" aria-pressed="true">밤 불빛</button></span></div>
+    ${currentId === 'earth' ? '<div class="row"><span>태양풍과 지구</span><button type="button" class="chip" id="earth-magnetosphere-open">지구 자기권 보기</button></div>' : ''}
     <h3>화질</h3>
     <div class="row"><span>표면 그림 해상도</span>
       <select id="qSel" aria-label="표면 그림 해상도">
@@ -1285,6 +1503,8 @@ function renderSettingsPanel() {
   panelBody.querySelector('#sNight').onclick = () => select(currentId || 'earth', 'nightside');
   panelBody.querySelector('#sDetail').onclick = () => select(currentId || 'moon', 'detail');
   panelBody.querySelector('#sLab').onclick = () => setLabels(!showLabels);
+  const magnetosphereButton = panelBody.querySelector('#earth-magnetosphere-open');
+  if (magnetosphereButton) magnetosphereButton.onclick = enterMagnetosphere;
   panelBody.querySelector('#layClouds').onclick = () => {
     const c = nodes.earth?.clouds;
     if (!c) return;
@@ -1370,6 +1590,10 @@ elDetails.onclick = () => {
 
 /* 观察重点 */
 function runHighlight(cfg, h) {
+  if (cfg.id === 'earth' && h.id === 'magnetosphere') {
+    enterMagnetosphere();
+    return;
+  }
   if ((cfg.id === 'neptune' && h.id.startsWith('neptune-')) || h.id === 'saturn-ring-close') {
     const active = currentHl !== h.id;
     audioAction(() => {
@@ -1629,6 +1853,7 @@ function applySceneTime() {
   }
   sunMesh.rotation.y = simSpin * TWO_PI / (SPIN_T.sun * 3);
   neptuneRings.updateTransform();
+  updateMagnetosphereAnchor();
 }
 
 
@@ -1697,7 +1922,8 @@ function frame(now) {
   if (playing && spinPlaying) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
   const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
-  advanceWind(windState, dt);
+  advanceWind(windState, dt, { active: !magnetosphereState.active });
+  if (magnetosphereState.active && !magnetosphereState.paused) magnetosphereState.localTime += dt;
   if (windWasFading) invalidateScene();
   applySceneTime();
 
@@ -1782,7 +2008,7 @@ function frame(now) {
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
     !(playing && timeScale && (orbitPlaying || spinPlaying ||
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
-  if (!staticFreeView || windVisuals?.needsAnimation || sceneNeedsRender ||
+  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
     renderer.render(scene, view);
     sceneNeedsRender = !staticFreeView;
@@ -1894,6 +2120,8 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  magnetosphere: { ...magnetosphereState, ...(magnetosphereVisuals?.getState({ samples: captureMode }) ?? {}),
+    active: magnetosphereState.active, safeRect: magnetosphereSafeRect },
   wind: { ...windState, ...(windVisuals?.getState({ samples: captureMode }) ?? {}),
     safeRect: windState.overviewActive ? windOverviewSafeRect : null, error: windError },
   saturnDetail: { ...(saturnDetail?.getState() ?? {}), safeRect: saturnSafeRect,
@@ -2014,6 +2242,8 @@ windUI = createSolarWindUI({
   onToggle: () => setWindScan(!windState.enabled),
   onPause: () => { windState.paused = !windState.paused; windChanged(); },
   onField: () => { windState.showField = !windState.showField; windChanged(); },
+  onMagnetosphere: active => active ? enterMagnetosphere() : endMagnetosphere(),
+  onLocalPause: paused => { magnetosphereState.paused = paused; windChanged(); },
 });
 syncWindUI();
 window.__windSeek = t => {
@@ -2024,6 +2254,15 @@ window.__windSet = options => {
   if ('enabled' in options) setWindScan(!!options.enabled);
   if ('paused' in options) windState.paused = !!options.paused;
   if ('showField' in options) windState.showField = !!options.showField;
+  windChanged();
+};
+window.__magnetosphereSet = options => {
+  if ('active' in options) options.active ? enterMagnetosphere() : endMagnetosphere();
+  if ('paused' in options) magnetosphereState.paused = !!options.paused;
+  windChanged();
+};
+window.__magnetosphereSeek = time => {
+  magnetosphereState.localTime = Number.isFinite(Number(time)) ? Math.max(0, Number(time)) : 0;
   windChanged();
 };
 

@@ -71,7 +71,7 @@ test('portrait view finds radial arrows toward and away from the Sun at both qua
     for (const target of [new THREE.Vector3(), new THREE.Vector3(10.25, .07, .05)]) {
       const state = lookAt(target);
       assert.ok(state.arrowCount >= 3, JSON.stringify(state));
-      assert.ok(state.arrowCount <= (mobile ? 12 : 24));
+      assert.ok(state.arrowCount <= (mobile ? 5 : 8));
       assert.equal(state.drawCalls, 2);
       assertRadialArrows(visuals, 'solar-wind-local-arrows');
     }
@@ -101,7 +101,7 @@ test('fixed-phase particle identities stay in world coordinates across rotation,
   visuals.update(camera, snapshot);
   const standard = samplesById(visuals.getState({ samples: true }));
   for (const [id, position] of standard) assert.deepEqual(position, moved.get(id));
-  assert.ok(visuals.getState().pointCount <= 343);
+  assert.ok(visuals.getState().pointCount <= 240);
   visuals.dispose();
 });
 
@@ -109,11 +109,11 @@ test('lower quality applies its arrow limit immediately and reuses resources thr
   const { camera, visuals, snapshot, lookAt } = fixture({ captureMode: false, aspect: 1.6 });
   lookAt(new THREE.Vector3());
   const original = visuals.getState();
-  assert.ok(original.arrowCount > 12);
+  assert.ok(original.arrowCount > 5);
   snapshot.mobile = true;
   snapshot.deltaTime = 0;
   visuals.update(camera, snapshot);
-  assert.ok(visuals.getState().arrowCount <= 12);
+  assert.ok(visuals.getState().arrowCount <= 5);
   for (let iteration = 0; iteration < 20; iteration++) {
     snapshot.overviewActive = true;
     camera.position.set(0, 80, 32);
@@ -170,7 +170,7 @@ test('standard-quality moving-camera fades never borrow inactive desktop arrow s
     camera.lookAt(5.25 + Math.cos(frame / 8) * 5, .07, Math.sin(frame / 8) * 5);
     camera.updateMatrixWorld();
     visuals.update(camera, snapshot);
-    assert.ok(visuals.getState().arrowCount <= 12, `frame ${frame}: ${visuals.getState().arrowCount}`);
+    assert.ok(visuals.getState().arrowCount <= 5, `frame ${frame}: ${visuals.getState().arrowCount}`);
   }
   visuals.dispose();
 });
@@ -224,6 +224,63 @@ test('motion transitions keep flight and overview mutually exclusive within the 
       assert.deepEqual(visuals.getState().geometryIds, ids);
     }
     assert.equal(visuals.getState().mode, snapshot.overviewActive ? 'overview' : 'flight');
+  }
+  visuals.dispose();
+});
+
+test('flight streak cohorts stay inside instance budgets and retain seeded palettes across zoom', () => {
+  for (const mobile of [false, true]) {
+    const { camera, visuals, snapshot, lookAt } = fixture({ mobile, aspect: 1.6 });
+    const first = lookAt(new THREE.Vector3());
+    assert.ok(first.pointCount <= (mobile ? 240 : 480));
+    assert.ok(first.trailCount <= (mobile ? 80 : 160));
+    assert.ok(first.longTrailCount <= (mobile ? 4 : 12));
+    const particles = batch(visuals, 'solar-wind-particles');
+    const palettes = Array.from(particles.geometry.attributes.windPalette.array.slice(0, first.pointCount));
+    assert.ok(palettes.includes(0) && palettes.includes(1));
+    camera.fov = 65;
+    camera.updateProjectionMatrix();
+    visuals.update(camera, snapshot);
+    const after = visuals.getState({ samples: true });
+    assert.deepEqual(after.pointIds, first.pointIds);
+    assert.deepEqual(after.positions, first.positions);
+    assert.deepEqual(Array.from(particles.geometry.attributes.windPalette.array.slice(0, after.pointCount)), palettes);
+    visuals.dispose();
+  }
+});
+
+test('filled flight arrows honor CSS spacing, projected size and blocked HUD regions', () => {
+  const { camera, visuals, snapshot, lookAt } = fixture({ aspect: 1.6 });
+  snapshot.width = 1350.4;
+  lookAt(new THREE.Vector3());
+  const arrows = batch(visuals, 'solar-wind-local-arrows');
+  assert.equal(arrows.geometry.isInstancedBufferGeometry, true);
+  const readCenters = () => {
+    const result = [];
+    const { windHead, windTail } = arrows.geometry.attributes;
+    for (let index = 0; index < arrows.geometry.instanceCount; index++) {
+      const head = new THREE.Vector3().fromBufferAttribute(windHead, index).project(camera);
+      const tail = new THREE.Vector3().fromBufferAttribute(windTail, index).project(camera);
+      const length = Math.hypot((head.x - tail.x) * snapshot.width / 2,
+        (head.y - tail.y) * snapshot.height / 2);
+      assert.ok(length <= 12.1 && length >= 5.9, `length=${length}`);
+      result.push({ x: ((head.x + tail.x) * .25 + .5) * snapshot.width,
+        y: (.5 - (head.y + tail.y) * .25) * snapshot.height });
+    }
+    return result;
+  };
+  const centers = readCenters();
+  assert.ok(centers.length >= 3);
+  for (let a = 0; a < centers.length; a++) for (let b = a + 1; b < centers.length; b++) {
+    assert.ok(Math.hypot(centers[a].x - centers[b].x, centers[a].y - centers[b].y) >= 63.9);
+  }
+  const blocked = { left: centers[0].x - 24, top: centers[0].y - 24,
+    right: centers[0].x + 24, bottom: centers[0].y + 24 };
+  snapshot.blockedRects = [blocked];
+  visuals.update(camera, snapshot);
+  for (const center of readCenters()) {
+    assert.ok(center.x < blocked.left - 9.9 || center.x > blocked.right + 9.9 ||
+      center.y < blocked.top - 9.9 || center.y > blocked.bottom + 9.9);
   }
   visuals.dispose();
 });

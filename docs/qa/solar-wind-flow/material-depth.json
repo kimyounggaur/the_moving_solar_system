@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-01T17:08:47.492Z",
+  "errors": [],
+  "results": {
+    "cases": {
+      "core-cool": {
+        "visible": {
+          "max": 232,
+          "red": 950,
+          "blue": 1330
+        },
+        "hidden": {
+          "max": 0,
+          "red": 0,
+          "blue": 0
+        },
+        "glError": 0
+      },
+      "core-gold": {
+        "visible": {
+          "max": 232,
+          "red": 1330,
+          "blue": 670
+        },
+        "hidden": {
+          "max": 0,
+          "red": 0,
+          "blue": 0
+        },
+        "glError": 0
+      },
+      "trail-cool": {
+        "visible": {
+          "max": 45,
+          "red": 112,
+          "blue": 208
+        },
+        "hidden": {
+          "max": 0,
+          "red": 0,
+          "blue": 0
+        },
+        "glError": 0
+      },
+      "trail-gold": {
+        "visible": {
+          "max": 45,
+          "red": 208,
+          "blue": 78
+        },
+        "hidden": {
+          "max": 0,
+          "red": 0,
+          "blue": 0
+        },
+        "glError": 0
+      },
+      "filled-arrow": {
+        "visible": {
+          "max": 242,
+          "red": 5710,
+          "blue": 6589
+        },
+        "hidden": {
+          "max": 0,
+          "red": 0,
+          "blue": 0
+        },
+        "glError": 0
+      }
+    },
+    "filledInterior": {
+      "max": 242,
+      "red": 1890,
+      "blue": 2178
+    },
+    "contactBehind": {
+      "max": 232,
+      "red": 504,
+      "blue": 566
+    },
+    "contactFront": {
+      "max": 0,
+      "red": 0,
+      "blue": 0
+    },
+    "lengths": {
+      "0": {
+        "min": 331,
+        "max": 342,
+        "width": 12
+      },
+      "7": {
+        "min": 335,
+        "max": 342,
+        "width": 8
+      },
+      "26": {
+        "min": 319,
+        "max": 342,
+        "width": 24
+      }
+    },
+    "near": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "passed": true
+}

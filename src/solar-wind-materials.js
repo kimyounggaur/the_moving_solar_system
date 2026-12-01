@@ -89,6 +89,8 @@ const vertexShader = `
   attribute float windAlpha;
   attribute float windShape;
   attribute float windTrail;
+  attribute float windPalette;
+  attribute float windLimit;
   uniform vec2 viewport;
   uniform float cameraNear;
   uniform float maxTrailPx;
@@ -99,6 +101,7 @@ const vertexShader = `
   varying float markerAlpha;
   varying float markerShape;
   varying float markerTrail;
+  varying float markerPalette;
   varying vec2 markerNdcDepth;
 
   void main() {
@@ -110,6 +113,7 @@ const vertexShader = `
     markerSize = max(.5, windSize);
     markerShape = windShape;
     markerTrail = windTrail;
+    markerPalette = clamp(windPalette, 0.0, 1.0);
     vec2 cssViewport = max(viewport, vec2(1.0));
     if (headView.z >= -cameraNear || headClip.w <= .000001) {
       markerAlpha = 0.0;
@@ -135,9 +139,10 @@ const vertexShader = `
       markerTrail = 0.0;
     } else if (!arrow) {
       markerTrail *= smoothstep(1.5, 3.0, lengthPx);
-      if (lengthPx > maxTrailPx) {
+      float trailLimit = windLimit > 0.0 ? windLimit : maxTrailPx;
+      if (lengthPx > trailLimit) {
         // Solve the perspective interpolation factor for the requested screen length.
-        float ratio = maxTrailPx / lengthPx;
+        float ratio = trailLimit / lengthPx;
         float weight = ratio * headClip.w /
           max(.000001, tailClip.w * (1.0 - ratio) + ratio * headClip.w);
         tailClip = mix(headClip, tailClip, weight);
@@ -150,8 +155,8 @@ const vertexShader = `
     markerNdcDepth = vec2(tailClip.z / tailClip.w, headClip.z / headClip.w);
     vec2 along = lengthPx > .00001 ? delta / lengthPx : vec2(1.0, 0.0);
     vec2 across = vec2(-along.y, along.x);
-    float padding = arrow ? .8 : markerSize * .6;
-    float halfWidth = arrow ? markerSize * .5 + .8 : markerSize * .6;
+    float padding = max(markerSize * .6, 1.0);
+    float halfWidth = markerSize * .6 + 1.0;
     vec2 uv = position.xy + .5;
     float x = mix(-padding, lengthPx + padding, uv.x);
     float y = mix(-halfWidth, halfWidth, uv.y);
@@ -175,6 +180,8 @@ const fragmentShader = `
   uniform vec3 windColor;
   uniform vec3 tailColor;
   uniform vec3 windArrowColor;
+  uniform vec3 windGoldColor;
+  uniform vec3 tailGoldColor;
   varying vec2 markerCoordTimesW;
   varying float markerClipW;
   varying float markerLength;
@@ -182,12 +189,33 @@ const fragmentShader = `
   varying float markerAlpha;
   varying float markerShape;
   varying float markerTrail;
+  varying float markerPalette;
   varying vec2 markerNdcDepth;
 
   float segmentDistance(vec2 point, vec2 start, vec2 end) {
     vec2 line = end - start;
     float part = clamp(dot(point - start, line) / max(.000001, dot(line, line)), 0.0, 1.0);
     return length(point - start - line * part);
+  }
+
+  float boxDistance(vec2 point, vec2 halfSize) {
+    vec2 outside = abs(point) - halfSize;
+    return length(max(outside, 0.0)) + min(max(outside.x, outside.y), 0.0);
+  }
+
+  float triangleDistance(vec2 point, vec2 a, vec2 b, vec2 c) {
+    float edgeDistance = min(segmentDistance(point, a, b),
+      min(segmentDistance(point, b, c), segmentDistance(point, c, a)));
+    vec2 ab = b - a, bc = c - b, ca = a - c;
+    vec2 ap = point - a, bp = point - b, cp = point - c;
+    float inside = min(ab.x * ap.y - ab.y * ap.x,
+      min(bc.x * bp.y - bc.y * bp.x, ca.x * cp.y - ca.y * cp.x));
+    return inside >= 0.0 ? -edgeDistance : edgeDistance;
+  }
+
+  float pixelCoverage(float signedDistance) {
+    float footprint = max(fwidth(signedDistance), .0001);
+    return 1.0 - smoothstep(-footprint * .5, footprint * .5, signedDistance);
   }
 
   float atlasAlpha(vec2 uv, vec2 tile) {
@@ -204,44 +232,44 @@ const fragmentShader = `
     vec3 color;
     if (markerShape > .5) {
       float wing = markerSize * .5;
-      float headLength = min(markerLength * .32, markerSize * .8);
-      vec2 tip = vec2(markerLength, 0.0);
-      float distanceToLine = segmentDistance(markerPx, vec2(0.0), tip);
-      distanceToLine = min(distanceToLine,
-        segmentDistance(markerPx, vec2(markerLength - headLength, wing), tip));
-      distanceToLine = min(distanceToLine,
-        segmentDistance(markerPx, vec2(markerLength - headLength, -wing), tip));
-      opacity = 1.0 - smoothstep(.3, .85, distanceToLine);
+      float headLength = markerLength * .38;
+      float neck = markerLength - headLength;
+      float shaftHalfWidth = clamp(markerSize * .115, .5, .75);
+      float shaftEnd = neck + .3;
+      float shaft = boxDistance(markerPx - vec2(shaftEnd * .5, 0.0),
+        vec2(shaftEnd * .5, shaftHalfWidth));
+      float head = triangleDistance(markerPx, vec2(neck, -wing),
+        vec2(markerLength, 0.0), vec2(neck, wing));
+      float silhouette = min(shaft, head);
+      float core = pixelCoverage(silhouette);
+      float halo = .22 * (1.0 - smoothstep(0.0, .9, max(0.0, silhouette)));
+      opacity = core + halo * (1.0 - core);
       color = windArrowColor;
     } else {
       vec2 coreUv = (markerPx - vec2(markerLength, 0.0)) / markerSize + .5;
       float core = 1.0 - smoothstep(.12, .5, length(coreUv - .5));
       if (windAtlasReady > .5) core = atlasAlpha(coreUv, vec2(0.0));
       float longitudinal = clamp(markerPx.x / max(.001, markerLength), 0.0, 1.0);
-      float tailHalfWidth = clamp(markerSize * .225, .35, .7);
-      vec2 tailUv = vec2(longitudinal, markerPx.y / (tailHalfWidth * 2.0) + .5);
-      float width = .25 + .75 * longitudinal;
-      // Integrate the narrow transverse mask over a pixel footprint so a tail
-      // remains visible when its center falls between raster rows.
+      float headHalfWidth = markerSize * .42;
+      float radius = max(.18, headHalfWidth * (.23 + .77 * pow(longitudinal, .8)));
+      // Integrating transverse coverage keeps subpixel tails visible between rows.
       float footprint = max(fwidth(markerPx.y), .0001);
-      float radius = tailHalfWidth * width;
-      float tail = max(0.0, min(radius, markerPx.y + footprint * .5)
+      float tailCoverage = max(0.0, min(radius, markerPx.y + footprint * .5)
         - max(-radius, markerPx.y - footprint * .5)) / footprint;
-      tail *= smoothstep(0.0, .12, longitudinal) * pow(longitudinal, 1.15);
-      if (windAtlasReady > .5) {
-        float texelFootprint = fwidth(tailUv.y);
-        tail = .25 * (atlasAlpha(tailUv + vec2(0.0, -.375 * texelFootprint), vec2(1.0, 0.0))
-          + atlasAlpha(tailUv + vec2(0.0, -.125 * texelFootprint), vec2(1.0, 0.0))
-          + atlasAlpha(tailUv + vec2(0.0, .125 * texelFootprint), vec2(1.0, 0.0))
-          + atlasAlpha(tailUv + vec2(0.0, .375 * texelFootprint), vec2(1.0, 0.0)));
+      float longitudinalFade = smoothstep(0.0, .14, longitudinal) * pow(longitudinal, 1.55);
+      float tail = tailCoverage * longitudinalFade * markerTrail;
+      float halo = .16 * (1.0 - smoothstep(radius, radius + .65, abs(markerPx.y)))
+        * longitudinalFade * markerTrail;
+      if (markerPx.x < 0.0 || markerPx.x > markerLength || markerLength < 1.5) {
+        tail = 0.0;
+        halo = 0.0;
       }
-      if (markerPx.x < 0.0 || markerPx.x > markerLength || markerLength < 1.5) tail = 0.0;
-      tail *= markerTrail;
-      // The core is a billboard at the world head; its padding must not borrow
-      // a tail depth from interpolation across the enclosing rectangle.
-      if (core >= tail) ndcDepth = markerNdcDepth.y;
-      opacity = max(core, tail);
-      color = mix(tailColor, windColor, core / max(.0001, core + tail));
+      // The head billboard uses its own depth throughout its padding.
+      if (core >= tail + halo) ndcDepth = markerNdcDepth.y;
+      opacity = max(core, tail) + halo * (1.0 - max(core, tail));
+      vec3 headColor = mix(windColor, windGoldColor, markerPalette);
+      vec3 trailColor = mix(tailColor, tailGoldColor, markerPalette);
+      color = mix(trailColor, headColor, core / max(.0001, core + tail));
     }
     float alpha = markerAlpha * visibility * opacity;
     if (alpha < .001) discard;
@@ -261,7 +289,7 @@ export function createWindMarkerBatch(name, capacity, { atlas } = {}) {
   ], 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   for (const [attribute, size] of [['windHead', 3], ['windTail', 3], ['windSize', 1],
-    ['windAlpha', 1], ['windShape', 1], ['windTrail', 1]]) {
+    ['windAlpha', 1], ['windShape', 1], ['windTrail', 1], ['windPalette', 1], ['windLimit', 1]]) {
     geometry.setAttribute(attribute, new THREE.InstancedBufferAttribute(new Float32Array(capacity * size), size)
       .setUsage(THREE.DynamicDrawUsage));
   }
@@ -271,9 +299,11 @@ export function createWindMarkerBatch(name, capacity, { atlas } = {}) {
       ...(atlas?.uniforms ?? { windAtlas: { value: null }, windAtlasReady: { value: 0 } }),
       visibility: { value: 0 }, viewport: { value: new THREE.Vector2(1, 1) },
       cameraNear: { value: .002 }, maxTrailPx: { value: 12 },
-      windColor: { value: new THREE.Color('#edf6ff') },
-      tailColor: { value: new THREE.Color('#8ccfea') },
-      windArrowColor: { value: new THREE.Color('#77d9ff') },
+      windColor: { value: new THREE.Color('#e3fbff') },
+      tailColor: { value: new THREE.Color('#7dc7e9') },
+      windGoldColor: { value: new THREE.Color('#ffe1a0') },
+      tailGoldColor: { value: new THREE.Color('#e9a957') },
+      windArrowColor: { value: new THREE.Color('#ddf9ff') },
     },
     vertexShader, fragmentShader, transparent: true, depthTest: true, depthWrite: false,
     blending: THREE.NormalBlending, side: THREE.DoubleSide,

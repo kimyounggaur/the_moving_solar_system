@@ -2,6 +2,12 @@
 const TWO_PI = Math.PI * 2;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const fract = value => value - Math.floor(value);
+const HISTORY_RANGES = [[.08, .16], [.16, .28], [.26, .42]];
+const STYLE_PROFILES = {
+  high: { minimumWidths: [1.3, 1.6, 1.8], maximumWidths: [2.1, 2.4, 2.7], limits: [9, 16, 26] },
+  standard: { minimumWidths: [1.1, 1.3, 1.4], maximumWidths: [1.8, 2, 2.1], limits: [7, 11, 15] },
+};
+const DEFAULT_VIEW = Object.freeze({});
 
 export const WIND_CONFIG = Object.freeze({
   rMin: 1.68,
@@ -17,8 +23,13 @@ export const WIND_CONFIG = Object.freeze({
 });
 
 export const WIND_TIERS = Object.freeze({
-  high: Object.freeze({ slots: 2, arrows: 24, arms: 4, samplesPerArm: 128 }),
-  standard: Object.freeze({ slots: 1, arrows: 12, arms: 3, samplesPerArm: 96 }),
+  high: Object.freeze({ slots: 2, arrows: 16, arms: 4, samplesPerArm: 128 }),
+  standard: Object.freeze({ slots: 1, arrows: 10, arms: 3, samplesPerArm: 96 }),
+});
+
+export const WIND_FLOW_TIERS = Object.freeze({
+  high: Object.freeze({ points: 480, trails: 160, longTrails: 12, arrows: 8, overviewArrows: 16 }),
+  standard: Object.freeze({ points: 240, trails: 80, longTrails: 4, arrows: 5, overviewArrows: 10 }),
 });
 
 export const WIND_MOTION_CONFIG = Object.freeze({
@@ -114,6 +125,7 @@ export function createWindCell(cell, slot = 0, config = WIND_CONFIG) {
   const inverseRadius = rBase > 1e-12 ? 1 / rBase : 0;
   return {
     id: `${cell.x},${cell.y},${cell.z}:${slot}`,
+    slot,
     baseX, baseY, baseZ, rBase,
     dirX: baseX * inverseRadius,
     dirY: baseY * inverseRadius,
@@ -124,6 +136,9 @@ export function createWindCell(cell, slot = 0, config = WIND_CONFIG) {
     trailSeed: random(7),
     tailHistory: WIND_MOTION_CONFIG.trailHistoryMin
       + random(8) * (WIND_MOTION_CONFIG.trailHistoryMax - WIND_MOTION_CONFIG.trailHistoryMin),
+    palette: random(9) < .25 ? 1 : 0,
+    styleSeed: random(10),
+    selectionRank: random(11),
   };
 }
 
@@ -194,12 +209,12 @@ export function fillParkerSegments(buffer, config = WIND_CONFIG, tier = 'high') 
 export function createOverviewArrows(config = WIND_CONFIG, tier = 'high') {
   const standard = tier === 'standard';
   const rings = standard ? [0.24, 0.52, 0.8] : [0.18, 0.42, 0.65, 0.86];
-  const perRing = standard ? 4 : 6;
+  const perRing = standard ? [4, 3, 3] : [4, 4, 4, 4];
   const arrows = [];
   for (let ring = 0; ring < rings.length; ring++) {
     const radius = config.rMin + (config.rMax - config.rMin) * rings[ring];
-    for (let index = 0; index < perRing; index++) {
-      const theta = TWO_PI * index / perRing + ring * 0.37;
+    for (let index = 0; index < perRing[ring]; index++) {
+      const theta = TWO_PI * index / perRing[ring] + ring * 0.37;
       const dirX = Math.cos(theta);
       const dirZ = -Math.sin(theta);
       arrows.push({
@@ -258,36 +273,38 @@ export function windDensity(sample, scanTime, config = WIND_CONFIG) {
 
 /** Appearance changes with viewing distance; the sample's position stays untouched. */
 export function windParticleStyle(out, sample, descriptor, cameraDistance, scanTime,
-  mobile = false, config = WIND_CONFIG) {
+  mobile = false, config = WIND_CONFIG, view = DEFAULT_VIEW) {
   const distance = Number.isFinite(cameraDistance) ? Math.max(0, cameraDistance) : 2;
   const variation = clamp(((descriptor.size ?? 1.75) - 1.2) / 1.1, 0, 1);
-  const nearSize = 2 + variation * 0.8;
-  const middleSize = 1.5 + variation * 0.9;
-  const farSize = 1.1 + variation * 0.7;
-  let size;
-  if (distance < 0.85) {
-    size = nearSize + (middleSize - nearSize) * windSmoothstep(0.24, 0.85, distance);
-  } else if (distance < 1.65) {
-    size = middleSize + (farSize - middleSize) * windSmoothstep(0.85, 1.65, distance);
-  } else {
-    size = farSize + (1 + variation * 0.3 - farSize) * windSmoothstep(1.65, 2, distance);
-  }
-  const probability = 0.30 - 0.08 * windSmoothstep(0.19, 0.29, distance)
-    - 0.12 * windSmoothstep(0.75, 0.95, distance)
-    - 0.10 * windSmoothstep(1.45, 1.65, distance);
+  const styleSeed = Number.isFinite(descriptor.styleSeed) ? descriptor.styleSeed : .5;
+  const shortThreshold = mobile ? .82 : .72;
+  const longThreshold = mobile ? .98 : .96;
+  const selectedClass = styleSeed < shortThreshold ? 0 : styleSeed < longThreshold ? 1 : 2;
+  const classIndex = Math.min(selectedClass, view.maxClass ?? 2);
+  const historyVariation = clamp(((descriptor.tailHistory ?? .1) - .08) / .07, 0, 1);
+  const historyRange = HISTORY_RANGES[classIndex];
+  const history = historyRange[0] + (historyRange[1] - historyRange[0]) * historyVariation;
+  const { minimumWidths, maximumWidths, limits } = STYLE_PROFILES[mobile ? 'standard' : 'high'];
+  const nearSize = minimumWidths[classIndex]
+    + variation * (maximumWidths[classIndex] - minimumWidths[classIndex]);
+  const size = nearSize + (1 + variation * .3 - nearSize) * windSmoothstep(.35, 1.65, distance);
+  const probability = .88 - .28 * windSmoothstep(.75, 1.1, distance);
   const trailSeed = Number.isFinite(descriptor.trailSeed) ? descriptor.trailSeed : 0.5;
   const selection = (1 - windSmoothstep(probability - 0.05, probability + 0.05, trailSeed))
-    * windSmoothstep(0, 0.1, probability);
-  const history = Number.isFinite(descriptor.tailHistory)
-    ? clamp(descriptor.tailHistory, WIND_MOTION_CONFIG.trailHistoryMin, WIND_MOTION_CONFIG.trailHistoryMax)
-    : 0.1;
+    * (1 - windSmoothstep(1.05, 1.65, distance));
+  const zoom = windSmoothstep(50, 65, Number.isFinite(view.fov) ? view.fov : 50);
+  const limit = classIndex === 2 ? limits[2] + (limits[1] - limits[2]) * zoom : limits[classIndex];
+  const longFade = classIndex === 2 ? (1 - .65 * zoom) * (view.viewMode === 3 ? .35 : 1) : 1;
   const age = clamp(Number.isFinite(sample.q) ? sample.q : 0, 0, 1) * config.period;
   const radius = Number.isFinite(sample.radius) ? sample.radius : 0;
   const velocity = Math.max(0, config.vDisplay);
-  out.coreSize = mobile ? Math.min(size, 2.5) : size;
+  out.coreSize = size;
   out.tailLength = Math.max(0, Math.min(velocity * history, age * velocity, radius - config.rMin));
-  out.trailAlpha = WIND_MOTION_CONFIG.trailAlpha * selection;
+  out.trailAlpha = WIND_MOTION_CONFIG.trailAlpha * selection * longFade;
   out.density = windDensity(sample, scanTime, config);
+  out.palette = descriptor.palette === 1 ? 1 : 0;
+  out.classIndex = classIndex;
+  out.maxTrailPixels = limit;
   return out;
 }
 
