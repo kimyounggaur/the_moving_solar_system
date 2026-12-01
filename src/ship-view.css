@@ -61,7 +61,7 @@
   z-index: 8;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   gap: 6px;
   font-family: var(--mono);
   font-size: 12px;
@@ -74,6 +74,7 @@
   pointer-events: auto;
 }
 #ship-view-choices, #cockpit-zoom { display: flex; }
+#ship-view-choices, #cockpit-zoom { flex-direction: column; align-items: stretch; }
 #ship-views button {
   position: relative;
   min-height: 44px;
@@ -103,6 +104,7 @@ body:has(#cockpit-frame:not([hidden])) .lbl { touch-action: none; }
 }
 @media (max-width: 1024px), (max-height: 540px) {
   #ship-views { flex-direction: row-reverse; align-items: center; }
+  #cockpit-zoom { flex-direction: row; }
   #ship-view-toggle {
     display: flex;
     align-items: center;
@@ -123,10 +125,11 @@ body:has(#cockpit-frame:not([hidden])) .lbl { touch-action: none; }
     position: absolute;
     top: calc(100% + 5px);
     right: 0;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
     gap: 2px;
   }
   #ship-view-toggle[aria-expanded="true"] + #ship-view-choices { display: grid; }
+  #ui:has(#ship-view-toggle[aria-expanded="true"]) #flight-lift { visibility: hidden; }
 }
 @media (max-width: 720px) {
   #ship-views {
