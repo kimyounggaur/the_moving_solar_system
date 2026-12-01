@@ -12,7 +12,8 @@
   pointer-events: auto;
 }
 #wind-toggle[aria-pressed="true"],
-#wind-field[aria-pressed="true"] {
+#wind-field[aria-pressed="true"],
+#wind-magnetosphere[aria-pressed="true"] {
   color: #d9f3ff;
   border-color: #7196a6;
   background: #18272c;
@@ -60,7 +61,9 @@
 #wind-legend { margin: 4px 0 6px; text-shadow: 0 1px 3px #000; }
 #wind-controls .wind-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 body.wind-overview .caption,
-body.wind-overview #obslog { visibility: hidden; }
+body.wind-overview #obslog,
+body.wind-magnetosphere .caption,
+body.wind-magnetosphere #obslog { visibility: hidden; }
 /* These existing menus occupy the same compact observation strip. */
 #ui:has(#ship-view-toggle[aria-expanded="true"]) #wind-controls,
 #ui:has(#panel.open) #wind-controls,
@@ -98,4 +101,26 @@ body.wind-overview #obslog { visibility: hidden; }
   #wind-legend { display: none; }
   #wind-controls .wind-heading { margin-bottom: 4px; }
   #wind-explanation { max-height: 24dvh; }
+}
+
+.magnetosphere-direction-label {
+  position: fixed;
+  z-index: 6;
+  padding: 3px 6px;
+  max-width: 150px;
+  border-radius: 4px;
+  color: #d5eaf4;
+  background: rgba(7, 12, 15, .86);
+  font: 12px var(--mono);
+  line-height: 1.4;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+.magnetosphere-direction-label[hidden] { display: none; }
+#magnetosphere-sun-label { color: #ffe1a0; }
+#ui:has(#ship-view-toggle[aria-expanded="true"]) .magnetosphere-direction-label,
+#ui:has(#panel.open) .magnetosphere-direction-label,
+#ui:has(#kbd-help.show) .magnetosphere-direction-label { visibility: hidden; }
+@media (max-width: 720px) {
+  .magnetosphere-direction-label { font-size: 11px; }
 }
