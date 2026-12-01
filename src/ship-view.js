@@ -5,6 +5,11 @@ import { createShipThrusters } from './ship-thrusters.js';
 
 const DEFAULT_FOV = 50;
 const TRANSITION_MS = 240;
+const FORWARD_PITCH = THREE.MathUtils.degToRad(6);
+const LIFT_PITCH = THREE.MathUtils.degToRad(18);
+const MAX_PITCH = THREE.MathUtils.degToRad(20);
+const TURN_BANK = THREE.MathUtils.degToRad(22);
+const controlAxis = value => Number.isFinite(value) ? THREE.MathUtils.clamp(value, -1, 1) : 0;
 
 // Model length is one, with its nose along local −Z and canopy along +Y.
 function viewpoint(behind, above, ahead, fov) {
@@ -23,8 +28,13 @@ const VIEWS = [
 
 export function createShipView({ scene, camera, reduceMotion, cameraArmFraction = () => 1 }) {
   const observation = new THREE.PerspectiveCamera(DEFAULT_FOV, camera.aspect, camera.near, camera.far);
-  const ship = createShipModel();
-  const thrusters = createShipThrusters({ ship, reduceMotion });
+  const ship = new THREE.Group();
+  ship.name = 'Survey vessel';
+  const attitude = createShipModel();
+  attitude.name = 'Spacecraft attitude';
+  attitude.rotation.order = 'YXZ';
+  ship.add(attitude);
+  const thrusters = createShipThrusters({ ship: attitude, reduceMotion });
   ship.scale.setScalar(SHIP_LENGTH);
   ship.visible = false;
   scene.add(ship);
@@ -33,25 +43,34 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
   // when the ship covers many hull lengths during the 240 ms transition.
   const localEye = new THREE.Vector3();
   const localRotation = new THREE.Quaternion();
+  const cockpitRotation = new THREE.Quaternion();
+  const cockpitEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   let mode = 4;
   let cockpitFov = DEFAULT_FOV;
   let transition = null;
+  let lastUpdate = null;
 
   function renderPose(now) {
     if (mode === 4) return;
     const view = VIEWS[mode];
+    // Chase cameras keep their horizon while the hull banks. The cockpit
+    // shares a small part of the hull's attitude for a gentle steering cue.
+    const targetRotation = mode === 1 ? cockpitRotation.setFromEuler(cockpitEuler.set(
+      reduceMotion ? 0 : attitude.rotation.x * 0.35, 0,
+      reduceMotion ? 0 : attitude.rotation.z * 0.25,
+    )) : view.rotation;
     const targetFov = mode === 1 ? cockpitFov : view.fov;
     let fov = targetFov;
     if (transition) {
       const t = THREE.MathUtils.clamp((now - transition.start) / TRANSITION_MS, 0, 1);
       const k = t * t * (3 - 2 * t);
       localEye.lerpVectors(transition.eye, view.offset, k);
-      localRotation.slerpQuaternions(transition.rotation, view.rotation, k);
+      localRotation.slerpQuaternions(transition.rotation, targetRotation, k);
       fov = THREE.MathUtils.lerp(transition.fov, targetFov, k);
       if (t === 1) transition = null;
     } else {
       localEye.copy(view.offset);
-      localRotation.copy(view.rotation);
+      localRotation.copy(targetRotation);
     }
 
     observation.position.copy(localEye).applyQuaternion(ship.quaternion).add(ship.position);
@@ -91,7 +110,20 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
     }
     ship.position.copy(pose.position);
     ship.quaternion.copy(pose.quaternion);
-    thrusters.update(now, mode === 4 || pose.parked ? {} : input);
+    const instant = Number.isFinite(now) ? now : lastUpdate ?? 0;
+    const dt = lastUpdate === null ? 0 : THREE.MathUtils.clamp((instant - lastUpdate) / 1000, 0, 0.05);
+    lastUpdate = instant;
+    const effectiveInput = mode === 4 || pose.parked || pose.anchorId ? {} : input;
+    if (mode !== 4 && !pose.parked) {
+      const forward = controlAxis(effectiveInput.forward);
+      const lift = controlAxis(effectiveInput.lift);
+      const turn = controlAxis(effectiveInput.turn);
+      const pitch = THREE.MathUtils.clamp(lift * LIFT_PITCH - forward * FORWARD_PITCH, -MAX_PITCH, MAX_PITCH);
+      const response = reduceMotion ? 6 : 10;
+      attitude.rotation.x = THREE.MathUtils.damp(attitude.rotation.x, pitch, response, dt);
+      attitude.rotation.z = THREE.MathUtils.damp(attitude.rotation.z, -turn * TURN_BANK, response, dt);
+    }
+    thrusters.update(now, effectiveInput);
     renderPose(now);
   }
 
