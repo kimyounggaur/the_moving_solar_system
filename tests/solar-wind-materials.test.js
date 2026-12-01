@@ -27,11 +27,18 @@ test('one instanced marker draw carries independent world endpoints and CSS sizi
   assert.equal(geometry.instanceCount, 0);
   assert.equal(geometry.attributes.position.count, 4);
   assert.equal(geometry.index.count, 6);
-  for (const name of ['windHead', 'windTail', 'windSize', 'windAlpha', 'windShape', 'windTrail']) {
+  for (const name of ['windHead', 'windTail', 'windSize', 'windAlpha', 'windShape', 'windTrail', 'windPalette', 'windLimit']) {
     assert.equal(geometry.attributes[name].count, 686);
     assert.equal(geometry.attributes[name].isInstancedBufferAttribute, true);
     assert.equal(geometry.attributes[name].usage, THREE.DynamicDrawUsage);
   }
+  // Legacy callers populate only the original attributes; zero defaults preserve
+  // the cool palette and the shared maximum trail length for those callers.
+  assert.ok(geometry.attributes.windPalette.array.every(value => value === 0));
+  assert.ok(geometry.attributes.windLimit.array.every(value => value === 0));
+  assert.ok(material.uniforms.windGoldColor.value.r > material.uniforms.windGoldColor.value.g);
+  assert.ok(material.uniforms.windGoldColor.value.g > material.uniforms.windGoldColor.value.b);
+  assert.ok(material.uniforms.windColor.value.b > material.uniforms.windColor.value.r);
   assert.equal(material.uniforms.windAtlas, atlas.uniforms.windAtlas);
   assert.equal(material.uniforms.windAtlasReady, atlas.uniforms.windAtlasReady);
   assert.equal(material.depthTest, true);
