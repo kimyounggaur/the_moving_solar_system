@@ -12,6 +12,8 @@ export const BODIES = [
     facts: ['분류: 주계열성(황색 왜성)', '반지름: 약 69만 6천 킬로미터(지구의 약 109배)', '광구 표면 온도: 섭씨 약 5,500도', '자전: 적도에서 약 25일(위도에 따라 다름)'],
     highlights: [
       { id: 'surface', title: '표면 관찰', desc: '광구와 쌀알 조직의 무늬를 가까이에서 살펴봅니다.', camDir: 'detail' },
+      { id: 'prominence', title: '홍염 관찰', desc: '표면에 두 발점이 닿은 플라즈마 아치를 옆에서 살펴봅니다.', camDir: 'prominence' },
+      { id: 'activity', title: '활동 영역 보기', desc: '흑점 주변과 플레어가 밝아지는 영역을 관찰합니다.', camDir: 'activity' },
     ],
     sources: ['미국 항공우주국 태양 자료', '솔라시스템스코프 고해상도 표면 그림'],
     more: [{ t: '미국 항공우주국 · 태양', u: 'https://science.nasa.gov/sun/' }],
