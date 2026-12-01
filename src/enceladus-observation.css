@@ -1,0 +1,87 @@
+#enceladus-observation {
+  position: fixed;
+  z-index: 7;
+  color: #e2eefa;
+  font: 12px/1.5 var(--mono);
+  pointer-events: none;
+}
+#enceladus-observation[hidden],
+#enceladus-observation [hidden] { display: none; }
+#enceladus-observation .enceladus-copy {
+  width: fit-content;
+  max-width: min(480px, 100%);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(8, 15, 21, .91);
+}
+#enceladus-observation-title { color: #d2ebff; font-size: 13px; }
+#enceladus-observation p { margin: 2px 0 0; }
+#enceladus-observation .enceladus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+#enceladus-observation button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  color: #e2edf5;
+  background: rgba(10, 16, 20, .94);
+  white-space: nowrap;
+  font: inherit;
+  pointer-events: auto;
+}
+#enceladus-observation button:hover,
+#enceladus-observation button[aria-pressed="true"],
+#enceladus-exit { border-color: #6d9dbc; }
+#enceladus-observation button:focus-visible { outline: 2px solid #bce3ff; outline-offset: 2px; }
+#enceladus-observation .enceladus-layers {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+#enceladus-observation .enceladus-layers[hidden] { display: none; }
+.enceladus-layers li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: #dbe9f0;
+}
+.enceladus-layers li:nth-child(2)::before { background: #54c5db; }
+.enceladus-layers li:nth-child(3)::before { background: #a68673; }
+#enceladus-observation .enceladus-pin {
+  position: fixed;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  background: rgba(9, 14, 18, .88);
+}
+body.enceladus-view .caption,
+body.enceladus-view #obslog,
+body.enceladus-view #wind-controls { visibility: hidden; }
+#ui:has(#panel.open) #enceladus-observation,
+#ui:has(#kbd-help.show) #enceladus-observation,
+#ui:has(#ship-view-toggle[aria-expanded="true"]) #enceladus-observation { visibility: hidden; }
+@media (max-width: 720px) {
+  #enceladus-observation { font-size: 11px; }
+  #enceladus-observation button { padding-inline: 7px; }
+  #enceladus-observation-title { font-size: 12px; }
+}
+@media (max-height: 460px) {
+  #enceladus-observation .enceladus-summary { display: none; }
+  #enceladus-observation[data-mode="interior"] .enceladus-summary,
+  #enceladus-observation[data-mode="e-ring"] .enceladus-summary {
+    display: block;
+    font-size: 10px;
+  }
+}
