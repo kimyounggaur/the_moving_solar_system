@@ -23,6 +23,9 @@ import { createAudioUI } from './audio-ui.js';
 import { createNeptuneRings } from './neptune-rings.js';
 import { fitNeptuneView, applyNeptuneViewOffset } from './neptune-camera.js';
 import './neptune-ui.css';
+import { createSaturnRingDetail } from './saturn-ring-detail.js';
+import { createSaturnRingPose, constrainSaturnRingCamera } from './saturn-ring-camera.js';
+import './saturn-ring-ui.css';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -44,6 +47,7 @@ const VIEW_NAMES = {
   polar: '극지', limb: '가장자리', detail: '세부 관찰', nightside: '밤쪽',
   heart: '하트 지형', pair: '둘 함께 보기', prominence: '홍염 관찰', activity: '활동 영역',
   'neptune-rings': '고리 전체 보기', 'neptune-adams': '애덤스 고리의 호',
+  'saturn-ring-close': '고리 입자 확대',
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
@@ -224,6 +228,8 @@ function updateSolarVisuals(view) {
 const sysGroup = new THREE.Group();
 scene.add(sysGroup);
 const nodes = {};
+let saturnDetail = null;
+let saturnSafeRect = null;
 let atmoMesh = null;
 const orbitLines = [];
 const hitMeshes = [];
@@ -294,6 +300,12 @@ for (const cfg of BODIES) {
       const ring = makeSaturnRing(cfg.R * K, t);
       tiltG.add(ring);
       nodes.saturn.ring = ring;
+      try {
+        saturnDetail = createSaturnRingDetail({ radius: cfg.R * K, frame: tiltG,
+          ring, texture: t, mobile: isMobile, reduceMotion });
+      } catch (error) {
+        console.warn('토성 고리의 근접 표시를 준비하지 못했습니다.', error);
+      }
     }), '토성 고리');
     holder.add(tiltG);
     nodes.saturn.tiltG = tiltG;
@@ -513,7 +525,10 @@ function focusPoint(node = focused?.node, localTarget = focused?.localTarget) {
 function isNeptuneRingView() {
   return !isFlightView() && !!focused?.neptunePreset;
 }
-function neptuneViewRect() {
+function isSaturnRingCloseView() {
+  return !isFlightView() && !!focused?.saturnClose;
+}
+function observationViewRect() {
   const mobile = innerWidth <= 720;
   const topbar = document.querySelector('.topbar').getBoundingClientRect();
   const views = document.getElementById('ship-views');
@@ -535,7 +550,7 @@ function neptuneViewRect() {
 }
 function fitNeptuneObservation(preset, preserve = false) {
   document.body.classList.add('neptune-ring-view');
-  neptuneSafeRect = neptuneViewRect();
+  neptuneSafeRect = observationViewRect();
   const localOffset = preserve ? focused.localOffset ?? neptuneRings.frame.worldToLocal(camera.position.clone())
     .sub(focused.localTarget) : undefined;
   const pose = fitNeptuneView({ camera, frame: neptuneRings.frame, radius: nodes.neptune.cfg.R * K,
@@ -546,12 +561,53 @@ function fitNeptuneObservation(preset, preserve = false) {
   controls.minDistance = pose.minDistance;
   flyCamTo(pose.worldPosition, pose.worldTarget, preserve ? (camAnim ? 500 : 0) : 850);
 }
-function refitNeptuneObservation() {
+function fitSaturnObservation(preserve = false) {
+  document.body.classList.add('saturn-ring-close-view');
+  saturnSafeRect = observationViewRect();
+  const frame = nodes.saturn.tiltG;
+  const localOffset = preserve ? focused.localOffset ?? frame.worldToLocal(camera.position.clone())
+    .sub(focused.localTarget) : undefined;
+  const pose = createSaturnRingPose({ camera, frame, radius: nodes.saturn.cfg.R * K,
+    safeRect: saturnSafeRect, viewportWidth: innerWidth, viewportHeight: innerHeight,
+    localTarget: focused.localTarget, localOffset });
+  focused.localTarget = pose.localTarget;
+  focused.prev.copy(focusPoint());
+  focused.saturnEye = pose.localEye.clone();
+  controls.minDistance = pose.minDistance;
+  controls.maxDistance = pose.maxDistance;
+  flyCamTo(pose.worldPosition, pose.worldTarget, 0);
+}
+function guardSaturnCamera() {
+  if (!isSaturnRingCloseView()) return;
+  const pose = constrainSaturnRingCamera({ camera, frame: nodes.saturn.tiltG,
+    radius: nodes.saturn.cfg.R * K, localTarget: focused.localTarget,
+    previousLocalEye: focused.saturnEye });
+  focused.saturnEye.copy(pose.localEye);
+  if (!focused.localOffset) focused.localOffset = pose.localOffset.clone();
+  else focused.localOffset.copy(pose.localOffset);
+}
+function refitObservationViews() {
   if (isNeptuneRingView()) fitNeptuneObservation(focused.neptunePreset, true);
+  else if (isSaturnRingCloseView()) fitSaturnObservation(true);
 }
 function updateNeptuneVisuals(view) {
   const visible = !currentId || currentId === 'neptune' || isFlightView();
   neptuneRings.update(view, innerHeight, { visible: visible && isInView(nodes.neptune.body) });
+}
+function updateSaturnVisuals(view) {
+  if (!saturnDetail) return;
+  try {
+    const visible = !currentId || currentId === 'saturn' || isFlightView();
+    saturnDetail.update({ camera: view, shipPosition: isFlightView() ? flight.position : null,
+      time: simOrbit, visible: visible && isInView(nodes.saturn.ring), height: innerHeight,
+      pixelRatio: renderer.getPixelRatio(), mobile: isMobile || innerWidth <= 720, quality });
+  } catch (error) {
+    console.warn('토성 고리의 근접 표시를 정리했습니다.', error);
+    nodes.saturn.ring.userData.detailMask.set({ detail: 0 });
+    saturnDetail.dispose();
+    saturnDetail = null;
+    invalidateScene();
+  }
 }
 function safeViewDistance(radius) {
   const side = innerWidth > 720 ? Math.max(180, panelMode ? panel.getBoundingClientRect().width + 20 : 180) : 16;
@@ -604,6 +660,7 @@ controls.addEventListener('end', () => {
     focused.localOffset = focused.node.body.worldToLocal(camera.position.clone()).sub(focused.localTarget);
   }
 });
+controls.addEventListener('change', guardSaturnCamera);
 
 /* ================= 选择 / 总览 ================= */
 let currentId = null;
@@ -617,9 +674,13 @@ function setSolo(id) {
   const wideView = isFlightView();
   document.body.classList.toggle('pluto-pair-view', !wideView && !!focused?.pair);
   document.body.classList.toggle('neptune-ring-view', isNeptuneRingView());
+  document.body.classList.toggle('saturn-ring-close-view', isSaturnRingCloseView());
   if (isNeptuneRingView()) {
-    neptuneSafeRect = neptuneViewRect();
+    neptuneSafeRect = observationViewRect();
     applyNeptuneViewOffset(camera, neptuneSafeRect, innerWidth, innerHeight);
+  } else if (isSaturnRingCloseView()) {
+    saturnSafeRect = observationViewRect();
+    applyNeptuneViewOffset(camera, saturnSafeRect, innerWidth, innerHeight);
   } else if (wideView || !focused?.pair || innerWidth > 720) camera.clearViewOffset();
   else safeViewDistance((PLUTO_CONFIG.separation + PLUTO_CONFIG.plutoRadius + PLUTO_CONFIG.charonRadius) / 2);
   const isMoon = id === 'moon' && !wideView;
@@ -648,7 +709,7 @@ function changeView(mode, immediate = false, alignFree = true) {
   controls.enabled = mode === 4;
   setSolo(currentId);
   shipUI.update(mode, shipView.cockpitFov);
-  if (mode === 4 && alignFree) refitNeptuneObservation();
+  if (mode === 4 && alignFree) refitObservationViews();
   syncAudioEvents();
 }
 
@@ -708,6 +769,12 @@ function observeBody(n, preset) {
   camera.clearViewOffset();
   focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
   controls.minDistance = .01;
+  controls.maxDistance = 300;
+  if (n.cfg.id === 'saturn' && preset === 'saturn-ring-close') {
+    focused = { node: { cfg: n.cfg, body: n.tiltG }, prev: new THREE.Vector3(), saturnClose: true };
+    fitSaturnObservation();
+    return;
+  }
   if (n.cfg.id === 'neptune' && ['neptune-rings', 'neptune-adams'].includes(preset)) {
     focused = { node: neptuneRingNode, prev: new THREE.Vector3(), neptunePreset: preset };
     fitNeptuneObservation(preset);
@@ -808,6 +875,7 @@ function overview() {
     }
     closePanel();
     controls.minDistance = .01;
+    controls.maxDistance = 300;
     const extent = PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
     const position = new THREE.Vector3(0, 6.5, 13.5).normalize().multiplyScalar(safeViewDistance(extent));
     flyCamTo(position, new THREE.Vector3());
@@ -964,6 +1032,7 @@ function syncUI(cfg) {
       elDetails.style.display = 'none';
     }
     if (isNeptuneRingView()) fitNeptuneObservation(focused.neptunePreset);
+    else if (isSaturnRingCloseView()) fitSaturnObservation();
   });
 }
 
@@ -992,7 +1061,7 @@ function openPanel(mode) {
   });
   renderPanel();
   document.getElementById('close-panel').focus({ preventScroll: true });
-  refitNeptuneObservation();
+  refitObservationViews();
   switchCue(changed);
 }
 function closePanel() {
@@ -1008,7 +1077,7 @@ function closePanel() {
     panelReturnFocus.focus({ preventScroll: true });
   }
   panelReturnFocus = null;
-  if (changed) refitNeptuneObservation();
+  if (changed) refitObservationViews();
   switchCue(changed);
 }
 document.getElementById('close-panel').onclick = closePanel;
@@ -1147,6 +1216,13 @@ function renderDetailsPanel(cfg) {
       if (captureMode) window.__render();
     };
   }
+  if (cfg.id === 'saturn') {
+    const info = document.createElement('section');
+    info.id = 'saturn-ring-info';
+    info.innerHTML = `<p>고리의 대부분은 물얼음입니다. 얼음 조각 사이에 암석 조각과 미세한 먼지가 섞여 있습니다.</p>
+      <p class="kv">입자의 모양을 알아보기 쉽도록 크기와 간격을 조정했습니다.</p>`;
+    hl.after(info);
+  }
 }
 
 elDetails.onclick = () => {
@@ -1157,7 +1233,7 @@ elDetails.onclick = () => {
 
 /* 观察重点 */
 function runHighlight(cfg, h) {
-  if (cfg.id === 'neptune' && h.id.startsWith('neptune-')) {
+  if ((cfg.id === 'neptune' && h.id.startsWith('neptune-')) || h.id === 'saturn-ring-close') {
     const active = currentHl !== h.id;
     audioAction(() => {
       if (innerWidth <= 720) closePanel();
@@ -1195,7 +1271,7 @@ function setNavStates() {
   navBodies.setAttribute('aria-expanded', selector.classList.contains('hidden') ? 'false' : 'true');
 }
 navOverview.onclick = () => { overview(); setNavStates(); };
-navBodies.onclick = () => { selector.classList.toggle('hidden'); setNavStates(); refitNeptuneObservation(); switchCue(); };
+navBodies.onclick = () => { selector.classList.toggle('hidden'); setNavStates(); refitObservationViews(); switchCue(); };
 navSettings.onclick = () => {
   if (panelMode === 'settings') { closePanel(); }
   else openPanel('settings');
@@ -1511,6 +1587,7 @@ function frame(now) {
     focused.prev.copy(_v2);
   }
   controls.update();
+  guardSaturnCamera();
   if (focused?.localOffset && !followHold) {
     focused.localOffset.copy(focused.node.body.worldToLocal(camera.position.clone())).sub(focused.localTarget);
   }
@@ -1550,6 +1627,7 @@ function frame(now) {
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
+  updateSaturnVisuals(view);
   solarUI.update(!playing || !timeScale);
   const demo = solarActivity.demo;
   audio.setSolarDemo({ ...demo, audible: !!demo && currentId === 'sun' &&
@@ -1619,7 +1697,7 @@ addEventListener('resize', () => {
     focused.localOffset.setLength(safeViewDistance(extent));
     camera.position.copy(pairAnchor.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
   }
-  refitNeptuneObservation();
+  refitObservationViews();
   if (captureMode) {
     controls.update();
     camera.updateMatrixWorld();
@@ -1630,14 +1708,17 @@ addEventListener('resize', () => {
 
 /* ================= 钩子 ================= */
 window.__render = () => {
+  guardSaturnCamera();
   const view = activeCamera();
   view.updateMatrixWorld();
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
+  updateSaturnVisuals(view);
   renderer.render(scene, view);
 };
 window.__views = {
+  saturnClose: () => select('saturn', 'saturn-ring-close'),
   neptuneRings: () => select('neptune', 'neptune-rings'),
   neptuneAdams: () => select('neptune', 'neptune-adams'),
   pluto: () => select('pluto', 'default'),
@@ -1668,6 +1749,9 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  saturnDetail: { ...(saturnDetail?.getState() ?? {}), safeRect: saturnSafeRect,
+    frameMatrix: nodes.saturn.tiltG.matrixWorld.toArray(),
+    cameraLocal: isSaturnRingCloseView() ? nodes.saturn.tiltG.worldToLocal(camera.position.clone()).toArray() : null },
   neptune: {
     emphasis: neptuneEmphasis, preset: focused?.neptunePreset ?? null,
     frameMatrix: neptuneRings.frame.matrixWorld.toArray(),
@@ -1722,10 +1806,12 @@ function renderStill(t = simOrbit) {
     focused.prev.copy(p);
   }
   controls.update();
+  guardSaturnCamera();
   camera.updateMatrixWorld();
   updateSolarVisuals(camera);
   updatePlutoVisuals(camera);
   updateNeptuneVisuals(camera);
+  updateSaturnVisuals(camera);
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);

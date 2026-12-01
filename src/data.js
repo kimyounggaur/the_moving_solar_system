@@ -108,10 +108,12 @@ export const BODIES = [
     facts: ['반지름: 약 58,232 킬로미터(지구의 약 9.4배)', '자전 주기: 약 10.7시간', '공전 주기: 약 29.4 지구년', '특징: 얼음 고리, 낮은 밀도, 수많은 위성'],
     highlights: [
       { id: 'rings', title: '고리의 층', desc: '고리의 층과 틈을 비스듬히 관찰합니다.', camDir: 'terminator' },
+      { id: 'saturn-ring-close', title: '고리 입자 확대', desc: '가까운 얼음 조각과 얇은 먼지층을 관찰합니다.', camDir: 'saturn-ring-close' },
       { id: 'tilt', title: '기울어진 고리와 극지방', desc: '비스듬한 위에서 27도 기울어진 고리를 봅니다.', camDir: 'polar' },
     ],
     sources: ['미국 항공우주국 토성 자료', '솔라시스템스코프 표면 및 고리 그림'],
-    more: [{ t: '미국 항공우주국 · 토성', u: 'https://science.nasa.gov/saturn/' }],
+    more: [{ t: '미국 항공우주국 · 토성', u: 'https://science.nasa.gov/saturn/' },
+      { t: '카시니 · 토성 고리', u: 'https://science.nasa.gov/mission/cassini/science/rings/' }],
   },
   {
     id: 'uranus', cn: '천왕성', en: '천왕성', type: 'gas', kind: '행성', R: 2.5, orbitD: 130, dia: '50,724 킬로미터', au: '19.2 천문단위',
