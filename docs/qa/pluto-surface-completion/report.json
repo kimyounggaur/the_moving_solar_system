@@ -1,0 +1,879 @@
+{
+  "date": "2026-12-01T16:39:46.463Z",
+  "passed": true,
+  "browser": "158.0.8127.0",
+  "baseline": {
+    "report": "/tmp/pluto-surface-baseline/report.json",
+    "date": "2026-12-01T16:33:25.057Z",
+    "results": {
+      "pluto": {
+        "high": {
+          "width": 2048,
+          "height": 1024,
+          "source": "/assets/pluto/2k_pluto.webp",
+          "flipY": true,
+          "offset": [
+            0.75,
+            0
+          ],
+          "wrap": [
+            1000,
+            1001
+          ]
+        },
+        "statistics": {
+          "width": 2048,
+          "height": 1024,
+          "lowerHalfNearOldFill": 0.599116325378418,
+          "rows": [
+            {
+              "yFraction": 0.85,
+              "mean": 118.66666666666325,
+              "std": 3.424815986363683e-12
+            },
+            {
+              "yFraction": 0.95,
+              "mean": 118.66666666666325,
+              "std": 3.424815986363683e-12
+            }
+          ],
+          "southSeamMeanAbsChannel": 0.3026070763500931
+        },
+        "views": [
+          {
+            "name": "south-pole",
+            "longitude": 0,
+            "latitude": -89,
+            "camera": [
+              -21.381601135786674,
+              -4.500373910805146,
+              14.601669719697155
+            ],
+            "up": [
+              0.3090169943749475,
+              0.6526143345961953,
+              0.6918114103330755
+            ],
+            "center": [
+              -21.382050110544313,
+              -4.561870058621895,
+              14.657781970813712
+            ],
+            "quaternion": [
+              0.145383662797784,
+              0.36463390602762447,
+              0.9179163211985144,
+              0.05775233712953485
+            ],
+            "radius": 0.023125,
+            "rendering": {
+              "glError": 0,
+              "calls": 3,
+              "lost": false
+            }
+          }
+        ]
+      },
+      "charon": {
+        "high": {
+          "width": 2048,
+          "height": 1024,
+          "source": "/assets/pluto/2k_charon.webp",
+          "flipY": true,
+          "offset": [
+            0.25,
+            0
+          ],
+          "wrap": [
+            1000,
+            1001
+          ]
+        },
+        "statistics": {
+          "width": 2048,
+          "height": 1024,
+          "lowerHalfNearOldFill": 0.7135887145996094,
+          "rows": [
+            {
+              "yFraction": 0.85,
+              "mean": 121.66666666666309,
+              "std": 3.581135388230905e-12
+            },
+            {
+              "yFraction": 0.95,
+              "mean": 121.66666666666309,
+              "std": 3.581135388230905e-12
+            }
+          ],
+          "southSeamMeanAbsChannel": 0
+        },
+        "views": [
+          {
+            "name": "south-pole",
+            "longitude": 0,
+            "latitude": -89,
+            "camera": [
+              -21.264852629808228,
+              -4.283480731667302,
+              14.891027814159177
+            ],
+            "up": [
+              -0.3090169943749475,
+              -0.6526143345961953,
+              -0.6918114103330755
+            ],
+            "center": [
+              -21.26462365268183,
+              -4.313876611475341,
+              14.92067030674028
+            ],
+            "quaternion": [
+              0.9179163211985144,
+              -0.05775233712953485,
+              -0.145383662797784,
+              0.36463390602762447
+            ],
+            "radius": 0.01179375,
+            "rendering": {
+              "glError": 0,
+              "calls": 2,
+              "lost": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "resultSources": {
+    "pluto": "/tmp/pluto-surface-pluto-final/report.json",
+    "heart": "/tmp/pluto-surface-pluto-final/report.json",
+    "charon": "/tmp/pluto-surface-charon-final/report.json",
+    "pair": "/tmp/pluto-surface-charon-final/report.json",
+    "mobile": "/tmp/pluto-surface-mobile/report.json"
+  },
+  "results": {
+    "pluto": {
+      "high": {
+        "width": 2048,
+        "height": 1024,
+        "source": "/assets/pluto/2k_pluto.webp",
+        "flipY": true,
+        "offset": [
+          0.75,
+          0
+        ],
+        "wrap": [
+          1000,
+          1001
+        ]
+      },
+      "statistics": {
+        "width": 2048,
+        "height": 1024,
+        "lowerHalfNearOldFill": 0.0015249252319335938,
+        "rows": [
+          {
+            "yFraction": 0.85,
+            "mean": 131.41031901041697,
+            "std": 20.35006643350054
+          },
+          {
+            "yFraction": 0.95,
+            "mean": 139.61490885416782,
+            "std": 13.568752205218548
+          }
+        ],
+        "southFlatTileShare": 0,
+        "southSeamMeanAbsChannel": 11.795158286778399
+      },
+      "views": [
+        {
+          "name": "south-pole",
+          "longitude": 0,
+          "latitude": -89,
+          "camera": [
+            -21.381601135786674,
+            -4.500373910805146,
+            14.601669719697155
+          ],
+          "up": [
+            0.3090169943749475,
+            0.6526143345961953,
+            0.6918114103330755
+          ],
+          "center": [
+            -21.382050110544313,
+            -4.561870058621895,
+            14.657781970813712
+          ],
+          "quaternion": [
+            0.145383662797784,
+            0.36463390602762447,
+            0.9179163211985144,
+            0.05775233712953485
+          ],
+          "radius": 0.023125,
+          "rendering": {
+            "glError": 0,
+            "calls": 3,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-0",
+          "longitude": 0,
+          "latitude": -50,
+          "camera": [
+            -21.365513971971676,
+            -4.48055782500458,
+            14.651041104009668
+          ],
+          "up": [
+            0.3090169943749475,
+            0.6526143345961953,
+            0.6918114103330755
+          ],
+          "center": [
+            -21.382050110544313,
+            -4.561870058621895,
+            14.657781970813712
+          ],
+          "quaternion": [
+            0.145383662797784,
+            0.36463390602762447,
+            0.9179163211985144,
+            0.05775233712953485
+          ],
+          "radius": 0.023125,
+          "rendering": {
+            "glError": 0,
+            "calls": 3,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-90",
+          "longitude": 90,
+          "latitude": -50,
+          "camera": [
+            -21.432943111997762,
+            -4.504133480944691,
+            14.626049455924667
+          ],
+          "up": [
+            0.3090169943749475,
+            0.6526143345961953,
+            0.6918114103330755
+          ],
+          "center": [
+            -21.382050110544313,
+            -4.561870058621895,
+            14.657781970813712
+          ],
+          "quaternion": [
+            0.145383662797784,
+            0.36463390602762447,
+            0.9179163211985144,
+            0.05775233712953485
+          ],
+          "radius": 0.023125,
+          "rendering": {
+            "glError": 0,
+            "calls": 3,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-180",
+          "longitude": 180,
+          "latitude": -50,
+          "camera": [
+            -21.39858624911695,
+            -4.550403310966926,
+            14.577000584843157
+          ],
+          "up": [
+            0.3090169943749475,
+            0.6526143345961953,
+            0.6918114103330755
+          ],
+          "center": [
+            -21.382050110544313,
+            -4.561870058621895,
+            14.657781970813712
+          ],
+          "quaternion": [
+            0.145383662797784,
+            0.36463390602762447,
+            0.9179163211985144,
+            0.05775233712953485
+          ],
+          "radius": 0.023125,
+          "rendering": {
+            "glError": 0,
+            "calls": 3,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-270",
+          "longitude": 270,
+          "latitude": -50,
+          "camera": [
+            -21.331157109090864,
+            -4.526827655026816,
+            14.601992232928158
+          ],
+          "up": [
+            0.3090169943749475,
+            0.6526143345961953,
+            0.6918114103330755
+          ],
+          "center": [
+            -21.382050110544313,
+            -4.561870058621895,
+            14.657781970813712
+          ],
+          "quaternion": [
+            0.145383662797784,
+            0.36463390602762447,
+            0.9179163211985144,
+            0.05775233712953485
+          ],
+          "radius": 0.023125,
+          "rendering": {
+            "glError": 0,
+            "calls": 3,
+            "lost": false
+          }
+        }
+      ],
+      "standard": {
+        "width": 1024,
+        "height": 512,
+        "source": "/assets/system/tex/pluto.webp",
+        "flipY": true,
+        "offset": [
+          0.75,
+          0
+        ],
+        "wrap": [
+          1000,
+          1001
+        ]
+      }
+    },
+    "charon": {
+      "high": {
+        "width": 2048,
+        "height": 1024,
+        "source": "/assets/pluto/2k_charon.webp",
+        "flipY": true,
+        "offset": [
+          0.25,
+          0
+        ],
+        "wrap": [
+          1000,
+          1001
+        ]
+      },
+      "statistics": {
+        "width": 2048,
+        "height": 1024,
+        "lowerHalfNearOldFill": 0.09337806701660156,
+        "rows": [
+          {
+            "yFraction": 0.85,
+            "mean": 132.13720703124994,
+            "std": 13.98687614081472
+          },
+          {
+            "yFraction": 0.95,
+            "mean": 134.20393880208377,
+            "std": 5.4149456102100055
+          }
+        ],
+        "southFlatTileShare": 0,
+        "southFlatTileLatitudeRows": [
+          0.8,
+          0.94
+        ],
+        "southSeamMeanAbsChannel": 5.759776536312849
+      },
+      "views": [
+        {
+          "name": "south-pole",
+          "longitude": 0,
+          "latitude": -89,
+          "camera": [
+            -21.264852629808228,
+            -4.283480731667302,
+            14.891027814159177
+          ],
+          "up": [
+            -0.3090169943749475,
+            -0.6526143345961953,
+            -0.6918114103330755
+          ],
+          "center": [
+            -21.26462365268183,
+            -4.313876611475341,
+            14.92067030674028
+          ],
+          "quaternion": [
+            0.9179163211985144,
+            -0.05775233712953485,
+            -0.145383662797784,
+            0.36463390602762447
+          ],
+          "radius": 0.01179375,
+          "rendering": {
+            "glError": 0,
+            "calls": 2,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-0",
+          "longitude": 0,
+          "latitude": -50,
+          "camera": [
+            -21.273057083353876,
+            -4.308028570171308,
+            14.879471799895297
+          ],
+          "up": [
+            -0.3090169943749475,
+            -0.6526143345961953,
+            -0.6918114103330755
+          ],
+          "center": [
+            -21.26462365268183,
+            -4.313876611475341,
+            14.92067030674028
+          ],
+          "quaternion": [
+            0.9179163211985144,
+            -0.05775233712953485,
+            -0.145383662797784,
+            0.36463390602762447
+          ],
+          "radius": 0.01179375,
+          "rendering": {
+            "glError": 0,
+            "calls": 2,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-90",
+          "longitude": 90,
+          "latitude": -50,
+          "camera": [
+            -21.23866822194057,
+            -4.296004985641851,
+            14.892217540418647
+          ],
+          "up": [
+            -0.3090169943749475,
+            -0.6526143345961953,
+            -0.6918114103330755
+          ],
+          "center": [
+            -21.26462365268183,
+            -4.313876611475341,
+            14.92067030674028
+          ],
+          "quaternion": [
+            0.9179163211985144,
+            -0.05775233712953485,
+            -0.145383662797784,
+            0.36463390602762447
+          ],
+          "radius": 0.01179375,
+          "rendering": {
+            "glError": 0,
+            "calls": 2,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-180",
+          "longitude": 180,
+          "latitude": -50,
+          "camera": [
+            -21.256190222009785,
+            -4.272407372330511,
+            14.917232464670219
+          ],
+          "up": [
+            -0.3090169943749475,
+            -0.6526143345961953,
+            -0.6918114103330755
+          ],
+          "center": [
+            -21.26462365268183,
+            -4.313876611475341,
+            14.92067030674028
+          ],
+          "quaternion": [
+            0.9179163211985144,
+            -0.05775233712953485,
+            -0.145383662797784,
+            0.36463390602762447
+          ],
+          "radius": 0.01179375,
+          "rendering": {
+            "glError": 0,
+            "calls": 2,
+            "lost": false
+          }
+        },
+        {
+          "name": "south-longitude-270",
+          "longitude": 270,
+          "latitude": -50,
+          "camera": [
+            -21.29057908342309,
+            -4.284430956859967,
+            14.904486724146867
+          ],
+          "up": [
+            -0.3090169943749475,
+            -0.6526143345961953,
+            -0.6918114103330755
+          ],
+          "center": [
+            -21.26462365268183,
+            -4.313876611475341,
+            14.92067030674028
+          ],
+          "quaternion": [
+            0.9179163211985144,
+            -0.05775233712953485,
+            -0.145383662797784,
+            0.36463390602762447
+          ],
+          "radius": 0.01179375,
+          "rendering": {
+            "glError": 0,
+            "calls": 2,
+            "lost": false
+          }
+        }
+      ],
+      "standard": {
+        "width": 1024,
+        "height": 512,
+        "source": "/assets/system/tex/charon.webp",
+        "flipY": true,
+        "offset": [
+          0.25,
+          0
+        ],
+        "wrap": [
+          1000,
+          1001
+        ]
+      }
+    },
+    "heart": {
+      "state": {
+        "options": {
+          "haze": true,
+          "barycenter": false
+        },
+        "time": 12,
+        "center": [
+          -21.36930047373949,
+          -4.534944045194858,
+          14.686325204291922
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "plutoQuaternion": [
+          0.145383662797784,
+          0.36463390602762447,
+          0.9179163211985144,
+          0.05775233712953485
+        ],
+        "charonQuaternion": [
+          0.9179163211985144,
+          -0.05775233712953485,
+          -0.145383662797784,
+          0.36463390602762447
+        ],
+        "pair": false
+      },
+      "rendering": {
+        "glError": 0,
+        "calls": 4,
+        "lost": false
+      }
+    },
+    "pair": {
+      "state": {
+        "options": {
+          "haze": true,
+          "barycenter": false
+        },
+        "time": 12,
+        "center": [
+          -21.36930047373949,
+          -4.534944045194858,
+          14.686325204291922
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "plutoQuaternion": [
+          0.145383662797784,
+          0.36463390602762447,
+          0.9179163211985144,
+          0.05775233712953485
+        ],
+        "charonQuaternion": [
+          0.9179163211985144,
+          -0.05775233712953485,
+          -0.145383662797784,
+          0.36463390602762447
+        ],
+        "pair": true
+      },
+      "rendering": {
+        "glError": 0,
+        "calls": 5,
+        "lost": false
+      }
+    },
+    "mobile": {
+      "pluto": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390,
+        "text": "미관측 영역은 주변 지형을 참고한 시각화이며 실제 관측 지형이 아닙니다.",
+        "note": {
+          "left": 18,
+          "right": 372,
+          "top": 568.3125,
+          "bottom": 606.6875
+        },
+        "noteTopElement": "pluto-surface-note",
+        "buttons": [
+          {
+            "id": "pluto-observe-default",
+            "width": 174,
+            "height": 44,
+            "left": 18,
+            "right": 192
+          },
+          {
+            "id": "pluto-observe-heart",
+            "width": 174,
+            "height": 44,
+            "left": 198,
+            "right": 372
+          },
+          {
+            "id": "pluto-observe-charon",
+            "width": 174,
+            "height": 44,
+            "left": 18,
+            "right": 192
+          },
+          {
+            "id": "pluto-observe-pair",
+            "width": 174,
+            "height": 44,
+            "left": 198,
+            "right": 372
+          },
+          {
+            "id": "pluto-barycenter",
+            "width": 174,
+            "height": 44,
+            "left": 18,
+            "right": 192
+          },
+          {
+            "id": "pluto-haze",
+            "width": 174,
+            "height": 44,
+            "left": 198,
+            "right": 372
+          }
+        ]
+      },
+      "charon": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390,
+        "text": "미관측 영역은 주변 지형을 참고한 시각화이며 실제 관측 지형이 아닙니다.",
+        "note": {
+          "left": 18,
+          "right": 372,
+          "top": 568.3125,
+          "bottom": 606.6875
+        },
+        "noteTopElement": "pluto-surface-note",
+        "buttons": [
+          {
+            "id": "pluto-observe-default",
+            "width": 174,
+            "height": 44,
+            "left": 18,
+            "right": 192
+          },
+          {
+            "id": "pluto-observe-heart",
+            "width": 174,
+            "height": 44,
+            "left": 198,
+            "right": 372
+          },
+          {
+            "id": "pluto-observe-charon",
+            "width": 174,
+            "height": 44,
+            "left": 18,
+            "right": 192
+          },
+          {
+            "id": "pluto-observe-pair",
+            "width": 174,
+            "height": 44,
+            "left": 198,
+            "right": 372
+          },
+          {
+            "id": "pluto-barycenter",
+            "width": 174,
+            "height": 44,
+            "left": 18,
+            "right": 192
+          },
+          {
+            "id": "pluto-haze",
+            "width": 174,
+            "height": 44,
+            "left": 198,
+            "right": 372
+          }
+        ]
+      }
+    }
+  },
+  "sourceAssets": [
+    {
+      "path": "public/assets/system/tex/pluto.webp",
+      "bytes": 106372,
+      "sha256": "ef576c77e08ae39ca49ffc23f94acabaa0c07f2cc69ffc27d87df57c9f875ab6"
+    },
+    {
+      "path": "public/assets/pluto/2k_pluto.webp",
+      "bytes": 387832,
+      "sha256": "b370e97d54f800c981cc9cf1a73def6ad8b66a6750f72ad833d85bd22f6d0f66"
+    },
+    {
+      "path": "public/assets/system/tex/charon.webp",
+      "bytes": 52806,
+      "sha256": "7606b6cf588b58d5b4340ccd0d63c880a6a13b193e1a00b0bb7827aa01920e62"
+    },
+    {
+      "path": "public/assets/pluto/2k_charon.webp",
+      "bytes": 161896,
+      "sha256": "30ff2509ee194611eba5ece512077877cb7beac747bb6ddd7510cf1bef6fc2f6"
+    }
+  ],
+  "errors": [],
+  "physics": {
+    "assertionsPassed": true,
+    "before": {
+      "pluto": {
+        "position": [
+          -21.382050110544313,
+          -4.561870058621895,
+          14.657781970813712
+        ],
+        "quaternion": [
+          0.145383662797784,
+          0.36463390602762447,
+          0.9179163211985144,
+          0.05775233712953485
+        ]
+      },
+      "charon": {
+        "position": [
+          -21.26462365268183,
+          -4.313876611475341,
+          14.92067030674028
+        ],
+        "quaternion": [
+          0.9179163211985144,
+          -0.05775233712953485,
+          -0.145383662797784,
+          0.36463390602762447
+        ]
+      }
+    },
+    "after": {
+      "pluto": {
+        "position": [
+          -21.382050110544313,
+          -4.561870058621895,
+          14.657781970813712
+        ],
+        "quaternion": [
+          0.145383662797784,
+          0.36463390602762447,
+          0.9179163211985144,
+          0.05775233712953485
+        ]
+      },
+      "charon": {
+        "position": [
+          -21.26462365268183,
+          -4.313876611475341,
+          14.92067030674028
+        ],
+        "quaternion": [
+          0.9179163211985144,
+          -0.05775233712953485,
+          -0.145383662797784,
+          0.36463390602762447
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Chromium SwiftShader, desktop1280×800 DPR1, not a physical GPU or mobile readability test.",
+    "Trusted UI starts exploration, selects bodies/presets and quality. The existing app frame clock is controlled.",
+    "South-pole and four longitude views explicitly position the existing free camera; body physics is not modified.",
+    "Flat-fill statistics inspect decoded texture pixels, not an assertion of observed terrain truth.",
+    "Mobile note/layout uses390×844 DPR1 Chromium emulation; physical phones/Safari are not tested.",
+    "Polar rows below94% are intentionally allowed soft convergence; uniform tile check covers80–94%.",
+    "Results combine unchanged Pluto/heart with the final refined Charon/pair, then mobile layout.",
+    "An initial harness run timed out at heart because closedpanel visible DOM was mistaken for open260ms transition; helper nowchecks panel.open. App runtime was unchanged."
+  ],
+  "screenshots": {
+    "baselinePluto": "/tmp/pluto-surface-baseline/pluto-high-south-pole.png",
+    "baselineCharon": "/tmp/pluto-surface-baseline/charon-high-south-pole.png",
+    "candidate": [
+      "/tmp/pluto-surface-pluto-final/pluto-high-south-pole.png",
+      "/tmp/pluto-surface-pluto-final/pluto-standard-south-pole.png",
+      "/tmp/pluto-surface-pluto-final/pluto-high-map-seam.png",
+      "/tmp/pluto-surface-pluto-final/pluto-heart.png",
+      "/tmp/pluto-surface-charon-final/charon-high-south-pole.png",
+      "/tmp/pluto-surface-charon-final/charon-standard-south-pole.png",
+      "/tmp/pluto-surface-charon-final/charon-high-map-seam.png",
+      "/tmp/pluto-surface-charon-final/pluto-charon-pair.png"
+    ],
+    "mobileInternal": "/tmp/pluto-surface-mobile/mobile-surface-note.png"
+  }
+}

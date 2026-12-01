@@ -156,7 +156,7 @@ export const PLUTO_BODIES = [
       { id: 'heart', title: '하트 지형 보기', desc: '밝은 톰보 영역과 스푸트니크 평원을 관찰합니다.', camDir: 'heart' },
       { id: 'pair', title: '둘 함께 보기', desc: '명왕성과 카론의 공통 중심 운동을 관찰합니다.', camDir: 'pair' },
     ],
-    sources: ['NASA/JHUAPL/SwRI 뉴허라이즌스 관측', '미관측 남쪽 구역은 중립색으로 보완', '크기·거리·시간은 관측용 모형 척도'],
+    sources: ['NASA/JHUAPL/SwRI 뉴허라이즌스 관측', '미관측 영역은 주변 지형을 참고한 시각화', '크기·거리·시간은 관측용 모형 척도'],
     more: [{ t: 'NASA · 명왕성', u: 'https://science.nasa.gov/dwarf-planets/pluto/facts/' }],
   },
   {
@@ -165,10 +165,10 @@ export const PLUTO_BODIES = [
     dia: '1,214 킬로미터', au: '명왕성의 위성', texStd: 'charon', tiers: ['standard', 'high'],
     brief: '북극의 붉은빛을 품고 명왕성과 서로 같은 면을 바라보는 위성입니다.',
     intro: '카론은 명왕성의 가장 큰 위성으로 지름이 명왕성의 약 절반입니다. 북극의 붉은 지형과 깊은 협곡을 살펴보세요. 둘은 약 6.4일마다 공통 무게중심을 한 바퀴 돕니다.',
-    facts: ['모천체 · 명왕성', '명왕성과의 중심 간격 · 약 19,600 킬로미터', '상호 조석 고정 · 서로 같은 면을 마주 봄', '지도의 관측 빈 구역은 낮은 세부 색상으로 보완'],
+    facts: ['모천체 · 명왕성', '명왕성과의 중심 간격 · 약 19,600 킬로미터', '상호 조석 고정 · 서로 같은 면을 마주 봄', '미관측 영역 · 주변 지형을 참고한 시각화'],
     highlights: [{ id: 'default', title: '카론 보기', desc: '북극의 붉은빛과 밝은 표면을 관찰합니다.', camDir: 'default' },
       { id: 'pair', title: '둘 함께 보기', desc: '명왕성과 카론을 한 화면에 담습니다.', camDir: 'pair' }],
-    sources: ['NASA/JHUAPL/SwRI 뉴허라이즌스 관측', 'JPL 전역 지도 · 관측 공백은 중립색으로 보완', '북극 색상은 관측 사진을 참고한 재구성'],
+    sources: ['NASA/JHUAPL/SwRI 뉴허라이즌스 관측', 'JPL 전역 지도 · 미관측 영역은 지형 참고 시각화', '북극 색상은 관측 사진을 참고한 재구성'],
     more: [{ t: 'NASA · 카론', u: 'https://science.nasa.gov/dwarf-planets/pluto/moons/charon/' }],
   },
 ];
