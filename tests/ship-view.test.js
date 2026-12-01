@@ -119,3 +119,54 @@ test('an obstruction trims the camera arm without moving the ship', () => {
   rig.setMode(1, 0);
   assert.deepEqual(rig.activeCamera.position, entry);
 });
+
+test('plasma follows effective control input and extinguishes on release and parking', () => {
+  const { rig, pose } = observeSaturn({ reduceMotion: true });
+  const root = rig.ship.getObjectByName('Ship plasma thrusters');
+  const active = () => root.children.filter(jet => jet.visible).map(jet => jet.name);
+  const initialPosition = pose.position.clone();
+  const initialQuaternion = pose.quaternion.clone();
+  rig.setMode(2, 0, true);
+  const cases = [
+    [{ forward: 1 }, ['main-left', 'main-right']],
+    [{ forward: -1 }, ['reverse-left', 'reverse-right']],
+    [{ turn: 1 }, ['main-left']],
+    [{ turn: -1 }, ['main-right']],
+    [{ lift: 1 }, ['lift-left', 'lift-right']],
+    [{ lift: -1 }, ['descent-left', 'descent-right']],
+  ];
+  for (const [input, jets] of cases) {
+    rig.update(100, pose, input);
+    assert.equal(root.visible, true);
+    assert.deepEqual(active(), jets);
+    rig.update(101, pose);
+    assert.equal(root.visible, false);
+    assert.deepEqual(active(), []);
+  }
+  rig.update(200, pose, { forward: 1, lift: 1 });
+  rig.setMode(3, 200, true);
+  assert.deepEqual(active(), ['main-left', 'main-right', 'lift-left', 'lift-right']);
+  rig.setMode(4, 210, true);
+  assert.equal(root.visible, false);
+  pose.parked = true;
+  rig.update(220, pose, { forward: 1 });
+  assert.deepEqual(active(), []);
+  assert.deepEqual(pose.position, initialPosition);
+  assert.deepEqual(pose.quaternion, initialQuaternion);
+});
+
+test('sustained plasma reuses its meshes and reduced motion keeps the glow steady', () => {
+  const { rig, pose } = observeSaturn({ reduceMotion: true });
+  const root = rig.ship.getObjectByName('Ship plasma thrusters');
+  rig.setMode(2, 0, true);
+  rig.update(0, pose, { forward: 1 });
+  const scale = root.children[0].scale.clone();
+  const meshes = [];
+  rig.ship.traverse(object => { if (object.isMesh) meshes.push(object); });
+  for (let i = 1; i <= 300; i++) rig.update(i * 16, pose, { forward: 1 });
+  assert.deepEqual(root.children[0].scale, scale);
+  assert.equal(root.children[0].children[0].material.uniforms.time.value, 0);
+  const after = [];
+  rig.ship.traverse(object => { if (object.isMesh) after.push(object); });
+  assert.deepEqual(after, meshes);
+});
