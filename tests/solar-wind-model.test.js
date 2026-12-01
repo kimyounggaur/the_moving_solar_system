@@ -170,7 +170,7 @@ test('density remains bounded and carries the same angular pattern outwards thro
 });
 
 test('tail style clips history at the current lifetime and the inner Sun boundary', () => {
-  const descriptor = { ...createWindCell({ x: 7, y: 0, z: 1 }), trailSeed: 0, tailHistory: 0.15 };
+  const descriptor = { ...createWindCell({ x: 7, y: 0, z: 1 }), trailSeed: 0, styleSeed: .1, tailHistory: 0.15 };
   const sample = sampleWindCell({}, descriptor, 0, 1);
   sample.radius = WIND_CONFIG.rMin + 0.002;
   sample.q = 0.5;
@@ -189,7 +189,7 @@ test('tail style clips history at the current lifetime and the inner Sun boundar
   sample.radius = WIND_CONFIG.rMin - 0.001;
   close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0);
   sample.radius = 5;
-  close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0.15 * WIND_CONFIG.vDisplay);
+  close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0.16 * WIND_CONFIG.vDisplay);
 });
 
 test('distance and fixed seeds control tail visibility continuously inside the mobile size budget', () => {
@@ -252,4 +252,47 @@ test('overview samples seek deterministically, move outward within a lifetime an
   assert.ok(visible > 24);
   const zero = sampleOverviewWindParticle({}, descriptors[0], NaN);
   assert.ok(Object.values(zero).filter(value => typeof value === 'number').every(Number.isFinite));
+});
+
+test('new appearance channels preserve the existing golden world sample and choose stable colors', () => {
+  const descriptor = createWindCell({ x: 7, y: 0, z: 1 });
+  const sample = sampleWindCell({}, descriptor, 0, 2);
+  close(sample.x, 6.424235636512474);
+  close(sample.y, .5285748267145131);
+  close(sample.z, 1.0536068576355628);
+  close(sample.alpha, .7070027546598171);
+  const first = windParticleStyle({}, sample, descriptor, .4, 2);
+  const later = windParticleStyle({}, sample, descriptor, 1.2, 12);
+  assert.equal(first.palette, later.palette);
+  assert.equal(first.palette, descriptor.palette);
+  let gold = 0;
+  for (let index = 0; index < 1024; index++) gold += createWindCell({ x: index, y: 1, z: 2 }).palette;
+  assert.ok(gold > 180 && gold < 330, `gold=${gold}`);
+});
+
+test('rare long streaks retain world history while wide zoom and distant chase reduce their appearance', () => {
+  const descriptor = { ...createWindCell({ x: 7, y: 0, z: 1 }),
+    styleSeed: .99, trailSeed: 0, tailHistory: .15 };
+  const sample = sampleWindCell({}, descriptor, 0, 2);
+  sample.q = .5;
+  const closeView = windParticleStyle({}, sample, descriptor, .3, 2, false, WIND_CONFIG,
+    { fov: 50, viewMode: 1 });
+  const wideView = windParticleStyle({}, sample, descriptor, .3, 2, false, WIND_CONFIG,
+    { fov: 65, viewMode: 1 });
+  const chaseView = windParticleStyle({}, sample, descriptor, .3, 2, false, WIND_CONFIG,
+    { fov: 50, viewMode: 3 });
+  assert.equal(closeView.classIndex, 2);
+  assert.equal(closeView.maxTrailPixels, 26);
+  assert.equal(wideView.maxTrailPixels, 16);
+  close(closeView.tailLength, .42 * WIND_CONFIG.vDisplay);
+  close(closeView.tailLength, wideView.tailLength);
+  assert.ok(wideView.trailAlpha < closeView.trailAlpha);
+  close(chaseView.trailAlpha, closeView.trailAlpha * .35);
+  const downgraded = windParticleStyle({}, sample, descriptor, .3, 2, false, WIND_CONFIG,
+    { maxClass: 1 });
+  assert.equal(downgraded.classIndex, 1);
+  close(downgraded.tailLength, .28 * WIND_CONFIG.vDisplay);
+  const mobile = windParticleStyle({}, sample, descriptor, .3, 2, true);
+  assert.equal(mobile.maxTrailPixels, 15);
+  assert.ok(mobile.coreSize <= 2.1);
 });
