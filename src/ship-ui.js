@@ -50,7 +50,8 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
 
   function piloting() { return visible && getMode() >= 1 && getMode() <= 3; }
   function inputAvailable() {
-    return piloting() && !toolsOpen && !panel.classList.contains('open') && !document.querySelector('#kbd-help.show');
+    return piloting() && !toolsOpen && toggle.getAttribute('aria-expanded') !== 'true' &&
+      !panel.classList.contains('open') && !document.querySelector('#kbd-help.show');
   }
   function handleFlightKey(event) {
     if (!inputAvailable() || event.target.closest?.('button, a, summary, input, select, textarea, [contenteditable], [role="option"], [role="button"], [role="dialog"]')) return false;
@@ -179,6 +180,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   });
 
   function openChoices(open, restoreFocus = false) {
+    if (open) clearInput();
     toggle.setAttribute('aria-expanded', String(open));
     if (restoreFocus && compact.matches && visible) toggle.focus({ preventScroll: true });
   }
