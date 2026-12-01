@@ -26,6 +26,10 @@ import './neptune-ui.css';
 import { createSaturnRingDetail } from './saturn-ring-detail.js';
 import { createSaturnRingPose, constrainSaturnRingCamera } from './saturn-ring-camera.js';
 import './saturn-ring-ui.css';
+import { createWindState, setWindEnabled, setWindReducedMotion, advanceWind } from './solar-wind-model.js';
+import { createSolarWindVisuals } from './solar-wind-visuals.js';
+import { createSolarWindUI } from './solar-wind-ui.js';
+import './solar-wind-ui.css';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -221,6 +225,60 @@ function updateSolarVisuals(view) {
     solarActivity.setOptions({ enabled: false });
     invalidateScene();
   }
+}
+
+
+const windState = createWindState({ reduceMotion, captureMode });
+let windVisuals = null;
+let windUI = null;
+let windError = null;
+let windOverviewSafeRect = null;
+const windSunPosition = new THREE.Vector3();
+const windMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const windPointerQuery = matchMedia('(pointer: coarse)');
+function syncWindUI() {
+  windUI?.sync({ ...windState, mode: shipView?.mode ?? 4, error: windError });
+}
+function windChanged() {
+  invalidateScene();
+  syncWindUI();
+  if (captureMode) window.__render?.();
+}
+function setWindScan(on) {
+  setWindEnabled(windState, on, { immediate: captureMode || windMotionQuery.matches });
+  windChanged();
+}
+windMotionQuery.addEventListener('change', event => {
+  setWindReducedMotion(windState, event.matches);
+  windChanged();
+});
+function updateWindVisuals(view, deltaTime = 0) {
+  if (!windVisuals && (windState.enabled || windState.fade > 0) && !windError) {
+    try {
+      windVisuals = createSolarWindVisuals({ scene, rMin: 12 * K * 1.12,
+        rMax: PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5, captureMode });
+    } catch (error) {
+      windError = '태양풍 표시를 준비하지 못했습니다. 페이지를 새로 열어 다시 시도해 주세요.';
+      setWindEnabled(windState, false, { immediate: true });
+      console.warn(windError, error);
+    }
+  }
+  if (windVisuals) {
+    try {
+      sunMesh.getWorldPosition(windSunPosition);
+      windVisuals.update(view, { ...windState, flightView: isFlightView(),
+        mobile: windPointerQuery.matches || innerWidth <= 720,
+        quality, height: innerHeight, pixelRatio: renderer.getPixelRatio(),
+        sunPosition: windSunPosition, deltaTime });
+    } catch (error) {
+      windVisuals.dispose();
+      windVisuals = null;
+      windError = '태양풍 표시를 준비하지 못했습니다. 페이지를 새로 열어 다시 시도해 주세요.';
+      setWindEnabled(windState, false, { immediate: true });
+      console.warn(windError, error);
+    }
+  }
+  syncWindUI();
 }
 
 
@@ -432,7 +490,7 @@ function loadPlutoTexture(cfg, requestedQuality = 'standard', retry = false) {
   });
 }
 function updatePlutoVisuals(view) {
-  plutoVisuals.update(view, innerHeight, { ...plutoOptions, orbits: showOrbits && (!currentId || isFlightView()), visible: isInView(nodes.pluto.body) || isInView(nodes.charon.body) });
+  plutoVisuals.update(view, innerHeight, { ...plutoOptions, orbits: showOrbits && (!currentId || isFlightView() || windState.overviewActive), visible: isInView(nodes.pluto.body) || isInView(nodes.charon.body) });
   for (const cfg of PLUTO_BODIES) {
     if (!isInView(nodes[cfg.id].body)) continue;
     const distance = view.position.distanceTo(plutoSystem.state[cfg.id].center);
@@ -591,13 +649,13 @@ function refitObservationViews() {
   else if (isSaturnRingCloseView()) fitSaturnObservation(true);
 }
 function updateNeptuneVisuals(view) {
-  const visible = !currentId || currentId === 'neptune' || isFlightView();
+  const visible = !currentId || currentId === 'neptune' || isFlightView() || windState.overviewActive;
   neptuneRings.update(view, innerHeight, { visible: visible && isInView(nodes.neptune.body) });
 }
 function updateSaturnVisuals(view) {
   if (!saturnDetail) return;
   try {
-    const visible = !currentId || currentId === 'saturn' || isFlightView();
+    const visible = !currentId || currentId === 'saturn' || isFlightView() || windState.overviewActive;
     saturnDetail.update({ camera: view, shipPosition: isFlightView() ? flight.position : null,
       time: simOrbit, visible: visible && isInView(nodes.saturn.ring), height: innerHeight,
       pixelRatio: renderer.getPixelRatio(), mobile: isMobile || innerWidth <= 720, quality });
@@ -671,7 +729,8 @@ function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, pr
 
 function setSolo(id) {
   invalidateScene();
-  const wideView = isFlightView();
+  if (windState.overviewActive) id = null;
+  const wideView = isFlightView() || windState.overviewActive;
   document.body.classList.toggle('pluto-pair-view', !wideView && !!focused?.pair);
   document.body.classList.toggle('neptune-ring-view', isNeptuneRingView());
   document.body.classList.toggle('saturn-ring-close-view', isSaturnRingCloseView());
@@ -698,8 +757,19 @@ function setSolo(id) {
   ambient.intensity = isMoon ? 0.07 : 0.16;
 }
 
-function changeView(mode, immediate = false, alignFree = true) {
-  if (!shipView || shipView.mode === mode) return;
+function changeView(mode, immediate = false, alignFree = true, keepWindOverview = false) {
+  const leavingWindOverview = windState.overviewActive && !keepWindOverview;
+  if (leavingWindOverview) {
+    windState.overviewActive = false;
+    if (mode === 4 && currentId) observeBody(nodes[currentId]);
+    invalidateScene();
+    syncWindUI();
+    setNavStates();
+  }
+  if (!shipView || shipView.mode === mode) {
+    if (leavingWindOverview) setSolo(currentId);
+    return;
+  }
   if (mode === 4) shipUI.clearInput();
   flight.setParked(mode === 4);
   shipView.setMode(mode, performance.now(), immediate);
@@ -834,6 +904,7 @@ function observeBody(n, preset) {
 function select(id, preset) {
   const n = nodes[id];
   if (!n) return;
+  windState.overviewActive = false;
   const changed = currentId !== id || (preset && (isFlightView() || observationKey !== `${id}:${preset}`));
   return audioAction(() => {
     currentId = id;
@@ -851,7 +922,71 @@ function select(id, preset) {
   }, { preferredCue: preset ? (preset === 'pair' ? 'pair' : 'observation') : null, changed: Boolean(changed) });
 }
 
+function windOverviewExtent() {
+  return PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
+}
+function windOverviewRect() {
+  const header = document.querySelector('.topbar').getBoundingClientRect();
+  const list = selector.getBoundingClientRect();
+  const views = document.getElementById('ship-views');
+  const scan = document.getElementById('wind-controls');
+  const toolbar = document.getElementById('time-toolbar').getBoundingClientRect();
+  let top = header.bottom + 8;
+  if (innerWidth <= 720 && !selector.classList.contains('hidden')) top = Math.max(top, list.bottom + 8);
+  if (!views.hidden) top = Math.max(top, views.getBoundingClientRect().bottom + 8);
+  if (windState.enabled && scan && !scan.hidden) top = Math.max(top, scan.getBoundingClientRect().bottom + 8);
+  const bottom = Math.min(innerHeight - 16, toolbar.height ? toolbar.top - 12 : innerHeight - 16);
+  return {
+    left: innerWidth > 720 && !selector.classList.contains('hidden') ? list.right + 16 : 16,
+    top: Math.min(top, bottom - 40), right: innerWidth - 16, bottom,
+  };
+}
+function fitWindOverview(preserve = false) {
+  if (preserve) {
+    camAnim = null;
+    followHold = false;
+  }
+  syncWindUI();
+  windUI?.relayout();
+  windOverviewSafeRect = windOverviewRect();
+  applyNeptuneViewOffset(camera, windOverviewSafeRect, innerWidth, innerHeight);
+  const sunCenter = sunMesh.getWorldPosition(new THREE.Vector3());
+  const center = preserve ? controls.target.clone() : sunCenter.clone();
+  const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const width = Math.max(1, windOverviewSafeRect.right - windOverviewSafeRect.left);
+  const height = Math.max(1, windOverviewSafeRect.bottom - windOverviewSafeRect.top);
+  const angle = Math.atan(Math.min(tangent * height / innerHeight,
+    tangent * camera.aspect * width / innerWidth));
+  const extent = windOverviewExtent() + center.distanceTo(sunCenter);
+  const distance = extent / Math.sin(angle) * 1.08;
+  const direction = preserve
+    ? camera.position.clone().sub(center).normalize()
+    : new THREE.Vector3(0, 1, .4).normalize();
+  const nextDistance = preserve ? Math.max(distance, camera.position.distanceTo(center)) : distance;
+  controls.minDistance = .01;
+  controls.maxDistance = Math.max(300, distance * 2);
+  if (preserve) {
+    camera.position.copy(center).addScaledVector(direction, nextDistance);
+    controls.target.copy(center);
+    camera.lookAt(center);
+  } else flyCamTo(center.clone().addScaledVector(direction, nextDistance), center);
+  invalidateScene();
+}
+function enterWindOverview() {
+  return audioAction(() => {
+    windState.overviewActive = true;
+    if (isFlightView()) changeView(4, false, false, true);
+    focused = null;
+    setSolo(null);
+    closePanel();
+    fitWindOverview();
+    syncWindUI();
+    setNavStates();
+    if (captureMode) renderStill(simOrbit);
+  }, { preferredCue: 'switch', changed: !windState.overviewActive });
+}
 function overview() {
+  if (windState.enabled || windState.overviewActive) return enterWindOverview();
   const changed = !!currentId || isFlightView();
   return audioAction(() => {
     if (isFlightView()) changeView(4, false, false);
@@ -1265,7 +1400,7 @@ const navOverview = document.getElementById('navOverview');
 const navBodies = document.getElementById('navBodies');
 const navSettings = document.getElementById('navSettings');
 function setNavStates() {
-  navOverview.classList.toggle('on', !currentId);
+  navOverview.classList.toggle('on', !currentId || windState.overviewActive);
   navBodies.classList.toggle('on', !selector.classList.contains('hidden'));
   navSettings.classList.toggle('on', panelMode === 'settings');
   navBodies.setAttribute('aria-expanded', selector.classList.contains('hidden') ? 'false' : 'true');
@@ -1333,6 +1468,7 @@ document.getElementById('orbitT').onclick = () => {
   switchCue();
 };
 document.getElementById('resetV').onclick = () => {
+  if (windState.overviewActive) { fitWindOverview(); return; }
   if (isFlightView()) {
     shipView.resetZoom();
     shipUI.update(shipView.mode, shipView.cockpitFov);
@@ -1558,6 +1694,9 @@ function frame(now) {
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
   if (playing && spinPlaying) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
+  const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
+  advanceWind(windState, dt);
+  if (windWasFading) invalidateScene();
   applySceneTime();
 
   if (camAnim) {
@@ -1628,6 +1767,7 @@ function frame(now) {
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
   updateSaturnVisuals(view);
+  updateWindVisuals(view, dt);
   solarUI.update(!playing || !timeScale);
   const demo = solarActivity.demo;
   audio.setSolarDemo({ ...demo, audible: !!demo && currentId === 'sun' &&
@@ -1640,7 +1780,7 @@ function frame(now) {
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
     !(playing && timeScale && (orbitPlaying || spinPlaying ||
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
-  if (!staticFreeView || sceneNeedsRender ||
+  if (!staticFreeView || windVisuals?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
     renderer.render(scene, view);
     sceneNeedsRender = !staticFreeView;
@@ -1698,6 +1838,8 @@ addEventListener('resize', () => {
     camera.position.copy(pairAnchor.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
   }
   refitObservationViews();
+  if (windState.overviewActive) fitWindOverview(true);
+  syncWindUI();
   if (captureMode) {
     controls.update();
     camera.updateMatrixWorld();
@@ -1715,6 +1857,7 @@ window.__render = () => {
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
   updateSaturnVisuals(view);
+  updateWindVisuals(view);
   renderer.render(scene, view);
 };
 window.__views = {
@@ -1749,6 +1892,8 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  wind: { ...windState, ...(windVisuals?.getState({ samples: captureMode }) ?? {}),
+    safeRect: windState.overviewActive ? windOverviewSafeRect : null, error: windError },
   saturnDetail: { ...(saturnDetail?.getState() ?? {}), safeRect: saturnSafeRect,
     frameMatrix: nodes.saturn.tiltG.matrixWorld.toArray(),
     cameraLocal: isSaturnRingCloseView() ? nodes.saturn.tiltG.worldToLocal(camera.position.clone()).toArray() : null },
@@ -1812,6 +1957,7 @@ function renderStill(t = simOrbit) {
   updatePlutoVisuals(camera);
   updateNeptuneVisuals(camera);
   updateSaturnVisuals(camera);
+  updateWindVisuals(camera);
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);
@@ -1862,6 +2008,23 @@ if (captureMode) {
   });
 }
 
+windUI = createSolarWindUI({
+  onToggle: () => setWindScan(!windState.enabled),
+  onPause: () => { windState.paused = !windState.paused; windChanged(); },
+  onField: () => { windState.showField = !windState.showField; windChanged(); },
+});
+syncWindUI();
+window.__windSeek = t => {
+  windState.scanTime = Number.isFinite(Number(t)) ? Math.max(0, Number(t)) : 0;
+  windChanged();
+};
+window.__windSet = options => {
+  if ('enabled' in options) setWindScan(!!options.enabled);
+  if ('paused' in options) windState.paused = !!options.paused;
+  if ('showField' in options) windState.showField = !!options.showField;
+  windChanged();
+};
+
 initExtras({
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
@@ -1869,6 +2032,13 @@ initExtras({
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
   onHelpChange: () => switchCue(),
   dollyFocus: factor => {
+    if (windState.overviewActive) {
+      camAnim = null;
+      followHold = false;
+      camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
+      invalidateScene();
+      return true;
+    }
     if (!focused?.localTarget) return false;
     camAnim = null;
     followHold = false;
