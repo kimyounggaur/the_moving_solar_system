@@ -1,0 +1,981 @@
+{
+  "runtimeCommit": "66a51c3cea51510929a425ef591345938cd5417e",
+  "bundle": "index-DbPTLB9J.js",
+  "unitTestsPassed": 138,
+  "suites": {
+    "release": {
+      "date": "2026-12-01T23:41:51.086Z",
+      "browser": "158.0.8127.0",
+      "results": {
+        "desktop": {
+          "clocks": [
+            {
+              "speed": 0,
+              "systemDelta": 0,
+              "localDelta": 0.9999999999999698
+            },
+            {
+              "speed": 4,
+              "systemDelta": 4.000000000000014,
+              "localDelta": 0.9999999999999982
+            }
+          ],
+          "orbit": [
+            {
+              "time": 1,
+              "planeError": 2.8796409701215e-16,
+              "saturnFacing": 1.0000000000000002,
+              "centerDistance": 1.5149999999999995
+            },
+            {
+              "time": 3.4,
+              "planeError": -2.7755575615628914e-17,
+              "saturnFacing": 1,
+              "centerDistance": 1.515
+            },
+            {
+              "time": 5.8,
+              "planeError": 1.1102230246251565e-16,
+              "saturnFacing": 1.0000000000000002,
+              "centerDistance": 1.5150000000000003
+            },
+            {
+              "time": 8.2,
+              "planeError": 8.326672684688674e-17,
+              "saturnFacing": 0.9999999999999998,
+              "centerDistance": 1.515
+            }
+          ],
+          "initial": {
+            "mode": "plume",
+            "localTime": 1.166966666666734,
+            "paused": false,
+            "plume": {
+              "pointCount": 480,
+              "ribbonCount": 8,
+              "drawCalls": 2,
+              "lod": "detail",
+              "projectedRadius": 80.9118900528457
+            },
+            "eRing": null,
+            "interior": null,
+            "texture": {
+              "standard": true,
+              "detail": true,
+              "pending": false,
+              "error": null
+            }
+          },
+          "resumed": 1.1837333333334932,
+          "restoredMap": [
+            2048,
+            1024
+          ],
+          "ring": {
+            "visible": true,
+            "innerRadius": 1.44,
+            "centerRadius": 1.515,
+            "outerRadius": 2.05,
+            "demoActive": true,
+            "demoPlaying": true,
+            "elapsed": 2.9999999999999027,
+            "sampleCount": 96,
+            "returnCount": 32,
+            "disperseCount": 64,
+            "drawCalls": 2,
+            "geometryIds": [
+              64,
+              65
+            ],
+            "materialIds": [
+              67,
+              68
+            ]
+          },
+          "interior": {
+            "visible": true,
+            "radius": 0.015,
+            "layerRadii": {
+              "core": 0.6,
+              "ocean": 0.84,
+              "ice": 1
+            },
+            "drawCalls": 3,
+            "geometryIds": [
+              66,
+              67,
+              68
+            ],
+            "materialIds": [
+              69,
+              70,
+              71
+            ]
+          },
+          "plumeFrame": {
+            "calls": 4,
+            "triangles": 7296,
+            "memory": {
+              "geometries": 43,
+              "textures": 14
+            },
+            "programs": 16,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "ringFrame": {
+            "calls": 6,
+            "triangles": 18688,
+            "memory": {
+              "geometries": 44,
+              "textures": 14
+            },
+            "programs": 17,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "demoFrame": {
+            "calls": 7,
+            "triangles": 18688,
+            "memory": {
+              "geometries": 45,
+              "textures": 14
+            },
+            "programs": 18,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "interiorFrame": {
+            "calls": 4,
+            "triangles": 8392,
+            "memory": {
+              "geometries": 48,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "returnsPreserved": true,
+          "directViewAndBodySelection": true
+        },
+        "mobile": [
+          {
+            "width": 320,
+            "height": 568,
+            "dpr": 1,
+            "reduced": false,
+            "pointCount": 200,
+            "controls": [
+              [
+                {
+                  "label": "분출 일시정지",
+                  "w": 82.234375,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 47.25,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "경로 재생",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "남극 분출",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "남극 분출",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 47.25,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ]
+            ]
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "dpr": 2,
+            "reduced": false,
+            "pointCount": 200,
+            "controls": [
+              [
+                {
+                  "label": "분출 일시정지",
+                  "w": 82.234375,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 47.25,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "경로 재생",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "남극 분출",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "남극 분출",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 47.25,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ]
+            ]
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "dpr": 3,
+            "reduced": true,
+            "pointCount": 80,
+            "controls": [
+              [
+                {
+                  "label": "분출 일시정지",
+                  "w": 82.234375,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 47.25,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "경로 재생",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "남극 분출",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "남극 분출",
+                  "w": 61.984375,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 47.25,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 61.984375,
+                  "h": 44
+                }
+              ]
+            ]
+          },
+          {
+            "width": 844,
+            "height": 390,
+            "dpr": 2,
+            "reduced": false,
+            "pointCount": 200,
+            "controls": [
+              [
+                {
+                  "label": "분출 일시정지",
+                  "w": 92.25,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 54.09375,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 70.171875,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 70.171875,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "경로 재생",
+                  "w": 70.171875,
+                  "h": 44
+                },
+                {
+                  "label": "남극 분출",
+                  "w": 70.171875,
+                  "h": 44
+                },
+                {
+                  "label": "내부 바다",
+                  "w": 70.171875,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 70.171875,
+                  "h": 44
+                }
+              ],
+              [
+                {
+                  "label": "남극 분출",
+                  "w": 70.171875,
+                  "h": 44
+                },
+                {
+                  "label": "E 고리",
+                  "w": 54.09375,
+                  "h": 44
+                },
+                {
+                  "label": "관측 종료",
+                  "w": 70.171875,
+                  "h": 44
+                }
+              ]
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "failingTier": "standard",
+            "expectedFallback": null,
+            "requests": 2,
+            "reportedErrors": 1,
+            "retryRestored": true
+          },
+          {
+            "failingTier": "detail",
+            "expectedFallback": [
+              1024,
+              512
+            ],
+            "requests": 2,
+            "reportedErrors": 1,
+            "retryRestored": true
+          }
+        ],
+        "regression": {
+          "cockpit": {
+            "calls": 13,
+            "triangles": 25984,
+            "memory": {
+              "geometries": 41,
+              "textures": 13
+            },
+            "programs": 13,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false,
+            "mode": 1
+          },
+          "saturnClose": {
+            "calls": 9,
+            "triangles": 28172,
+            "memory": {
+              "geometries": 44,
+              "textures": 14
+            },
+            "programs": 15,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false,
+            "cameraLocal": [
+              -1.1670749747262583,
+              0.08499999999999375,
+              -0.902648916172716
+            ]
+          },
+          "titan": {
+            "calls": 4,
+            "triangles": 3008,
+            "memory": {
+              "geometries": 44,
+              "textures": 14
+            },
+            "programs": 15,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "earth": {
+            "calls": 6,
+            "triangles": 18154,
+            "memory": {
+              "geometries": 47,
+              "textures": 17
+            },
+            "programs": 19,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "wind": {
+            "calls": 15,
+            "triangles": 26244,
+            "memory": {
+              "geometries": 49,
+              "textures": 18
+            },
+            "programs": 19,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false,
+            "drawCalls": 2,
+            "pointCount": 127
+          }
+        },
+        "baseline": {
+          "cockpit": {
+            "calls": 12,
+            "triangles": 19968,
+            "memory": {
+              "geometries": 40,
+              "textures": 12
+            },
+            "programs": 13,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false,
+            "mode": 1
+          },
+          "saturnClose": {
+            "calls": 9,
+            "triangles": 28172,
+            "memory": {
+              "geometries": 43,
+              "textures": 13
+            },
+            "programs": 15,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false,
+            "cameraLocal": [
+              -1.1670749747262583,
+              0.08499999999999375,
+              -0.902648916172716
+            ]
+          },
+          "titan": {
+            "calls": 4,
+            "triangles": 3008,
+            "memory": {
+              "geometries": 43,
+              "textures": 13
+            },
+            "programs": 15,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "earth": {
+            "calls": 6,
+            "triangles": 18154,
+            "memory": {
+              "geometries": 46,
+              "textures": 16
+            },
+            "programs": 19,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "wind": {
+            "calls": 14,
+            "triangles": 20228,
+            "memory": {
+              "geometries": 48,
+              "textures": 17
+            },
+            "programs": 19,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false,
+            "drawCalls": 2,
+            "pointCount": 127
+          }
+        },
+        "depth": {
+          "plume": {
+            "maskedEffectPixels": 581,
+            "hiddenEffectPixels": 581,
+            "unmaskedEffectPixels": 0,
+            "glError": 0,
+            "testedNear": 0.002
+          },
+          "ring": {
+            "maskedEffectPixels": 4825,
+            "hiddenEffectPixels": 895,
+            "unmaskedEffectPixels": 20621,
+            "glError": 0,
+            "testedNear": 0.002
+          },
+          "description": "Same renderer, real effect meshes with isolated opaque planet geometry"
+        }
+      },
+      "limitations": [
+        "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+        "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+        "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+        "No physical GPU completion time, Safari, or physical touch device benchmark."
+      ],
+      "errors": [],
+      "failures": {}
+    },
+    "release-extras": {
+      "date": "2026-12-01T23:43:23.252Z",
+      "browser": "158.0.8127.0",
+      "results": {
+        "video": {
+          "clips": [
+            {
+              "name": "south-pole-plume",
+              "duration": 10,
+              "frames": 100,
+              "path": "video/south-pole-plume.mp4",
+              "clocks": [
+                1.1666666666666874,
+                11.166666666666304
+              ]
+            },
+            {
+              "name": "e-ring-paths",
+              "duration": 8,
+              "frames": 80,
+              "path": "video/e-ring-paths.mp4",
+              "clocks": [
+                11.166666666666304,
+                11.166666666666304
+              ]
+            }
+          ],
+          "description": "Controlled 60 Hz scene, captured at 10 fps"
+        },
+        "lifecycle": {
+          "warmup": 3,
+          "cycles": 20,
+          "memoryBefore": {
+            "calls": 21,
+            "triangles": 57472,
+            "memory": {
+              "geometries": 48,
+              "textures": 15
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "memoryAfter": {
+            "calls": 21,
+            "triangles": 57472,
+            "memory": {
+              "geometries": 48,
+              "textures": 15
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "restored": {
+            "calls": 4,
+            "triangles": 7296,
+            "memory": {
+              "geometries": 5,
+              "textures": 1
+            },
+            "programs": 4,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "continuousLocalClock": true,
+          "escaped": true
+        }
+      },
+      "limitations": [
+        "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+        "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+        "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+        "No physical GPU completion time, Safari, or physical touch device benchmark."
+      ],
+      "errors": [],
+      "failures": {}
+    },
+    "instrumented": {
+      "date": "2026-12-01T23:43:07.626Z",
+      "browser": "158.0.8127.0",
+      "results": {
+        "recovery": {
+          "constructorFailures": 1,
+          "retries": 1,
+          "stateRestored": true,
+          "glError": 0
+        },
+        "framePerformance": {
+          "results": [
+            {
+              "mode": "plume",
+              "viewport": [
+                960,
+                600
+              ],
+              "mobile": false,
+              "p95DeltaMs": 0.19999999995343387,
+              "addedCalls": 2,
+              "blocks": [
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.30000000004656613,
+                  "calls": 2,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.5,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.20000000018626451,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.19999999995343387,
+                  "calls": 2,
+                  "glError": 0
+                }
+              ]
+            },
+            {
+              "mode": "e-ring",
+              "viewport": [
+                960,
+                600
+              ],
+              "mobile": false,
+              "p95DeltaMs": 0.19999999995343387,
+              "addedCalls": 2,
+              "blocks": [
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.20000000018626451,
+                  "calls": 5,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.4000000001396984,
+                  "calls": 7,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.30000000004656613,
+                  "calls": 7,
+                  "glError": 0
+                },
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.30000000004656613,
+                  "calls": 5,
+                  "glError": 0
+                }
+              ]
+            },
+            {
+              "mode": "interior",
+              "viewport": [
+                960,
+                600
+              ],
+              "mobile": false,
+              "p95DeltaMs": 0.19999999995343387,
+              "addedCalls": 3,
+              "blocks": [
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.10000000009313226,
+                  "calls": 1,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.30000000004656613,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.30000000004656613,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.10000000009313226,
+                  "calls": 1,
+                  "glError": 0
+                }
+              ]
+            },
+            {
+              "mode": "plume",
+              "viewport": [
+                390,
+                844
+              ],
+              "mobile": true,
+              "p95DeltaMs": 0.19999999995343387,
+              "addedCalls": 2,
+              "blocks": [
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.4000000001396984,
+                  "calls": 2,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.6000000000931323,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.39999999990686774,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.20000000018626451,
+                  "calls": 2,
+                  "glError": 0
+                }
+              ]
+            },
+            {
+              "mode": "e-ring",
+              "viewport": [
+                390,
+                844
+              ],
+              "mobile": true,
+              "p95DeltaMs": 0.8000000000465661,
+              "addedCalls": 2,
+              "blocks": [
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.5,
+                  "calls": 5,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 1.3000000000465661,
+                  "calls": 7,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.4000000001396984,
+                  "calls": 7,
+                  "glError": 0
+                },
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.30000000004656613,
+                  "calls": 5,
+                  "glError": 0
+                }
+              ]
+            },
+            {
+              "mode": "interior",
+              "viewport": [
+                390,
+                844
+              ],
+              "mobile": true,
+              "p95DeltaMs": 0.10000000009313226,
+              "addedCalls": 3,
+              "blocks": [
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.19999999995343387,
+                  "calls": 1,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.20000000018626451,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": true,
+                  "frames": 120,
+                  "p95Ms": 0.20000000018626451,
+                  "calls": 4,
+                  "glError": 0
+                },
+                {
+                  "enabled": false,
+                  "frames": 120,
+                  "p95Ms": 0.10000000009313226,
+                  "calls": 1,
+                  "glError": 0
+                }
+              ]
+            }
+          ],
+          "description": "Two Vite source-only QA guards replay identical effect times and suppress only the selected effect in OFF. CPU __render includes scene/effect updates and native WebGL submission, with fixed camera and time; GPU completion excluded. 30 warmups plus 120 measured frames per ABBA block."
+        }
+      },
+      "limitations": [
+        "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+        "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+        "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+        "No physical GPU completion time, Safari, or physical touch device benchmark."
+      ],
+      "errors": [],
+      "failures": {}
+    }
+  }
+}
