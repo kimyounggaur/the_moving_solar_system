@@ -88,6 +88,7 @@ function firstContact(start, delta, body, margin) {
 export function createFlight({ reduceMotion = false } = {}) {
   const position = new Vector3(), velocity = new Vector3(), quaternion = new Quaternion();
   const records = new Map();
+  const systems = new Map();
   const euler = new Euler(0, 0, 0, 'YXZ');
   const headingVector = new Vector3(), desired = new Vector3(), reference = new Vector3();
   const relative = new Vector3(), normal = new Vector3(), delta = new Vector3();
@@ -113,6 +114,7 @@ export function createFlight({ reduceMotion = false } = {}) {
 
   function cacheBodies(bodies, dt) {
     for (const r of records.values()) r.valid = false;
+    for (const system of systems.values()) system.valid = false;
     for (const source of bodies) {
       if (!source || !finite(source.center) || !(source.radius > 0) || !Number.isFinite(source.radius)) continue;
       let r = records.get(source.id);
@@ -125,6 +127,38 @@ export function createFlight({ reduceMotion = false } = {}) {
       }
       r.valid = true;
       r.parentId = source.parentId;
+      r.systemId = null;
+      const systemSource = source.system;
+      if (systemSource && finite(systemSource.center) && finite(systemSource.velocity) &&
+          Number.isFinite(systemSource.innerRadius) && Number.isFinite(systemSource.outerRadius) &&
+          systemSource.outerRadius > systemSource.innerRadius && systemSource.innerRadius >= 0) {
+        r.systemId = systemSource.id;
+        let system = systems.get(systemSource.id);
+        const freshSystem = !system || resample;
+        if (!system) {
+          system = { sample: systemSource.center.clone(), prev: systemSource.center.clone(),
+            center: systemSource.center.clone(), from: systemSource.center.clone(),
+            speed: systemSource.velocity.clone(), sampledSpeed: systemSource.velocity.clone(),
+            previousSpeed: systemSource.velocity.clone(), valid: false };
+          systems.set(systemSource.id, system);
+        }
+        if (!system.valid) {
+          system.valid = true;
+          system.innerRadius = systemSource.innerRadius;
+          system.outerRadius = systemSource.outerRadius;
+          system.prev.copy(system.sample);
+          system.sample.copy(systemSource.center);
+          system.previousSpeed.copy(system.sampledSpeed);
+          system.sampledSpeed.copy(systemSource.velocity);
+          system.interpolateOrbit = !freshSystem;
+          if (freshSystem) {
+            system.prev.copy(system.sample);
+            system.center.copy(system.sample);
+            system.previousSpeed.copy(system.sampledSpeed);
+            system.speed.copy(system.sampledSpeed);
+          }
+        }
+      }
       r.radius = source.radius;
       r.orbitRadius = source.orbitRadius;
       r.ring = finite(source.ringNormal) && source.ringNormal.lengthSq() > 0.5;
@@ -152,6 +186,7 @@ export function createFlight({ reduceMotion = false } = {}) {
         if (parent) parent.zone = Math.max(parent.zone, (r.orbitRadius || r.sample.distanceTo(parent.sample)) * 1.5);
       }
     }
+    for (const [id, system] of systems) if (!system.valid) systems.delete(id);
     resample = false;
   }
 
@@ -168,12 +203,33 @@ export function createFlight({ reduceMotion = false } = {}) {
 
   function referenceVelocity() {
     reference.set(0, 0, 0);
+    for (const [id, system] of systems) {
+      const distance = position.distanceTo(system.center);
+      if (distance >= system.outerRadius) continue;
+      const influence = smooth((system.outerRadius - distance) / (system.outerRadius - system.innerRadius));
+      reference.copy(system.speed);
+      let totalWeight = 0;
+      for (const body of records.values()) {
+        if (body.systemId !== id) continue;
+        const inner = 2 * body.radius + HULL + padding(body);
+        const outer = 6 * body.radius + HULL + padding(body);
+        body.referenceWeight = smooth((outer - position.distanceTo(body.center)) / (outer - inner));
+        totalWeight += body.referenceWeight;
+      }
+      for (const body of records.values()) {
+        if (body.systemId !== id) continue;
+        reference.addScaledVector(delta.subVectors(body.speed, system.speed), body.referenceWeight / Math.max(1, totalWeight));
+      }
+      reference.multiplyScalar(influence);
+      systemId = null;
+      return reference;
+    }
     let system = records.get(systemId);
     if (!system || position.distanceTo(system.center) > system.zone * 1.1) {
       system = undefined;
       let nearest = 1;
       for (const r of records.values()) {
-        if (r.id === 'sun' || (r.parentId && r.parentId !== 'sun')) continue;
+        if (r.systemId || r.id === 'sun' || (r.parentId && r.parentId !== 'sun')) continue;
         const distance = position.distanceTo(r.center) / r.zone;
         if (distance < nearest) { system = r; nearest = distance; }
       }
@@ -337,21 +393,24 @@ export function createFlight({ reduceMotion = false } = {}) {
   }
 
   function advanceBodies(t, dt) {
-    for (const r of records.values()) {
-      r.from.copy(r.center);
-      if (t === 1 || !r.interpolateOrbit) {
-        r.center.lerpVectors(r.prev, r.sample, t);
-        r.speed.lerpVectors(r.previousSpeed, r.sampledSpeed, t);
-      } else {
-        // Interpolate the orbit using its position and velocity at both endpoints.
-        const rest = 1 - t;
-        r.center.lerpVectors(r.prev, r.sample, t * t * (3 - 2 * t))
-          .addScaledVector(r.previousSpeed, dt * t * rest * rest)
-          .addScaledVector(r.sampledSpeed, -dt * t * t * rest);
-        r.speed.subVectors(r.sample, r.prev).multiplyScalar(6 * t * rest / dt)
-          .addScaledVector(r.previousSpeed, rest * (1 - 3 * t))
-          .addScaledVector(r.sampledSpeed, t * (3 * t - 2));
-      }
+    for (const r of records.values()) advanceSample(r, t, dt);
+    for (const system of systems.values()) advanceSample(system, t, dt);
+  }
+
+  function advanceSample(r, t, dt) {
+    r.from.copy(r.center);
+    if (t === 1 || !r.interpolateOrbit) {
+      r.center.lerpVectors(r.prev, r.sample, t);
+      r.speed.lerpVectors(r.previousSpeed, r.sampledSpeed, t);
+    } else {
+      // Interpolate the orbit using its position and velocity at both endpoints.
+      const rest = 1 - t;
+      r.center.lerpVectors(r.prev, r.sample, t * t * (3 - 2 * t))
+        .addScaledVector(r.previousSpeed, dt * t * rest * rest)
+        .addScaledVector(r.sampledSpeed, -dt * t * t * rest);
+      r.speed.subVectors(r.sample, r.prev).multiplyScalar(6 * t * rest / dt)
+        .addScaledVector(r.previousSpeed, rest * (1 - 3 * t))
+        .addScaledVector(r.sampledSpeed, t * (3 * t - 2));
     }
   }
 

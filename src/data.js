@@ -1,7 +1,10 @@
 // 열 개 천체의 자료, 관측 지점과 출처를 정의합니다.
 // 크기와 궤도 거리는 실제 비율이 아니라 화면 표시에 맞춰 조정한 값입니다.
 
+import { PLUTO_CONFIG } from './pluto-system.js';
+
 export const K = 1 / 8;
+export const SHORTCUT_ORDER = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon'];
 
 export const BODIES = [
   {
@@ -135,6 +138,36 @@ export const BODIES = [
     more: [{ t: '미국 항공우주국 · 해왕성', u: 'https://science.nasa.gov/neptune/' }],
   },
 ];
+
+export const PLUTO_BODIES = [
+  {
+    id: 'pluto', cn: '명왕성', en: '명왕성', type: 'rocky', kind: '왜행성', system: 'pluto-charon',
+    R: PLUTO_CONFIG.plutoRadius / K, orbitD: PLUTO_CONFIG.semiMajorAxis / K,
+    dia: '2,377 킬로미터', au: '평균 약 39 천문단위', texStd: 'pluto', tiers: ['standard', 'high'],
+    brief: '밝은 하트 지형을 품고 카론과 함께 공통 중심을 도는 얼음 세계입니다.',
+    intro: '명왕성은 해왕성 바깥 영역의 왜행성입니다. 밝은 톰보 영역의 서쪽에는 질소 얼음으로 이루어진 스푸트니크 평원이 있습니다. 카론과 공통 무게중심을 돌며 서로 같은 면을 마주 봅니다.',
+    facts: ['분류 · 왜행성', '공전 · 약 248 지구년, 기울어진 타원 궤도', '카론과의 상호 공전·자전 · 약 6.4 지구일', '밝은 하트 지형과 옅은 푸른 연무'],
+    highlights: [
+      { id: 'heart', title: '하트 지형 보기', desc: '밝은 톰보 영역과 스푸트니크 평원을 관찰합니다.', camDir: 'heart' },
+      { id: 'pair', title: '둘 함께 보기', desc: '명왕성과 카론의 공통 중심 운동을 관찰합니다.', camDir: 'pair' },
+    ],
+    sources: ['NASA/JHUAPL/SwRI 뉴허라이즌스 관측', '미관측 남쪽 구역은 중립색으로 보완', '크기·거리·시간은 관측용 모형 척도'],
+    more: [{ t: 'NASA · 명왕성', u: 'https://science.nasa.gov/dwarf-planets/pluto/facts/' }],
+  },
+  {
+    id: 'charon', cn: '카론', en: '카론', type: 'moon', kind: '위성', of: 'pluto', system: 'pluto-charon',
+    R: PLUTO_CONFIG.charonRadius / K, orbitD: PLUTO_CONFIG.separation / K,
+    dia: '1,214 킬로미터', au: '명왕성의 위성', texStd: 'charon', tiers: ['standard', 'high'],
+    brief: '북극의 붉은빛을 품고 명왕성과 서로 같은 면을 바라보는 위성입니다.',
+    intro: '카론은 명왕성의 가장 큰 위성으로 지름이 명왕성의 약 절반입니다. 북극의 붉은 지형과 깊은 협곡을 살펴보세요. 둘은 약 6.4일마다 공통 무게중심을 한 바퀴 돕니다.',
+    facts: ['모천체 · 명왕성', '명왕성과의 중심 간격 · 약 19,600 킬로미터', '상호 조석 고정 · 서로 같은 면을 마주 봄', '지도의 관측 빈 구역은 낮은 세부 색상으로 보완'],
+    highlights: [{ id: 'default', title: '카론 보기', desc: '북극의 붉은빛과 밝은 표면을 관찰합니다.', camDir: 'default' },
+      { id: 'pair', title: '둘 함께 보기', desc: '명왕성과 카론을 한 화면에 담습니다.', camDir: 'pair' }],
+    sources: ['NASA/JHUAPL/SwRI 뉴허라이즌스 관측', 'JPL 전역 지도 · 관측 공백은 중립색으로 보완', '북극 색상은 관측 사진을 참고한 재구성'],
+    more: [{ t: 'NASA · 카론', u: 'https://science.nasa.gov/dwarf-planets/pluto/moons/charon/' }],
+  },
+];
+BODIES.push(...PLUTO_BODIES);
 
 export const MOONS_MINOR = [
   { id: 'io', cn: '이오', of: 'jupiter', R: 0.26, D: 7.3, T: 3, tex: 'io' },
