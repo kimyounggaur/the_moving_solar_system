@@ -1,0 +1,12 @@
+#neptune-ring-info { margin: 14px 0 22px; }
+#neptune-emphasis { min-height: 44px; padding: 6px 12px; }
+#neptune-ring-info .kv { line-height: 1.7; }
+@media (max-height: 640px) {
+  .neptune-ring-view .caption-index,
+  .neptune-ring-view #body-description,
+  .neptune-ring-view .caption-dia { display: none; }
+  .neptune-ring-view .caption { bottom: 160px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .neptune-ring-view .caption { right: auto; max-width: 200px; }
+}
