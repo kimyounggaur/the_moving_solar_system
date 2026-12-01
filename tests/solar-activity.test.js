@@ -101,3 +101,14 @@ test('equal simulated times produce the same demo state across frame rates', () 
     close(state.progress, expected.progress); assert.equal(state.phase, expected.phase);
   }
 });
+
+test('accepted demo restarts have distinct IDs even while scene time is paused', () => {
+  const model = createSolarActivity();
+  const first = model.startDemo('flare').runId;
+  assert.equal(model.startDemo('flare').runId, first + 1);
+  assert.equal(model.startDemo('cme').runId, first + 2);
+  model.startDemo('unknown');
+  assert.equal(model.demo.runId, first + 2);
+  model.stopDemo(); model.seek(0);
+  assert.equal(model.startDemo('flare').runId, first + 3);
+});

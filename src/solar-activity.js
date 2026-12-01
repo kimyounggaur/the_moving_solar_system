@@ -70,6 +70,7 @@ export function createSolarActivity({ seed = DEFAULT_SEED } = {}) {
   };
   let time = 0;
   let activeDemo = null;
+  let runId = 0;
   const demoState = { type: 'flare', phase: 'rise', intensity: 0, progress: 0, regionIndex: 0, elapsed: 0 };
   const state = { time, options, regions, regionCount: 2, demo: null };
 
@@ -94,7 +95,7 @@ export function createSolarActivity({ seed = DEFAULT_SEED } = {}) {
         phase = 'fade';
         intensity = 1 - smooth((elapsed - peakEnd) / (duration - peakEnd));
       }
-      Object.assign(demoState, { type: activeDemo.type, phase, intensity,
+      Object.assign(demoState, { runId: activeDemo.runId, type: activeDemo.type, phase, intensity,
         progress: phase === 'ended' ? 1 : MathUtils.clamp(elapsed / duration, 0, 1), regionIndex: activeDemo.regionIndex, elapsed });
       state.demo = demoState;
     }
@@ -133,7 +134,7 @@ export function createSolarActivity({ seed = DEFAULT_SEED } = {}) {
       if (!['flare', 'cme'].includes(type)) return sample().demo;
       const count = sample().regionCount;
       const region = Number.isFinite(regionIndex) ? MathUtils.clamp(Math.floor(regionIndex), 0, count - 1) : 0;
-      activeDemo = { type, startTime: time, regionIndex: region };
+      activeDemo = { runId: ++runId, type, startTime: time, regionIndex: region };
       return sample().demo;
     },
     stopDemo() {

@@ -184,6 +184,7 @@ export function initExtras(api) {
     help.hidden = !open;
     help.classList.toggle('show', open);
     helpButton.setAttribute('aria-expanded', String(open));
+    api.onHelpChange?.(open);
     if (open) {
       helpReturnFocus = document.activeElement;
       help.querySelector('button').focus({ preventScroll: true });
@@ -196,6 +197,10 @@ export function initExtras(api) {
   helpButton.onclick = () => showHelp(help.hidden);
   help.querySelector('button').onclick = () => showHelp(false);
   addEventListener('keydown', (e) => {
+    if (e.repeat && ['Enter', ' '].includes(e.key) && e.target.closest?.('button')) {
+      e.preventDefault();
+      return;
+    }
     if (document.getElementById('intro') || e.defaultPrevented || e.isComposing ||
         e.altKey || e.ctrlKey || e.metaKey || e.target.isContentEditable ||
         e.target.closest?.('input, select, textarea, [role="textbox"], [aria-modal="true"]')) return;
@@ -223,6 +228,7 @@ export function initExtras(api) {
       return;
     }
     if (e.target.closest?.(CONTROL_FOCUS) && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) return;
+    if (e.repeat && !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
     switch (e.key) {
       case 'ArrowLeft': document.getElementById('previous').click(); break;
       case 'ArrowRight': document.getElementById('next').click(); break;

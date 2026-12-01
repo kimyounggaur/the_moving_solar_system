@@ -48,6 +48,7 @@ export function createSolarUI({ activity, onObserve, onChange }) {
       <button type="button" class="chip solar-wide" id="solar-stop" disabled>시범 중지</button>
     </div>
     <p class="solar-demo-status" id="solar-demo-status">관측할 시범을 선택하세요.</p>
+    <p class="solar-note">시범 효과음은 관측 장면을 설명하는 연출음입니다.</p>
     <p class="solar-note" id="solar-pause-hint" hidden></p>
     <p class="solar-announcement" id="solar-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
     <details class="solar-explanation">
@@ -68,21 +69,22 @@ export function createSolarUI({ activity, onObserve, onChange }) {
   let lastAnnouncement = 'none';
   let isPaused = false;
 
-  function changed() {
+  function changed(cue = false) {
     update(isPaused);
-    onChange?.();
+    onChange?.({ cue });
   }
 
   for (const [option] of TOGGLES) {
     buttons['solar-' + option].addEventListener('click', () => {
       activity.setOptions({ [option]: !activity.options[option] });
-      changed();
+      changed(true);
     });
   }
   for (const [id, intensity] of [['quiet', 'quiet'], ['active', 'active']]) {
     buttons['solar-' + id].addEventListener('click', () => {
+      const different = activity.options.intensity !== intensity;
       activity.setOptions({ intensity });
-      changed();
+      changed(different);
     });
   }
   for (const name of ['surface', 'prominence', 'activity']) {

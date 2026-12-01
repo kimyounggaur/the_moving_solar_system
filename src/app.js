@@ -17,6 +17,9 @@ import { createSolarUI } from './solar-ui.js';
 import { createPlutoSystem, PLUTO_CONFIG } from './pluto-system.js';
 import { createPlutoVisuals, PLUTO_LANDMARKS } from './pluto-visuals.js';
 import { createPlutoUI } from './pluto-ui.js';
+import { createSceneAudio } from './scene-audio.js';
+import { createAudioEvents } from './audio-events.js';
+import { createAudioUI } from './audio-ui.js';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -40,6 +43,35 @@ const VIEW_NAMES = {
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
+const audio = createSceneAudio({ captureMode });
+const audioUI = createAudioUI({ audio });
+const audioEvents = createAudioEvents();
+let audioReady = false;
+let audioActionDepth = 0;
+let observationKey = null;
+
+function audioSnapshot() {
+  return {
+    targetId: flight?.targetId ?? currentId,
+    targetRadius: flightBodies.byId.get(flight?.targetId ?? currentId)?.radius ?? 0,
+    mode: shipView?.mode ?? 4, parked: flight?.parked ?? true,
+    anchorId: flight?.anchorId ?? null, canObserve: flight?.canObserve ?? false,
+    clearance: flight?.clearance ?? Infinity, now: performance.now() / 1000,
+  };
+}
+function syncAudioEvents(options) {
+  if (!audioReady || audioActionDepth) return;
+  const cue = audioEvents.update(audioSnapshot(), options);
+  if (cue) audio.playCue(cue.name, { priority: cue.priority });
+}
+function audioAction(callback, options) {
+  audioActionDepth++;
+  try { return callback(); }
+  finally { audioActionDepth--; syncAudioEvents(options); }
+}
+function switchCue(changed = true) {
+  syncAudioEvents({ preferredCue: 'switch', changed });
+}
 
 /* ================= 渲染器 ================= */
 const isMobile = matchMedia('(max-width: 720px)').matches;
@@ -163,9 +195,10 @@ try {
 const solarUI = createSolarUI({
   activity: solarActivity,
   onObserve: preset => select('sun', preset === 'surface' ? 'detail' : preset),
-  onChange() {
+  onChange({ cue } = {}) {
     invalidateScene();
     solarUI.update(!playing || !timeScale);
+    switchCue(cue);
     if (captureMode) window.__render();
   },
 });
@@ -326,13 +359,18 @@ scene.add(plutoVisuals.root);
 const plutoUI = createPlutoUI({
   onObserve(preset) {
     const id = preset === 'charon' ? 'charon' : preset === 'pair' && ['pluto', 'charon'].includes(currentId) ? currentId : 'pluto';
-    select(id, preset === 'charon' ? 'default' : preset);
-    if (isMobile) closePanel();
+    const key = `${id}:${preset === 'charon' ? 'default' : preset}`;
+    const changed = observationKey !== key || isFlightView();
+    audioAction(() => {
+      select(id, preset === 'charon' ? 'default' : preset);
+      if (isMobile) closePanel();
+    }, { preferredCue: preset === 'pair' ? 'pair' : 'observation', changed });
   },
   onChange(patch) {
     Object.assign(plutoOptions, patch);
     plutoUI.update(plutoOptions);
     invalidateScene();
+    switchCue();
     if (captureMode) window.__render();
   },
 });
@@ -553,6 +591,7 @@ function changeView(mode, immediate = false, alignFree = true) {
   controls.enabled = mode === 4;
   setSolo(currentId);
   shipUI.update(mode, shipView.cockpitFov);
+  syncAudioEvents();
 }
 
 function zoomCockpit(factor) {
@@ -573,6 +612,8 @@ function useOriginalView(error) {
   controls.enabled = true;
   setSolo(currentId);
   if (currentId && nodes[currentId]) observeBody(nodes[currentId]);
+  audio.setThrust({});
+  if (audioReady) audioEvents.prime(audioSnapshot());
 }
 
 function startShipViews() {
@@ -592,7 +633,10 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onObserve: () => flight?.toggleObserve() });
+    flightHUD = createFlightHUD({ onObserve: () => {
+      flight?.toggleObserve();
+      syncAudioEvents();
+    } });
     changeView(1, true);
     select('moon');
     shipUI.setVisible(true);
@@ -659,46 +703,54 @@ function observeBody(n, preset) {
 function select(id, preset) {
   const n = nodes[id];
   if (!n) return;
-  currentId = id;
-  currentHl = null;
-  flight?.setTarget(id);
-  if (preset && isFlightView()) changeView(4, false, false);
-  if (!isFlightView()) observeBody(n, preset);
-  setSolo(id);
-  clearStatus();
-  applyQualityToBody(n.cfg);
-  syncUI(n.cfg);
-  notifySelection(n.cfg, preset);
-  if (captureMode) renderStill(simOrbit);
+  const changed = currentId !== id || (preset && (isFlightView() || observationKey !== `${id}:${preset}`));
+  return audioAction(() => {
+    currentId = id;
+    currentHl = null;
+    observationKey = preset ? `${id}:${preset}` : null;
+    flight?.setTarget(id);
+    if (preset && isFlightView()) changeView(4, false, false);
+    if (!isFlightView()) observeBody(n, preset);
+    setSolo(id);
+    clearStatus();
+    applyQualityToBody(n.cfg);
+    syncUI(n.cfg);
+    notifySelection(n.cfg, preset);
+    if (captureMode) renderStill(simOrbit);
+  }, { preferredCue: preset ? (preset === 'pair' ? 'pair' : 'observation') : null, changed: Boolean(changed) });
 }
 
 function overview() {
-  if (isFlightView()) changeView(4, false, false);
-  flight?.setTarget(null);
-  currentId = null;
-  currentHl = null;
-  focused = null;
-  setSolo(null);
-  for (const cfg of BODIES) {
-    if (cfg.tiers.length > 1 && nodes[cfg.id] && !cfg.system) {
-      get(cfg.texStd, 'standard').then((t) => {
-        if (currentId === cfg.id) return;
-        const material = nodes[cfg.id].body.material;
-        material.map = t;
-        if (cfg.bump) material.bumpMap = t;
-        material.needsUpdate = true;
-        invalidateScene();
-      }).catch(() => {});
+  const changed = !!currentId || isFlightView();
+  return audioAction(() => {
+    if (isFlightView()) changeView(4, false, false);
+    flight?.setTarget(null);
+    currentId = null;
+    currentHl = null;
+    observationKey = null;
+    focused = null;
+    setSolo(null);
+    for (const cfg of BODIES) {
+      if (cfg.tiers.length > 1 && nodes[cfg.id] && !cfg.system) {
+        get(cfg.texStd, 'standard').then((t) => {
+          if (currentId === cfg.id) return;
+          const material = nodes[cfg.id].body.material;
+          material.map = t;
+          if (cfg.bump) material.bumpMap = t;
+          material.needsUpdate = true;
+          invalidateScene();
+        }).catch(() => {});
+      }
     }
-  }
-  closePanel();
-  controls.minDistance = .01;
-  const extent = PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
-  const position = new THREE.Vector3(0, 6.5, 13.5).normalize().multiplyScalar(safeViewDistance(extent));
-  flyCamTo(position, new THREE.Vector3());
-  syncUI(null);
-  notifySelection(null);
-  if (captureMode) renderStill(simOrbit);
+    closePanel();
+    controls.minDistance = .01;
+    const extent = PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
+    const position = new THREE.Vector3(0, 6.5, 13.5).normalize().multiplyScalar(safeViewDistance(extent));
+    flyCamTo(position, new THREE.Vector3());
+    syncUI(null);
+    notifySelection(null);
+    if (captureMode) renderStill(simOrbit);
+  }, { preferredCue: 'switch', changed });
 }
 
 /* ================= UI 动效（字符滚动 / 像素揭示 / 信息淡入淡出） ================= */
@@ -861,6 +913,7 @@ let panelReturnFocus = null;
 
 function openPanel(mode) {
   if (mode === 'details' && !currentId) return;
+  const changed = panelMode !== mode;
   shipUI?.clearInput();
   clearTimeout(panelHideTimer);
   if (panel.hidden) panelReturnFocus = document.activeElement;
@@ -874,8 +927,10 @@ function openPanel(mode) {
   });
   renderPanel();
   document.getElementById('close-panel').focus({ preventScroll: true });
+  switchCue(changed);
 }
 function closePanel() {
+  const changed = panelMode !== null;
   clearTimeout(panelHideTimer);
   panel.classList.remove('open');
   panelMode = null;
@@ -887,6 +942,7 @@ function closePanel() {
     panelReturnFocus.focus({ preventScroll: true });
   }
   panelReturnFocus = null;
+  switchCue(changed);
 }
 document.getElementById('close-panel').onclick = closePanel;
 
@@ -974,6 +1030,7 @@ function renderSettingsPanel() {
     sh.uniforms.atlasNightOn.value = on;
     setLayerState(panelBody.querySelector('#layNight'), on > 0);
   };
+  audioUI.mountSettings(panelBody);
 }
 
 function setLayerState(btn, on) {
@@ -981,6 +1038,7 @@ function setLayerState(btn, on) {
   const label = btn.textContent.replace(/·켜짐|·꺼짐|켜짐|꺼짐/g, '');
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.textContent = label + (on ? '·켜짐' : '·꺼짐');
+  switchCue();
 }
 
 function renderDetailsPanel(cfg) {
@@ -1040,7 +1098,7 @@ function setNavStates() {
   navBodies.setAttribute('aria-expanded', selector.classList.contains('hidden') ? 'false' : 'true');
 }
 navOverview.onclick = () => { overview(); setNavStates(); };
-navBodies.onclick = () => { selector.classList.toggle('hidden'); setNavStates(); };
+navBodies.onclick = () => { selector.classList.toggle('hidden'); setNavStates(); switchCue(); };
 navSettings.onclick = () => {
   if (panelMode === 'settings') { closePanel(); }
   else openPanel('settings');
@@ -1052,33 +1110,41 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
 /* 工具栏状态（与场景真实状态同步） */
 let playing = true, spinPlaying = true, orbitPlaying = true, timeScale = 1, showOrbits = true, showLabels = true;
 function setPlaying(on) {
+  const changed = playing !== on;
   playing = on;
   const b = document.getElementById('pp');
   b.setAttribute('aria-pressed', String(on));
   b.innerHTML = `<span class="ic" aria-hidden="true">${on ? '⏸' : '▶'}</span>${on ? '일시정지' : '재생'}`;
   const s = panelBody.querySelector('#sPause');
   if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '일시정지' : '재생'; }
+  switchCue(changed);
 }
 function setSpin(on) {
+  const changed = spinPlaying !== on;
   spinPlaying = on;
   const b = document.getElementById('spn');
   b.setAttribute('aria-pressed', String(on));
   const s = panelBody.querySelector('#sSpin');
   if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '켜짐' : '꺼짐'; }
+  switchCue(changed);
 }
 function setOrbit(on) {
+  const changed = orbitPlaying !== on;
   orbitPlaying = on;
   const b = document.getElementById('orb');
   b.setAttribute('aria-pressed', String(on));
   const s = panelBody.querySelector('#sOrb');
   if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '켜짐' : '꺼짐'; }
+  switchCue(changed);
 }
 function setLabels(on) {
+  const changed = showLabels !== on;
   showLabels = on;
   document.getElementById('labelT').setAttribute('aria-pressed', String(on));
   updateLabels();
   const s = panelBody.querySelector('#sLab');
   if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '켜짐' : '꺼짐'; }
+  switchCue(changed);
 }
 
 document.getElementById('pp').onclick = () => setPlaying(!playing);
@@ -1091,6 +1157,7 @@ document.getElementById('orbitT').onclick = () => {
   showOrbits = !showOrbits;
   for (const ol of orbitLines) ol.visible = (!focused || isFlightView()) && showOrbits;
   document.getElementById('orbitT').setAttribute('aria-pressed', String(showOrbits));
+  switchCue();
 };
 document.getElementById('resetV').onclick = () => {
   if (isFlightView()) {
@@ -1354,9 +1421,10 @@ function frame(now) {
     try {
       const orbitRate = playing && orbitPlaying ? timeScale : 0;
       const previousTarget = flight.targetId;
-      const recovery = flight.update(dt, flightBodies.sample(orbitRate), shipUI.readInput(),
+      let input = shipUI.readInput();
+      const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
-      if (recovery === 'recovered') shipUI.clearInput();
+      if (recovery === 'recovered') { shipUI.clearInput(); input = {}; }
       if (previousTarget && !flight.targetId) {
         currentId = null;
         currentHl = null;
@@ -1367,7 +1435,10 @@ function frame(now) {
       }
       resetMotionSamples = false;
       lastOrbitRate = orbitRate;
-      shipView.update(now, flight, shipUI.readInput());
+      shipView.update(now, flight, input);
+      audio.setThrust({ ...input, mode: shipView.mode, parked: flight.parked,
+        anchored: !!flight.anchorId, recovered: recovery === 'recovered' });
+      syncAudioEvents({ quiet: recovery === 'recovered' });
     } catch (error) {
       useOriginalView(error);
     }
@@ -1381,6 +1452,9 @@ function frame(now) {
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   solarUI.update(!playing || !timeScale);
+  const demo = solarActivity.demo;
+  audio.setSolarDemo({ ...demo, audible: !!demo && currentId === 'sun' &&
+    playing && timeScale > 0 && solarActivity.options.enabled && solarActivity.options.animate });
   updateLabels(view);
   if (flightHUD) flightHUD.update({
     camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
@@ -1405,12 +1479,16 @@ if (!captureMode) {
   renderer.setAnimationLoop(null);
 }
 
-function resetFrameClock() {
+function resetFrameClock(event) {
   invalidateScene();
   last = performance.now();
   resetMotionSamples = true;
   flight?.resetSamples();
   shipUI?.clearInput();
+  if (audioReady) audioEvents.prime(audioSnapshot());
+  const stopped = contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
+  if (stopped) audio.suspend(event?.type ?? 'webgl');
+  else { audio.setThrust({}); audio.resume(); }
 }
 for (const event of ['visibilitychange', 'freeze', 'resume']) {
   document.addEventListener(event, resetFrameClock);
@@ -1473,9 +1551,13 @@ window.__views = {
   jupiter: () => select('jupiter'),
   top: () => { focused = null; setSolo(null); camera.position.set(0, 30, 0.01); controls.target.set(0, 0, 0); },
 };
-window.__select = select;
-window.__overview = overview;
-window.__openInfo = () => openPanel('details');
+for (const key of Object.keys(window.__views)) {
+  const view = window.__views[key];
+  window.__views[key] = (...args) => audioAction(() => view(...args), { quiet: true });
+}
+window.__select = (...args) => audioAction(() => select(...args), { quiet: true });
+window.__overview = () => audioAction(overview, { quiet: true });
+window.__openInfo = () => audioAction(() => openPanel('details'), { quiet: true });
 window.__screenPosOf = (id) => {
   const n = nodes[id];
   if (!n) return null;
@@ -1483,6 +1565,7 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  audio: audio.getState(),
   focused: focused ? focused.node.cfg.id : null,
   cam: camera.position.toArray().map((x) => +x.toFixed(3)),
   tgt: controls.target.toArray().map((x) => +x.toFixed(3)),
@@ -1535,9 +1618,13 @@ function renderStill(t = simOrbit) {
   updateLabels(camera);
   renderer.render(scene, camera);
 }
-window.__seek = (t) => { setPlaying(false); renderStill(t); };
+window.__seek = (t) => {
+  audio.reset();
+  audioAction(() => { setPlaying(false); renderStill(t); }, { quiet: true });
+  if (audioReady) audioEvents.prime(audioSnapshot());
+};
 window.__play = () => {
-  setPlaying(true);
+  audioAction(() => setPlaying(true), { quiet: true });
   last = performance.now();
   renderer.setAnimationLoop(frame);
 };
@@ -1559,11 +1646,17 @@ if (captureMode) {
 } else {
   intro = startIntro({
     reduceMotion,
+    onGesture: () => {
+      if (audio.settings.enabled && audio.settings.volume > 0) audio.unlockFromGesture();
+    },
     getProgress: () => (booted ? 1 : 1 - pendingAssets / pendingPeak),
     onEnter: () => {
       exploring = true;
       overview();
       startShipViews();
+      audioEvents.prime(audioSnapshot());
+      audioReady = true;
+      audio.playCue('startup');
       last = performance.now();
       frame(last);
       renderer.setAnimationLoop(frame);
@@ -1576,6 +1669,7 @@ initExtras({
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
+  onHelpChange: () => switchCue(),
   dollyFocus: factor => {
     if (!focused?.localTarget) return false;
     camAnim = null;
