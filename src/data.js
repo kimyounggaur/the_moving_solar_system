@@ -181,6 +181,32 @@ export const MOONS_MINOR = [
   { id: 'ganymede', cn: '가니메데', of: 'jupiter', R: 0.38, D: 9.3, T: 6, tex: 'ganymede' },
   { id: 'callisto', cn: '칼리스토', of: 'jupiter', R: 0.34, D: 10.7, T: 9, tex: 'callisto' },
   { id: 'titan', cn: '타이탄', of: 'saturn', R: 0.36, D: 13.0, T: 10, tex: null },
+  {
+    id: 'enceladus', cn: '엔셀라두스', of: 'saturn', R: 0.12, D: 12.12, T: 3.2, tex: 'enceladus',
+    orbitFrame: 'saturn-ring', tidallyLocked: true,
+    tiers: ['standard', 'high', 'ultra'], dia: '약 504 킬로미터',
+    brief: '남극 균열에서 수증기와 얼음 알갱이를 내뿜는 토성의 위성입니다.',
+    intro: '엔셀라두스는 얼음으로 덮인 토성의 작은 위성입니다. 카시니는 남극의 호랑이 줄무늬 균열에서 수증기와 얼음 입자가 분출하는 모습을 관측했습니다. 표면 아래에는 위성 전체를 둘러싼 액체 바다가 있고, 밖으로 빠져나간 얼음 입자 일부는 토성의 희미한 E 고리에 보태집니다.',
+    facts: [
+      '토성 중심에서의 공전 거리 · 약 238,000 킬로미터',
+      '공전 주기 · 약 32.9시간',
+      '조석 고정 · 평균적으로 같은 면을 토성에 향함',
+      '남극의 네 주요 균열 · 호랑이 줄무늬',
+      '모형에서는 천체 크기, 궤도 거리, 운동 시간을 조정했습니다.',
+    ],
+    highlights: [
+      { id: 'default', title: '엔셀라두스 보기', desc: '얼음 표면과 토성에 대한 위치를 살펴봅니다.', camDir: 'default' },
+      { id: 'enceladus-plume', title: '남극 분출 관측', desc: '남극 균열에서 얼음 입자가 솟는 모습을 봅니다.', camDir: 'enceladus-plume' },
+      { id: 'enceladus-e-ring', title: 'E 고리 보기', desc: '분출 입자와 토성의 희미한 바깥 고리를 연결해 봅니다.', camDir: 'enceladus-e-ring' },
+      { id: 'enceladus-interior', title: '내부 바다 보기', desc: '학습용 단면에서 얼음 지각, 지하 바다, 암석 핵을 봅니다.', camDir: 'enceladus-interior' },
+    ],
+    sources: ['NASA/JPL-Caltech/Space Science Institute 카시니 관측', '카시니 표면 지도', '분출·E 고리·단면은 관측용 모형'],
+    more: [
+      { t: 'NASA · 엔셀라두스', u: 'https://science.nasa.gov/saturn/moons/enceladus/' },
+      { t: '카시니 · 엔셀라두스 관측', u: 'https://science.nasa.gov/mission/cassini/science/enceladus/' },
+      { t: '카시니 · 토성 고리', u: 'https://science.nasa.gov/mission/cassini/science/rings/' },
+    ],
+  },
 ];
 
 export const TILTS = { venus: 3, earth: 23.4, mars: 25, jupiter: 3, saturn: 27, uranus: 82, neptune: 28 };

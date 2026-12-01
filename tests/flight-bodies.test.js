@@ -17,7 +17,7 @@ function sceneFixture() {
     const pivot = new Group();
     const holder = new Group();
     const body = new Group();
-    const parent = frames.get(cfg.of) ?? scene;
+    const parent = cfg.orbitFrame === 'saturn-ring' ? nodes[cfg.of].tiltG : frames.get(cfg.of) ?? scene;
     parent.add(pivot);
     pivot.add(holder);
     holder.position.x = (cfg.orbitD ?? 0) * K;
@@ -45,10 +45,10 @@ function sceneFixture() {
   return { nodes, time };
 }
 
-test('registry shares exactly 15 scene objects and exposes physical dimensions', () => {
+test('registry shares the planet and moon scene objects and exposes physical dimensions', () => {
   const { nodes } = sceneFixture();
   const reg = createFlightBodies(nodes);
-  assert.equal(reg.byId.size, 15);
+  assert.equal(reg.byId.size, legacyBodies.length + MOONS_MINOR.length);
   assert.deepEqual(reg.list.slice(0, 10).map(body => body.id), legacyBodies.map(body => body.id));
   assert.equal(reg.byId.get('sun').parentId, null);
   for (const moon of MOONS_MINOR) {
@@ -77,7 +77,7 @@ test('Pluto registry shares the rendered centers and independently scales three-
     nodes[id] = { cfg, body: new Group() };
   }
   const registry = createFlightBodies(nodes, model);
-  assert.equal(registry.list.length, 17);
+  assert.equal(registry.list.length, BODIES.length + MOONS_MINOR.length);
   for (const rate of [1, 0, 4]) {
     const state = model.sample(13.703, 7);
     for (const id of ['pluto', 'charon']) nodes[id].body.position.copy(state[id].center);

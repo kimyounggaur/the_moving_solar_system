@@ -32,6 +32,7 @@ import { createSolarWindUI } from './solar-wind-ui.js';
 import { createEarthMagnetosphereVisuals } from './earth-magnetosphere-visuals.js';
 import { createMagnetosphereFrame, updateMagnetosphereFrame, MAGNETOSPHERE_CONFIG } from './earth-magnetosphere-model.js';
 import './solar-wind-ui.css';
+import { createEnceladusObservation, ENCELADUS_PRESETS } from './enceladus-observation.js';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -46,6 +47,7 @@ const POEM = {
   neptune: '태양계 끝자락의 짙은 푸른 세계.',
   pluto: '하트 지형을 품은 작은 얼음 세계.',
   charon: '명왕성과 함께 같은 면을 마주 봅니다.',
+  enceladus: '남극의 얼음 균열에서 물과 얼음 알갱이를 뿜습니다.',
 };
 
 const VIEW_NAMES = {
@@ -54,6 +56,9 @@ const VIEW_NAMES = {
   heart: '하트 지형', pair: '둘 함께 보기', prominence: '홍염 관찰', activity: '활동 영역',
   'neptune-rings': '고리 전체 보기', 'neptune-adams': '애덤스 고리의 호',
   'saturn-ring-close': '고리 입자 확대',
+  'enceladus-plume': '남극 분출 관측',
+  'enceladus-e-ring': '토성 E 고리',
+  'enceladus-interior': '엔셀라두스 내부 바다',
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
@@ -233,6 +238,9 @@ function updateSolarVisuals(view) {
 const windState = createWindState({ reduceMotion, captureMode });
 let windVisuals = null;
 let windUI = null;
+let enceladusObservation = null;
+let enceladusReturn = null;
+const enceladusHiddenObjects = new Map();
 let windError = null;
 let windOverviewSafeRect = null;
 const windSunPosition = new THREE.Vector3();
@@ -289,7 +297,7 @@ function updateWindVisuals(view, deltaTime = 0) {
   if (windVisuals) {
     try {
       sunMesh.getWorldPosition(windSunPosition);
-      windVisuals.update(view, { ...windState, fade: magnetosphereState.active ? 0 : windState.fade,
+      windVisuals.update(view, { ...windState, fade: magnetosphereState.active || enceladusObservation?.active ? 0 : windState.fade,
         flightView: isFlightView(), viewMode: shipView?.mode ?? 4,
         mobile: windPointerQuery.matches || innerWidth <= 720,
         quality, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
@@ -304,6 +312,165 @@ function updateWindVisuals(view, deltaTime = 0) {
     }
   }
   syncWindUI();
+}
+
+function fitEnceladusObservation(preserve = false) {
+  if (!enceladusObservation?.active) return;
+  const pose = enceladusObservation.fit({ camera,
+    sunPosition: sunMesh.getWorldPosition(windSunPosition),
+    preserveOffset: preserve ? focused?.localOffset : null });
+  const cfg = nodes.enceladus.cfg;
+  focused = { node: { cfg, body: pose.anchor }, prev: pose.target.clone(), localTarget: pose.localTarget };
+  controls.minDistance = pose.minDistance;
+  controls.maxDistance = enceladusObservation.mode === 'e-ring' ? 18 : cfg.R * K * 45;
+  flyCamTo(pose.position, pose.target, preserve ? 0 : 780);
+  invalidateScene();
+}
+
+function setEnceladusSurfaceFill(on) {
+  const material = nodes.enceladus.body.material;
+  const map = on ? material.map : null;
+  if (material.emissiveMap !== map) {
+    material.emissiveMap = map;
+    material.needsUpdate = true;
+  }
+  material.emissive.setHex(on ? 0xb4cbe0 : 0);
+  material.emissiveIntensity = on ? .34 : 0;
+}
+
+function restoreEnceladusVisibility() {
+  setEnceladusSurfaceFill(false);
+  for (const [object, visible] of enceladusHiddenObjects) object.visible = visible;
+  enceladusHiddenObjects.clear();
+}
+function setEnceladusVisibility(mode) {
+  restoreEnceladusVisibility();
+  const hidden = [sunMesh, sunGlow, nodes.titan.body];
+  for (const [id, node] of Object.entries(nodes)) {
+    if (id !== 'saturn' && node.orbit) hidden.push(node.orbit);
+    if (node.cfg.system === 'pluto-charon') hidden.push(node.body);
+  }
+  setEnceladusSurfaceFill(mode === 'plume');
+  if (mode !== 'e-ring') hidden.push(nodes.saturn.body, nodes.saturn.ring);
+  if (mode === 'interior') hidden.push(nodes.enceladus.body);
+  for (const object of hidden) {
+    if (!object) continue;
+    enceladusHiddenObjects.set(object, object.visible);
+    object.visible = false;
+  }
+}
+
+function enterEnceladusObservation(mode) {
+  if (!enceladusObservation || enceladusObservation.mode === mode) return;
+  if (magnetosphereState.active) endMagnetosphere();
+  try {
+    if (!enceladusObservation.active) {
+      const savedFocus = focused ? { ...focused } : null;
+      if (savedFocus) for (const key of ['prev', 'localTarget', 'localOffset', 'saturnEye']) {
+        if (savedFocus[key]?.clone) savedFocus[key] = savedFocus[key].clone();
+      }
+      enceladusReturn = {
+        currentId, currentHl, observationKey, focused: savedFocus,
+        position: camera.position.clone(), target: controls.target.clone(), up: camera.up.clone(),
+        view: camera.view ? { ...camera.view } : null, minDistance: controls.minDistance,
+        maxDistance: controls.maxDistance, mode: shipView?.mode ?? 4,
+        overviewActive: windState.overviewActive, panelMode, focus: document.activeElement,
+        focusHighlight: document.activeElement?.dataset?.hl,
+        shipVelocity: isFlightView() && !flight.anchorId ? flight.velocity.clone() : null,
+      };
+      windState.overviewActive = false;
+      changeView(4, true, false, true);
+      closePanel();
+    }
+    enceladusObservation.setMode(mode);
+    document.body.classList.add('enceladus-view');
+    currentId = 'enceladus';
+    currentHl = Object.keys(ENCELADUS_PRESETS).find(key => ENCELADUS_PRESETS[key] === mode);
+    observationKey = `enceladus:${currentHl}`;
+    clearStatus();
+    setSolo(currentId);
+    setEnceladusVisibility(mode);
+    syncUI(nodes.enceladus.cfg);
+    applyQualityToBody(nodes.enceladus.cfg);
+    fitEnceladusObservation();
+    enceladusObservation.focus();
+    syncWindUI();
+    switchCue();
+    if (captureMode) renderStill(simOrbit);
+  } catch (error) {
+    failEnceladusObservation(error);
+  }
+}
+
+function endEnceladusObservation(restore = true) {
+  const saved = enceladusReturn;
+  if (!enceladusObservation?.active && !saved) return;
+  enceladusReturn = null;
+  enceladusObservation.setMode('off');
+  restoreEnceladusVisibility();
+  document.body.classList.remove('enceladus-view');
+  focused = null;
+  camAnim = null;
+  followHold = false;
+  camera.clearViewOffset();
+  controls.minDistance = .01;
+  controls.maxDistance = 300;
+  if (restore && saved) {
+    ({ currentId, currentHl, observationKey, focused } = saved);
+    windState.overviewActive = saved.overviewActive;
+    camera.up.copy(saved.up);
+    camera.position.copy(saved.position);
+    controls.target.copy(saved.target);
+    controls.minDistance = saved.minDistance;
+    controls.maxDistance = saved.maxDistance;
+    if (focused) {
+      const target = focusPoint();
+      if (focused.localOffset) camera.position.copy(focused.node.body.localToWorld(
+        focused.localTarget.clone().add(focused.localOffset)));
+      else camera.position.add(target.clone().sub(focused.prev));
+      controls.target.copy(target);
+      focused.prev.copy(target);
+    }
+    changeView(saved.mode, true, false, saved.overviewActive);
+    if (saved.shipVelocity && isFlightView() && !flight.anchorId) flight.velocity.copy(saved.shipVelocity);
+    setSolo(currentId);
+    if (saved.view?.enabled && saved.view.fullWidth === innerWidth && saved.view.fullHeight === innerHeight) camera.setViewOffset(innerWidth, innerHeight,
+      saved.view.offsetX, saved.view.offsetY, innerWidth, innerHeight);
+    if (saved.overviewActive) fitWindOverview(true);
+    controls.update();
+    syncUI(currentId ? nodes[currentId].cfg : null);
+    if (saved.panelMode) openPanel(saved.panelMode);
+    const trigger = saved.focus?.isConnected ? saved.focus
+      : [...panelBody.querySelectorAll('[data-hl]')].find(button => button.dataset.hl === saved.focusHighlight);
+    (trigger ?? document.getElementById('viewport')).focus({ preventScroll: true });
+  } else {
+    currentHl = null;
+    observationKey = null;
+    setSolo(currentId);
+  }
+  syncWindUI();
+  setNavStates();
+  invalidateScene();
+}
+
+function failEnceladusObservation(error) {
+  endEnceladusObservation();
+  enceladusObservation.reset();
+  showStatus('엔셀라두스 관측을 준비하지 못했습니다. 다시 열어 주세요.');
+  console.warn('엔셀라두스 관측 초기화 실패', error);
+}
+
+function updateEnceladusObservation(view, dt = 0) {
+  if (!enceladusObservation?.active) return;
+  try {
+    enceladusObservation.update(view, { dt, orbitRate: playing && orbitPlaying ? timeScale : 0,
+      moonAngularSpeed: orbitAngularSpeed(nodes.enceladus.cfg), orbitTime: simOrbit,
+      sunPosition: sunMesh.getWorldPosition(windSunPosition),
+      width: innerWidth, height: innerHeight, pixelRatio: renderer.getPixelRatio(),
+      mobile: windPointerQuery.matches || innerWidth <= 720 });
+  } catch (error) {
+    failEnceladusObservation(error);
+  }
 }
 
 function getWindBlockedRects() {
@@ -377,6 +544,7 @@ function fitMagnetosphere(preserve = false) {
 
 function enterMagnetosphere() {
   if (magnetosphereState.active) return;
+  if (enceladusObservation?.active) endEnceladusObservation();
   const savedFocus = focused ? { ...focused } : null;
   if (savedFocus) for (const key of ['prev', 'localTarget', 'localOffset', 'saturnEye']) {
     if (savedFocus[key]?.clone) savedFocus[key] = savedFocus[key].clone();
@@ -617,18 +785,57 @@ const minorMoons = [];
 for (const mc of MOONS_MINOR) {
   const host = nodes[mc.of];
   const drv = new THREE.Group();
-  host.holder.add(drv);
+  (mc.orbitFrame === 'saturn-ring' ? host.tiltG : host.holder).add(drv);
   const mat = mc.tex
     ? new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 })
     : new THREE.MeshStandardMaterial({ color: 0xb5763a, roughness: 0.55, metalness: 0 });
-  if (mc.tex) track(stdTex(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
-  const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K, 32, 24), mat);
+  const mappedIce = mc.id === 'enceladus';
+  if (mappedIce) mat.color.setHex(0xdce7ed);
+  else if (mc.tex) track(stdTex(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
+  const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
+    mappedIce ? 64 : 32, mappedIce ? 48 : 24), mat);
   mo.position.x = mc.D * K;
   drv.add(mo);
   mo.userData.bodyId = mc.id;
   const cfg = minorMoonConfig(mc);
   nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null };
-  minorMoons.push({ drv, mo, cfg });
+  minorMoons.push({ drv, mo, cfg, initialPhase: mc.tidallyLocked ? phaseFor(mc.id) : 0 });
+}
+
+const enceladusTexture = { standard: null, detail: null, pending: false, error: null };
+function applyEnceladusMap(map) {
+  const material = nodes.enceladus.body.material;
+  if (material.map === map) return;
+  material.map = map;
+  material.color.setHex(0xffffff);
+  if (enceladusObservation?.mode === 'plume') setEnceladusSurfaceFill(true);
+  material.needsUpdate = true;
+  invalidateScene();
+}
+function syncEnceladusMapStatus() {
+  const button = document.getElementById('enceladus-texture-retry');
+  if (button) button.hidden = !enceladusTexture.error;
+}
+async function loadEnceladusMaps({ retry = false } = {}) {
+  if (retry) enceladusTexture.error = null;
+  if (enceladusTexture.pending || enceladusTexture.error) return;
+  enceladusTexture.pending = true;
+  syncEnceladusMapStatus();
+  try {
+    if (!enceladusTexture.standard) enceladusTexture.standard = await get('enceladus', 'standard');
+    if (!nodes.enceladus.body.material.map || currentId !== 'enceladus' || quality === 'standard') {
+      applyEnceladusMap(enceladusTexture.standard);
+    }
+    if (currentId === 'enceladus' && quality !== 'standard') {
+      enceladusTexture.detail ??= await get('enceladus', 'high');
+      if (currentId === 'enceladus' && quality !== 'standard') applyEnceladusMap(enceladusTexture.detail);
+    }
+  } catch {
+    enceladusTexture.error = enceladusTexture.standard ? 'detail' : 'standard';
+  } finally {
+    enceladusTexture.pending = false;
+    syncEnceladusMapStatus();
+  }
 }
 
 const neptuneRings = createNeptuneRings({ radius: nodes.neptune.cfg.R * K,
@@ -717,6 +924,11 @@ function updatePlutoVisuals(view) {
 /* ================= 纹理质量 ================= */
 let quality = 'high';
 function applyQualityToBody(cfg) {
+  if (cfg.id === 'enceladus') {
+    if (quality === 'standard' && enceladusTexture.standard) applyEnceladusMap(enceladusTexture.standard);
+    void loadEnceladusMaps();
+    return;
+  }
   if (cfg.system === 'pluto-charon') {
     loadPlutoTexture(cfg, 'standard', true);
     loadPlutoTexture(cfg, quality, true);
@@ -860,7 +1072,8 @@ function guardSaturnCamera() {
   else focused.localOffset.copy(pose.localOffset);
 }
 function refitObservationViews() {
-  if (magnetosphereState.active) fitMagnetosphere(true);
+  if (enceladusObservation?.active) fitEnceladusObservation(true);
+  else if (magnetosphereState.active) fitMagnetosphere(true);
   else if (isNeptuneRingView()) fitNeptuneObservation(focused.neptunePreset, true);
   else if (isSaturnRingCloseView()) fitSaturnObservation(true);
 }
@@ -950,7 +1163,9 @@ function setSolo(id) {
   document.body.classList.toggle('pluto-pair-view', !wideView && !!focused?.pair);
   document.body.classList.toggle('neptune-ring-view', isNeptuneRingView());
   document.body.classList.toggle('saturn-ring-close-view', isSaturnRingCloseView());
-  if (isNeptuneRingView()) {
+  if (enceladusObservation?.active) {
+    // The Enceladus camera owns the projection offset while an exhibit is open.
+  } else if (isNeptuneRingView()) {
     neptuneSafeRect = observationViewRect();
     applyNeptuneViewOffset(camera, neptuneSafeRect, innerWidth, innerHeight);
   } else if (isSaturnRingCloseView()) {
@@ -974,6 +1189,10 @@ function setSolo(id) {
 }
 
 function changeView(mode, immediate = false, alignFree = true, keepWindOverview = false) {
+  if (enceladusObservation?.active) {
+    endEnceladusObservation(false);
+    if (mode === 4 && currentId && !isFlightView()) observeBody(nodes[currentId]);
+  }
   if (magnetosphereState.active) endMagnetosphere(false);
   const leavingWindOverview = windState.overviewActive && !keepWindOverview;
   if (leavingWindOverview) {
@@ -1121,6 +1340,10 @@ function observeBody(n, preset) {
 function select(id, preset) {
   const n = nodes[id];
   if (!n) return;
+  if (id === 'enceladus' && Object.hasOwn(ENCELADUS_PRESETS, preset)) {
+    return enterEnceladusObservation(ENCELADUS_PRESETS[preset]);
+  }
+  if (enceladusObservation?.active) endEnceladusObservation(false);
   if (magnetosphereState.active) endMagnetosphere(false);
   windState.overviewActive = false;
   const changed = currentId !== id || (preset && (isFlightView() || observationKey !== `${id}:${preset}`));
@@ -1204,6 +1427,7 @@ function enterWindOverview() {
   }, { preferredCue: 'switch', changed: !windState.overviewActive });
 }
 function overview() {
+  if (enceladusObservation?.active) endEnceladusObservation(false);
   if (magnetosphereState.active) endMagnetosphere(false);
   if (windState.enabled || windState.overviewActive) return enterWindOverview();
   const changed = !!currentId || isFlightView();
@@ -1376,7 +1600,7 @@ function syncUI(cfg) {
       elStepLabel.textContent = cfg.cn;
       elDetails.style.display = '';
     } else {
-      elIndex.textContent = `태양과 여덟 행성, 왜행성, 일곱 위성 · ${NAV_ORDER.length}개 천체`;
+      elIndex.textContent = `태양과 여덟 행성, 왜행성, 위성 ${NAV_ORDER.filter(id => nodes[id].cfg.of).length}개 · ${NAV_ORDER.length}개 천체`;
       elName.textContent = '움직이는 태양계';
       elEn.textContent = '';
       elKind.hidden = true;
@@ -1555,6 +1779,16 @@ function renderDetailsPanel(cfg) {
     b.onclick = () => runHighlight(cfg, h);
     hl.appendChild(b);
   }
+  if (cfg.id === 'enceladus') {
+    const retry = document.createElement('button');
+    retry.className = 'chip';
+    retry.type = 'button';
+    retry.id = 'enceladus-texture-retry';
+    retry.textContent = '표면 지도 다시 불러오기';
+    retry.onclick = () => { void loadEnceladusMaps({ retry: true }); };
+    hl.after(retry);
+    syncEnceladusMapStatus();
+  }
   if (cfg.id === 'neptune') {
     const section = document.createElement('section');
     section.id = 'neptune-ring-info';
@@ -1590,6 +1824,10 @@ elDetails.onclick = () => {
 
 /* 观察重点 */
 function runHighlight(cfg, h) {
+  if (cfg.id === 'enceladus' && Object.hasOwn(ENCELADUS_PRESETS, h.id)) {
+    enterEnceladusObservation(ENCELADUS_PRESETS[h.id]);
+    return;
+  }
   if (cfg.id === 'earth' && h.id === 'magnetosphere') {
     enterMagnetosphere();
     return;
@@ -1639,7 +1877,13 @@ navSettings.onclick = () => {
   navSettings.setAttribute('aria-expanded', panelMode === 'settings' ? 'true' : 'false');
   setNavStates();
 };
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (panelMode) closePanel();
+  else if (enceladusObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
+    endEnceladusObservation();
+  }
+});
 
 /* 工具栏状态（与场景真实状态同步） */
 let playing = true, spinPlaying = true, orbitPlaying = true, timeScale = 1, showOrbits = true, showLabels = true;
@@ -1694,6 +1938,7 @@ document.getElementById('orbitT').onclick = () => {
   switchCue();
 };
 document.getElementById('resetV').onclick = () => {
+  if (enceladusObservation?.active) { fitEnceladusObservation(); return; }
   if (windState.overviewActive) { fitWindOverview(); return; }
   if (isFlightView()) {
     shipView.resetZoom();
@@ -1848,8 +2093,8 @@ function applySceneTime() {
   if (nodes.earth?.clouds) nodes.earth.clouds.rotation.y = simSpin * TWO_PI / 22;
   for (const mn of minorMoons) {
     const angle = simOrbit * orbitAngularSpeed(mn.cfg);
-    mn.drv.rotation.y = angle;
-    mn.mo.rotation.y = angle;
+    mn.drv.rotation.y = angle + mn.initialPhase;
+    if (!mn.cfg.tidallyLocked) mn.mo.rotation.y = angle;
   }
   sunMesh.rotation.y = simSpin * TWO_PI / (SPIN_T.sun * 3);
   neptuneRings.updateTransform();
@@ -1922,13 +2167,15 @@ function frame(now) {
   if (playing && spinPlaying) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
   const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
-  advanceWind(windState, dt, { active: !magnetosphereState.active });
+  advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active });
   if (magnetosphereState.active && !magnetosphereState.paused) magnetosphereState.localTime += dt;
   if (windWasFading) invalidateScene();
   applySceneTime();
 
   if (camAnim) {
-    const k = easeOut(Math.min((now - camAnim.t0) / camAnim.dur, 1));
+    const elapsed = enceladusObservation?.active
+      ? (camAnim.elapsed = (camAnim.elapsed ?? 0) + dt * 1000) : now - camAnim.t0;
+    const k = easeOut(Math.min(elapsed / camAnim.dur, 1));
     const anchorNow = camAnim.anchorNode
       ? focusPoint(camAnim.anchorNode, camAnim.anchorLocalTarget)
       : null;
@@ -1967,7 +2214,7 @@ function frame(now) {
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
       if (recovery === 'recovered') { shipUI.clearInput(); input = {}; }
-      if (previousTarget && !flight.targetId) {
+      if (previousTarget && !flight.targetId && !enceladusObservation?.active) {
         currentId = null;
         currentHl = null;
         focused = null;
@@ -1996,6 +2243,7 @@ function frame(now) {
   updateNeptuneVisuals(view);
   updateSaturnVisuals(view);
   updateWindVisuals(view, dt);
+  updateEnceladusObservation(view, dt);
   solarUI.update(!playing || !timeScale);
   const demo = solarActivity.demo;
   audio.setSolarDemo({ ...demo, audible: !!demo && currentId === 'sun' &&
@@ -2008,7 +2256,7 @@ function frame(now) {
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
     !(playing && timeScale && (orbitPlaying || spinPlaying ||
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
-  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || sceneNeedsRender ||
+  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
     renderer.render(scene, view);
     sceneNeedsRender = !staticFreeView;
@@ -2086,6 +2334,7 @@ window.__render = () => {
   updateNeptuneVisuals(view);
   updateSaturnVisuals(view);
   updateWindVisuals(view);
+  updateEnceladusObservation(view);
   renderer.render(scene, view);
 };
 window.__views = {
@@ -2103,6 +2352,10 @@ window.__views = {
   moonlit: () => select('moon', 'lit'),
   earth: () => select('earth'),
   saturn: () => select('saturn'),
+  enceladus: () => select('enceladus'),
+  enceladusPlume: () => select('enceladus', 'enceladus-plume'),
+  enceladusERing: () => select('enceladus', 'enceladus-e-ring'),
+  enceladusInterior: () => select('enceladus', 'enceladus-interior'),
   jupiter: () => select('jupiter'),
   top: () => { focused = null; setSolo(null); camera.position.set(0, 30, 0.01); controls.target.set(0, 0, 0); },
 };
@@ -2122,6 +2375,10 @@ window.__screenPosOf = (id) => {
 window.__dbgState = () => ({
   magnetosphere: { ...magnetosphereState, ...(magnetosphereVisuals?.getState({ samples: captureMode }) ?? {}),
     active: magnetosphereState.active, safeRect: magnetosphereSafeRect },
+  enceladus: { ...enceladusObservation?.getState(),
+    texture: { standard: !!enceladusTexture.standard, detail: !!enceladusTexture.detail,
+      pending: enceladusTexture.pending, error: enceladusTexture.error } },
+  currentId,
   wind: { ...windState, ...(windVisuals?.getState({ samples: captureMode }) ?? {}),
     safeRect: windState.overviewActive ? windOverviewSafeRect : null, error: windError },
   saturnDetail: { ...(saturnDetail?.getState() ?? {}), safeRect: saturnSafeRect,
@@ -2188,6 +2445,7 @@ function renderStill(t = simOrbit) {
   updateNeptuneVisuals(camera);
   updateSaturnVisuals(camera);
   updateWindVisuals(camera);
+  updateEnceladusObservation(camera);
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);
@@ -2204,7 +2462,15 @@ window.__play = () => {
 };
 
 /* 시작: 픽셀 달 소개 후 전체 태양계로 진입합니다. */
+enceladusObservation = createEnceladusObservation({
+  body: nodes.enceladus.body, frame: nodes.saturn.tiltG,
+  radius: nodes.enceladus.cfg.R * K, orbitRadius: nodes.enceladus.cfg.orbitD * K,
+  hostRadius: nodes.saturn.cfg.R * K, reduceMotion,
+  onMode: enterEnceladusObservation, onExit: () => endEnceladusObservation(),
+  onResize(refit = true) { if (refit) fitEnceladusObservation(true); else invalidateScene(); },
+});
 syncUI(null);
+void loadEnceladusMaps();
 track(Promise.resolve(), '초기화');
 
 let pendingPeak = 1;
@@ -2239,7 +2505,10 @@ if (captureMode) {
 }
 
 windUI = createSolarWindUI({
-  onToggle: () => setWindScan(!windState.enabled),
+  onToggle: () => {
+    if (enceladusObservation?.active) endEnceladusObservation();
+    setWindScan(!windState.enabled);
+  },
   onPause: () => { windState.paused = !windState.paused; windChanged(); },
   onField: () => { windState.showField = !windState.showField; windChanged(); },
   onMagnetosphere: active => active ? enterMagnetosphere() : endMagnetosphere(),

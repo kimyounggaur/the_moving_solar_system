@@ -12,15 +12,17 @@ export function initTextureStore(renderer) {
 
 export function urlFor(id, quality, ext) {
   if ((id === 'pluto' || id === 'charon') && quality !== 'standard') return `./assets/pluto/2k_${id}.webp`;
+  if (id === 'enceladus' && ['high', 'ultra'].includes(quality)) return './assets/enceladus/2k_enceladus.webp';
   if (quality === 'high') return `./assets/hires/4k_${id}.jpg`;
   if (quality === 'ultra') return `./assets/hires/8k_${id}.jpg`;
   return `./assets/system/tex/${id}.${ext || 'webp'}`;
 }
 
-function applyCommon(tex, srgb) {
+function applyCommon(tex, srgb, id) {
   tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.anisotropy = maxAniso;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = id === 'enceladus' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   return tex;
 }
 
@@ -29,7 +31,7 @@ export function get(id, quality = 'standard', { srgb = true, ext } = {}) {
   if (!cache.has(url)) {
     cache.set(url, new Promise((resolve, reject) => {
       loader.load(url,
-        (t) => resolve(applyCommon(t, srgb)),
+        (t) => resolve(applyCommon(t, srgb, id)),
         undefined,
         () => { cache.delete(url); reject(new Error('표면 그림을 불러오지 못했습니다: ' + url)); });
     }));
@@ -54,7 +56,7 @@ export async function prune(keepUrls = []) {
 
 /* 带票据的按需加载：同一 slot 连续切换时，只有最后一次生效 */
 export function loadSelected(slot, id, quality, opts) {
-  const ticket = (pendingTicket.get(slot) || 0) + 1;
+  const ticket = Symbol(slot);
   pendingTicket.set(slot, ticket);
   return get(id, quality, opts).then((tex) => {
     if (pendingTicket.get(slot) !== ticket) return null;   // 已被更新的请求取代
