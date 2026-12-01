@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-01T16:03:22.684Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "solarAndAudio": {
+      "demos": [
+        {
+          "type": "flare",
+          "runId": 1,
+          "solarSources": 2,
+          "scanEnabled": true,
+          "scanTime": 1.8885666666651915
+        },
+        {
+          "type": "cme",
+          "runId": 2,
+          "solarSources": 2,
+          "scanEnabled": true,
+          "scanTime": 2.0718999999985206
+        }
+      ],
+      "concurrentCockpit": {
+        "target": "sun",
+        "scanMode": "flight",
+        "particles": 137,
+        "solarSources": 2
+      }
+    },
+    "controlsAfterInfo": {
+      "pausedAndResumed": true,
+      "scanTogglePressed": true,
+      "audioSolarStopped": true
+    },
+    "observationPresets": [
+      {
+        "view": "moon",
+        "target": "moon",
+        "mode": 4,
+        "scanEnabled": true,
+        "scanTime": 3.7718999999984733,
+        "calls": 2
+      },
+      {
+        "view": "saturnClose",
+        "target": "saturn",
+        "mode": 4,
+        "scanEnabled": true,
+        "scanTime": 4.938566666665079,
+        "calls": 9
+      },
+      {
+        "view": "neptuneRings",
+        "target": "neptune",
+        "mode": 4,
+        "scanEnabled": true,
+        "scanTime": 6.105233333331783,
+        "calls": 4
+      },
+      {
+        "view": "heart",
+        "target": "pluto",
+        "mode": 4,
+        "scanEnabled": true,
+        "scanTime": 7.2718999999985074,
+        "calls": 4
+      },
+      {
+        "view": "pair",
+        "target": "pluto",
+        "mode": 4,
+        "scanEnabled": true,
+        "scanTime": 8.438566666665233,
+        "calls": 4
+      }
+    ],
+    "returnToFlight": {
+      "target": "pluto",
+      "scanMode": "flight",
+      "engineDrivenByTrustedInput": true,
+      "audioToggledOff": true
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader, desktop viewport1440×900 DPR1.",
+    "Trusted input starts exploration, scan, solar demos and audio. Existing debug presets select the observation fixtures.",
+    "The application callbacks are controlled at60Hz; screenshots use its native WebGL renderer."
+  ],
+  "passed": true
+}

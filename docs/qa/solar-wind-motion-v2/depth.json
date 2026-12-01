@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-01T15:59:29.980Z",
+  "browser": "158.0.8127.0",
+  "base": "http://127.0.0.1:4782",
+  "baselineOnly": false,
+  "results": {
+    "markerDepth": {
+      "layers": {
+        "core": {
+          "clearDifference": 207,
+          "inFrontDifference": 207,
+          "occludedDifference": 0
+        },
+        "trail": {
+          "clearDifference": 19,
+          "inFrontDifference": 19,
+          "occludedDifference": 0
+        },
+        "overview-arrow": {
+          "clearDifference": 216,
+          "inFrontDifference": 216,
+          "occludedDifference": 0
+        }
+      },
+      "contact": {
+        "gap": 0.0002,
+        "behindDifference": 207,
+        "frontDifference": 0
+      },
+      "nearCases": [
+        {
+          "headZ": 1.995,
+          "tailZ": 0,
+          "error": 0
+        },
+        {
+          "headZ": 0,
+          "tailZ": 1.995,
+          "error": 0
+        },
+        {
+          "headZ": 1.5,
+          "tailZ": 1.5,
+          "error": 0
+        },
+        {
+          "headZ": 0,
+          "tailZ": 0,
+          "error": 0
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader with emulated viewports and touch; no physical Android/iOS GPU measurements.",
+    "Normal entry uses trusted input; existing app frame callbacks are controlled at 60Hz for deterministic checks.",
+    "Diagnostic layer geometry and pixel tests are recorded separately from normal navigation."
+  ],
+  "passed": true
+}

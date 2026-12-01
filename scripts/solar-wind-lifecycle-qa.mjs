@@ -82,7 +82,7 @@ try {
   report.results.clockIndependence = { trials: clockTrials, pausedDelta: 0 };
   const frozenPoints = await page.evaluate(() => {
     const points = window.__scene.getObjectByName('solar-wind-particles');
-    return Array.from(points.geometry.attributes.position.array.subarray(0, points.geometry.drawRange.count * 3));
+    return Array.from(points.geometry.attributes.windHead.array.subarray(0, points.geometry.instanceCount * 3));
   });
   await page.locator('#viewport').focus();
   await page.mouse.move(800, 400);
@@ -99,7 +99,7 @@ try {
   close(steered.wind.scanTime, pausedBefore.wind.scanTime, 0);
   const pointsAfterGestures = await page.evaluate(() => {
     const points = window.__scene.getObjectByName('solar-wind-particles');
-    return Array.from(points.geometry.attributes.position.array.subarray(0, points.geometry.drawRange.count * 3));
+    return Array.from(points.geometry.attributes.windHead.array.subarray(0, points.geometry.instanceCount * 3));
   });
   assert.deepEqual(pointsAfterGestures, frozenPoints);
   report.results.pausedGestures = { beforeFov: pausedAfter.cockpitFov, afterFov: zoomed.cockpitFov,
@@ -211,22 +211,38 @@ try {
     const difference = (a, b) => a.reduce((maximum, value, i) => Math.max(maximum, Math.abs(value - b[i])), 0);
     const output = {};
     for (const [name, overview] of [['solar-wind-particles', false], ['solar-wind-local-arrows', false],
-      ['solar-wind-overview-arrows', true], ['solar-wind-parker-field', true]]) {
+      ['solar-wind-overview-markers', true], ['solar-wind-parker-field', true]]) {
       camera.position.set(...(overview ? [0, 50, 20] : [5, 1, 5]));
       camera.lookAt(0, 0, 0);
       camera.updateMatrixWorld();
       scan.update(camera, { enabled: true, fade: 1, paused: true, scanTime: 12,
         flightView: !overview, overviewActive: overview, showField: true,
-        height: 400, pixelRatio: 1, quality: 'high', sunPosition: new THREE.Vector3() });
+        width: 640, height: 400, pixelRatio: 1, quality: 'high', sunPosition: new THREE.Vector3() });
       const layer = scene.getObjectByName(name);
       for (const child of scan.group.children) child.visible = child === layer;
-      const positions = layer.geometry.attributes.position;
+      const instanced = layer.geometry.isInstancedBufferGeometry;
+      const positions = instanced ? layer.geometry.attributes.windHead : layer.geometry.attributes.position;
       const alpha = layer.geometry.attributes.windAlpha;
-      const stride = name.includes('arrows') ? 6 : name.includes('field') ? 2 : 1;
+      const overviewMarkers = name === 'solar-wind-overview-markers';
+      const stride = instanced ? 1 : name.includes('arrows') ? 6 : 2;
+      const count = instanced ? layer.geometry.instanceCount : layer.geometry.drawRange.count;
+      // The combined overview draw contains both points and arrows. Isolate its
+      // arrows so that their depth proof is independent of nearby point pixels.
+      if (overviewMarkers) {
+        for (let i = 0; i < count; i++) {
+          if (layer.geometry.attributes.windShape.getX(i) < 0.5) alpha.setX(i, 0);
+        }
+        alpha.needsUpdate = true;
+      }
       let target = null, bestAlpha = -1;
-      for (let i = 0; i < layer.geometry.drawRange.count; i += stride) {
+      for (let i = 0; i < count; i += stride) {
+        if (alpha.getX(i) <= 0) continue;
         sample.fromBufferAttribute(positions, i);
-        if (stride > 1) sample.add(new THREE.Vector3().fromBufferAttribute(positions, i + 1)).multiplyScalar(.5);
+        if (overviewMarkers) {
+          sample.add(new THREE.Vector3().fromBufferAttribute(layer.geometry.attributes.windTail, i)).multiplyScalar(.5);
+        } else if (stride > 1) {
+          sample.add(new THREE.Vector3().fromBufferAttribute(positions, i + 1)).multiplyScalar(.5);
+        }
         projected.copy(sample).project(camera);
         if (Math.abs(projected.x) < .8 && Math.abs(projected.y) < .8 && projected.z > -1 && projected.z < 1
             && alpha.getX(i) > bestAlpha) {

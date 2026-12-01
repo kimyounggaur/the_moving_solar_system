@@ -1,0 +1,4346 @@
+{
+  "date": "2026-12-01T16:13:56.030Z",
+  "results": {
+    "entry": {
+      "wind": {
+        "enabled": false,
+        "paused": false,
+        "showField": true,
+        "overviewActive": false,
+        "scanTime": 0,
+        "fade": 0,
+        "reduceMotion": false,
+        "captureMode": false,
+        "safeRect": null,
+        "error": null
+      },
+      "saturnDetail": {
+        "ready": true,
+        "time": 0.1833000000000011,
+        "detail": 0,
+        "distance": 6.37563959238615,
+        "angle": 0,
+        "halfWidth": 0.2617993877991494,
+        "visible": false,
+        "mobile": false,
+        "solidCount": 0,
+        "iceCount": 0,
+        "rockCount": 0,
+        "dustCount": 0,
+        "maxSolids": 256,
+        "maxDust": 1600,
+        "solidIds": [],
+        "dustIds": [],
+        "positions": [],
+        "spins": [],
+        "dustPositions": [],
+        "geometryIds": [
+          53,
+          54,
+          55
+        ],
+        "materialIds": [
+          55,
+          56,
+          57
+        ],
+        "safeRect": null,
+        "frameMatrix": [
+          0.8909917509956395,
+          0.45399049973954675,
+          -0.005130867759047697,
+          0,
+          -0.4539829724218814,
+          0.8910065241883679,
+          0.0026143077012252504,
+          0,
+          0.005758507507811446,
+          0,
+          0.9999834196581874,
+          0,
+          12.999784455556435,
+          0,
+          -0.0748605976015488,
+          1
+        ],
+        "cameraLocal": null
+      },
+      "neptune": {
+        "emphasis": false,
+        "preset": null,
+        "frameMatrix": [
+          0.8829475928589269,
+          0.4694715627858908,
+          8.673617379884035e-19,
+          0,
+          -0.46947156278589075,
+          0.882947592858927,
+          -8.673617379884035e-19,
+          0,
+          -8.673617379884035e-19,
+          0,
+          0.9999999999999999,
+          0,
+          18.999833374199255,
+          0,
+          -0.07957231091343721,
+          1
+        ],
+        "bodyQuaternion": [
+          0,
+          0.03427030814745266,
+          0,
+          0.9994126004706357
+        ],
+        "visible": true,
+        "projectedOuterRadius": 56.32351534150661,
+        "visibility": 1,
+        "safeRect": null,
+        "ringGeometryId": 43,
+        "ringMaterialId": 46
+      },
+      "audio": {
+        "enabled": false,
+        "volume": 30,
+        "active": false,
+        "captureMode": false,
+        "contextState": "uninitialized",
+        "contextCount": 0,
+        "needsGesture": false,
+        "activeVoices": 0,
+        "maxVoices": 0,
+        "pendingVoices": 0,
+        "cueCounts": {
+          "startup": 0,
+          "sound-on": 0,
+          "switch": 0,
+          "target": 0,
+          "arrival-ready": 0,
+          "anchor-on": 0,
+          "anchor-off": 0,
+          "observation": 0,
+          "pair": 0
+        },
+        "engine": {
+          "active": false,
+          "sources": 0,
+          "targetGain": 0,
+          "starts": 0
+        },
+        "solar": {
+          "active": false,
+          "sources": 0,
+          "targetGain": 0,
+          "starts": 0,
+          "runId": null,
+          "type": null,
+          "frequency": 0
+        }
+      },
+      "focused": null,
+      "cam": [
+        0,
+        42.822,
+        88.938
+      ],
+      "tgt": [
+        0,
+        0,
+        0
+      ],
+      "viewMode": 1,
+      "cockpitFov": 50,
+      "viewFov": 50,
+      "viewPosition": [
+        5.42997251172628,
+        0,
+        -0.1502577888179852
+      ],
+      "viewQuaternion": [
+        0,
+        -0.7071067811865475,
+        0,
+        0.7071067811865476
+      ],
+      "shipPosition": [
+        5.42997251172628,
+        0,
+        -0.1502577888179852
+      ],
+      "shipVisible": false,
+      "targetId": "moon",
+      "anchorId": null,
+      "parked": false,
+      "input": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 0
+      },
+      "shipVelocity": [
+        -0.008022839736314982,
+        0,
+        -0.39848747602336176
+      ],
+      "heading": -1.5707963267948966,
+      "yawRate": 0,
+      "clearance": 0.07163142407715281,
+      "canObserve": false,
+      "relativeSpeed": 0.3985682306768866,
+      "surfaceDistance": 0.08463142407715281,
+      "targets": [
+        {
+          "id": "sun",
+          "parentId": null,
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "radius": 1.5,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "mercury",
+          "parentId": "sun",
+          "center": [
+            2.996817128549213,
+            0,
+            -0.13815606405093872
+          ],
+          "radius": 0.0625,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "venus",
+          "parentId": "sun",
+          "center": [
+            3.9981136686195757,
+            0,
+            -0.12282952738376349
+          ],
+          "radius": 0.11875,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "earth",
+          "parentId": "sun",
+          "center": [
+            5.248607309017598,
+            0,
+            -0.12091863267110954
+          ],
+          "radius": 0.125,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "moon",
+          "parentId": "earth",
+          "center": [
+            5.54796026524464,
+            0,
+            -0.1406114638065923
+          ],
+          "radius": 0.03375,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "mars",
+          "parentId": "sun",
+          "center": [
+            6.748853996036208,
+            0,
+            -0.1243774102725439
+          ],
+          "radius": 0.075,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "jupiter",
+          "parentId": "sun",
+          "center": [
+            9.749712608026277,
+            0,
+            -0.07486027580406403
+          ],
+          "radius": 0.75,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "saturn",
+          "parentId": "sun",
+          "center": [
+            12.999784455556435,
+            0,
+            -0.0748605976015488
+          ],
+          "radius": 0.625,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "uranus",
+          "parentId": "sun",
+          "center": [
+            16.249812895290308,
+            0,
+            -0.07797992085647534
+          ],
+          "radius": 0.3125,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "neptune",
+          "parentId": "sun",
+          "center": [
+            18.999833374199255,
+            0,
+            -0.07957231091343721
+          ],
+          "radius": 0.3,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pluto",
+          "parentId": "sun",
+          "center": [
+            -22.64543300162932,
+            -3.4155208371152943,
+            11.058759744958776
+          ],
+          "radius": 0.023125,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "charon",
+          "parentId": "pluto",
+          "center": [
+            -22.265503005560962,
+            -3.4105159038283586,
+            11.064065282658927
+          ],
+          "radius": 0.01179375,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "io",
+          "parentId": "jupiter",
+          "center": [
+            10.653830596662267,
+            0,
+            -0.1982576527000608
+          ],
+          "radius": 0.0325,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "europa",
+          "parentId": "jupiter",
+          "center": [
+            10.769211189586414,
+            0,
+            -0.18091517760906478
+          ],
+          "radius": 0.0275,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "ganymede",
+          "parentId": "jupiter",
+          "center": [
+            10.909228924181612,
+            0,
+            -0.1580958605593889
+          ],
+          "radius": 0.0475,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "callisto",
+          "parentId": "jupiter",
+          "center": [
+            11.08551868662284,
+            0,
+            -0.14215344324674978
+          ],
+          "radius": 0.0425,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "titan",
+          "parentId": "saturn",
+          "center": [
+            14.623201055465561,
+            0,
+            -0.14657909688517395
+          ],
+          "radius": 0.045,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "solar": {
+        "time": 0.1833000000000011,
+        "options": {
+          "enabled": true,
+          "surface": true,
+          "corona": true,
+          "prominences": true,
+          "animate": true,
+          "intensity": "quiet",
+          "quality": "high"
+        },
+        "regionCount": 2,
+        "demo": null,
+        "projectedDiameter": 554.5245597472355,
+        "needsAnimation": false
+      },
+      "pluto": {
+        "options": {
+          "haze": true,
+          "barycenter": false
+        },
+        "time": 0.1833000000000011,
+        "center": [
+          -22.60418191095262,
+          -3.4149774239629065,
+          11.05933579638673
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "plutoQuaternion": [
+          0.6508182677525445,
+          0.263542428655209,
+          0.6634322606647128,
+          0.2585316347517263
+        ],
+        "charonQuaternion": [
+          0.663432260664713,
+          -0.25853163475172625,
+          -0.6508182677525444,
+          0.26354242865520894
+        ],
+        "pair": false
+      },
+      "quality": "high",
+      "currentHl": null,
+      "simOrbit": 0.1833000000000011,
+      "simSpin": 0.1833000000000011,
+      "calls": 20,
+      "triangles": 51456
+    },
+    "01-cockpit-scan-on": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": false,
+          "showField": true,
+          "overviewActive": false,
+          "scanTime": 0.3833000000000002,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "flight",
+          "mobile": false,
+          "pointCount": 132,
+          "arrowCount": 21,
+          "trailCount": 12,
+          "visibleMovingPoints": 11,
+          "overviewPointCount": 0,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 0,
+          "maxPoints": 686,
+          "maxArrows": 24,
+          "drawCalls": 2,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": null,
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 6.376236798252261,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": true,
+          "projectedOuterRadius": 56.32187320877475,
+          "visibility": 1,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          42.822,
+          88.938
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 1,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          5.4295768659244,
+          0,
+          -0.16990917189097143
+        ],
+        "viewQuaternion": [
+          0,
+          -0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "shipPosition": [
+          5.4295768659244,
+          0,
+          -0.16990917189097143
+        ],
+        "shipVisible": false,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": false,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          -3.0331222717405687e-7,
+          0,
+          -0.000015065254676161594
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520484792993276,
+        "canObserve": false,
+        "relativeSpeed": 0.000015068307694122857,
+        "surfaceDistance": 0.08820484792993276,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 554.5042656389504,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 22,
+        "triangles": 51720
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 22,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    },
+    "02-paused-view-1": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": true,
+          "showField": true,
+          "overviewActive": false,
+          "scanTime": 1.766500000000001,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "flight",
+          "mobile": false,
+          "pointCount": 133,
+          "arrowCount": 21,
+          "trailCount": 11,
+          "visibleMovingPoints": 13,
+          "overviewPointCount": 0,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 0,
+          "maxPoints": 686,
+          "maxArrows": 24,
+          "drawCalls": 2,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": null,
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 6.376236817762739,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": true,
+          "projectedOuterRadius": 56.321873157209325,
+          "visibility": 1,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          42.822,
+          88.938
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 1,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "viewQuaternion": [
+          0,
+          -0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "shipPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "shipVisible": false,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": false,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          -1.5891253196149053e-22,
+          0,
+          -7.893047331256077e-21
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520500824042034,
+        "canObserve": false,
+        "relativeSpeed": 7.894646880403397e-21,
+        "surfaceDistance": 0.08820500824042034,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 554.5042648783051,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 22,
+        "triangles": 51722
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 22,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    },
+    "03-paused-view-2": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": true,
+          "showField": true,
+          "overviewActive": false,
+          "scanTime": 1.766500000000001,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "flight",
+          "mobile": false,
+          "pointCount": 133,
+          "arrowCount": 21,
+          "trailCount": 11,
+          "visibleMovingPoints": 13,
+          "overviewPointCount": 0,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 0,
+          "maxPoints": 686,
+          "maxArrows": 24,
+          "drawCalls": 2,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": null,
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 6.376236817762739,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": true,
+          "projectedOuterRadius": 56.321873157209325,
+          "visibility": 1,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          42.822,
+          88.938
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 2,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "viewQuaternion": [
+          0,
+          -0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "shipPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "shipVisible": true,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": false,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          -2.529157067317731e-37,
+          0,
+          -1.2562103311875526e-35
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520500824042034,
+        "canObserve": false,
+        "relativeSpeed": 1.2564649058885236e-35,
+        "surfaceDistance": 0.08820500824042034,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 554.5042648783051,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 23,
+        "triangles": 52938
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 23,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    },
+    "04-paused-view-3": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": true,
+          "showField": true,
+          "overviewActive": false,
+          "scanTime": 1.766500000000001,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "flight",
+          "mobile": false,
+          "pointCount": 133,
+          "arrowCount": 16,
+          "trailCount": 10,
+          "visibleMovingPoints": 12,
+          "overviewPointCount": 0,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 0,
+          "maxPoints": 686,
+          "maxArrows": 24,
+          "drawCalls": 2,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": null,
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 6.376236817762739,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": true,
+          "projectedOuterRadius": 56.6824723166136,
+          "visibility": 1,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          42.822,
+          88.938
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 3,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          5.39117685350017,
+          0.0102,
+          -0.16990978899183504
+        ],
+        "viewQuaternion": [
+          -0.04813347912345845,
+          -0.7054666315195011,
+          -0.048133479123458445,
+          0.7054666315195012
+        ],
+        "shipPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "shipVisible": true,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": false,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          -1.1283445295435868e-50,
+          0,
+          -5.604389199342448e-49
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520500824042034,
+        "canObserve": false,
+        "relativeSpeed": 5.6055249452196535e-49,
+        "surfaceDistance": 0.08820500824042034,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 558.7783284682364,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 35,
+        "triangles": 53154
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 35,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    },
+    "05-overview-field-on": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": true,
+          "showField": true,
+          "overviewActive": true,
+          "scanTime": 1.766500000000001,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "overview",
+          "mobile": false,
+          "pointCount": 46,
+          "arrowCount": 24,
+          "trailCount": 0,
+          "visibleMovingPoints": 46,
+          "overviewPointCount": 46,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 1016,
+          "maxPoints": 48,
+          "maxArrows": 24,
+          "drawCalls": 2,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": {
+            "left": 131.640625,
+            "top": 322,
+            "right": 1424,
+            "bottom": 806
+          },
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 134.79824685078023,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": false,
+          "projectedOuterRadius": 5.6676793463060084,
+          "visibility": 0,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          125.179,
+          50.075
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 4,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          0,
+          125.17912591952637,
+          50.07480744977416
+        ],
+        "viewQuaternion": [
+          -0.5606198075048217,
+          0,
+          0,
+          0.8280733249134745
+        ],
+        "shipPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "shipVisible": false,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": true,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          0,
+          0,
+          0
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520500824042034,
+        "canObserve": false,
+        "relativeSpeed": 0,
+        "surfaceDistance": 0.08820500824042034,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 21.4745182834865,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 34,
+        "triangles": 99342
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 34,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    },
+    "06-overview-field-off": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": true,
+          "showField": false,
+          "overviewActive": true,
+          "scanTime": 1.766500000000001,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "overview",
+          "mobile": false,
+          "pointCount": 46,
+          "arrowCount": 24,
+          "trailCount": 0,
+          "visibleMovingPoints": 46,
+          "overviewPointCount": 46,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 0,
+          "maxPoints": 48,
+          "maxArrows": 24,
+          "drawCalls": 1,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": {
+            "left": 131.640625,
+            "top": 322,
+            "right": 1424,
+            "bottom": 806
+          },
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 134.80097549265884,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": false,
+          "projectedOuterRadius": 5.667564787705885,
+          "visibility": 0,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          125.183,
+          50.073
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 4,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          0,
+          125.18274691429079,
+          50.07309876571637
+        ],
+        "viewQuaternion": [
+          -0.5606288093051837,
+          0,
+          0,
+          0.8280672304692731
+        ],
+        "shipPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "shipVisible": false,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": true,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          0,
+          0,
+          0
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520500824042034,
+        "canObserve": false,
+        "relativeSpeed": 0,
+        "surfaceDistance": 0.08820500824042034,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 21.474083822634036,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 33,
+        "triangles": 99342
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 33,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    },
+    "07-returned-cockpit": {
+      "state": {
+        "wind": {
+          "enabled": true,
+          "paused": true,
+          "showField": true,
+          "overviewActive": false,
+          "scanTime": 1.766500000000001,
+          "fade": 1,
+          "reduceMotion": false,
+          "captureMode": false,
+          "version": 2,
+          "ready": true,
+          "visible": true,
+          "mode": "flight",
+          "mobile": false,
+          "pointCount": 133,
+          "arrowCount": 21,
+          "trailCount": 11,
+          "visibleMovingPoints": 13,
+          "overviewPointCount": 0,
+          "atlas": {
+            "status": "ready",
+            "requests": 1,
+            "ready": true,
+            "failed": false
+          },
+          "fieldVertices": 0,
+          "maxPoints": 686,
+          "maxArrows": 24,
+          "drawCalls": 2,
+          "geometryIds": [
+            61,
+            62,
+            63,
+            64
+          ],
+          "materialIds": [
+            64,
+            65,
+            66,
+            67
+          ],
+          "cellKey": "6,0,-1:false",
+          "cellRebuilds": 1,
+          "safeRect": null,
+          "error": null
+        },
+        "saturnDetail": {
+          "ready": true,
+          "time": 0.1833000000000011,
+          "detail": 0,
+          "distance": 6.376236817762739,
+          "angle": 0,
+          "halfWidth": 0.2617993877991494,
+          "visible": false,
+          "mobile": false,
+          "solidCount": 0,
+          "iceCount": 0,
+          "rockCount": 0,
+          "dustCount": 0,
+          "maxSolids": 256,
+          "maxDust": 1600,
+          "solidIds": [],
+          "dustIds": [],
+          "positions": [],
+          "spins": [],
+          "dustPositions": [],
+          "geometryIds": [
+            53,
+            54,
+            55
+          ],
+          "materialIds": [
+            55,
+            56,
+            57
+          ],
+          "safeRect": null,
+          "frameMatrix": [
+            0.8909917509956395,
+            0.45399049973954675,
+            -0.005130867759047697,
+            0,
+            -0.4539829724218814,
+            0.8910065241883679,
+            0.0026143077012252504,
+            0,
+            0.005758507507811446,
+            0,
+            0.9999834196581874,
+            0,
+            12.999784455556435,
+            0,
+            -0.0748605976015488,
+            1
+          ],
+          "cameraLocal": null
+        },
+        "neptune": {
+          "emphasis": false,
+          "preset": null,
+          "frameMatrix": [
+            0.8829475928589269,
+            0.4694715627858908,
+            8.673617379884035e-19,
+            0,
+            -0.46947156278589075,
+            0.882947592858927,
+            -8.673617379884035e-19,
+            0,
+            -8.673617379884035e-19,
+            0,
+            0.9999999999999999,
+            0,
+            18.999833374199255,
+            0,
+            -0.07957231091343721,
+            1
+          ],
+          "bodyQuaternion": [
+            0,
+            0.03427030814745266,
+            0,
+            0.9994126004706357
+          ],
+          "visible": true,
+          "projectedOuterRadius": 56.321873157209325,
+          "visibility": 1,
+          "safeRect": null,
+          "ringGeometryId": 43,
+          "ringMaterialId": 46
+        },
+        "audio": {
+          "enabled": false,
+          "volume": 30,
+          "active": false,
+          "captureMode": false,
+          "contextState": "uninitialized",
+          "contextCount": 0,
+          "needsGesture": false,
+          "activeVoices": 0,
+          "maxVoices": 0,
+          "pendingVoices": 0,
+          "cueCounts": {
+            "startup": 0,
+            "sound-on": 0,
+            "switch": 0,
+            "target": 0,
+            "arrival-ready": 0,
+            "anchor-on": 0,
+            "anchor-off": 0,
+            "observation": 0,
+            "pair": 0
+          },
+          "engine": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0
+          },
+          "solar": {
+            "active": false,
+            "sources": 0,
+            "targetGain": 0,
+            "starts": 0,
+            "runId": null,
+            "type": null,
+            "frequency": 0
+          }
+        },
+        "focused": null,
+        "cam": [
+          0,
+          125.183,
+          50.073
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "viewMode": 1,
+        "cockpitFov": 50,
+        "viewFov": 50,
+        "viewPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "viewQuaternion": [
+          0,
+          -0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "shipPosition": [
+          5.42957685350017,
+          0,
+          -0.16990978899183504
+        ],
+        "shipVisible": false,
+        "targetId": "moon",
+        "anchorId": null,
+        "parked": false,
+        "input": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "shipVelocity": [
+          0,
+          0,
+          0
+        ],
+        "heading": -1.5707963267948966,
+        "yawRate": 0,
+        "clearance": 0.07520500824042034,
+        "canObserve": false,
+        "relativeSpeed": 0,
+        "surfaceDistance": 0.08820500824042034,
+        "targets": [
+          {
+            "id": "sun",
+            "parentId": null,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "radius": 1.5,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mercury",
+            "parentId": "sun",
+            "center": [
+              2.996817128549213,
+              0,
+              -0.13815606405093872
+            ],
+            "radius": 0.0625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "venus",
+            "parentId": "sun",
+            "center": [
+              3.9981136686195757,
+              0,
+              -0.12282952738376349
+            ],
+            "radius": 0.11875,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "earth",
+            "parentId": "sun",
+            "center": [
+              5.248607309017598,
+              0,
+              -0.12091863267110954
+            ],
+            "radius": 0.125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "moon",
+            "parentId": "earth",
+            "center": [
+              5.54796026524464,
+              0,
+              -0.1406114638065923
+            ],
+            "radius": 0.03375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.748853996036208,
+              0,
+              -0.1243774102725439
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "jupiter",
+            "parentId": "sun",
+            "center": [
+              9.749712608026277,
+              0,
+              -0.07486027580406403
+            ],
+            "radius": 0.75,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "saturn",
+            "parentId": "sun",
+            "center": [
+              12.999784455556435,
+              0,
+              -0.0748605976015488
+            ],
+            "radius": 0.625,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "uranus",
+            "parentId": "sun",
+            "center": [
+              16.249812895290308,
+              0,
+              -0.07797992085647534
+            ],
+            "radius": 0.3125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "neptune",
+            "parentId": "sun",
+            "center": [
+              18.999833374199255,
+              0,
+              -0.07957231091343721
+            ],
+            "radius": 0.3,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "pluto",
+            "parentId": "sun",
+            "center": [
+              -22.64543300162932,
+              -3.4155208371152943,
+              11.058759744958776
+            ],
+            "radius": 0.023125,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "charon",
+            "parentId": "pluto",
+            "center": [
+              -22.265503005560962,
+              -3.4105159038283586,
+              11.064065282658927
+            ],
+            "radius": 0.01179375,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "io",
+            "parentId": "jupiter",
+            "center": [
+              10.653830596662267,
+              0,
+              -0.1982576527000608
+            ],
+            "radius": 0.0325,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "europa",
+            "parentId": "jupiter",
+            "center": [
+              10.769211189586414,
+              0,
+              -0.18091517760906478
+            ],
+            "radius": 0.0275,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "ganymede",
+            "parentId": "jupiter",
+            "center": [
+              10.909228924181612,
+              0,
+              -0.1580958605593889
+            ],
+            "radius": 0.0475,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "callisto",
+            "parentId": "jupiter",
+            "center": [
+              11.08551868662284,
+              0,
+              -0.14215344324674978
+            ],
+            "radius": 0.0425,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "titan",
+            "parentId": "saturn",
+            "center": [
+              14.623201055465561,
+              0,
+              -0.14657909688517395
+            ],
+            "radius": 0.045,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "solar": {
+          "time": 0.1833000000000011,
+          "options": {
+            "enabled": true,
+            "surface": true,
+            "corona": true,
+            "prominences": true,
+            "animate": true,
+            "intensity": "quiet",
+            "quality": "high"
+          },
+          "regionCount": 2,
+          "demo": null,
+          "projectedDiameter": 554.5042648783051,
+          "needsAnimation": false
+        },
+        "pluto": {
+          "options": {
+            "haze": true,
+            "barycenter": false
+          },
+          "time": 0.1833000000000011,
+          "center": [
+            -22.60418191095262,
+            -3.4149774239629065,
+            11.05933579638673
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "plutoQuaternion": [
+            0.6508182677525445,
+            0.263542428655209,
+            0.6634322606647128,
+            0.2585316347517263
+          ],
+          "charonQuaternion": [
+            0.663432260664713,
+            -0.25853163475172625,
+            -0.6508182677525444,
+            0.26354242865520894
+          ],
+          "pair": false
+        },
+        "quality": "high",
+        "currentHl": null,
+        "simOrbit": 0.1833000000000011,
+        "simSpin": 0.1833000000000011,
+        "calls": 22,
+        "triangles": 51722
+      },
+      "rendering": {
+        "glError": 0,
+        "contextLost": false,
+        "calls": 22,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawingBuffer": [
+          1440,
+          900
+        ],
+        "pixelRatio": 1
+      }
+    }
+  },
+  "errors": [],
+  "requestFailures": [],
+  "atlasRequests": [
+    "http://127.0.0.1:4790/assets/solar-wind/wind-masks-v2.png"
+  ],
+  "atlasResponses": [
+    {
+      "url": "http://127.0.0.1:4790/assets/solar-wind/wind-masks-v2.png",
+      "status": 200
+    }
+  ],
+  "bundles": [
+    {
+      "url": "http://127.0.0.1:4790/assets/index-DNjek5nk.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4790/assets/index-BeqpQ2Mp.js",
+      "status": 200
+    }
+  ],
+  "limitations": [
+    "Chromium with SwiftShader, desktop 1440×900 DPR1; no physical GPU measurement.",
+    "All navigation uses trusted UI clicks and the application runs its normal animation loop.",
+    "The global motion control is paused before comparison so orbital following cannot move the craft between clicks."
+  ],
+  "url": "http://127.0.0.1:4790/",
+  "connection": {
+    "proxyEnabled": false,
+    "ignoreHTTPSErrors": false
+  },
+  "browser": "158.0.8127.0",
+  "finalUrl": "http://127.0.0.1:4790/",
+  "passed": true
+}
