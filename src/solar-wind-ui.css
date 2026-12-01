@@ -1,0 +1,101 @@
+#wind-toggle,
+#wind-controls .wind-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  color: var(--ink-2);
+  background: rgba(11, 14, 15, .94);
+  font: 12px var(--mono);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#wind-toggle[aria-pressed="true"],
+#wind-field[aria-pressed="true"] {
+  color: #d9f3ff;
+  border-color: #7196a6;
+  background: #18272c;
+}
+#wind-toggle:hover,
+#wind-controls .wind-button:hover { text-decoration: none; border-color: var(--ink-2); }
+#wind-toggle:focus-visible,
+#wind-controls .wind-button:focus-visible { outline: 2px solid #b8e7ff; outline-offset: 2px; }
+#wind-toolbar-row {
+  position: fixed;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+#wind-toolbar-row[hidden] { display: none; }
+#wind-controls {
+  position: fixed;
+  z-index: 7;
+  max-width: calc(100vw - 32px);
+  color: #d5dfe3;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+#wind-controls[hidden],
+#wind-controls [hidden] { display: none; }
+#wind-controls .wind-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  color: #b4d4e1;
+  font-size: 12px;
+  text-shadow: 0 1px 3px #000;
+}
+#wind-controls .wind-heading,
+#wind-legend {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(7, 12, 15, .88);
+}
+#wind-paused { color: var(--ink-2); }
+#wind-legend { margin: 4px 0 6px; text-shadow: 0 1px 3px #000; }
+#wind-controls .wind-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+body.wind-overview .caption,
+body.wind-overview #obslog { visibility: hidden; }
+/* These existing menus occupy the same compact observation strip. */
+#ui:has(#ship-view-toggle[aria-expanded="true"]) #wind-controls,
+#ui:has(#panel.open) #wind-controls,
+#ui:has(#kbd-help.show) #wind-controls { visibility: hidden; }
+#wind-explanation {
+  margin-top: 6px;
+  padding: 10px 12px;
+  max-height: min(220px, 35dvh);
+  overflow-y: auto;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: rgba(7, 12, 15, .97);
+  pointer-events: auto;
+}
+#wind-explanation p { margin: 0 0 8px; }
+#wind-explanation p:last-child { margin-bottom: 0; }
+#wind-explanation .wind-detail-legend { color: #b4d4e1; }
+#wind-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  #wind-controls .wind-button { padding-inline: 8px; font-size: 11px; }
+  #wind-controls .wind-actions { gap: 4px; }
+  #wind-controls .wind-heading,
+  #wind-legend { font-size: 11px; }
+  #wind-explanation { max-height: 28dvh; }
+}
+@media (max-height: 420px) {
+  #wind-legend { display: none; }
+  #wind-controls .wind-heading { margin-bottom: 4px; }
+  #wind-explanation { max-height: 24dvh; }
+}
