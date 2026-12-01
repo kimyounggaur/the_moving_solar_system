@@ -3,13 +3,16 @@ import test from 'node:test';
 import { Group, Vector3 } from 'three';
 import { BODIES, K, MOONS_MINOR, ORBIT_T } from '../src/data.js';
 import { createFlightBodies, minorMoonConfig } from '../src/flight-bodies.js';
+import { createPlutoSystem } from '../src/pluto-system.js';
+
+const legacyBodies = BODIES.filter(cfg => !['pluto', 'charon'].includes(cfg.id));
 
 function sceneFixture() {
   const nodes = {};
   const scene = new Group();
   const frames = new Map();
   const pivots = new Map();
-  for (const raw of [...BODIES, ...MOONS_MINOR]) {
+  for (const raw of [...legacyBodies, ...MOONS_MINOR]) {
     const cfg = raw.D ? minorMoonConfig(raw) : raw;
     const pivot = new Group();
     const holder = new Group();
@@ -46,7 +49,7 @@ test('registry shares exactly 15 scene objects and exposes physical dimensions',
   const { nodes } = sceneFixture();
   const reg = createFlightBodies(nodes);
   assert.equal(reg.byId.size, 15);
-  assert.deepEqual(reg.list.slice(0, 10).map(body => body.id), BODIES.map(body => body.id));
+  assert.deepEqual(reg.list.slice(0, 10).map(body => body.id), legacyBodies.map(body => body.id));
   assert.equal(reg.byId.get('sun').parentId, null);
   for (const moon of MOONS_MINOR) {
     const entry = reg.byId.get(moon.id);
@@ -63,6 +66,36 @@ test('registry shares exactly 15 scene objects and exposes physical dimensions',
   assert.deepEqual(reg.byId.get('sun').velocity.toArray(), [0, 0, 0]);
   const earth = reg.byId.get('earth');
   assert.ok(Math.abs(earth.velocity.length() - 5.25 * 2 * Math.PI / 50) < 1e-12);
+});
+
+test('Pluto registry shares the rendered centers and independently scales three-axis velocities', () => {
+  const { nodes } = sceneFixture();
+  const model = createPlutoSystem();
+  for (const id of ['pluto', 'charon']) {
+    const cfg = BODIES.find(body => body.id === id);
+    assert.ok(cfg, id + ' has a full body definition');
+    nodes[id] = { cfg, body: new Group() };
+  }
+  const registry = createFlightBodies(nodes, model);
+  assert.equal(registry.list.length, 17);
+  for (const rate of [1, 0, 4]) {
+    const state = model.sample(13.703, 7);
+    for (const id of ['pluto', 'charon']) nodes[id].body.position.copy(state[id].center);
+    registry.sample(rate);
+    for (const id of ['pluto', 'charon']) {
+      const body = registry.byId.get(id);
+      assert.equal(body.mesh, nodes[id].body);
+      assert.ok(body.center.distanceTo(state[id].center) < 1e-12);
+      assert.ok(body.velocity.distanceTo(state[id].baseVelocity.clone().multiplyScalar(rate)) < 1e-12);
+      assert.equal(body.system.center, state.center);
+      assert.ok(body.system.velocity.distanceTo(state.baseVelocity.clone().multiplyScalar(rate)) < 1e-12);
+    }
+  }
+  const pluto = registry.byId.get('pluto'), charon = registry.byId.get('charon');
+  assert.equal(pluto.system, charon.system);
+  assert.equal(pluto.parentId, 'sun');
+  assert.equal(charon.parentId, 'pluto');
+  assert.equal(registry.byId.has('pluto-charon'), false);
 });
 
 test('nested world velocities match observed mesh motion at spawn, pause and 4× speed', () => {

@@ -1,7 +1,7 @@
 // SOLAR SYSTEM · UI 薄适配层（场景/算法全部复用现有实现）
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { BODIES, MOONS_MINOR, TILTS, SPIN_T, ORBIT_T, K } from './data.js';
+import { BODIES, MOONS_MINOR, TILTS, SPIN_T, ORBIT_T, K, PLUTO_BODIES, SHORTCUT_ORDER } from './data.js';
 import { initTextureStore, get, loadSelected } from './textures.js';
 import { earthNight, makeAtmosphere, makeClouds, makeSaturnRing } from './materials.js';
 import { startIntro } from './intro.js';
@@ -14,6 +14,9 @@ import { createFlightHUD } from './flight-hud.js';
 import { createSolarActivity, prominencePoint } from './solar-activity.js';
 import { createSolarVisuals } from './solar-visuals.js';
 import { createSolarUI } from './solar-ui.js';
+import { createPlutoSystem, PLUTO_CONFIG } from './pluto-system.js';
+import { createPlutoVisuals, PLUTO_LANDMARKS } from './pluto-visuals.js';
+import { createPlutoUI } from './pluto-ui.js';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -26,11 +29,14 @@ const POEM = {
   saturn: '얼음 알갱이가 둥근 고리로 빛납니다.',
   uranus: '옆으로 누운 채 태양 주위를 여행합니다.',
   neptune: '태양계 끝자락의 짙은 푸른 세계.',
+  pluto: '하트 지형을 품은 작은 얼음 세계.',
+  charon: '명왕성과 함께 같은 면을 마주 봅니다.',
 };
 
 const VIEW_NAMES = {
   default: '기본 시점', lit: '낮쪽', terminator: '주야 경계',
   polar: '극지', limb: '가장자리', detail: '세부 관찰', nightside: '밤쪽',
+  heart: '하트 지형', pair: '둘 함께 보기', prominence: '홍염 관찰', activity: '활동 영역',
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
@@ -205,6 +211,7 @@ function phaseFor(text) {
 }
 
 for (const cfg of BODIES) {
+  if (cfg.system === 'pluto-charon') continue;
   if (cfg.id === 'sun') { nodes.sun = { cfg, body: sunMesh, holder: null, orbit: null }; continue; }
   const orbit = new THREE.Group();
   sysGroup.add(orbit);
@@ -302,11 +309,86 @@ for (const mc of MOONS_MINOR) {
   minorMoons.push({ drv, mo, cfg });
 }
 
-const flightBodies = createFlightBodies(nodes);
+const plutoSystem = createPlutoSystem();
+const plutoOptions = { haze: true, barycenter: false };
+const pairAnchor = new THREE.Object3D();
+scene.add(pairAnchor);
+const pairNode = { cfg: PLUTO_BODIES[0], body: pairAnchor };
+for (const cfg of PLUTO_BODIES) {
+  const body = new THREE.Mesh(new THREE.SphereGeometry(cfg.R * K, 64, 48),
+    new THREE.MeshStandardMaterial({ color: cfg.id === 'pluto' ? 0xd5c5af : 0xb6aea7, roughness: .95 }));
+  body.userData.bodyId = cfg.id;
+  scene.add(body);
+  nodes[cfg.id] = { cfg, body, orbit: null, holder: body };
+}
+const plutoVisuals = createPlutoVisuals({ plutoMesh: nodes.pluto.body, charonMesh: nodes.charon.body, system: plutoSystem });
+scene.add(plutoVisuals.root);
+const plutoUI = createPlutoUI({
+  onObserve(preset) {
+    const id = preset === 'charon' ? 'charon' : preset === 'pair' && ['pluto', 'charon'].includes(currentId) ? currentId : 'pluto';
+    select(id, preset === 'charon' ? 'default' : preset);
+    if (isMobile) closePanel();
+  },
+  onChange(patch) {
+    Object.assign(plutoOptions, patch);
+    plutoUI.update(plutoOptions);
+    invalidateScene();
+    if (captureMode) window.__render();
+  },
+});
+const flightBodies = createFlightBodies(nodes, plutoSystem);
+const plutoLoads = new Map();
+const plutoRetryAt = new Map();
+function loadPlutoTexture(cfg, requestedQuality = 'standard', retry = false) {
+  const tier = requestedQuality === 'standard' ? 'standard' : 'high';
+  const key = cfg.id + '-' + tier;
+  if (!retry && performance.now() < (plutoRetryAt.get(key) ?? 0)) return;
+  const cached = plutoLoads.get(key);
+  if (cached === 'pending') return;
+  const apply = texture => {
+    if (currentId !== cfg.id && nodes[cfg.id].body.material.map) return;
+    if (tier === 'high' && (currentId !== cfg.id || quality === 'standard')) return;
+    if (tier === 'standard' && currentId === cfg.id && quality !== 'standard' && nodes[cfg.id].body.material.userData.plutoHigh) return;
+    const material = nodes[cfg.id].body.material;
+    if (material.map === texture) return;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    material.map = texture;
+    material.color.set(0xffffff);
+    material.userData.plutoHigh = tier === 'high';
+    material.needsUpdate = true;
+    invalidateScene();
+    if (currentId === cfg.id) clearStatus();
+    if (captureMode) window.__render();
+  };
+  if (cached?.isTexture) { apply(cached); return; }
+  plutoLoads.set(key, 'pending');
+  get(cfg.id, tier).then(texture => {
+    plutoLoads.set(key, texture);
+    apply(texture);
+  }).catch(() => {
+    plutoLoads.delete(key);
+    plutoRetryAt.set(key, performance.now() + 5000);
+    if (currentId === cfg.id) showStatus('표면 그림을 불러오지 못했습니다. 천체를 다시 선택하면 재시도합니다.');
+  });
+}
+function updatePlutoVisuals(view) {
+  plutoVisuals.update(view, innerHeight, { ...plutoOptions, orbits: showOrbits && (!currentId || isFlightView()), visible: isInView(nodes.pluto.body) || isInView(nodes.charon.body) });
+  for (const cfg of PLUTO_BODIES) {
+    if (!isInView(nodes[cfg.id].body)) continue;
+    const distance = view.position.distanceTo(plutoSystem.state[cfg.id].center);
+    const diameter = innerHeight * cfg.R * K / (Math.max(distance, .001) * Math.tan(THREE.MathUtils.degToRad(view.fov / 2)));
+    if (diameter > 8) loadPlutoTexture(cfg);
+  }
+}
 
 /* ================= 纹理质量 ================= */
 let quality = 'high';
 function applyQualityToBody(cfg) {
+  if (cfg.system === 'pluto-charon') {
+    loadPlutoTexture(cfg, 'standard', true);
+    loadPlutoTexture(cfg, quality, true);
+    return;
+  }
   if (!cfg.tiers.includes(quality)) return;
   const n = nodes[cfg.id];
   showStatus('현재 천체의 표면을 불러오는 중…');
@@ -380,6 +462,21 @@ function focusPoint(node = focused?.node, localTarget = focused?.localTarget) {
   if (localTarget) return node.body.localToWorld(localTarget.clone());
   return node.body.getWorldPosition(new THREE.Vector3());
 }
+function safeViewDistance(radius) {
+  const side = innerWidth > 720 ? Math.max(180, panelMode ? panel.getBoundingClientRect().width + 20 : 180) : 16;
+  const width = Math.max(innerWidth * .3, innerWidth - 2 * side);
+  let height = Math.max(innerHeight * .4, innerHeight - 170);
+  if (focused?.pair && innerWidth <= 720) {
+    document.body.classList.add('pluto-pair-view');
+    const top = 110;
+    const bottom = Math.min(innerHeight - 170, document.querySelector('.caption').getBoundingClientRect().top - 20);
+    height = Math.max(100, bottom - top);
+    camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight / 2 - (top + bottom) / 2, innerWidth, innerHeight);
+  } else camera.clearViewOffset();
+  const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const angle = Math.atan(Math.min(tangent * height / innerHeight, tangent * camera.aspect * width / innerWidth));
+  return radius / Math.sin(angle) * 1.15;
+}
 function flyCamTo(pos, target, ms = 850) {
   const now = performance.now();
   const anchor = focused ? focused.node : null;
@@ -427,16 +524,20 @@ function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, pr
 function setSolo(id) {
   invalidateScene();
   const wideView = isFlightView();
+  document.body.classList.toggle('pluto-pair-view', !wideView && !!focused?.pair);
+  if (wideView || !focused?.pair || innerWidth > 720) camera.clearViewOffset();
+  else safeViewDistance((PLUTO_CONFIG.separation + PLUTO_CONFIG.plutoRadius + PLUTO_CONFIG.charonRadius) / 2);
   const isMoon = id === 'moon' && !wideView;
   for (const [k, n] of Object.entries(nodes)) {
     if (k === 'sun') continue;
-    const keep = (k === id) || (k === nodes[id]?.cfg.of) || (n.cfg.of && (k === id || n.cfg.of === id));
+    const keep = !id || (k === id) || (k === nodes[id]?.cfg.of) || (n.cfg.of && (k === id || n.cfg.of === id));
     if (n.orbit) n.orbit.visible = wideView || keep;
+    if (n.cfg.system === 'pluto-charon') n.body.visible = wideView || !id || ['pluto', 'charon'].includes(id);
   }
   for (const ol of orbitLines) ol.visible = (!id || wideView) && showOrbits;
   sunMesh.visible = wideView || !isMoon;
   sunGlow.visible = wideView || !isMoon;
-  labLayer.style.display = id && !wideView ? 'none' : '';
+  labLayer.style.display = id && !wideView && !focused?.pair ? 'none' : '';
   sunLight.intensity = isMoon ? 140 : 500;
   ambient.intensity = isMoon ? 0.07 : 0.16;
 }
@@ -503,6 +604,30 @@ function startShipViews() {
 
 function observeBody(n, preset) {
   focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
+  controls.minDistance = .01;
+  if (n.cfg.system === 'pluto-charon') {
+    const radius = n.cfg.R * K;
+    if (preset === 'pair') {
+      pairNode.cfg = n.cfg;
+      const extent = (PLUTO_CONFIG.separation + PLUTO_CONFIG.plutoRadius + PLUTO_CONFIG.charonRadius) / 2;
+      focused = { node: pairNode, prev: pairAnchor.position.clone(), localTarget: new THREE.Vector3(), pair: true };
+      controls.minDistance = extent * 1.05;
+      const offset = new THREE.Vector3(.3, 1, .4).normalize().multiplyScalar(safeViewDistance(extent));
+      const target = focusPoint();
+      flyCamTo(pairAnchor.localToWorld(offset), target);
+      return;
+    }
+    const heart = n.cfg.id === 'pluto' && preset === 'heart';
+    const direction = heart ? PLUTO_LANDMARKS.heartLocal.clone() : new THREE.Vector3(0, .45, 1).normalize();
+    const localTarget = heart ? direction.clone().multiplyScalar(radius) : new THREE.Vector3();
+    focused.localTarget = localTarget;
+    focused.prev.copy(focusPoint());
+    controls.minDistance = heart ? radius * 2.1 : Math.max(radius * 1.1, radius + camera.near * 2);
+    const distance = frameDistance(radius * (heart ? .85 : 1.04), .65);
+    const eye = localTarget.clone().addScaledVector(direction, distance);
+    flyCamTo(n.body.localToWorld(eye), focusPoint());
+    return;
+  }
   if (n.cfg.id === 'sun' && ['prominence', 'activity'].includes(preset)) {
     const region = solarActivity.regions[0];
     const radius = n.cfg.R * K;
@@ -538,8 +663,8 @@ function select(id, preset) {
   currentHl = null;
   flight?.setTarget(id);
   if (preset && isFlightView()) changeView(4, false, false);
-  setSolo(id);
   if (!isFlightView()) observeBody(n, preset);
+  setSolo(id);
   clearStatus();
   applyQualityToBody(n.cfg);
   syncUI(n.cfg);
@@ -555,7 +680,7 @@ function overview() {
   focused = null;
   setSolo(null);
   for (const cfg of BODIES) {
-    if (cfg.tiers.length > 1 && nodes[cfg.id]) {
+    if (cfg.tiers.length > 1 && nodes[cfg.id] && !cfg.system) {
       get(cfg.texStd, 'standard').then((t) => {
         if (currentId === cfg.id) return;
         const material = nodes[cfg.id].body.material;
@@ -567,7 +692,10 @@ function overview() {
     }
   }
   closePanel();
-  flyCamTo(new THREE.Vector3(0, 6.5, 13.5), new THREE.Vector3(0, 0, 0));
+  controls.minDistance = .01;
+  const extent = PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
+  const position = new THREE.Vector3(0, 6.5, 13.5).normalize().multiplyScalar(safeViewDistance(extent));
+  flyCamTo(position, new THREE.Vector3());
   syncUI(null);
   notifySelection(null);
   if (captureMode) renderStill(simOrbit);
@@ -626,7 +754,7 @@ const selector = document.getElementById('selector');
 
 const ORDER = BODIES.map((b) => b.id);
 const NAV_ORDER = captureMode ? ORDER : flightBodies.list.map(body => body.id);
-const GROUPS = [['항성', ['sun']], ['행성', ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']], ['위성', ['moon']]];
+const GROUPS = [['항성', ['sun']], ['행성', ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']], ['왜행성', ['pluto']], ['위성', ['moon']]];
 const moonDisclosures = new Map();
 
 function addBodyButton(parent, id) {
@@ -678,8 +806,8 @@ function addMoonGroup(parent, moons) {
     planetList.appendChild(gh);
     for (const id of ids) {
       addBodyButton(planetList, id);
-      if (captureMode) continue;
-      const moons = flightBodies.list.filter(body => body.parentId === id && !ORDER.includes(body.id));
+      if (captureMode && id !== 'pluto') continue;
+      const moons = flightBodies.list.filter(body => body.parentId === id && (!ORDER.includes(body.id) || body.id === 'charon'));
       if (moons.length) addMoonGroup(flightBodies.byId.get(id), moons);
     }
   }
@@ -710,7 +838,7 @@ function syncUI(cfg) {
       elStepLabel.textContent = cfg.cn;
       elDetails.style.display = '';
     } else {
-      elIndex.textContent = captureMode ? '태양과 여덟 행성, 달' : '태양과 여덟 행성, 여섯 위성';
+      elIndex.textContent = `태양과 여덟 행성, 왜행성, 일곱 위성 · ${NAV_ORDER.length}개 천체`;
       elName.textContent = '움직이는 태양계';
       elEn.textContent = '';
       elKind.hidden = true;
@@ -805,6 +933,10 @@ function renderSettingsPanel() {
   if (currentId === 'sun') {
     panelBody.insertBefore(solarUI.element, panelBody.firstChild);
     solarUI.update(!playing || !timeScale);
+  }
+  if (['pluto', 'charon'].includes(currentId)) {
+    panelBody.insertBefore(plutoUI.element, panelBody.firstChild);
+    plutoUI.update(plutoOptions);
   }
   const q = panelBody.querySelector('#qSel');
   q.value = quality;
@@ -979,7 +1111,7 @@ function stepBody(dir) {
 const ray = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 sunMesh.userData.bodyId = 'sun';
-const selectableMeshes = [sunMesh, ...hitMeshes];
+const selectableMeshes = [sunMesh, ...hitMeshes, nodes.pluto.body, nodes.charon.body];
 const pickSphere = new THREE.Sphere();
 const pickPoint = new THREE.Vector3();
 const projectedCenter = new THREE.Vector3();
@@ -1096,6 +1228,15 @@ let last = performance.now();
 let simOrbit = 0, simSpin = 0;
 
 function applySceneTime() {
+  const state = plutoSystem.sample(simOrbit, playing && orbitPlaying ? timeScale : 0);
+  for (const cfg of PLUTO_BODIES) {
+    nodes[cfg.id].body.position.copy(state[cfg.id].center);
+    nodes[cfg.id].body.quaternion.copy(state[cfg.id].quaternion);
+  }
+  const extent = (PLUTO_CONFIG.separation + PLUTO_CONFIG.plutoRadius + PLUTO_CONFIG.charonRadius) / 2;
+  const fraction = (extent - PLUTO_CONFIG.plutoRadius) / PLUTO_CONFIG.separation;
+  pairAnchor.position.lerpVectors(state.pluto.center, state.charon.center, fraction);
+  pairAnchor.quaternion.copy(state.pluto.quaternion);
   for (const [k, n] of Object.entries(nodes)) {
     if (!n.orbit) continue;
     n.orbit.rotation.y = k === 'moon' ? simOrbit * TWO_PI / (ORBIT_T[k] * 2.5) : simOrbit * orbitAngularSpeed(n.cfg);
@@ -1115,7 +1256,7 @@ function applySceneTime() {
 function updateCaptureLabels(view) {
   const placed = [];
   for (const { el, body } of labelEls) {
-    const vis = showLabels && !focused;
+    const vis = showLabels && (!focused || focused.pair && body.cfg.system === 'pluto-charon');
     if (!vis) { el.style.display = 'none'; continue; }
     body.mesh.getWorldPosition(_v);
     const distance = _v.distanceTo(view.position);
@@ -1145,7 +1286,8 @@ function updateLabels(view = activeCamera()) {
   const placed = [];
   for (const label of labelEls) {
     const { el, body, width } = label;
-    let visible = showLabels && (flying ? body.id !== currentId : !focused) &&
+    const pairLabel = focused?.pair && body.cfg.system === 'pluto-charon';
+    let visible = showLabels && (flying ? body.id !== currentId : !focused || pairLabel) &&
       isInView(body.mesh) && centerOnScreen(body, view);
     if (visible) {
       const x = Math.round(Math.max(width / 2, Math.min(innerWidth - width / 2, (projectedCenter.x + 1) * innerWidth / 2)));
@@ -1237,6 +1379,7 @@ function frame(now) {
   const view = activeCamera();
   view.updateMatrixWorld();
   updateSolarVisuals(view);
+  updatePlutoVisuals(view);
   solarUI.update(!playing || !timeScale);
   updateLabels(view);
   if (flightHUD) flightHUD.update({
@@ -1294,6 +1437,17 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   shipView?.resize();
   renderer.setSize(innerWidth, innerHeight);
+  if (focused?.pair && focused.localOffset && !isFlightView()) {
+    const extent = (PLUTO_CONFIG.separation + PLUTO_CONFIG.plutoRadius + PLUTO_CONFIG.charonRadius) / 2;
+    focused.localOffset.setLength(safeViewDistance(extent));
+    camera.position.copy(pairAnchor.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
+  }
+  if (captureMode) {
+    controls.update();
+    camera.updateMatrixWorld();
+    updateLabels(camera);
+    window.__render();
+  }
 });
 
 /* ================= 钩子 ================= */
@@ -1301,9 +1455,14 @@ window.__render = () => {
   const view = activeCamera();
   view.updateMatrixWorld();
   updateSolarVisuals(view);
+  updatePlutoVisuals(view);
   renderer.render(scene, view);
 };
 window.__views = {
+  pluto: () => select('pluto', 'default'),
+  heart: () => select('pluto', 'heart'),
+  charon: () => select('charon', 'default'),
+  pair: () => select(['pluto', 'charon'].includes(currentId) ? currentId : 'pluto', 'pair'),
   sun: () => select('sun', 'detail'),
   prominence: () => select('sun', 'prominence'),
   home: () => overview(),
@@ -1343,6 +1502,10 @@ window.__dbgState = () => ({
     demo: solarActivity.demo ? { ...solarActivity.demo } : null,
     projectedDiameter: solarVisuals?.projectedDiameter ?? 0,
     needsAnimation: solarVisuals?.needsAnimation ?? false },
+  pluto: { options: { ...plutoOptions }, time: plutoSystem.state.time,
+    center: plutoSystem.state.center.toArray(), velocity: plutoSystem.state.velocity.toArray(),
+    plutoQuaternion: plutoSystem.state.pluto.quaternion.toArray(), charonQuaternion: plutoSystem.state.charon.quaternion.toArray(),
+    pair: focused?.pair ?? false },
   quality, currentHl, simOrbit, simSpin, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
 });
 
@@ -1355,6 +1518,7 @@ function renderStill(t = simOrbit) {
   camAnim = null;
   followHold = false;
   applySceneTime();
+  flightBodies.sample(0);
   if (focused) {
     const p = focusPoint();
     if (focused.localOffset) {
@@ -1366,6 +1530,7 @@ function renderStill(t = simOrbit) {
   controls.update();
   camera.updateMatrixWorld();
   updateSolarVisuals(camera);
+  updatePlutoVisuals(camera);
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);
@@ -1407,7 +1572,7 @@ if (captureMode) {
 }
 
 initExtras({
-  camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER, POEM, VIEW_NAMES,
+  camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),

@@ -11,6 +11,7 @@ export function initTextureStore(renderer) {
 }
 
 export function urlFor(id, quality, ext) {
+  if ((id === 'pluto' || id === 'charon') && quality !== 'standard') return `./assets/pluto/2k_${id}.webp`;
   if (quality === 'high') return `./assets/hires/4k_${id}.jpg`;
   if (quality === 'ultra') return `./assets/hires/8k_${id}.jpg`;
   return `./assets/system/tex/${id}.${ext || 'webp'}`;

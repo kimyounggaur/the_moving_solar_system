@@ -5,7 +5,7 @@ const WORLD_UP = new Vector3(0, 1, 0);
 
 // The scene's planets and satellite carriers use different time scales.
 export function orbitAngularSpeed(cfg) {
-  if (cfg.id === 'sun') return 0;
+  if (['sun', 'pluto', 'charon'].includes(cfg.id)) return 0;
   const period = cfg.of ? 3 * (cfg.T ?? ORBIT_T[cfg.id]) : 2.5 * ORBIT_T[cfg.id];
   return (2 * Math.PI) / period;
 }
@@ -33,8 +33,12 @@ export function minorMoonConfig(moon) {
 
 // Entries and their vectors stay stable so the renderer, HUD and flight model
 // can share the same world sample without cloning the scene or its meshes.
-export function createFlightBodies(nodes) {
-  const ids = [...BODIES, ...MOONS_MINOR].map(cfg => cfg.id);
+export function createFlightBodies(nodes, plutoSystem = null) {
+  const ids = [...BODIES, ...MOONS_MINOR].map(cfg => cfg.id).filter(id => nodes[id]);
+  const sharedSystem = plutoSystem ? {
+    id: 'pluto-charon', center: plutoSystem.state.center, velocity: new Vector3(),
+    innerRadius: 0.50, outerRadius: 0.65,
+  } : null;
   const list = ids.map(id => {
     const node = nodes[id];
     const cfg = node.cfg;
@@ -46,19 +50,25 @@ export function createFlightBodies(nodes) {
       center: new Vector3(),
       velocity: new Vector3(),
       ringNormal: cfg.ring ? new Vector3() : null,
+      system: sharedSystem && ['pluto', 'charon'].includes(id) ? sharedSystem : null,
     };
   });
   const byId = new Map(list.map(body => [body.id, body]));
   const relativeRates = new Map(list.map(body => [body.id, orbitAngularSpeed(body.cfg)]));
   const saturn = byId.get('saturn');
-  const ringPlane = nodes.saturn.tiltG;
+  const ringPlane = nodes.saturn?.tiltG;
 
   function sample(orbitRate) {
     for (const body of list) body.mesh.getWorldPosition(body.center);
+    if (sharedSystem) sharedSystem.velocity.copy(plutoSystem.state.baseVelocity).multiplyScalar(orbitRate);
 
     // Parents precede children in BODIES; the extra moons follow all planets.
     // A satellite's local orbit turns within the already rotating parent orbit.
     for (const body of list) {
+      if (body.system) {
+        body.velocity.copy(plutoSystem.state[body.id].baseVelocity).multiplyScalar(orbitRate);
+        continue;
+      }
       const parent = byId.get(body.parentId);
       if (!parent || orbitRate === 0) {
         body.velocity.set(0, 0, 0);
@@ -69,8 +79,10 @@ export function createFlightBodies(nodes) {
       const dz = body.center.z - parent.center.z;
       body.velocity.set(omega * dz, 0, -omega * dx).add(parent.velocity);
     }
-    ringPlane.updateWorldMatrix(true, false);
-    saturn.ringNormal.copy(WORLD_UP).transformDirection(ringPlane.matrixWorld);
+    if (ringPlane && saturn) {
+      ringPlane.updateWorldMatrix(true, false);
+      saturn.ringNormal.copy(WORLD_UP).transformDirection(ringPlane.matrixWorld);
+    }
     return list;
   }
 

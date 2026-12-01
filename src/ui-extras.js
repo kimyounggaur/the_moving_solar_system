@@ -176,7 +176,7 @@ export function initExtras(api) {
   help.innerHTML = `<header><h3>조작법</h3><button type="button" aria-label="조작법 닫기">닫기</button></header>
     <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>Space 상승 · Shift를 길게 눌러 하강<br>모바일은 왼손 방향 패드와 오른손 상승·하강으로 조종합니다.<br>조종석에서 휠·두 손가락으로 확대합니다.<br>U는 기체에서 천체 표면까지의 모형 거리입니다.</p>
     <p class="observer-help">← → 이전·다음 천체 · ↑ ↓ 거리 확대·축소<br>드래그로 둘러보기 · Space 재생·정지</p>
-    <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 나머지 천체<br>O 전체 보기 · D 자세히 · S 설정 · H 조작법</p>`;
+    <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 화성·목성·토성·천왕성·해왕성·달<br>명왕성·카론은 전체 목록에서 선택하고 표시 설정에서 관측합니다.<br>O 전체 보기 · D 자세히 · S 설정 · H 조작법</p>`;
   document.getElementById('ui').appendChild(help);
   let helpReturnFocus;
   function showHelp(open) {
