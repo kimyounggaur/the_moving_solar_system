@@ -54,9 +54,12 @@ export function startIntro(api) {
   };
 
   let entered = false;
-  function enter() {
+  function enter(event) {
     if (entered || progress < 1 || dissolving) return;
     entered = true;
+    // Audio activation must stay in the accepted trusted click stack, before
+    // the introduction's delayed dissolve. The debug finish hook stays silent.
+    if (event?.isTrusted) api.onGesture?.();
     dissolving = true;
     go.disabled = true;
     // 文字先淡出，随后画面按单元格消散

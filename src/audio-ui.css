@@ -1,0 +1,47 @@
+.topbar nav { align-items: center; }
+#audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#audio-toggle[aria-pressed="true"] { color: var(--ink); }
+#audio-toggle-state { font-size: 10px; color: var(--ink-3); }
+#audio-toggle .audio-wave { display: none; }
+#audio-toggle[aria-pressed="true"] .audio-wave { display: initial; }
+#audio-toggle[aria-pressed="true"] .audio-slash { display: none; }
+#audio-status {
+  position: fixed;
+  top: 80px;
+  right: 32px;
+  max-width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 12px;
+  pointer-events: none;
+}
+#audio-settings { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 2px; }
+.audio-volume-label { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+#audio-volume-value { font-family: var(--mono); color: var(--ink-2); }
+#audio-volume { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ink); }
+#audio-settings #audio-volume-help { margin-top: 0; }
+@media (max-width: 720px) {
+  #audio-toggle { padding: 0 2px; gap: 4px; }
+  #audio-toggle-state { display: none; }
+  #audio-status { top: calc(108px + env(safe-area-inset-top)); right: 16px; }
+}
+@media (max-width: 420px) {
+  .topbar .brand-cn { display: none; }
+  .topbar nav { gap: 8px; }
+}

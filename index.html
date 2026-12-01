@@ -41,8 +41,13 @@
         <button class="navroll" id="navOverview">전체 보기</button>
         <button class="navroll" id="navBodies" aria-expanded="true" aria-controls="selector">천체 목록</button>
         <button class="navroll" id="navSettings" aria-expanded="false" aria-controls="panel">표시 설정</button>
+        <button type="button" id="audio-toggle" aria-pressed="false" aria-label="소리 꺼짐 · 켜기" title="소리 켜기">
+          <svg class="audio-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="audio-wave" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="audio-slash" d="m16 9 5 6m0-6-5 6"/></svg>
+          <span>소리</span><span id="audio-toggle-state">꺼짐</span>
+        </button>
       </nav>
     </header>
+    <p id="audio-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
 
     <div id="ship-views" hidden>
       <button id="ship-view-toggle" type="button" aria-controls="ship-view-choices" aria-expanded="false">
