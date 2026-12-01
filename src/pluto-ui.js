@@ -28,6 +28,7 @@ export function createPlutoUI({ onObserve, onChange }) {
       <button type="button" class="chip" id="pluto-haze" aria-pressed="true">푸른 연무 표시 · 켜짐</button>
     </div>
     <p class="pluto-note">공전과 함께 마주 보는 자세가 움직입니다.</p>
+    <p class="pluto-note" id="pluto-surface-note">미관측 영역은 주변 지형을 참고한 시각화이며 실제 관측 지형이 아닙니다.</p>
     <details class="pluto-explanation">
       <summary>명왕성과 카론 알아보기</summary>
       <dl>
