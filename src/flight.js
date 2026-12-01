@@ -2,6 +2,7 @@ import { Euler, MathUtils, Quaternion, Vector3 } from 'three';
 
 export const SHIP_LENGTH = 0.012;
 export const STEP = 1 / 120;
+const STEP_EPSILON = 1e-10;
 const HULL = 0.009;
 const SKIN = 1e-7;
 const UP = new Vector3(0, 1, 0);
@@ -96,7 +97,7 @@ export function createFlight({ reduceMotion = false } = {}) {
   let hasReference = false;
   let heading = 0, pitch = 0, yawRate = 0, targetId = null, anchorId = null;
   let parked = false, canObserve = false, dwell = 0, relativeSpeed = 0, clearance = Infinity;
-  let accumulator = 0, systemId = null, resample = true, spawned = false;
+  let stepRemaining = 0, systemId = null, resample = true, spawned = false;
   const lastPosition = new Vector3();
   let lastHeading = 0, lastPitch = 0;
 
@@ -106,7 +107,7 @@ export function createFlight({ reduceMotion = false } = {}) {
     heading = lastHeading; pitch = lastPitch; yawRate = 0;
     quaternion.setFromEuler(euler.set(pitch, heading, 0, 'YXZ'));
     anchorId = null; clearArrival();
-    resample = true; accumulator = 0; hasReference = false;
+    resample = true; stepRemaining = 0; hasReference = false;
     return 'recovered';
   }
 
@@ -154,10 +155,10 @@ export function createFlight({ reduceMotion = false } = {}) {
     resample = false;
   }
 
-  function nearestGap(point, useStart) {
+  function nearestGap(point) {
     let gap = Infinity;
     for (const body of records.values()) {
-      relative.subVectors(point, useStart ? body.from : body.center);
+      relative.subVectors(point, body.center);
       const margin = HULL + padding(body);
       gap = Math.min(gap, surface(relative, body, false, margin, normal));
       if (body.ring) gap = Math.min(gap, surface(relative, body, true, margin, normal));
@@ -168,23 +169,23 @@ export function createFlight({ reduceMotion = false } = {}) {
   function referenceVelocity() {
     reference.set(0, 0, 0);
     let system = records.get(systemId);
-    if (!system || position.distanceTo(system.from) > system.zone * 1.1) {
+    if (!system || position.distanceTo(system.center) > system.zone * 1.1) {
       system = undefined;
       let nearest = 1;
       for (const r of records.values()) {
         if (r.id === 'sun' || (r.parentId && r.parentId !== 'sun')) continue;
-        const distance = position.distanceTo(r.from) / r.zone;
+        const distance = position.distanceTo(r.center) / r.zone;
         if (distance < nearest) { system = r; nearest = distance; }
       }
     }
     systemId = system?.id ?? null;
     if (!system) return reference;
-    const ratio = position.distanceTo(system.from) / system.zone;
+    const ratio = position.distanceTo(system.center) / system.zone;
     reference.copy(system.speed).multiplyScalar(smooth((1 - ratio) / 0.2));
     let moon = null, bestWeight = 0;
     for (const r of records.values()) {
       if (r.parentId !== system.id) continue;
-      const weight = smooth((6 - position.distanceTo(r.from) / r.radius) / 4);
+      const weight = smooth((6 - position.distanceTo(r.center) / r.radius) / 4);
       if (weight > bestWeight) { moon = r; bestWeight = weight; }
     }
     if (moon) reference.lerp(moon.speed, bestWeight);
@@ -202,7 +203,7 @@ export function createFlight({ reduceMotion = false } = {}) {
   }
 
   function limitApproach(body, isRing, decel) {
-    relative.subVectors(position, body.from);
+    relative.subVectors(position, body.center);
     const gap = surface(relative, body, isRing, HULL + padding(body), normal);
     const inward = (velocity.x - body.speed.x) * -normal.x +
       (velocity.y - body.speed.y) * -normal.y + (velocity.z - body.speed.z) * -normal.z;
@@ -263,16 +264,15 @@ export function createFlight({ reduceMotion = false } = {}) {
   function steer(axes) {
     const turn = clampAxis(axes.turn), forward = clampAxis(axes.forward), lift = clampAxis(axes.lift);
     yawRate = moveTowards(yawRate, -turn * Math.PI / 2, STEP * Math.PI / 2 / 0.15);
-    heading = wrapAngle(heading + yawRate * STEP);
-    pitch = moveTowards(pitch, 0, STEP * Math.PI);
-    const gap = Math.max(0, nearestGap(position, true));
+    const steeringHeading = heading + yawRate * STEP;
+    const gap = Math.max(0, nearestGap(position));
     const cruise = smooth((gap - 0.06) / (1.2 - 0.06));
     const nearSpeed = MathUtils.lerp(0.04, 0.12, smooth(gap / 0.06));
     const thrust = MathUtils.lerp(0.18, 1.2, cruise), brake = MathUtils.lerp(0.30, 2.4, cruise);
     const horizontal = forward * MathUtils.lerp(nearSpeed, forward < 0 ? 0.65 : 2.4, cruise);
     const vertical = lift * MathUtils.lerp(nearSpeed, 0.8, cruise);
     const scale = 1 / Math.max(1, Math.hypot(forward, lift));
-    headingVector.set(-Math.sin(heading), 0, -Math.cos(heading));
+    headingVector.set(-Math.sin(steeringHeading), 0, -Math.cos(steeringHeading));
     referenceVelocity();
     // Locally the pilot accelerates relative to the moving system. Carry the
     // smooth change of that frame's velocity separately from engine thrust.
@@ -292,10 +292,9 @@ export function createFlight({ reduceMotion = false } = {}) {
       limitApproach(body, false, brake);
       if (body.ring) limitApproach(body, true, brake);
     }
-    proposed.copy(position).addScaledVector(velocity, STEP);
   }
 
-  function arrival() {
+  function arrival(dt) {
     const target = records.get(targetId);
     if (!target) { clearance = Infinity; relativeSpeed = 0; clearArrival(); return; }
     clearance = position.distanceTo(target.center) - safetyRadius(target);
@@ -303,8 +302,8 @@ export function createFlight({ reduceMotion = false } = {}) {
     const range = Math.max(0.03, 0.5 * target.radius);
     if (parked || anchorId || clearance > 1.35 * range || relativeSpeed > 1.35 * 0.08) clearArrival();
     else if (clearance <= range && relativeSpeed <= 0.08) {
-      dwell += STEP;
-      if (dwell >= 0.4 - 1e-10) canObserve = true;
+      dwell += dt;
+      if (dwell >= 0.4 - STEP_EPSILON) canObserve = true;
     } else dwell = 0;
   }
 
@@ -316,23 +315,44 @@ export function createFlight({ reduceMotion = false } = {}) {
     yawRate = 0;
   }
 
-  function step(axes, simulateThrust) {
-    if (!parked && anchorId && (axes.forward || axes.turn || axes.lift)) releaseAnchor();
+  function advanceMotion(dt) {
     const anchor = records.get(anchorId);
     if (anchor) {
       proposed.copy(anchor.center).add(anchorOffset);
       velocity.copy(anchor.speed);
-      faceAnchor(simulateThrust ? Math.PI * STEP : 0);
+      faceAnchor(Math.PI * dt);
     } else if (parked) {
       velocity.set(0, 0, 0);
       proposed.copy(position);
-    } else if (simulateThrust) steer(axes);
-    else proposed.copy(position);
+    } else {
+      heading = wrapAngle(heading + yawRate * dt);
+      pitch = moveTowards(pitch, 0, Math.PI * dt);
+      proposed.copy(position).addScaledVector(velocity, dt);
+    }
     resolveMotion(proposed);
     if (anchor && proposed.distanceToSquared(relative.copy(anchor.center).add(anchorOffset)) > 1e-12) releaseAnchor();
     if (parked && !anchorId) velocity.set(0, 0, 0);
     quaternion.setFromEuler(euler.set(pitch, heading, 0, 'YXZ'));
-    if (simulateThrust) arrival();
+    arrival(dt);
+  }
+
+  function advanceBodies(t, dt) {
+    for (const r of records.values()) {
+      r.from.copy(r.center);
+      if (t === 1 || !r.interpolateOrbit) {
+        r.center.lerpVectors(r.prev, r.sample, t);
+        r.speed.lerpVectors(r.previousSpeed, r.sampledSpeed, t);
+      } else {
+        // Interpolate the orbit using its position and velocity at both endpoints.
+        const rest = 1 - t;
+        r.center.lerpVectors(r.prev, r.sample, t * t * (3 - 2 * t))
+          .addScaledVector(r.previousSpeed, dt * t * rest * rest)
+          .addScaledVector(r.sampledSpeed, -dt * t * t * rest);
+        r.speed.subVectors(r.sample, r.prev).multiplyScalar(6 * t * rest / dt)
+          .addScaledVector(r.previousSpeed, rest * (1 - 3 * t))
+          .addScaledVector(r.sampledSpeed, t * (3 * t - 2));
+      }
+    }
   }
 
   return {
@@ -351,8 +371,8 @@ export function createFlight({ reduceMotion = false } = {}) {
       if (headingVector.lengthSq() < 1e-12) headingVector.set(0, 0, -1);
       headingVector.normalize();
       position.copy(earth.center).addScaledVector(headingVector, safetyRadius(earth) + 0.04);
-      for (let i = 0; nearestGap(position, false) < 0 && i < 4096; i++) position.y += 0.005;
-      if (nearestGap(position, false) < 0) throw new Error('안전한 출발 지점을 확보할 수 없습니다.');
+      for (let i = 0; nearestGap(position) < 0 && i < 4096; i++) position.y += 0.005;
+      if (nearestGap(position) < 0) throw new Error('안전한 출발 지점을 확보할 수 없습니다.');
       heading = Math.atan2(position.x - moon.center.x, position.z - moon.center.z);
       velocity.copy(earth.speed);
       quaternion.setFromEuler(euler.set(0, heading, 0, 'YXZ'));
@@ -383,7 +403,7 @@ export function createFlight({ reduceMotion = false } = {}) {
       }
       return true;
     },
-    resetSamples() { accumulator = 0; resample = true; hasReference = false; },
+    resetSamples() { stepRemaining = 0; resample = true; hasReference = false; },
     cameraArmFraction(eye, end) {
       let t = 1;
       delta.subVectors(end, eye);
@@ -399,42 +419,30 @@ export function createFlight({ reduceMotion = false } = {}) {
           !Number.isFinite(dt) || dt < 0) {
         return recoverPose();
       }
-      if (resetSamples || dt > 0.25) { resample = true; accumulator = 0; }
+      if (resetSamples || dt > 0.25) { resample = true; stepRemaining = 0; }
       dt = Math.min(dt, 0.05);
       cacheBodies(bodies, dt);
       const lostTarget = targetId && !records.has(targetId);
       if (lostTarget) {
         releaseAnchor(); targetId = null; velocity.set(0, 0, 0); yawRate = 0;
-        clearance = Infinity; relativeSpeed = 0; hasReference = false; axes = {};
+        clearance = Infinity; relativeSpeed = 0; hasReference = false;
       }
-      accumulator += dt;
-      const count = Math.min(6, Math.floor((accumulator + 1e-10) / STEP));
-      // Thrust and yaw run at 120 Hz. The celestial path must span the entire
-      // rendered frame, including frames too short to earn a thrust step.
-      // Otherwise a fast moon can move into the displayed hull between ticks.
-      const slices = Math.max(1, count);
-      for (let i = 1; i <= slices; i++) {
-        const t = i / slices;
-        for (const r of records.values()) {
-          r.from.copy(r.center);
-          if (t === 1 || !r.interpolateOrbit) {
-            r.center.lerpVectors(r.prev, r.sample, t);
-            r.speed.lerpVectors(r.previousSpeed, r.sampledSpeed, t);
-          } else {
-            // Cubic Hermite interpolation uses real orbital velocities at both
-            // endpoints. A fast moon otherwise cuts across its arc at 30 Hz.
-            const rest = 1 - t;
-            r.center.lerpVectors(r.prev, r.sample, t * t * (3 - 2 * t))
-              .addScaledVector(r.previousSpeed, dt * t * rest * rest)
-              .addScaledVector(r.sampledSpeed, -dt * t * t * rest);
-            r.speed.subVectors(r.sample, r.prev).multiplyScalar(6 * t * rest / dt)
-              .addScaledVector(r.previousSpeed, rest * (1 - 3 * t))
-              .addScaledVector(r.sampledSpeed, t * (3 * t - 2));
-          }
+      if (!parked && anchorId && (axes.forward || axes.turn || axes.lift)) releaseAnchor();
+      // Recompute thrust and yaw rate at 120 Hz. Between those ticks, move the
+      // ship and the celestial bodies through the same elapsed time.
+      let remaining = dt;
+      do {
+        if (remaining > 0 && stepRemaining === 0) {
+          stepRemaining = STEP;
+          if (!parked && !anchorId && !lostTarget) steer(axes);
         }
-        step(axes, count > 0 && !lostTarget);
-      }
-      accumulator = Math.max(0, accumulator - count * STEP);
+        const travelTime = Math.min(remaining, stepRemaining);
+        remaining -= travelTime;
+        stepRemaining -= travelTime;
+        if (stepRemaining < STEP_EPSILON) stepRemaining = 0;
+        advanceBodies(remaining < STEP_EPSILON ? 1 : 1 - remaining / dt, dt);
+        advanceMotion(travelTime);
+      } while (remaining >= STEP_EPSILON);
       if (!finite(position) || !finite(velocity)) return recoverPose();
       lastPosition.copy(position); lastHeading = heading; lastPitch = pitch;
       if (lostTarget) return 'recovered';

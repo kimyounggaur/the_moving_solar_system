@@ -30,6 +30,21 @@ test('spawn is idempotent and zero propulsion inherits the moving Earth', () => 
   assert.equal(f.quaternion.angleTo(quat), 0);
 });
 
+test('the cockpit keeps pace with its orbital frame between fixed control steps', () => {
+  const bodies = staticSystem();
+  const moon = bodies[1];
+  for (const body of bodies) body.velocity.set(0, 0, -.66);
+  const f = createFlight(); f.spawn(bodies);
+  const offset = f.position.clone().sub(moon.center);
+  const frames = [1 / 144, 1 / 240, .031, 1 / 60, .047];
+  for (let i = 0; i < 125; i++) {
+    const dt = frames[i % frames.length];
+    for (const body of bodies) body.center.addScaledVector(body.velocity, dt);
+    f.update(dt, bodies);
+    close(f.position.clone().sub(moon.center).distanceTo(offset), 0);
+  }
+});
+
 test('fixed-step held input is refresh independent and ignored during parking', () => {
   function run(fps) {
     const bodies = staticSystem();
