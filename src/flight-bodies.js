@@ -15,11 +15,8 @@ export function minorMoonConfig(moon) {
   const radius = moon.R * K;
   const name = moon.id.charAt(0).toUpperCase() + moon.id.slice(1);
   return {
-    ...moon,
     en: name,
-    type: 'moon',
-    kind: '위성',
-    orbitD: moon.D,
+    texStd: moon.tex,
     tiers: [],
     dia: `모형 기준 ${Number((radius * 2).toFixed(5))} U`,
     brief: `${host.cn}의 위성입니다.`,
@@ -28,6 +25,10 @@ export function minorMoonConfig(moon) {
     highlights: [{ id: 'default', title: '기본 관측점', desc: `${moon.cn}의 전체 모습을 관찰합니다.`, camDir: 'default' }],
     sources: ['태양계 관측실 장면 모형'],
     more: [],
+    ...moon,
+    type: 'moon',
+    kind: '위성',
+    orbitD: moon.D,
   };
 }
 
@@ -57,10 +58,16 @@ export function createFlightBodies(nodes, plutoSystem = null) {
   const relativeRates = new Map(list.map(body => [body.id, orbitAngularSpeed(body.cfg)]));
   const saturn = byId.get('saturn');
   const ringPlane = nodes.saturn?.tiltG;
+  const moonOffset = new Vector3();
+  const moonTangent = new Vector3();
 
   function sample(orbitRate) {
     for (const body of list) body.mesh.getWorldPosition(body.center);
     if (sharedSystem) sharedSystem.velocity.copy(plutoSystem.state.baseVelocity).multiplyScalar(orbitRate);
+    if (ringPlane && saturn?.ringNormal) {
+      ringPlane.updateWorldMatrix(true, false);
+      saturn.ringNormal.copy(WORLD_UP).transformDirection(ringPlane.matrixWorld);
+    }
 
     // Parents precede children in BODIES; the extra moons follow all planets.
     // A satellite's local orbit turns within the already rotating parent orbit.
@@ -74,14 +81,21 @@ export function createFlightBodies(nodes, plutoSystem = null) {
         body.velocity.set(0, 0, 0);
         continue;
       }
+      if (body.cfg.orbitFrame === 'saturn-ring' && ringPlane && parent === saturn && saturn.ringNormal) {
+        // Saturn's orbit carries the ring plane about world Y. The moon's own
+        // orbit turns about the tilted normal, so its velocity has a Y term.
+        const ownRate = relativeRates.get(body.id) * orbitRate;
+        const parentRate = relativeRates.get(parent.id) * orbitRate;
+        moonOffset.subVectors(body.center, parent.center);
+        moonTangent.crossVectors(saturn.ringNormal, moonOffset);
+        body.velocity.crossVectors(WORLD_UP, moonOffset).multiplyScalar(parentRate)
+          .addScaledVector(moonTangent, ownRate).add(parent.velocity);
+        continue;
+      }
       const omega = orbitRate * (relativeRates.get(body.id) + relativeRates.get(parent.id));
       const dx = body.center.x - parent.center.x;
       const dz = body.center.z - parent.center.z;
       body.velocity.set(omega * dz, 0, -omega * dx).add(parent.velocity);
-    }
-    if (ringPlane && saturn) {
-      ringPlane.updateWorldMatrix(true, false);
-      saturn.ringNormal.copy(WORLD_UP).transformDirection(ringPlane.matrixWorld);
     }
     return list;
   }

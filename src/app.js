@@ -46,6 +46,7 @@ const POEM = {
   neptune: '태양계 끝자락의 짙은 푸른 세계.',
   pluto: '하트 지형을 품은 작은 얼음 세계.',
   charon: '명왕성과 함께 같은 면을 마주 봅니다.',
+  enceladus: '남극의 얼음 균열에서 물과 얼음 알갱이를 뿜습니다.',
 };
 
 const VIEW_NAMES = {
@@ -617,18 +618,56 @@ const minorMoons = [];
 for (const mc of MOONS_MINOR) {
   const host = nodes[mc.of];
   const drv = new THREE.Group();
-  host.holder.add(drv);
+  (mc.orbitFrame === 'saturn-ring' ? host.tiltG : host.holder).add(drv);
   const mat = mc.tex
     ? new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 })
     : new THREE.MeshStandardMaterial({ color: 0xb5763a, roughness: 0.55, metalness: 0 });
-  if (mc.tex) track(stdTex(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
-  const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K, 32, 24), mat);
+  const mappedIce = mc.id === 'enceladus';
+  if (mappedIce) mat.color.setHex(0xdce7ed);
+  else if (mc.tex) track(stdTex(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
+  const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
+    mappedIce ? 64 : 32, mappedIce ? 48 : 24), mat);
   mo.position.x = mc.D * K;
   drv.add(mo);
   mo.userData.bodyId = mc.id;
   const cfg = minorMoonConfig(mc);
   nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null };
-  minorMoons.push({ drv, mo, cfg });
+  minorMoons.push({ drv, mo, cfg, initialPhase: mc.tidallyLocked ? phaseFor(mc.id) : 0 });
+}
+
+const enceladusTexture = { standard: null, detail: null, pending: false, error: null };
+function applyEnceladusMap(map) {
+  const material = nodes.enceladus.body.material;
+  if (material.map === map) return;
+  material.map = map;
+  material.color.setHex(0xffffff);
+  material.needsUpdate = true;
+  invalidateScene();
+}
+function syncEnceladusMapStatus() {
+  const button = document.getElementById('enceladus-texture-retry');
+  if (button) button.hidden = !enceladusTexture.error;
+}
+async function loadEnceladusMaps({ retry = false } = {}) {
+  if (retry) enceladusTexture.error = null;
+  if (enceladusTexture.pending || enceladusTexture.error) return;
+  enceladusTexture.pending = true;
+  syncEnceladusMapStatus();
+  try {
+    if (!enceladusTexture.standard) enceladusTexture.standard = await get('enceladus', 'standard');
+    if (!nodes.enceladus.body.material.map || currentId !== 'enceladus' || quality === 'standard') {
+      applyEnceladusMap(enceladusTexture.standard);
+    }
+    if (currentId === 'enceladus' && quality !== 'standard') {
+      enceladusTexture.detail ??= await get('enceladus', 'high');
+      if (currentId === 'enceladus' && quality !== 'standard') applyEnceladusMap(enceladusTexture.detail);
+    }
+  } catch {
+    enceladusTexture.error = enceladusTexture.standard ? 'detail' : 'standard';
+  } finally {
+    enceladusTexture.pending = false;
+    syncEnceladusMapStatus();
+  }
 }
 
 const neptuneRings = createNeptuneRings({ radius: nodes.neptune.cfg.R * K,
@@ -717,6 +756,11 @@ function updatePlutoVisuals(view) {
 /* ================= 纹理质量 ================= */
 let quality = 'high';
 function applyQualityToBody(cfg) {
+  if (cfg.id === 'enceladus') {
+    if (quality === 'standard' && enceladusTexture.standard) applyEnceladusMap(enceladusTexture.standard);
+    void loadEnceladusMaps();
+    return;
+  }
   if (cfg.system === 'pluto-charon') {
     loadPlutoTexture(cfg, 'standard', true);
     loadPlutoTexture(cfg, quality, true);
@@ -1376,7 +1420,7 @@ function syncUI(cfg) {
       elStepLabel.textContent = cfg.cn;
       elDetails.style.display = '';
     } else {
-      elIndex.textContent = `태양과 여덟 행성, 왜행성, 일곱 위성 · ${NAV_ORDER.length}개 천체`;
+      elIndex.textContent = `태양과 여덟 행성, 왜행성, 위성 ${NAV_ORDER.filter(id => nodes[id].cfg.of).length}개 · ${NAV_ORDER.length}개 천체`;
       elName.textContent = '움직이는 태양계';
       elEn.textContent = '';
       elKind.hidden = true;
@@ -1554,6 +1598,16 @@ function renderDetailsPanel(cfg) {
     b.innerHTML = `<b>${h.title}</b><span>${h.desc}</span>`;
     b.onclick = () => runHighlight(cfg, h);
     hl.appendChild(b);
+  }
+  if (cfg.id === 'enceladus') {
+    const retry = document.createElement('button');
+    retry.className = 'chip';
+    retry.type = 'button';
+    retry.id = 'enceladus-texture-retry';
+    retry.textContent = '표면 지도 다시 불러오기';
+    retry.onclick = () => { void loadEnceladusMaps({ retry: true }); };
+    hl.after(retry);
+    syncEnceladusMapStatus();
   }
   if (cfg.id === 'neptune') {
     const section = document.createElement('section');
@@ -1848,8 +1902,8 @@ function applySceneTime() {
   if (nodes.earth?.clouds) nodes.earth.clouds.rotation.y = simSpin * TWO_PI / 22;
   for (const mn of minorMoons) {
     const angle = simOrbit * orbitAngularSpeed(mn.cfg);
-    mn.drv.rotation.y = angle;
-    mn.mo.rotation.y = angle;
+    mn.drv.rotation.y = angle + mn.initialPhase;
+    if (!mn.cfg.tidallyLocked) mn.mo.rotation.y = angle;
   }
   sunMesh.rotation.y = simSpin * TWO_PI / (SPIN_T.sun * 3);
   neptuneRings.updateTransform();
@@ -2205,6 +2259,7 @@ window.__play = () => {
 
 /* 시작: 픽셀 달 소개 후 전체 태양계로 진입합니다. */
 syncUI(null);
+void loadEnceladusMaps();
 track(Promise.resolve(), '초기화');
 
 let pendingPeak = 1;
