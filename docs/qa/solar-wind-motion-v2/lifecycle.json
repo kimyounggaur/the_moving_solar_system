@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-01T15:56:53.886Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "clockIndependence": {
+      "trials": [
+        {
+          "speed": "0",
+          "paused": false,
+          "scanDelta": 1.00000000000002,
+          "orbitDelta": 0
+        },
+        {
+          "speed": "4",
+          "paused": false,
+          "scanDelta": 1.0002000000030034,
+          "orbitDelta": 4.000800000011991
+        },
+        {
+          "speed": "1",
+          "paused": true,
+          "scanDelta": 1.000000000000023,
+          "orbitDelta": 0
+        }
+      ],
+      "pausedDelta": 0
+    },
+    "pausedGestures": {
+      "beforeFov": 50,
+      "afterFov": 30.939169590307042,
+      "beforeHeading": -1.5707963267948966,
+      "afterHeading": -1.7976891295541602,
+      "scanDelta": 0,
+      "frozenPointCoordinatesUnchanged": true
+    },
+    "visibility": {
+      "hiddenFrames": 180,
+      "hiddenScanDelta": 0,
+      "resumedScanDelta": 0.016766666668157182
+    },
+    "contextRestore": {
+      "lostFrames": 120,
+      "lostScanDelta": 0,
+      "restoredScanDelta": 0.016766666668157182,
+      "stateAndResourceIdsPreserved": true,
+      "rendering": {
+        "contextLost": false,
+        "glError": 0,
+        "visibleChannels": 2508000,
+        "calls": 16
+      }
+    },
+    "depth": {
+      "solar-wind-particles": {
+        "target": [
+          4.335318565368652,
+          1.1464823484420776,
+          4.583456039428711
+        ],
+        "sampleAlpha": 0.9106609225273132,
+        "clearDifference": 150,
+        "inFrontDifference": 150,
+        "occludedDifference": 0,
+        "depthTest": true,
+        "depthWrite": false
+      },
+      "solar-wind-local-arrows": {
+        "target": [
+          4.352748870849609,
+          1.0659040212631226,
+          4.597121715545654
+        ],
+        "sampleAlpha": 0.550000011920929,
+        "clearDifference": 125,
+        "inFrontDifference": 125,
+        "occludedDifference": 0,
+        "depthTest": true,
+        "depthWrite": false
+      },
+      "solar-wind-overview-markers": {
+        "target": [
+          7.60280966758728,
+          0,
+          0
+        ],
+        "sampleAlpha": 0.550000011920929,
+        "clearDifference": 125,
+        "inFrontDifference": 125,
+        "occludedDifference": 0,
+        "depthTest": true,
+        "depthWrite": false
+      },
+      "solar-wind-parker-field": {
+        "target": [
+          3.5890142917633057,
+          0,
+          0.2705627605319023
+        ],
+        "sampleAlpha": 1,
+        "clearDifference": 226,
+        "inFrontDifference": 226,
+        "occludedDifference": 0,
+        "depthTest": true,
+        "depthWrite": false
+      }
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium with SwiftShader; no physical Android/iOS measurements.",
+    "Clock tests control the existing application callback at 60Hz and defer rendering.",
+    "Visibility uses an explicit document.hidden getter fixture plus native visibility events.",
+    "Depth uses the production scan module in a separate diagnostic scene with the app renderer; spacecraft physics are unchanged."
+  ],
+  "passed": true
+}

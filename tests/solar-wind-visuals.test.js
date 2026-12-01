@@ -25,6 +25,16 @@ function samplesById(state) {
 function assertRadialArrows(visuals, name) {
   const arrows = batch(visuals, name);
   const data = arrows.geometry.attributes.position;
+  if (arrows.geometry.isInstancedBufferGeometry) {
+    const { windHead, windTail, windShape } = arrows.geometry.attributes;
+    for (let index = 0; index < arrows.geometry.instanceCount; index++) {
+      if (windShape.getX(index) !== 1) continue;
+      const tail = new THREE.Vector3().fromBufferAttribute(windTail, index);
+      const direction = new THREE.Vector3().fromBufferAttribute(windHead, index).sub(tail).normalize();
+      assert.ok(direction.dot(tail.normalize()) > .999999);
+    }
+    return;
+  }
   const tail = new THREE.Vector3(), tip = new THREE.Vector3();
   for (let index = 0; index < arrows.geometry.drawRange.count; index += 6) {
     tail.fromBufferAttribute(data, index);
@@ -111,7 +121,7 @@ test('lower quality applies its arrow limit immediately and reuses resources thr
     visuals.update(camera, snapshot);
     assert.ok(visuals.getState().drawCalls <= 2);
     assert.equal(visuals.getState().fieldVertices, 3 * 95 * 2);
-    assertRadialArrows(visuals, 'solar-wind-overview-arrows');
+    assertRadialArrows(visuals, 'solar-wind-overview-markers');
     snapshot.showField = false;
     visuals.update(camera, snapshot);
     assert.equal(visuals.getState().fieldVertices, 0);
@@ -161,6 +171,59 @@ test('standard-quality moving-camera fades never borrow inactive desktop arrow s
     camera.updateMatrixWorld();
     visuals.update(camera, snapshot);
     assert.ok(visuals.getState().arrowCount <= 12, `frame ${frame}: ${visuals.getState().arrowCount}`);
+  }
+  visuals.dispose();
+});
+
+test('overview particles move radially with the shared clock and keep phase through field toggles', () => {
+  const { camera, visuals, snapshot } = fixture();
+  camera.position.set(0, 80, 32); camera.lookAt(0, 0, 0);
+  snapshot.overviewActive = true;
+  snapshot.paused = false;
+  visuals.update(camera, snapshot);
+  const before = visuals.getState({ samples: true });
+  const first = samplesById(before);
+  assert.ok(before.overviewPointCount > 20 && before.overviewPointCount <= 48);
+  assert.equal(visuals.needsAnimation, true);
+  snapshot.showField = false;
+  visuals.update(camera, snapshot);
+  assert.equal(visuals.getState().drawCalls, 1);
+  assert.deepEqual(samplesById(visuals.getState({ samples: true })), first);
+  snapshot.scanTime += .02;
+  visuals.update(camera, snapshot);
+  let moved = 0;
+  for (const [id, position] of samplesById(visuals.getState({ samples: true }))) {
+    if (!first.has(id)) continue;
+    const initial = first.get(id);
+    const initialRadius = Math.hypot(...initial), nextRadius = Math.hypot(...position);
+    if (nextRadius < initialRadius) continue; // Period reset can occur in this fixed time window.
+    assert.ok(nextRadius - initialRadius > .009);
+    moved++;
+  }
+  assert.ok(moved > 16);
+  snapshot.paused = true;
+  visuals.update(camera, snapshot);
+  assert.equal(visuals.needsAnimation, false);
+  const paused = samplesById(visuals.getState({ samples: true }));
+  camera.position.x += 3; camera.lookAt(0, 0, 0);
+  visuals.update(camera, snapshot);
+  assert.deepEqual(samplesById(visuals.getState({ samples: true })), paused);
+  visuals.dispose();
+});
+
+test('motion transitions keep flight and overview mutually exclusive within the two-draw budget', () => {
+  const { camera, visuals, snapshot } = fixture({ captureMode: false });
+  camera.lookAt(0, 0, 0); snapshot.paused = false;
+  visuals.update(camera, snapshot);
+  const ids = visuals.getState().geometryIds;
+  for (let cycle = 0; cycle < 5; cycle++) {
+    snapshot.overviewActive = !snapshot.overviewActive;
+    for (let frame = 0; frame < 18; frame++) {
+      visuals.update(camera, snapshot);
+      assert.ok(visuals.getState().drawCalls <= 2);
+      assert.deepEqual(visuals.getState().geometryIds, ids);
+    }
+    assert.equal(visuals.getState().mode, snapshot.overviewActive ? 'overview' : 'flight');
   }
   visuals.dispose();
 });

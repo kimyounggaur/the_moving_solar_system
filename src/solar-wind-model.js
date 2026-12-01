@@ -21,6 +21,17 @@ export const WIND_TIERS = Object.freeze({
   standard: Object.freeze({ slots: 1, arrows: 12, arms: 3, samplesPerArm: 96 }),
 });
 
+export const WIND_MOTION_CONFIG = Object.freeze({
+  densitySpeed: 0.14,
+  densitySpacing: 0.9,
+  minimumDensity: 0.78,
+  trailHistoryMin: 0.08,
+  trailHistoryMax: 0.15,
+  trailAlpha: 0.35,
+  maxTrailPixels: 12,
+  standardMaxTrailPixels: 8,
+});
+
 export function windTier(tier) {
   return tier === 'standard' ? WIND_TIERS.standard : WIND_TIERS.high;
 }
@@ -110,6 +121,9 @@ export function createWindCell(cell, slot = 0, config = WIND_CONFIG) {
     phase: random(4) * config.period,
     size: 1.2 + random(5) * 1.1,
     opacity: 0.8 + random(6) * 0.2,
+    trailSeed: random(7),
+    tailHistory: WIND_MOTION_CONFIG.trailHistoryMin
+      + random(8) * (WIND_MOTION_CONFIG.trailHistoryMax - WIND_MOTION_CONFIG.trailHistoryMin),
   };
 }
 
@@ -196,4 +210,141 @@ export function createOverviewArrows(config = WIND_CONFIG, tier = 'high') {
     }
   }
   return arrows;
+}
+
+const densitySectors = new WeakMap();
+
+function getDensitySectors(config) {
+  let sectors = densitySectors.get(config);
+  if (sectors) return sectors;
+  sectors = [];
+  for (let index = 0; index < 3; index++) {
+    const angle = TWO_PI * index / 3
+      + windHash(index, 0, 0, 0, config.seed, 40) / 4294967296 * 0.65;
+    const elevation = (windHash(index, 0, 0, 0, config.seed, 41) / 4294967296 - 0.5) * 0.55;
+    sectors.push({
+      x: Math.cos(angle) * Math.cos(elevation),
+      y: Math.sin(elevation),
+      z: Math.sin(angle) * Math.cos(elevation),
+      phase: windHash(index, 0, 0, 0, config.seed, 42) / 4294967296,
+    });
+  }
+  densitySectors.set(config, sectors);
+  return sectors;
+}
+
+/** Smooth, Sun-relative density bands travel outwards through fixed angular sectors. */
+export function windDensity(sample, scanTime, config = WIND_CONFIG) {
+  const radius = Number.isFinite(sample.radius) ? sample.radius
+    : Math.hypot(sample.x ?? 0, sample.y ?? 0, sample.z ?? 0);
+  const x = sample.dirX ?? sample.x;
+  const y = sample.dirY ?? sample.y;
+  const z = sample.dirZ ?? sample.z;
+  const length = Math.hypot(x, y, z);
+  if (!(length > 1e-12) || !Number.isFinite(radius)) return WIND_MOTION_CONFIG.minimumDensity;
+  const time = Number.isFinite(scanTime) ? Math.max(0, scanTime) : 0;
+  let strength = 0;
+  for (const sector of getDensitySectors(config)) {
+    const dot = (x * sector.x + y * sector.y + z * sector.z) / length;
+    const weight = windSmoothstep(0.1, 0.8, dot);
+    const phase = fract((radius - WIND_MOTION_CONFIG.densitySpeed * time)
+      / WIND_MOTION_CONFIG.densitySpacing + sector.phase);
+    const band = windSmoothstep(0.08, 0.32, phase)
+      * (1 - windSmoothstep(0.48, 0.78, phase));
+    strength = Math.max(strength, weight * band);
+  }
+  return WIND_MOTION_CONFIG.minimumDensity + (1 - WIND_MOTION_CONFIG.minimumDensity) * strength;
+}
+
+/** Appearance changes with viewing distance; the sample's position stays untouched. */
+export function windParticleStyle(out, sample, descriptor, cameraDistance, scanTime,
+  mobile = false, config = WIND_CONFIG) {
+  const distance = Number.isFinite(cameraDistance) ? Math.max(0, cameraDistance) : 2;
+  const variation = clamp(((descriptor.size ?? 1.75) - 1.2) / 1.1, 0, 1);
+  const nearSize = 2 + variation * 0.8;
+  const middleSize = 1.5 + variation * 0.9;
+  const farSize = 1.1 + variation * 0.7;
+  let size;
+  if (distance < 0.85) {
+    size = nearSize + (middleSize - nearSize) * windSmoothstep(0.24, 0.85, distance);
+  } else if (distance < 1.65) {
+    size = middleSize + (farSize - middleSize) * windSmoothstep(0.85, 1.65, distance);
+  } else {
+    size = farSize + (1 + variation * 0.3 - farSize) * windSmoothstep(1.65, 2, distance);
+  }
+  const probability = 0.30 - 0.08 * windSmoothstep(0.19, 0.29, distance)
+    - 0.12 * windSmoothstep(0.75, 0.95, distance)
+    - 0.10 * windSmoothstep(1.45, 1.65, distance);
+  const trailSeed = Number.isFinite(descriptor.trailSeed) ? descriptor.trailSeed : 0.5;
+  const selection = (1 - windSmoothstep(probability - 0.05, probability + 0.05, trailSeed))
+    * windSmoothstep(0, 0.1, probability);
+  const history = Number.isFinite(descriptor.tailHistory)
+    ? clamp(descriptor.tailHistory, WIND_MOTION_CONFIG.trailHistoryMin, WIND_MOTION_CONFIG.trailHistoryMax)
+    : 0.1;
+  const age = clamp(Number.isFinite(sample.q) ? sample.q : 0, 0, 1) * config.period;
+  const radius = Number.isFinite(sample.radius) ? sample.radius : 0;
+  const velocity = Math.max(0, config.vDisplay);
+  out.coreSize = mobile ? Math.min(size, 2.5) : size;
+  out.tailLength = Math.max(0, Math.min(velocity * history, age * velocity, radius - config.rMin));
+  out.trailAlpha = WIND_MOTION_CONFIG.trailAlpha * selection;
+  out.density = windDensity(sample, scanTime, config);
+  return out;
+}
+
+/** Prefixes share descriptors across quality tiers, including each group's first three points. */
+export function createOverviewWindParticles(config = WIND_CONFIG, tier = 'high') {
+  const standard = tier === 'standard';
+  const groupCount = standard ? 8 : 12;
+  const membersPerGroup = standard ? 3 : 4;
+  const particles = [];
+  const span = config.rMax - config.rMin;
+  for (let group = 0; group < groupCount; group++) {
+    const random = channel => windHash(group, 0, 0, 20, config.seed, channel) / 4294967296;
+    const angle = group * Math.PI * (3 - Math.sqrt(5)) + random(50) * 0.4;
+    const elevation = (random(51) - 0.5) * 0.36;
+    const rAnchor = config.rMin + span * (0.1 + 0.78 * fract((group + 0.5) * 0.6180339887498949));
+    const period = 8 + random(52) * 4;
+    const velocity = 0.55 + random(53) * 0.3;
+    const phase = random(54) * period;
+    for (let member = 0; member < membersPerGroup; member++) {
+      const pointRandom = channel => windHash(group, member, 0, 21, config.seed, channel) / 4294967296;
+      const pointAngle = angle + (pointRandom(55) - 0.5) * 0.056;
+      const pointElevation = elevation + (pointRandom(56) - 0.5) * 0.048;
+      particles.push({
+        id: `overview-wind-${group}-${member}`, group, member,
+        rAnchor: rAnchor + (pointRandom(57) - 0.5) * 0.64,
+        period, velocity, phase: phase + (pointRandom(58) - 0.5) * 0.24,
+        dirX: Math.cos(pointAngle) * Math.cos(pointElevation),
+        dirY: Math.sin(pointElevation),
+        dirZ: -Math.sin(pointAngle) * Math.cos(pointElevation),
+        size: 1 + pointRandom(59) * 1.2,
+        opacity: 0.15 + pointRandom(60) * 0.25,
+      });
+    }
+  }
+  return particles;
+}
+
+export function sampleOverviewWindParticle(out, descriptor, scanTime, config = WIND_CONFIG) {
+  const time = Number.isFinite(scanTime) ? Math.max(0, scanTime) : 0;
+  const q = fract((time + descriptor.phase) / descriptor.period);
+  const radius = Math.max(0, descriptor.rAnchor + (q - 0.5) * descriptor.velocity * descriptor.period);
+  const lifeAlpha = windSmoothstep(0, 0.1, q) * (1 - windSmoothstep(0.9, 1, q));
+  const rangeAlpha = windSmoothstep(config.rMin, config.rMin + 0.12, radius)
+    * (1 - windSmoothstep(config.rMax - 0.5, config.rMax, radius));
+  out.id = descriptor.id;
+  out.x = descriptor.dirX * radius;
+  out.y = descriptor.dirY * radius;
+  out.z = descriptor.dirZ * radius;
+  out.dirX = descriptor.dirX;
+  out.dirY = descriptor.dirY;
+  out.dirZ = descriptor.dirZ;
+  out.radius = radius;
+  out.q = q;
+  out.lifeAlpha = lifeAlpha;
+  out.rangeAlpha = rangeAlpha;
+  out.size = descriptor.size;
+  out.density = windDensity(out, time, config);
+  out.alpha = lifeAlpha * rangeAlpha * descriptor.opacity * out.density;
+  return out;
 }

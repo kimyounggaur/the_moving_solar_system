@@ -4,6 +4,8 @@ import {
   WIND_CONFIG, WIND_TIERS, createWindState, setWindEnabled, setWindReducedMotion,
   advanceWind, windCameraCell, createWindCell, sampleWindCell,
   sampleParkerPoint, fillParkerSegments, createOverviewArrows,
+  WIND_MOTION_CONFIG, windDensity, windParticleStyle,
+  createOverviewWindParticles, sampleOverviewWindParticle,
 } from '../src/solar-wind-model.js';
 
 const close = (a, b, epsilon = 1e-10) => assert.ok(Math.abs(a - b) < epsilon, `${a} differs from ${b}`);
@@ -147,4 +149,107 @@ test('overview arrows are radial at staggered radii with no link to field-line t
       assert.ok(arrow.radius > WIND_CONFIG.rMin && arrow.radius < WIND_CONFIG.rMax);
     }
   }
+});
+
+test('density remains bounded and carries the same angular pattern outwards through time', () => {
+  let changed = false;
+  for (let index = 0; index < 100; index++) {
+    const angle = index * 0.37;
+    const sample = { dirX: Math.cos(angle), dirY: 0, dirZ: Math.sin(angle), radius: 5 + index * 0.03 };
+    const before = windDensity(sample, 3);
+    const transported = windDensity({ ...sample, radius: sample.radius + WIND_MOTION_CONFIG.densitySpeed * 2 }, 5);
+    close(before, transported);
+    assert.ok(before >= 0.78 && before <= 1);
+    if (Math.abs(windDensity(sample, 4) - before) > 1e-5) changed = true;
+    close(windDensity({ x: sample.dirX * sample.radius, y: 0, z: sample.dirZ * sample.radius }, 3), before);
+    close(windDensity(sample, 3), before);
+  }
+  assert.ok(changed, 'a fixed observer sees density variations over scan time');
+  close(windDensity({ x: 0, y: 0, z: 0 }, 2), 0.78);
+  close(windDensity({ dirX: NaN, dirY: 0, dirZ: 0, radius: 5 }, 2), 0.78);
+});
+
+test('tail style clips history at the current lifetime and the inner Sun boundary', () => {
+  const descriptor = { ...createWindCell({ x: 7, y: 0, z: 1 }), trailSeed: 0, tailHistory: 0.15 };
+  const sample = sampleWindCell({}, descriptor, 0, 1);
+  sample.radius = WIND_CONFIG.rMin + 0.002;
+  sample.q = 0.5;
+  const original = structuredClone(sample);
+  const out = {};
+  assert.equal(windParticleStyle(out, sample, descriptor, 0.3, 1), out);
+  close(out.tailLength, 0.002);
+  assert.ok(out.trailAlpha > 0 && out.trailAlpha <= 0.35);
+  assert.deepEqual(sample, original);
+  sample.radius = 5;
+  sample.q = 0.001;
+  close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0.001 * WIND_CONFIG.period * WIND_CONFIG.vDisplay);
+  sample.q = 0;
+  close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0);
+  sample.q = 0.5;
+  sample.radius = WIND_CONFIG.rMin - 0.001;
+  close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0);
+  sample.radius = 5;
+  close(windParticleStyle(out, sample, descriptor, 0.3, 1).tailLength, 0.15 * WIND_CONFIG.vDisplay);
+});
+
+test('distance and fixed seeds control tail visibility continuously inside the mobile size budget', () => {
+  const descriptor = { ...createWindCell({ x: 7, y: 0, z: 1 }), trailSeed: 0 };
+  const sample = sampleWindCell({}, descriptor, 0, 1);
+  let previous;
+  for (let index = 0; index <= 200; index++) {
+    const distance = 0.12 + index / 100;
+    const style = windParticleStyle({}, sample, descriptor, distance, 1, true);
+    assert.ok(style.coreSize >= 1 && style.coreSize <= 2.5);
+    assert.ok(style.trailAlpha >= 0 && style.trailAlpha <= 0.35);
+    if (previous) assert.ok(Math.abs(style.coreSize - previous.coreSize) < 0.05);
+    if (distance >= 1.65) close(style.trailAlpha, 0);
+    previous = style;
+  }
+  const far = windParticleStyle({}, sample, descriptor, Infinity, 1);
+  assert.ok(Object.values(far).every(Number.isFinite));
+});
+
+test('overview particle descriptors share stable IDs, coordinates and groups between quality tiers', () => {
+  const standard = createOverviewWindParticles(WIND_CONFIG, 'standard');
+  const high = createOverviewWindParticles(WIND_CONFIG, 'high');
+  assert.equal(standard.length, 24);
+  assert.equal(high.length, 48);
+  assert.equal(new Set(standard.map(point => point.group)).size, 8);
+  assert.equal(new Set(high.map(point => point.group)).size, 12);
+  assert.equal(new Set(high.map(point => point.id)).size, 48);
+  const highById = new Map(high.map(point => [point.id, point]));
+  assert.ok(standard.some(point => point.dirY > 0.02));
+  assert.ok(standard.some(point => point.dirY < -0.02));
+  for (const descriptor of standard) {
+    assert.deepEqual(descriptor, highById.get(descriptor.id));
+    assert.ok(descriptor.period >= 8 && descriptor.period <= 12);
+    assert.ok(descriptor.velocity >= 0.55 && descriptor.velocity <= 0.85);
+    close(Math.hypot(descriptor.dirX, descriptor.dirY, descriptor.dirZ), 1);
+    assert.deepEqual(sampleOverviewWindParticle({}, descriptor, 2),
+      sampleOverviewWindParticle({}, highById.get(descriptor.id), 2));
+  }
+});
+
+test('overview samples seek deterministically, move outward within a lifetime and hide at wrap boundaries', () => {
+  const descriptors = createOverviewWindParticles();
+  let visible = 0;
+  for (const descriptor of descriptors) {
+    const startTime = descriptor.period * 2 - descriptor.phase;
+    const a = sampleOverviewWindParticle({}, descriptor, startTime + descriptor.period * 0.35);
+    const b = sampleOverviewWindParticle({}, descriptor, startTime + descriptor.period * 0.45);
+    close(b.radius - a.radius, descriptor.period * 0.1 * descriptor.velocity);
+    close((a.x * a.dirX + a.y * a.dirY + a.z * a.dirZ), a.radius);
+    assert.ok(a.alpha >= 0 && a.alpha <= 0.4);
+    if (a.alpha > 0) visible++;
+    const start = sampleOverviewWindParticle({}, descriptor, startTime);
+    const end = sampleOverviewWindParticle({}, descriptor, startTime + descriptor.period - 1e-8);
+    close(start.alpha, 0);
+    assert.ok(end.alpha < 1e-10);
+    const repeated = sampleOverviewWindParticle({}, descriptor, 12);
+    sampleOverviewWindParticle({}, descriptor, 90);
+    assert.deepEqual(repeated, sampleOverviewWindParticle({}, descriptor, 12));
+  }
+  assert.ok(visible > 24);
+  const zero = sampleOverviewWindParticle({}, descriptors[0], NaN);
+  assert.ok(Object.values(zero).filter(value => typeof value === 'number').every(Number.isFinite));
 });

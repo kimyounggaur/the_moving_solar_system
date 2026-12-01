@@ -256,7 +256,8 @@ function updateWindVisuals(view, deltaTime = 0) {
   if (!windVisuals && (windState.enabled || windState.fade > 0) && !windError) {
     try {
       windVisuals = createSolarWindVisuals({ scene, rMin: 12 * K * 1.12,
-        rMax: PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5, captureMode });
+        rMax: PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5,
+        captureMode, onChange: () => { invalidateScene(); if (captureMode) window.__render?.(); } });
     } catch (error) {
       windError = '태양풍 표시를 준비하지 못했습니다. 페이지를 새로 열어 다시 시도해 주세요.';
       setWindEnabled(windState, false, { immediate: true });
@@ -268,7 +269,8 @@ function updateWindVisuals(view, deltaTime = 0) {
       sunMesh.getWorldPosition(windSunPosition);
       windVisuals.update(view, { ...windState, flightView: isFlightView(),
         mobile: windPointerQuery.matches || innerWidth <= 720,
-        quality, height: innerHeight, pixelRatio: renderer.getPixelRatio(),
+        quality, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
+        pixelRatio: renderer.getPixelRatio(),
         sunPosition: windSunPosition, deltaTime });
     } catch (error) {
       windVisuals.dispose();

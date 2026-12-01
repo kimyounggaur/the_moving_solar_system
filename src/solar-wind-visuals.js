@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {
   WIND_CONFIG, createWindCell, sampleWindCell, fillParkerSegments, createOverviewArrows,
+  windParticleStyle, createOverviewWindParticles, sampleOverviewWindParticle,
 } from './solar-wind-model.js';
+import { createWindMaskAtlas, createWindMarkerBatch } from './solar-wind-materials.js';
 
 const MAX_POINTS = 7 * 7 * 7 * 2;
 const MAX_ARROWS = 24;
@@ -47,7 +49,7 @@ function markAttributes(geometry) {
 }
 
 /** A bounded scan overlay, rooted in the Sun's position and independent of its spin. */
-export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false } = {}) {
+export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false, onChange } = {}) {
   if (!scene) throw new Error('Solar wind requires the existing scene.');
   const config = { ...WIND_CONFIG };
   if (Number.isFinite(rMin)) config.rMin = rMin;
@@ -63,58 +65,37 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false 
   const headCenter = new THREE.Vector3(), headCorner = new THREE.Vector3();
   const projectedTail = new THREE.Vector3(), projectedTip = new THREE.Vector3();
   const cameraSpace = new THREE.Vector3();
-  const pointSample = {};
-  let points, localArrows, wideArrows, field;
+  const pointSample = {}, particleStyle = {};
+  const markerHead = new THREE.Vector3(), markerTail = new THREE.Vector3();
+  const atlas = createWindMaskAtlas({ onChange });
+  let points, localArrows, wideMarkers, field;
   let ready = false, disposed = false, mobile = false, mode = 'hidden';
-  let pointCount = 0, arrowCount = 0, fieldVertices = 0;
+  let pointCount = 0, arrowCount = 0, fieldVertices = 0, trailCount = 0;
+  let visibleMovingPoints = 0;
   let fade = 0, needsAnimation = false;
   let cellKey = '', fieldTier = '';
+  let transition = null;
+  let requestedMode = 'hidden';
   let cellRebuilds = 0;
   const cells = [], arrowCandidates = [];
   const pointIds = new Array(MAX_POINTS);
   const arrowSlots = Array.from({ length: MAX_ARROWS }, () => ({ cell: null, alpha: 0 }));
   const wantedArrows = [];
   const overviewArrows = { high: null, standard: null };
+  const overviewParticles = { high: null, standard: null };
 
   function initialize() {
     if (ready) return;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', dynamicAttribute(new Float32Array(MAX_POINTS * 3), 3));
-    geometry.setAttribute('windAlpha', dynamicAttribute(new Float32Array(MAX_POINTS), 1));
-    geometry.setAttribute('windSize', dynamicAttribute(new Float32Array(MAX_POINTS), 1));
-    geometry.setDrawRange(0, 0);
-    const material = new THREE.ShaderMaterial({
-      uniforms: { pixelRatio: { value: 1 }, visibility: { value: 0 },
-        windColor: { value: new THREE.Color('#edf6ff') } },
-      vertexShader: `attribute float windAlpha; attribute float windSize;
-        uniform float pixelRatio;
-        varying float opacity;
-        void main() {
-          opacity = windAlpha;
-          gl_PointSize = clamp(windSize, 1.2, 2.3) * pixelRatio;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }`,
-      fragmentShader: `uniform float visibility; uniform vec3 windColor;
-        varying float opacity;
-        void main() {
-          float radius = length(gl_PointCoord - vec2(.5));
-          float alpha = opacity * visibility * (1.0 - smoothstep(.12, .5, radius));
-          if (alpha < .001) discard;
-          gl_FragColor = vec4(windColor, alpha);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
-      transparent: true, depthTest: true, depthWrite: false, blending: THREE.NormalBlending,
-    });
-    points = new THREE.Points(geometry, material);
-    points.name = 'solar-wind-particles';
-    points.frustumCulled = false;
+    points = createWindMarkerBatch('solar-wind-particles', MAX_POINTS, { atlas });
     localArrows = lineBatch('solar-wind-local-arrows', MAX_ARROWS * 6, '#77d9ff');
-    wideArrows = lineBatch('solar-wind-overview-arrows', MAX_ARROWS * 6, '#77d9ff');
+    wideMarkers = createWindMarkerBatch('solar-wind-overview-markers', 48 + MAX_ARROWS, { atlas });
     field = lineBatch('solar-wind-parker-field', 4 * 127 * 2, '#b69afa');
-    group.add(points, localArrows, wideArrows, field);
+    group.add(points, localArrows, wideMarkers, field);
     overviewArrows.high = createOverviewArrows(config, 'high');
     overviewArrows.standard = createOverviewArrows(config, 'standard');
+    overviewParticles.high = createOverviewWindParticles(config, 'high');
+    overviewParticles.standard = createOverviewWindParticles(config, 'standard');
+    atlas.load();
     ready = true;
   }
 
@@ -148,31 +129,52 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false 
     }
   }
 
-  function updatePoints(scanTime, pixelRatio) {
-    const position = points.geometry.attributes.position.array;
-    const alpha = points.geometry.attributes.windAlpha.array;
-    const size = points.geometry.attributes.windSize.array;
+  function writeMarker(batch, index, head, tailPosition, size, opacity, shape = 0, trail = 0) {
+    const attributes = batch.geometry.attributes;
+    attributes.windHead.setXYZ(index, head.x, head.y, head.z);
+    attributes.windTail.setXYZ(index, tailPosition.x, tailPosition.y, tailPosition.z);
+    attributes.windSize.setX(index, size);
+    attributes.windAlpha.setX(index, opacity);
+    attributes.windShape.setX(index, shape);
+    attributes.windTrail.setX(index, trail);
+  }
+
+  function finishMarkers(batch, count) {
+    batch.geometry.instanceCount = count;
+    for (const [name, attribute] of Object.entries(batch.geometry.attributes)) {
+      if (name.startsWith('wind')) attribute.needsUpdate = true;
+    }
+    batch.visible = count > 0;
+  }
+
+  function updatePoints(scanTime, camera) {
     pointCount = 0;
+    trailCount = 0;
     for (const cell of cells) {
       sampleWindCell(pointSample, cell, 0, scanTime, config);
       const distance = Math.hypot(pointSample.x - localEye.x, pointSample.y - localEye.y,
         pointSample.z - localEye.z);
       const cameraAlpha = smooth(distance, .12, .24) * (1 - smooth(distance, 1.65, 2));
-      const opacity = pointSample.alpha * cameraAlpha;
+      windParticleStyle(particleStyle, pointSample, cell, distance, scanTime, mobile, config);
+      const opacity = pointSample.alpha * cameraAlpha * particleStyle.density;
       if (!(opacity > .001)) continue;
-      const offset = pointCount * 3;
-      position[offset] = pointSample.x;
-      position[offset + 1] = pointSample.y;
-      position[offset + 2] = pointSample.z;
-      alpha[pointCount] = opacity;
-      size[pointCount] = pointSample.size;
+      markerHead.set(pointSample.x, pointSample.y, pointSample.z);
+      countVisiblePoint(markerHead, camera);
+      direction.set(pointSample.dirX, pointSample.dirY, pointSample.dirZ);
+      markerTail.copy(markerHead).addScaledVector(direction, -particleStyle.tailLength);
+      writeMarker(points, pointCount, markerHead, markerTail, particleStyle.coreSize,
+        opacity, 0, particleStyle.trailAlpha);
       pointIds[pointCount] = cell.id;
+      if (particleStyle.tailLength > 0 && particleStyle.trailAlpha > .001) trailCount++;
       pointCount++;
     }
-    points.geometry.setDrawRange(0, pointCount);
-    markAttributes(points.geometry);
-    points.material.uniforms.pixelRatio.value = pixelRatio;
-    points.visible = pointCount > 0;
+    finishMarkers(points, pointCount);
+  }
+
+  function countVisiblePoint(position, camera) {
+    projectedTail.copy(position).add(group.position).project(camera);
+    if (Math.abs(projectedTail.x) <= 1 && Math.abs(projectedTail.y) <= 1 &&
+        projectedTail.z >= -1 && projectedTail.z < 1) visibleMovingPoints++;
   }
 
   // Test before allocating a limited visible slot. The field samples remain
@@ -284,7 +286,7 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false 
     localArrows.visible = arrowCount > 0;
   }
 
-  function updateOverview(camera, height, showField) {
+  function updateOverview(camera, height, showField, scanTime) {
     const tier = mobile ? 'standard' : 'high';
     if (fieldTier !== tier) {
       fieldVertices = fillParkerSegments({ positions: field.geometry.attributes.position.array,
@@ -293,34 +295,68 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false 
       markAttributes(field.geometry);
       fieldTier = tier;
     }
+    pointCount = 0;
+    trailCount = 0;
+    for (const descriptor of overviewParticles[tier]) {
+      sampleOverviewWindParticle(pointSample, descriptor, scanTime, config);
+      if (pointSample.alpha <= .001) continue;
+      markerHead.set(pointSample.x, pointSample.y, pointSample.z);
+      countVisiblePoint(markerHead, camera);
+      writeMarker(wideMarkers, pointCount, markerHead, markerHead, pointSample.size, pointSample.alpha);
+      pointIds[pointCount] = pointSample.id;
+      pointCount++;
+    }
     arrowCount = 0;
     for (const arrow of overviewArrows[tier]) {
       tail.set(arrow.x, arrow.y, arrow.z);
       direction.copy(tail).normalize();
-      if (appendArrow(wideArrows, arrowCount, camera, height, .55, true)) arrowCount++;
+      if (!prepareArrow(camera, height, true)) continue;
+      writeMarker(wideMarkers, pointCount + arrowCount, tip, tail, 4.5, .55, 1);
+      arrowCount++;
     }
-    wideArrows.geometry.setDrawRange(0, arrowCount * 6);
-    markAttributes(wideArrows.geometry);
-    wideArrows.visible = arrowCount > 0;
+    finishMarkers(wideMarkers, pointCount + arrowCount);
     field.visible = showField;
+  }
+
+  function displayMode(nextMode, snapshot) {
+    const immediate = captureMode || snapshot.captureMode || snapshot.reduceMotion || snapshot.paused;
+    if (nextMode !== requestedMode) {
+      transition = !immediate && mode !== 'hidden' && nextMode !== 'hidden'
+        ? { from: mode, to: nextMode, elapsed: 0 } : null;
+      requestedMode = nextMode;
+    }
+    if (immediate) transition = null;
+    if (!transition) return { mode: nextMode, opacity: 1 };
+    transition.elapsed += clamp(snapshot.deltaTime ?? 0, 0, .05);
+    const progress = transition.elapsed / .18;
+    if (progress >= 1) {
+      transition = null;
+      return { mode: nextMode, opacity: 1 };
+    }
+    return progress < .5
+      ? { mode: transition.from, opacity: 1 - progress * 2 }
+      : { mode: transition.to, opacity: (progress - .5) * 2 };
   }
 
   function update(camera, snapshot = {}) {
     if (disposed) return;
     fade = clamp(snapshot.fade ?? (snapshot.enabled ? 1 : 0), 0, 1);
     const nextMode = snapshot.overviewActive ? 'overview' : snapshot.flightView ? 'flight' : 'hidden';
-    needsAnimation = fade > 0 && fade < 1 ||
-      fade > 0 && snapshot.enabled && !snapshot.paused && nextMode === 'flight';
+    const display = displayMode(nextMode, snapshot);
+    visibleMovingPoints = 0;
+    needsAnimation = fade > 0 && fade < 1 || !!transition ||
+      fade > 0 && snapshot.enabled && !snapshot.paused && nextMode !== 'hidden';
     if (!camera || fade <= 0 || nextMode === 'hidden') {
       mode = nextMode;
       group.visible = false;
       pointCount = 0;
       arrowCount = 0;
+      trailCount = 0;
       return;
     }
     initialize();
     const previousMode = mode;
-    mode = nextMode;
+    mode = display.mode;
     const previousMobile = mobile;
     mobile = !!snapshot.mobile || snapshot.quality === 'standard';
     const sun = snapshot.sunPosition;
@@ -332,35 +368,45 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false 
     camera.updateMatrixWorld();
     camera.getWorldPosition(eye);
     localEye.copy(eye).sub(group.position);
-    for (const batch of [points, localArrows, wideArrows, field]) {
+    for (const batch of [points, localArrows, wideMarkers, field]) {
       batch.visible = false;
-      batch.material.uniforms.visibility.value = fade;
+      batch.material.uniforms.visibility.value = fade * display.opacity;
     }
     const height = Math.max(1, snapshot.height ?? 800);
+    const width = Math.max(1, snapshot.width ?? height * camera.aspect);
+    for (const batch of [points, wideMarkers]) {
+      batch.material.uniforms.viewport.value.set(width, height);
+      batch.material.uniforms.cameraNear.value = camera.near;
+      batch.material.uniforms.maxTrailPx.value = mobile ? 8 : 12;
+    }
     if (mode === 'flight') {
       rebuildCells();
-      updatePoints(snapshot.scanTime ?? 0, snapshot.pixelRatio ?? 1);
+      updatePoints(snapshot.scanTime ?? 0, camera);
       updateLocalArrows(camera, height, snapshot.deltaTime ?? 1 / 60,
         captureMode || snapshot.reduceMotion || previousMode !== 'flight' || previousMobile !== mobile);
     } else {
-      pointCount = 0;
-      updateOverview(camera, height, snapshot.showField !== false);
+      updateOverview(camera, height, snapshot.showField !== false, snapshot.scanTime ?? 0);
     }
+    needsAnimation = fade > 0 && fade < 1 || !!transition ||
+      fade > 0 && snapshot.enabled && !snapshot.paused && visibleMovingPoints > 0;
   }
 
   function getState({ samples = false } = {}) {
-    const batches = ready ? [points, localArrows, wideArrows, field] : [];
+    const batches = ready ? [points, localArrows, wideMarkers, field] : [];
     const state = {
-      ready, visible: group.visible, mode, mobile, pointCount, arrowCount,
+      version: 2, ready, visible: group.visible, mode, mobile, pointCount, arrowCount, trailCount, visibleMovingPoints,
+      overviewPointCount: mode === 'overview' ? pointCount : 0, atlas: atlas.getState(),
       fieldVertices: ready && field.visible && group.visible ? fieldVertices : 0,
-      maxPoints: mobile ? MAX_POINTS / 2 : MAX_POINTS, maxArrows: mobile ? 12 : MAX_ARROWS,
+      maxPoints: mode === 'overview' ? (mobile ? 24 : 48) : (mobile ? MAX_POINTS / 2 : MAX_POINTS), maxArrows: mobile ? 12 : MAX_ARROWS,
       drawCalls: group.visible ? batches.filter(batch => batch.visible).length : 0,
       geometryIds: batches.map(batch => batch.geometry.id), materialIds: batches.map(batch => batch.material.id),
       cellKey, cellRebuilds,
     };
     if (captureMode && samples && ready) {
       state.pointIds = pointIds.slice(0, pointCount);
-      state.positions = Array.from(points.geometry.attributes.position.array.subarray(0, pointCount * 3));
+      const active = mode === 'overview' ? wideMarkers : points;
+      state.positions = Array.from(active.geometry.attributes.windHead.array.subarray(0, pointCount * 3));
+      state.tailPositions = Array.from(active.geometry.attributes.windTail.array.subarray(0, pointCount * 3));
     }
     return state;
   }
@@ -372,13 +418,16 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false 
     needsAnimation = false;
     pointCount = 0;
     arrowCount = 0;
+    trailCount = 0;
+    visibleMovingPoints = 0;
     group.removeFromParent();
     if (ready) {
-      for (const batch of [points, localArrows, wideArrows, field]) {
+      for (const batch of [points, localArrows, wideMarkers, field]) {
         batch.geometry.dispose();
         batch.material.dispose();
       }
     }
+    atlas.dispose();
     cells.length = 0;
     arrowCandidates.length = 0;
   }

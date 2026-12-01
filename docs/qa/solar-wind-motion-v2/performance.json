@@ -1,0 +1,3874 @@
+{
+  "date": "2026-12-01T16:13:49.524Z",
+  "browser": "158.0.8127.0",
+  "baselineTree": "976a29c7d1446ae5a3c86fe3102944dcd8590938",
+  "results": {
+    "desktop": {
+      "profile": {
+        "name": "desktop",
+        "width": 960,
+        "height": 600,
+        "dpr": 1,
+        "mobile": false,
+        "quality": "high"
+      },
+      "views": {
+        "flight": {
+          "reference": {
+            "position": [
+              5.4315,
+              0,
+              -0.03253587638619726
+            ],
+            "quaternion": [
+              0,
+              -0.7071067811865475,
+              0,
+              0.7071067811865476
+            ],
+            "projection": [
+              1.340316825318474,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fov": 50,
+            "near": 0.002,
+            "far": 3000,
+            "aspect": 1.6
+          },
+          "phases": {
+            "off": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    12
+                  ],
+                  "cpuMedian": 0.3999999985098839,
+                  "cpuP95": 0.7999999970197678,
+                  "completionMedian": 0.4000000059604645,
+                  "completionP95": 1.4000000059604645,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    12
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 1.1999999955296516,
+                  "completionMedian": 0.5,
+                  "completionP95": 1.2000000029802322,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    12
+                  ],
+                  "cpuMedian": 0.3999999985098839,
+                  "cpuP95": 0.7000000029802322,
+                  "completionMedian": 0.4000000059604645,
+                  "completionP95": 0.8000000044703484,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    12
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 1.7000000029802322,
+                  "completionMedian": 0.5,
+                  "completionP95": 1.7000000029802322,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": 0.3999999985098839,
+                  "completionP95Delta": -0.20000000298023224,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": -1,
+                  "completionP95Delta": -0.8999999985098839,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": true,
+              "acceptanceTarget": "OFF diagnostic only"
+            },
+            "on": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    14
+                  ],
+                  "cpuMedian": 0.7999999970197678,
+                  "cpuP95": 1.2000000029802322,
+                  "completionMedian": 0.7999999970197678,
+                  "completionP95": 1.2999999970197678,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 132,
+                      "arrowCount": 18,
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    14
+                  ],
+                  "cpuMedian": 1,
+                  "cpuP95": 1.5,
+                  "completionMedian": 1.0999999940395355,
+                  "completionP95": 1.5,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 132,
+                      "arrowCount": 18,
+                      "trailCount": 11,
+                      "visibleMovingPoints": 10,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    14
+                  ],
+                  "cpuMedian": 1,
+                  "cpuP95": 2,
+                  "completionMedian": 1,
+                  "completionP95": 2,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 132,
+                      "arrowCount": 18,
+                      "trailCount": 11,
+                      "visibleMovingPoints": 10,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    14
+                  ],
+                  "cpuMedian": 0.7000000029802322,
+                  "cpuP95": 5,
+                  "completionMedian": 0.7999999970197678,
+                  "completionP95": 5,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": false,
+                      "pointCount": 132,
+                      "arrowCount": 18,
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.03253587638619726
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": 0.29999999701976776,
+                  "completionP95Delta": 0.20000000298023224,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": -3,
+                  "completionP95Delta": -3,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": true,
+              "acceptanceTarget": "ON CPU p95 delta <= 2 ms"
+            }
+          }
+        },
+        "overview": {
+          "reference": {
+            "position": [
+              1.1221419321882566e-14,
+              -318.2255178669319,
+              -91.62984241411773
+            ],
+            "quaternion": [
+              3.682355550020476e-17,
+              0.7989674291556793,
+              -0.6013742987095179,
+              4.892264523692463e-17
+            ],
+            "projection": [
+              1.340316825318474,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              -0.12045898437500001,
+              0.25333333333333324,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fov": 50,
+            "near": 0.002,
+            "far": 3000,
+            "aspect": 1.6
+          },
+          "phases": {
+            "off": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.6000000014901161,
+                  "cpuP95": 1.6000000014901161,
+                  "completionMedian": 0.7000000029802322,
+                  "completionP95": 1.6000000014901161,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.6999999955296516,
+                  "cpuP95": 1.3999999985098839,
+                  "completionMedian": 0.7000000029802322,
+                  "completionP95": 1.3999999985098839,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 48,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 1.1999999955296516,
+                  "completionMedian": 0.6000000014901161,
+                  "completionP95": 1.1999999955296516,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 48,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.5999999940395355,
+                  "cpuP95": 1.6000000014901161,
+                  "completionMedian": 0.6000000014901161,
+                  "completionP95": 1.6000000014901161,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": -0.20000000298023224,
+                  "completionP95Delta": -0.20000000298023224,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": -0.4000000059604645,
+                  "completionP95Delta": -0.4000000059604645,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": true,
+              "acceptanceTarget": "OFF diagnostic only"
+            },
+            "on": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 2.0999999940395355,
+                  "cpuP95": 14.200000002980232,
+                  "completionMedian": 2.0999999940395355,
+                  "completionP95": 14.299999997019768,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 24,
+                      "fieldVertices": 1016,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.5999999940395355,
+                  "cpuP95": 1.2000000029802322,
+                  "completionMedian": 0.6000000014901161,
+                  "completionP95": 1.3000000044703484,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 45,
+                      "arrowCount": 24,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 45,
+                      "overviewPointCount": 45,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 1016,
+                      "maxPoints": 48,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 1.1000000014901161,
+                  "completionMedian": 0.5,
+                  "completionP95": 1.1000000014901161,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 45,
+                      "arrowCount": 24,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 45,
+                      "overviewPointCount": 45,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 1016,
+                      "maxPoints": 48,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 0.8999999985098839,
+                  "completionMedian": 0.5,
+                  "completionP95": 0.8999999985098839,
+                  "initial": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": false,
+                      "pointCount": 0,
+                      "arrowCount": 24,
+                      "fieldVertices": 1016,
+                      "maxPoints": 686,
+                      "maxArrows": 24,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:false",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 131.640625,
+                        "top": 246,
+                        "right": 944,
+                        "bottom": 506
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "high",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      1.1221419321882566e-14,
+                      -318.2255178669319,
+                      -91.62984241411773
+                    ],
+                    "quaternion": [
+                      3.682355550020476e-17,
+                      0.7989674291556793,
+                      -0.6013742987095179,
+                      4.892264523692463e-17
+                    ]
+                  },
+                  "projection": [
+                    1.340316825318474,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    -0.12045898437500001,
+                    0.25333333333333324,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": -13,
+                  "completionP95Delta": -12.99999999254942,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": 0.20000000298023224,
+                  "completionP95Delta": 0.20000000298023224,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": true,
+              "acceptanceTarget": "ON CPU p95 delta <= 2 ms"
+            }
+          }
+        }
+      },
+      "measurement": "cpu-and-gl-finish"
+    },
+    "mobile": {
+      "profile": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "mobile": true,
+        "quality": "standard"
+      },
+      "views": {
+        "flight": {
+          "reference": {
+            "position": [
+              5.4315,
+              0,
+              -0.032535877410074576
+            ],
+            "quaternion": [
+              0,
+              -0.7071067811865475,
+              0,
+              0.7071067811865476
+            ],
+            "projection": [
+              4.6409329254104295,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fov": 50,
+            "near": 0.002,
+            "far": 3000,
+            "aspect": 0.46208530805687204
+          },
+          "phases": {
+            "off": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    6
+                  ],
+                  "cpuMedian": 0.30000000447034836,
+                  "cpuP95": 1.2999999970197678,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    6
+                  ],
+                  "cpuMedian": 0.30000000447034836,
+                  "cpuP95": 3.8000000044703484,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    6
+                  ],
+                  "cpuMedian": 0.20000000298023224,
+                  "cpuP95": 1.1000000014901161,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    6
+                  ],
+                  "cpuMedian": 0.30000000447034836,
+                  "cpuP95": 3.2999999970197678,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": 2.5000000074505806,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": -2.1999999955296516,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": false,
+              "acceptanceTarget": "OFF diagnostic only"
+            },
+            "on": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    8
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 4.5999999940395355,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 61,
+                      "arrowCount": 5,
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    8
+                  ],
+                  "cpuMedian": 0.7000000029802322,
+                  "cpuP95": 3.100000001490116,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 61,
+                      "arrowCount": 5,
+                      "trailCount": 5,
+                      "visibleMovingPoints": 3,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    8
+                  ],
+                  "cpuMedian": 0.5,
+                  "cpuP95": 4,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 61,
+                      "arrowCount": 5,
+                      "trailCount": 5,
+                      "visibleMovingPoints": 3,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    8
+                  ],
+                  "cpuMedian": 0.30000000447034836,
+                  "cpuP95": 2.8000000044703484,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": false,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "flight",
+                      "mobile": true,
+                      "pointCount": 61,
+                      "arrowCount": 5,
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": null,
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 1,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      5.4315,
+                      0,
+                      -0.032535877410074576
+                    ],
+                    "quaternion": [
+                      0,
+                      -0.7071067811865475,
+                      0,
+                      0.7071067811865476
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": -1.4999999925494194,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": 1.1999999955296516,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": true,
+              "acceptanceTarget": "ON CPU p95 delta <= 2 ms"
+            }
+          }
+        },
+        "overview": {
+          "reference": {
+            "position": [
+              9.774565403580609e-15,
+              -328.4723850715738,
+              -79.81538358966881
+            ],
+            "quaternion": [
+              3.7842406038569414e-17,
+              0.7861675704930016,
+              -0.6180133907166829,
+              4.813887993988527e-17
+            ],
+            "projection": [
+              4.6409329254104295,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0.1066350710900475,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "fov": 50,
+            "near": 0.002,
+            "far": 3000,
+            "aspect": 0.46208530805687204
+          },
+          "phases": {
+            "off": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.5999999940395355,
+                  "cpuP95": 1.2000000029802322,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.7999999970197678,
+                  "cpuP95": 3.8000000044703484,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 24,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.7000000029802322,
+                  "cpuP95": 2.7999999970197678,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 0,
+                      "overviewPointCount": 0,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 0,
+                      "maxPoints": 24,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    32
+                  ],
+                  "cpuMedian": 0.6000000014901161,
+                  "cpuP95": 2.2999999970197678,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": false,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 0,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": false,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 0,
+                      "fieldVertices": 0,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 0,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": 2.600000001490116,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": 0.5,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": false,
+              "acceptanceTarget": "OFF diagnostic only"
+            },
+            "on": {
+              "blocks": [
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.7999999970197678,
+                  "cpuP95": 3.899999998509884,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 12,
+                      "fieldVertices": 570,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.7000000029802322,
+                  "cpuP95": 2.8000000044703484,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 21,
+                      "arrowCount": 12,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 21,
+                      "overviewPointCount": 21,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 570,
+                      "maxPoints": 24,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.7999999970197678,
+                  "cpuP95": 7.100000001490116,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "version": 2,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 21,
+                      "arrowCount": 12,
+                      "trailCount": 0,
+                      "visibleMovingPoints": 21,
+                      "overviewPointCount": 21,
+                      "atlas": {
+                        "status": "ready",
+                        "requests": 1,
+                        "ready": true,
+                        "failed": false
+                      },
+                      "fieldVertices": 570,
+                      "maxPoints": 24,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v2"
+                },
+                {
+                  "samples": 120,
+                  "warmup": 30,
+                  "calls": [
+                    34
+                  ],
+                  "cpuMedian": 0.6000000014901161,
+                  "cpuP95": 3,
+                  "completionMedian": null,
+                  "completionP95": null,
+                  "initial": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ],
+                    "wind": {
+                      "enabled": true,
+                      "paused": true,
+                      "showField": true,
+                      "overviewActive": true,
+                      "scanTime": 2,
+                      "fade": 1,
+                      "reduceMotion": false,
+                      "captureMode": false,
+                      "ready": true,
+                      "visible": true,
+                      "mode": "overview",
+                      "mobile": true,
+                      "pointCount": 0,
+                      "arrowCount": 12,
+                      "fieldVertices": 570,
+                      "maxPoints": 343,
+                      "maxArrows": 12,
+                      "drawCalls": 2,
+                      "geometryIds": [
+                        62,
+                        63,
+                        64,
+                        65
+                      ],
+                      "materialIds": [
+                        65,
+                        66,
+                        67,
+                        68
+                      ],
+                      "cellKey": "6,0,-1:true",
+                      "cellRebuilds": 1,
+                      "safeRect": {
+                        "left": 16,
+                        "top": 260,
+                        "right": 374,
+                        "bottom": 674
+                      },
+                      "error": null
+                    }
+                  },
+                  "final": {
+                    "quality": "standard",
+                    "mode": 4,
+                    "orbit": 12,
+                    "scan": 2,
+                    "position": [
+                      9.774565403580609e-15,
+                      -328.4723850715738,
+                      -79.81538358966881
+                    ],
+                    "quaternion": [
+                      3.7842406038569414e-17,
+                      0.7861675704930016,
+                      -0.6180133907166829,
+                      4.813887993988527e-17
+                    ]
+                  },
+                  "projection": [
+                    4.6409329254104295,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2.1445069205095586,
+                    0,
+                    0,
+                    0,
+                    0.1066350710900475,
+                    -1.0000013333342221,
+                    -1,
+                    0,
+                    0,
+                    -0.004000002666668444,
+                    0
+                  ],
+                  "glError": 0,
+                  "contextLost": false,
+                  "version": "v1"
+                }
+              ],
+              "comparisons": [
+                {
+                  "cpuP95Delta": -1.0999999940395355,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                },
+                {
+                  "cpuP95Delta": 4.100000001490116,
+                  "completionP95Delta": null,
+                  "callsDelta": 0
+                }
+              ],
+              "cpuP95TargetMet": false,
+              "acceptanceTarget": "ON CPU p95 delta <= 2 ms"
+            }
+          }
+        }
+      },
+      "measurement": "cpu-only"
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader; no physical desktop/mobile GPU measurements.",
+    "World 12, scan 2, quality, active camera transform/projection and control target aligned across versions; DPR1.",
+    "30 warmup + 120 measured frames per block; order v1,v2,v2,v1. A macrotask yield separates frames outside timed samples.",
+    "Desktop CPU measures full app __render; completion adds gl.finish. Mobile is CPU-only; all mobile completion figures are null.",
+    "Large p95 scheduling spread appeared in baseline and candidate and in OFF diagnostic blocks. Median figures are included; a noisy comparison is not treated as a pass.",
+    "All32 blocks completed, but software browser work stalled after desktop measurements and while closing mobile contexts. Both runs were interrupted after preserving checkpoints. Actual context restoration was not verified here."
+  ],
+  "contextRestore": {
+    "status": "unverified",
+    "reason": "Post-desktop stage exceeded120s without progress; fresh-browser restoration QA is separate."
+  },
+  "runnerExitedCleanly": false,
+  "completedMeasurementBlocks": 32,
+  "measuredInvariantsPassed": true,
+  "onCpuP95TargetMet": false
+}

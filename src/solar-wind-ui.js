@@ -144,7 +144,7 @@ export function createSolarWindUI({ onToggle, onPause, onField, onChange } = {})
     if (uiState === previousUIState) return;
     previousUIState = uiState;
     const message = wide
-      ? state.showField ? '화살표는 입자의 흐름 · 곡선은 자기장 모형' : '화살표는 입자의 흐름'
+      ? state.showField ? '점·화살표는 입자의 흐름 · 곡선은 자기장 모형' : '점·화살표는 입자의 흐름'
       : state.mode === 4 ? '전체 보기를 눌러 태양풍을 관찰하세요' : '점·화살표는 입자의 흐름';
     toggle.setAttribute('aria-pressed', String(enabled));
     panel.hidden = !enabled;
