@@ -133,9 +133,12 @@ export const BODIES = [
     facts: ['반지름: 24,622 킬로미터(지구의 약 3.9배)', '자전 주기: 약 16.1시간', '공전 주기: 약 165 지구년', '특징: 짙은 푸른 대기, 강한 폭풍, 얼음 거인'],
     highlights: [
       { id: 'atmo', title: '푸른 대기', desc: '햇볕을 받는 면에서 짙은 푸른색과 구름 무늬를 봅니다.', camDir: 'lit' },
+      { id: 'neptune-rings', title: '고리 전체 보기', desc: '희미한 먼지 띠와 가는 고리의 차이를 살펴봅니다.', camDir: 'neptune-rings' },
+      { id: 'neptune-adams', title: '애덤스 고리의 호', desc: '바깥 고리 한쪽에 모여 있는 밝은 호를 관찰합니다.', camDir: 'neptune-adams' },
     ],
-    sources: ['미국 항공우주국 해왕성 자료', '솔라시스템스코프 표면 그림'],
-    more: [{ t: '미국 항공우주국 · 해왕성', u: 'https://science.nasa.gov/neptune/' }],
+    sources: ['미국 항공우주국 해왕성 자료', 'NASA PDS 고리·위성 자료', '솔라시스템스코프 표면 그림'],
+    more: [{ t: '미국 항공우주국 · 해왕성', u: 'https://science.nasa.gov/neptune/' },
+      { t: 'NASA PDS · 해왕성 고리', u: 'https://pds-rings.seti.org/neptune/neptune_rings_table.html' }],
   },
 ];
 
