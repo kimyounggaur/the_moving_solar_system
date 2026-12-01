@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SHIP_LENGTH } from './flight.js';
 import { createShipModel } from './ship-model.js';
+import { createShipThrusters } from './ship-thrusters.js';
 
 const DEFAULT_FOV = 50;
 const TRANSITION_MS = 240;
@@ -23,6 +24,7 @@ const VIEWS = [
 export function createShipView({ scene, camera, reduceMotion, cameraArmFraction = () => 1 }) {
   const observation = new THREE.PerspectiveCamera(DEFAULT_FOV, camera.aspect, camera.near, camera.far);
   const ship = createShipModel();
+  const thrusters = createShipThrusters({ ship, reduceMotion });
   ship.scale.setScalar(SHIP_LENGTH);
   ship.visible = false;
   scene.add(ship);
@@ -78,16 +80,18 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
       start: now, eye: localEye.clone(), rotation: localRotation.clone(), fov: observation.fov,
     } : null;
     mode = next;
+    if (mode === 4) thrusters.update(now);
     ship.visible = mode === 2 || mode === 3;
     renderPose(now);
   }
 
-  function update(now, pose) {
+  function update(now, pose, input = {}) {
     if (!Number.isFinite(pose.position.lengthSq() + pose.quaternion.lengthSq()) || pose.quaternion.lengthSq() < 1e-12) {
       throw new Error('우주선의 비행 자세를 계산할 수 없습니다.');
     }
     ship.position.copy(pose.position);
     ship.quaternion.copy(pose.quaternion);
+    thrusters.update(now, mode === 4 || pose.parked ? {} : input);
     renderPose(now);
   }
 

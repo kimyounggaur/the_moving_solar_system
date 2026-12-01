@@ -1143,7 +1143,7 @@ function frame(now) {
       }
       resetMotionSamples = false;
       lastOrbitRate = orbitRate;
-      shipView.update(now, flight);
+      shipView.update(now, flight, shipUI.readInput());
     } catch (error) {
       useOriginalView(error);
     }
