@@ -1,0 +1,11 @@
+#saturn-ring-info { margin: 14px 0 22px; }
+#saturn-ring-info .kv { line-height: 1.7; }
+@media (max-height: 640px) {
+  .saturn-ring-close-view .caption-index,
+  .saturn-ring-close-view #body-description,
+  .saturn-ring-close-view .caption-dia { display: none; }
+  .saturn-ring-close-view .caption { bottom: 160px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .saturn-ring-close-view .caption { right: auto; max-width: 200px; }
+}

@@ -1,5 +1,6 @@
 // 材质与光照修复：地球夜灯、受日照约束的大气、土星环（UV 按半径映射）
 import * as THREE from 'three';
+import { attachSaturnRingMask } from './saturn-ring-mask.js';
 
 /* 世界太阳方向（太阳位于原点）：指向太阳 = -normalize(worldPos) */
 export function sunDirWorld(worldPos, out = new THREE.Vector3()) {
@@ -114,5 +115,6 @@ export function makeSaturnRing(R, ringTex) {
   });
   const ring = new THREE.Mesh(g, m);
   ring.receiveShadow = true;
+  attachSaturnRingMask(ring, R);
   return ring;
 }
