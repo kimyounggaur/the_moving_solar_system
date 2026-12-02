@@ -1,5 +1,6 @@
 import { SOURCES } from './catalog';
 import type { MissionId, Observation } from './types';
+import { isTitanRainMeasurement, titanRecordId } from './titanRain';
 
 export type MissionConclusion = {
   id: MissionId;
@@ -84,7 +85,21 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
       const store = tx.objectStore('observations');
       const read = store.get(id);
       read.onsuccess = () => {
-        const previous = pendingRecords.has(id) ? recordsInSession.get(id) ?? read.result : read.result ?? recordsInSession.get(id);
+        const stored = read.result as Observation | undefined;
+        const cached = recordsInSession.get(id);
+        let previous = pendingRecords.has(id) ? cached ?? stored : stored ?? cached;
+        // A Titan lesson has one immutable record per comparison and channel.
+        // If another tab persisted that ID during a temporary-storage failure,
+        // retain the first stored measurement and merge pending evidence/notes.
+        const titan = stored?.measurement?.titanRain;
+        if (stored && cached && pendingRecords.has(id) && isTitanRainMeasurement(titan)
+          && id === titanRecordId(titan.comparisonId,titan.channel)) {
+          previous = {
+            ...stored,
+            ...(cached.note !== undefined && {note:cached.note}),
+            evidenceIds: [...new Set([...(stored.evidenceIds ?? []), ...(cached.evidenceIds ?? []).filter(source=>stored.measurement.sourceIds.includes(source))])],
+          };
+        }
         attempted = change(previous);
         if (attempted) store.put({ ...attempted, schemaVersion: 2 });
         receive(attempted);
@@ -109,7 +124,7 @@ export function saveObservation(record: Observation): Promise<SaveStatus> {
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
     : { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-      sourceCatalogVersion: '2026-12-02.v1',
+      sourceCatalogVersion: '2026-12-03.v2',
       sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
     });
 }

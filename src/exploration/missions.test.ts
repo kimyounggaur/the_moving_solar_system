@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
-import { measure, measureIoVolcano } from './instruments';
+import { measure, measureIoVolcano, measureTitanRain } from './instruments';
 import { missionEvidence, MISSIONS, validateMission } from './missions';
 import { earthMagneticSite, pressureNose } from './earthMagnetic';
 import { suggestedMagneticRecords, orderedMagneticRecords } from './earthMagneticComparison';
 import { isSessionObservation, listConclusions, listObservations, linkObservationSource, retryObservation, saveConclusion, saveObservation, updateObservationNote } from './journal';
+import { TITAN_MODEL_VERSION, TITAN_SCENARIO, TITAN_TERRAIN_ID, TITAN_CAMERA_PRESET, TITAN_COMPARE_TIME, titanRadarSamples, titanRecordId, type TitanRainMeasurement } from './titanRain';
+import { orderedTitanRecords, suggestedTitanRecords, titanRainOf } from './titanRainComparison';
+import { JOURNAL_LABELS as T } from './journal-texts';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
 function observation(bodyId: string, featureId: string, instrument: InstrumentId, settings: Settings = DEFAULT_SETTINGS): Observation {
@@ -31,6 +34,17 @@ function magneticObservation(site: 'mag_equator'|'mag_north'|'mag_pressure',leve
   record.id += '-' + level + '-' + comparisonId;
   return record;
 }
+function titanObservation(channel:'optical'|'radar',comparisonId='titan-current',renderMode:TitanRainMeasurement['renderMode']='webgl'): Observation {
+  const common = {modelVersion:TITAN_MODEL_VERSION,terrainId:TITAN_TERRAIN_ID,cameraPreset:TITAN_CAMERA_PRESET,eventTimeSec:TITAN_COMPARE_TIME,comparisonId,renderMode} as const;
+  const data: TitanRainMeasurement = channel==='optical'
+    ? {...common,channel,tracedPath:['headWest','junction','mouth','lake']}
+    : {...common,channel,samples:titanRadarSamples(),scale:'relative-return-0-1'};
+  const record = observation('titan','watershed','optical');
+  const measurement = measureTitanRain(data);
+  if (!measurement) throw new Error('Missing Titan measurement fixture');
+  return {...record,id:titanRecordId(comparisonId,channel),photo:undefined,measurement,instrument:channel,evidenceIds:channel==='radar'?['titan-ontario-vims']:[]};
+}
+
 const pairs:Record<MissionId,[Observation,Observation]>={
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
   magnetosphere:[observation('earth','day','magnetometer',globalSettings),observation('earth','night','magnetometer',globalSettings)],
@@ -39,6 +53,7 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   gravity:[observation('earth','gravity','gravity'),observation('moon','gravity','gravity')],
   'earth-inclination':[magneticObservation('mag_equator'),magneticObservation('mag_north')],
   'earth-pressure':[magneticObservation('mag_pressure'),magneticObservation('mag_pressure','high')],
+  'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
 };
 
 describe('evidence before interpretation',()=>{
@@ -100,6 +115,64 @@ describe('evidence before interpretation',()=>{
     expect(measureIoVolcano({...data,plumeTimeSec:Number.NaN})).toBeNull();
     expect(measureIoVolcano({...data,plumeTimeSec:12.1})).toBeNull();
     expect(measureIoVolcano({...data,comparisonId:''})).toBeNull();
+  });
+  it('requires the same Titan classroom session and one validated record per channel, even if the renderer changes',()=>{
+    const [a,b]=pairs['titan-cycle'];
+    expect(a.measurement.scenario).toBe(TITAN_SCENARIO);
+    expect(b.measurement.scenario).toBe(TITAN_SCENARIO);
+    expect(a.photo).toBeUndefined();
+    expect(missionEvidence('titan-cycle',[b,a]).ok).toBe(true);
+    expect(missionEvidence('titan-cycle',[a,titanObservation('radar','titan-current','text')]).ok).toBe(true);
+    const otherRadar=titanObservation('radar','other-session');
+    expect(missionEvidence('titan-cycle',[a,otherRadar]).reason).toBe(T.titanSession);
+    expect(missionEvidence('titan-cycle',[a,{...a,id:'another'}]).reason).toBe(T.titanPair);
+    expect(missionEvidence('titan-cycle',[observation('titan','watershed','optical'),b]).ok).toBe(false);
+    expect(missionEvidence('titan-cycle',[a,{...b,bodyId:'venus'}]).ok).toBe(false);
+    expect(missionEvidence('titan-cycle',[a,{...b,instrument:'optical'}]).ok).toBe(false);
+    expect(missionEvidence('titan-cycle',[a,{...b,featureId:'different'}]).ok).toBe(false);
+  });
+  it('rejects malformed Titan classroom metadata, changed conditions and inconsistent display arrays',()=>{
+    const [a,b]=pairs['titan-cycle'];
+    const radar=b.measurement.titanRain!,optical=a.measurement.titanRain!;
+    if(radar.channel!=='radar'||optical.channel!=='optical')throw new Error('Titan fixtures');
+    for(const patch of [
+      {...radar,samples:{lake:Number.NaN,upland:radar.samples.upland}}, {...radar,samples:{lake:-1,upland:2}},
+      {...radar,samples:{lake:radar.samples.upland,upland:radar.samples.lake}},
+      {...radar,comparisonId:''},{...radar,cameraPreset:'other'},{...radar,eventTimeSec:5},
+      {...radar,modelVersion:'different'},{...radar,terrainId:'different'},{...radar,renderMode:'invalid'}
+    ]) {
+      expect(missionEvidence('titan-cycle',[a,{...b,measurement:{...b.measurement,titanRain:patch as TitanRainMeasurement}}]).ok).toBe(false);
+    }
+    for(const m of [
+      {...b.measurement,quality:'saturated' as const}, {...b.measurement,range:[0,2] as const},
+      {...b.measurement,unit:'dB'}, {...b.measurement,kind:'public_observation' as const},
+      {...b.measurement,values:[radar.samples.upland,radar.samples.lake]},
+      {...b.measurement,labels:['거친 고지','호수 안쪽']},{...b.measurement,titanRain:undefined},
+    ]) expect(missionEvidence('titan-cycle',[a,{...b,measurement:m}]).ok).toBe(false);
+    const wrongPath={...optical,tracedPath:['headWest','mouth','junction','lake']} as unknown as TitanRainMeasurement;
+    expect(missionEvidence('titan-cycle',[{...a,measurement:{...a.measurement,titanRain:wrongPath}},b]).ok).toBe(false);
+    expect(titanRainOf({...a,measurement:{...a.measurement,titanRain:wrongPath}})).toBeNull();
+  });
+  it('requires the actual Ontario spectral card attached to the radar record and supplies specific review prompts',()=>{
+    const [a,b]=pairs['titan-cycle'];
+    const missing={...b,evidenceIds:[]};
+    expect(missionEvidence('titan-cycle',[a,missing]).reason).toBe(T.titanSource);
+    expect(missionEvidence('titan-cycle',[{...a,evidenceIds:['titan-ontario-vims']},missing]).ok).toBe(false);
+    expect(missionEvidence('titan-cycle',[a,{...b,measurement:{...b.measurement,sourceIds:[]}}]).ok).toBe(false);
+    const card={id:'titan-ontario-vims',title:'invalid',provider:'model',url:'https://example.com',description:'',kind:'education_model' as const};
+    expect(missionEvidence('titan-cycle',[a,{...b,sourcesAtCapture:[card]}]).ok).toBe(false);
+    expect(validateMission('titan-cycle',[a,b],0).reason).toBe(T.titanReviewRain);
+    expect(validateMission('titan-cycle',[a,b],2).reason).toBe(T.titanReviewRadar);
+  });
+  it('suggests only records of this Titan session before publication-source attachment and preserves channel order',()=>{
+    const [a,b]=pairs['titan-cycle'];
+    const another=titanObservation('radar','other-session');
+    const unlinked={...b,evidenceIds:[]};
+    expect(suggestedTitanRecords([another,unlinked,a],'titan-current')).toEqual([a.id,b.id]);
+    expect(suggestedTitanRecords([a,another],'other-session')).toEqual([another.id]);
+    expect(suggestedTitanRecords([a,b],'missing')).toEqual([]);
+    expect(suggestedTitanRecords([a,b])).toEqual([]);
+    expect(orderedTitanRecords([b,a])).toEqual([a,b]);
   });
   it('a Europa reconstruction alone cannot supply a public observation',()=>{
     const [a]=pairs.ice;
@@ -166,6 +239,22 @@ describe('disabled browser storage',()=>{
     expect((await retryObservation(record.id,true)).persistent).toBe(false);
     saved=(await listObservations()).filter(r=>r.id===record.id);
     expect(await saved[0].photo?.text()).toBe('abc');
+  });
+  it('retains one Titan snapshot per deterministic channel ID and links its actual card when storage is unavailable',async()=>{
+    const a=titanObservation('optical','titan-volatile');
+    const b={...titanObservation('radar','titan-volatile'),evidenceIds:[]};
+    await saveObservation(a);
+    await saveObservation(b);
+    await saveObservation(b);
+    let current=(await listObservations()).filter(r=>r.id===a.id||r.id===b.id);
+    expect(current).toHaveLength(2);
+    expect(missionEvidence('titan-cycle',current).ok).toBe(false);
+    expect((await linkObservationSource(b.id,'titan-ontario-vims')).persistent).toBe(false);
+    current=(await listObservations()).filter(r=>r.id===a.id||r.id===b.id);
+    expect(current.find(r=>r.id===b.id)?.sourcesAtCapture?.map(c=>c.id)).toContain('titan-ontario-vims');
+    expect(missionEvidence('titan-cycle',current).ok).toBe(true);
+    expect((await retryObservation(b.id)).persistent).toBe(false);
+    expect((await listObservations()).filter(r=>r.id===b.id)).toHaveLength(1);
   });
   it('retains the student conclusion for this lesson with explicit ephemeral status',async()=>{
     const result={id:'io' as const,recordIds:['volatile-1','volatile-2'],answer:2,explanation:'상대 열 신호가 더 높다.',completed:true,updatedAt:new Date().toISOString()};

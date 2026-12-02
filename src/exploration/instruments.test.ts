@@ -1,7 +1,9 @@
 import {describe,expect,it} from 'vitest';
 import {BODIES,BODY_BY_ID,DEFAULT_SETTINGS,getFeature,INSTRUMENTS,SOURCES} from './catalog';
-import {availability,dipoleField,dropTime,gravitationalAcceleration,magnetopauseRadius,measure,measureParticleAcquisition,moonProfile,particleRegion,particleSamples,radarIncidenceValid,radarProfile,radarRangeKm,spectralCandidate,spectrumValues,thermalSignal,wavelengthMicrometers} from './instruments';
+import {availability,dipoleField,dropTime,gravitationalAcceleration,magnetopauseRadius,measure,measureTitanRain,measureParticleAcquisition,moonProfile,particleRegion,particleSamples,radarIncidenceValid,radarProfile,radarRangeKm,spectralCandidate,spectrumValues,thermalSignal,wavelengthMicrometers} from './instruments';
 import type {Vec3,WorldSample} from './types';
+import {staticImage} from './staticController';
+import {titanRadarSamples,type TitanRainMeasurement} from './titanRain';
 
 const center:Vec3=[0,0,0], sun:Vec3=[100,0,0];
 function sample(id:string,featureId:string|null,patch:Partial<WorldSample>={}):WorldSample {
@@ -13,7 +15,7 @@ function sample(id:string,featureId:string|null,patch:Partial<WorldSample>={}):W
 
 describe('exploration registry',()=>{
   it('registers every specified body and all seven instruments',()=>{
-    expect(BODIES.map(b=>b.id)).toEqual(['sun','mercury','venus','earth','moon','mars','jupiter','io','europa','saturn','enceladus','uranus','neptune']);
+    expect(BODIES.map(b=>b.id)).toEqual(['sun','mercury','venus','earth','moon','mars','jupiter','io','europa','saturn','enceladus','uranus','neptune','titan']);
     expect(INSTRUMENTS.map(i=>i.id)).toEqual(['optical','thermal','radar','spectrometer','magnetometer','particle','gravity']);
   });
   it('keeps each feature ID, source and direction valid',()=>{
@@ -83,6 +85,47 @@ describe('optical and relative thermal channels',()=>{
     const m=measure('thermal',sample('sun','euv'));
     expect(m.values).toHaveLength(0);expect(m.details.find(d=>d.label==='파장')?.value).toContain('17.1 nm');
     expect(m.kind).toBe('education_model');
+  });
+});
+describe('Titan watershed classroom',()=>{
+  const common={modelVersion:'titan-rain-v1',terrainId:'titan-basin-v1',cameraPreset:'basin-oblique-v1',eventTimeSec:12,comparisonId:'titan-example',renderMode:'webgl'} as const;
+  it('appends Titan as a Saturn moon clear of the displayed rings and Enceladus orbit',()=>{
+    const titan=BODY_BY_ID.titan,saturn=BODY_BY_ID.saturn,enceladus=BODY_BY_ID.enceladus;
+    expect(BODIES.at(-1)).toBe(titan);
+    expect(titan.parentId).toBe(saturn.id);
+    expect(titan.orbit-titan.radius).toBeGreaterThan(saturn.radius*2.31);
+    expect(titan.orbit-titan.radius).toBeGreaterThan(enceladus.orbit+enceladus.radius);
+    expect(titan.instruments).toEqual(['optical']);
+    expect(staticImage(titan,sample('titan','watershed'),DEFAULT_SETTINGS,'optical')).toBe('/exploration/previews/titan_globe.webp');
+  });
+  it('keeps the flight radar unavailable instead of returning the Venus profile',()=>{
+    const world=sample('titan','watershed');
+    expect(availability('optical',world).ok).toBe(true);
+    expect(measure('optical',world).scenario).toBe('optical-v1');
+    expect(availability('radar',world).ok).toBe(false);
+    expect(measure('radar',world).scenario).toBe('unavailable');
+    expect(measure('radar',world).values).toEqual([]);
+  });
+  it('creates two immutable, matching classroom records with separate candidates for evidence',()=>{
+    const opticalData:TitanRainMeasurement={...common,channel:'optical',tracedPath:['headEast','junction','mouth','lake']};
+    const radarData:TitanRainMeasurement={...common,channel:'radar',samples:titanRadarSamples(),scale:'relative-return-0-1'};
+    const optical=measureTitanRain(opticalData)!;
+    const radar=measureTitanRain(radarData)!;
+    expect(optical.kind).toBe('education_model');expect(radar.kind).toBe('education_model');
+    expect(optical.quality).toBe('valid');expect(radar.quality).toBe('valid');
+    expect(optical.scenario).toBe('titan-watershed-v1');expect(radar.scenario).toBe(optical.scenario);
+    expect(optical.values).toEqual([]);
+    expect(radar.values).toEqual([radarData.samples.lake,radarData.samples.upland]);
+    expect(radar.labels).toEqual(['호수 안쪽','거친 고지']);expect(radar.range).toEqual([0,1]);
+    expect(radar.unit).toBe('상대 반사 신호');
+    expect(optical.titanRain).toEqual(opticalData);
+    expect(radar.titanRain).toEqual(radarData);
+    expect(optical.titanRain).not.toBe(opticalData);
+    expect(radar.titanRain).not.toBe(radarData);
+    expect(radar.sourceIds).toContain('titan-ontario-vims');
+    expect(optical.sourceIds).not.toContain('titan-ontario-vims');
+    expect(SOURCES['titan-ontario-vims'].kind).toBe('public_observation');
+    expect(measureTitanRain({...radarData,samples:{lake:NaN,upland:1}})).toBeNull();
   });
 });
 describe('radar',()=>{

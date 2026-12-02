@@ -2,6 +2,7 @@ import { getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
 import type { Mission, MissionId, Observation } from './types';
 import { inclinationEvidence, pressureEvidence } from './earthMagneticComparison';
+import { titanComparisonEvidence, titanHasCompositionSource } from './titanRainComparison';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
 export type MissionVerdict = { ok: boolean; reason: string; recordIds: string[] };
@@ -58,9 +59,16 @@ function gravityEvidence(a: Observation, b: Observation): string | null {
   return Number.isFinite(m.dropTime) && e.dropTime > 0 && e.dropTime < m.dropTime ? null : T.gravityOrder;
 }
 
+function titanEvidence(a: Observation,b: Observation): string | null {
+  const result = titanComparisonEvidence(a,b);
+  if (result) return result;
+  const radar = a.instrument === 'radar' ? a : b;
+  return titanHasCompositionSource(radar) ? null : T.titanSource;
+}
+
 const conditions: Record<MissionId,(a: Observation,b: Observation) => string | null> = {
   rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
-  'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence,
+  'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
@@ -77,5 +85,10 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   const evidence = missionEvidence(id,records);
   if (!evidence.ok) return evidence;
   const correct = MISSIONS.find(m => m.id === id)?.answer === answer;
-  return { ...evidence, ok: correct, reason: correct ? T.submitted : T.review };
+  let reason: string = correct ? T.submitted : T.review;
+  if (id === 'titan-cycle' && !correct) {
+    if (answer === 0) reason = T.titanReviewRain;
+    if (answer === 2) reason = T.titanReviewRadar;
+  }
+  return { ...evidence, ok: correct, reason };
 }

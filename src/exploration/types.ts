@@ -1,5 +1,6 @@
 import type { MarsSunsetMeasurement } from './marsSunset';
 import type { IoVolcanoMeasurement } from './ioVolcano';
+import type { TitanRainMeasurement } from './titanRain';
 export type Vec3 = readonly [number, number, number];
 export type PressureLevel = 'normal' | 'high';
 export type BoundaryRegion = 'inside' | 'edge' | 'outside';
@@ -43,13 +44,14 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   earthMagnetic?: EarthMagneticMeasurement;
   marsSunset?: MarsSunsetMeasurement;
   ioVolcano?: IoVolcanoMeasurement;
+  titanRain?: TitanRainMeasurement;
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;
   settings: Settings; measurement: Measurement; photo?: Blob; note?: string; evidenceIds: readonly string[];
   schemaVersion?: number; sourceCatalogVersion?: string; sourcesAtCapture?: readonly SourceCard[];
 };
-export type MissionId = 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure';
+export type MissionId = 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;

@@ -7,6 +7,7 @@ const sun: Vec3 = [-80, 0, 0];
 
 export function staticImage(body: Body, world: WorldSample, settings: Settings, instrument: InstrumentId | null) {
   const feature = getFeature(body.id, world.featureId);
+  if (body.id === 'titan') return '/exploration/previews/titan_globe.webp';
   if (body.id === 'europa' && instrument !== 'radar' && ['fissure', 'hypothesis'].includes(feature?.id ?? '')) return '/exploration/previews/europa_globe.webp';
   if (instrument === 'magnetometer' && settings.globalField && ['earth', 'jupiter'].includes(body.id)) {
     return '/exploration/previews/' + (body.id === 'earth' ? 'earth_magnetosphere' : 'jupiter_magnetic_environment') + '.webp';
