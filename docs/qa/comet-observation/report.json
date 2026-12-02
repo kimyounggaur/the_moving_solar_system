@@ -1,7 +1,7 @@
 {
   "base": "6035905b6384a62f50512e0ceadf46059a777da0",
   "runtimeCommit": "6a62d78b9caa21ffd700162ba311c2e2949afa42",
-  "bundle": "index-CzkkqC2d.js",
+  "bundle": "index-BNRaolq6.js",
   "testsPassed": 159,
   "suites": {
     "baseline": {
@@ -1529,6 +1529,1111 @@
         "No physical GPU completion time, Safari, or physical touch device benchmark."
       ],
       "fixtureNote": "Only the successful complete-__render ABBA performance section from this run is included. The corrected immediate recovery check is recorded separately in recovery-final."
+    },
+    "actual-final": {
+      "date": "2026-12-02T02:53:32.194Z",
+      "url": "http://127.0.0.1:4205",
+      "browser": "158.0.8127.0",
+      "results": {
+        "desktop": {
+          "nucleus": {
+            "calls": 2,
+            "triangles": 4992,
+            "memory": {
+              "geometries": 43,
+              "textures": 13
+            },
+            "programs": 14,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "layout": [
+            {
+              "label": "먼 곳",
+              "w": 48.09375,
+              "h": 44
+            },
+            {
+              "label": "접근",
+              "w": 44,
+              "h": 44
+            },
+            {
+              "label": "근일점",
+              "w": 53.125,
+              "h": 44
+            },
+            {
+              "label": "멀어짐",
+              "w": 53.125,
+              "h": 44
+            },
+            {
+              "label": "재생",
+              "w": 44,
+              "h": 44
+            },
+            {
+              "label": "종료",
+              "w": 44,
+              "h": 44
+            },
+            {
+              "label": "태양풍",
+              "w": 53.125,
+              "h": 44
+            }
+          ],
+          "presets": [
+            {
+              "preset": "far",
+              "active": true,
+              "mode": "tails",
+              "time": 2.842170943040401e-14,
+              "localOrbitTime": 2.842170943040401e-14,
+              "paused": true,
+              "directionAngleDeg": 90.00000000000003,
+              "activity": 0,
+              "center": [
+                -6.661338147750939e-15,
+                -15.175882152218902,
+                16.8545246418273
+              ],
+              "safeRect": {
+                "left": 130.671875,
+                "top": 253.34375,
+                "right": 1322.875,
+                "bottom": 806
+              },
+              "showWind": false,
+              "visuals": {
+                "active": true,
+                "visible": false,
+                "time": 2.842170943040401e-14,
+                "activity": 0,
+                "lod": "hidden",
+                "needsAnimation": false,
+                "ionLength": 0,
+                "comaRadius": 0.0225,
+                "envelopeRadius": 3.5,
+                "projectedEnvelope": 309.93532410760463,
+                "pointCount": 0,
+                "ionSegments": 32,
+                "ribbonCount": 6,
+                "drawCalls": 0,
+                "geometryIds": [
+                  71,
+                  70,
+                  72,
+                  69
+                ],
+                "materialIds": [
+                  74,
+                  73,
+                  75,
+                  72
+                ],
+                "ionStart": [
+                  -6.661338147750939e-15,
+                  -15.175882152218902,
+                  16.8545246418273
+                ],
+                "ionEnd": [
+                  -6.661338147750939e-15,
+                  -15.175882152218902,
+                  16.8545246418273
+                ]
+              },
+              "stats": {
+                "calls": 4,
+                "triangles": 11018,
+                "memory": {
+                  "geometries": 45,
+                  "textures": 14
+                },
+                "programs": 16,
+                "pixelRatio": 1,
+                "glError": 0,
+                "lost": false
+              }
+            },
+            {
+              "preset": "inbound",
+              "active": true,
+              "mode": "tails",
+              "time": 85.31603826021775,
+              "localOrbitTime": 85.31603826021775,
+              "paused": true,
+              "directionAngleDeg": 128.65980825409008,
+              "activity": 0.7407407407407427,
+              "center": [
+                4.5359999999999925,
+                3.204335827815899e-15,
+                -2.6645352591003757e-15
+              ],
+              "safeRect": {
+                "left": 130.671875,
+                "top": 253.34375,
+                "right": 1322.875,
+                "bottom": 806
+              },
+              "showWind": false,
+              "visuals": {
+                "active": true,
+                "visible": true,
+                "time": 85.31603826021775,
+                "activity": 0.7407407407407427,
+                "lod": "detail",
+                "needsAnimation": false,
+                "ionLength": 2.0037925925925957,
+                "comaRadius": 0.07250000000000013,
+                "envelopeRadius": 3.5,
+                "projectedEnvelope": 347.5585625553269,
+                "pointCount": 192,
+                "ionSegments": 32,
+                "ribbonCount": 6,
+                "drawCalls": 4,
+                "geometryIds": [
+                  71,
+                  70,
+                  72,
+                  69
+                ],
+                "materialIds": [
+                  74,
+                  73,
+                  75,
+                  72
+                ],
+                "ionStart": [
+                  4.5359999999999925,
+                  3.204335827815899e-15,
+                  -2.6645352591003757e-15
+                ],
+                "ionEnd": [
+                  6.539792592592589,
+                  4.619861488300152e-15,
+                  -3.841602281782724e-15
+                ]
+              },
+              "stats": {
+                "calls": 11,
+                "triangles": 15004,
+                "memory": {
+                  "geometries": 49,
+                  "textures": 14
+                },
+                "programs": 20,
+                "pixelRatio": 1,
+                "glError": 0,
+                "lost": false
+              }
+            },
+            {
+              "preset": "perihelion",
+              "active": true,
+              "mode": "tails",
+              "time": 90,
+              "localOrbitTime": 90,
+              "paused": true,
+              "directionAngleDeg": 90,
+              "activity": 1,
+              "center": [
+                8.881784197001252e-16,
+                1.686209128024322,
+                -1.872724960203033
+              ],
+              "safeRect": {
+                "left": 130.671875,
+                "top": 253.34375,
+                "right": 1322.875,
+                "bottom": 806
+              },
+              "showWind": false,
+              "visuals": {
+                "active": true,
+                "visible": true,
+                "time": 90,
+                "activity": 1,
+                "lod": "detail",
+                "needsAnimation": false,
+                "ionLength": 1.8583999999999996,
+                "comaRadius": 0.09,
+                "envelopeRadius": 3.5,
+                "projectedEnvelope": 235.93037072811373,
+                "pointCount": 192,
+                "ionSegments": 32,
+                "ribbonCount": 6,
+                "drawCalls": 4,
+                "geometryIds": [
+                  71,
+                  70,
+                  72,
+                  69
+                ],
+                "materialIds": [
+                  74,
+                  73,
+                  75,
+                  72
+                ],
+                "ionStart": [
+                  8.881784197001252e-16,
+                  1.686209128024322,
+                  -1.872724960203033
+                ],
+                "ionEnd": [
+                  1.5431747590535828e-15,
+                  2.929721446881624,
+                  -3.253785303870222
+                ]
+              },
+              "stats": {
+                "calls": 11,
+                "triangles": 15004,
+                "memory": {
+                  "geometries": 49,
+                  "textures": 14
+                },
+                "programs": 20,
+                "pixelRatio": 1,
+                "glError": 0,
+                "lost": false
+              }
+            },
+            {
+              "preset": "outbound",
+              "active": true,
+              "mode": "tails",
+              "time": 93.34327474361463,
+              "localOrbitTime": 93.34327474361463,
+              "paused": true,
+              "directionAngleDeg": 57.373170399509014,
+              "activity": 0.9088079315348793,
+              "center": [
+                -3.629858366936858,
+                0.6508082165278268,
+                -0.7227957500294715
+              ],
+              "safeRect": {
+                "left": 130.671875,
+                "top": 253.34375,
+                "right": 1322.875,
+                "bottom": 806
+              },
+              "showWind": false,
+              "visuals": {
+                "active": true,
+                "visible": true,
+                "time": 93.34327474361463,
+                "activity": 0.9088079315348793,
+                "lod": "detail",
+                "needsAnimation": false,
+                "ionLength": 2.161436516257405,
+                "comaRadius": 0.08384453537860434,
+                "envelopeRadius": 3.5,
+                "projectedEnvelope": 309.93532410760463,
+                "pointCount": 192,
+                "ionSegments": 32,
+                "ribbonCount": 6,
+                "drawCalls": 4,
+                "geometryIds": [
+                  71,
+                  70,
+                  72,
+                  69
+                ],
+                "materialIds": [
+                  74,
+                  73,
+                  75,
+                  72
+                ],
+                "ionStart": [
+                  -3.629858366936858,
+                  0.6508082165278268,
+                  -0.7227957500294715
+                ],
+                "ionEnd": [
+                  -5.717645719874163,
+                  1.025133886099638,
+                  -1.138526523277742
+                ]
+              },
+              "stats": {
+                "calls": 11,
+                "triangles": 15004,
+                "memory": {
+                  "geometries": 49,
+                  "textures": 14
+                },
+                "programs": 20,
+                "pixelRatio": 1,
+                "glError": 0,
+                "lost": false
+              }
+            }
+          ],
+          "localPause": true,
+          "worldPreserved": true,
+          "returnsPreserved": true,
+          "directViewAndBodySelection": true
+        },
+        "mobile": [
+          {
+            "viewport": [
+              320,
+              568
+            ],
+            "dpr": 1,
+            "reduced": false,
+            "layouts": [
+              {
+                "preset": "far",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "inbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "perihelion",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "outbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 2,
+            "reduced": false,
+            "layouts": [
+              {
+                "preset": "far",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "inbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "perihelion",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "outbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 3,
+            "reduced": true,
+            "layouts": [
+              {
+                "preset": "far",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "inbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "perihelion",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "outbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 44,
+                    "h": 44
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "viewport": [
+              844,
+              390
+            ],
+            "dpr": 2,
+            "reduced": false,
+            "layouts": [
+              {
+                "preset": "far",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 48.09375,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 53.125,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "inbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 48.09375,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 53.125,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "perihelion",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 48.09375,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 53.125,
+                    "h": 44
+                  }
+                ]
+              },
+              {
+                "preset": "outbound",
+                "buttons": [
+                  {
+                    "label": "먼 곳",
+                    "w": 48.09375,
+                    "h": 44
+                  },
+                  {
+                    "label": "접근",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "근일점",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "멀어짐",
+                    "w": 53.125,
+                    "h": 44
+                  },
+                  {
+                    "label": "재생",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "종료",
+                    "w": 44,
+                    "h": 44
+                  },
+                  {
+                    "label": "태양풍",
+                    "w": 53.125,
+                    "h": 44
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lifecycle": {
+          "cycles": 20,
+          "warmup": 3,
+          "memoryBefore": {
+            "calls": 14,
+            "triangles": 25984,
+            "memory": {
+              "geometries": 48,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "memoryAfter": {
+            "calls": 14,
+            "triangles": 25984,
+            "memory": {
+              "geometries": 48,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "restored": {
+            "calls": 11,
+            "triangles": 15004,
+            "memory": {
+              "geometries": 11,
+              "textures": 1
+            },
+            "programs": 10,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          },
+          "continuousLocalClock": true,
+          "escaped": true
+        },
+        "depth": {
+          "tests": [
+            {
+              "effectName": "comet-ion-tail",
+              "masked": 1261,
+              "hidden": 1261,
+              "outside": 0,
+              "glError": 0,
+              "near": 0.002
+            },
+            {
+              "effectName": "comet-dust-tail",
+              "masked": 2267,
+              "hidden": 2219,
+              "outside": 44193,
+              "glError": 0,
+              "near": 0.002
+            }
+          ],
+          "description": "Actual normal-scene nucleus and real ion/dust meshes, rear axis, opaque pixel mask, near-plane GL checks"
+        }
+      },
+      "failures": {},
+      "errors": [],
+      "limitations": [
+        "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+        "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+        "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+        "No physical GPU completion time, Safari, or physical touch device benchmark."
+      ]
     }
   },
   "isolatedVisualDepth": {
@@ -1561,5 +2666,422 @@
       }
     ],
     "errors": []
+  },
+  "initialLocalBundle": "index-CzkkqC2d.js",
+  "bundleCorrection": "Initial Czkk bundle preceded the final quality-setting forwarding line. BNR actual-final suite verifies final desktop/mobile/lifecycle/depth. Performance and recovery use the final source.",
+  "productionAddress": {
+    "date": "2026-12-02T02:52:28.075Z",
+    "url": "https://the-moving-solar-system.vercel.app",
+    "browser": "158.0.8127.0",
+    "results": {
+      "desktop": {
+        "nucleus": {
+          "calls": 2,
+          "triangles": 4992,
+          "memory": {
+            "geometries": 43,
+            "textures": 13
+          },
+          "programs": 14,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        },
+        "layout": [
+          {
+            "label": "먼 곳",
+            "w": 48.09375,
+            "h": 44
+          },
+          {
+            "label": "접근",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "근일점",
+            "w": 53.125,
+            "h": 44
+          },
+          {
+            "label": "멀어짐",
+            "w": 53.125,
+            "h": 44
+          },
+          {
+            "label": "재생",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "종료",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "태양풍",
+            "w": 53.125,
+            "h": 44
+          }
+        ],
+        "presets": [
+          {
+            "preset": "far",
+            "active": true,
+            "mode": "tails",
+            "time": 2.842170943040401e-14,
+            "localOrbitTime": 2.842170943040401e-14,
+            "paused": true,
+            "directionAngleDeg": 90.00000000000003,
+            "activity": 0,
+            "center": [
+              -6.661338147750939e-15,
+              -15.175882152218902,
+              16.8545246418273
+            ],
+            "safeRect": {
+              "left": 130.671875,
+              "top": 253.34375,
+              "right": 1322.875,
+              "bottom": 806
+            },
+            "showWind": false,
+            "visuals": {
+              "active": true,
+              "visible": false,
+              "time": 2.842170943040401e-14,
+              "activity": 0,
+              "lod": "hidden",
+              "needsAnimation": false,
+              "ionLength": 0,
+              "comaRadius": 0.0225,
+              "envelopeRadius": 3.5,
+              "projectedEnvelope": 309.93532410760463,
+              "pointCount": 0,
+              "ionSegments": 32,
+              "ribbonCount": 6,
+              "drawCalls": 0,
+              "geometryIds": [
+                71,
+                70,
+                72,
+                69
+              ],
+              "materialIds": [
+                74,
+                73,
+                75,
+                72
+              ],
+              "ionStart": [
+                -6.661338147750939e-15,
+                -15.175882152218902,
+                16.8545246418273
+              ],
+              "ionEnd": [
+                -6.661338147750939e-15,
+                -15.175882152218902,
+                16.8545246418273
+              ]
+            },
+            "stats": {
+              "calls": 4,
+              "triangles": 11018,
+              "memory": {
+                "geometries": 45,
+                "textures": 14
+              },
+              "programs": 16,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            }
+          },
+          {
+            "preset": "inbound",
+            "active": true,
+            "mode": "tails",
+            "time": 85.31603826021775,
+            "localOrbitTime": 85.31603826021775,
+            "paused": true,
+            "directionAngleDeg": 128.65980825409008,
+            "activity": 0.7407407407407427,
+            "center": [
+              4.5359999999999925,
+              3.204335827815899e-15,
+              -2.6645352591003757e-15
+            ],
+            "safeRect": {
+              "left": 130.671875,
+              "top": 253.34375,
+              "right": 1322.875,
+              "bottom": 806
+            },
+            "showWind": false,
+            "visuals": {
+              "active": true,
+              "visible": true,
+              "time": 85.31603826021775,
+              "activity": 0.7407407407407427,
+              "lod": "detail",
+              "needsAnimation": false,
+              "ionLength": 2.0037925925925957,
+              "comaRadius": 0.07250000000000013,
+              "envelopeRadius": 3.5,
+              "projectedEnvelope": 347.5585625553269,
+              "pointCount": 192,
+              "ionSegments": 32,
+              "ribbonCount": 6,
+              "drawCalls": 4,
+              "geometryIds": [
+                71,
+                70,
+                72,
+                69
+              ],
+              "materialIds": [
+                74,
+                73,
+                75,
+                72
+              ],
+              "ionStart": [
+                4.5359999999999925,
+                3.204335827815899e-15,
+                -2.6645352591003757e-15
+              ],
+              "ionEnd": [
+                6.539792592592589,
+                4.619861488300152e-15,
+                -3.841602281782724e-15
+              ]
+            },
+            "stats": {
+              "calls": 11,
+              "triangles": 15004,
+              "memory": {
+                "geometries": 49,
+                "textures": 14
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            }
+          },
+          {
+            "preset": "perihelion",
+            "active": true,
+            "mode": "tails",
+            "time": 90,
+            "localOrbitTime": 90,
+            "paused": true,
+            "directionAngleDeg": 90,
+            "activity": 1,
+            "center": [
+              8.881784197001252e-16,
+              1.686209128024322,
+              -1.872724960203033
+            ],
+            "safeRect": {
+              "left": 130.671875,
+              "top": 253.34375,
+              "right": 1322.875,
+              "bottom": 806
+            },
+            "showWind": false,
+            "visuals": {
+              "active": true,
+              "visible": true,
+              "time": 90,
+              "activity": 1,
+              "lod": "detail",
+              "needsAnimation": false,
+              "ionLength": 1.8583999999999996,
+              "comaRadius": 0.09,
+              "envelopeRadius": 3.5,
+              "projectedEnvelope": 235.93037072811373,
+              "pointCount": 192,
+              "ionSegments": 32,
+              "ribbonCount": 6,
+              "drawCalls": 4,
+              "geometryIds": [
+                71,
+                70,
+                72,
+                69
+              ],
+              "materialIds": [
+                74,
+                73,
+                75,
+                72
+              ],
+              "ionStart": [
+                8.881784197001252e-16,
+                1.686209128024322,
+                -1.872724960203033
+              ],
+              "ionEnd": [
+                1.5431747590535828e-15,
+                2.929721446881624,
+                -3.253785303870222
+              ]
+            },
+            "stats": {
+              "calls": 11,
+              "triangles": 15004,
+              "memory": {
+                "geometries": 49,
+                "textures": 14
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            }
+          },
+          {
+            "preset": "outbound",
+            "active": true,
+            "mode": "tails",
+            "time": 93.34327474361463,
+            "localOrbitTime": 93.34327474361463,
+            "paused": true,
+            "directionAngleDeg": 57.373170399509014,
+            "activity": 0.9088079315348793,
+            "center": [
+              -3.629858366936858,
+              0.6508082165278268,
+              -0.7227957500294715
+            ],
+            "safeRect": {
+              "left": 130.671875,
+              "top": 253.34375,
+              "right": 1322.875,
+              "bottom": 806
+            },
+            "showWind": false,
+            "visuals": {
+              "active": true,
+              "visible": true,
+              "time": 93.34327474361463,
+              "activity": 0.9088079315348793,
+              "lod": "detail",
+              "needsAnimation": false,
+              "ionLength": 2.161436516257405,
+              "comaRadius": 0.08384453537860434,
+              "envelopeRadius": 3.5,
+              "projectedEnvelope": 309.93532410760463,
+              "pointCount": 192,
+              "ionSegments": 32,
+              "ribbonCount": 6,
+              "drawCalls": 4,
+              "geometryIds": [
+                71,
+                70,
+                72,
+                69
+              ],
+              "materialIds": [
+                74,
+                73,
+                75,
+                72
+              ],
+              "ionStart": [
+                -3.629858366936858,
+                0.6508082165278268,
+                -0.7227957500294715
+              ],
+              "ionEnd": [
+                -5.717645719874163,
+                1.025133886099638,
+                -1.138526523277742
+              ]
+            },
+            "stats": {
+              "calls": 11,
+              "triangles": 15004,
+              "memory": {
+                "geometries": 49,
+                "textures": 14
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            }
+          }
+        ],
+        "localPause": true,
+        "worldPreserved": true,
+        "returnsPreserved": true,
+        "directViewAndBodySelection": true
+      }
+    },
+    "failures": {},
+    "errors": [],
+    "limitations": [
+      "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+      "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+      "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+      "No physical GPU completion time, Safari, or physical touch device benchmark."
+    ]
+  },
+  "productionAssets": [
+    {
+      "path": "assets/index-BNRaolq6.js",
+      "status": 200,
+      "sha256": "8d713fdf3a72461be294852d71ae9b7fbe92ceb6774bbb3bb385742e6d821b1d",
+      "matchesLocal": true
+    },
+    {
+      "path": "assets/index-RPRIA_ro.css",
+      "status": 200,
+      "sha256": "8286d934b2c28c2dbd689688cda2c2da412f35d2999555e3a185f0209873140d",
+      "matchesLocal": true
+    }
+  ],
+  "finalQuality": {
+    "source": "actual-extra",
+    "result": {
+      "trials": [
+        {
+          "tier": "standard",
+          "drawCalls": 3,
+          "pointCount": 0,
+          "stats": {
+            "calls": 10,
+            "triangles": 14780,
+            "memory": {
+              "geometries": 47,
+              "textures": 14
+            },
+            "programs": 19,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          }
+        },
+        {
+          "tier": "high",
+          "drawCalls": 4,
+          "pointCount": 192,
+          "stats": {
+            "calls": 11,
+            "triangles": 15004,
+            "memory": {
+              "geometries": 48,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          }
+        }
+      ]
+    }
   }
 }
