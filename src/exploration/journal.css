@@ -1,0 +1,62 @@
+.discovery-journal {
+  position: fixed; inset: 0; box-sizing: border-box; margin: auto;
+  width: min(46rem, calc(100vw - 1.5rem)); max-height: min(88dvh, 52rem);
+  padding: 0 clamp(.85rem, 3vw, 1.6rem) 1.2rem;
+  overflow: auto; overscroll-behavior: contain; color: #e9f2f6; background: #0c1c27;
+  border: 1px solid #5e7883; border-radius: .8rem; line-height: 1.55; font-family: inherit;
+}
+.discovery-journal::backdrop { background: rgb(3 8 14 / .8); }
+.discovery-journal > header {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  gap: .65rem; background: #0c1c27; padding: .9rem 0 .65rem; border-bottom: 1px solid #384e59;
+}
+.discovery-journal h2, .discovery-journal h3, .discovery-journal h4 { margin: 0; color: #f2f7fa; font-weight: 650; }
+.discovery-journal h2 { font-size: clamp(1.2rem, 4vw, 1.55rem); }
+.discovery-journal h3 { margin-top: .8rem; font-size: 1.15rem; }
+.discovery-journal h4 { margin-top: .7rem; font-size: 1rem; }
+.discovery-journal nav { display: flex; flex-wrap: wrap; gap: .5rem; padding: .65rem 0; }
+.discovery-journal button, .discovery-journal summary, .discovery-journal .journal-source a {
+  color: #deedf2; background: #172c37; min-height: 44px;
+  border: 1px solid #455e6b; border-radius: .42rem; padding: .45rem .72rem; cursor: pointer; font: inherit;
+}
+.discovery-journal button[aria-pressed="true"], .discovery-journal button:hover:not(:disabled) { border-color: #86cfcc; background: #204348; }
+.discovery-journal button:focus-visible, .discovery-journal :is(input,textarea,a,summary):focus-visible { outline: 2px solid #f4d595; outline-offset: 2px; }
+.discovery-journal button:disabled { opacity: .6; cursor: default; }
+.discovery-journal .journal-records, .discovery-journal .journal-detail, .discovery-journal .journal-mission { display:grid; gap: .6rem; }
+.discovery-journal .journal-records button { display:grid; justify-items:start; gap:.3rem; text-align:start; padding:.7rem; }
+.discovery-journal small, .discovery-journal .journal-meta { color: #b2c6cf; display: block; font-size: .84rem; overflow-wrap:anywhere; }
+.discovery-journal p { margin:.3rem 0; overflow-wrap:anywhere; }
+.discovery-journal .journal-tag { display:inline-block; color:#b5e7dc; background:#1b3c3c; border-radius:.3rem; padding:.1rem .4rem; font-size:.8rem; }
+.discovery-journal .journal-photo { display:block; width:100%; max-height:22rem; object-fit:contain; background:#050a11; border-radius:.4rem; }
+.discovery-journal .journal-values { display:grid; grid-template-columns:minmax(4rem, auto) 1fr; gap:.25rem .8rem; margin:.45rem 0; font-size:.9rem; }
+.discovery-journal .journal-values dt { color:#abc1cd; }
+.discovery-journal .journal-values dd { margin:0; overflow-wrap:anywhere; }
+.discovery-journal .journal-kv { display:contents; }
+.discovery-journal .journal-source, .discovery-journal .journal-storage, .discovery-journal fieldset {
+  min-width:0; margin:0; padding:.65rem; border:1px solid #354d58; border-radius:.42rem;
+}
+.discovery-journal .journal-source a { display:inline-flex; align-items:center; margin-right:.5rem; text-decoration:underline; }
+.discovery-journal label, .discovery-journal legend { color:#e6eff1; }
+.discovery-journal textarea {
+  display:block; min-height:4.3rem; width:100%; box-sizing:border-box; margin:.3rem 0;
+  padding:.5rem; resize:vertical; color:#f1f7fa; background:#081720; border:1px solid #56707d; border-radius:.3rem; font:inherit;
+}
+.discovery-journal .journal-picks { display:grid; max-height:15rem; overflow:auto; }
+.discovery-journal .journal-picks label, .discovery-journal .journal-option { display:flex; gap:.6rem; align-items:center; min-height:44px; padding:.3rem .1rem; cursor:pointer; }
+.discovery-journal input { accent-color:#9dddd1; }
+.discovery-journal .journal-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.discovery-journal .journal-comparison > div { padding:.6rem; border:1px solid #405863; border-radius:.4rem; }
+.discovery-journal .journal-comparison img { margin-top:.45rem; }
+.discovery-journal .journal-verdict { color: #f3d9a5; }
+.discovery-journal .journal-free-text { white-space:pre-wrap; }
+.discovery-journal .journal-prior ul { padding-inline-start:1.2rem; }
+.discovery-journal fieldset:disabled { opacity:.65; }
+.discovery-journal [hidden] { display:none!important; }
+@media(max-width:32rem) {
+  .discovery-journal { width:calc(100vw - .6rem); max-height:96dvh; }
+  .discovery-journal .journal-comparison { grid-template-columns:1fr; }
+}
+@media(max-height:35rem) {
+  .discovery-journal { max-height:96dvh; }
+  .discovery-journal .journal-picks { max-height:8rem; }
+}

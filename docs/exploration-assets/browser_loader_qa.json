@@ -1,0 +1,482 @@
+{
+  "threeVersion": "0.180.x",
+  "engine": "Chromium SwiftShader",
+  "results": [
+    {
+      "file": "earth_magnetosphere.glb",
+      "ok": true,
+      "triangles": 33298,
+      "meshes": 7,
+      "materials": 6,
+      "dimensions": [
+        19.217,
+        6.8904,
+        7.8986
+      ],
+      "animations": [],
+      "screenPixels": 1030,
+      "drawCalls": 8
+    },
+    {
+      "file": "enceladus_globe.glb",
+      "ok": true,
+      "triangles": 16128,
+      "meshes": 1,
+      "materials": 1,
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "animations": [],
+      "screenPixels": 22735,
+      "drawCalls": 1
+    },
+    {
+      "file": "enceladus_plume.glb",
+      "ok": true,
+      "triangles": 8640,
+      "meshes": 3,
+      "materials": 3,
+      "dimensions": [
+        3.629,
+        4.1284,
+        1.8362
+      ],
+      "animations": [],
+      "screenPixels": 7479,
+      "drawCalls": 6
+    },
+    {
+      "file": "enceladus_south_pole.glb",
+      "ok": true,
+      "triangles": 45572,
+      "meshes": 4,
+      "materials": 4,
+      "dimensions": [
+        5.3,
+        1.662,
+        4.7
+      ],
+      "animations": [],
+      "screenPixels": 15267,
+      "drawCalls": 4
+    },
+    {
+      "file": "europa_globe.glb",
+      "ok": true,
+      "triangles": 16128,
+      "meshes": 1,
+      "materials": 1,
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "animations": [],
+      "screenPixels": 22735,
+      "drawCalls": 1
+    },
+    {
+      "file": "europa_hypothesis_plume.glb",
+      "ok": true,
+      "triangles": 1280,
+      "meshes": 3,
+      "materials": 3,
+      "dimensions": [
+        1.6551,
+        3.1334,
+        1.6849
+      ],
+      "animations": [
+        {
+          "name": "Europa_Possible_Plume_Once_6s",
+          "seconds": 6
+        }
+      ],
+      "screenPixels": 1874,
+      "drawCalls": 6
+    },
+    {
+      "file": "europa_ice_cutaway.glb",
+      "ok": true,
+      "triangles": 42304,
+      "meshes": 8,
+      "materials": 8,
+      "dimensions": [
+        5.2,
+        2.0798,
+        4.417
+      ],
+      "animations": [],
+      "screenPixels": 22468,
+      "drawCalls": 8
+    },
+    {
+      "file": "fine_dust_cluster.glb",
+      "ok": true,
+      "triangles": 2600,
+      "meshes": 2,
+      "materials": 2,
+      "dimensions": [
+        1.8539,
+        0.1681,
+        1.3467
+      ],
+      "animations": [],
+      "screenPixels": 1973,
+      "drawCalls": 2
+    },
+    {
+      "file": "gravity_drop_rig.glb",
+      "ok": true,
+      "triangles": 22864,
+      "meshes": 54,
+      "materials": 7,
+      "dimensions": [
+        2.55,
+        2.495,
+        1.65
+      ],
+      "animations": [
+        {
+          "name": "ExampleDrop_visual_only",
+          "seconds": 2.417
+        }
+      ],
+      "screenPixels": 18774,
+      "drawCalls": 54
+    },
+    {
+      "file": "gravity_explorer.glb",
+      "ok": true,
+      "triangles": 19616,
+      "meshes": 40,
+      "materials": 8,
+      "dimensions": [
+        2.42,
+        1.675,
+        2.042
+      ],
+      "animations": [],
+      "screenPixels": 22297,
+      "drawCalls": 40
+    },
+    {
+      "file": "gravity_test_mass.glb",
+      "ok": true,
+      "triangles": 8576,
+      "meshes": 4,
+      "materials": 2,
+      "dimensions": [
+        0.82,
+        0.82,
+        0.82
+      ],
+      "animations": [],
+      "screenPixels": 21821,
+      "drawCalls": 4
+    },
+    {
+      "file": "io_globe.glb",
+      "ok": true,
+      "triangles": 16128,
+      "meshes": 1,
+      "materials": 1,
+      "dimensions": [
+        2,
+        2,
+        2
+      ],
+      "animations": [],
+      "screenPixels": 22735,
+      "drawCalls": 1
+    },
+    {
+      "file": "io_hotspot_terrain.glb",
+      "ok": true,
+      "triangles": 36922,
+      "meshes": 16,
+      "materials": 5,
+      "dimensions": [
+        5.3,
+        0.9732,
+        4.6
+      ],
+      "animations": [],
+      "screenPixels": 15020,
+      "drawCalls": 16
+    },
+    {
+      "file": "jupiter_magnetic_environment.glb",
+      "ok": true,
+      "triangles": 29688,
+      "meshes": 7,
+      "materials": 7,
+      "dimensions": [
+        8.1812,
+        5.1185,
+        8.131
+      ],
+      "animations": [],
+      "screenPixels": 2729,
+      "drawCalls": 8
+    },
+    {
+      "file": "jupiter_optical_globe.glb",
+      "ok": true,
+      "triangles": 16128,
+      "meshes": 1,
+      "materials": 1,
+      "dimensions": [
+        2,
+        1.87,
+        2
+      ],
+      "animations": [],
+      "screenPixels": 21540,
+      "drawCalls": 1
+    },
+    {
+      "file": "lunar_crater.glb",
+      "ok": true,
+      "triangles": 40302,
+      "meshes": 3,
+      "materials": 3,
+      "dimensions": [
+        5.4,
+        1.1838,
+        4.6
+      ],
+      "animations": [],
+      "screenPixels": 15778,
+      "drawCalls": 3
+    },
+    {
+      "file": "magnetometer.glb",
+      "ok": true,
+      "triangles": 21048,
+      "meshes": 48,
+      "materials": 9,
+      "dimensions": [
+        3.9825,
+        1.2125,
+        1.682
+      ],
+      "animations": [],
+      "screenPixels": 6484,
+      "drawCalls": 48
+    },
+    {
+      "file": "neptune_ring_scene.glb",
+      "ok": true,
+      "triangles": 21248,
+      "meshes": 6,
+      "materials": 2,
+      "dimensions": [
+        5.13,
+        1.966,
+        5.13
+      ],
+      "animations": [],
+      "screenPixels": 5274,
+      "drawCalls": 11
+    },
+    {
+      "file": "observation_reticle.glb",
+      "ok": true,
+      "triangles": 1964,
+      "meshes": 13,
+      "materials": 3,
+      "dimensions": [
+        1.76,
+        0.0418,
+        1.76
+      ],
+      "animations": [],
+      "screenPixels": 885,
+      "drawCalls": 13
+    },
+    {
+      "file": "optical_camera.glb",
+      "ok": true,
+      "triangles": 21988,
+      "meshes": 14,
+      "materials": 9,
+      "dimensions": [
+        2.533,
+        1.9475,
+        2.5895
+      ],
+      "animations": [],
+      "screenPixels": 24052,
+      "drawCalls": 14
+    },
+    {
+      "file": "particle_detector.glb",
+      "ok": true,
+      "triangles": 30380,
+      "meshes": 39,
+      "materials": 9,
+      "dimensions": [
+        2.1,
+        1.762,
+        1.709
+      ],
+      "animations": [],
+      "screenPixels": 24614,
+      "drawCalls": 39
+    },
+    {
+      "file": "radar_altimeter.glb",
+      "ok": true,
+      "triangles": 25412,
+      "meshes": 14,
+      "materials": 8,
+      "dimensions": [
+        2.7,
+        2.8548,
+        2.0785
+      ],
+      "animations": [],
+      "screenPixels": 26600,
+      "drawCalls": 14
+    },
+    {
+      "file": "radar_echo_visual.glb",
+      "ok": true,
+      "triangles": 15996,
+      "meshes": 24,
+      "materials": 7,
+      "dimensions": [
+        2.6,
+        2.475,
+        2.6
+      ],
+      "animations": [],
+      "screenPixels": 17541,
+      "drawCalls": 24
+    },
+    {
+      "file": "rocky_fragment.glb",
+      "ok": true,
+      "triangles": 320,
+      "meshes": 5,
+      "materials": 5,
+      "dimensions": [
+        2.35,
+        1.4998,
+        1.9368
+      ],
+      "animations": [],
+      "screenPixels": 12612,
+      "drawCalls": 5
+    },
+    {
+      "file": "saturn_ring_scene.glb",
+      "ok": true,
+      "triangles": 22272,
+      "meshes": 7,
+      "materials": 2,
+      "dimensions": [
+        4.62,
+        1.804,
+        4.62
+      ],
+      "animations": [],
+      "screenPixels": 9233,
+      "drawCalls": 13
+    },
+    {
+      "file": "solar_channel_comparison.glb",
+      "ok": true,
+      "triangles": 41472,
+      "meshes": 26,
+      "materials": 3,
+      "dimensions": [
+        4.64,
+        2,
+        2.1195
+      ],
+      "animations": [],
+      "screenPixels": 8263,
+      "drawCalls": 26
+    },
+    {
+      "file": "solar_wind_flow.glb",
+      "ok": true,
+      "triangles": 18258,
+      "meshes": 5,
+      "materials": 4,
+      "dimensions": [
+        12.0143,
+        4.1441,
+        5.5889
+      ],
+      "animations": [],
+      "screenPixels": 694,
+      "drawCalls": 6
+    },
+    {
+      "file": "spectrometer.glb",
+      "ok": true,
+      "triangles": 23592,
+      "meshes": 33,
+      "materials": 12,
+      "dimensions": [
+        2.53,
+        1.808,
+        2.0625
+      ],
+      "animations": [],
+      "screenPixels": 24610,
+      "drawCalls": 33
+    },
+    {
+      "file": "thermal_imager.glb",
+      "ok": true,
+      "triangles": 17748,
+      "meshes": 16,
+      "materials": 11,
+      "dimensions": [
+        2.35,
+        1.8,
+        2.097
+      ],
+      "animations": [],
+      "screenPixels": 27483,
+      "drawCalls": 16
+    },
+    {
+      "file": "venus_radar_terrain.glb",
+      "ok": true,
+      "triangles": 30590,
+      "meshes": 11,
+      "materials": 4,
+      "dimensions": [
+        5.4,
+        1.3009,
+        4.6
+      ],
+      "animations": [],
+      "screenPixels": 15953,
+      "drawCalls": 11
+    },
+    {
+      "file": "water_ice_chunk.glb",
+      "ok": true,
+      "triangles": 320,
+      "meshes": 6,
+      "materials": 6,
+      "dimensions": [
+        2.2474,
+        1.4742,
+        1.9747
+      ],
+      "animations": [],
+      "screenPixels": 14291,
+      "drawCalls": 6
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-02T08:18:45.002Z",
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "results": {
+    "regression": {
+      "cometTails": {
+        "currentId": "comet",
+        "stats": {
+          "calls": 11,
+          "triangles": 15004,
+          "memory": {
+            "geometries": 48,
+            "textures": 14
+          },
+          "programs": 20,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "enceladusPlume": {
+        "currentId": "enceladus",
+        "stats": {
+          "calls": 4,
+          "triangles": 7296,
+          "memory": {
+            "geometries": 50,
+            "textures": 15
+          },
+          "programs": 23,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "enceladusERing": {
+        "currentId": "enceladus",
+        "stats": {
+          "calls": 6,
+          "triangles": 18688,
+          "memory": {
+            "geometries": 51,
+            "textures": 15
+          },
+          "programs": 24,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "enceladusInterior": {
+        "currentId": "enceladus",
+        "stats": {
+          "calls": 4,
+          "triangles": 8392,
+          "memory": {
+            "geometries": 54,
+            "textures": 15
+          },
+          "programs": 26,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "saturnClose": {
+        "currentId": "saturn",
+        "stats": {
+          "calls": 10,
+          "triangles": 29476,
+          "memory": {
+            "geometries": 57,
+            "textures": 16
+          },
+          "programs": 28,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "neptuneRings": {
+        "currentId": "neptune",
+        "stats": {
+          "calls": 6,
+          "triangles": 13952,
+          "memory": {
+            "geometries": 57,
+            "textures": 16
+          },
+          "programs": 28,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "pair": {
+        "currentId": "pluto",
+        "stats": {
+          "calls": 4,
+          "triangles": 13872,
+          "memory": {
+            "geometries": 60,
+            "textures": 18
+          },
+          "programs": 30,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "magnetosphere": {
+        "calls": 6,
+        "triangles": 18154,
+        "memory": {
+          "geometries": 63,
+          "textures": 21
+        },
+        "programs": 33,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "cameraModes": true
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader (software WebGL); mobile viewport/DPR/touch and reduced motion are emulated.",
+    "Controlled callback clock; native render for screenshots and resource accounting.",
+    "Frame timing measures JS and software draw submission, not physical device GPU completion."
+  ]
+}

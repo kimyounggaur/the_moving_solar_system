@@ -1,0 +1,15 @@
+Europa albedo derivatives (1K/2K/4K) — modified by the Moving Solar System project, 2026-12-02.
+Original master: Europa.albedo.8192.png, I, Voyager (ivoyager_originated_extras v0.2.1)
+Color/reconstruction copyright 2019–2026 Charlie Whitfield; Apache License 2.0 (LICENSE-I-VOYAGER.txt).
+https://github.com/ivoyager/asset_downloads/releases/tag/v0.2.1
+Underlying public-domain imagery: NASA/JPL Galileo SSI and Voyager; USGS Astrogeology Science Center,
+Becker et al. (2010), Europa Voyager–Galileo SSI Global Mosaic 500m; and Bland et al. (2021),
+Photogrammetrically Controlled Galileo Image Mosaics of Europa, DOI: 10.5066/P9VKKK7C (CC0).
+Changes: rotation to 0°E seam, display-color correction, narrow seam/pole smoothing, resampling, WebP compression.
+Color is reconstructed/illustrative; unmapped polar regions do not represent observed terrain.
+No NASA, USGS or I, Voyager endorsement is claimed.
+
+Solar Exploration 3D asset collection changes (2026-12-02):
+Converted the existing 4096 x 2048 WebP derivative to an RGB PNG, also resampled to
+2048 x 1024 by Lanczos and embedded this version in the Europa GLB. No new terrain,
+volcanic or plume source was added, and color/registration limitations remain as above.

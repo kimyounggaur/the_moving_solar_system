@@ -10,6 +10,7 @@ export function startIntro(api) {
   const cv = document.getElementById('introBg');
   const status = document.getElementById('introStatus');
   const go = document.getElementById('introGo');
+  const survey = document.getElementById('intro-exploration');
   const center = intro.querySelector('.intro-center');
 
   const img = new Image();
@@ -41,6 +42,7 @@ export function startIntro(api) {
       if (progress >= 1) {
         status.textContent = '준비 완료 · 눌러서 입장하세요';
         go.classList.add('show');
+        survey?.classList.add('show');
       } else {
         status.textContent = `장면 준비 ${Math.round(progress * 100)}퍼센트`;
       }
@@ -51,10 +53,12 @@ export function startIntro(api) {
   img.onerror = () => {
     status.textContent = '눌러서 입장하세요';
     go.classList.add('show');
+    survey?.classList.add('show');
+    progress = 1;
   };
 
   let entered = false;
-  function enter(event) {
+  function enter(event, surveyRequested = false) {
     if (entered || progress < 1 || dissolving) return;
     entered = true;
     // Audio activation must stay in the accepted trusted click stack, before
@@ -62,6 +66,7 @@ export function startIntro(api) {
     if (event?.isTrusted) api.onGesture?.();
     dissolving = true;
     go.disabled = true;
+    if (survey) survey.disabled = true;
     // 文字先淡出，随后画面按单元格消散
     center.style.opacity = '0';
     center.style.transform = 'translateY(-10px)';
@@ -78,13 +83,14 @@ export function startIntro(api) {
       } else {
         finished = true;
         cancelAnimationFrame(raf);
-        api.onEnter();
+        api.onEnter(surveyRequested);
         intro.remove();
       }
     };
     setTimeout(() => { raf = requestAnimationFrame(dloop); }, 200);
   }
   go.onclick = enter;
+  if (survey) survey.onclick = event => enter(event, true);
 
   // 测试钩子：直接绘制某一消散进度帧（慢渲染环境下用于验证视觉效果）
   window.__dissolveTo = (k) => {

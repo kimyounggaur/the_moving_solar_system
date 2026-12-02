@@ -1,0 +1,32 @@
+{
+  "viewport": "390x844 DPR1 Chromium SwiftShader reduced-motion",
+  "cycles": 20,
+  "before": {
+    "Texture": 23,
+    "Framebuffer": 6,
+    "Buffer": 147,
+    "Program": 18,
+    "VertexArray": 52
+  },
+  "after": {
+    "Texture": 23,
+    "Framebuffer": 6,
+    "Buffer": 147,
+    "Program": 18,
+    "VertexArray": 52
+  },
+  "delta": {
+    "Texture": 0,
+    "Framebuffer": 0,
+    "Buffer": 0,
+    "Program": 0,
+    "VertexArray": 0
+  },
+  "frameIntervals": {
+    "samples": 88,
+    "medianMs": 16.700000000000728,
+    "p95Ms": 33.30000000000291
+  },
+  "contextLossFallback": true,
+  "errors": []
+}

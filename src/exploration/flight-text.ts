@@ -1,0 +1,17 @@
+export const FLIGHT_TEXT = {
+  title:'탐사 비행', back:'기존 탐험으로 복귀', tools:'탐사 장비', closeTools:'비행 복귀',
+  target:'천체 선택', approach:'관측 위치로 이동', journal:'관측일지 · 미션',
+  range:'표면까지', loading:'탐사 장면 준비 중…', ready:'관측 가능', far:'접근 필요', selectTool:'장비를 선택하세요.',
+  static:'고정 관측점 · 3D 대체 화면', staticReason:'이 화면에서는 위치를 선택해 같은 관측 근거를 기록할 수 있어요.',
+  model:'교육용 모형', pause:'공전 정지', resume:'공전 시작',
+  forward:'전진', backAxis:'후진', left:'좌회전', right:'우회전', up:'상승', down:'하강',
+  options:'조작 안내', instruction:'1~4 시점 · 방향키 비행 · Space 상승 · Shift 하강 · I 장비 · R 촬영/스캔 · P 저장 · Esc 닫기',
+  saved:'일지에 저장됨', sessionSaved:'이번 수업 동안만 보관 (브라우저 저장 불가)',
+  failed:'저장하지 못했어요. 결과를 유지했으니 다시 시도하세요.',
+  cancelled:'관측 조건이 달라졌어요. 다시 스캔해 주세요.',
+  captureFailed:'사진을 생성할 수 없어요. 다시 촬영해 주세요.',
+  scanning:'관측 중', result:'관측 결과', paused:'정지',
+  cameraNames:['조종석','가까이','멀리','자유'] as const,
+  exitConfirm:'탐사 나가기', labelDistance:'가상 거리 U · 표시 모형의 거리',
+  hypothesis:'가설 재현 · 위치와 빈도 미확인',
+};

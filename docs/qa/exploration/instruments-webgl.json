@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-02T08:22:36.739Z",
+  "url": "http://127.0.0.1:4203",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl-instruments": {
+      "durationMs": 50459,
+      "outcome": {
+        "instruments": [
+          {
+            "name": "gravity",
+            "kind": "physical_calculation",
+            "values": 21,
+            "photoBytes": 598293
+          },
+          {
+            "name": "spectrometer",
+            "kind": "education_model",
+            "values": 41,
+            "photoBytes": 183076
+          },
+          {
+            "name": "particle",
+            "kind": "education_model",
+            "values": 30,
+            "photoBytes": 1117651
+          },
+          {
+            "name": "optical",
+            "kind": "education_model",
+            "values": 0,
+            "photoBytes": 707665
+          },
+          {
+            "name": "radar",
+            "kind": "education_model",
+            "values": 32,
+            "photoBytes": 473501
+          },
+          {
+            "name": "thermal",
+            "kind": "education_model",
+            "values": 1,
+            "photoBytes": 434000
+          },
+          {
+            "name": "magnetometer",
+            "kind": "education_model",
+            "values": 3,
+            "photoBytes": 478853
+          }
+        ]
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

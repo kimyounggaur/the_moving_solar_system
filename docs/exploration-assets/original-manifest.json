@@ -1,0 +1,2178 @@
+{
+  "version": "1.0",
+  "date": "2026-12-02",
+  "assetCount": 31,
+  "modelFormat": "glTF 2.0 binary",
+  "assets": [
+    {
+      "id": "optical_camera",
+      "titleKo": "광학 카메라",
+      "category": "instrument",
+      "purposeKo": "조준·확대·촬영",
+      "model": "models/optical_camera.glb",
+      "preview": "previews/optical_camera.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        205,
+        267,
+        1136,
+        1054
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 21988,
+        "vertices": 25468,
+        "mesh_primitives": 14,
+        "materials": 9,
+        "embedded_images": 0,
+        "nodes": [
+          "Optical_mount__Brushed gold thermal trim",
+          "Optical_mount__Carbon black baffle",
+          "Optical_mount__Graphite anodized housing",
+          "Optical_mount__Graphite engraved markings",
+          "Optical_mount__Ivory ceramic coated aluminium",
+          "Optical_mount__Machined pale alloy",
+          "Optical_pitch_head__Brushed gold thermal trim",
+          "Optical_pitch_head__Carbon black baffle",
+          "Optical_pitch_head__Coated optical element",
+          "Optical_pitch_head__Cyan status illumination",
+          "Optical_pitch_head__Graphite anodized housing",
+          "Optical_pitch_head__Ivory ceramic coated aluminium",
+          "Optical_pitch_head__Machined pale alloy",
+          "Optical_pitch_head__White panel markings",
+          "Optical_pitch_head",
+          "Optical_mount"
+        ],
+        "animation_clips": [],
+        "bytes": 962740,
+        "sha256": "ed626ad993e920b85419d5558c0a9828cc6efa4df5827285ec09561d0f4534be"
+      },
+      "icon": "icons/optical_camera.png",
+      "browserQA": {
+        "file": "optical_camera.glb",
+        "ok": true,
+        "triangles": 21988,
+        "meshes": 14,
+        "materials": 9,
+        "dimensions": [
+          2.533,
+          1.9475,
+          2.5895
+        ],
+        "animations": [],
+        "screenPixels": 24052,
+        "drawCalls": 14
+      }
+    },
+    {
+      "id": "thermal_imager",
+      "titleKo": "열화상 카메라",
+      "category": "instrument",
+      "purposeKo": "열점·낮/밤 비교",
+      "model": "models/thermal_imager.glb",
+      "preview": "previews/thermal_imager.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        154,
+        187,
+        1144,
+        1111
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 17748,
+        "vertices": 20396,
+        "mesh_primitives": 16,
+        "materials": 11,
+        "embedded_images": 0,
+        "nodes": [
+          "Thermal_mount__Brushed gold thermal trim",
+          "Thermal_mount__Carbon black baffle",
+          "Thermal_mount__Graphite anodized housing",
+          "Thermal_mount__Graphite engraved markings",
+          "Thermal_mount__Ivory ceramic coated aluminium",
+          "Thermal_mount__Machined pale alloy",
+          "Thermal_sensor_head__Brushed gold thermal trim",
+          "Thermal_sensor_head__Carbon black baffle",
+          "Thermal_sensor_head__Coated optical element",
+          "Thermal_sensor_head__Copper heat conductor",
+          "Thermal_sensor_head__Cyan status illumination",
+          "Thermal_sensor_head__Graphite anodized housing",
+          "Thermal_sensor_head__IR germanium optical element",
+          "Thermal_sensor_head__Ivory ceramic coated aluminium",
+          "Thermal_sensor_head__Machined pale alloy",
+          "Thermal_sensor_head__White panel markings",
+          "Thermal_sensor_head",
+          "Thermal_mount"
+        ],
+        "animation_clips": [],
+        "bytes": 770772,
+        "sha256": "8fb343bb47324d01ffa12856d5a0d4c6360851c43f62c3f0e015eea872a05f39"
+      },
+      "icon": "icons/thermal_imager.png",
+      "browserQA": {
+        "file": "thermal_imager.glb",
+        "ok": true,
+        "triangles": 17748,
+        "meshes": 16,
+        "materials": 11,
+        "dimensions": [
+          2.35,
+          1.8,
+          2.097
+        ],
+        "animations": [],
+        "screenPixels": 27483,
+        "drawCalls": 16
+      }
+    },
+    {
+      "id": "radar_altimeter",
+      "titleKo": "레이더 고도계",
+      "category": "instrument",
+      "purposeKo": "표면/단면 신호",
+      "model": "models/radar_altimeter.glb",
+      "preview": "previews/radar_altimeter.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        178,
+        157,
+        1068,
+        1164
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 25412,
+        "vertices": 33705,
+        "mesh_primitives": 14,
+        "materials": 8,
+        "embedded_images": 0,
+        "nodes": [
+          "Radar_deployable_array__Brushed gold thermal trim",
+          "Radar_deployable_array__Carbon black baffle",
+          "Radar_deployable_array__Copper heat conductor",
+          "Radar_deployable_array__Graphite anodized housing",
+          "Radar_deployable_array__Graphite engraved markings",
+          "Radar_deployable_array__Ivory ceramic coated aluminium",
+          "Radar_deployable_array__Machined pale alloy",
+          "Radar_deployable_array",
+          "Radar_mount__Brushed gold thermal trim",
+          "Radar_mount__Carbon black baffle",
+          "Radar_mount__Cyan status illumination",
+          "Radar_mount__Graphite anodized housing",
+          "Radar_mount__Graphite engraved markings",
+          "Radar_mount__Ivory ceramic coated aluminium",
+          "Radar_mount__Machined pale alloy",
+          "Radar_mount"
+        ],
+        "animation_clips": [],
+        "bytes": 1246904,
+        "sha256": "70989217065e322732356729b44dc33e84fe9fd980e514b462fd6daf857bee51"
+      },
+      "icon": "icons/radar_altimeter.png",
+      "browserQA": {
+        "file": "radar_altimeter.glb",
+        "ok": true,
+        "triangles": 25412,
+        "meshes": 14,
+        "materials": 8,
+        "dimensions": [
+          2.7,
+          2.8548,
+          2.0785
+        ],
+        "animations": [],
+        "screenPixels": 26600,
+        "drawCalls": 14
+      }
+    },
+    {
+      "id": "spectrometer",
+      "titleKo": "분광기",
+      "category": "instrument",
+      "purposeKo": "파장별 신호 비교",
+      "model": "models/spectrometer.glb",
+      "preview": "previews/spectrometer.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        173,
+        249,
+        1164,
+        1073
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 23592,
+        "vertices": 32794,
+        "mesh_primitives": 33,
+        "materials": 12,
+        "embedded_images": 0,
+        "nodes": [
+          "Mounting_plate",
+          "Mounting_rail_-1",
+          "Mounting_hole_recess",
+          "Mounting_hole_recess.001",
+          "Mounting_rail_1",
+          "Mounting_hole_recess.002",
+          "Mounting_hole_recess.003",
+          "Lower_bumper_-1",
+          "Lower_bumper_1",
+          "Optical_bench_housing",
+          "Thermal_shell",
+          "Instrument_face",
+          "Front_recess",
+          "Entrance_collimator",
+          "Collimator_outer_flange",
+          "Slit_glass_guard",
+          "Slit_mask",
+          "Optical_entrance_slit",
+          "Fastener_assembly",
+          "Slot_assembly",
+          "Display_bezel",
+          "Display_glass",
+          "Display_grid_assembly",
+          "Illustrative_spectral_curve",
+          "Readout_label",
+          "Operation_indicator_assembly",
+          "Optical_radiator_panel",
+          "Radiator_fin_assembly",
+          "Grating_module",
+          "Grating_foil_stripe_assembly",
+          "Side_vent_assembly",
+          "Model_legend"
+        ],
+        "animation_clips": [],
+        "bytes": 1214528,
+        "sha256": "77543e9b39d93f6b2fd2c7a96782065b1152d066d0d813b50104f6aa562b08f6"
+      },
+      "icon": "icons/spectrometer.png",
+      "browserQA": {
+        "file": "spectrometer.glb",
+        "ok": true,
+        "triangles": 23592,
+        "meshes": 33,
+        "materials": 12,
+        "dimensions": [
+          2.53,
+          1.808,
+          2.0625
+        ],
+        "animations": [],
+        "screenPixels": 24610,
+        "drawCalls": 33
+      }
+    },
+    {
+      "id": "magnetometer",
+      "titleKo": "자기장 탐지기",
+      "category": "instrument",
+      "purposeKo": "우주선 위치의 벡터",
+      "model": "models/magnetometer.glb",
+      "preview": "previews/magnetometer.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        113,
+        434,
+        1107,
+        866
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 21048,
+        "vertices": 26754,
+        "mesh_primitives": 48,
+        "materials": 9,
+        "embedded_images": 0,
+        "nodes": [
+          "Mounting_plate",
+          "Mounting_rail_-1",
+          "Mounting_hole_recess",
+          "Mounting_hole_recess.001",
+          "Mounting_rail_1",
+          "Mounting_hole_recess.002",
+          "Mounting_hole_recess.003",
+          "Lower_bumper_-1",
+          "Lower_bumper_1",
+          "Processing_chassis",
+          "Processing_cover",
+          "Controller_face",
+          "Display_bezel",
+          "Display_glass",
+          "Display_crosshair_x",
+          "Display_crosshair_z",
+          "Illustrative_wave",
+          "Controller_legend",
+          "Boom_mount",
+          "Boom_hinge_axle",
+          "Boom_inner_segment",
+          "Boom_extension",
+          "Boom_rib_assembly",
+          "Signal_harness",
+          "Sensor_base",
+          "Fluxgate_axis_1",
+          "Sensor_endcap_0_-1",
+          "Sensor_golden_band_0_-1",
+          "Sensor_endcap_0_1",
+          "Sensor_golden_band_0_1",
+          "Fluxgate_axis_2",
+          "Sensor_endcap_1_-1",
+          "Sensor_golden_band_1_-1",
+          "Sensor_endcap_1_1",
+          "Sensor_golden_band_1_1",
+          "Fluxgate_axis_3",
+          "Sensor_endcap_2_-1",
+          "Sensor_golden_band_2_-1",
+          "Sensor_endcap_2_1",
+          "Sensor_golden_band_2_1",
+          "Triaxial_sensor_core",
+          "Sensitive_axis_tip_0",
+          "Sensitive_axis_tip_1",
+          "Sensitive_axis_tip_2",
+          "Thermal_spreader_assembly",
+          "Fastener_assembly",
+          "Slot_assembly",
+          "Model_legend"
+        ],
+        "animation_clips": [],
+        "bytes": 975036,
+        "sha256": "e48985c3ce0dfb447fb84460d77e95c26f6096e9f7a2870401a9f102d1785952"
+      },
+      "icon": "icons/magnetometer.png",
+      "browserQA": {
+        "file": "magnetometer.glb",
+        "ok": true,
+        "triangles": 21048,
+        "meshes": 48,
+        "materials": 9,
+        "dimensions": [
+          3.9825,
+          1.2125,
+          1.682
+        ],
+        "animations": [],
+        "screenPixels": 6484,
+        "drawCalls": 48
+      }
+    },
+    {
+      "id": "particle_detector",
+      "titleKo": "입자 탐지기",
+      "category": "instrument",
+      "purposeKo": "태양풍과 포획 입자",
+      "model": "models/particle_detector.glb",
+      "preview": "previews/particle_detector.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        145,
+        251,
+        1150,
+        1160
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 30380,
+        "vertices": 41488,
+        "mesh_primitives": 39,
+        "materials": 9,
+        "embedded_images": 0,
+        "nodes": [
+          "Mounting_plate",
+          "Mounting_rail_-1",
+          "Mounting_hole_recess",
+          "Mounting_hole_recess.001",
+          "Mounting_rail_1",
+          "Mounting_hole_recess.002",
+          "Mounting_hole_recess.003",
+          "Lower_bumper_-1",
+          "Lower_bumper_1",
+          "Electronics_base",
+          "Electronics_face",
+          "Display_bezel",
+          "Display_glass",
+          "Illustrative_energy_bin_assembly",
+          "Acquisition_indicator_assembly",
+          "Detector_base",
+          "Detector_drum",
+          "Detector_cap",
+          "Intake_bezel_1",
+          "Entrance_recess_1",
+          "Intake_grid_assembly",
+          "Intake_bezel_2",
+          "Entrance_recess_2",
+          "Intake_bezel_3",
+          "Entrance_recess_3",
+          "Intake_bezel_4",
+          "Entrance_recess_4",
+          "Intake_bezel_5",
+          "Entrance_recess_5",
+          "Intake_bezel_6",
+          "Entrance_recess_6",
+          "Top_aperture_mount",
+          "Top_entrance_recess",
+          "Entrance_concentric_grid_assembly",
+          "Top_grid_spoke_assembly",
+          "Fastener_assembly",
+          "Slot_assembly",
+          "Model_legend"
+        ],
+        "animation_clips": [],
+        "bytes": 1526012,
+        "sha256": "c2bac1c243295df7914283c63bcc0605395bc4cfb0a6c5e21611ef9b61c50cf6"
+      },
+      "icon": "icons/particle_detector.png",
+      "browserQA": {
+        "file": "particle_detector.glb",
+        "ok": true,
+        "triangles": 30380,
+        "meshes": 39,
+        "materials": 9,
+        "dimensions": [
+          2.1,
+          1.762,
+          1.709
+        ],
+        "animations": [],
+        "screenPixels": 24614,
+        "drawCalls": 39
+      }
+    },
+    {
+      "id": "gravity_explorer",
+      "titleKo": "중력 관측기",
+      "category": "instrument",
+      "purposeKo": "물리 고도 지정과 학습 실험",
+      "model": "models/gravity_explorer.glb",
+      "preview": "previews/gravity_explorer.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        118,
+        240,
+        1164,
+        1104
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 19616,
+        "vertices": 20979,
+        "mesh_primitives": 40,
+        "materials": 8,
+        "embedded_images": 0,
+        "nodes": [
+          "Mounting_plate",
+          "Mounting_rail_-1",
+          "Mounting_hole_recess",
+          "Mounting_hole_recess.001",
+          "Mounting_rail_1",
+          "Mounting_hole_recess.002",
+          "Mounting_hole_recess.003",
+          "Lower_bumper_-1",
+          "Lower_bumper_1",
+          "Experiment_electronics",
+          "Electronics_cover",
+          "Readout_console",
+          "Display_bezel",
+          "Display_glass",
+          "Display_crosshair_x",
+          "Display_crosshair_z",
+          "Illustrative_wave",
+          "Status_indicator_assembly",
+          "Sensor_support_foot_assembly",
+          "Sensor_support_column_assembly",
+          "Column_endcap_assembly",
+          "Upper_brace_assembly",
+          "Sensor_upper_crossmember",
+          "Proof_mass_outer_frame",
+          "Orthogonal_secondary_frame",
+          "Equatorial_pickoff_frame",
+          "Outer_axis_trunnion",
+          "Axis_endcap",
+          "Outer_axis_trunnion.001",
+          "Axis_endcap.001",
+          "Inner_pickoff_sensor",
+          "Inner_pickoff_sensor.001",
+          "Proof_mass",
+          "Isolation_flexure",
+          "Isolation_flexure.001",
+          "Isolation_flexure.002",
+          "Isolation_flexure.003",
+          "Fastener_assembly",
+          "Slot_assembly",
+          "Model_legend"
+        ],
+        "animation_clips": [],
+        "bytes": 805924,
+        "sha256": "f0aa6479e1284d486ba96784aa5242d56cde1a9d1f1b38a7552de3448dd8724f"
+      },
+      "icon": "icons/gravity_explorer.png",
+      "browserQA": {
+        "file": "gravity_explorer.glb",
+        "ok": true,
+        "triangles": 19616,
+        "meshes": 40,
+        "materials": 8,
+        "dimensions": [
+          2.42,
+          1.675,
+          2.042
+        ],
+        "animations": [],
+        "screenPixels": 22297,
+        "drawCalls": 40
+      }
+    },
+    {
+      "id": "gravity_drop_rig",
+      "titleKo": "낙하 실험 장치",
+      "category": "experiment",
+      "purposeKo": "동일 높이·초기 속도 비교",
+      "model": "models/gravity_drop_rig.glb",
+      "preview": "previews/gravity_drop_rig.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        181,
+        155,
+        1099,
+        1154
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 22864,
+        "vertices": 21940,
+        "mesh_primitives": 54,
+        "materials": 7,
+        "embedded_images": 0,
+        "nodes": [
+          "Base.chassis",
+          "Base.deck",
+          "Deck.bolt",
+          "Deck.bolt.001",
+          "Deck.bolt.002",
+          "Deck.bolt.003",
+          "Foot",
+          "Foot.001",
+          "Foot.002",
+          "Foot.003",
+          "Tower.column",
+          "Tower.channel",
+          "Scale.tick",
+          "Scale.tick.001",
+          "Scale.tick.002",
+          "Scale.tick.003",
+          "Scale.tick.004",
+          "Scale.tick.005",
+          "Scale.tick.006",
+          "Scale.tick.007",
+          "Scale.tick.008",
+          "Scale.tick.009",
+          "Back.brace",
+          "Tower.column.001",
+          "Tower.channel.001",
+          "Scale.tick.010",
+          "Scale.tick.011",
+          "Scale.tick.012",
+          "Scale.tick.013",
+          "Scale.tick.014",
+          "Scale.tick.015",
+          "Scale.tick.016",
+          "Scale.tick.017",
+          "Scale.tick.018",
+          "Scale.tick.019",
+          "Back.brace.001",
+          "Top.crossbeam",
+          "Top.releaseHousing",
+          "Release.holder",
+          "Release.collar",
+          "Top.status",
+          "Landing.target",
+          "Landing.impactRing",
+          "Landing.innerRing",
+          "TestMass.band",
+          "TestMass.band.001",
+          "TestMass.animate_position",
+          "Console.bezel",
+          "Console.screen",
+          "Console.signal",
+          "Console.signal.001",
+          "Console.signal.002",
+          "Mode.button",
+          "Mode.button.001"
+        ],
+        "animation_clips": [
+          "ExampleDrop_visual_only"
+        ],
+        "bytes": 814156,
+        "sha256": "ffa1da731734db050f73aa4c1a16e40f8135efcfcf840d8af5a8970371a83566"
+      },
+      "browserQA": {
+        "file": "gravity_drop_rig.glb",
+        "ok": true,
+        "triangles": 22864,
+        "meshes": 54,
+        "materials": 7,
+        "dimensions": [
+          2.55,
+          2.495,
+          1.65
+        ],
+        "animations": [
+          {
+            "name": "ExampleDrop_visual_only",
+            "seconds": 2.417
+          }
+        ],
+        "screenPixels": 18774,
+        "drawCalls": 54
+      }
+    },
+    {
+      "id": "gravity_test_mass",
+      "titleKo": "동일 조건 시험 질량",
+      "category": "experiment",
+      "purposeKo": "별도 실험 물체",
+      "model": "models/gravity_test_mass.glb",
+      "preview": "previews/gravity_test_mass.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        217,
+        224,
+        807,
+        800
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 8576,
+        "vertices": 4678,
+        "mesh_primitives": 4,
+        "materials": 2,
+        "embedded_images": 0,
+        "nodes": [
+          "ReferenceMass",
+          "ReferenceMass.calibration_band_0",
+          "ReferenceMass.calibration_band_1",
+          "ReferenceMass.calibration_band_2"
+        ],
+        "animation_clips": [],
+        "bytes": 186756,
+        "sha256": "c4c7e7a757027f8da3d9e037cd1aa6326f6dfe8669cd03ca1dda29ee13ea50d1"
+      },
+      "browserQA": {
+        "file": "gravity_test_mass.glb",
+        "ok": true,
+        "triangles": 8576,
+        "meshes": 4,
+        "materials": 2,
+        "dimensions": [
+          0.82,
+          0.82,
+          0.82
+        ],
+        "animations": [],
+        "screenPixels": 21821,
+        "drawCalls": 4
+      }
+    },
+    {
+      "id": "observation_reticle",
+      "titleKo": "관측 조준 표식",
+      "category": "overlay",
+      "purposeKo": "빌보드 혹은 화면조준",
+      "model": "models/observation_reticle.glb",
+      "preview": "previews/observation_reticle.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        87,
+        88,
+        937,
+        936
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 1964,
+        "vertices": 1979,
+        "mesh_primitives": 13,
+        "materials": 3,
+        "embedded_images": 0,
+        "nodes": [
+          "Target.arc_0",
+          "Target.tick_0",
+          "Target.arc_1",
+          "Target.tick_1",
+          "Target.arc_2",
+          "Target.tick_2",
+          "Target.arc_3",
+          "Target.tick_3",
+          "Corner_0",
+          "Corner_1",
+          "Corner_2",
+          "Corner_3",
+          "Target.center"
+        ],
+        "animation_clips": [],
+        "bytes": 80332,
+        "sha256": "fb8f9a2e10b89130091b4b5883087aadc53f172ab92431aeb22a992b9c918bf3"
+      },
+      "browserQA": {
+        "file": "observation_reticle.glb",
+        "ok": true,
+        "triangles": 1964,
+        "meshes": 13,
+        "materials": 3,
+        "dimensions": [
+          1.76,
+          0.0418,
+          1.76
+        ],
+        "animations": [],
+        "screenPixels": 885,
+        "drawCalls": 13
+      }
+    },
+    {
+      "id": "radar_echo_visual",
+      "titleKo": "레이더 반사 개념 모형",
+      "category": "overlay",
+      "purposeKo": "송신·반사·수신 레이어",
+      "model": "models/radar_echo_visual.glb",
+      "preview": "previews/radar_echo_visual.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        117,
+        238,
+        906,
+        927
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 15996,
+        "vertices": 12032,
+        "mesh_primitives": 24,
+        "materials": 7,
+        "embedded_images": 0,
+        "nodes": [
+          "Surface.reference_plane",
+          "Grid.u",
+          "Grid.v",
+          "Grid.u.001",
+          "Grid.v.001",
+          "Grid.u.002",
+          "Grid.v.002",
+          "Grid.u.003",
+          "Grid.v.003",
+          "Grid.u.004",
+          "Grid.v.004",
+          "Surface.hit_point",
+          "TransmitPulse.00",
+          "ReturnPulse.00",
+          "TransmitPulse.01",
+          "ReturnPulse.01",
+          "TransmitPulse.02",
+          "ReturnPulse.02",
+          "Transmit.axis",
+          "Pulse.arrow",
+          "Pulse.arrow.001",
+          "Instrument.transceiver",
+          "Instrument.aperture",
+          "Instrument.rim"
+        ],
+        "animation_clips": [],
+        "bytes": 428172,
+        "sha256": "6dcda3b9d5a801dc44c0fe283622d3af80a1918af4c92c8c679de06c11bf6d55"
+      },
+      "browserQA": {
+        "file": "radar_echo_visual.glb",
+        "ok": true,
+        "triangles": 15996,
+        "meshes": 24,
+        "materials": 7,
+        "dimensions": [
+          2.6,
+          2.475,
+          2.6
+        ],
+        "animations": [],
+        "screenPixels": 17541,
+        "drawCalls": 24
+      }
+    },
+    {
+      "id": "lunar_crater",
+      "titleKo": "달 크레이터",
+      "category": "terrain",
+      "purposeKo": "가장자리와 바닥 조준",
+      "model": "models/lunar_crater.glb",
+      "preview": "previews/lunar_crater.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        105,
+        217,
+        919,
+        837
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 40302,
+        "vertices": 52007,
+        "mesh_primitives": 3,
+        "materials": 3,
+        "embedded_images": 0,
+        "nodes": [
+          "LunarRegolith_Surface",
+          "LunarRegolith_CutEdge",
+          "ImpactEjecta",
+          "Target_CraterFloor",
+          "Target_RimA",
+          "Target_RimB"
+        ],
+        "animation_clips": [],
+        "bytes": 2117520,
+        "sha256": "1390b47596429257b9cabddabcb3d6213b8b46ff5fbc598b32ddc932cdb72d6b"
+      },
+      "browserQA": {
+        "file": "lunar_crater.glb",
+        "ok": true,
+        "triangles": 40302,
+        "meshes": 3,
+        "materials": 3,
+        "dimensions": [
+          5.4,
+          1.1838,
+          4.6
+        ],
+        "animations": [],
+        "screenPixels": 15778,
+        "drawCalls": 3
+      }
+    },
+    {
+      "id": "venus_radar_terrain",
+      "titleKo": "금성 레이더 지형",
+      "category": "terrain",
+      "purposeKo": "구름 아래 고도 단면 예시",
+      "model": "models/venus_radar_terrain.glb",
+      "preview": "previews/venus_radar_terrain.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        105,
+        248,
+        919,
+        823
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 30590,
+        "vertices": 17505,
+        "mesh_primitives": 11,
+        "materials": 4,
+        "embedded_images": 0,
+        "nodes": [
+          "Venus_RidgedTerrain",
+          "VenusBasalt_CutEdge",
+          "RadarSample_01",
+          "RadarSample_02",
+          "RadarSample_03",
+          "RadarSample_04",
+          "RadarSample_05",
+          "RadarSample_06",
+          "RadarSample_07",
+          "RadarSample_08",
+          "RadarSample_09",
+          "RadarSample_10",
+          "RadarSample_11",
+          "RadarSample_12",
+          "RadarSample_13",
+          "RadarSample_14",
+          "RadarSample_15",
+          "RadarSample_16",
+          "RadarSample_17",
+          "RadarSample_18",
+          "RadarSample_19",
+          "RadarSample_20",
+          "RadarSample_21",
+          "RadarSample_22",
+          "RadarSample_23",
+          "RadarSample_24",
+          "RadarSample_25",
+          "RadarSample_26",
+          "RadarSample_27",
+          "RadarSample_28",
+          "RadarSample_29",
+          "RadarSample_30",
+          "RadarSample_31",
+          "RadarSample_32",
+          "RadarTrack_Illustrative",
+          "RadarPoint_01",
+          "RadarPoint_05",
+          "RadarPoint_09",
+          "RadarPoint_13",
+          "RadarPoint_17",
+          "RadarPoint_21",
+          "RadarPoint_25",
+          "RadarPoint_29"
+        ],
+        "animation_clips": [],
+        "bytes": 817420,
+        "sha256": "60a5621c751bbf7af113b0de49195bdc428537484fd955e46f171cf40522f33d"
+      },
+      "browserQA": {
+        "file": "venus_radar_terrain.glb",
+        "ok": true,
+        "triangles": 30590,
+        "meshes": 11,
+        "materials": 4,
+        "dimensions": [
+          5.4,
+          1.3009,
+          4.6
+        ],
+        "animations": [],
+        "screenPixels": 15953,
+        "drawCalls": 11
+      }
+    },
+    {
+      "id": "io_hotspot_terrain",
+      "titleKo": "이오 화산 열점",
+      "category": "terrain",
+      "purposeKo": "열점·주변 대조 위치",
+      "model": "models/io_hotspot_terrain.glb",
+      "preview": "previews/io_hotspot_terrain.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        105,
+        264,
+        919,
+        790
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 36922,
+        "vertices": 36585,
+        "mesh_primitives": 16,
+        "materials": 5,
+        "embedded_images": 0,
+        "nodes": [
+          "Io_SulfurRichSurface",
+          "IoRock_CutEdge",
+          "HotspotFissure_01",
+          "HotspotFissure_Branch_1",
+          "HotspotFissure_02",
+          "HotspotFissure_03",
+          "HotspotFissure_Branch_3",
+          "HotspotFissure_04",
+          "HotspotFissure_05",
+          "HotspotFissure_Branch_5",
+          "HotspotFissure_06",
+          "HotspotFissure_07",
+          "HotspotFissure_Branch_7",
+          "HotspotFissure_08",
+          "IncandescentLavaPool",
+          "SulfurousRockFragments",
+          "Target_VolcanicHotspot",
+          "Target_ControlSample"
+        ],
+        "animation_clips": [],
+        "bytes": 1535180,
+        "sha256": "6b1ab2f42b5f34886c2953714d3e04cd9d31a90e1aab947ed820dfb0b7b9a19a"
+      },
+      "browserQA": {
+        "file": "io_hotspot_terrain.glb",
+        "ok": true,
+        "triangles": 36922,
+        "meshes": 16,
+        "materials": 5,
+        "dimensions": [
+          5.3,
+          0.9732,
+          4.6
+        ],
+        "animations": [],
+        "screenPixels": 15020,
+        "drawCalls": 16
+      }
+    },
+    {
+      "id": "europa_ice_cutaway",
+      "titleKo": "유로파 얼음층 단면",
+      "category": "terrain",
+      "purposeKo": "가정한 층 구조 및 균열",
+      "model": "models/europa_ice_cutaway.glb",
+      "preview": "previews/europa_ice_cutaway.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        106,
+        230,
+        919,
+        806
+      ],
+      "evidenceKind": "hypothesis_reconstruction",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 42304,
+        "vertices": 28774,
+        "mesh_primitives": 8,
+        "materials": 8,
+        "embedded_images": 0,
+        "nodes": [
+          "Europa_FracturedIce",
+          "Conceptual_ShallowIcyCrust",
+          "Conceptual_DeepIce",
+          "Conceptual_PossibleLiquidInterface",
+          "Conceptual_DeepReference",
+          "Conceptual_IceLaminate",
+          "Conceptual_IceLaminate.001",
+          "Conceptual_IceLaminate.002",
+          "Target_IceSurface",
+          "Target_HypothesisFissure"
+        ],
+        "animation_clips": [],
+        "bytes": 1269664,
+        "sha256": "23e70a21da12dba09aefe25308f576ad275ac32a4bc041dc5334c08fe99447f5"
+      },
+      "browserQA": {
+        "file": "europa_ice_cutaway.glb",
+        "ok": true,
+        "triangles": 42304,
+        "meshes": 8,
+        "materials": 8,
+        "dimensions": [
+          5.2,
+          2.0798,
+          4.417
+        ],
+        "animations": [],
+        "screenPixels": 22468,
+        "drawCalls": 8
+      }
+    },
+    {
+      "id": "enceladus_south_pole",
+      "titleKo": "엔셀라두스 남극 균열",
+      "category": "terrain",
+      "purposeKo": "타이거 스트라이프 예시",
+      "model": "models/enceladus_south_pole.glb",
+      "preview": "previews/enceladus_south_pole.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        105,
+        275,
+        919,
+        845
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 45572,
+        "vertices": 53569,
+        "mesh_primitives": 4,
+        "materials": 4,
+        "embedded_images": 0,
+        "nodes": [
+          "Enceladus_IceTigerStripeSurface",
+          "Enceladus_IceEdge",
+          "Enceladus_DeepIceIllustration",
+          "Target_TigerStripe_1",
+          "Target_TigerStripe_2",
+          "Target_TigerStripe_3",
+          "Target_TigerStripe_4",
+          "Target_ColdControl",
+          "ConfirmedPlume_IllustrativeParticles"
+        ],
+        "animation_clips": [],
+        "bytes": 2206760,
+        "sha256": "bf748776844c8efa96319c4ba425e5865fc2cfa1b0f54bc8609da7754f679a11"
+      },
+      "browserQA": {
+        "file": "enceladus_south_pole.glb",
+        "ok": true,
+        "triangles": 45572,
+        "meshes": 4,
+        "materials": 4,
+        "dimensions": [
+          5.3,
+          1.662,
+          4.7
+        ],
+        "animations": [],
+        "screenPixels": 15267,
+        "drawCalls": 4
+      }
+    },
+    {
+      "id": "earth_magnetosphere",
+      "titleKo": "지구 자기권",
+      "category": "field",
+      "purposeKo": "낮 쪽 압축과 밤 쪽 꼬리",
+      "model": "models/earth_magnetosphere.glb",
+      "preview": "previews/earth_magnetosphere.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        111,
+        426,
+        1170,
+        852
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 33298,
+        "vertices": 17258,
+        "mesh_primitives": 7,
+        "materials": 6,
+        "embedded_images": 1,
+        "nodes": [
+          "Earth_Surface_reference",
+          "Magnetopause_boundary_dashed",
+          "Magnetic_field_inner_dipole_loops",
+          "Magnetic_field_night_tail_lobes",
+          "Solar_wind_gold_flow",
+          "Solar_wind_outer_gold_flow",
+          "Solar_wind_arrowheads_outward"
+        ],
+        "animation_clips": [],
+        "bytes": 2041620,
+        "sha256": "c9226151d239ade21bdf4f3353057cc7f06f985382ddd45d45b0f5fcd5ea699a"
+      },
+      "browserQA": {
+        "file": "earth_magnetosphere.glb",
+        "ok": true,
+        "triangles": 33298,
+        "meshes": 7,
+        "materials": 6,
+        "dimensions": [
+          19.217,
+          6.8904,
+          7.8986
+        ],
+        "animations": [],
+        "screenPixels": 1030,
+        "drawCalls": 8
+      }
+    },
+    {
+      "id": "jupiter_magnetic_environment",
+      "titleKo": "목성 자기 환경",
+      "category": "field",
+      "purposeKo": "포획 입자·자기장 방향 모형",
+      "model": "models/jupiter_magnetic_environment.glb",
+      "preview": "previews/jupiter_magnetic_environment.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        276,
+        397,
+        1004,
+        883
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 29688,
+        "vertices": 16307,
+        "mesh_primitives": 7,
+        "materials": 7,
+        "embedded_images": 1,
+        "nodes": [
+          "Jupiter_Surface_reference",
+          "Tilted_magnetic_field_inner",
+          "Tilted_magnetic_field_outer",
+          "Trapped_particle_belt_dashed_paths",
+          "Trapped_particles_inner_energy_band",
+          "Trapped_particles_outer_energy_band",
+          "Tilted_magnetic_axis_guide"
+        ],
+        "animation_clips": [],
+        "bytes": 1201132,
+        "sha256": "73e84d9cadb9638ac43086a588a3df518ed34200eca52ca1184822edd7325312"
+      },
+      "browserQA": {
+        "file": "jupiter_magnetic_environment.glb",
+        "ok": true,
+        "triangles": 29688,
+        "meshes": 7,
+        "materials": 7,
+        "dimensions": [
+          8.1812,
+          5.1185,
+          8.131
+        ],
+        "animations": [],
+        "screenPixels": 2729,
+        "drawCalls": 8
+      }
+    },
+    {
+      "id": "solar_wind_flow",
+      "titleKo": "태양풍 흐름",
+      "category": "field",
+      "purposeKo": "방향 화살촉·가늘어지는 잔상",
+      "model": "models/solar_wind_flow.glb",
+      "preview": "previews/solar_wind_flow.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        142,
+        432,
+        1156,
+        872
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 18258,
+        "vertices": 9355,
+        "mesh_primitives": 5,
+        "materials": 4,
+        "embedded_images": 0,
+        "nodes": [
+          "Solar_wind_gold_tapered_streaks",
+          "Solar_wind_cyan_tapered_streaks",
+          "Solar_wind_faint_history",
+          "Solar_wind_sparse_outward_arrowheads",
+          "Magnetic_field_spiral_blue_no_arrows"
+        ],
+        "animation_clips": [],
+        "bytes": 339172,
+        "sha256": "c50cadd0e925ff20d9641e16a4fb51469bf9cc17b99784824fa8637e3d7b853f"
+      },
+      "browserQA": {
+        "file": "solar_wind_flow.glb",
+        "ok": true,
+        "triangles": 18258,
+        "meshes": 5,
+        "materials": 4,
+        "dimensions": [
+          12.0143,
+          4.1441,
+          5.5889
+        ],
+        "animations": [],
+        "screenPixels": 694,
+        "drawCalls": 6
+      }
+    },
+    {
+      "id": "europa_hypothesis_plume",
+      "titleKo": "유로파 분출 가설",
+      "category": "phenomenon",
+      "purposeKo": "가설 스위치 후 단회 연출",
+      "model": "models/europa_hypothesis_plume.glb",
+      "preview": "previews/europa_hypothesis_plume.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        349,
+        350,
+        813,
+        1089
+      ],
+      "evidenceKind": "hypothesis_reconstruction",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 1280,
+        "vertices": 1560,
+        "mesh_primitives": 3,
+        "materials": 3,
+        "embedded_images": 2,
+        "nodes": [
+          "Hypothesized_diffuse_haze",
+          "Hypothesized_sparse_grains",
+          "Hypothesized_vapor_core",
+          "HypothesisReplayRoot"
+        ],
+        "animation_clips": [
+          "Europa_Possible_Plume_Once_6s"
+        ],
+        "bytes": 114296,
+        "sha256": "89f00b60291ae4f2ef3de5e69efc1fd817e3b2e5ce60b170cda863cd2a6e562b"
+      },
+      "browserQA": {
+        "file": "europa_hypothesis_plume.glb",
+        "ok": true,
+        "triangles": 1280,
+        "meshes": 3,
+        "materials": 3,
+        "dimensions": [
+          1.6551,
+          3.1334,
+          1.6849
+        ],
+        "animations": [
+          {
+            "name": "Europa_Possible_Plume_Once_6s",
+            "seconds": 6
+          }
+        ],
+        "screenPixels": 1874,
+        "drawCalls": 6
+      }
+    },
+    {
+      "id": "enceladus_plume",
+      "titleKo": "엔셀라두스 분출",
+      "category": "phenomenon",
+      "purposeKo": "다중 얼음·수증기 분출 예시",
+      "model": "models/enceladus_plume.glb",
+      "preview": "previews/enceladus_plume.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        286,
+        187,
+        993,
+        1102
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 8640,
+        "vertices": 13504,
+        "mesh_primitives": 3,
+        "materials": 3,
+        "embedded_images": 2,
+        "nodes": [
+          "Enceladus_core_four_stripe_jets",
+          "Enceladus_haze_four_stripe_jets",
+          "Enceladus_ice_particle_grains"
+        ],
+        "animation_clips": [],
+        "bytes": 525464,
+        "sha256": "96760540a1c75f87a53fc41a0ab6290f0b4635e42c3a504703077b8f23cf30de"
+      },
+      "browserQA": {
+        "file": "enceladus_plume.glb",
+        "ok": true,
+        "triangles": 8640,
+        "meshes": 3,
+        "materials": 3,
+        "dimensions": [
+          3.629,
+          4.1284,
+          1.8362
+        ],
+        "animations": [],
+        "screenPixels": 7479,
+        "drawCalls": 6
+      }
+    },
+    {
+      "id": "solar_channel_comparison",
+      "titleKo": "태양 관측 채널 예시",
+      "category": "celestial",
+      "purposeKo": "가시광과 EUV 모형 비교",
+      "model": "models/solar_channel_comparison.glb",
+      "preview": "previews/solar_channel_comparison.png",
+      "previewSize": [
+        1280,
+        1280
+      ],
+      "previewAlphaBounds": [
+        110,
+        408,
+        1170,
+        867
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 41472,
+        "vertices": 22310,
+        "mesh_primitives": 26,
+        "materials": 3,
+        "embedded_images": 2,
+        "nodes": [
+          "sun_visible_model__synthetic_visual",
+          "sun_euv_model__synthetic_visual",
+          "EUV_schematic_arc_0_0",
+          "EUV_schematic_arc_0_1",
+          "EUV_schematic_arc_0_2",
+          "EUV_schematic_arc_0_3",
+          "EUV_schematic_arc_0_4",
+          "EUV_schematic_arc_0_5",
+          "EUV_schematic_arc_1_0",
+          "EUV_schematic_arc_1_1",
+          "EUV_schematic_arc_1_2",
+          "EUV_schematic_arc_1_3",
+          "EUV_schematic_arc_1_4",
+          "EUV_schematic_arc_1_5",
+          "EUV_schematic_arc_2_0",
+          "EUV_schematic_arc_2_1",
+          "EUV_schematic_arc_2_2",
+          "EUV_schematic_arc_2_3",
+          "EUV_schematic_arc_2_4",
+          "EUV_schematic_arc_2_5",
+          "EUV_schematic_arc_3_0",
+          "EUV_schematic_arc_3_1",
+          "EUV_schematic_arc_3_2",
+          "EUV_schematic_arc_3_3",
+          "EUV_schematic_arc_3_4",
+          "EUV_schematic_arc_3_5"
+        ],
+        "animation_clips": [],
+        "bytes": 6484112,
+        "sha256": "12f3729f22fa73c1f8130ef906964615dde4e0f3679a57e000870b8a090e97b7"
+      },
+      "browserQA": {
+        "file": "solar_channel_comparison.glb",
+        "ok": true,
+        "triangles": 41472,
+        "meshes": 26,
+        "materials": 3,
+        "dimensions": [
+          4.64,
+          2,
+          2.1195
+        ],
+        "animations": [],
+        "screenPixels": 8263,
+        "drawCalls": 26
+      }
+    },
+    {
+      "id": "jupiter_optical_globe",
+      "titleKo": "목성 광학 관측",
+      "category": "celestial",
+      "purposeKo": "대적점 탐색용 구면",
+      "model": "models/jupiter_optical_globe.glb",
+      "preview": "previews/jupiter_optical_globe.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        203,
+        222,
+        822,
+        802
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 16128,
+        "vertices": 8383,
+        "mesh_primitives": 1,
+        "materials": 1,
+        "embedded_images": 1,
+        "nodes": [
+          "jupiter_surface"
+        ],
+        "animation_clips": [],
+        "bytes": 2659672,
+        "sha256": "095ce869df407541a4341d5a39ff70bc939a128d010d7348d0d254223c0f58c7"
+      },
+      "browserQA": {
+        "file": "jupiter_optical_globe.glb",
+        "ok": true,
+        "triangles": 16128,
+        "meshes": 1,
+        "materials": 1,
+        "dimensions": [
+          2,
+          1.87,
+          2
+        ],
+        "animations": [],
+        "screenPixels": 21540,
+        "drawCalls": 1
+      }
+    },
+    {
+      "id": "io_globe",
+      "titleKo": "이오",
+      "category": "celestial",
+      "purposeKo": "목성 위성",
+      "model": "models/io_globe.glb",
+      "preview": "previews/io_globe.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        206,
+        206,
+        818,
+        818
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 16128,
+        "vertices": 8383,
+        "mesh_primitives": 1,
+        "materials": 1,
+        "embedded_images": 1,
+        "nodes": [
+          "io_surface"
+        ],
+        "animation_clips": [],
+        "bytes": 2840108,
+        "sha256": "0ae8684f2dad0083e1167752e23df90596a7b14292a71570cc321a8a95a4d8cf"
+      },
+      "browserQA": {
+        "file": "io_globe.glb",
+        "ok": true,
+        "triangles": 16128,
+        "meshes": 1,
+        "materials": 1,
+        "dimensions": [
+          2,
+          2,
+          2
+        ],
+        "animations": [],
+        "screenPixels": 22735,
+        "drawCalls": 1
+      }
+    },
+    {
+      "id": "europa_globe",
+      "titleKo": "유로파",
+      "category": "celestial",
+      "purposeKo": "목성 위성",
+      "model": "models/europa_globe.glb",
+      "preview": "previews/europa_globe.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        240,
+        240,
+        784,
+        784
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 16128,
+        "vertices": 8383,
+        "mesh_primitives": 1,
+        "materials": 1,
+        "embedded_images": 1,
+        "nodes": [
+          "europa_surface"
+        ],
+        "animation_clips": [],
+        "bytes": 3560072,
+        "sha256": "f5c592a552788eb17139920dab4c3210f3ea54452708d82c434055f8e17cf535"
+      },
+      "browserQA": {
+        "file": "europa_globe.glb",
+        "ok": true,
+        "triangles": 16128,
+        "meshes": 1,
+        "materials": 1,
+        "dimensions": [
+          2,
+          2,
+          2
+        ],
+        "animations": [],
+        "screenPixels": 22735,
+        "drawCalls": 1
+      }
+    },
+    {
+      "id": "enceladus_globe",
+      "titleKo": "엔셀라두스",
+      "category": "celestial",
+      "purposeKo": "토성 위성",
+      "model": "models/enceladus_globe.glb",
+      "preview": "previews/enceladus_globe.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        253,
+        253,
+        771,
+        771
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 16128,
+        "vertices": 8383,
+        "mesh_primitives": 1,
+        "materials": 1,
+        "embedded_images": 1,
+        "nodes": [
+          "enceladus_surface"
+        ],
+        "animation_clips": [],
+        "bytes": 3372940,
+        "sha256": "03f75402ae3bfcd6df9cca62bc9b347dd639872e7ed44a5f7aa180f96f576dea"
+      },
+      "browserQA": {
+        "file": "enceladus_globe.glb",
+        "ok": true,
+        "triangles": 16128,
+        "meshes": 1,
+        "materials": 1,
+        "dimensions": [
+          2,
+          2,
+          2
+        ],
+        "animations": [],
+        "screenPixels": 22735,
+        "drawCalls": 1
+      }
+    },
+    {
+      "id": "saturn_ring_scene",
+      "titleKo": "토성 고리",
+      "category": "celestial",
+      "purposeKo": "전체 고리와 띠·틈",
+      "model": "models/saturn_ring_scene.glb",
+      "preview": "previews/saturn_ring_scene.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        206,
+        357,
+        818,
+        667
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 22272,
+        "vertices": 14539,
+        "mesh_primitives": 7,
+        "materials": 2,
+        "embedded_images": 2,
+        "nodes": [
+          "saturn_surface",
+          "saturn_D_ring",
+          "saturn_C_ring",
+          "saturn_B_ring",
+          "saturn_A_ring_inner",
+          "saturn_A_ring_outer",
+          "saturn_F_ring"
+        ],
+        "animation_clips": [],
+        "bytes": 1691532,
+        "sha256": "f593a3f6c56dedfc5cc3e3e674a53bec0e2845cf9c1db1d330fc97d79ddab448"
+      },
+      "browserQA": {
+        "file": "saturn_ring_scene.glb",
+        "ok": true,
+        "triangles": 22272,
+        "meshes": 7,
+        "materials": 2,
+        "dimensions": [
+          4.62,
+          1.804,
+          4.62
+        ],
+        "animations": [],
+        "screenPixels": 9233,
+        "drawCalls": 13
+      }
+    },
+    {
+      "id": "neptune_ring_scene",
+      "titleKo": "해왕성 고리",
+      "category": "celestial",
+      "purposeKo": "희미한 고리와 호 모형",
+      "model": "models/neptune_ring_scene.glb",
+      "preview": "previews/neptune_ring_scene.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        207,
+        358,
+        817,
+        666
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 21248,
+        "vertices": 13513,
+        "mesh_primitives": 6,
+        "materials": 2,
+        "embedded_images": 2,
+        "nodes": [
+          "neptune_surface",
+          "neptune_Galle_ring",
+          "neptune_Le_Verrier_ring",
+          "neptune_Lassell_ring",
+          "neptune_Arago_ring",
+          "neptune_Adams_ring_with_bright_arcs"
+        ],
+        "animation_clips": [],
+        "bytes": 1320128,
+        "sha256": "8a68d68a00a5108af394f6a20eacc1fc72a0459b126260f6b3aa1a01e149ea5b"
+      },
+      "browserQA": {
+        "file": "neptune_ring_scene.glb",
+        "ok": true,
+        "triangles": 21248,
+        "meshes": 6,
+        "materials": 2,
+        "dimensions": [
+          5.13,
+          1.966,
+          5.13
+        ],
+        "animations": [],
+        "screenPixels": 5274,
+        "drawCalls": 11
+      }
+    },
+    {
+      "id": "water_ice_chunk",
+      "titleKo": "물 얼음 입자",
+      "category": "ring_particle",
+      "purposeKo": "토성 고리 근접 예시",
+      "model": "models/water_ice_chunk.glb",
+      "preview": "previews/water_ice_chunk.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        185,
+        283,
+        830,
+        741
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 320,
+        "vertices": 960,
+        "mesh_primitives": 6,
+        "materials": 6,
+        "embedded_images": 0,
+        "nodes": [
+          "water_ice_chunk_mesh"
+        ],
+        "animation_clips": [],
+        "bytes": 38584,
+        "sha256": "e20b5c51b2e59c4f8182fa20457bacbf839140221d151b22f2a37c2aff990551"
+      },
+      "browserQA": {
+        "file": "water_ice_chunk.glb",
+        "ok": true,
+        "triangles": 320,
+        "meshes": 6,
+        "materials": 6,
+        "dimensions": [
+          2.2474,
+          1.4742,
+          1.9747
+        ],
+        "animations": [],
+        "screenPixels": 14291,
+        "drawCalls": 6
+      }
+    },
+    {
+      "id": "rocky_fragment",
+      "titleKo": "암석 조각",
+      "category": "ring_particle",
+      "purposeKo": "고리 혼입물 비교용",
+      "model": "models/rocky_fragment.glb",
+      "preview": "previews/rocky_fragment.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        213,
+        290,
+        810,
+        733
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 320,
+        "vertices": 960,
+        "mesh_primitives": 5,
+        "materials": 5,
+        "embedded_images": 0,
+        "nodes": [
+          "rocky_fragment_mesh"
+        ],
+        "animation_clips": [],
+        "bytes": 37716,
+        "sha256": "a711671640259f62e7ea07db5665d6fac3595f33804e9d38fcd9aad0bb8efc33"
+      },
+      "browserQA": {
+        "file": "rocky_fragment.glb",
+        "ok": true,
+        "triangles": 320,
+        "meshes": 5,
+        "materials": 5,
+        "dimensions": [
+          2.35,
+          1.4998,
+          1.9368
+        ],
+        "animations": [],
+        "screenPixels": 12612,
+        "drawCalls": 5
+      }
+    },
+    {
+      "id": "fine_dust_cluster",
+      "titleKo": "미세 먼지 군집",
+      "category": "ring_particle",
+      "purposeKo": "고리 먼지 모형",
+      "model": "models/fine_dust_cluster.glb",
+      "preview": "previews/fine_dust_cluster.png",
+      "previewSize": [
+        1024,
+        1024
+      ],
+      "previewAlphaBounds": [
+        191,
+        296,
+        856,
+        736
+      ],
+      "evidenceKind": "education_model",
+      "axis": "glTF Y-up",
+      "geometry": {
+        "glb_version": 2,
+        "triangles": 2600,
+        "vertices": 7800,
+        "mesh_primitives": 2,
+        "materials": 2,
+        "embedded_images": 0,
+        "nodes": [
+          "fine_dust_cluster_grains"
+        ],
+        "animation_clips": [],
+        "bytes": 267480,
+        "sha256": "18265bcc75727245b13b7c199609b7cb4148148acd4321831c79011bb3ebda3e"
+      },
+      "browserQA": {
+        "file": "fine_dust_cluster.glb",
+        "ok": true,
+        "triangles": 2600,
+        "meshes": 2,
+        "materials": 2,
+        "dimensions": [
+          1.8539,
+          0.1681,
+          1.3467
+        ],
+        "animations": [],
+        "screenPixels": 1973,
+        "drawCalls": 2
+      }
+    }
+  ],
+  "textures": [
+    {
+      "path": "textures/beam_soft_disc.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "d8e886cf2259823bffd2bc75791de2803b1a4ca61c29bb2133bf4005c3c435d2"
+    },
+    {
+      "path": "textures/earth_schematic_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "c3581141a7314a3c5aa7566194042445a5b7c1e9e270350708633695e8521ace"
+    },
+    {
+      "path": "textures/enceladus_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "7820229b062e2bb23bbb69cc310c686c1011184b898170e576fa1a3df3735421"
+    },
+    {
+      "path": "textures/europa_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "f2490f46282fb6b0102a7cf50710a0374211d239bdac6c7279ec589405e691de"
+    },
+    {
+      "path": "textures/europa_albedo_4k.png",
+      "size": [
+        4096,
+        2048
+      ],
+      "mode": "RGB",
+      "sha256": "0a43f2f747e1b4ee17b69fc5b08baad4506ec146b7ab0f904b5adea1c19485e0"
+    },
+    {
+      "path": "textures/icy_haze_feather.png",
+      "size": [
+        256,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "cb32c3e7932545ebbe2f82bd8684e6786532c2b4910214acb5b1f76ba7f1abfd"
+    },
+    {
+      "path": "textures/icy_plume_alpha.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "9d834b4380f7e72e73a36c0609c29a0418fdd83ad01b6aef46ea8293d456c6a5"
+    },
+    {
+      "path": "textures/icy_plume_feather.png",
+      "size": [
+        256,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "fc7f490ab25e56667ea811769b6a3fc490027975d97f2ec1f27efe9554322b5c"
+    },
+    {
+      "path": "textures/invalid_data_hatch.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "sha256": "7a8b1709f4b4b18eaeb08e5255058c1c95ed4fc645e16798d3c706925cf1676c"
+    },
+    {
+      "path": "textures/io_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "0dfd6f6b90bc38b004b79ffd85a6d3969441b2a224319c42ed4330caccedd652"
+    },
+    {
+      "path": "textures/jupiter_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "2639b4447c2a2af8c4614c497d9701da37f9a4ba57acaee89efbd7b82530c652"
+    },
+    {
+      "path": "textures/neptune_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "05dd701efbf6e0aa6ee955691ecfa946b07ae7625eb6ca43a37e364ecdc29523"
+    },
+    {
+      "path": "textures/neptune_rings_rgba.png",
+      "size": [
+        3072,
+        256
+      ],
+      "mode": "RGBA",
+      "sha256": "6365da5b4701753280928b1f79dcb0ade0b1f984cd19f850c23dd8035a754341"
+    },
+    {
+      "path": "textures/optical_reticle_hud.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGBA",
+      "sha256": "583a987967401f4d88d58500b1029bff3dec86d4d484fb1494939e9c68c4317e"
+    },
+    {
+      "path": "textures/particle_streak.png",
+      "size": [
+        1024,
+        256
+      ],
+      "mode": "RGBA",
+      "sha256": "97cca8fbbcb15cf1b852958534671245266a4781681841a4b637f51123bec982"
+    },
+    {
+      "path": "textures/radar_ring_mask.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "sha256": "e0e5657a1987752288fb431bd8fcf01b5191ffc1e45c76e384e045fcd6dd090c"
+    },
+    {
+      "path": "textures/sample_point_mask.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "sha256": "1d0786b5c8a471cec4566f53d9bfc0c01148d821cc9becc513e2e63e807dce1c"
+    },
+    {
+      "path": "textures/saturn_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "a094286934478362b4a89d657bee4136aabe7afa4e2bc8591137cbffcf7502c4"
+    },
+    {
+      "path": "textures/saturn_rings_rgba.png",
+      "size": [
+        3072,
+        256
+      ],
+      "mode": "RGBA",
+      "sha256": "11d936cd019a431c8ddf6f28e48078f79fd1f3246d5f57d3b0a72363e313e66f"
+    },
+    {
+      "path": "textures/sun_euv_model_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "1d0632f2853cfe529d2b6c77f4eabf508a602535d934abacb607830cd79fa651"
+    },
+    {
+      "path": "textures/sun_visible_model_albedo.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "93fc66f3ed1dc2cee1cee16bf5c43a21f967ee15692e83c81705ded83b5a8965"
+    },
+    {
+      "path": "textures/thermal_relative_lut.png",
+      "size": [
+        1024,
+        64
+      ],
+      "mode": "RGB",
+      "sha256": "382165e3678f3f76f1cb605cdc851addb315893e8b2a744dba1fb2ca2e4e5108"
+    }
+  ]
+}

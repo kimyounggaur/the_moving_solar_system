@@ -1,0 +1,124 @@
+import type { Body, Feature, InstrumentId, Settings, SourceCard, Vec3 } from './types';
+
+const source = (id:string,title:string,provider:string,url:string,description:string,kind:SourceCard['kind']='public_observation',observedAt?:string):SourceCard => ({id,title,provider,url,description,kind,observedAt});
+
+// These cards identify the published evidence or the reference behind the simulation.
+// A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
+export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('saturn-rings','토성의 고리를 구성하는 입자','NASA / Cassini','https://science.nasa.gov/resource/translucent-rings/','분광 관측으로 고리의 주성분이 물얼음임을 확인했다. 화면의 입자 크기와 간격은 모형이다.'),
+  source('earth-magnetosphere','태양풍과 지구 자기권','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양풍에 의해 태양 쪽 자기권이 압축되고 반대쪽 꼬리가 길어진다는 설명 자료. 경계 위치와 세기는 시간에 따라 변한다.'),
+  source('io-jiram','이오의 적외선 열점','NASA / Juno JIRAM','https://science.nasa.gov/photojournal/junos-jiram-captures-hots-spots-on-io/','이오 남극 영역의 적외선 관측. 앱의 열점과 주변 상대 신호는 교육용 예시다.','public_observation','2024-12-27'),
+  source('enceladus-cassini','엔셀라두스 남극의 관측된 분출','NASA / Cassini','https://science.nasa.gov/mission/cassini/science/enceladus/','카시니가 남극 균열의 따뜻한 지형과 얼음·수증기 분출을 여러 차례 관측했다.','public_observation','2005–2017'),
+  source('europa-vapor','유로파 주변 수증기 검출','NASA / Keck','https://science.nasa.gov/missions/europa-clipper/nasa-scientists-confirm-water-vapor-on-europa/','수증기가 검출되었다. 특정 균열의 분출 위치와 반복 빈도를 확정하는 관측 결과로 해석할 수 없다.','public_observation','2016–2017'),
+  source('europa-plumes','유로파 분출 가능성을 조사하는 이유','NASA','https://www.nasa.gov/missions/are-water-plumes-spraying-from-europa-nasas-europa-clipper-is-on-the-case/','분출 증거와 아직 남은 불확실성. 게임 속 분출 장면은 선택적인 가설 재현이다.'),
+  source('europa-reason','얼음층 레이더 REASON','NASA / Europa Clipper','https://science.nasa.gov/mission/europa-clipper/spacecraft-instruments-reason/','전파의 반사와 지연으로 얼음층 구조를 조사하기 위한 장비 소개. 모형의 층 두께는 측정값이 아니다.'),
+  source('europa-mise','유로파의 적외선 분광 장비 MISE','NASA / Europa Clipper','https://science.nasa.gov/mission/europa-clipper/spacecraft-instruments-mise/','반사된 적외선으로 표면 물질을 조사하는 장비 소개. 곡선은 교육용 예시다.'),
+  source('jpl-parameters','행성의 물리 상수와 반지름','NASA / JPL SSD','https://ssd.jpl.nasa.gov/planets/phys_par.html','중력 계산에 사용하는 몸체의 평균 반지름과 물리량 자료.','physical_calculation'),
+  source('jpl-satellites','위성의 중력상수와 평균 반지름','NASA / JPL SSD','https://ssd.jpl.nasa.gov/sats/phys_par/','달 등 위성의 GM과 평균 반지름 자료.','physical_calculation'),
+  source('jpl-gm','행성의 중력상수 GM','NASA / JPL SSD','https://ssd.jpl.nasa.gov/astro_par.html','GM을 SI 단위로 환산하여 중력가속도 계산에 사용한다.','physical_calculation'),
+  source('nasa-fall','진공에서의 자유낙하','NASA / Glenn','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/motion-of-free-falling-object/','초기속도가 0인 짧은 진공 낙하의 교육 실험 조건.','physical_calculation'),
+  source('venus-magellan','금성 표면과 레이더 조사','NASA / Magellan','https://science.nasa.gov/resource/hemispheric-view-of-venus/','금성 표면 지도 제작에 레이더가 쓰였다. 게임 단면은 실제 지도에서 얻은 고도가 아니다.','public_observation','1990–1994'),
+  source('sdo-channels','태양 관측 채널','NASA / SDO','https://sdo.gsfc.nasa.gov/data/','가시광과 극자외선은 서로 다른 파장·관측 기기를 사용한다. 화면은 비교 원리를 설명하는 모형이다.'),
+  source('ice-giants','천왕성·해왕성 대기와 메탄','NASA','https://science.nasa.gov/solar-system/why-uranus-and-neptune-are-different-colors/','대기의 메탄과 에어로졸이 반사 스펙트럼과 색에 영향을 준다.'),
+  source('usgs-spectra','광물과 얼음의 실험실 분광 참조','USGS','https://www.usgs.gov/labs/spectroscopy-lab/science/spectral-library','실험실 스펙트럼 라이브러리. 게임 그래프는 보정 관측 데이터와 독립적인 합성 곡선이다.'),
+  source('jupiter-field','목성 자기장과 방사선 환경','NASA','https://science.nasa.gov/jupiter/jupiter-facts/','강한 자기장과 포획된 에너지 높은 하전 입자가 존재한다. 모형 지수는 실제 방사선량이 아니다.'),
+  source('jupiter-storm','목성 대적점과 구름띠','NASA','https://science.nasa.gov/jupiter/jupiter-facts/','대적점은 목성 대기의 거대한 폭풍이다.'),
+  source('moon-facts','달 표면과 충돌구','NASA','https://science.nasa.gov/moon/','달의 충돌 지형을 설명하는 자료. 근접 에셋은 가상의 크레이터 단면이다.'),
+  source('mercury-facts','수성의 낮과 밤','NASA','https://science.nasa.gov/mercury/','수성은 낮과 밤의 온도 차가 크다. 교육용 열화상은 상대 신호만 표시한다.'),
+  source('neptune-facts','해왕성의 고리','NASA','https://science.nasa.gov/neptune/','해왕성의 희미한 고리와 고리 아크를 설명하는 자료.'),
+  source('mars-facts','화성의 표면색','NASA','https://science.nasa.gov/mars/','산화철이 많은 먼지는 화성의 붉은색에 기여한다. RGB 색만으로 특정 광물의 종류를 분광 측정할 수 없다.'),
+  source('solar-wind','태양풍과 하전 입자의 흐름','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양에서 방출된 플라스마의 흐름. 앱의 상대 밀도와 상대 에너지 지수는 학습 모형이다.'),
+].map(card=>[card.id,card]));
+
+export const INSTRUMENTS:readonly {id:InstrumentId;name:string;asset:string;description:string}[] = [
+  {id:'optical',name:'광학 카메라',asset:'optical_camera',description:'렌즈로 표적을 조준하고 가상 관측 사진을 남겨요.'},
+  {id:'thermal',name:'열화상 카메라',asset:'thermal_imager',description:'같은 상대 열 신호 범례에서 따뜻한 지점과 주변을 비교해요.'},
+  {id:'radar',name:'레이더',asset:'radar_altimeter',description:'전파 반사가 이루어지는 위치와 교육용 지형 단면을 살펴봐요.'},
+  {id:'spectrometer',name:'분광기',asset:'spectrometer',description:'파장별 신호의 차이로 가능한 물질 후보를 찾고 비교해요.'},
+  {id:'magnetometer',name:'자기장 탐지기',asset:'magnetometer',description:'우주선 위치의 자기장 방향과 전역 자기권 구조를 비교해요.'},
+  {id:'particle',name:'입자 탐지기',asset:'particle_detector',description:'태양풍 유입과 포획된 입자 성분의 교육용 지수를 비교해요.'},
+  {id:'gravity',name:'중력 관측기',asset:'gravity_explorer',description:'같은 물리 고도에서 놓은 물체의 낙하 시간을 비교해요.'},
+];
+
+export const DEFAULT_SETTINGS:Settings = {zoom:1,exposure:0,focus:'auto',hypothesis:false,globalField:false,height:2};
+
+function direction(v:Vec3):Vec3 {
+  const d=Math.hypot(...v);
+  return d>0?[v[0]/d,v[1]/d,v[2]/d]:[1,0,0];
+}
+const f=(id:string,name:string,v:Vec3,tags:readonly string[],sourceIds:readonly string[],asset?:string):Feature=>({id,name,direction:direction(v),tags,sourceIds,asset});
+
+// Orbit and radius values are scene-scale U, not physical distances. Periods represent
+// presentation seconds, chosen for readable orbital motion and parent-child spacing.
+export const BODIES:readonly Body[] = [
+  {id:'sun',name:'태양',radius:1.5,orbit:0,period:40,color:0xffa82f,texture:'sun.webp',instruments:['optical','thermal','particle'],features:[
+    f('visible','가시광 원반',[1,.1,.8],['solar_channel','visible'],['sdo-channels'],'solar_channel_comparison'),
+    f('euv','극자외선 예시',[1,.1,.8],['solar_channel','euv'],['sdo-channels'],'solar_channel_comparison'),
+    f('wind','태양풍 표본',[0,.2,1],['particle','wind'],['solar-wind'],'solar_wind_flow'),
+  ]},
+  {id:'mercury',name:'수성',radius:.063,orbit:3,period:24,color:0xada7a0,texture:'mercury.webp',instruments:['optical','thermal'],features:[
+    f('day','태양을 향한 면',[1,0,0],['day'],['mercury-facts']),
+    f('night','태양 반대 면',[-1,0,0],['night'],['mercury-facts']),
+  ]},
+  {id:'venus',name:'금성',radius:.118,orbit:4,period:41,color:0xe0cda3,texture:'venus_atmo.webp',instruments:['optical','radar'],features:[
+    f('radar','구름 아래 산악 단면 A → B',[.8,.2,.6],['radar'],['venus-magellan'],'venus_radar_terrain'),
+    f('radar_reverse','산악 단면 B → A',[.8,.2,.6],['radar','reverse'],['venus-magellan'],'venus_radar_terrain'),
+  ]},
+  {id:'earth',name:'지구',radius:.125,orbit:5.25,period:64,color:0x3978b7,texture:'earth_day.webp',instruments:['optical','magnetometer','particle','gravity'],gm:3.98600436e14,physicalRadius:6371000,features:[
+    f('day','자기권 낮 쪽',[1,0,0],['day','magnetosphere'],['earth-magnetosphere'],'earth_magnetosphere'),
+    f('night','자기권 밤 쪽',[-1,0,0],['night','magnetosphere'],['earth-magnetosphere'],'earth_magnetosphere'),
+    f('outside','자기권 바깥',[1,.15,0],['particle','outside'],['earth-magnetosphere','solar-wind'],'solar_wind_flow'),
+    f('inside','자기권 안',[1,.4,0],['particle','inside'],['earth-magnetosphere'],'earth_magnetosphere'),
+    f('surface','지구 표면',[.7,.1,.7],['surface'],['earth-magnetosphere']),
+    f('gravity','지구 낙하 실험',[0,0,1],['gravity'],['jpl-parameters','jpl-gm','nasa-fall'],'gravity_drop_rig'),
+  ]},
+  {id:'moon',name:'달',radius:.034,orbit:.43,period:11,parentId:'earth',color:0xaba7a1,texture:'moon.webp',instruments:['optical','thermal','radar','gravity'],gm:4.9028e12,physicalRadius:1737400,features:[
+    f('crater','충돌구 중심',[.2,.3,.9],['crater','radar'],['moon-facts'],'lunar_crater'),
+    f('rim_a','충돌구 가장자리 A',[-.2,.34,.93],['crater','radar'],['moon-facts'],'lunar_crater'),
+    f('rim_b','충돌구 가장자리 B',[.6,.1,.8],['crater','radar'],['moon-facts'],'lunar_crater'),
+    f('day','낮 쪽 표면',[1,0,0],['day'],['moon-facts']),
+    f('night','밤 쪽 표면',[-1,0,0],['night'],['moon-facts']),
+    f('gravity','달 낙하 실험',[0,0,1],['gravity'],['jpl-satellites','nasa-fall'],'gravity_drop_rig'),
+  ]},
+  {id:'mars',name:'화성',radius:.07,orbit:6.8,period:89,color:0xb86d47,texture:'mars.webp',instruments:['optical','spectrometer','gravity'],gm:4.28283736e13,physicalRadius:3389500,features:[
+    f('spectral','산화철 관련 표면 예시',[.6,.1,.8],['spectral'],['mars-facts','usgs-spectra']),
+    f('gravity','화성 낙하 실험',[0,0,1],['gravity'],['jpl-parameters','jpl-gm','nasa-fall'],'gravity_drop_rig'),
+  ]},
+  {id:'jupiter',name:'목성',radius:.72,orbit:9.5,period:152,color:0xd3ab86,texture:'jupiter.webp',model:'jupiter_optical_globe',gaseous:true,instruments:['optical','magnetometer','particle'],features:[
+    f('great_red_spot','대적점',[.68,-.37,.63],['storm'],['jupiter-storm'],'jupiter_optical_globe'),
+    f('magnetic','목성 자기권',[.8,.4,0],['magnetosphere'],['jupiter-field'],'jupiter_magnetic_environment'),
+    f('radiation','포획 입자 영역',[.6,.1,.8],['particle','radiation'],['jupiter-field'],'jupiter_magnetic_environment'),
+  ]},
+  {id:'io',name:'이오',radius:.036,orbit:1.12,period:14,parentId:'jupiter',color:0xe9c252,model:'io_globe',instruments:['optical','thermal'],features:[
+    f('hotspot','화산 열점',[.55,-.36,.75],['hotspot'],['io-jiram'],'io_hotspot_terrain'),
+    f('control','주변 대조 지형',[-.54,-.1,.83],['control'],['io-jiram'],'io_hotspot_terrain'),
+  ]},
+  {id:'europa',name:'유로파',radius:.030,orbit:1.52,period:21,parentId:'jupiter',color:0xe7e4db,model:'europa_globe',instruments:['optical','radar','spectrometer'],features:[
+    f('fissure','얼음 균열',[.32,.65,.62],['fissure'],['europa-vapor','europa-plumes'],'europa_ice_cutaway'),
+    f('hypothesis','가능한 분출 시나리오',[.32,.65,.62],['hypothesis','fissure'],['europa-vapor','europa-plumes'],'europa_ice_cutaway'),
+    f('radar','가정한 얼음층 단면',[.08,.4,.91],['radar','hypothesis'],['europa-reason'],'europa_ice_cutaway'),
+    f('spectral','물얼음 스펙트럼 예시',[-.54,.3,.79],['spectral'],['europa-mise','usgs-spectra']),
+  ]},
+  {id:'saturn',name:'토성',radius:.625,orbit:13,period:195,color:0xd9c594,texture:'saturn.webp',gaseous:true,instruments:['optical'],features:[
+    f('ring_overview','고리 전체',[.60,.5,.8],['ring_overview'],['saturn-rings'],'saturn_ring_scene'),
+    f('ring_particle','고리 입자 근접',[.92,.28,.28],['ring_particle'],['saturn-rings'],'water_ice_chunk'),
+  ]},
+  {id:'enceladus',name:'엔셀라두스',radius:.023,orbit:1.8,period:16,parentId:'saturn',color:0xbfe1f0,model:'enceladus_globe',instruments:['optical','thermal'],features:[
+    f('plume','남극 분출',[.06,-1,.03],['plume','fissure'],['enceladus-cassini'],'enceladus_south_pole'),
+    f('fissure','남극의 따뜻한 균열',[.25,-.96,.12],['fissure','hotspot'],['enceladus-cassini'],'enceladus_south_pole'),
+    f('control','차가운 주변 얼음',[-.55,-.45,.70],['control'],['enceladus-cassini'],'enceladus_south_pole'),
+  ]},
+  {id:'uranus',name:'천왕성',radius:.36,orbit:17,period:236,color:0x87cbd9,texture:'uranus.webp',gaseous:true,instruments:['optical','spectrometer'],features:[
+    f('spectral','메탄 대기 스펙트럼',[.6,.18,.8],['spectral'],['ice-giants']),
+  ]},
+  {id:'neptune',name:'해왕성',radius:.35,orbit:21,period:270,color:0x4d77c8,texture:'neptune.webp',gaseous:true,instruments:['optical','spectrometer'],features:[
+    f('spectral','메탄 대기 스펙트럼',[.6,.18,.8],['spectral'],['ice-giants']),
+    f('ring_overview','희미한 고리',[.6,.35,.8],['ring_overview'],['neptune-facts'],'neptune_ring_scene'),
+  ]},
+];
+
+export const BODY_BY_ID:Record<string,Body> = Object.fromEntries(BODIES.map(body=>[body.id,body]));
+
+export function getFeature(bodyId:string,featureId:string|null|undefined):Feature|undefined {
+  return BODY_BY_ID[bodyId]?.features.find(feature=>feature.id===featureId);
+}

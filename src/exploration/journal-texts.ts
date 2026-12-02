@@ -1,0 +1,75 @@
+import type { EvidenceKind, InstrumentId, Mission } from './types';
+
+export const MISSION_COPY = [
+  {
+    id: 'rings', title: '토성 고리는 무엇으로 이루어졌을까?',
+    prompt: '고리 전체와 근접 입자를 각각 촬영하세요. 두 사진에서 직접 본 것과 물얼음 구성 자료가 알려 준 것을 연결해 보세요.',
+    options: ['밝은 입자는 사진만으로 모두 물얼음이라고 판별할 수 있어요.', '확대하면 입자들이 보이고, 분광 자료에서 주성분이 물얼음임을 알 수 있어요.', '고리는 하나로 붙은 단단한 판이에요.'], answer: 1,
+  },
+  {
+    id: 'magnetosphere', title: '지구 자기권은 양쪽이 같을까?',
+    prompt: '지구 자기권 전체 보기를 켜고 같은 배율로 낮 쪽과 밤 쪽에서 한 번씩 스캔하세요. 태양 방향을 기준으로 경계를 비교해 보세요.',
+    options: ['낮 쪽 경계가 눌리고 밤 쪽으로 긴 꼬리가 이어져요.', '밤 쪽 경계가 눌리고 태양을 향해 꼬리가 자라요.', '자기권은 모든 방향으로 같은 거리에 끝나요.'], answer: 0,
+  },
+  {
+    id: 'io', title: '이오의 어느 지점이 주변보다 뜨거울까?',
+    prompt: '같은 열화상 범례로 열점과 주변 지형을 각각 스캔하세요. 두 위치의 유효한 신호를 근거로 비교해 보세요.',
+    options: ['색만 보아도 정확한 섭씨 온도를 알 수 있어요.', '자료가 없는 부분이 가장 차가워요.', '같은 범례에서 열점의 상대 신호가 주변보다 커요.'], answer: 2,
+  },
+  {
+    id: 'ice', title: '두 얼음 위성의 분출 근거는 어떻게 다를까?',
+    prompt: '엔셀라두스의 카시니 분출 자료와 유로파의 수증기 관측 자료가 연결된 기록을 고르세요.',
+    options: ['두 위성 모두 그림에 표시된 틈에서 매일 분출해요.', '엔셀라두스의 분출이 관측됐고, 유로파에서는 수증기가 검출됐어요. 유로파의 특정 분출 지점과 빈도는 아직 몰라요.', '유로파의 가설 재현 사진만으로 분출 지점을 확정할 수 있어요.'], answer: 1,
+  },
+  {
+    id: 'gravity', title: '같은 물체는 어디서 먼저 닿을까?',
+    prompt: '지구와 달에서 같은 높이를 설정하고 정지 상태에서 진공 낙하 실험을 해 보세요. 기록된 도달 시간을 비교하세요.',
+    options: ['지구에서 더 빨리 닿아요.', '달에서 더 빨리 닿아요.', '두 곳의 도달 시간은 언제나 같아요.'], answer: 0,
+  },
+] as const satisfies readonly Mission[];
+
+export const JOURNAL_LABELS = {
+  title: '관측일지', dismiss: '비행 복귀', observations: '관측 기록', missions: '관측 미션',
+  noRecords: '아직 기록이 없어요. 탐사 장비에서 촬영하거나 스캔한 후 일지에 저장하세요.',
+  choose: '비교할 기록 두 개 선택', clearSelection: '선택 지우기', openRecord: '기록 상세', back: '일지로',
+  recorded: '기록 시각', dataUnknown: '기록 당시 정보 없음', noPhoto: '사진이 첨부되지 않은 기록입니다.',
+  distance: '표면까지 가상 거리', zoom: '배율', hypothesis: '가설 재현', source: '연결할 자료',
+  linked: '연결됨', link: '근거로 연결', sourcePage: '원자료 열기', note: '내가 관측한 내용',
+  saveNote: '메모 저장', memory: '이번 수업 동안만 보관', saved: '저장됨',
+  retry: '저장 다시 시도', metadataOnly: '사진 없이 수치·메모 저장', recordNumber: '근거',
+  chooseTwo: '서로 다른 기록 두 개를 근거로 선택하세요.', valid: '두 기록을 근거로 사용할 수 있어요.',
+  explanation: '관측한 근거로 설명하기', chooseAnswer: '두 근거에 알맞은 해석',
+  submit: '결론 저장', submitted: '근거와 결론을 저장했어요.', review: '선택한 두 근거를 다시 읽고 해석을 바꿔 보세요.',
+  completed: '완료', revisit: '다시 비교', prior: '저장한 결론', attached: '관측 근거',
+  previousMethod: '기록 당시의 측정 조건을 확인할 수 없어요. 새 표본을 얻어 주세요.',
+  unknownMission: '해당 미션을 찾을 수 없어요.',
+  ringPair: '토성 고리 전체 사진과 입자 근접 사진을 각각 한 장씩 선택하세요.',
+  ringSource: '물얼음 구성 자료를 두 사진 중 한 곳의 근거로 연결하세요.',
+  scenario: '같은 모형 버전으로 두 지점을 다시 관측하세요.',
+  fieldPair: '지구 자기권 전체 보기에서 태양 쪽 경계와 밤 쪽 꼬리를 하나씩 스캔하세요.',
+  fieldScale: '같은 배율로 경계 두 곳을 다시 관측하세요.',
+  ioPair: '이오 열점과 주변 지형을 각각 열화상으로 스캔하세요.',
+  ioRange: '두 열화상의 범례와 단위를 같게 맞춰 다시 측정하세요.',
+  ioSignal: '결측·포화되지 않은 열점 신호와 그보다 낮은 대조 신호가 필요해요.',
+  icePair: '엔셀라두스와 유로파 기록을 하나씩 선택하고 실제 관측 자료를 연결하세요.',
+  iceSource: '엔셀라두스 분출과 유로파 수증기를 관측한 자료를 각각 연결하세요. 가설 장면만으로는 분출을 확정할 수 없어요.',
+  gravityPair: '지구와 달의 중력 낙하 실험 기록을 하나씩 고르세요.',
+  gravityConditions: '같은 높이, 초기 속도 0, 진공에서 다시 실험해 보세요.',
+  gravityOrder: '이 실험의 도달 시간을 다시 확인하세요.',
+  teacherPrompts: '어디를 겨눴나요? 무엇을 같게 두었나요? 실제 관측 자료는 어느 부분인가요?',
+  selected: '선택한 근거', stillNeed: '근거가 더 필요해요.', pickElse: '먼저 한 기록의 선택을 해제하세요.',
+  viewKind: '관측 화면', flightView: '3D 비행 관측', fixedView: '고정 관측점 · 정적 모형',
+  time: '가상 시각', feature: '조준 지점', result: '관측 결과', condition: '실험 조건', noSources: '연결된 출처가 없습니다.',
+  close: '닫기', view: '상세 보기', kind: '기록 생성 방식', unit: '단위', observationPair: '선택한 근거 비교',
+  localOnly: '이 기기에 보관됩니다.', sensor: '장비', fieldOn: '전체 보기', fieldOff: '국소 관측',
+  sourceUnavailable: '자료 설명이 없는 이전 기록입니다.', saveError: '저장하지 못했어요. 다시 시도해 주세요.',
+  volatileConclusion: '근거와 결론을 이번 수업 동안만 보관합니다.', noteHint: '사진이나 수치에서 직접 알아본 점을 적어 보세요.',
+  records: '건', chooseMission: '미션 선택', explanationNeeded: '관측한 내용을 한 줄 이상 적어 주세요.',
+  instrumentNames: {
+    optical: '광학 카메라', thermal: '열화상 카메라', radar: '레이더', spectrometer: '분광기',
+    magnetometer: '자기장 탐지기', particle: '입자 탐지기', gravity: '중력 관측기',
+  } satisfies Record<InstrumentId, string>,
+  kinds: {
+    education_model: '교육용 모형', public_observation: '공개 관측 자료', physical_calculation: '물리식 계산', hypothesis_reconstruction: '가설 재현',
+  } satisfies Record<EvidenceKind, string>,
+};
