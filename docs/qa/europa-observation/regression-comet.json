@@ -1,0 +1,525 @@
+{
+  "date": "2026-12-02T05:52:03.105Z",
+  "url": "http://127.0.0.1:4192",
+  "baseline": "http://127.0.0.1:4193",
+  "browser": "158.0.8127.0",
+  "results": {
+    "desktop": {
+      "nucleus": {
+        "calls": 2,
+        "triangles": 4992,
+        "memory": {
+          "geometries": 43,
+          "textures": 13
+        },
+        "programs": 14,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "layout": [
+        {
+          "label": "먼 곳",
+          "w": 48.09375,
+          "h": 44
+        },
+        {
+          "label": "접근",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "근일점",
+          "w": 53.125,
+          "h": 44
+        },
+        {
+          "label": "멀어짐",
+          "w": 53.125,
+          "h": 44
+        },
+        {
+          "label": "재생",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "종료",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "태양풍",
+          "w": 53.125,
+          "h": 44
+        }
+      ],
+      "presets": [
+        {
+          "preset": "far",
+          "active": true,
+          "mode": "tails",
+          "time": 2.842170943040401e-14,
+          "localOrbitTime": 2.842170943040401e-14,
+          "paused": true,
+          "directionAngleDeg": 90.00000000000003,
+          "activity": 0,
+          "center": [
+            -6.661338147750939e-15,
+            -15.175882152218902,
+            16.8545246418273
+          ],
+          "safeRect": {
+            "left": 130.671875,
+            "top": 253.34375,
+            "right": 1322.875,
+            "bottom": 806
+          },
+          "showWind": false,
+          "visuals": {
+            "active": true,
+            "visible": false,
+            "time": 2.842170943040401e-14,
+            "activity": 0,
+            "lod": "hidden",
+            "needsAnimation": false,
+            "ionLength": 0,
+            "comaRadius": 0.0225,
+            "envelopeRadius": 3.5,
+            "projectedEnvelope": 309.93532410760463,
+            "pointCount": 0,
+            "ionSegments": 32,
+            "ribbonCount": 6,
+            "drawCalls": 0,
+            "geometryIds": [
+              71,
+              70,
+              72,
+              69
+            ],
+            "materialIds": [
+              74,
+              73,
+              75,
+              72
+            ],
+            "ionStart": [
+              -6.661338147750939e-15,
+              -15.175882152218902,
+              16.8545246418273
+            ],
+            "ionEnd": [
+              -6.661338147750939e-15,
+              -15.175882152218902,
+              16.8545246418273
+            ]
+          },
+          "stats": {
+            "calls": 4,
+            "triangles": 11018,
+            "memory": {
+              "geometries": 45,
+              "textures": 14
+            },
+            "programs": 16,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          }
+        },
+        {
+          "preset": "inbound",
+          "active": true,
+          "mode": "tails",
+          "time": 85.31603826021775,
+          "localOrbitTime": 85.31603826021775,
+          "paused": true,
+          "directionAngleDeg": 128.65980825409008,
+          "activity": 0.7407407407407427,
+          "center": [
+            4.5359999999999925,
+            3.204335827815899e-15,
+            -2.6645352591003757e-15
+          ],
+          "safeRect": {
+            "left": 130.671875,
+            "top": 253.34375,
+            "right": 1322.875,
+            "bottom": 806
+          },
+          "showWind": false,
+          "visuals": {
+            "active": true,
+            "visible": true,
+            "time": 85.31603826021775,
+            "activity": 0.7407407407407427,
+            "lod": "detail",
+            "needsAnimation": false,
+            "ionLength": 2.0037925925925957,
+            "comaRadius": 0.07250000000000013,
+            "envelopeRadius": 3.5,
+            "projectedEnvelope": 347.5585625553269,
+            "pointCount": 192,
+            "ionSegments": 32,
+            "ribbonCount": 6,
+            "drawCalls": 4,
+            "geometryIds": [
+              71,
+              70,
+              72,
+              69
+            ],
+            "materialIds": [
+              74,
+              73,
+              75,
+              72
+            ],
+            "ionStart": [
+              4.5359999999999925,
+              3.204335827815899e-15,
+              -2.6645352591003757e-15
+            ],
+            "ionEnd": [
+              6.539792592592589,
+              4.619861488300152e-15,
+              -3.841602281782724e-15
+            ]
+          },
+          "stats": {
+            "calls": 11,
+            "triangles": 15004,
+            "memory": {
+              "geometries": 49,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          }
+        },
+        {
+          "preset": "perihelion",
+          "active": true,
+          "mode": "tails",
+          "time": 90,
+          "localOrbitTime": 90,
+          "paused": true,
+          "directionAngleDeg": 90,
+          "activity": 1,
+          "center": [
+            8.881784197001252e-16,
+            1.686209128024322,
+            -1.872724960203033
+          ],
+          "safeRect": {
+            "left": 130.671875,
+            "top": 253.34375,
+            "right": 1322.875,
+            "bottom": 806
+          },
+          "showWind": false,
+          "visuals": {
+            "active": true,
+            "visible": true,
+            "time": 90,
+            "activity": 1,
+            "lod": "detail",
+            "needsAnimation": false,
+            "ionLength": 1.8583999999999996,
+            "comaRadius": 0.09,
+            "envelopeRadius": 3.5,
+            "projectedEnvelope": 235.93037072811373,
+            "pointCount": 192,
+            "ionSegments": 32,
+            "ribbonCount": 6,
+            "drawCalls": 4,
+            "geometryIds": [
+              71,
+              70,
+              72,
+              69
+            ],
+            "materialIds": [
+              74,
+              73,
+              75,
+              72
+            ],
+            "ionStart": [
+              8.881784197001252e-16,
+              1.686209128024322,
+              -1.872724960203033
+            ],
+            "ionEnd": [
+              1.5431747590535828e-15,
+              2.929721446881624,
+              -3.253785303870222
+            ]
+          },
+          "stats": {
+            "calls": 11,
+            "triangles": 15004,
+            "memory": {
+              "geometries": 49,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          }
+        },
+        {
+          "preset": "outbound",
+          "active": true,
+          "mode": "tails",
+          "time": 93.34327474361463,
+          "localOrbitTime": 93.34327474361463,
+          "paused": true,
+          "directionAngleDeg": 57.373170399509014,
+          "activity": 0.9088079315348793,
+          "center": [
+            -3.629858366936858,
+            0.6508082165278268,
+            -0.7227957500294715
+          ],
+          "safeRect": {
+            "left": 130.671875,
+            "top": 253.34375,
+            "right": 1322.875,
+            "bottom": 806
+          },
+          "showWind": false,
+          "visuals": {
+            "active": true,
+            "visible": true,
+            "time": 93.34327474361463,
+            "activity": 0.9088079315348793,
+            "lod": "detail",
+            "needsAnimation": false,
+            "ionLength": 2.161436516257405,
+            "comaRadius": 0.08384453537860434,
+            "envelopeRadius": 3.5,
+            "projectedEnvelope": 309.93532410760463,
+            "pointCount": 192,
+            "ionSegments": 32,
+            "ribbonCount": 6,
+            "drawCalls": 4,
+            "geometryIds": [
+              71,
+              70,
+              72,
+              69
+            ],
+            "materialIds": [
+              74,
+              73,
+              75,
+              72
+            ],
+            "ionStart": [
+              -3.629858366936858,
+              0.6508082165278268,
+              -0.7227957500294715
+            ],
+            "ionEnd": [
+              -5.717645719874163,
+              1.025133886099638,
+              -1.138526523277742
+            ]
+          },
+          "stats": {
+            "calls": 11,
+            "triangles": 15004,
+            "memory": {
+              "geometries": 49,
+              "textures": 14
+            },
+            "programs": 20,
+            "pixelRatio": 1,
+            "glError": 0,
+            "lost": false
+          }
+        }
+      ],
+      "localPause": true,
+      "worldPreserved": true,
+      "returnsPreserved": true,
+      "directViewAndBodySelection": true
+    },
+    "regression": {
+      "cockpit": {
+        "calls": 14,
+        "triangles": 25984,
+        "memory": {
+          "geometries": 42,
+          "textures": 13
+        },
+        "programs": 13,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "mode": 1
+      },
+      "saturnClose": {
+        "calls": 9,
+        "triangles": 28172,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "cameraLocal": [
+          -1.1670749747262583,
+          0.08499999999999375,
+          -0.902648916172716
+        ]
+      },
+      "titan": {
+        "calls": 4,
+        "triangles": 3008,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "enceladus": {
+        "calls": 4,
+        "triangles": 7296,
+        "memory": {
+          "geometries": 47,
+          "textures": 15
+        },
+        "programs": 18,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "earth": {
+        "calls": 6,
+        "triangles": 18154,
+        "memory": {
+          "geometries": 50,
+          "textures": 18
+        },
+        "programs": 21,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "wind": {
+        "calls": 16,
+        "triangles": 26244,
+        "memory": {
+          "geometries": 52,
+          "textures": 19
+        },
+        "programs": 21,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "drawCalls": 2,
+        "pointCount": 127
+      }
+    },
+    "baseline": {
+      "cockpit": {
+        "calls": 14,
+        "triangles": 25984,
+        "memory": {
+          "geometries": 42,
+          "textures": 13
+        },
+        "programs": 13,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "mode": 1
+      },
+      "saturnClose": {
+        "calls": 9,
+        "triangles": 28172,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "cameraLocal": [
+          -1.1670749747262583,
+          0.08499999999999375,
+          -0.902648916172716
+        ]
+      },
+      "titan": {
+        "calls": 4,
+        "triangles": 3008,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "enceladus": {
+        "calls": 4,
+        "triangles": 7296,
+        "memory": {
+          "geometries": 47,
+          "textures": 15
+        },
+        "programs": 18,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "earth": {
+        "calls": 6,
+        "triangles": 18154,
+        "memory": {
+          "geometries": 50,
+          "textures": 18
+        },
+        "programs": 21,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "wind": {
+        "calls": 16,
+        "triangles": 26244,
+        "memory": {
+          "geometries": 52,
+          "textures": 19
+        },
+        "programs": 21,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "drawCalls": 2,
+        "pointCount": 127
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+    "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+    "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+    "No physical GPU completion time, Safari, or physical touch device benchmark."
+  ]
+}

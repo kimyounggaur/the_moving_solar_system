@@ -12,6 +12,8 @@ export function initTextureStore(renderer) {
 
 export function urlFor(id, quality, ext) {
   if ((id === 'pluto' || id === 'charon') && quality !== 'standard') return `./assets/pluto/2k_${id}.webp`;
+  if (id === 'europa' && quality === 'high') return './assets/europa/2k_europa.webp';
+  if (id === 'europa' && quality === 'ultra') return './assets/europa/4k_europa.webp';
   if (id === 'enceladus' && ['high', 'ultra'].includes(quality)) return './assets/enceladus/2k_enceladus.webp';
   if (quality === 'high') return `./assets/hires/4k_${id}.jpg`;
   if (quality === 'ultra') return `./assets/hires/8k_${id}.jpg`;
@@ -22,7 +24,7 @@ function applyCommon(tex, srgb, id) {
   tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.anisotropy = maxAniso;
   tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = id === 'enceladus' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+  tex.wrapT = ['enceladus', 'europa'].includes(id) ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   return tex;
 }
 
@@ -37,6 +39,17 @@ export function get(id, quality = 'standard', { srgb = true, ext } = {}) {
     }));
   }
   return cache.get(url);
+}
+
+// Europa detail maps have one exclusive owner. Remove the cache entry before
+// disposal so a later request gets a new texture, not a disposed shared object.
+export function releaseEuropaDetail(quality, texture) {
+  if (quality === 'standard') return;
+  const url = urlFor('europa', quality);
+  const promise = cache.get(url);
+  if (!promise) return;
+  cache.delete(url);
+  promise.then(map => { if (map === texture) map.dispose(); }).catch(() => {});
 }
 
 /* 释放不在 keep 列表中的已完成纹理；pending 请求不误释放 */

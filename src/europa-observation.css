@@ -1,0 +1,90 @@
+#europa-observation {
+  position: fixed; inset: 0; pointer-events: none; z-index: 7;
+  font: 12px/1.45 var(--mono); color: #e5edf2;
+}
+#europa-observation[hidden], #europa-observation [hidden] { display: none; }
+#europa-actions {
+  position: fixed; display: flex; flex-direction: column; gap: 4px;
+  width: 166px; max-width: 44vw;
+  pointer-events: none;
+}
+#europa-observation button {
+  min-height: 44px; min-width: 44px; padding: 0 8px;
+  border: 1px solid var(--line-2); border-radius: 5px;
+  color: #e5edf2; background: rgba(9,15,19,.96);
+  font: inherit; font-weight: 500; text-align: center;
+  pointer-events: auto;
+}
+#europa-observation button:hover, #europa-observation button[aria-pressed="true"],
+#europa-exit { border-color: #799caf; }
+#europa-observation button[aria-pressed="true"] { color: #fff1cc; background: #2e2920; }
+#europa-observation button:disabled { opacity: .5; cursor: default; }
+#europa-observation button:focus-visible, #europa-observation a:focus-visible { outline: 2px solid #d4efff; outline-offset: 2px; }
+#europa-copy {
+  position: fixed; box-sizing: border-box;
+  padding: 6px 9px; border: 1px solid #4d666f; border-radius: 6px;
+  background: rgba(9,15,20,.93); color: #d8e5ec;
+  max-width: 480px; line-height: 1.35;
+}
+#europa-observation-title { font-size: 13px; color: #e0f3ff; }
+#europa-copy p { margin: 2px 0; overflow-wrap: anywhere; }
+#europa-copy .europa-note, #europa-surface-note { color: #bfcbd2; font-size: 10px; }
+#europa-hypothesis-caption { color: #ffe1a6; margin-top: 4px; padding-top: 4px; border-top: 1px solid #786547; font-size: 11px; }
+#europa-hypothesis-caption strong { display: block; color: #ffe7b5; }
+#europa-facts-panel { color: #dfeaf0; padding-top: 4px; margin-top: 4px; border-top: 1px solid #41545f; max-height: min(146px,22vh); overflow-y: auto; pointer-events: auto; }
+#europa-facts-panel p { margin: 4px 0; }
+#europa-facts-panel a { color: #b8dcfa; text-decoration: underline; }
+#europa-texture-retry-observation { width: 100%; margin-top: 4px; }
+#europa-pin {
+  position: fixed; transform: translate(-50%,6px); font: 10px/1.35 var(--mono); color: #ffe4ae;
+  border: 1px solid #8e7852; border-radius: 4px; padding: 1px 4px;
+  background: rgba(12,14,15,.89); pointer-events: none; white-space: nowrap;
+}
+#europa-pin::before { content: ''; background: #ffdc93; width: 3px; height: 3px; position: absolute; left: 50%; top: -8px; border-radius: 50%; }
+.europa-sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+body.europa-view .caption, body.europa-view #obslog, body.europa-view #wind-controls,
+body.europa-view #hover-preview, body.europa-view #surf-readout, body.europa-view #crosshair { visibility: hidden; }
+body.europa-view #ship-views #ship-view-toggle { display: flex; align-items: center; gap: 8px; padding: 0 11px; }
+body.europa-view #ship-views #ship-view-choices { display: none; position: absolute; top: calc(100% + 5px); right: 0; grid-template-columns: 1fr; gap: 2px; }
+body.europa-view #ship-views #ship-view-toggle[aria-expanded="true"] + #ship-view-choices { display: grid; }
+body.europa-view #ship-view-toggle i {
+  display: block; width: 6px; height: 6px; border-right: 1px solid; border-bottom: 1px solid; transform: translateY(-1px) rotate(45deg);
+}
+#ui:has(#panel.open) #europa-actions,
+#ui:has(#kbd-help.show) #europa-actions,
+#ui:has(#ship-view-toggle[aria-expanded="true"]) #europa-actions { visibility: hidden; }
+#ui:has(#panel.open) #europa-pin, #ui:has(#kbd-help.show) #europa-pin { visibility: hidden; }
+@media (max-width:720px) {
+  #europa-observation { font-size: 11px; }
+  #europa-actions { width: 136px; }
+  #europa-copy { padding: 5px 7px; }
+  #europa-observation-title { font-size: 12px; }
+  #europa-hypothesis-caption { font-size: 10.5px; }
+}
+@media (max-height:500px) {
+  body.europa-view #time-toolbar { left: 12px; transform: none; width: calc(100vw - 204px); max-width: calc(100vw - 204px); gap: 4px; flex-wrap: wrap; padding: 4px 7px; }
+  body.europa-view #time-toolbar .tb-group { gap: 0 6px; flex-wrap: wrap; justify-content: flex-start; }
+  body.europa-view #time-toolbar .stepper { border: 0; padding: 0; gap: 6px; }
+  #europa-actions { width: 148px; }
+  #europa-copy { padding: 4px 7px; }
+  #europa-observation-title { font-size: 12px; }
+  #europa-copy .europa-note { font-size: 9px; }
+  #europa-hypothesis-caption { font-size: 10px; }
+}
+
+/* In the small observation viewport all time controls remain in a single
+   horizontally scrollable strip instead of consuming the lower third. */
+@media (max-width:720px), (max-height:500px) {
+  body.europa-view #time-toolbar {
+    display: flex; flex-wrap: nowrap; justify-content: flex-start;
+    max-height: 58px; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: thin; padding-block: 3px;
+  }
+  body.europa-view #time-toolbar .tb-group,
+  body.europa-view #time-toolbar .stepper {
+    flex-wrap: nowrap; flex-shrink: 0; width: max-content; min-width: max-content; justify-content: flex-start;
+  }
+}
+
+#europa-observation[data-hypothesis="true"] .europa-note { display: none; }
+@media (max-height:500px) and (min-width:721px) { #europa-copy { max-width:620px; } }
