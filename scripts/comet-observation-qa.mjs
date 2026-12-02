@@ -995,6 +995,35 @@ async function recovery() {
     await context.close();
   }
 }
+async function quality() {
+  const { page, context } = await fresh();
+  try {
+    await pauseWorld(page);
+    await seek(page, 12);
+    await chooseComet(page);
+    await enter(page);
+    await preset(page, "outbound");
+    const trials = [];
+    for (const tier of ["standard", "high"]) {
+      await tap(page, "#navSettings");
+      await page.locator("#qSel").selectOption(tier);
+      await tap(page, "#close-panel");
+      await step(page, 2);
+      const snapshot = await sectionState(page);
+      assert.equal(snapshot.visuals.drawCalls, tier === "standard" ? 3 : 4);
+      assert.equal(snapshot.visuals.pointCount, tier === "standard" ? 0 : 192);
+      trials.push({
+        tier,
+        drawCalls: snapshot.visuals.drawCalls,
+        pointCount: snapshot.visuals.pointCount,
+        stats: await render(page, "quality-" + tier),
+      });
+    }
+    report.results.quality = { trials };
+  } finally {
+    await context.close();
+  }
+}
 const checks = {
   baseline: baselineCapture,
   regression,
@@ -1005,6 +1034,7 @@ const checks = {
   performance: performanceCheck,
   depth,
   recovery,
+  quality,
 };
 try {
   for (const section of sections) {
