@@ -10,7 +10,7 @@ const { PNG } = require(process.env.PNGJS_MODULE || 'pngjs');
 const address = process.env.QA_URL || 'http://127.0.0.1:4197';
 const output = process.env.QA_OUTPUT_DIR || '/tmp/titan-rain-qa';
 let captureDirectory=output;
-const sections = (process.env.QA_SECTIONS || 'native,webgl,fallback,text,mobile,mobile-webgl,keyboard,storage,context-loss,renderer-fallback,asset-fallback,lifecycle,playback,mobile-playback,no-evidence,concurrent').split(',');
+const sections = (process.env.QA_SECTIONS || 'native,webgl,fallback,text,mobile,mobile-webgl,keyboard,storage,context-loss,renderer-fallback,asset-fallback,lifecycle,playback,mobile-playback,no-evidence,concurrent,idle').split(',');
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE || '/tmp/chromium',
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-watchdog', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--num-raster-threads=2'],
@@ -68,7 +68,7 @@ async function newContext({width=1280,height=800,mobile=false,flightFallback=fal
   const errors=[], failedResponses=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(address).origin)failedResponses.push([r.status(),r.url()])});
-  await page.addInitScript(({flightFallback,lessonFallback,textOnly,blocked})=>{
+  await context.addInitScript(({flightFallback,lessonFallback,textOnly,blocked})=>{
     const original=HTMLCanvasElement.prototype.getContext;
     const contexts=new Map();
     const resources=new WeakMap();
@@ -109,10 +109,13 @@ async function newContext({width=1280,height=800,mobile=false,flightFallback=fal
       if(!extension)return false;
       extension.loseContext();return true;
     };
-    if(blocked){
+    if(blocked&&!sessionStorage.getItem('titan-qa-storage-restored')){
       const descriptor=Object.getOwnPropertyDescriptor(IDBFactory.prototype,'open');
       Object.defineProperty(IDBFactory.prototype,'open',{configurable:true,value(){throw new DOMException('Blocked in QA','SecurityError')}});
-      window.__titanQARestoreIDB=()=>Object.defineProperty(IDBFactory.prototype,'open',descriptor);
+      window.__titanQARestoreIDB=()=>{
+        Object.defineProperty(IDBFactory.prototype,'open',descriptor);
+        sessionStorage.setItem('titan-qa-storage-restored','true');
+      };
     }
   },{flightFallback,lessonFallback,textOnly,blocked});
   return {context,page,errors,failedResponses};
@@ -559,6 +562,7 @@ async function assetFallback({page}){
   let aborted=0;
   await page.route('**/*titan*.webp',route=>{aborted++;return route.abort('failed')});
   await target(page).selectOption('titan');
+  await visible(page.getByRole('img',{name:'타이탄 원반 · 간소화 모형'}));
   await enter(page,'2d');
   await basin(page);await trace(page);await save(page,'optical',1);
   assert.ok(aborted>0);

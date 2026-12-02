@@ -321,6 +321,8 @@ void main(){
   vec3 sky=mix(vec3(.78,.545,.365),vec3(.69,.405,.23),smoothstep(.28,1.,vUv.y));
   sky=mix(sky,vec3(.52,.36,.285),uCloud*.28*smoothstep(.2,.85,clouds));
   sky+=.035*(clouds-.5);
+  // When the globe fade reaches zero, skip the orbital shading entirely.
+  if(uOrbit<=.16){gl_FragColor=vec4(sky,1.);return;}
   // Start with a lit Titan disc and a dim Saturn behind it, all at
   // presentation scale. Expand the disc during descent.
   float zoom=1.+pow(1.-uOrbit,2.)*6.0;
@@ -785,6 +787,7 @@ export function createTitanRainRenderer(host: HTMLElement, options: Options = {}
   let renderer:THREE.WebGLRenderer|null=null, web:WebScene|null=null;
   let canvas:HTMLCanvasElement|null=null, ctx:CanvasRenderingContext2D|null=null;
   let mode:TitanRenderMode='text', disposed=false, ready=false, raf=0;
+  let playbackDpr=1,previousPlaybackFrame=0,slowFrames=0;
   let fallbackFaces:FallbackFace[]|null=null, fallbackGrid:TerrainGrid|null=null;
   let normals:Map<Vertex,THREE.Vector3>|null=null;
   let fallbackPebbles:Pebble[]=[];
@@ -824,7 +827,7 @@ export function createTitanRainRenderer(host: HTMLElement, options: Options = {}
     if(renderer&&web){
       try{
         if(renderer.getContext().isContextLost())throw new Error('context lost');
-        const dpi=Math.min(window.devicePixelRatio||1,mobile?1.5:2,last.playing?1.1:2);
+        const dpi=Math.min(window.devicePixelRatio||1,mobile?1.5:2,last.playing?playbackDpr:2);
         if(renderer.getPixelRatio()!==dpi)renderer.setPixelRatio(dpi);
         if(canvas&& (canvas.width!==Math.floor(width*dpi)||canvas.height!==Math.floor(height*dpi)))renderer.setSize(width,height,false);
         renderWebGL(renderer,web,pose,drops,width,height,last);
@@ -875,6 +878,23 @@ export function createTitanRainRenderer(host: HTMLElement, options: Options = {}
       if(disposed)return;
       const changed=state.view!==last.view||state.descentTimeSec!==last.descentTimeSec||state.eventTimeSec!==last.eventTimeSec||
         state.channel!==last.channel||state.playing!==last.playing||state.tracedPath?.join(',')!==last.tracedPath?.join(',');
+      // Responsive playback on integrated/software GPUs. The observation
+      // geometry, clock, and projection remain identical. A paused frame
+      // always returns to the full device resolution for comparison.
+      if(state.playing){
+        const now=performance.now();
+        if(!last.playing){
+          playbackDpr=1;previousPlaybackFrame=now;slowFrames=0;
+        }else{
+          const interval=now-previousPlaybackFrame;
+          previousPlaybackFrame=now;
+          slowFrames=interval>34?slowFrames+1:Math.max(0,slowFrames-1);
+          if(slowFrames>=3&&playbackDpr>.5){
+            playbackDpr=playbackDpr>.8?.75:playbackDpr>.6?.55:.5;
+            slowFrames=0;
+          }
+        }
+      }
       last={...state};if(changed)draw();
     },
     project(id){

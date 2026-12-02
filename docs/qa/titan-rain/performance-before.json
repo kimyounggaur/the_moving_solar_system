@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-02T16:57:01.032Z",
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "results": {
+    "playback": {
+      "durationMs": 59710,
+      "outcome": {
+        "trials": [
+          {
+            "frames": 289,
+            "p50": 50,
+            "p95": 116.70000000000073
+          },
+          {
+            "frames": 289,
+            "p50": 50,
+            "p95": 116.60000000000218
+          },
+          {
+            "frames": 292,
+            "p50": 50,
+            "p95": 116.69999999999709
+          }
+        ],
+        "renderer": "SwiftShader software WebGL",
+        "physicalTargetMeasured": false,
+        "visibilityPause": true,
+        "nonLooping": true
+      }
+    },
+    "mobile-playback": {
+      "durationMs": 56669,
+      "outcome": {
+        "trials": [
+          {
+            "frames": 960,
+            "p50": 16.69999999999891,
+            "p95": 16.700000000000728
+          },
+          {
+            "frames": 961,
+            "p50": 16.69999999999709,
+            "p95": 16.700000000004366
+          },
+          {
+            "frames": 961,
+            "p50": 16.69999999999709,
+            "p95": 16.700000000004366
+          }
+        ],
+        "renderer": "SwiftShader software WebGL",
+        "physicalTargetMeasured": false,
+        "visibilityPause": true,
+        "nonLooping": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+  ]
+}
