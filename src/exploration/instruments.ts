@@ -1,5 +1,6 @@
-import { BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS } from './catalog';
+import { BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS, IO_VOLCANO_SOURCE_IDS } from './catalog';
 import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample } from './types';
+import { ioFeatureSignal, isIoVolcanoMeasurement, type IoVolcanoMeasurement } from './ioVolcano';
 import { dipoleField, earthBoundary, earthInclination, earthMagneticSite, earthRelativePosition, magnetopauseRadius, pressureNose, pressureRegionName } from './earthMagnetic';
 export { dipoleField, magnetopauseRadius } from './earthMagnetic';
 
@@ -95,12 +96,30 @@ function optical(world:WorldSample,s:Settings,body:Body,feature:Feature|undefine
 
 /** Relative scalar fixture; no conversion from color channels into Kelvin. */
 export function thermalSignal(bodyId:string,featureId:string|null,solarCosine:number):number|null {
-  if (bodyId==='io')return featureId==='hotspot' ? .78 : featureId==='control' ? .22 : null;
+  if (bodyId==='io')return ioFeatureSignal(featureId);
   if (bodyId==='enceladus')return featureId==='control' ? .16 : ['plume','fissure'].includes(featureId??'') ? .62 : null;
   if(!Number.isFinite(solarCosine))return null;
   if (bodyId==='mercury')return round(.10+.82*clamp(solarCosine));
   if (bodyId==='moon')return round(.18+.54*clamp(solarCosine));
   return null;
+}
+function makeRelativeThermalMeasurement(feature:Feature|undefined,value:number|null):Measurement {
+  return {...base('thermal',feature,'thermal-relative-v1','상대 열 신호를 같은 0~1 범례에서 비교하세요. 실제 절대 온도나 보정된 적외선 관측값은 아닙니다.'),
+    labels:[feature?.name??'조준점'],values:[value],unit:'상대 열 신호',range:[0,1],quality:value===null?'missing':'valid',
+    details:[detail('표본',feature?.name??'지형'),detail('상대 신호',value===null?'결측':value.toFixed(2)),detail('고정 범례','0 = 낮음, 1 = 높음'),detail('가정','열관성·실측 온도 보정 생략')],
+  };
+}
+/** The classroom uses its own local target visibility, independent of flight range and aim. */
+export function measureIoVolcano(data:IoVolcanoMeasurement):Measurement|null {
+  if(!isIoVolcanoMeasurement(data))return null;
+  const feature=getFeature('io',data.featureId);
+  if(!feature)return null;
+  const value=ioFeatureSignal(data.featureId);
+  const measurement=makeRelativeThermalMeasurement(feature,value);
+  return {
+    ...measurement,sourceIds:IO_VOLCANO_SOURCE_IDS,ioVolcano:{...data},
+    details:[...measurement.details,detail('재현 시각',data.plumeTimeSec.toFixed(1)+'초'),detail('자료 유형','여러 관측을 참고한 교육용 재현')],
+  };
 }
 function thermal(world:WorldSample,body:Body,feature:Feature|undefined):Measurement {
   if(body.id==='sun') {
@@ -112,10 +131,7 @@ function thermal(world:WorldSample,body:Body,feature:Feature|undefined):Measurem
   const sunDir=unit(sub(world.sun,world.center));
   const cos=dot(unit(world.targetNormal??sub(world.ship,world.center)),sunDir);
   const value=thermalSignal(body.id,feature?.id??null,cos);
-  return {...base('thermal',feature,'thermal-relative-v1','상대 열 신호를 같은 0~1 범례에서 비교하세요. 실제 절대 온도나 보정된 적외선 관측값은 아닙니다.'),
-    labels:[feature?.name??'조준점'],values:[value],unit:'상대 열 신호',range:[0,1],quality:value===null?'missing':'valid',
-    details:[detail('표본',feature?.name??'지형'),detail('상대 신호',value===null?'결측':value.toFixed(2)),detail('고정 범례','0 = 낮음, 1 = 높음'),detail('가정','열관성·실측 온도 보정 생략')],
-  };
+  return makeRelativeThermalMeasurement(feature,value);
 }
 
 const SPEED_OF_LIGHT=299792458;

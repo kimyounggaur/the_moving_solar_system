@@ -1,8 +1,8 @@
 import React, { lazy, Suspense } from 'react';
-import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { FLIGHT_TEXT as T } from './flight-text';
 import { BODIES, BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS } from './catalog';
-import { availability, dropTime, measure, measureParticleAcquisition } from './instruments';
+import { availability, dropTime, measure, measureIoVolcano, measureParticleAcquisition } from './instruments';
 import { InstrumentPanel } from './InstrumentPanel';
 import { EarthLessonStatic } from './EarthLessonPanel';
 import { JournalPanel } from './JournalPanel';
@@ -11,9 +11,11 @@ import { createStaticController, staticImage } from './staticController';
 import { SCAN_MS, SITE_INSTRUMENTS, sameAcquisition } from './session';
 import type { Axes, CameraMode, FlightController, InstrumentId, Observation, Settings, WorldSample, MissionId, EarthLessonSettings } from './types';
 import { isMarsSunsetMeasurement, type MarsSunsetMeasurement } from './marsSunset';
+import type { IoVolcanoMeasurement } from './ioVolcano';
 import './exploration.css';
 
 const MarsSunsetPanel=lazy(()=>import('./MarsSunsetPanel').then(module=>({default:module.MarsSunsetPanel})));
+const IoVolcanoPanel=lazy(()=>import('./IoVolcanoPanel').then(module=>({default:module.IoVolcanoPanel})));
 const sunsetSources=['mars-sunset-curiosity','mars-sunset-perseverance','mars-sunset-comparison','sunset-scattering'] as const;
 
 type ScanStatus = 'ready' | 'scanning' | 'result' | 'saved';
@@ -48,9 +50,15 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   const [settings,setSettings] = useState<Settings>({...DEFAULT_SETTINGS});
   const [paused,setPaused] = useState(false);
   const [journal,setJournal] = useState(false);
-  const [marsSunset,setMarsSunset] = useState(false);
+  const [classroom,setClassroom] = useState<'marsSunset'|'ioVolcano'|null>(null);
+  const marsSunset=classroom==='marsSunset';
+  const ioVolcano=classroom==='ioVolcano';
+  const classroomOpen=classroom!==null;
   const sunsetEntry=useRef<{world:WorldSample;settings:Settings}|null>(null);
   const sunsetTrigger=useRef<HTMLElement|null>(null);
+  const ioEntry=useRef<{world:WorldSample;settings:Settings}|null>(null);
+  const ioTrigger=useRef<HTMLButtonElement|null>(null);
+  const restoreIoFocus=useRef(false);
   const [journalMission,setJournalMission] = useState<MissionId|null>(null);
   const lessonEntry = useRef<{globalField:boolean;borrowedMode:CameraMode|null}|null>(null);
   const inclinationBeforePressure=useRef<{globalField:boolean;lesson:EarthLessonSettings}|null>(null);
@@ -149,8 +157,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||marsSunset||document.hidden);
-    next.setSuspended?.(marsSunset);
+    next.setPaused(paused||journal||classroomOpen||document.hidden);
+    next.setSuspended?.(classroomOpen);
   });
 
   useEffect(() => {
@@ -185,20 +193,42 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||marsSunset||document.hidden);
-  },[paused,journal,marsSunset,fallback]);
+    controller.current?.setPaused(paused||journal||classroomOpen||document.hidden);
+  },[paused,journal,classroomOpen,fallback]);
+  useLayoutEffect(()=>{
+    if(classroomOpen||journal||!restoreIoFocus.current)return;
+    // Chromium may retain hidden visibility for a frame after the classroom
+    // is removed. Only restore once the entry button is actually focusable.
+    let frame=0, attempts=0;
+    const restore=()=>{
+      const trigger=ioTrigger.current;
+      const active=document.activeElement;
+      if(active&&active!==document.body&&active!==document.documentElement&&active!==trigger) {
+        restoreIoFocus.current=false;
+        return;
+      }
+      if(trigger?.isConnected&&!trigger.disabled&&!trigger.closest('[inert]')&&getComputedStyle(trigger).visibility==='visible') {
+        trigger.focus({preventScroll:true});
+        if(document.activeElement===trigger){restoreIoFocus.current=false;return;}
+      }
+      if(++attempts<8)frame=requestAnimationFrame(restore);
+      else restoreIoFocus.current=false;
+    };
+    frame=requestAnimationFrame(restore);
+    return()=>cancelAnimationFrame(frame);
+  },[classroomOpen,journal]);
   useEffect(()=>{
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||marsSunset||document.hidden);
+      controller.current?.setPaused(paused||journal||classroomOpen||document.hidden);
     };
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('blur',releaseKeys);
     return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal,marsSunset]);
+  },[paused,journal,classroomOpen]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -313,17 +343,17 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   }
   function beginMarsSunset() {
     const flight=controller.current;
-    if(!flight||body.id!=='mars'||instrument!=='optical'||saving.current||phase.current==='scanning')return;
+    if(!flight||classroomOpen||body.id!=='mars'||instrument!=='optical'||saving.current||phase.current==='scanning')return;
     releaseKeys();
     sunsetEntry.current={world:flight.sample(),settings:{...settings}};
     sunsetTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     flight.setSuspended?.(true);
-    setMarsSunset(true);
+    setClassroom('marsSunset');
   }
   function endMarsSunset(openLog=false) {
     if(saving.current)return;
     sunsetEntry.current=null;
-    setMarsSunset(false);
+    setClassroom(null);
     const flight=controller.current;
     flight?.setPaused(paused||openLog||document.hidden);
     flight?.setSuspended?.(false);
@@ -341,6 +371,44 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
         settings:entry.settings,photo,evidenceIds:sunsetSources,
         measurement:{kind:'education_model',title:'화성의 푸른 노을',summary:'화성에서 푸른빛이 가장 뚜렷했던 곳은 어디였나요? 두 행성의 같은 높이 하늘색을 비교해 보세요.',unit:'',labels:[],values:[],sourceIds:sunsetSources,
           details:[{label:'태양 중심 고도',value:data.sunAltitudeDeg.toFixed(2)+'°'},{label:'관측 구분',value:'교육용 일몰 재현 · 화면색 sRGB'}],scenario:'mars_sunset_comparison',marsSunset:data}
+      };
+      const response=await saveObservation(record);
+      await reloadJournal();
+      return response;
+    }finally{saving.current=false;}
+  }
+  function beginIoVolcano(trigger:HTMLButtonElement) {
+    const flight=controller.current;
+    if(!flight||!controllerReady||classroomOpen||ioEntry.current||body.id!=='io'||instrument!=='optical'||saving.current||phase.current==='scanning')return;
+    const sample=flight.sample();
+    if(sample.bodyId!=='io')return;
+    releaseKeys();
+    ioEntry.current={world:{...sample,viewKind:fallback?'fixed':'flight'},settings:{...settings}};
+    ioTrigger.current=trigger;
+    flight.setSuspended?.(true);
+    setClassroom('ioVolcano');
+  }
+  function endIoVolcano(openLog=false) {
+    if(saving.current)return;
+    ioEntry.current=null;
+    restoreIoFocus.current=!openLog;
+    setClassroom(null);
+    const flight=controller.current;
+    flight?.setPaused(paused||openLog||document.hidden);
+    flight?.setSuspended?.(false);
+    if(openLog){openJournal('io');journalTrigger.current=ioTrigger.current;}
+  }
+  async function saveIoVolcano(data:IoVolcanoMeasurement,id:string) {
+    const entry=ioEntry.current;
+    const measurement=measureIoVolcano(data);
+    if(!entry||!measurement||!id.trim()||saving.current)throw new Error('유효한 이오 열화상 관측을 먼저 완료해 주세요.');
+    saving.current=true;
+    try{
+      // Preserve the original flight snapshot. The measured target and scene time
+      // belong to the classroom metadata, not to the spacecraft's location.
+      const record:Observation={
+        id,createdAt:new Date().toISOString(),bodyId:'io',featureId:data.featureId,instrument:'thermal',
+        world:entry.world,settings:entry.settings,measurement,evidenceIds:measurement.sourceIds,
       };
       const response=await saveObservation(record);
       await reloadJournal();
@@ -385,7 +453,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function setInput(code:string,down:boolean) {
-    if (!keys[code]||pressureLocked||sunsetEntry.current)return;
+    if (!keys[code]||pressureLocked||sunsetEntry.current||ioEntry.current)return;
     if(down&&settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
     if(down)activeKeys.current.add(code);else activeKeys.current.delete(code);
     applyInput();
@@ -479,7 +547,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (journal||marsSunset) return;
+    if (journal||classroomOpen) return;
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
     if(editable)return;
     if(event.key==='Escape'){
@@ -513,7 +581,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   const preview=staticImage(body,world,settings,panel?instrument:null);
   const isTexture=preview.startsWith('/assets/system/tex/');
   return <main className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
-    <div className="exploration-flight-content" inert={marsSunset} aria-hidden={marsSunset||undefined} style={marsSunset?{visibility:'hidden'}:undefined}>
+    <div className="exploration-flight-content" inert={classroomOpen} aria-hidden={classroomOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
@@ -539,7 +607,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       <button ref={journalButton} onClick={()=>openJournal()}>{T.journal}</button>
     </div>}
     {panel&&<InstrumentPanel instrument={instrument} body={body} world={world} settings={settings} availability={can} status={status} progress={progress}
-      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
+      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onIoVolcano={beginIoVolcano} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
     {hypothesisPlaying&&<span className="exploration-hypothesis" role="status">{T.hypothesis}</span>}
     {notice&&<div className="exploration-notice" role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
@@ -553,6 +621,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     </div>
     {marsSunset&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>착륙지를 준비하고 있어요.</p><button onClick={()=>endMarsSunset()}>비행으로 돌아가기</button></div>}>
       <MarsSunsetPanel onExit={()=>endMarsSunset()} onJournal={()=>endMarsSunset(true)} onSave={saveMarsSunset} reducedMotion={reduced} forceFallback={fallback}/>
+    </Suspense>}
+    {ioVolcano&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>이오의 화산 지형을 준비하고 있어요.</p><button onClick={()=>endIoVolcano()}>비행으로 돌아가기</button></div>}>
+      <IoVolcanoPanel onExit={()=>endIoVolcano()} onJournal={()=>endIoVolcano(true)} onSave={saveIoVolcano} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
   </main>;
 }

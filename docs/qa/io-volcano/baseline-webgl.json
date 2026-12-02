@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02T15:25:49.236Z",
+  "url": "http://127.0.0.1:4196",
+  "browser": "158.0.8127.0",
+  "results": {
+    "baseline": {
+      "values": [
+        0.78,
+        0.22
+      ],
+      "scenario": "thermal-relative-v1",
+      "unit": "상대 열 신호",
+      "range": [
+        0,
+        1
+      ],
+      "ids": [
+        "1d399b2b-e643-4eee-8d9b-62afd25d73f0",
+        "696d3388-b6aa-4ffe-9638-bc0b3faca145"
+      ],
+      "mission": "io",
+      "persisted": true
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

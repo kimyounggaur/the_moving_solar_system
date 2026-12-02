@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
-import { measure } from './instruments';
+import { measure, measureIoVolcano } from './instruments';
 import { missionEvidence, MISSIONS, validateMission } from './missions';
 import { earthMagneticSite, pressureNose } from './earthMagnetic';
 import { suggestedMagneticRecords, orderedMagneticRecords } from './earthMagneticComparison';
@@ -69,6 +69,37 @@ describe('evidence before interpretation',()=>{
       {...a.measurement,range:[0,2] as const}, {...a.measurement,unit:'K'}, {...a.measurement,quality:'saturated' as const},
       {...a.measurement,values:[null]}, {...a.measurement,values:[0.2]}, {...a.measurement,scenario:'different'},
     ]) expect(missionEvidence('io',[{...a,measurement},b]).ok).toBe(false);
+  });
+  it('keeps classroom and ordinary Io thermal records interchangeable for the existing mission',()=>{
+    const [oldHot,oldControl]=pairs.io;
+    function classroomRecord(previous:Observation,featureId:'hotspot'|'control'):Observation {
+      const measurement=measureIoVolcano({
+        modelVersion:'io-volcano-v1',cameraPreset:'terminator-side-v1',comparisonId:'io-comparison',featureId,plumeTimeSec:6,renderMode:'webgl',
+      });
+      expect(measurement?.values).toEqual(previous.measurement.values);
+      expect(measurement?.unit).toEqual(previous.measurement.unit);
+      expect(measurement?.range).toEqual(previous.measurement.range);
+      expect(measurement?.scenario).toEqual(previous.measurement.scenario);
+      expect(measurement?.sourceIds).toContain('io-jiram');
+      return {...previous,world:oldHot.world,id:previous.id+'-classroom',measurement:measurement!,evidenceIds:measurement!.sourceIds};
+    }
+    const hot=classroomRecord(oldHot,'hotspot'),control=classroomRecord(oldControl,'control');
+    for(const h of [hot,oldHot])for(const c of [control,oldControl]) {
+      expect(missionEvidence('io',[h,c]).ok).toBe(true);
+      expect(missionEvidence('io',[c,h]).ok).toBe(true);
+    }
+    expect(missionEvidence('io',[hot,oldHot]).ok).toBe(false);
+    expect(missionEvidence('io',[hot,{...control,instrument:'optical'}]).ok).toBe(false);
+  });
+  it('rejects malformed Io observation metadata before creating a record',()=>{
+    const data={
+      modelVersion:'io-volcano-v1',cameraPreset:'terminator-side-v1',comparisonId:'io-comparison',
+      featureId:'hotspot',plumeTimeSec:6,renderMode:'2d',
+    } as const;
+    expect(measureIoVolcano(data)?.ioVolcano).toEqual(data);
+    expect(measureIoVolcano({...data,plumeTimeSec:Number.NaN})).toBeNull();
+    expect(measureIoVolcano({...data,plumeTimeSec:12.1})).toBeNull();
+    expect(measureIoVolcano({...data,comparisonId:''})).toBeNull();
   });
   it('a Europa reconstruction alone cannot supply a public observation',()=>{
     const [a]=pairs.ice;

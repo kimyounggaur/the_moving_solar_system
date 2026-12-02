@@ -8,12 +8,17 @@ import { MISSIONS, missionEvidence, validateMission } from './missions';
 import { isMagneticMission, magneticObservationAction, orderedMagneticRecords, suggestedMagneticRecords } from './earthMagneticComparison';
 import type { BoundaryRegion, MissionId, Observation, PressureLevel } from './types';
 import { isMarsSunsetMeasurement } from './marsSunset';
+import { isIoVolcanoMeasurement } from './ioVolcano';
 import './journal.css';
 
 type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel) => void;
 type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: string, note: string) => void | Promise<void>; onReload: () => void | Promise<void>;
   initialMission?: MissionId | null; comparisonId?:string; onObserve?: Observe };
 
+function ioVolcanoOf(record:Observation) {
+  const data=record.measurement?.ioVolcano;
+  return record.bodyId==='io'&&record.instrument==='thermal'&&isIoVolcanoMeasurement(data)&&data.featureId===record.featureId?data:null;
+}
 function featureName(record: Observation) {
   if(isMarsSunsetMeasurement(record.measurement?.marsSunset))return "푸른 노을 · 지구 비교";
   if (record.measurement?.earthMagnetic && record.measurement.earthMagnetic.siteId===null) return '자유 관측';
@@ -102,6 +107,11 @@ function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'o
   const [busy, setBusy] = useState(false);
   const m = record.measurement;
   const sunset=isMarsSunsetMeasurement(m?.marsSunset)?m.marsSunset:null;
+  const ioVolcano=ioVolcanoOf(record);
+  const ioClassroomRecord=record.bodyId==='io'&&record.instrument==='thermal'&&m?.ioVolcano!==undefined;
+  let viewLabel=record.world?.viewKind==='fixed'?T.fixedView:record.world?.viewKind==='flight'?T.flightView:T.dataUnknown;
+  if(sunset)viewLabel=record.world?.viewKind==='fixed'?'착륙지 비교 · 간소화 보기':'착륙지 3D 비교 관측';
+  if(ioClassroomRecord)viewLabel=ioVolcano?(ioVolcano.renderMode==='2d'?'화산 재현 · 간소화 보기':'화산 재현 · 3D 관측'):T.dataUnknown;
   const sourceIds = [...new Set([...(m?.sourceIds ?? []), ...(record.evidenceIds ?? [])])];
   async function save(change: () => Promise<{persistent:boolean} | void>) {
     setBusy(true);
@@ -129,11 +139,12 @@ function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'o
       <p>화성에서 푸른빛이 가장 뚜렷했던 곳은 어디였나요?</p>
     </section>}
     <dl className="journal-values">
-      <dt>{T.viewKind}</dt><dd>{sunset?(record.world?.viewKind==='fixed'?'착륙지 비교 · 간소화 보기':'착륙지 3D 비교 관측'):record.world?.viewKind === 'fixed' ? T.fixedView : record.world?.viewKind === 'flight' ? T.flightView : T.dataUnknown}</dd>
+      <dt>{T.viewKind}</dt><dd>{viewLabel}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      {!sunset&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!sunset&&!ioClassroomRecord&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
       <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
+      {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}
       {m?.details?.map((d,i) => <div className="journal-kv" key={i}><dt>{d.label}</dt><dd>{d.value}</dd></div>)}
     </dl>
     {m?.summary && <p>{m.summary}</p>}
@@ -170,7 +181,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
 }) {
   const mission = MISSIONS.find(m=>m.id===id)!;
   const magnetic = isMagneticMission(id);
-  const previousPair = previous && (!direct || !magnetic);
+  const previousPair = previous && (!direct || (!magnetic && id!=='io'));
   const [picked, setPicked] = useState<string[]>(previousPair ? previous.recordIds : magnetic ? suggestedMagneticRecords(id,records,comparisonId) : []);
   const [answer, setAnswer] = useState<number|null>(previousPair ? previous.answer : null);
   const [explanation, setExplanation] = useState(previousPair ? previous.explanation : '');
@@ -213,10 +224,14 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     </details>}
     <fieldset><legend>{T.choose}</legend>
       {candidates.length===0 && <p>{T.noRecords}</p>}
-      <div className="journal-picks">{candidates.map(r=><label key={r.id}>
+      <div className="journal-picks">{candidates.map(r=>{
+        const ioVolcano=id==='io'?ioVolcanoOf(r):null;
+        return <label key={r.id}>
         <input data-testid={'mission-pick-'+r.id} type="checkbox" checked={picked.includes(r.id)} disabled={saving || (!picked.includes(r.id) && selected.length>=2)} onChange={()=>select(r.id)}/>
-        <span>{place(r)}<small>{T.instrumentNames[r.instrument]} · {date(r.createdAt)}</small></span>
-      </label>)}</div>
+        <span>{place(r)}<small>{T.instrumentNames[r.instrument]} · {date(r.createdAt)}</small>
+          {ioVolcano&&<small>화산 재현 · {ioVolcano.plumeTimeSec.toFixed(1)}초 · {r.measurement.values[0]} {r.measurement.unit} · 묶음 {ioVolcano.comparisonId.slice(-8)}</small>}
+        </span>
+      </label>})}</div>
     </fieldset>
     {displayed.length>0 && <div className="journal-comparison" aria-label={T.observationPair}>{displayed.map(r=><div key={r.id}>
       <strong>{place(r)}</strong>

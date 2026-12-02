@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-02T15:33:17.333Z",
+  "url": "http://127.0.0.1:4196",
+  "browser": "158.0.8127.0",
+  "results": {
+    "storage": {
+      "durationMs": 5565,
+      "outcome": {
+        "sessionOnly": true,
+        "oneSessionRecord": true,
+        "retryPersistedExactlyOne": true,
+        "recoveredId": "f01f696e-d075-4455-9398-5f12e0d47d17",
+        "notice": "관측일지일지로이오 · 화산 열점열화상 카메라 · 교육용 모형관측 화면화산 재현 · 간소화 보기기록 시각2026. 12. 2. 오후 3:35:25비교 묶음e2e022a8-e387-483b-8acc-f11af5f4b696표본화산 열점상대 신호0.78고정 범례0 = 낮음, 1 = 높음가정열관성·실측 온도 보정 생략재현 시각6.0초자료 유형여러 관측을 참고한 교육용 재현상대 열 신호를 같은 0~1 범례에서 비교하세요. 실제 절대 온도나 보정된 적외선 관측값은 아닙니다.관측 결과화산 열점0.78 상대 열 신호연결할 자료이오의 적외선 열점NASA / Juno JIRAM · 2024-12-27 · 공개 관측 자료이오 남극 영역의 적외선 관측. 앱의 열점과 주변 상대 신호는 교육용 예시다.원자료 열기연결됨트바슈타르 분출 물질의 낙하NASA / JHUAPL / SwRI · 2007-02-28 · 공개 관측 자료뉴허라이즌스가 촬영한 트바슈타르의 약 330 km 높이 분출. 게임의 우산형 분출은 이 관"
+      }
+    },
+    "context-loss": {
+      "durationMs": 7492,
+      "outcome": {
+        "before": "webgl",
+        "after": "2d",
+        "sameFrame": true,
+        "unfinishedScanCancelled": true,
+        "alreadySavedRetained": true,
+        "recordCount": 2
+      }
+    },
+    "renderer-fallback": {
+      "durationMs": 6118,
+      "outcome": {
+        "flight": "webgl",
+        "lesson": "2d",
+        "persisted": true,
+        "originalFlightRestored": true
+      }
+    },
+    "asset-fallback": {
+      "durationMs": 5864,
+      "outcome": {
+        "blockedRequests": 1,
+        "proceduralTerrainUsed": true,
+        "validControlSample": true
+      }
+    },
+    "mobile": {
+      "durationMs": 19021,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "mode": "2d",
+          "positions": {
+            "hotspot": [
+              178.765625,
+              158.53125
+            ],
+            "control": [
+              226.890625,
+              169.1875
+            ]
+          },
+          "canvasDimensions": [
+            304,
+            184.65625
+          ],
+          "samples": [
+            "hotspot",
+            "control"
+          ],
+          "tideAndExitReachable": true,
+          "rotatedRoundTrip": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "mode": "2d",
+          "positions": {
+            "hotspot": [
+              218.09375,
+              227.421875
+            ],
+            "control": [
+              277.296875,
+              240.546875
+            ]
+          },
+          "canvasDimensions": [
+            374,
+            308.84375
+          ],
+          "samples": [
+            "control",
+            "hotspot"
+          ],
+          "tideAndExitReachable": true,
+          "rotatedRoundTrip": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "mode": "2d",
+          "positions": {
+            "hotspot": [
+              330.328125,
+              241.421875
+            ],
+            "control": [
+              420.875,
+              261.484375
+            ]
+          },
+          "canvasDimensions": [
+            571.609375,
+            299.90625
+          ],
+          "samples": [
+            "control",
+            "hotspot"
+          ],
+          "tideAndExitReachable": true,
+          "rotatedRoundTrip": false
+        }
+      ]
+    },
+    "mobile-webgl": {
+      "durationMs": 20872,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "mode": "webgl",
+          "positions": {
+            "hotspot": [
+              178.765625,
+              158.53125
+            ],
+            "control": [
+              226.890625,
+              169.1875
+            ]
+          },
+          "canvasDimensions": [
+            304,
+            184.65625
+          ],
+          "samples": [
+            "hotspot",
+            "control"
+          ],
+          "tideAndExitReachable": true,
+          "rotatedRoundTrip": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "mode": "webgl",
+          "positions": {
+            "hotspot": [
+              218.09375,
+              227.421875
+            ],
+            "control": [
+              277.296875,
+              240.546875
+            ]
+          },
+          "canvasDimensions": [
+            374,
+            308.84375
+          ],
+          "samples": [
+            "hotspot",
+            "control"
+          ],
+          "tideAndExitReachable": true,
+          "rotatedRoundTrip": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "mode": "webgl",
+          "positions": {
+            "hotspot": [
+              330.328125,
+              241.421875
+            ],
+            "control": [
+              420.875,
+              261.484375
+            ]
+          },
+          "canvasDimensions": [
+            571.609375,
+            299.90625
+          ],
+          "samples": [
+            "hotspot",
+            "control"
+          ],
+          "tideAndExitReachable": true,
+          "rotatedRoundTrip": false
+        }
+      ]
+    }
+  },
+  "failures": {
+    "webgl": "AssertionError [ERR_ASSERTION]: Entry focus not restored\n    at eventually (file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:36:10)\n    at async functional (file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:437:3)\n    at async file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:667:19\nPage errors: []\nHTTP errors: []",
+    "fallback": "AssertionError [ERR_ASSERTION]: Entry focus not restored\n    at eventually (file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:36:10)\n    at async functional (file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:437:3)\n    at async file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:667:19\nPage errors: []\nHTTP errors: []",
+    "keyboard": "AssertionError [ERR_ASSERTION]: Keyboard entry focus restore\n    at eventually (file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:36:10)\n    at async Object.keyboard (file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:479:3)\n    at async file:///workspace/scratch/d89974c73125/solar-flight/scripts/io-volcano-browser-qa.mjs:667:19\nPage errors: []\nHTTP errors: []"
+  },
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

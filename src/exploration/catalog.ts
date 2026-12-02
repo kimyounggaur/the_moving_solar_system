@@ -11,6 +11,10 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('earth-magnetic-inclination','자기 적도와 자기극에서의 복각','NOAA NCEI','https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions','자기 적도에서 복각은 0°이며 북쪽 자기극에서는 바늘이 아래를 향한다. 화면의 수치는 중심 쌍극자 교육 모형이다.','education_model'),
   source('earth-magnetic-pressure','태양풍 압력에 따른 자기권 경계 비교','NASA IMAGE','https://science.nasa.gov/wp-content/uploads/2023/09/Exploring_Earth_s_Magnetic_Fields.pdf#page=21','교육 자료의 그림 4·5는 태양 쪽 경계 압축을 비교한다. 게임의 7·6 R_E와 고정 관측점은 반복 학습용 모형값이다.','education_model'),
   source('io-jiram','이오의 적외선 열점','NASA / Juno JIRAM','https://science.nasa.gov/photojournal/junos-jiram-captures-hots-spots-on-io/','이오 남극 영역의 적외선 관측. 앱의 열점과 주변 상대 신호는 교육용 예시다.','public_observation','2024-12-27'),
+  source('io-tvashtar','트바슈타르 분출 물질의 낙하','NASA / JHUAPL / SwRI','https://science.nasa.gov/photojournal/a-plumefall-on-io/','뉴허라이즌스가 촬영한 트바슈타르의 약 330 km 높이 분출. 게임의 우산형 분출은 이 관측을 참고한 교육용 재현이다.','public_observation','2007-02-28'),
+  source('io-chors-patera','코르스 파테라 용암호의 적외선 신호','NASA / JPL-Caltech / SwRI / ASI / INAF / JIRAM / MSSS','https://science.nasa.gov/photojournal/juno-captures-lava-lake-chors-patera-on-io/','용암호의 가장자리에 노출된 용암에서 강한 적외선 신호가 관측되었다. 트바슈타르와 다른 장소의 관측이며 게임의 열신호는 상대값 예시다.','public_observation','2023-10-15'),
+  source('io-tidal-facts','이오의 조석 변형과 내부 가열','NASA','https://science.nasa.gov/jupiter/jupiter-moons/io/facts/','목성의 조석력과 유로파·가니메데의 주기적인 중력 작용에 의해 이오가 반복 변형되고 내부에서 열이 생긴다.','education_model'),
+  source('io-orbit-elements','이오의 평균 궤도요소','NASA / JPL SSD','https://ssd.jpl.nasa.gov/sats/elem/','이오 궤도의 긴반지름과 이심률의 평균 모형값. 화면에서는 궤도와 표면 변형을 각각 확대 표시한다.','physical_calculation'),
   source('enceladus-cassini','엔셀라두스 남극의 관측된 분출','NASA / Cassini','https://science.nasa.gov/mission/cassini/science/enceladus/','카시니가 남극 균열의 따뜻한 지형과 얼음·수증기 분출을 여러 차례 관측했다.','public_observation','2005–2017'),
   source('europa-vapor','유로파 주변 수증기 검출','NASA / Keck','https://science.nasa.gov/missions/europa-clipper/nasa-scientists-confirm-water-vapor-on-europa/','수증기가 검출되었다. 특정 균열의 분출 위치와 반복 빈도를 확정하는 관측 결과로 해석할 수 없다.','public_observation','2016–2017'),
   source('europa-plumes','유로파 분출 가능성을 조사하는 이유','NASA','https://www.nasa.gov/missions/are-water-plumes-spraying-from-europa-nasas-europa-clipper-is-on-the-case/','분출 증거와 아직 남은 불확실성. 게임 속 분출 장면은 선택적인 가설 재현이다.'),
@@ -36,6 +40,8 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('mars-facts','화성의 표면색','NASA','https://science.nasa.gov/mars/','산화철이 많은 먼지는 화성의 붉은색에 기여한다. RGB 색만으로 특정 광물의 종류를 분광 측정할 수 없다.'),
   source('solar-wind','태양풍과 하전 입자의 흐름','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양에서 방출된 플라스마의 흐름. 앱의 상대 밀도와 상대 에너지 지수는 학습 모형이다.'),
 ].map(card=>[card.id,card]));
+
+export const IO_VOLCANO_SOURCE_IDS=['io-jiram','io-tvashtar','io-chors-patera'] as const;
 
 export const INSTRUMENTS:readonly {id:InstrumentId;name:string;asset:string;description:string}[] = [
   {id:'optical',name:'광학 카메라',asset:'optical_camera',description:'렌즈로 표적을 조준하고 가상 관측 사진을 남겨요.'},
