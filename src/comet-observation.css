@@ -1,0 +1,83 @@
+#comet-observation {
+  position: fixed;
+  z-index: 7;
+  font: 12px/1.45 var(--mono);
+  color: #e1eaf1;
+  pointer-events: none;
+}
+#comet-observation[hidden], #comet-observation [hidden],
+.comet-observation-pin[hidden] { display: none; }
+#comet-observation .comet-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(8, 14, 20, .94);
+}
+#comet-observation-title { font-size: 13px; color: #d5efff; }
+#comet-angle { color: #a5e4ff; white-space: nowrap; }
+#comet-observation .comet-presets,
+#comet-observation .comet-time-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+#comet-observation button,
+#comet-observation summary {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: rgba(8, 14, 20, .96);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#comet-observation button:hover,
+#comet-observation button[aria-pressed="true"],
+#comet-exit { border-color: #83a8c0; }
+#comet-observation button:focus-visible,
+#comet-observation input:focus-visible,
+#comet-observation summary:focus-visible { outline: 2px solid #c7e7ff; outline-offset: 2px; }
+#comet-observation label { padding: 3px 6px; background: rgba(8, 14, 20, .9); }
+#comet-time { min-height: 44px; width: 154px; accent-color: #bde7ff; pointer-events: auto; }
+#comet-observation .comet-model-note {
+  width: fit-content; max-width: 100%; margin: 4px 0 0; padding: 2px 6px;
+  border-radius: 4px; background: rgba(8, 14, 20, .9); color: #b9c7d1; font-size: 10px;
+}
+#comet-observation .comet-explanation { position: relative; pointer-events: auto; }
+#comet-observation summary { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#comet-observation .comet-explanation p {
+  max-width: min(410px, calc(100vw - 32px));
+  padding: 4px 8px; margin: 0; background: #09121a;
+}
+#comet-observation .comet-explanation[open] { width: 100%; border: 1px solid #476276; border-radius: 5px; background: #09121a; }
+#comet-observation .comet-explanation[open] summary { min-height: 36px; border: 0; justify-content: flex-start; }
+#comet-observation .comet-stage-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.comet-observation-pin { position: fixed; z-index: 6; padding: 2px 5px; transform: translateX(-50%); border-radius: 3px;
+  white-space: nowrap; color: #dbe6ed; background: rgba(6, 12, 16, .84); font: 11px/1.35 var(--mono); pointer-events: none; }
+.comet-pin-heading { color: #f4f4ed; }
+.comet-pin-ion { color: #a5e4ff; }
+.comet-pin-dust { color: #f5d4a1; }
+body.comet-view .caption, body.comet-view #obslog,
+body.comet-view #wind-controls { visibility: hidden; }
+#ui:has(#panel.open) #comet-observation,
+#ui:has(#kbd-help.show) #comet-observation,
+#ui:has(#ship-view-toggle[aria-expanded="true"]) #comet-observation { visibility: hidden; }
+@media (max-width: 720px) {
+  #comet-observation { font-size: 10px; }
+  #comet-observation-title { font-size: 11px; }
+  #comet-observation button, #comet-observation summary { padding-inline: 5px; }
+  #comet-observation .comet-presets { gap: 3px; }
+  #comet-time { width: 116px; }
+  #comet-observation .comet-time-row { gap: 3px; }
+  #comet-observation .comet-model-note { font-size: 9px; }
+  body.comet-view #time-toolbar { display: none; }
+}
+@media (max-height: 460px) {
+  #comet-observation .comet-title-row { display: inline-flex; }
+  #comet-observation .comet-presets { display: inline-flex; margin-left: 4px; }
+  #comet-observation .comet-time-row { display: inline-flex; margin-left: 4px; }
+  #comet-observation .comet-model-note { margin-top: 2px; }
+}

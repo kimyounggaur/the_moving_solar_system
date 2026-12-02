@@ -5,7 +5,7 @@ import { BODIES, K, MOONS_MINOR, ORBIT_T } from '../src/data.js';
 import { createFlightBodies, minorMoonConfig } from '../src/flight-bodies.js';
 import { createPlutoSystem } from '../src/pluto-system.js';
 
-const legacyBodies = BODIES.filter(cfg => !['pluto', 'charon'].includes(cfg.id));
+const legacyBodies = BODIES.filter(cfg => !['pluto', 'charon', 'comet'].includes(cfg.id));
 
 function sceneFixture() {
   const nodes = {};
@@ -33,9 +33,14 @@ function sceneFixture() {
     }
   }
 
+  const comet = BODIES.find(cfg => cfg.id === 'comet');
+  const cometBody = new Group();
+  scene.add(cometBody);
+  nodes.comet = { cfg: comet, body: cometBody };
+
   function time(t) {
     for (const [id, { cfg, body }] of Object.entries(nodes)) {
-      if (id === 'sun') continue;
+      if (id === 'sun' || id === 'comet') continue;
       const period = cfg.of ? (cfg.T ?? ORBIT_T[id]) * 3 : ORBIT_T[id] * 2.5;
       pivots.get(id).rotation.y = t * 2 * Math.PI / period;
       // Spin about the body's own center is excluded from orbital velocity.
@@ -48,7 +53,7 @@ function sceneFixture() {
 test('registry shares the planet and moon scene objects and exposes physical dimensions', () => {
   const { nodes } = sceneFixture();
   const reg = createFlightBodies(nodes);
-  assert.equal(reg.byId.size, legacyBodies.length + MOONS_MINOR.length);
+  assert.equal(reg.byId.size, legacyBodies.length + MOONS_MINOR.length + 1);
   assert.deepEqual(reg.list.slice(0, 10).map(body => body.id), legacyBodies.map(body => body.id));
   assert.equal(reg.byId.get('sun').parentId, null);
   for (const moon of MOONS_MINOR) {

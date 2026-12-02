@@ -5,7 +5,7 @@ const WORLD_UP = new Vector3(0, 1, 0);
 
 // The scene's planets and satellite carriers use different time scales.
 export function orbitAngularSpeed(cfg) {
-  if (['sun', 'pluto', 'charon'].includes(cfg.id)) return 0;
+  if (['sun', 'pluto', 'charon', 'comet'].includes(cfg.id)) return 0;
   const period = cfg.of ? 3 * (cfg.T ?? ORBIT_T[cfg.id]) : 2.5 * ORBIT_T[cfg.id];
   return (2 * Math.PI) / period;
 }
@@ -34,7 +34,7 @@ export function minorMoonConfig(moon) {
 
 // Entries and their vectors stay stable so the renderer, HUD and flight model
 // can share the same world sample without cloning the scene or its meshes.
-export function createFlightBodies(nodes, plutoSystem = null) {
+export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null) {
   const ids = [...BODIES, ...MOONS_MINOR].map(cfg => cfg.id).filter(id => nodes[id]);
   const sharedSystem = plutoSystem ? {
     id: 'pluto-charon', center: plutoSystem.state.center, velocity: new Vector3(),
@@ -72,6 +72,14 @@ export function createFlightBodies(nodes, plutoSystem = null) {
     // Parents precede children in BODIES; the extra moons follow all planets.
     // A satellite's local orbit turns within the already rotating parent orbit.
     for (const body of list) {
+      if (body.id === 'comet') {
+        // The rendered center and Kepler velocity must refer to the same time.
+        // Older callers without a comet sampler still receive a stationary target.
+        if (cometSystem?.state?.baseVelocity) {
+          body.velocity.copy(cometSystem.state.baseVelocity).multiplyScalar(orbitRate);
+        } else body.velocity.set(0, 0, 0);
+        continue;
+      }
       if (body.system) {
         body.velocity.copy(plutoSystem.state[body.id].baseVelocity).multiplyScalar(orbitRate);
         continue;
