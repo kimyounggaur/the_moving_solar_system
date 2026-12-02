@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-02T15:36:52.481Z",
+  "url": "http://127.0.0.1:4204",
+  "browser": "158.0.8127.0",
+  "results": {
+    "keyboard": {
+      "durationMs": 9920,
+      "outcome": {
+        "focusTrail": [
+          "io-volcano-optical",
+          "io-volcano-thermal",
+          "io-volcano-play",
+          "io-volcano-keyframe",
+          "io-volcano-time",
+          "io-volcano-hotspot",
+          "io-volcano-control",
+          "io-volcano-tide",
+          "io-volcano-exit",
+          "관측과 원리의 근거",
+          "io-volcano-optical",
+          "io-volcano-thermal",
+          "io-volcano-play",
+          "io-volcano-keyframe",
+          "io-volcano-time",
+          "io-volcano-hotspot",
+          "io-volcano-control",
+          "io-volcano-tide",
+          "io-volcano-exit",
+          "관측과 원리의 근거",
+          "io-volcano-optical",
+          "io-volcano-thermal",
+          "io-volcano-play",
+          "io-volcano-keyframe",
+          "io-volcano-time",
+          "io-volcano-hotspot",
+          "io-volcano-control",
+          "io-volcano-tide",
+          "io-volcano-exit",
+          "관측과 원리의 근거"
+        ],
+        "keyboardOnlySavedPair": true,
+        "reverseOrder": true,
+        "resetCreatesNewComparison": true,
+        "escapeAndFocusRestored": true,
+        "rows": 3
+      }
+    },
+    "webgl": {
+      "durationMs": 30393,
+      "outcome": {
+        "existingRecords": [
+          "4c1d0c3f-d765-4675-922b-6973d3d52f8b",
+          "d6c58923-841f-40db-b762-b273f0e16488"
+        ],
+        "newPair": [
+          {
+            "id": "4fabdb1b-6cb4-48ea-9992-2e21fc52f2c2",
+            "feature": "hotspot",
+            "meta": {
+              "modelVersion": "io-volcano-v1",
+              "comparisonId": "84af44f9-6cb1-4bf9-b590-39b62317f778",
+              "featureId": "hotspot",
+              "plumeTimeSec": 6,
+              "cameraPreset": "terminator-side-v1",
+              "renderMode": "webgl"
+            },
+            "value": 0.78
+          },
+          {
+            "id": "a3af43bd-f868-435a-9e3e-f1bc86cd1afd",
+            "feature": "control",
+            "meta": {
+              "modelVersion": "io-volcano-v1",
+              "comparisonId": "84af44f9-6cb1-4bf9-b590-39b62317f778",
+              "featureId": "control",
+              "plumeTimeSec": 6,
+              "cameraPreset": "terminator-side-v1",
+              "renderMode": "webgl"
+            },
+            "value": 0.22
+          }
+        ],
+        "sameFrame": 6,
+        "markerPositions": {
+          "hotspot": [
+            554.546875,
+            492.4375
+          ],
+          "control": [
+            707.140625,
+            526.25
+          ]
+        },
+        "thermalPixelSamples": {
+          "hotspot": {
+            "signal": 0.78,
+            "xy": [
+              542,
+              437
+            ],
+            "expected": [
+              249,
+              170,
+              74
+            ],
+            "actual": [
+              249,
+              170,
+              74
+            ],
+            "maxChannelDelta": 0
+          },
+          "control": {
+            "signal": 0.22,
+            "xy": [
+              694,
+              471
+            ],
+            "expected": [
+              54,
+              63,
+              139
+            ],
+            "actual": [
+              54,
+              63,
+              139
+            ],
+            "maxChannelDelta": 0
+          }
+        },
+        "seekPixelsIdentical": true,
+        "tide": [
+          {
+            "phase": 0,
+            "km": 420112.8,
+            "k": 1.1
+          },
+          {
+            "phase": 25,
+            "km": 421806.7487280141,
+            "k": 1.059520019625821
+          },
+          {
+            "phase": 50,
+            "km": 423487.2,
+            "k": 1.02
+          },
+          {
+            "phase": 75,
+            "km": 421806.7487280141,
+            "k": 1.059520019625821
+          },
+          {
+            "phase": 100,
+            "km": 420112.8,
+            "k": 1.1
+          }
+        ],
+        "pairsAccepted": [
+          "old+new",
+          "old+old",
+          "new+new"
+        ],
+        "persistedAfterReload": true,
+        "selectionCancellation": true,
+        "duplicateSavePrevented": true,
+        "restoredFlight": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

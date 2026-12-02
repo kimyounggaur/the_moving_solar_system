@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-02T15:28:11.037Z",
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "results": {
+    "earth-lesson": {
+      "durationMs": 17317,
+      "outcome": {
+        "records": [
+          {
+            "id": "07d80678-ac1d-4396-9589-8da31115d9f9",
+            "viewKind": "fixed",
+            "photoBytes": 0,
+            "measurement": {
+              "modelVersion": "earth-mag-lesson-v1",
+              "siteId": "mag_pressure",
+              "shipRE": [
+                -6.5,
+                0,
+                0
+              ],
+              "radiusRE": 6.5,
+              "experiment": "pressure",
+              "pressureLevel": "normal",
+              "boundaryRE": 7,
+              "boundaryRegion": "inside",
+              "sunDirection": [
+                -1,
+                0,
+                0
+              ],
+              "comparisonId": "0c9620db-9beb-42ee-adbc-7130f7f9c5ac"
+            }
+          },
+          {
+            "id": "2329b279-ac3e-444e-b761-36d0a63aff37",
+            "viewKind": "fixed",
+            "photoBytes": 0,
+            "measurement": {
+              "modelVersion": "earth-mag-lesson-v1",
+              "siteId": "mag_pressure",
+              "shipRE": [
+                -6.5,
+                0,
+                0
+              ],
+              "radiusRE": 6.5,
+              "experiment": "pressure",
+              "pressureLevel": "high",
+              "boundaryRE": 6,
+              "boundaryRegion": "outside",
+              "sunDirection": [
+                -1,
+                0,
+                0
+              ],
+              "comparisonId": "0c9620db-9beb-42ee-adbc-7130f7f9c5ac"
+            }
+          },
+          {
+            "id": "734ac7a3-b26b-4ff5-8ee8-a19b9d17cfaf",
+            "viewKind": "fixed",
+            "photoBytes": 0,
+            "measurement": {
+              "modelVersion": "earth-mag-lesson-v1",
+              "siteId": "mag_equator",
+              "shipRE": [
+                0.017724243605977134,
+                0.09649865963254219,
+                1.3965578612709604
+              ],
+              "radiusRE": 1.4,
+              "experiment": "inclination",
+              "magLatitudeDeg": -7.951386703658792e-16,
+              "magLongitudeDeg": -2.4437300109137747e-19,
+              "inclinationDeg": -1.0909302557419861e-15,
+              "fieldRelative": [
+                0.06567323533555902,
+                0.3575542812713769,
+                -0.025539591519384054
+              ]
+            }
+          },
+          {
+            "id": "b8bfc950-2c23-4d6a-937d-4ea595f666cd",
+            "viewKind": "fixed",
+            "photoBytes": 0,
+            "measurement": {
+              "modelVersion": "earth-mag-lesson-v1",
+              "siteId": "mag_north",
+              "shipRE": [
+                0.20465850721150028,
+                1.1142518725959458,
+                0.8225312515901071
+              ],
+              "radiusRE": 1.4000000000000001,
+              "experiment": "inclination",
+              "magLatitudeDeg": 49.999999999999964,
+              "magLongitudeDeg": 9.084682703395513e-17,
+              "inclinationDeg": 67.23952372538335,
+              "fieldRelative": [
+                -0.05675818296910177,
+                -0.30901677394288735,
+                -0.5175966728700966
+              ]
+            }
+          }
+        ],
+        "comparisons": 2,
+        "beforeProjection": null,
+        "afterProjection": null,
+        "persistenceAfterReload": true,
+        "returned": true
+      }
+    },
+    "mission": {
+      "durationMs": 30159,
+      "outcome": {
+        "instruments": 7,
+        "records": 13,
+        "conclusions": [
+          "gravity",
+          "ice",
+          "io",
+          "magnetosphere",
+          "rings"
+        ],
+        "sourcesAtCapture": true,
+        "spectrumInterpretation": true,
+        "particleSamples": 30,
+        "persistenceAfterReload": true
+      }
+    },
+    "controls": {
+      "durationMs": 10992,
+      "outcome": {
+        "directIntroEntry": true,
+        "keyboard": "1–4 / I / R / P / Escape / Shift+4",
+        "cancellation": true,
+        "duplicateSavePrevented": true,
+        "gasGiantRadarRestricted": true,
+        "originalBefore": [
+          "earth",
+          2
+        ],
+        "originalAfter": [
+          "earth",
+          2
+        ],
+        "originalInputRestored": true
+      }
+    },
+    "storage": {
+      "durationMs": 3817,
+      "outcome": {
+        "sessionFallback": true,
+        "retryAction": true,
+        "metadataOnlyAction": true
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

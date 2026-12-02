@@ -1,4 +1,5 @@
 import type { MarsSunsetMeasurement } from './marsSunset';
+import type { IoVolcanoMeasurement } from './ioVolcano';
 export type Vec3 = readonly [number, number, number];
 export type PressureLevel = 'normal' | 'high';
 export type BoundaryRegion = 'inside' | 'edge' | 'outside';
@@ -41,6 +42,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   boundarySide?: 'day' | 'night';
   earthMagnetic?: EarthMagneticMeasurement;
   marsSunset?: MarsSunsetMeasurement;
+  ioVolcano?: IoVolcanoMeasurement;
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;

@@ -1,0 +1,322 @@
+.exploration-screen .io-volcano-panel {
+  --io-ink: #e1eced;
+  --io-muted: #a9b9c6;
+  --io-line: #364653;
+  --io-panel: #131e27;
+  --io-gold: #f7d08f;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: var(--io-ink);
+  background: #080f16;
+  overflow: hidden;
+  font-family: inherit;
+}
+.io-volcano-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.io-volcano-header h2 {
+  font-size: clamp(17px, 2.5vw, 25px);
+  line-height: 1.3;
+  color: #f6e8d0;
+  outline: none;
+  font-weight: 660;
+}
+.io-volcano-header span {
+  font-size: 11px;
+  color: var(--io-muted);
+}
+.io-volcano-header .io-volcano-fallback { color: var(--io-gold); }
+.io-volcano-observation, .io-tide-body {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+  gap: 10px;
+  overflow: hidden;
+}
+.io-volcano-observation[hidden] { display: none; }
+.io-volcano-stage {
+  display: grid;
+  /* Keep the projected viewport identical for both channels. */
+  grid-template-rows: minmax(0, 1fr) 48px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.io-volcano-scene {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #04080c;
+  border-radius: 8px;
+  border: 1px solid var(--io-line);
+  touch-action: manipulation;
+  cursor: crosshair;
+  isolation: isolate;
+}
+.io-volcano-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+.io-volcano-channel-badge {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  padding: 5px 9px;
+  background: #101b27df;
+  border: 1px solid #c7d7e14d;
+  border-radius: 4px;
+  color: #e7f0f3;
+  font-size: 12px;
+  pointer-events: none;
+}
+.io-volcano-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: var(--io-muted);
+  background: #080f16;
+  pointer-events: none;
+}
+.exploration-screen .io-volcano-panel .io-volcano-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  background: transparent;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.io-volcano-marker i {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #eef9fa;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #090f14b0;
+  background: transparent;
+}
+.io-volcano-marker-control i { border-radius: 2px; }
+.io-volcano-marker[aria-pressed="true"] i { border-color: #bcecff; box-shadow: 0 0 0 3px #1b3545ca; background: #4ca3c13d; }
+.io-volcano-caption {
+  min-width: 0;
+  align-self: center;
+  font-size: 12px;
+  color: #c5d0d6;
+  padding: 8px 4px 0;
+}
+.io-volcano-caption p { line-height: 1.4; }
+.io-volcano-legend {
+  display: grid;
+  grid-template-columns: auto minmax(0, 205px) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+.io-volcano-legend > div { display: grid; grid-template-columns: 1fr 1fr; font-size: 10px; line-height: 1.2; }
+.io-volcano-legend img { grid-column: 1 / -1; width: 100%; height: 10px; border-radius: 2px; }
+.io-volcano-legend > div span:last-child { text-align: right; }
+.io-volcano-legend small { color: var(--io-muted); font-size: 10px; }
+.io-volcano-rail {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 3px 5px 0;
+}
+.io-volcano-rail > * { flex-shrink: 0; }
+.exploration-screen .io-volcano-rail button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  line-height: 1.34;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.exploration-screen .io-volcano-rail button:not(:disabled):hover {
+  border-color: #9db6c5;
+}
+.exploration-screen .io-volcano-rail .io-volcano-primary {
+  background: #e7c58e;
+  border-color: #efce97;
+  color: #21180e;
+  font-weight: 650;
+}
+.io-volcano-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.io-volcano-range, .io-tide-range {
+  padding: 10px;
+  display: grid;
+  min-width: 0;
+  border-radius: 7px;
+  background: var(--io-panel);
+  border: 1px solid var(--io-line);
+}
+.io-volcano-range label, .io-tide-range label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #dbe4e8;
+}
+.io-volcano-range output, .io-tide-range output {
+  color: var(--io-gold);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.io-volcano-range input, .io-tide-range input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  accent-color: var(--io-gold);
+}
+.io-volcano-range input:focus-visible, .io-tide-range input:focus-visible {
+  outline: 2px solid #f5d59f;
+  outline-offset: 2px;
+}
+.io-volcano-lock { color: #c0e6ef; font-size: 11px; line-height: 1.45; }
+.io-volcano-targets {
+  display: grid;
+  gap: 5px;
+}
+.io-volcano-targets h3 { font-size: 13px; font-weight: 600; color: var(--io-muted); }
+.io-volcano-target-row {
+  padding: 5px;
+  background: var(--io-panel);
+  border: 1px solid var(--io-line);
+  border-radius: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 30%);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.io-volcano-target-row > div { display: flex; flex-direction: column; text-align: right; gap: 2px; min-width: 0; }
+.io-volcano-target-row > div span { color: var(--io-muted); font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+.io-volcano-target-row > div strong { font-size: 16px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--io-gold); }
+.io-volcano-notice {
+  padding: 7px 9px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #c8d9df;
+  border: 1px solid var(--io-line);
+  border-radius: 6px;
+  background: var(--io-panel);
+}
+.io-volcano-sources {
+  border: 1px solid var(--io-line);
+  padding: 0 9px;
+  border-radius: 7px;
+  background: var(--io-panel);
+}
+.io-volcano-sources summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--io-ink);
+}
+.io-volcano-sources summary::marker { content: ''; }
+.io-volcano-sources summary::before { content: "＋"; margin-right: 5px; font-size: 11px; }
+.io-volcano-sources[open] summary::before { content: "−"; }
+.io-volcano-sources > div, .io-volcano-sources > p { padding: 6px 0; font-size: 11px; }
+.io-volcano-sources a, .io-volcano-sources small { display: block; }
+.io-volcano-sources a { color: #b2e3ee; padding: 5px 0; overflow-wrap: anywhere; line-height: 1.4; }
+.io-volcano-sources a:focus-visible { outline: 2px solid var(--io-gold); }
+.io-volcano-sources small { color: var(--io-muted); font-size: 10px; }
+.io-volcano-sources p { color: var(--io-ink); line-height: 1.5; }
+.io-tide-content {
+  display: grid;
+  grid-template-rows: minmax(200px, 1fr) auto auto auto auto;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 3px 3px 0;
+}
+.io-tide-diagrams {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.io-tide-figure {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  padding: 8px;
+  border: 1px solid var(--io-line);
+  background: radial-gradient(ellipse at center, #172737, #0d171f 75%);
+  border-radius: 8px;
+}
+.io-tide-figure figcaption { display: grid; gap: 3px; }
+.io-tide-figure figcaption strong { font-size: 13px; }
+.io-tide-figure figcaption span { color: var(--io-muted); font-size: 10px; }
+.io-tide-figure svg { width: 100%; height: 100%; display: block; min-height: 0; }
+.io-tide-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--io-muted); }
+.io-tide-position { color: var(--io-gold); font-size: 13px; font-weight: 600; }
+.io-tide-readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.io-tide-readings div { background: var(--io-panel); border: 1px solid var(--io-line); border-radius: 6px; padding: 7px; }
+.io-tide-readings dt { font-size: 11px; color: var(--io-muted); }
+.io-tide-readings dd { margin: 0; color: var(--io-ink); font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.io-tide-question { color: #c2e8ef; font-size: 12px; }
+.io-tide-rail p { font-size: 13px; line-height: 1.55; padding: 4px 0; }
+.io-tide-rail .io-tide-note { font-size: 11px; color: var(--io-muted); }
+@media (max-width: 720px) and (orientation: portrait) {
+  .exploration-screen .io-volcano-panel { gap: 6px; padding: 7px max(7px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left)); }
+  .io-volcano-header { gap: 2px 6px; }
+  .io-volcano-header span { font-size: 10px; }
+  .io-volcano-observation { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(150px,45%) minmax(0,1fr); gap: 6px; }
+  .io-volcano-stage { grid-template-rows: minmax(0,1fr) 50px; }
+  .io-volcano-caption { font-size: 11px; padding: 5px 1px 0; }
+  .io-volcano-legend { grid-template-columns: auto minmax(0,1fr); gap: 5px; }
+  .io-volcano-legend small { grid-column: 1 / -1; }
+  .io-volcano-rail { gap: 5px; }
+  .io-volcano-range { padding: 6px 9px; }
+  .io-volcano-marker i { width: 11px;height: 11px;border-width: 1.5px; }
+  .io-tide-body { display: block; overflow-y: auto; }
+  .io-tide-content { display: flex; flex-direction: column; overflow: visible; }
+  .io-tide-diagrams { grid-template-columns: minmax(0,1fr); }
+  .io-tide-figure svg { height: auto; aspect-ratio: 290 / 230; max-height: min(32dvh, 220px); }
+  .io-tide-rail { overflow: visible; margin-top: 9px; padding-bottom: 8px; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .exploration-screen .io-volcano-panel { gap: 6px; padding: 6px 8px; }
+  .io-volcano-header h2 { font-size: 17px; }
+  .io-volcano-observation, .io-tide-body { grid-template-columns: minmax(0,1fr) minmax(220px, 30%); gap: 6px; }
+  .io-volcano-caption { font-size: 11px; padding-top: 5px; }
+  .io-tide-content { grid-template-rows: minmax(218px,1fr) auto auto auto auto; }
+}
