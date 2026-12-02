@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-02T08:22:00.488Z",
+  "url": "http://127.0.0.1:4202",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl-mobile": {
+      "durationMs": 20890,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "actionsVisible": true,
+          "cameraButtonsVisible": true,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "actionsVisible": true,
+          "cameraButtonsVisible": true,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "actionsVisible": true,
+          "cameraButtonsVisible": true,
+          "noHorizontalOverflow": true
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

@@ -1,0 +1,457 @@
+import React from 'react';
+import { useId, useState } from 'react';
+import { EVIDENCE_KIND_LABELS, EXPLORATION_FOCUS_LABELS, EXPLORATION_PANEL_TEXT as t } from './panel-text';
+import { INSTRUMENTS, SOURCES } from './catalog';
+import { dipoleField, sunSide, spectralCandidate, spectrumValues, supportsSite } from './instruments';
+import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample } from './types';
+import './instrument.css';
+
+export type InstrumentPanelProps = {
+  instrument: InstrumentId;
+  body: Body;
+  world: WorldSample;
+  settings: Settings;
+  availability: { ok: boolean; reason: string };
+  status: 'ready' | 'scanning' | 'result' | 'saved';
+  progress: number;
+  result: Measurement | null;
+  onInstrument: (id: InstrumentId) => void;
+  onSettings: (patch: Partial<Settings>) => void;
+  onAim: (featureId: string) => void;
+  onApproach: (featureId?: string) => void;
+  onScan: () => void;
+  onSave: () => void;
+  onClose: () => void;
+  onReplay: () => void;
+  onJournal: () => void;
+  busy: boolean;
+};
+
+const ZOOM_STEPS = [1, 2, 4, 8];
+const EXPOSURE_STEPS = [-1, 0, 1];
+const HEIGHT_STEPS = [1, 2, 5];
+const valueFormat = new Intl.NumberFormat('ko-KR', { maximumSignificantDigits: 5 });
+const showValue = (value: number | null | undefined) =>
+  value != null && Number.isFinite(value) ? valueFormat.format(value) : t.missing;
+
+function EquipmentImage({ asset, name, large = false }: { asset: string; name: string; large?: boolean }) {
+  const size = large ? 180 : 42;
+  return <img className={large ? 'inst-equipment-image' : 'inst-icon'} src={'/exploration/icons/' + asset.replace(/\.(glb|png)$/i, '') + '.png'}
+    alt={large ? name + ' · ' + t.equipmentImage : ''}
+    width={size} height={size} loading="lazy" />;
+}
+
+/** Indicator of the measured vector, in the fixed model XYZ axes rather than the camera. */
+function LocalMagneticReadout({world}: {world: WorldSample}) {
+  const position: Vec3 = [world.ship[0]-world.center[0],world.ship[1]-world.center[1],world.ship[2]-world.center[2]];
+  const field = world.available ? dipoleField(world.bodyId,position,world.radius) : null;
+  const arrow = useId();
+  if (!field) return null;
+  const [x,y,z]=field.direction;
+  return <section className="inst-field-readout" aria-label="현재 위치 자기장 방향">
+    <svg viewBox="0 0 80 80" role="img" aria-label="고정 기준계 XY 방향 바늘">
+      <circle cx="40" cy="40" r="29" fill="#081721" stroke="#456776" />
+      <path d="M40 11V69M11 40H69" stroke="#355664" strokeDasharray="2 3" />
+      <text x="40" y="9" textAnchor="middle">Y</text><text x="75" y="43" textAnchor="middle">X</text>
+      <defs><marker id={arrow} markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#83e4eb" /></marker></defs>
+      {Math.hypot(x,y)>.04 ? <line x1="40" y1="40" x2={40+x*25} y2={40-y*25} stroke="#83e4eb" strokeWidth="2" markerEnd={`url(#${arrow})`} /> : <circle cx="40" cy="40" r="4" fill="#83e4eb" />}
+    </svg>
+    <div><strong>현재 위치 자기장</strong><p>{sunSide(world)==='day'?'낮 쪽':'밤 쪽'} · 상대 세기 {field.magnitude.toExponential(2)}</p>
+      <p className="inst-note">방향 X {x.toFixed(2)} · Y {y.toFixed(2)} · Z {z.toFixed(2)}</p>
+    </div>
+  </section>;
+}
+
+function EvidenceBadge({ kind }: { kind: Measurement['kind'] }) {
+  return <span className="inst-evidence" data-kind={kind}>{EVIDENCE_KIND_LABELS[kind]}</span>;
+}
+
+function SourceCards({ ids }: { ids: readonly string[] }) {
+  const cards = [...new Set(ids)].map(id => SOURCES[id]).filter(Boolean);
+  return <details className="inst-disclosure">
+    <summary>{t.sourceHeading} <span>{cards.length}</span></summary>
+    {cards.length ? <ul className="inst-source-list">{cards.map(card =>
+      <li key={card.id}>
+        <EvidenceBadge kind={card.kind} />
+        <a href={card.url} target="_blank" rel="noreferrer">{card.title}</a>
+        <p className="inst-source-meta">{card.provider}{card.observedAt ? ' · ' + card.observedAt : ''}</p>
+        <p>{card.description}</p>
+      </li>)}</ul> : <p className="inst-note">{t.sourceAbsent}</p>}
+  </details>;
+}
+
+type NumericSeries = NonNullable<Measurement['series']>[number];
+
+function EquipmentPreview({ asset, name, observation = false }: { asset: string; name: string; observation?: boolean }) {
+  const [angle, setAngle] = useState(30);
+  return <div className="inst-equipment-visual">
+    <canvas data-instrument-preview={asset} data-angle={angle} width={192} height={192}
+      className="inst-equipment-3d" role="img" aria-label={name + ' · ' + t.equipmentImage} />
+    {observation
+      ? <img className="inst-equipment-image" src={'/exploration/previews/' + asset + '.webp'}
+        alt={name + ' · ' + t.previewObservation} width={180} height={180} loading="lazy" />
+      : <EquipmentImage asset={asset} name={name} large />}
+    <label className="inst-rotation-control">
+      <span>{t.equipmentRotation} · {angle}°</span>
+      <input type="range" min={0} max={360} step={5} value={angle}
+        onChange={event => setAngle(Number(event.currentTarget.value))}
+        aria-label={t.equipmentRotation} aria-valuetext={angle + '°'} />
+    </label>
+  </div>;
+}
+
+function EquipmentDisclosure({ current, feature }: { current: typeof INSTRUMENTS[number]; feature?: Feature }) {
+  const [choice, setChoice] = useState('equipment');
+  const radioName = useId();
+  const options: { key:string; asset:string; name:string; label:string }[] = [{key:'equipment', asset:current.asset, name:current.name, label:t.previewEquipment}];
+  if(feature?.asset && feature.asset !== current.asset)
+    options.push({key:'observation', asset:feature.asset, name:feature.name, label:t.previewObservation});
+  if(current.id === 'gravity')
+    options.push({key:'specimen', asset:'gravity_test_mass', name:t.previewSpecimenName, label:t.previewSpecimen});
+  if(current.id === 'optical')
+    options.push({key:'reticle', asset:'observation_reticle', name:t.previewReticle, label:t.previewReticle});
+  const selected=options.find(item=>item.key===choice) ?? options[0];
+  return <details className="inst-disclosure inst-equipment">
+    <summary>{t.equipment}</summary>
+    {options.length>1 && <div className="inst-preview-selector" role="group" aria-label={t.equipment}>
+      {options.map(item=><label key={item.key}>
+        <input type="radio" name={radioName} checked={selected.key===item.key} value={item.key} onChange={()=>setChoice(item.key)}/>
+        {item.label}
+      </label>)}
+    </div>}
+    <EquipmentPreview key={selected.asset} asset={selected.asset} name={selected.name} observation={selected.key!=='equipment'}/>
+    {selected.key==='equipment' ? <p>{current.description}</p> : <>
+      <p><EvidenceBadge kind="education_model"/> {selected.name}</p>
+      <p className="inst-note">{t.previewDisclaimer}</p>
+    </>}
+  </details>;
+}
+
+function MeasurementChart({ measurement, instrument, series, markers = [] }: {
+  measurement: Measurement; instrument: InstrumentId; series?: readonly NumericSeries[]; markers?: readonly number[];
+}) {
+  const id = useId();
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const channels = (series?.length ? series : [{name: t.measuredSeries, unit: measurement.unit, values: measurement.values}])
+    .map(channel => ({ ...channel, values: channel.values.map(n => n !== null && Number.isFinite(n) ? n : null) }));
+  const count = Math.max(...channels.map(channel => channel.values.length));
+  if (!count) return null;
+  const unit = channels[0].unit;
+  const numeric = channels.flatMap(channel => channel.values.filter((n): n is number => n !== null));
+
+  const min = numeric.length ? Math.min(...numeric) : 0;
+  const max = numeric.length ? Math.max(...numeric) : 1;
+  const fixed = measurement.range && measurement.unit === unit && Number.isFinite(measurement.range[0]) &&
+    Number.isFinite(measurement.range[1]) && measurement.range[1] > measurement.range[0];
+  const asLine = instrument === 'spectrometer' || instrument === 'radar' || instrument === 'particle';
+  const lower = fixed ? measurement.range![0] : Math.min(0, min);
+  const upper = fixed ? measurement.range![1] : Math.max(0, max, lower + .00001);
+  const span = upper - lower;
+  const left = 47, right = 262, top = 19, bottom = 123;
+  const seriesX = (i: number) => asLine ? left + (right - left) * (count === 1 ? .5 : i / (count - 1))
+    : left + (right - left) * (i + .5) / count;
+  const seriesY = (n: number) => bottom - (bottom - top) * Math.min(1, Math.max(0, (n - lower) / span));
+  const baseline = seriesY(0);
+  const chosen = Math.min(selectedIndex, count - 1);
+  const label = (i: number) => measurement.labels[i] ?? String(i + 1);
+  const points = Array.from({length: count}, (_, i) => i);
+  const path = (values: readonly (number|null)[]) => values.reduce((segments, value, i) =>
+    value === null ? segments : segments + ((i === 0 || values[i - 1] === null) ? ' M' : ' L') + seriesX(i) + ' ' + seriesY(value), '');
+  const ticks = [lower, (lower + upper) / 2, upper];
+  const xTicks = [...new Set([0, Math.floor((count - 1) / 2), count - 1])];
+  const title = series?.length === 1 ? series[0].name : t.chart;
+  const colors = ['#79dde6', '#ffce87', '#a99cff', '#95e2a9'];
+
+  return <section className="inst-chart" aria-labelledby={id + '-title'}>
+    <h3 id={id + '-title'}>{title}</h3>
+    <p className="inst-note">{t.unit} · {unit || t.unitNone}</p>
+    {channels.length > 1 && <ul className="inst-chart-legend" aria-label={t.chart}>
+      {channels.map((channel, j) => <li key={j}><span style={{borderColor: colors[j % colors.length], borderStyle:j%2 ? 'dashed' : 'solid'}} />{channel.name}</li>)}
+    </ul>}
+    <svg viewBox="0 0 282 153" role="img" aria-label={title + ' · ' + measurement.title}>
+      {ticks.map((n, i) => <g key={i}>
+        <line x1={left} y1={seriesY(n)} x2={right} y2={seriesY(n)} className="inst-chart-grid" />
+        <text x={left - 6} y={seriesY(n) + 4} textAnchor="end">{showValue(n)}</text>
+      </g>)}
+      {markers.map((i, j) => i >= 0 && i < count && <g key={j} className="inst-feature-marker">
+        <line x1={seriesX(i)} y1={top - 2} x2={seriesX(i)} y2={bottom} />
+        <text x={seriesX(i)} y={top - 6} textAnchor="middle">{j + 1}</text>
+      </g>)}
+      {channels.map((channel, j) => <g key={j} style={{color: colors[j % colors.length]}}>
+        {asLine && <path d={path(channel.values)} className="inst-chart-line" fill="none" strokeDasharray={j%2 ? '5 3' : undefined} />}
+        {channel.values.map((v, i) => v === null
+          ? <g key={i} stroke="#adbac9" strokeWidth={1.2} transform={'translate(' + seriesX(i) + ', ' + (bottom - 4) + ')'}>
+            <path d="M -2 -2 L 2 2 M -2 2 L 2 -2" />
+          </g>
+          : asLine
+            ? <circle key={i} cx={seriesX(i)} cy={seriesY(v)} r={i === chosen ? 4.5 : count > 24 ? 1.5 : 2.6} className={i === chosen ? 'inst-chart-active' : 'inst-chart-dot'} />
+            : <rect key={i} x={seriesX(i) - Math.min(22, (right - left) / count * .34)} y={Math.min(baseline, seriesY(v))}
+              width={Math.min(44, (right - left) / count * .68)} height={Math.max(1, Math.abs(baseline - seriesY(v)))}
+              rx={2} className={i === chosen ? 'inst-chart-active' : 'inst-chart-bar'} />)}
+      </g>)}
+      {xTicks.map(i => <text key={i} x={seriesX(i)} y={143} textAnchor="middle">
+        {label(i).length > 10 ? label(i).slice(0, 9) + '…' : label(i)}
+      </text>)}
+    </svg>
+    <label className="inst-sample-select">
+      <span>{t.chartSample}</span>
+      <select value={chosen} onChange={event => setSelectedIndex(Number(event.currentTarget.value))} aria-label={title + ' · ' + t.chartSample}>
+        {points.map(i => <option key={i} value={i}>{label(i)} · {channels.length === 1 ? showValue(channels[0].values[i]) : channels.map(c=>showValue(c.values[i])).join(' / ')}</option>)}
+      </select>
+    </label>
+    <output className="inst-sample-output" aria-live="polite">
+      <span>{label(chosen)}</span>
+      {channels.map((channel,j)=><span key={j}>{channels.length>1 ? channel.name + ' · ' : ''}<strong>{showValue(channel.values[chosen])}</strong> {channel.values[chosen]!=null ? unit : ''}</span>)}
+    </output>
+    <details className="inst-disclosure">
+      <summary>{t.chartData}</summary>
+      <div className="inst-table-wrap">
+        <table>
+          <caption>{title} · {unit || t.unitNone}</caption>
+          <thead><tr><th scope="col">{t.label}</th>{channels.map((channel,j)=><th key={j} scope="col">{channels.length===1 ? t.value : channel.name}</th>)}</tr></thead>
+          <tbody>{points.map(i => <tr key={i}><th scope="row">{label(i)}</th>{channels.map((channel,j)=><td key={j}>{showValue(channel.values[i])}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>;
+}
+
+function MeasurementVisuals({ measurement, instrument, markers }: { measurement: Measurement; instrument: InstrumentId; markers?: readonly number[] }) {
+  const series=measurement.series;
+  if(!series?.length)return <MeasurementChart measurement={measurement} instrument={instrument} markers={markers}/>;
+  // Only spectra share a wavelength axis and unit with their reference curve.
+  if(instrument==='spectrometer' && series.every(channel=>channel.unit===series[0].unit))
+    return <MeasurementChart measurement={measurement} instrument={instrument} series={series} markers={markers}/>;
+  return <>{series.map((channel,i)=><MeasurementChart key={i} measurement={measurement} instrument={instrument} series={[channel]}/>)}</>;
+}
+
+function SpectrumResult({ measurement, bodyId }: { measurement: Measurement; bodyId: string }) {
+  const [indices, setIndices] = useState<readonly number[]>([-1, -1]);
+  const [material, setMaterial] = useState<string>('');
+  const [feedback, setFeedback] = useState('');
+  const spectrum = spectrumValues(bodyId);
+  if (!spectrum || spectrum.wavelengths.length !== measurement.values.length)
+    return <MeasurementVisuals measurement={measurement} instrument="spectrometer" />;
+  const { wavelengths, model } = spectrum;
+  const samples = measurement.values;
+  function bandFor(index: number) {
+    const value = samples[index];
+    if (value === null || !Number.isFinite(value)) return -1;
+    return model.bands.findIndex(band => {
+      if (Math.abs(wavelengths[index] - band.center) > band.width) return false;
+      const shoulders = samples.filter((sample, i): sample is number => {
+        const gap = Math.abs(wavelengths[i] - band.center);
+        return sample !== null && Number.isFinite(sample) && gap > band.width * 1.35 && gap <= band.width * 3;
+      });
+      return shoulders.length > 0 && Math.max(...shoulders) - value! > band.depth * .3;
+    });
+  }
+  function check() {
+    const evidence = spectralCandidate(bodyId, wavelengths, samples);
+    if (!evidence) { setFeedback(t.spectrumMissing); return; }
+    const a = bandFor(indices[0]);
+    const b = bandFor(indices[1]);
+    if (a < 0 || b < 0 || a === b) { setFeedback(t.spectrumDistinct); return; }
+    setFeedback(material === evidence ? t.spectrumCorrect : t.spectrumMismatch);
+  }
+  return <>
+    <MeasurementVisuals measurement={measurement} instrument="spectrometer" markers={indices} />
+    <section className="inst-chart inst-spectrum-exercise" aria-label={t.spectrumInterpret}>
+      <h3>{t.spectrumInterpret}</h3>
+      <p>{t.spectrumPrompt}</p>
+      {indices.map((index, slot) =>
+        <label className="inst-sample-select" key={slot}>
+          <span>{t.spectrumMarkers[slot]}</span>
+          <select aria-label={t.spectrumMarkers[slot]} data-testid={'spectrum-feature-' + slot} value={index}
+            onChange={event => {
+              const next = Number(event.currentTarget.value);
+              setIndices(previous => previous.map((value, i) => i === slot ? next : value));
+              setFeedback('');
+            }}>
+            <option value={-1}>{t.spectrumChoose}</option>
+            {samples.map((value, i) => value !== null && Number.isFinite(value) &&
+              <option key={i} value={i}>{measurement.labels[i]} · {showValue(value)}</option>)}
+          </select>
+          {index >= 0 && <small className="inst-note">{measurement.labels[index]} · {bandFor(index) < 0 ? t.spectrumFlat : t.spectrumDip}</small>}
+        </label>)}
+      <fieldset>
+        <legend>{t.spectrumMaterial}</legend>
+        <div className="inst-material-choices">
+          {t.spectrumCandidates.map(choice =>
+            <button type="button" key={choice} onClick={() => {setMaterial(choice); setFeedback('');}} aria-pressed={choice === material}>
+              {choice}
+            </button>)}
+        </div>
+      </fieldset>
+      <button type="button" disabled={indices.some(index => index < 0) || !material}
+        onClick={check} data-testid="spectrum-check">{t.spectrumCheck}</button>
+      {feedback && <p className={'inst-spectral-feedback' + (feedback === t.spectrumCorrect ? ' inst-spectrum-ok' : '')}
+        role="status" data-testid="spectrum-feedback">{feedback}</p>}
+    </section>
+  </>;
+}
+
+function InstrumentSettings({ instrument, body, world, settings, onSettings, onReplay, busy }: Pick<InstrumentPanelProps,
+  'instrument' | 'body' | 'world' | 'settings' | 'onSettings' | 'onReplay' | 'busy'>) {
+  return <div className="inst-settings">
+    {instrument === 'optical' && <>
+      <fieldset disabled={busy}>
+        <legend>{t.zoom}</legend>
+        <div className="inst-step-row">
+          {ZOOM_STEPS.map(zoom => <button type="button" key={zoom} aria-pressed={settings.zoom === zoom} onClick={() => onSettings({ zoom })}>{zoom}×</button>)}
+        </div>
+      </fieldset>
+      <p className="inst-note">{t.lensLimit}</p>
+      <fieldset disabled={busy}>
+        <legend>{t.focus}</legend>
+        <div className="inst-step-row">
+          {(Object.keys(EXPLORATION_FOCUS_LABELS) as Settings['focus'][]).map(focus =>
+            <button type="button" key={focus} onClick={() => onSettings({ focus })} aria-pressed={settings.focus === focus}>{EXPLORATION_FOCUS_LABELS[focus]}</button>)}
+        </div>
+      </fieldset>
+      <fieldset disabled={busy}>
+        <legend>{t.exposure}</legend>
+        <div className="inst-step-row">
+          {EXPOSURE_STEPS.map(exposure => <button type="button" key={exposure} aria-pressed={settings.exposure === exposure} onClick={() => onSettings({ exposure })}>
+            {exposure > 0 ? '+' : ''}{exposure} EV</button>)}
+        </div>
+      </fieldset>
+    </>}
+    {instrument === 'thermal' && body.id !== 'sun' && <>
+      <p className="inst-note">{t.thermalLegend}</p>
+      <img className="inst-thermal-lut" src="/exploration/textures/thermal_relative_lut.png" alt="" width={256} height={16} />
+      <div className="inst-thermal-ticks"><span>0 · {t.cold}</span><span>1 · {t.hot}</span></div>
+    </>}
+    {instrument === 'magnetometer' && body.instruments.includes('magnetometer') && <>
+      <label className="inst-toggle">
+        <input type="checkbox" checked={settings.globalField} disabled={busy}
+          onChange={event => onSettings({globalField: event.currentTarget.checked})} />{t.globalField}
+      </label>
+      {settings.globalField && <p className="inst-note">{t.fieldLegend}</p>}
+    </>}
+    {instrument === 'gravity' && <>
+      <fieldset disabled={busy}>
+        <legend>{t.height}</legend>
+        <div className="inst-step-row">
+          {HEIGHT_STEPS.map(height => <button type="button" key={height} aria-pressed={settings.height === height} onClick={() => onSettings({height})}>{height} m</button>)}
+        </div>
+      </fieldset>
+      <p className="inst-note">{t.initialHeight}</p>
+    </>}
+    {body.id === 'europa' && instrument === 'optical' && <>
+      <label className="inst-toggle inst-toggle-hypothesis">
+        <input type="checkbox" checked={settings.hypothesis}
+          onChange={event => onSettings({hypothesis: event.currentTarget.checked})} />{t.hypothesis}
+      </label>
+      <p className="inst-note">{t.hypothesisNote}</p>
+      <button type="button" className="inst-replay" disabled={!settings.hypothesis || !world.available || busy} onClick={onReplay}>{t.replay}</button>
+      {settings.hypothesis && !world.available && <p className="inst-note">{t.replayRange}</p>}
+    </>}
+  </div>;
+}
+
+export function InstrumentPanel(props: InstrumentPanelProps) {
+  const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
+    onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal } = props;
+  const [expanded, setExpanded] = useState(true);
+  const [mobileToolList, setMobileToolList] = useState(false);
+  const current = INSTRUMENTS.find(item => item.id === instrument);
+  const scanLabel = instrument === 'optical' ? t.camera : instrument === 'gravity' ? t.experiment : t.scan;
+  const statusText = status === 'saved' ? t.saved : status === 'result' ? t.result : status === 'scanning' ? t.scanning : t.ready;
+  const progressPercent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
+  const aimedFeature = body.features.find(feature => feature.id === world.featureId);
+  const local = instrument === 'magnetometer' || instrument === 'particle';
+  const preferredTag = instrument === 'magnetometer' ? 'magnetosphere' : instrument === 'particle' ? 'particle' :
+    instrument === 'gravity' ? 'gravity' : null;
+  const sites = body.instruments.includes(instrument) ? body.features.filter(feature =>
+    preferredTag ? feature.tags.includes(preferredTag) : supportsSite(instrument, body.id, feature)) : [];
+  const currentFeature = sites.find(feature => feature.id === world.featureId)?.id ?? sites[0]?.id ?? '';
+  const panelId = useId();
+  const selectedName = current?.name ?? instrument;
+
+  return <div className="instrument-layer">
+    {instrument === 'optical' && <div className="inst-lens-reticle" data-aimed={world.aimed && world.visible ? 'true' : 'false'} aria-hidden="true">
+      <span/><span/><span/><span/><b/>
+    </div>}
+    <nav className="inst-tool-nav" aria-label={t.tools}>
+      <h2 className="inst-nav-title">{t.tools}</h2>
+      <button type="button" className="inst-mobile-tool-toggle" aria-expanded={mobileToolList} aria-controls={panelId + '-tools'}
+        onClick={() => setMobileToolList(open => !open)}>
+        {current && <EquipmentImage asset={current.asset} name={current.name} />}
+        <span>{selectedName}</span><span aria-hidden="true">{mobileToolList ? '▴' : '▾'}</span>
+      </button>
+      <div className={'inst-tool-list' + (mobileToolList ? ' inst-tool-list-open' : '')} id={panelId + '-tools'}>
+        {INSTRUMENTS.map(item => <button type="button" key={item.id} aria-pressed={item.id === instrument} data-testid={'instrument-tool-' + item.id}
+          className="inst-tool-button" onClick={() => { onInstrument(item.id); setMobileToolList(false); setExpanded(true); }}
+          title={item.description} aria-label={item.name + (!body.instruments.includes(item.id) ? ' · ' + t.toolDisabled : '')}>
+          <EquipmentImage asset={item.asset} name={item.name} />
+          <span>{item.name}</span>
+          {!body.instruments.includes(item.id) && <span className="inst-tool-disabled-dot" title={t.toolDisabled} aria-label={t.toolDisabled}>–</span>}
+        </button>)}
+      </div>
+    </nav>
+
+    <aside className="inst-result-panel" aria-label={selectedName} data-testid="instrument-panel">
+      <header className="inst-header">
+        <div>
+          <span className="inst-target">{body.name}</span>
+          <h2>{selectedName}</h2>
+        </div>
+        <button type="button" className="inst-fold" aria-expanded={expanded} aria-controls={panelId + '-content'}
+          onClick={() => setExpanded(open => !open)}>{expanded ? t.collapse : t.expand}</button>
+        <button type="button" className="inst-close" onClick={onClose} aria-label={t.close} title={t.close}>×</button>
+      </header>
+      <section className="inst-panel-content" id={panelId + '-content'} hidden={!expanded}>
+        <div className="inst-observation-status">
+          <span className={'inst-state ' + (availability.ok ? 'inst-ok' : 'inst-unavailable')}>{statusText}</span>
+          <p>{availability.reason}</p>
+        </div>
+        <section className="inst-point-section" aria-label={t.field}>
+          <p>{local ? t.localSample : instrument === 'gravity' ? t.gravitySample : t.aimSample}</p>
+          {sites.length > 0 && <label className="inst-point-select">
+            <span>{t.field}</span>
+            <select data-testid="observation-feature" value={currentFeature} onChange={event => onAim(event.currentTarget.value)} disabled={busy} aria-label={t.field}>
+              {sites.map(feature => <option value={feature.id} key={feature.id}>{feature.name}</option>)}
+            </select>
+          </label>}
+          <small className="inst-note">{t.currentFeature} · {aimedFeature?.name ?? t.unAimed}</small>
+          <div className="inst-location-actions">
+            {currentFeature && <button type="button" onClick={() => onAim(currentFeature)} disabled={busy}>{t.aim}</button>}
+            <button type="button" onClick={() => onApproach(currentFeature || undefined)} disabled={busy}>{t.approach}</button>
+          </div>
+        </section>
+        {instrument === 'magnetometer' && body.instruments.includes('magnetometer') && <LocalMagneticReadout world={world}/> }
+        <InstrumentSettings instrument={instrument} body={body} world={world} settings={settings} onSettings={patch=>{
+          if(patch.globalField===true && window.innerWidth<=780 && window.innerHeight<=700 && window.innerHeight>=window.innerWidth) setExpanded(false);
+          onSettings(patch);
+        }} onReplay={onReplay} busy={busy} />
+        {status === 'scanning' && <div className="inst-progress" role="progressbar" aria-label={t.scanning} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
+          <span style={{width: progressPercent + '%'}} /><b>{progressPercent}%</b>
+        </div>}
+        <section className="inst-measurement" aria-label={t.resultHeading}>
+          <h3>{t.resultHeading}</h3>
+          {result ? <>
+            <div className="inst-result-head"><EvidenceBadge kind={result.kind}/><strong>{result.title}</strong></div>
+            <p className="inst-measurement-summary">{result.summary}</p>
+            {!!result.details.length && <dl className="inst-result-facts">
+              {result.details.map((detail, i) => <div key={i}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
+            </dl>}
+            {instrument === 'spectrometer'
+              ? <SpectrumResult key={result.scenario + ':' + body.id} measurement={result} bodyId={body.id} />
+              : <MeasurementVisuals key={result.scenario + ':' + result.title} measurement={result} instrument={instrument} />}
+            <SourceCards ids={result.sourceIds} />
+          </> : <p className="inst-note">{t.pendingResult}</p>}
+        </section>
+        {current && <EquipmentDisclosure key={current.asset} current={current} feature={sites.find(site=>site.id===world.featureId)}/>}
+      </section>
+      <div className="inst-actions">
+        <button type="button" onClick={onScan} disabled={busy || !availability.ok || status === 'scanning'} className="inst-main-action" data-testid="instrument-scan" aria-label={scanLabel}>
+          {scanLabel}<kbd>R</kbd>
+        </button>
+        <button type="button" onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-label={t.save}>{t.save}<kbd>P</kbd></button>
+        <button type="button" onClick={onJournal}>{t.journal}</button>
+      </div>
+      <div className="inst-live" role="status" aria-live="polite">{statusText}</div>
+    </aside>
+  </div>;
+}

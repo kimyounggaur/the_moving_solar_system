@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
+import { measure } from './instruments';
+import { missionEvidence, MISSIONS, validateMission } from './missions';
+import { isSessionObservation, listConclusions, listObservations, linkObservationSource, retryObservation, saveConclusion, saveObservation, updateObservationNote } from './journal';
+import type { InstrumentId, MissionId, Observation, Settings, WorldSample } from './types';
+
+function observation(bodyId: string, featureId: string, instrument: InstrumentId, settings: Settings = DEFAULT_SETTINGS): Observation {
+  const radius = BODY_BY_ID[bodyId].radius;
+  const x = featureId === 'night' ? -1.6*radius : 1.6*radius;
+  const world: WorldSample = {
+    bodyId, featureId, ship: [x,0,0], camera:[x,0,0], center:[0,0,0], sun:[10,0,0], surfaceDistance:.6*radius,
+    radius, time:10, aimed:true, visible:true, available:true, mode:1, region:featureId,
+  };
+  const result=measure(instrument,world,settings);
+  return {
+    id: [bodyId,featureId,instrument].join('-'), createdAt:'2026-12-02T06:00:00Z', bodyId, featureId, instrument, world, settings, measurement:result,
+    evidenceIds:result.sourceIds, photo:instrument==='optical' ? new Blob(['abc'],{type:'image/webp'}) : undefined,
+  };
+}
+const globalSettings={...DEFAULT_SETTINGS,globalField:true};
+const pairs:Record<MissionId,[Observation,Observation]>={
+  rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
+  magnetosphere:[observation('earth','day','magnetometer',globalSettings),observation('earth','night','magnetometer',globalSettings)],
+  io:[observation('io','hotspot','thermal'),observation('io','control','thermal')],
+  ice:[observation('enceladus','plume','optical'),observation('europa','fissure','optical')],
+  gravity:[observation('earth','gravity','gravity'),observation('moon','gravity','gravity')],
+};
+
+describe('evidence before interpretation',()=>{
+  for (const mission of MISSIONS) {
+    it(mission.id+' accepts complete pairs, either order, rejects duplicate IDs and unsupported interpretations',()=>{
+      const [a,b]=pairs[mission.id];
+      expect(missionEvidence(mission.id,[a,a]).ok).toBe(false);
+      expect(missionEvidence(mission.id,[b,a])).toMatchObject({ok:true,recordIds:[b.id,a.id]});
+      expect(validateMission(mission.id,[a,b],mission.answer).ok).toBe(true);
+      expect(validateMission(mission.id,[a,b],(mission.answer+1)%mission.options.length).ok).toBe(false);
+    });
+  }
+  it('requires actual ring pictures and a separately attached composition source',()=>{
+    const [a,b]=pairs.rings;
+    expect(missionEvidence('rings',[{...a,photo:undefined},b]).ok).toBe(false);
+    expect(missionEvidence('rings',[{...a,evidenceIds:[]},{...b,evidenceIds:[]}]).ok).toBe(false);
+    expect(missionEvidence('rings',[a,observation('neptune','ring_overview','optical')]).ok).toBe(false);
+  });
+  it('compares boundary direction and identical scale in the same global field scenario',()=>{
+    const [a,b]=pairs.magnetosphere;
+    expect(missionEvidence('magnetosphere',[a,{...b,settings:{...b.settings,zoom:4}}]).ok).toBe(false);
+    expect(missionEvidence('magnetosphere',[a,{...b,settings:{...b.settings,globalField:false}}]).ok).toBe(false);
+    expect(missionEvidence('magnetosphere',[a,{...b,measurement:{...b.measurement,boundarySide:'day'}}]).ok).toBe(false);
+  });
+  it('requires comparable valid heat samples and common legend and units',()=>{
+    const [a,b]=pairs.io;
+    for(const measurement of [
+      {...a.measurement,range:[0,2] as const}, {...a.measurement,unit:'K'}, {...a.measurement,quality:'saturated' as const},
+      {...a.measurement,values:[null]}, {...a.measurement,values:[0.2]}, {...a.measurement,scenario:'different'},
+    ]) expect(missionEvidence('io',[{...a,measurement},b]).ok).toBe(false);
+  });
+  it('a Europa reconstruction alone cannot supply a public observation',()=>{
+    const [a]=pairs.ice;
+    const h=observation('europa','hypothesis','optical',{...DEFAULT_SETTINGS,hypothesis:true});
+    expect(h.measurement.kind).toBe('hypothesis_reconstruction');
+    expect(missionEvidence('ice',[a,{...h,evidenceIds:[]}]).ok).toBe(false);
+    expect(missionEvidence('ice',[a,h]).ok).toBe(true);
+    const unrelated=observation('europa','spectral','spectrometer');
+    expect(missionEvidence('ice',[a,{...unrelated,evidenceIds:['europa-vapor']}]).ok).toBe(false);
+  });
+  it('requires matching physical height, zero initial speed, vacuum and positive ordered times',()=>{
+    const [a,b]=pairs.gravity;
+    expect(missionEvidence('gravity',[a,observation('moon','gravity','gravity',{...DEFAULT_SETTINGS,height:4})]).ok).toBe(false);
+    for(const exp of [{initialSpeed:1},{vacuum:false},{dropTime:0}]) {
+      expect(missionEvidence('gravity',[a,{...b,measurement:{...b.measurement,experiment:{...b.measurement.experiment!,...exp}}}]).ok).toBe(false);
+    }
+  });
+  it('keeps older data readable without reclassifying missing metadata as valid science',()=>{
+    const [a,b]=pairs.io;
+    expect(missionEvidence('io',[{...a,measurement:{...a.measurement,quality:undefined}},b]).ok).toBe(false);
+    expect(missionEvidence('io',[{...a,measurement:{...a.measurement,scenario:''}},b]).ok).toBe(false);
+  });
+});
+
+describe('disabled browser storage',()=>{
+  it('keeps one snapshot and photo for repeated saves, stores notes and only links real sources',async()=>{
+    const record={...pairs.rings[0],id:'session-photo',evidenceIds:[]};
+    expect((await saveObservation(record)).persistent).toBe(false);
+    await saveObservation({...record,photo:new Blob(['replacement'])});
+    await updateObservationNote(record.id,'서로 다른 크기의 입자를 보았다.');
+    await linkObservationSource(record.id,'europa-vapor');
+    await linkObservationSource(record.id,'saturn-rings');
+    let saved=(await listObservations()).filter(r=>r.id===record.id);
+    expect(saved).toHaveLength(1);
+    expect(await saved[0].photo?.text()).toBe('abc');
+    expect(saved[0].sourcesAtCapture?.map(card=>card.id)).toContain('saturn-rings');
+    expect(saved[0].sourceCatalogVersion).toBeTruthy();
+    expect(saved[0].note).toBe('서로 다른 크기의 입자를 보았다.');
+    expect(saved[0].evidenceIds).toEqual(['saturn-rings']);
+    expect(isSessionObservation(record.id)).toBe(true);
+    // Retrying without a photo cannot discard the only in-session copy if storage still fails.
+    expect((await retryObservation(record.id,true)).persistent).toBe(false);
+    saved=(await listObservations()).filter(r=>r.id===record.id);
+    expect(await saved[0].photo?.text()).toBe('abc');
+  });
+  it('retains the student conclusion for this lesson with explicit ephemeral status',async()=>{
+    const result={id:'io' as const,recordIds:['volatile-1','volatile-2'],answer:2,explanation:'상대 열 신호가 더 높다.',completed:true,updatedAt:new Date().toISOString()};
+    expect((await saveConclusion(result)).persistent).toBe(false);
+    expect(await listConclusions()).toContainEqual(result);
+  });
+});

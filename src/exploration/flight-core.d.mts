@@ -1,0 +1,32 @@
+import type { Vector3, Quaternion } from 'three';
+import type { Axes } from './types';
+export const SHIP_LENGTH: number;
+export const STEP: number;
+export type FlightBody = {
+  id: string;
+  center: Vector3;
+  radius: number;
+  orbitRadius: number;
+  parentId?: string;
+  velocity: Vector3;
+  ringNormal?: Vector3;
+  ringInner?: number;
+  ringOuter?: number;
+};
+export type FlightPose = {
+  position: Vector3;
+  velocity: Vector3;
+  quaternion: Quaternion;
+  readonly parked: boolean;
+  readonly anchorId: string | null;
+  spawn(bodies: FlightBody[]): void;
+  setTarget(id: string): void;
+  setParked(next: boolean): void;
+  toggleObserve(): boolean;
+  resetSamples(): void;
+  relocate(point: Vector3, aim: Vector3, bodies: FlightBody[]): void;
+  aimAt(aim: Vector3): void;
+  cameraArmFraction(eye: Vector3, end: Vector3): number;
+  update(dt: number, bodies: FlightBody[], axes?: Partial<Axes>, resetSamples?: boolean): 'recovered' | undefined;
+};
+export function createFlight(options?: {reduceMotion?: boolean}): FlightPose;

@@ -1,0 +1,371 @@
+{
+  "format": "solar-exploration-procedural-terrain-v1",
+  "evidenceKind": "EDUCATIONAL_MODEL",
+  "observedAt": null,
+  "coordinateSystem": "glTF Y-up; visual model units; not physical height or km",
+  "assets": {
+    "lunar_crater": {
+      "model": "models/lunar_crater.glb",
+      "preview": "previews/lunar_crater.png",
+      "triangles": 40302,
+      "verticesWithColor": true,
+      "modelBytes": 2117520,
+      "pngBytes": 897697,
+      "semanticAnchors": {
+        "Target_CraterFloor": [
+          -0.39,
+          -0.49588,
+          -0.22
+        ],
+        "Target_RimA": [
+          -1.63,
+          0.22322,
+          -0.22
+        ],
+        "Target_RimB": [
+          0.85,
+          0.1706,
+          -0.22
+        ]
+      },
+      "visibleNodes": [
+        "LunarRegolith_Surface",
+        "LunarRegolith_CutEdge",
+        "ImpactEjecta"
+      ],
+      "previewAlphaBounds": [
+        105,
+        217,
+        919,
+        837
+      ]
+    },
+    "venus_radar_terrain": {
+      "model": "models/venus_radar_terrain.glb",
+      "preview": "previews/venus_radar_terrain.png",
+      "triangles": 30590,
+      "verticesWithColor": true,
+      "modelBytes": 817420,
+      "pngBytes": 924873,
+      "semanticAnchors": {
+        "RadarSample_01": [
+          -2.23,
+          0.22689,
+          1.17936
+        ],
+        "RadarSample_02": [
+          -2.08613,
+          0.32081,
+          1.1472
+        ],
+        "RadarSample_03": [
+          -1.94226,
+          0.25179,
+          1.11292
+        ],
+        "RadarSample_04": [
+          -1.79839,
+          0.08507,
+          1.07665
+        ],
+        "RadarSample_05": [
+          -1.65452,
+          0.25265,
+          1.03851
+        ],
+        "RadarSample_06": [
+          -1.51065,
+          0.20633,
+          0.99861
+        ],
+        "RadarSample_07": [
+          -1.36677,
+          0.20714,
+          0.9571
+        ],
+        "RadarSample_08": [
+          -1.2229,
+          0.22178,
+          0.9141
+        ],
+        "RadarSample_09": [
+          -1.07903,
+          0.3119,
+          0.86977
+        ],
+        "RadarSample_10": [
+          -0.93516,
+          0.32213,
+          0.82425
+        ],
+        "RadarSample_11": [
+          -0.79129,
+          0.37849,
+          0.77768
+        ],
+        "RadarSample_12": [
+          -0.64742,
+          0.38737,
+          0.73023
+        ],
+        "RadarSample_13": [
+          -0.50355,
+          0.38953,
+          0.68205
+        ],
+        "RadarSample_14": [
+          -0.35968,
+          0.36829,
+          0.6333
+        ],
+        "RadarSample_15": [
+          -0.21581,
+          0.13007,
+          0.58415
+        ],
+        "RadarSample_16": [
+          -0.07194,
+          0.37933,
+          0.53474
+        ],
+        "RadarSample_17": [
+          0.07194,
+          0.25613,
+          0.48526
+        ],
+        "RadarSample_18": [
+          0.21581,
+          0.52105,
+          0.43585
+        ],
+        "RadarSample_19": [
+          0.35968,
+          0.48538,
+          0.3867
+        ],
+        "RadarSample_20": [
+          0.50355,
+          0.27501,
+          0.33795
+        ],
+        "RadarSample_21": [
+          0.64742,
+          0.16176,
+          0.28977
+        ],
+        "RadarSample_22": [
+          0.79129,
+          0.25484,
+          0.24232
+        ],
+        "RadarSample_23": [
+          0.93516,
+          0.23429,
+          0.19575
+        ],
+        "RadarSample_24": [
+          1.07903,
+          0.32927,
+          0.15023
+        ],
+        "RadarSample_25": [
+          1.2229,
+          0.57599,
+          0.1059
+        ],
+        "RadarSample_26": [
+          1.36677,
+          0.17445,
+          0.0629
+        ],
+        "RadarSample_27": [
+          1.51065,
+          0.20997,
+          0.02139
+        ],
+        "RadarSample_28": [
+          1.65452,
+          0.44868,
+          -0.01851
+        ],
+        "RadarSample_29": [
+          1.79839,
+          0.49639,
+          -0.05665
+        ],
+        "RadarSample_30": [
+          1.94226,
+          0.39402,
+          -0.09292
+        ],
+        "RadarSample_31": [
+          2.08613,
+          0.41541,
+          -0.1272
+        ],
+        "RadarSample_32": [
+          2.23,
+          0.25094,
+          -0.15936
+        ]
+      },
+      "visibleNodes": [
+        "Venus_RidgedTerrain",
+        "VenusBasalt_CutEdge",
+        "RadarTrack_Illustrative",
+        "RadarPoint_01",
+        "RadarPoint_05",
+        "RadarPoint_09",
+        "RadarPoint_13",
+        "RadarPoint_17",
+        "RadarPoint_21",
+        "RadarPoint_25",
+        "RadarPoint_29"
+      ],
+      "previewAlphaBounds": [
+        105,
+        248,
+        919,
+        823
+      ]
+    },
+    "io_hotspot_terrain": {
+      "model": "models/io_hotspot_terrain.glb",
+      "preview": "previews/io_hotspot_terrain.png",
+      "triangles": 36922,
+      "verticesWithColor": true,
+      "modelBytes": 1535180,
+      "pngBytes": 857980,
+      "semanticAnchors": {
+        "Target_VolcanicHotspot": [
+          -0.7,
+          -0.14228,
+          -0.48
+        ],
+        "Target_ControlSample": [
+          1.5,
+          0.01568,
+          0.65
+        ]
+      },
+      "visibleNodes": [
+        "Io_SulfurRichSurface",
+        "IoRock_CutEdge",
+        "HotspotFissure_01",
+        "HotspotFissure_Branch_1",
+        "HotspotFissure_02",
+        "HotspotFissure_03",
+        "HotspotFissure_Branch_3",
+        "HotspotFissure_04",
+        "HotspotFissure_05",
+        "HotspotFissure_Branch_5",
+        "HotspotFissure_06",
+        "HotspotFissure_07",
+        "HotspotFissure_Branch_7",
+        "HotspotFissure_08",
+        "IncandescentLavaPool",
+        "SulfurousRockFragments"
+      ],
+      "previewAlphaBounds": [
+        105,
+        264,
+        919,
+        790
+      ],
+      "teachingFixtureRelativeThermalSignal": {
+        "Target_VolcanicHotspot": 0.78,
+        "Target_ControlSample": 0.22
+      }
+    },
+    "europa_ice_cutaway": {
+      "model": "models/europa_ice_cutaway.glb",
+      "preview": "previews/europa_ice_cutaway.png",
+      "triangles": 42304,
+      "verticesWithColor": true,
+      "modelBytes": 1269664,
+      "pngBytes": 927711,
+      "semanticAnchors": {
+        "Target_IceSurface": [
+          0.25,
+          0.03051,
+          0.06
+        ],
+        "Target_HypothesisFissure": [
+          0.05,
+          -0.05857,
+          0.14488
+        ]
+      },
+      "visibleNodes": [
+        "Europa_FracturedIce",
+        "Conceptual_ShallowIcyCrust",
+        "Conceptual_DeepIce",
+        "Conceptual_PossibleLiquidInterface",
+        "Conceptual_DeepReference",
+        "Conceptual_IceLaminate",
+        "Conceptual_IceLaminate.001",
+        "Conceptual_IceLaminate.002"
+      ],
+      "previewAlphaBounds": [
+        106,
+        230,
+        919,
+        806
+      ]
+    },
+    "enceladus_south_pole": {
+      "model": "models/enceladus_south_pole.glb",
+      "preview": "previews/enceladus_south_pole.png",
+      "triangles": 45572,
+      "verticesWithColor": true,
+      "modelBytes": 2206760,
+      "pngBytes": 815143,
+      "semanticAnchors": {
+        "Target_TigerStripe_1": [
+          -0.5,
+          -0.07003,
+          1.59444
+        ],
+        "Target_TigerStripe_2": [
+          0.46,
+          -0.06157,
+          0.46924
+        ],
+        "Target_TigerStripe_3": [
+          -0.86,
+          -0.03007,
+          -0.27215
+        ],
+        "Target_TigerStripe_4": [
+          0.7,
+          -0.08399,
+          -1.5567
+        ],
+        "Target_ColdControl": [
+          1.5,
+          0.01989,
+          0.04
+        ]
+      },
+      "visibleNodes": [
+        "Enceladus_IceTigerStripeSurface",
+        "Enceladus_IceEdge",
+        "Enceladus_DeepIceIllustration",
+        "ConfirmedPlume_IllustrativeParticles"
+      ],
+      "previewAlphaBounds": [
+        105,
+        275,
+        919,
+        845
+      ],
+      "teachingFixtureRelativeThermalSignal": {
+        "Target_TigerStripe_1": 0.62,
+        "Target_TigerStripe_2": 0.62,
+        "Target_TigerStripe_3": 0.62,
+        "Target_TigerStripe_4": 0.62,
+        "Target_ColdControl": 0.16
+      }
+    }
+  }
+}

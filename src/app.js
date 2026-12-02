@@ -1373,11 +1373,83 @@ let flight = null;
 let flightHUD = null;
 let exploring = false;
 let contextLost = false;
+let explorationActive = false;
+let explorationLoading = false;
+let explorationCleanup = null;
+let explorationStart = 0;
+let explorationReturnFocus = null;
+let explorationNeedsResize = false;
+const explorationEnabled = import.meta.env.VITE_EXPLORATION_ENABLED !== '0';
 let resetMotionSamples = true;
 let lastOrbitRate = 0;
 const isFlightView = () => !!shipView && shipView.mode !== 4;
 const activeCamera = () => shipView?.activeCamera ?? camera;
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+
+// The survey owns its own lesson scene while the original simulation is
+// suspended. Retain the original flight, preset, clock and camera for return.
+async function openExploration() {
+  if (!explorationEnabled || !exploring || explorationActive || explorationLoading) return;
+  const button = document.getElementById('exploration-open');
+  const host = document.getElementById('exploration-host');
+  explorationLoading = true;
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    const { mountExploration } = await import('./exploration/mount.tsx');
+    explorationReturnFocus = document.activeElement;
+    explorationStart = performance.now();
+    explorationActive = true;
+    shipUI?.clearInput();
+    renderer.setAnimationLoop(null);
+    audio.suspend();
+    document.body.classList.add('survey-active');
+    for (const id of ['experience', 'ui']) document.getElementById(id).inert = true;
+    host.hidden = false;
+    explorationCleanup = mountExploration(host, {
+      initialTarget: currentId ?? flight?.targetId ?? 'moon',
+      onBack: closeExploration,
+    });
+  } catch (error) {
+    console.warn('탐사 장비 준비 실패', error);
+    if (explorationActive) closeExploration();
+    showStatus('탐사 장비를 준비하지 못했습니다. 다시 시도해 주세요.');
+  } finally {
+    explorationLoading = false;
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+  }
+}
+
+function closeExploration() {
+  if (!explorationActive) return;
+  try { explorationCleanup?.(); }
+  finally {
+    explorationCleanup = null;
+    document.getElementById('exploration-host').hidden = true;
+    document.body.classList.remove('survey-active');
+    for (const id of ['experience', 'ui']) document.getElementById(id).inert = false;
+    explorationActive = false;
+    const now = performance.now();
+    if (camAnim) camAnim.t0 += now - explorationStart;
+    last = now;
+    resetMotionSamples = true;
+    flight?.resetSamples();
+    shipUI?.clearInput();
+    invalidateScene();
+    if (explorationNeedsResize) {
+      explorationNeedsResize = false;
+      window.dispatchEvent(new Event('resize'));
+    }
+    if (audioReady) audioEvents.prime(audioSnapshot());
+    if (!document.hidden && !contextLost) audio.resume();
+    if (exploring && !contextLost && !captureMode) renderer.setAnimationLoop(frame);
+    const previous = explorationReturnFocus;
+    explorationReturnFocus = null;
+    (previous instanceof HTMLElement && previous.isConnected && previous !== document.body
+      ? previous : document.getElementById('exploration-open')).focus({ preventScroll: true });
+  }
+}
 
 function frameDistance(radius, fill) {
   const vf = THREE.MathUtils.degToRad(camera.fov / 2);
@@ -2324,7 +2396,20 @@ navSettings.onclick = () => {
   navSettings.setAttribute('aria-expanded', panelMode === 'settings' ? 'true' : 'false');
   setNavStates();
 };
+const explorationEntry = document.getElementById('exploration-open');
+explorationEntry.hidden = !explorationEnabled || captureMode;
+explorationEntry.onclick = () => void openExploration();
+const introExploration = document.getElementById('intro-exploration');
+introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
+  if (explorationActive) return;
+  if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
+      !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
+      !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
+    event.preventDefault();
+    void openExploration();
+    return;
+  }
   if (event.key !== 'Escape') return;
   if (panelMode) closePanel();
   else if (europaObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
@@ -2614,7 +2699,7 @@ function updateLabels(view = activeCamera()) {
 }
 
 function frame(now) {
-  if (contextLost || document.hidden) return;
+  if (explorationActive || contextLost || document.hidden) return;
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
@@ -2739,7 +2824,7 @@ function resetFrameClock(event) {
   flight?.resetSamples();
   shipUI?.clearInput();
   if (audioReady) audioEvents.prime(audioSnapshot());
-  const stopped = contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
+  const stopped = explorationActive || contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
   if (stopped) audio.suspend(event?.type ?? 'webgl');
   else { audio.setThrust({}); audio.resume(); }
 }
@@ -2758,11 +2843,12 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   contextLost = false;
   resetFrameClock();
   if (captureMode) renderStill(simOrbit);
-  else if (exploring) renderer.setAnimationLoop(frame);
+  else if (exploring && !explorationActive) renderer.setAnimationLoop(frame);
 });
 
 /* ================= resize ================= */
 addEventListener('resize', () => {
+  if (explorationActive) { explorationNeedsResize = true; return; }
   invalidateScene();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -2983,7 +3069,7 @@ if (captureMode) {
       if (audio.settings.enabled && audio.settings.volume > 0) audio.unlockFromGesture();
     },
     getProgress: () => (booted ? 1 : 1 - pendingAssets / pendingPeak),
-    onEnter: () => {
+    onEnter: (surveyRequested) => {
       exploring = true;
       overview();
       startShipViews();
@@ -2993,6 +3079,7 @@ if (captureMode) {
       last = performance.now();
       frame(last);
       renderer.setAnimationLoop(frame);
+      if (surveyRequested) void openExploration();
     },
   });
 }
@@ -3034,6 +3121,7 @@ initExtras({
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
+  isExplorationActive: () => explorationActive,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
   onHelpChange: () => switchCue(),
   dollyFocus: factor => {
