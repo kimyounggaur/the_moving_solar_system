@@ -8,7 +8,8 @@ import { createFlight, SHIP_LENGTH, type FlightBody } from './flight-core.mjs';
 import { createShipView } from './ship-view.mjs';
 import { createLayers } from './layers';
 import { magnetopauseRadius } from './instruments';
-import type { Axes, Body, CameraMode, Feature, FlightController, InstrumentId, Settings, Vec3, WorldSample } from './types';
+import { dipoleField, earthMagneticSite, pressureNose } from './earthMagnetic';
+import type { Axes, Body, CameraMode, EarthLessonSettings, EarthLessonWorld, Feature, FlightController, InstrumentId, Settings, Vec3, WorldSample } from './types';
 
 type Options = {
   reduced: boolean;
@@ -90,6 +91,19 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   let anchor:{id:string;featureId:string|null;direction:THREE.Vector3;distance:number}|null=null;
   let freeDirection=DEFAULT_DIRECTION.clone(), freeRatio=5.1, baseZoom=1;
   let beforeGlobal: {direction:THREE.Vector3;ratio:number}|null=null, globalAuto=false;
+  let lesson:EarthLessonWorld|undefined;
+  let pressureTransition:{from:number;elapsed:number}|null=null;
+  let previousSettled:'normal'|'high'='normal';
+  let blockedPresetReported=false;
+  type FlightSnapshot = {
+    featureId:string|null; relative:THREE.Vector3; forward:THREE.Vector3; velocity:THREE.Vector3;
+    anchor:{id:string;featureId:string|null;direction:THREE.Vector3;distance:number}|null;
+    mode:CameraMode; direction:THREE.Vector3; ratio:number; zoom:number;
+    beforeGlobal:{direction:THREE.Vector3;ratio:number}|null; globalAuto:boolean; aimLock:boolean;
+  };
+  let lessonBefore:FlightSnapshot|null=null, pressureBefore:FlightSnapshot|null=null;
+  let freeHold:FlightSnapshot|null=null;
+  const pressureVisibility = new Map<THREE.Object3D,boolean>();
   const originalFilter=canvas.style.filter;
   let focusBlur=0;
   let rangeReady=false, lastKnown:WorldSample, aimLock=true;
@@ -200,14 +214,102 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   const core=createFlight({reduceMotion:options.reduced});
   core.spawn(nodes);
   const shipView=createShipView({scene,camera,reduceMotion:options.reduced,cameraArmFraction:(eye,end)=>Math.max(0,core.cameraArmFraction(eye,end)-.01)});
-  const layers=createLayers(scene,schedule,options.onHypothesis);
+  const layers=createLayers(scene,schedule,options.onHypothesis,options.reduced);
   const target=()=>bodyNodes.get(targetId)!;
   const feature=()=>getFeature(targetId,selectedFeature);
   function sunDirection(node:BodyNode) {
     if(node.id==='sun') return new THREE.Vector3(1,0,0);
     return bodyNodes.get('sun')!.center.clone().sub(node.center).normalize();
   }
+  function magneticPreset(node:BodyNode,f:Feature|undefined) {
+    if(node.id!=='earth'||!lesson)return null;
+    const site=earthMagneticSite(f?.id,lesson.sunDirection??tuple(sunDirection(node)));
+    return site?new THREE.Vector3(...site):null;
+  }
+  function snapshotFlight():FlightSnapshot {
+    return {
+      featureId:selectedFeature,relative:core.position.clone().sub(target().center),
+      forward:new THREE.Vector3(0,0,-1).applyQuaternion(core.quaternion),
+      velocity:core.velocity.clone(),anchor:anchor?{...anchor,direction:anchor.direction.clone()}:null,
+      mode,direction:freeDirection.clone(),ratio:freeRatio,zoom:baseZoom,
+      beforeGlobal:beforeGlobal?{direction:beforeGlobal.direction.clone(),ratio:beforeGlobal.ratio}:null,
+      globalAuto,aimLock,
+    };
+  }
+  function restoreFlight(value:FlightSnapshot) {
+    freeHold=null;
+    selectedFeature=value.featureId;anchor=value.anchor;mode=value.mode;
+    freeDirection.copy(value.direction);freeRatio=value.ratio;baseZoom=value.zoom;
+    beforeGlobal=value.beforeGlobal;globalAuto=value.globalAuto;aimLock=value.aimLock;
+    const point=target().center.clone().add(value.relative);
+    core.relocate(point,point.clone().add(value.forward),nodes);
+    core.velocity.copy(value.velocity);
+    if(anchor)placeAnchor();
+    axes={...ZERO_AXES};rangeReady=false;
+    shipView.setMode(mode,performance.now(),true);
+    if(lesson?.experiment==='inclination'&&mode===4&&!anchor)freeHold=snapshotFlight();
+  }
+  function restoreLesson() {
+    lesson=undefined;pressureTransition=null;pressureBefore=null;
+    restorePressureVisibility();
+    if(lessonBefore)restoreFlight(lessonBefore);
+    lessonBefore=null;
+  }
+  function restorePressureVisibility() {
+    for(const [object,visible] of pressureVisibility)object.visible=visible;
+    pressureVisibility.clear();
+  }
+  function enterPressure(task:EarthLessonSettings) {
+    pressureBefore=snapshotFlight();
+    for(const node of nodes)if(node.id!=='earth'){
+      pressureVisibility.set(node.frame,node.frame.visible);node.frame.visible=false;
+    }
+    for(const object of scene.children)if(object.name.startsWith('orbit-')){
+      pressureVisibility.set(object,object.visible);object.visible=false;
+    }
+    const direction=new THREE.Vector3(...(task.sunDirection??tuple(sunDirection(target()))));
+    if(!Number.isFinite(direction.lengthSq())||direction.lengthSq()<1e-10)direction.copy(sunDirection(target()));
+    direction.normalize();
+    lesson={...task,sunDirection:tuple(direction),noseRE:pressureNose(task.pressure),transitioning:false};
+    pressureTransition=null;previousSettled=task.pressure;freeHold=null;
+    mode=4;axes={...ZERO_AXES};clearPointers();baseZoom=1;
+    shipView.setMode(4,performance.now(),true);
+    selectedFeature='mag_pressure';aimLock=true;rangeReady=false;blockedPresetReported=false;
+    anchor={id:'earth',featureId:selectedFeature,direction,distance:target().radius*6.5};
+    placeAnchor();
+  }
+  function changePressure(task:EarthLessonSettings) {
+    if(!lesson||lesson.experiment!=='pressure')return;
+    const from=lesson.noseRE,oldTarget=lesson.pressure;
+    lesson={...lesson,...task,sunDirection:lesson.sunDirection};
+    if(task.pressure===oldTarget)return;
+    const destination=pressureNose(task.pressure);
+    lesson={...lesson,previousPressure:previousSettled};
+    if(options.reduced||paused||Math.abs(destination-from)<1e-9) {
+      lesson={...lesson,noseRE:destination,transitioning:false,previousPressure:previousSettled===task.pressure?undefined:previousSettled};
+      pressureTransition=null;previousSettled=task.pressure;
+    } else {
+      pressureTransition={from,elapsed:0};
+      lesson={...lesson,transitioning:true};
+    }
+  }
+  function advancePressure(dt:number) {
+    if(!lesson||!pressureTransition||paused)return;
+    pressureTransition.elapsed+=dt;
+    const t=clamp(pressureTransition.elapsed/.8,0,1), smooth=t*t*(3-2*t);
+    const nose=THREE.MathUtils.lerp(pressureTransition.from,pressureNose(lesson.pressure),smooth);
+    // Even a low-refresh display needs one visible frame at the crossing.
+    // The geometry and exact same boundary classifier then both report the edge.
+    const crossed=(lesson.noseRE-6.5)*(nose-6.5)<0&&Math.abs(lesson.noseRE-6.5)>.02&&Math.abs(nose-6.5)>.02;
+    if(crossed){lesson={...lesson,noseRE:6.5,transitioning:true};return;}
+    lesson={...lesson,noseRE:nose,transitioning:t<1};
+    if(t===1){
+      if(lesson.previousPressure===lesson.pressure)lesson={...lesson,previousPressure:undefined};
+      pressureTransition=null;previousSettled=lesson.pressure;
+    }
+  }
   function directionFor(node:BodyNode,f:Feature|undefined) {
+    const preset=magneticPreset(node,f);if(preset)return preset.normalize();
     if(hasTag(f,'day')||hasTag(f,'outside')||hasTag(f,'inside')) {
       const direction=sunDirection(node);
       if(hasTag(f,'outside'))direction.y=.12;
@@ -230,6 +332,8 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     return node.center.clone().addScaledVector(directionFor(node,f),node.radius*elevated);
   }
   function desiredApproach(node:BodyNode,f:Feature|undefined) {
+    const magnetic=magneticPreset(node,f);
+    if(magnetic)return {dir:magnetic.clone().normalize(),distance:node.radius*magnetic.length()};
     const dir=directionFor(node,f);
     if((node.id==='europa' && ['fissure','hypothesis'].includes(f?.id??'') && instrument!=='radar') ||
        (node.id==='enceladus' && f?.id==='plume')) {
@@ -278,9 +382,63 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     if(f)dir=desiredApproach(node,f).dir;
     const point=safePosition(node,dir,anchor.distance);
     core.relocate(point,pointFor(node,f),nodes);
+    const preset=magneticPreset(node,f);
+    if(preset&&!blockedPresetReported&&core.position.clone().sub(node.center).divideScalar(node.radius).distanceTo(preset)>.01){
+      // An occupied exact observation site cannot produce a comparable reading.
+      // Reopen its fixed-point counterpart using the currently published lesson.
+      blockedPresetReported=true;
+      queueMicrotask(()=>{if(!disposed&&!lost&&lesson)options.onUnavailable();});
+    }
+  }
+  function magneticCamera(node:BodyNode) {
+    if(!lesson)return false;
+    const pressure=lesson.experiment==='pressure';
+    if(!pressure&&!(settings.globalField&&instrument==='magnetometer'))return false;
+    const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
+    const landscape=width>height&&height<=460;
+    const stacked=width<=780&&!landscape;
+    const safeLeft=stacked?8:width<=840?162:174;
+    const safeRight=stacked?width-132:width-Math.min(304,width*.38)-18;
+    const safeTop=stacked?180:landscape?66:78;
+    const safeBottom=stacked?height-(height<=700?230:250):height-(landscape?66:104);
+    const visibleWidth=Math.max(56,safeRight-safeLeft);
+    const visibleHeight=Math.max(56,safeBottom-safeTop);
+    const sun=new THREE.Vector3(...(pressure&&lesson.sunDirection?lesson.sunDirection:tuple(sunDirection(node))));
+    const direction=new THREE.Vector3().crossVectors(UP,sun).normalize();
+    if(direction.lengthSq()<.1)direction.set(0,0,1);
+    if(!pressure) {
+      if(globalAuto) {
+        const sample=core.position.clone().sub(node.center),field=dipoleField('earth',tuple(sample),node.radius);
+        if(field) {
+          const radial=sample.normalize();
+          const normal=new THREE.Vector3().crossVectors(radial,new THREE.Vector3(...field.direction)).normalize();
+          if(normal.lengthSq()>.1)direction.copy(normal).addScaledVector(radial,.28).normalize();
+        }
+        freeDirection.copy(direction).normalize();
+      }
+      direction.copy(freeDirection);
+    }
+    // The pressure camera frames Earth, the two sunward noses and the probe,
+    // leaving the distant end of the tail to continue past the other side of the view.
+    // The fit depends on the viewport only, never on the pressure level.
+    const extentWidth=pressure?(stacked?10.4:19):8.4;
+    const extentHeight=pressure?(stacked?5:16):8.4;
+    const tangent=Math.tan(THREE.MathUtils.degToRad(25));
+    const ratio=Math.max(pressure?12:10,extentWidth*height/(2*tangent*visibleWidth),extentHeight*height/(2*tangent*visibleHeight),pressure?0:freeRatio);
+    const focus=node.center.clone().addScaledVector(sun,pressure?(stacked?3.3:-1)*node.radius:0);
+    camera.position.copy(focus).addScaledVector(direction,ratio*node.radius);
+    camera.lookAt(focus);
+    const offsetX=Math.round(width/2-(safeLeft+safeRight)/2);
+    const offsetY=Math.round(height/2-(safeTop+safeBottom)/2);
+    const view=camera.view;
+    if(!view?.enabled||view.fullWidth!==width||view.fullHeight!==height||view.offsetX!==offsetX||view.offsetY!==offsetY)
+      camera.setViewOffset(width,height,offsetX,offsetY,width,height);
+    camera.updateMatrixWorld();
+    return true;
   }
   function moveFreeCamera() {
     const node=target();
+    if(magneticCamera(node))return;
     let ratio=freeRatio;
     if(settings.globalField&&instrument==='magnetometer'){
       // Frame the wide schematic inside the open area between the survey panels.
@@ -372,7 +530,14 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     const limit=instrument==='magnetometer'?(node.id==='jupiter'?49:29):instrument==='particle'?(node.id==='sun'?4:node.id==='jupiter'?49:29):3;
     const ratio=distance/node.radius;
     rangeReady=rangeReady?ratio<=limit*1.1:ratio<=limit;
-    return {bodyId:targetId,featureId:selectedFeature,ship:tuple(core.position),camera:tuple(eye.position),center:tuple(node.center),sun:tuple(bodyNodes.get('sun')!.center),surfaceDistance:distance,radius:node.radius,time:elapsed,aimed:visible&&angle<=Math.PI/60,visible,mode,region:sceneRegion(node,core.position),available:rangeReady,targetNormal:feature()?tuple(directionFor(node,feature())):undefined};
+    let featureId=selectedFeature,earthLesson:EarthLessonWorld|undefined;
+    if(lesson) {
+      const preset=magneticPreset(node,feature());
+      const offPreset=Boolean(preset&&core.position.clone().sub(node.center).divideScalar(node.radius).distanceTo(preset)>.01);
+      earthLesson={...lesson,moving:Boolean(anchor&&offPreset)};
+      if(offPreset&&!anchor&&lesson.experiment==='inclination')featureId=null;
+    }
+    return {bodyId:targetId,featureId,ship:tuple(core.position),camera:tuple(eye.position),center:tuple(node.center),sun:tuple(bodyNodes.get('sun')!.center),surfaceDistance:distance,radius:node.radius,time:elapsed,aimed:visible&&angle<=Math.PI/60,visible,mode,region:sceneRegion(node,core.position),available:rangeReady,targetNormal:feature()?tuple(directionFor(node,feature())):undefined,earthLesson};
   }
   function updateCamera(now:number) {
     if(mode===4)moveFreeCamera();
@@ -387,7 +552,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     // without loading all the detailed target GLBs at startup.
     const facing=active.getWorldDirection(new THREE.Vector3());
     for(const node of nodes) {
-      if(node.textureRequested||!node.body.texture)continue;
+      if(!node.frame.visible||node.textureRequested||!node.body.texture)continue;
       const relative=node.center.clone().sub(active.position);
       const distance=relative.length();
       if(distance<node.radius*42 && facing.dot(relative.normalize())>.58)requestTexture(node);
@@ -397,7 +562,18 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     if(disposed||lost)return;
     updateCamera(now);
     lastKnown=sample();
-    layers.update(target().body,lastKnown,instrument,settings,target().root,effectElapsed);
+    if(lastKnown.earthLesson) {
+      const eye=shipView.activeCamera;
+      const project=(p:Vec3)=>{
+        const v=new THREE.Vector3(...p).project(eye);
+        return [(v.x+1)*.5*canvas.clientWidth,(1-v.y)*.5*canvas.clientHeight].map(n=>n.toFixed(2)).join(',');
+      };
+      canvas.dataset.magneticEarthPx=project(lastKnown.center);
+      canvas.dataset.magneticShipPx=project(lastKnown.ship);
+    } else {
+      delete canvas.dataset.magneticEarthPx;delete canvas.dataset.magneticShipPx;
+    }
+    layers.update(target().body,lastKnown,instrument,settings,target().root,effectElapsed,paused);
     // A deliberately simple focus aid: near/far manual focus softens an out-of-range
     // scene, and auto restores the original image. Capture uses the same optical cue.
     const ratio=lastKnown.surfaceDistance/lastKnown.radius;
@@ -415,13 +591,20 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     const realDelta=previous===0?0:Math.max(0,(now-previous)/1000);
     const dt=clamp(realDelta,0,.05);
     previous=now;
-    if(!paused) elapsed+=dt;
+    const fixed=lesson?.experiment==='pressure';
+    if(!paused&&!fixed) elapsed+=dt;
+    const pressureMoving=Boolean(fixed&&pressureTransition&&!paused);
+    if(fixed)advancePressure(realDelta);
     effectElapsed+=realDelta;
     updateBodies(options.reduced?0:elapsed);
-    if(!paused&&mode!==4&&(axes.forward||axes.lift||axes.turn)){anchor=null;aimLock=false;}
+    if(!fixed&&!paused&&mode!==4&&(axes.forward||axes.lift||axes.turn)){anchor=null;aimLock=false;}
     if(anchor)placeAnchor();
+    else if(freeHold) {
+      const point=target().center.clone().add(freeHold.relative);
+      core.relocate(point,point.clone().add(freeHold.forward),nodes);
+    }
     else if(!paused)core.update(dt,nodes,mode===4?ZERO_AXES:axes);
-    const publish=now-lastPublish>=100;
+    const publish=pressureMoving||now-lastPublish>=100;
     if(publish)lastPublish=now;
     render(now,publish);
     if(!paused||layers.isAnimating())schedule();
@@ -443,6 +626,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   function setTarget(id:string) {
     if(!BODY_BY_ID[id])return;
     if(targetId!==id) {
+      if(lesson)restoreLesson();
       layers.cancelHypothesis();layers.cancelGravityExperiment();beforeGlobal=null;
       targetId=id;selectedFeature=null;anchor=null;rangeReady=false;aimLock=false;
       core.setTarget(id);requestBody(target());
@@ -452,10 +636,11 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     publishNow();
   }
   function approach(featureId?:string) {
+    if(lesson?.experiment==='pressure')return;
     const f=featureId?getFeature(targetId,featureId):feature()??target().body.features[0];
     if(featureId&&!f)return;
     layers.cancelHypothesis();
-    selectedFeature=f?.id??null;axes={...ZERO_AXES};rangeReady=false;aimLock=true;
+    selectedFeature=f?.id??null;axes={...ZERO_AXES};rangeReady=false;aimLock=true;freeHold=null;blockedPresetReported=false;
     const preset=desiredApproach(target(),f);
     anchor={id:targetId,featureId:selectedFeature,direction:preset.dir.clone(),distance:preset.distance};
     placeAnchor();
@@ -463,17 +648,20 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     publishNow();
   }
   function aim(featureId:string) {
+    if(lesson?.experiment==='pressure')return;
     const f=getFeature(targetId,featureId);if(!f)return;
     if(selectedFeature!==f.id)layers.cancelHypothesis();
     selectedFeature=f.id;aimLock=true;
     // Preserve ship coordinates. Release the observation-point lock only if
     // aiming at a different feature would implicitly relocate the vessel.
     if(anchor&&anchor.featureId!==featureId)anchor=null;
+    if(mode===4&&lesson&&!anchor)freeHold=snapshotFlight();
     if(mode===4)moveFreeCamera();else core.aimAt(pointFor(target(),f));
     publishNow();
   }
 
   function zoomBy(factor:number) {
+    if(lesson?.experiment==='pressure')return;
     if(!Number.isFinite(factor)||factor<=0)return;
     if(instrument==='optical') {
       const zoom=clamp(settings.zoom*factor,1,8);
@@ -488,6 +676,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   let pinchDistance=0;
   function clearPointers() {pointers.clear();pinchDistance=0;}
   function pointerDown(event:PointerEvent) {
+    if(lesson?.experiment==='pressure')return;
     if(event.pointerType==='mouse'&&event.button!==0)return;
     canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -496,6 +685,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     }
   }
   function pointerMove(event:PointerEvent) {
+    if(lesson?.experiment==='pressure')return;
     const old=pointers.get(event.pointerId);if(!old)return;
     const dx=event.clientX-old.x,dy=event.clientY-old.y;
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
@@ -549,7 +739,10 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       canvas.style.touchAction=originalTouch;canvas.style.filter=originalFilter;layers.dispose();disposeTree(scene);renderer.dispose();renderer.forceContextLoss();
     },
     setTarget,setMode(next){
+      if(lesson?.experiment==='pressure')return;
       if(mode===next)return;
+      if(lesson&&next===4&&!anchor)freeHold=snapshotFlight();
+      else if(freeHold&&next!==4){core.velocity.copy(freeHold.velocity);freeHold=null;}
       mode=next;axes={...ZERO_AXES};
       if(next===4 && !(settings.globalField&&instrument==='magnetometer')){
         freeDirection=anchor&&anchor.featureId===selectedFeature?desiredApproach(target(),feature()).dir:core.position.clone().sub(target().center).normalize();
@@ -559,18 +752,39 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       shipView.setMode(next,performance.now(),true);publishNow();
     },
     approach,aim,
-    setAxes(next){axes={forward:clamp(next.forward,-1,1),turn:clamp(next.turn,-1,1),lift:clamp(next.lift,-1,1)};if(axes.turn||axes.forward||axes.lift) schedule();},
+    setAxes(next){if(lesson?.experiment==='pressure')return;axes={forward:clamp(next.forward,-1,1),turn:clamp(next.turn,-1,1),lift:clamp(next.lift,-1,1)};if(axes.turn||axes.forward||axes.lift) schedule();},
     setInstrument(id,next){
       if(instrument!==id){rangeReady=false;layers.cancelHypothesis();layers.cancelGravityExperiment();}
       if(!next.hypothesis)layers.cancelHypothesis();
       const wasGlobal=instrument==='magnetometer'&&settings.globalField;
       const isGlobal=id==='magnetometer'&&next.globalField;
-      if(!wasGlobal&&isGlobal) {
+      const task=id==='magnetometer'&&targetId==='earth'?next.earthLesson:undefined;
+      const oldLesson=lesson;
+      let restored=false;
+      if(lesson&&!task){restoreLesson();restored=true;}
+      if(task) {
+        if(!lesson) {
+          lessonBefore=snapshotFlight();
+          if(task.experiment==='pressure')enterPressure(task);
+          else {
+            lesson={...task,noseRE:pressureNose(task.pressure),transitioning:false};
+            if(mode===4) {freeRatio=10;if(!anchor)freeHold=snapshotFlight();}
+          }
+        } else if(task.experiment==='pressure') {
+          if(lesson.experiment==='pressure')changePressure(task);
+          else enterPressure(task);
+        } else {
+          lesson={...task,noseRE:pressureNose(task.pressure),transitioning:false};
+          pressureTransition=null;
+          if(pressureBefore){restorePressureVisibility();restoreFlight(pressureBefore);pressureBefore=null;restored=true;}
+        }
+      }
+      if(!restored&&lesson?.experiment!=='pressure'&&!wasGlobal&&isGlobal) {
         beforeGlobal={direction:freeDirection.clone(),ratio:freeRatio};globalAuto=true;
         const across=new THREE.Vector3().crossVectors(UP,sunDirection(target()));
         freeDirection=across.addScaledVector(UP,.32).normalize();
-        freeRatio=targetId==='earth'?28:12;
-      } else if(wasGlobal&&!isGlobal&&beforeGlobal) {
+        freeRatio=lesson?10:targetId==='earth'?28:12;
+      } else if(!restored&&oldLesson?.experiment!=='pressure'&&lesson?.experiment!=='pressure'&&wasGlobal&&!isGlobal&&beforeGlobal) {
         freeDirection=beforeGlobal.direction;freeRatio=beforeGlobal.ratio;beforeGlobal=null;globalAuto=false;
       }
       instrument=id;settings={...next};publishNow();

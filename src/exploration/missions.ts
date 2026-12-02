@@ -1,6 +1,7 @@
 import { getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
 import type { Mission, MissionId, Observation } from './types';
+import { inclinationEvidence, pressureEvidence } from './earthMagneticComparison';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
 export type MissionVerdict = { ok: boolean; reason: string; recordIds: string[] };
@@ -59,6 +60,7 @@ function gravityEvidence(a: Observation, b: Observation): string | null {
 
 const conditions: Record<MissionId,(a: Observation,b: Observation) => string | null> = {
   rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
+  'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {

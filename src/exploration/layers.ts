@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Body, Feature, InstrumentId, Settings, WorldSample } from './types';
 import { dipoleField, dropTime } from './instruments';
 import { BODIES, INSTRUMENTS } from './catalog';
+import { createEarthMagneticVisuals } from './earthMagneticVisuals';
 
 const MODEL_DIR = '/exploration/models/';
 const U = new Vector3(0, 1, 0);
@@ -121,7 +122,7 @@ function windOrientation(target: Quaternion, direction: Vector3, north: Vector3,
   return target.setFromRotationMatrix(basis.makeBasis(direction, north, third));
 }
 
-export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?: (playing: boolean) => void) {
+export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?: (playing: boolean) => void, reduced = false) {
   const group = new Group();
   group.name = 'exploration_observation_layers';
   scene.add(group);
@@ -129,6 +130,7 @@ export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?
   const slots = new Map<string, Slot>();
   const wanted = new Set<string>();
   let disposed = false;
+  let earthMagnetic: ReturnType<typeof createEarthMagneticVisuals> | undefined;
 
   function request(slotName: string, id: string): LoadedModel | undefined {
     wanted.add(slotName);
@@ -328,7 +330,7 @@ export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?
     thermalShell.visible = true;
   }
 
-  function update(body: Body, world: WorldSample, instrument: InstrumentId | null, settings: Settings, bodyMesh?: Object3D, effectTime = world.time) {
+  function update(body: Body, world: WorldSample, instrument: InstrumentId | null, settings: Settings, bodyMesh?: Object3D, effectTime = world.time, paused = false) {
     if (disposed) return;
     const delta = previousTime === undefined ? 0 : Math.max(0, effectTime - previousTime);
     previousTime = effectTime;
@@ -392,7 +394,16 @@ export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?
       }
     }
 
-    if (supported && (instrument === 'magnetometer' || instrument === 'particle')
+    const lessonActive = supported && instrument === 'magnetometer' && body.id === 'earth' && Boolean(world.earthLesson);
+    if (lessonActive) {
+      earthMagnetic ??= createEarthMagneticVisuals(group, reduced);
+      earthMagnetic.update(world, settings.globalField, effectTime, paused);
+    } else if (earthMagnetic) {
+      earthMagnetic.dispose();
+      earthMagnetic = undefined;
+    }
+
+    if (!lessonActive && supported && (instrument === 'magnetometer' || instrument === 'particle')
       && settings.globalField && (body.id === 'earth' || body.id === 'jupiter')) {
       const modelId = body.id === 'earth' ? 'earth_magnetosphere' : 'jupiter_magnetic_environment';
       const field = request('field', modelId);
@@ -401,7 +412,7 @@ export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?
         pose(field, center, fieldRotation, radius);
       }
     }
-    if (supported && instrument === 'magnetometer' && world.available) {
+    if (!lessonActive && supported && instrument === 'magnetometer' && world.available) {
       ray.subVectors(ship, center);
       const field = dipoleField(body.id, [ray.x, ray.y, ray.z], radius);
       // The arrow's unit direction comes from the exact same calculation as
@@ -753,6 +764,8 @@ export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?
     aperture.geometry.dispose(); aperture.material.dispose();
     localVector.dispose();
     fieldSample.geometry.dispose();fieldSample.material.dispose();
+    earthMagnetic?.dispose();
+    earthMagnetic = undefined;
     releaseInstrumentPreview();
     if (previewHost) {
       previewHost.removeEventListener('toggle', previewChanged, true);

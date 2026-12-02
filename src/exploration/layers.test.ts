@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AnimationClip, ArrowHelper, Group, Mesh, MeshBasicMaterial, Scene, SphereGeometry, Vector3, VectorKeyframeTrack } from 'three';
+import { AnimationClip, ArrowHelper, Group, Line, LineDashedMaterial, Mesh, MeshBasicMaterial, Points, Scene, SphereGeometry, Vector3, VectorKeyframeTrack } from 'three';
 import { BODY_BY_ID } from './catalog';
 import { dipoleField, dropTime } from './instruments';
-import type { Settings, WorldSample } from './types';
+import { earthBoundary, earthMagneticSite } from './earthMagnetic';
+import type { EarthLessonWorld, Settings, Vec3, WorldSample } from './types';
 
 const requests = vi.hoisted(() => [] as { url: string; resolve: (asset: unknown) => void }[]);
 vi.mock('three/addons/loaders/GLTFLoader.js', () => ({
@@ -132,6 +133,110 @@ describe('3D observation layer ownership', () => {
     layers.cancelGravityExperiment();
     layers.update(body, sample('earth','gravity',.1+duration+.02), 'gravity', settings);
     expect(rig.mesh.position.y).toBeCloseTo(raised,5);
+    layers.dispose();
+  });
+});
+
+describe('Earth magnetic lesson visuals', () => {
+  const lesson: EarthLessonWorld = {experiment:'inclination', trace:true, pressure:'normal', comparisonId:'lesson', noseRE:7, transitioning:false};
+  function magneticWorld(site:string, time=0, override:Partial<EarthLessonWorld>={}): WorldSample {
+    const world=sample('earth',site,time);
+    const earthLesson={...lesson,...override};
+    const p=earthMagneticSite(site,earthLesson.sunDirection)!;
+    const center:Vec3=[2,3,-1];
+    const ship=new Vector3(...p).multiplyScalar(world.radius).add(new Vector3(...center)).toArray() as Vec3;
+    const camera=new Vector3(...p).normalize().multiplyScalar(world.radius*12).add(new Vector3(...center)).toArray() as Vec3;
+    return {...world,center,ship,camera,earthLesson};
+  }
+  it('reveals a reusable selected line from the sample in both directions, retaining marker and arrow origin across camera changes', () => {
+    requests.length=0;
+    const scene=new Scene();
+    const layers=createLayers(scene);
+    const world=magneticWorld('mag_equator');
+    const settings={...defaults,earthLesson:lesson,globalField:true};
+    layers.update(BODY_BY_ID.earth,world,'magnetometer',settings);
+    const marker=scene.getObjectByName('earth_lesson_ship_sample') as Points;
+    const arrow=scene.getObjectByName('earth_lesson_local_direction') as ArrowHelper;
+    const trace=scene.getObjectByName('earth_lesson_selected_trace') as Line;
+    expect(trace.visible).toBe(false);
+    expect(marker.visible).toBe(true);
+    layers.update(BODY_BY_ID.earth,{...world,time:.3},'magnetometer',settings);
+    const mid=trace.geometry.drawRange.count;
+    expect(mid).toBeGreaterThan(1);
+    layers.update(BODY_BY_ID.earth,{...world,time:.65},'magnetometer',settings);
+    expect(trace.geometry.drawRange.count).toBeGreaterThan(mid);
+    const seed=earthMagneticSite('mag_equator')!;
+    const direction=dipoleField('earth',seed,1)!.direction;
+    const points=trace.geometry.getAttribute('position');
+    const traceSeed=Array.from({length:trace.geometry.drawRange.count},(_,i)=>new Vector3().fromBufferAttribute(points,i))
+      .find(p=>p.distanceTo(new Vector3(...seed))<1e-6)!;
+    expect(traceSeed).toBeDefined();
+    scene.updateMatrixWorld(true);
+    expect(marker.getWorldPosition(new Vector3()).distanceTo(new Vector3(...world.ship))).toBeLessThan(1e-6);
+    expect(arrow.getWorldPosition(new Vector3()).distanceTo(new Vector3(...world.ship))).toBeLessThan(1e-6);
+    expect(new Vector3(0,1,0).applyQuaternion(arrow.quaternion).distanceTo(new Vector3(...direction))).toBeLessThan(1e-6);
+    const previousVersion='version' in points ? points.version : points.data.version;
+    const previousCount=trace.geometry.drawRange.count;
+    layers.update(BODY_BY_ID.earth,{...world,time:.8,mode:4,camera:[2,3,-8]},'magnetometer',{...settings,globalField:false});
+    expect('version' in points ? points.version : points.data.version).toBe(previousVersion);
+    expect(trace.geometry.drawRange.count).toBe(previousCount);
+    expect(requests).toHaveLength(0);
+    const dispose=vi.spyOn(trace.geometry,'dispose');
+    layers.update(BODY_BY_ID.earth,{...world,earthLesson:undefined},'magnetometer',defaults);
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(scene.getObjectByName('earth_magnetic_lesson')).toBeUndefined();
+    layers.dispose();
+  });
+
+  it('draws the current nose and dashed previous outline from the same pressure frame without moving the marker', () => {
+    requests.length=0;
+    const scene=new Scene();
+    const layers=createLayers(scene,undefined,undefined,true);
+    const world=magneticWorld('mag_pressure',0,{experiment:'pressure',trace:false,sunDirection:[0,0,-1]});
+    const settings={...defaults,earthLesson:world.earthLesson!, globalField:true};
+    layers.update(BODY_BY_ID.earth,world,'magnetometer',settings);
+    const marker=scene.getObjectByName('earth_lesson_ship_sample') as Points;
+    const current=scene.getObjectByName('earth_lesson_current_boundary') as Line;
+    const previous=scene.getObjectByName('earth_lesson_previous_boundary') as Line;
+    const arrow=scene.getObjectByName('earth_lesson_local_direction') as ArrowHelper;
+    const shipPosition=marker.position.clone();
+    expect(arrow.visible).toBe(false);
+    expect(previous.visible).toBe(false);
+    expect(requests).toHaveLength(0);
+    function noseInWorld(line: Line) {
+      scene.updateMatrixWorld(true);
+      const positions=line.geometry.getAttribute('position');
+      const i=Math.floor(line.geometry.drawRange.count/2);
+      return line.localToWorld(new Vector3().fromBufferAttribute(positions,i));
+    }
+    const center=new Vector3(...world.center);
+    const s=new Vector3(...world.earthLesson!.sunDirection!);
+    expect(noseInWorld(current).distanceTo(center.clone().addScaledVector(s,7*world.radius))).toBeLessThan(1e-6);
+    const changed={...world,earthLesson:{...world.earthLesson!,pressure:'high' as const,previousPressure:'normal' as const,noseRE:6.5,transitioning:true}};
+    layers.update(BODY_BY_ID.earth,changed,'magnetometer',settings);
+    expect(previous.visible).toBe(true);
+    expect(previous.material).toBeInstanceOf(LineDashedMaterial);
+    expect(marker.position.distanceTo(shipPosition)).toBe(0);
+    expect(noseInWorld(current).distanceTo(new Vector3(...world.ship))).toBeLessThan(1e-6);
+    expect(earthBoundary(marker.position.toArray() as Vec3,world.earthLesson!.sunDirection!,changed.earthLesson.noseRE)!.boundaryRegion).toBe('edge');
+    expect(noseInWorld(previous).distanceTo(center.clone().addScaledVector(s,7*world.radius))).toBeLessThan(1e-6);
+    layers.dispose();
+  });
+
+  it('shows a complete reduced-motion trace and suppresses a sample marker occluded by the globe', () => {
+    const scene=new Scene();
+    const layers=createLayers(scene,undefined,undefined,true);
+    const world=magneticWorld('mag_north');
+    const settings={...defaults,earthLesson:lesson,globalField:true};
+    layers.update(BODY_BY_ID.earth,world,'magnetometer',settings);
+    const trace=scene.getObjectByName('earth_lesson_selected_trace') as Line;
+    const marker=scene.getObjectByName('earth_lesson_ship_sample') as Points;
+    expect(trace.geometry.drawRange.count).toBeGreaterThan(1);
+    const inverse=new Vector3(...world.center).addScaledVector(new Vector3(...world.ship).sub(new Vector3(...world.center)),-10).toArray() as Vec3;
+    layers.update(BODY_BY_ID.earth,{...world,camera:inverse},'magnetometer',settings);
+    expect(marker.visible).toBe(false);
+    expect(trace.visible).toBe(true);
+    expect(trace.material).toMatchObject({depthTest:true});
     layers.dispose();
   });
 });

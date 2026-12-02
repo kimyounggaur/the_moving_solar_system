@@ -1,5 +1,7 @@
 import { BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS } from './catalog';
 import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample } from './types';
+import { dipoleField, earthBoundary, earthInclination, earthMagneticSite, earthRelativePosition, magnetopauseRadius, pressureNose, pressureRegionName } from './earthMagnetic';
+export { dipoleField, magnetopauseRadius } from './earthMagnetic';
 
 const sub=(a:Vec3,b:Vec3):Vec3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const norm=(v:Vec3):number=>Math.hypot(...v);
@@ -18,6 +20,7 @@ const blocked=(reason:string):Availability=>({ok:false,reason});
 
 export function supportsSite(id:InstrumentId,bodyId:string,feature:Feature|undefined) {
   if (!feature) return false;
+  if(has(feature,'earth_magnetic')&&id!=='magnetometer')return false;
   switch(id) {
     case 'optical': return !has(feature,'gravity')&&!has(feature,'particle')&&!has(feature,'magnetosphere');
     case 'thermal': return bodyId==='sun'?has(feature,'solar_channel'):['day','night','hotspot','control','fissure','plume'].some(tag=>has(feature,tag));
@@ -38,6 +41,17 @@ export function availability(id:InstrumentId,world:WorldSample):Availability {
   if(id==='magnetometer'||id==='particle') {
     const limit=body.id==='earth'?35:body.id==='jupiter'?50:6;
     if (r>limit||!world.available)return blocked('계측 영역에 가까이 접근하세요.');
+    if(body.id==='earth'&&world.earthLesson) {
+      const lesson=world.earthLesson,p=earthRelativePosition(world);
+      if(lesson.moving)return blocked('관측점으로 이동 중');
+      if(lesson.transitioning)return blocked('압력 전환이 끝난 뒤 스캔하세요.');
+      if(!p)return blocked('관측 위치를 다시 확인하세요.');
+      if(lesson.experiment==='inclination'&&id==='magnetometer'&&!earthInclination(p))return blocked('지구 가까이에서 자기장선을 추적할 수 있어요.');
+      if(lesson.experiment==='pressure') {
+        const site=earthMagneticSite('mag_pressure',lesson.sunDirection);
+        if(!site||norm(sub(p,site))>.01||!lesson.comparisonId||Math.abs(lesson.noseRE-pressureNose(lesson.pressure))>1e-6)return blocked('고정 관측점에서 압력 전환을 완료하세요.');
+      }
+    }
     return available;
   }
   if(id==='gravity') {
@@ -195,30 +209,42 @@ function spectrum(body:Body,feature:Feature|undefined):Measurement {
   };
 }
 
-export function dipoleField(bodyId:string,relative:Vec3,radius:number):{vector:Vec3;direction:Vec3;magnitude:number}|null {
-  const r=norm(relative)/radius;
-  if(!Number.isFinite(r)||r<=1)return null;
-  // The Earth's external dipole field enters its geographic northern hemisphere.
-  // The tilted moment is therefore oriented toward model south (-Y).
-  const axis=unit(bodyId==='jupiter'?[.15,.98,.12]:[-.18,-.98,.07]);
-  const radial=unit(relative), influence=3*dot(axis,radial);
-  const raw:Vec3=[influence*radial[0]-axis[0],influence*radial[1]-axis[1],influence*radial[2]-axis[2]];
-  const strength=bodyId==='jupiter'?10:1;
-  const vector=scale(raw,strength/(r*r*r));
-  return {vector,direction:unit(vector),magnitude:norm(vector)};
-}
-
 export function sunSide(world:WorldSample):'day'|'night' {
   return dot(sub(world.ship,world.center),sub(world.sun,world.center))>=0?'day':'night';
 }
-/** Schematic extent (body radii): asymmetric Earth and separate Jupiter classroom models. */
-export function magnetopauseRadius(bodyId:string,cosine:number):number {
-  const sunward=bodyId==='jupiter'?30:7;
-  const tail=bodyId==='jupiter'?80:25;
-  // Approximate smoothly from compressed nose to extended tail.
-  return sunward+(tail-sunward)*(1-clamp(cosine,-1,1))/2;
+
+function earthLessonMeasurement(world:WorldSample):Measurement {
+  const lesson=world.earthLesson!,p=earthRelativePosition(world);
+  const unavailable=()=>invalidMeasurement('magnetometer',world,blocked('유효한 자기장 표본 위치가 필요해요.'));
+  if(!p)return unavailable();
+  const common={modelVersion:'earth-mag-lesson-v1' as const,siteId:world.featureId,shipRE:p,radiusRE:norm(p)};
+  if(lesson.experiment==='pressure') {
+    const sunDirection=lesson.sunDirection;
+    const field=sunDirection&&earthBoundary(p,sunDirection,lesson.noseRE);
+    if(!field||!sunDirection||lesson.transitioning)return unavailable();
+    return {
+      ...base('magnetometer',undefined,'earth-mag-pressure-v1','같은 고정 우주선에서 태양풍 압력에 따라 달라지는 경계를 비교합니다. 거리는 학습용 모형값입니다.'),
+      sourceIds:['earth-magnetosphere','earth-magnetic-pressure'],quality:'valid',boundarySide:'day',
+      labels:['우주선 중심 거리','현재 경계 거리'],values:[field.radiusRE,field.boundaryRE],unit:'R_E',
+      earthMagnetic:{...common,experiment:'pressure',pressureLevel:lesson.pressure,boundaryRE:field.boundaryRE,boundaryRegion:field.boundaryRegion,sunDirection:unit(sunDirection),comparisonId:lesson.comparisonId},
+      details:[detail('태양풍 압력',lesson.pressure==='normal'?'보통':'높음'),detail('우주선 중심 거리',field.radiusRE.toFixed(2)+' R_E'),detail('태양 쪽 경계',field.boundaryRE.toFixed(2)+' R_E'),detail('경계와의 거리 차',field.deltaRE.toFixed(2)+' R_E'),detail('경계 위치',pressureRegionName(field.boundaryRegion)),detail('자료 유형','교육용 모형')],
+    };
+  }
+  const local=earthInclination(p);
+  if(!local)return unavailable();
+  // A named preset is credited only when the actual sample still occupies it.
+  const site=earthMagneticSite(world.featureId);
+  const siteId=site&&norm(sub(p,site))<=.01?world.featureId:null;
+  return {
+    ...base('magnetometer',undefined,'earth-mag-inclination-v1','같은 중심 거리에서 현지 수평면을 기준으로 복각을 비교합니다. 상대 벡터는 교육용 쌍극자 모형으로 계산합니다.'),
+    sourceIds:['earth-magnetic-inclination'],quality:'valid',boundarySide:sunSide(world),
+    labels:['Bₓ','Bᵧ','Bz'],values:local.fieldRelative,unit:'상대 자기장 성분',
+    earthMagnetic:{...common,siteId,experiment:'inclination',magLatitudeDeg:local.magLatitudeDeg,magLongitudeDeg:local.magLongitudeDeg,inclinationDeg:local.inclinationDeg,fieldRelative:local.fieldRelative},
+    details:[detail('지점',siteId?getFeature('earth',siteId)?.name??'자유 관측':'자유 관측'),detail('중심 거리',local.radiusRE.toFixed(2)+' R_E'),detail('자기위도',local.magLatitudeDeg.toFixed(1)+'°'),detail('복각',(Math.abs(local.inclinationDeg)<.05?0:local.inclinationDeg).toFixed(1)+'°'),detail('상대 세기',norm(local.fieldRelative).toFixed(4)),detail('단위 방향 (XYZ)',formatVector(local.direction)),detail('자료 유형','교육용 모형')],
+  };
 }
 function magnetometer(world:WorldSample,body:Body,settings:Settings):Measurement {
+  if(body.id==='earth'&&world.earthLesson)return earthLessonMeasurement(world);
   const relative=sub(world.ship,world.center);
   const field=dipoleField(body.id,relative,world.radius);
   if(!field)return invalidMeasurement('magnetometer',world,blocked('유효한 자기장 표본 위치가 필요해요.'));
@@ -234,6 +260,11 @@ function magnetometer(world:WorldSample,body:Body,settings:Settings):Measurement
 export function particleRegion(world:WorldSample):'wind'|'outside'|'inside'|'radiation' {
   if(world.bodyId==='sun')return 'wind';
   if(world.bodyId==='jupiter')return 'radiation';
+  if(world.bodyId==='earth'&&world.earthLesson?.experiment==='pressure'&&world.earthLesson.sunDirection) {
+    const p=earthRelativePosition(world);
+    const boundary=p&&earthBoundary(p,world.earthLesson.sunDirection,world.earthLesson.noseRE);
+    if(boundary)return boundary.boundaryRegion==='outside'?'outside':'inside';
+  }
   const relative=sub(world.ship,world.center), cosine=dot(unit(relative),unit(sub(world.sun,world.center)));
   return norm(relative)/world.radius<=magnetopauseRadius(world.bodyId,cosine)?'inside':'outside';
 }

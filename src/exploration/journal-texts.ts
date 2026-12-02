@@ -26,6 +26,16 @@ export const MISSION_COPY = [
     prompt: '지구와 달에서 같은 높이를 설정하고 정지 상태에서 진공 낙하 실험을 해 보세요. 기록된 도달 시간을 비교하세요.',
     options: ['지구에서 더 빨리 닿아요.', '달에서 더 빨리 닿아요.', '두 곳의 도달 시간은 언제나 같아요.'], answer: 0,
   },
+  {
+    id: 'earth-inclination', title: '두 지점 비교 · 자기장 기울기',
+    prompt: '높이를 그대로 두고 자기 적도에서 북쪽으로 이동했을 때 바늘 끝이 어떻게 달라졌나요? 같은 자기 경도와 중심 거리의 두 기록을 비교하세요.',
+    options: ['자기 적도에서 수평이던 바늘이 북쪽에서는 지표 쪽으로 기울어요.', '두 지점의 바늘은 언제나 같은 기울기예요.', '카메라가 기울어서 자기장 방향이 달라졌어요.'], answer: 0,
+  },
+  {
+    id: 'earth-pressure', title: '압력 전후 비교 · 자기권 경계',
+    prompt: '우주선이 같은 자리에 있는데 왜 경계 바깥쪽이 되었나요? 같은 고정 관측 세션의 보통과 높은 압력 기록을 비교하세요.',
+    options: ['우주선이 태양 쪽으로 이동했어요.', '압력이 높아지면서 태양 쪽 경계가 지구에 가까워졌어요.', '지구 반지름이 작아져 경계를 벗어났어요.'], answer: 1,
+  },
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
@@ -57,6 +67,7 @@ export const JOURNAL_LABELS = {
   gravityConditions: '같은 높이, 초기 속도 0, 진공에서 다시 실험해 보세요.',
   gravityOrder: '이 실험의 도달 시간을 다시 확인하세요.',
   teacherPrompts: '어디를 겨눴나요? 무엇을 같게 두었나요? 실제 관측 자료는 어느 부분인가요?',
+  magneticPrompts: '무엇을 같게 두었나요? 관측 카드의 거리와 방향을 근거로 설명해 보세요.',
   selected: '선택한 근거', stillNeed: '근거가 더 필요해요.', pickElse: '먼저 한 기록의 선택을 해제하세요.',
   viewKind: '관측 화면', flightView: '3D 비행 관측', fixedView: '고정 관측점 · 정적 모형',
   time: '가상 시각', feature: '조준 지점', result: '관측 결과', condition: '실험 조건', noSources: '연결된 출처가 없습니다.',

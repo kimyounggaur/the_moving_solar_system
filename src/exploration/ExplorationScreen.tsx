@@ -4,11 +4,12 @@ import { FLIGHT_TEXT as T } from './flight-text';
 import { BODIES, BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS } from './catalog';
 import { availability, dropTime, measure, measureParticleAcquisition } from './instruments';
 import { InstrumentPanel } from './InstrumentPanel';
+import { EarthLessonStatic } from './EarthLessonPanel';
 import { JournalPanel } from './JournalPanel';
 import { listObservations, saveObservation } from './journal';
 import { createStaticController, staticImage } from './staticController';
 import { SCAN_MS, SITE_INSTRUMENTS, sameAcquisition } from './session';
-import type { Axes, CameraMode, FlightController, InstrumentId, Observation, Settings, WorldSample } from './types';
+import type { Axes, CameraMode, FlightController, InstrumentId, Observation, Settings, WorldSample, MissionId, EarthLessonSettings } from './types';
 import './exploration.css';
 
 type ScanStatus = 'ready' | 'scanning' | 'result' | 'saved';
@@ -43,6 +44,10 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   const [settings,setSettings] = useState<Settings>({...DEFAULT_SETTINGS});
   const [paused,setPaused] = useState(false);
   const [journal,setJournal] = useState(false);
+  const [journalMission,setJournalMission] = useState<MissionId|null>(null);
+  const lessonEntry = useRef<{globalField:boolean;borrowedMode:CameraMode|null}|null>(null);
+  const inclinationBeforePressure=useRef<{globalField:boolean;lesson:EarthLessonSettings}|null>(null);
+  const pressureLocked=settings.earthLesson?.experiment==='pressure';
   const [records,setRecords] = useState<Observation[]>([]);
   const [status,setStatus] = useState<ScanStatus>('ready');
   const [result,setResult] = useState<Observation | null>(null);
@@ -95,9 +100,12 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     for (const axis of Object.keys(axes) as (keyof Axes)[]) axes[axis]=Math.sign(axes[axis]);
     controller.current?.setAxes(axes);
   }
-  const onWorld = useEffectEvent((sample:WorldSample) => setWorld(sample));
+  const onWorld = useEffectEvent((sample:WorldSample) => {
+    if(phase.current==='result'&&result?.world.earthLesson&&!sameAcquisition(result.instrument,result.world,sample))invalidate(T.cancelled);
+    setWorld(sample);
+  });
   const onZoom = useEffectEvent((zoom:number) => {
-    if (phase.current==='scanning') invalidate(T.cancelled);
+    if (phase.current==='scanning'||settings.earthLesson) invalidate(T.cancelled);
     setSettings(old=>({...old,zoom}));
   });
   const onHypothesis = useEffectEvent((playing:boolean) => setHypothesisPlaying(playing));
@@ -115,12 +123,25 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       if(firstBody.id!=='moon')next.setTarget(firstBody.id);
       next.approach();
       hasInitialized.current=true;
+      next.setInstrument(panel?instrument:null,settings);
     } else {
       next.setTarget(world.bodyId);
-      if(world.available)next.approach(world.featureId??undefined);
-      next.setMode(world.mode);
+      const runtime=world.earthLesson;
+      if(runtime&&settings.earthLesson){
+        const restored={...settings,earthLesson:{...settings.earthLesson,sunDirection:runtime.sunDirection}};
+        if(fallback&&runtime.experiment==='pressure'&&runtime.previousPressure&&runtime.previousPressure!==restored.earthLesson.pressure){
+          next.setInstrument(panel?instrument:null,{...restored,earthLesson:{...restored.earthLesson,pressure:runtime.previousPressure}});
+        }
+        next.setInstrument(panel?instrument:null,restored);
+        setSettings(restored);
+        if(runtime.experiment!=='pressure'&&world.available)next.approach(world.featureId??'mag_equator');
+        if(runtime.experiment!=='pressure')next.setMode(world.mode);
+      }else{
+        if(world.available)next.approach(world.featureId??undefined);
+        next.setMode(world.mode);
+        next.setInstrument(panel?instrument:null,settings);
+      }
     }
-    next.setInstrument(panel?instrument:null,settings);
     next.setPaused(paused||journal||document.hidden);
   });
 
@@ -177,22 +198,25 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   };
   function chooseTarget(id:string) {
     if (!BODY_BY_ID[id] || saving.current || !controller.current) return;
-    invalidate(); stopHypothesis(); releaseKeys(); releaseGlobalView();
-    setSettings(old=>({...old,hypothesis:false,globalField:false,zoom:1}));
+    invalidate(); stopHypothesis(); releaseKeys(); endEarthLesson(); releaseGlobalView();
+    setSettings(old=>({...old,hypothesis:false,globalField:false,zoom:1,earthLesson:undefined}));
     controller.current?.setTarget(id);
     if(!BODY_BY_ID[id].instruments.includes(instrument))setInstrument(defaultInstrument(id));
   }
   function selectMode(mode:CameraMode) {
+    if(pressureLocked)return;
     // Explicit camera selection supersedes the temporary wide magnetic view.
     borrowedMode.current=null;
     if(mode===world.mode)return;
-    if(phase.current==='scanning')invalidate(T.cancelled);
+    if(phase.current==='scanning'||settings.earthLesson)invalidate(T.cancelled);
     releaseKeys(); controller.current?.setMode(mode);
   }
   function approach(featureId?:string) {
+    if(pressureLocked)return;
     invalidate(); stopHypothesis(); releaseKeys(); controller.current?.approach(featureId);
   }
   function aim(featureId:string) {
+    if(pressureLocked)return;
     invalidate(); stopHypothesis();
     controller.current?.aim(featureId);
   }
@@ -202,14 +226,14 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     requestAnimationFrame(()=>root.current?.querySelector<HTMLButtonElement>('.inst-close')?.focus());
   }
   function closeTools() {
-    invalidate(); stopHypothesis(); releaseKeys(); releaseGlobalView(); setPanel(false);
-    setSettings(old=>({...old,zoom:1,hypothesis:false,globalField:false}));
+    invalidate(); stopHypothesis(); releaseKeys(); endEarthLesson(); releaseGlobalView(); setPanel(false);
+    setSettings(old=>({...old,zoom:1,hypothesis:false,globalField:false,earthLesson:undefined}));
     requestAnimationFrame(()=>toolsButton.current?.focus());
   }
   function selectTool(id:InstrumentId) {
     if(id===instrument)return;
-    invalidate(); stopHypothesis(); releaseKeys(); releaseGlobalView(); setInstrument(id);
-    setSettings(old=>({...old,zoom:1,hypothesis:false,globalField:false}));
+    invalidate(); stopHypothesis(); releaseKeys(); endEarthLesson(); releaseGlobalView(); setInstrument(id);
+    setSettings(old=>({...old,zoom:1,hypothesis:false,globalField:false,earthLesson:undefined}));
   }
   function changeSettings(patch:Partial<Settings>) {
     const next={...settings,...patch};
@@ -219,7 +243,52 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       if(world.mode!==4)borrowedMode.current=world.mode;
       controller.current?.setMode(4);
     }else if(patch.globalField===false)releaseGlobalView();
+    controller.current?.setInstrument(instrument,next);
     setSettings(next);
+  }
+  function newComparisonId(){return globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2);}
+  function beginEarthLesson() {
+    if(saving.current||!controller.current||settings.earthLesson)return;
+    invalidate();releaseKeys();
+    lessonEntry.current={globalField:settings.globalField,borrowedMode:borrowedMode.current};
+    inclinationBeforePressure.current=null;
+    borrowedMode.current=null;
+    const next={...settings,earthLesson:{experiment:'inclination',trace:false,pressure:'normal',comparisonId:newComparisonId()} as EarthLessonSettings};
+    controller.current.setInstrument('magnetometer',next);setSettings(next);
+    requestAnimationFrame(()=>root.current?.querySelector<HTMLButtonElement>('[data-testid=earth-lesson-equator]')?.focus());
+  }
+  function endEarthLesson() {
+    if(!settings.earthLesson)return;
+    invalidate();releaseKeys();
+    const entry=lessonEntry.current;
+    lessonEntry.current=null;
+    borrowedMode.current=entry?.borrowedMode??null;
+    const next={...settings,globalField:entry?.globalField??false,earthLesson:undefined};
+    controller.current?.setInstrument('magnetometer',next);setSettings(next);
+    requestAnimationFrame(()=>root.current?.querySelector<HTMLButtonElement>('[data-testid=earth-lesson-enter]')?.focus());
+  }
+  function enterPressure(pressure:'normal'|'high'='normal') {
+    if(saving.current||!controller.current||!settings.earthLesson)return;
+    invalidate();releaseKeys();
+    if(settings.earthLesson.experiment!=='pressure')inclinationBeforePressure.current={globalField:settings.globalField,lesson:settings.earthLesson};
+    const next:Settings={...settings,globalField:true,earthLesson:{...settings.earthLesson,experiment:'pressure',trace:false,pressure,comparisonId:newComparisonId(),sunDirection:undefined}};
+    controller.current.setInstrument('magnetometer',next);setSettings(next);
+  }
+  function changePressure(pressure:'normal'|'high') {
+    if(!settings.earthLesson||settings.earthLesson.experiment!=='pressure'||settings.earthLesson.pressure===pressure||saving.current)return;
+    const next={...settings,earthLesson:{...settings.earthLesson,pressure,sunDirection:controller.current?.sample().earthLesson?.sunDirection}};
+    invalidate();controller.current?.setInstrument('magnetometer',next);setSettings(next);
+  }
+  function returnToInclination() {
+    if(!settings.earthLesson||settings.earthLesson.experiment!=='pressure')return;
+    invalidate();releaseKeys();
+    const previous=inclinationBeforePressure.current;
+    const next:Settings={...settings,globalField:previous?.globalField??false,earthLesson:previous?.lesson??{experiment:'inclination',trace:false,pressure:'normal',comparisonId:newComparisonId()}};
+    controller.current?.setInstrument('magnetometer',next);setSettings(next);
+  }
+  function traceEarthLesson() {
+    if(!settings.earthLesson||pressureLocked)return;
+    changeSettings({earthLesson:{...settings.earthLesson,trace:!settings.earthLesson.trace}});
   }
   function replay() {
     const flight=controller.current;
@@ -234,7 +303,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       hypothesisTimer.current=setTimeout(()=>{hypothesisTimer.current=undefined;setHypothesisPlaying(false);},6000);
     }
   }
-  function openJournal() {
+  function openJournal(mission:MissionId|null=null) {
+    setJournalMission(mission);
     if (phase.current==='scanning') invalidate(T.cancelled);
     stopHypothesis();
     journalTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -245,11 +315,34 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     setJournal(false);
     requestAnimationFrame(()=>{if(journalTrigger.current?.isConnected)journalTrigger.current.focus();else journalButton.current?.focus();});
   }
+  function observeFromJournal(mission:MissionId,siteId?:string,pressure?:'normal'|'high') {
+    closeJournal();
+    const flight=controller.current;
+    if(!flight)return;
+    if(mission!=='earth-inclination'&&mission!=='earth-pressure')return;
+    if(settings.earthLesson){
+      if(mission==='earth-pressure'){
+        if(pressureLocked)changePressure(pressure??'normal');else enterPressure(pressure??'normal');
+      }else{
+        if(pressureLocked){
+          returnToInclination();flight.approach(siteId??'mag_equator');
+        }else approach(siteId??'mag_equator');
+      }
+      return;
+    }
+    invalidate();stopHypothesis();releaseKeys();releaseGlobalView();
+    flight.setTarget('earth');setInstrument('magnetometer');setPanel(true);
+    lessonEntry.current={globalField:false,borrowedMode:null};inclinationBeforePressure.current=null;
+    const next:Settings={...DEFAULT_SETTINGS,globalField:mission==='earth-pressure',earthLesson:{experiment:mission==='earth-pressure'?'pressure':'inclination',pressure:pressure??'normal',trace:false,comparisonId:newComparisonId()}};
+    flight.setInstrument('magnetometer',next);setSettings(next);
+    if(mission==='earth-inclination')flight.approach(siteId??'mag_equator');
+  }
   function leave() {
     releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function setInput(code:string,down:boolean) {
-    if (!keys[code])return;
+    if (!keys[code]||pressureLocked)return;
+    if(down&&settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
     if(down)activeKeys.current.add(code);else activeKeys.current.delete(code);
     applyInput();
   }
@@ -265,8 +358,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     const start=flight.sample();
     const allowed=availability(instrument,start);
     if(!allowed.ok){setNotice(allowed.reason);return;}
+    if(settings.earthLesson&&(start.earthLesson?.moving||start.earthLesson?.transitioning||!start.earthLesson)){setNotice('관측 조건이 안정되면 다시 스캔해 주세요.');return;}
     const currentToken=++token.current;
-    const scanSettings={...settings,hypothesis:hypothesisPlaying};
+    const scanSettings={...settings,hypothesis:hypothesisPlaying,...(start.earthLesson&&settings.earthLesson?{earthLesson:{...settings.earthLesson,sunDirection:start.earthLesson.sunDirection}}:{})};
     const scanInstrument=instrument;
     const modelBody=BODY_BY_ID[start.bodyId];
     const gravityDuration=scanInstrument==='gravity'&&modelBody?.gm&&modelBody.physicalRadius
@@ -286,8 +380,10 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       if(!sameAcquisition(scanInstrument,start,sample)||!availability(scanInstrument,sample).ok){invalidate(T.cancelled);return;}
       try {
         const measured=scanInstrument==='particle' ? measureParticleAcquisition(sample,particleWorlds) : measure(scanInstrument,sample,scanSettings);
-        const photo=await flight.capture();
+        if(measured.scenario==='unavailable'){invalidate(T.cancelled);return;}
+        const photo=sample.earthLesson&&fallback?undefined:await flight.capture();
         if(!valid())return;
+        if(sample.earthLesson&&!sameAcquisition(scanInstrument,sample,flight.sample())){invalidate(T.cancelled);return;}
         if(scanInstrument==='optical'&&!photo){invalidate(T.captureFailed);return;}
         const id=globalThis.crypto?.randomUUID?.()??`${Date.now()}-${currentToken}-${Math.random().toString(36).slice(2)}`;
         const record:Observation={id,createdAt:new Date().toISOString(),bodyId:sample.bodyId,featureId:sample.featureId,instrument:scanInstrument,world:{...sample,viewKind:fallback?'fixed':'flight'},settings:scanSettings,measurement:measured,photo,evidenceIds:[]};
@@ -322,6 +418,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   async function save() {
     if(!result||phase.current!=='result'||saving.current)return;
     const record=result;
+    if(record.world.earthLesson&&(!controller.current||!sameAcquisition(record.instrument,record.world,controller.current.sample()))){invalidate(T.cancelled);return;}
     const currentToken=token.current;
     saving.current=true;setBusy(true);
     try{
@@ -342,7 +439,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
     if(editable)return;
     if(event.key==='Escape'){
-      event.preventDefault();if(panel)closeTools();else leave();return;
+      event.preventDefault();if(settings.earthLesson)endEarthLesson();else if(panel)closeTools();else leave();return;
     }
     if(/^Digit[1-4]$/.test(event.code)&&!event.repeat){
       event.preventDefault();
@@ -356,7 +453,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     if(event.code==='KeyI'&&!event.repeat){event.preventDefault();if(panel)closeTools();else openTools();return;}
     if(event.code==='KeyR'&&!event.repeat&&panel){event.preventDefault();scan();return;}
     if(event.code==='KeyP'&&!event.repeat&&panel){event.preventDefault();void save();return;}
-    if(keys[event.code]&&!fallback){
+    if(keys[event.code]&&!fallback&&!pressureLocked){
       if (event.target instanceof HTMLElement&&event.target.closest('button')&&event.code==='Space')return;
       event.preventDefault();setInput(event.code,true);
     }
@@ -371,11 +468,11 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   },[]);
   const preview=staticImage(body,world,settings,panel?instrument:null);
   const isTexture=preview.startsWith('/assets/system/tex/');
-  return <main className="exploration-screen" ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
+  return <main className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
-      <img src={hypothesisPlaying&&settings.hypothesis&&body.id==='europa'?'/exploration/previews/europa_hypothesis_plume.webp':preview} className={isTexture?'exploration-static-globe':''} alt={`${body.name} ${feature?.name??''} 고정 관측 모형`}/>
+      {world.earthLesson?<EarthLessonStatic world={world}/>:<img src={hypothesisPlaying&&settings.hypothesis&&body.id==='europa'?'/exploration/previews/europa_hypothesis_plume.webp':preview} className={isTexture?'exploration-static-globe':''} alt={`${body.name} ${feature?.name??''} 고정 관측 모형`}/>}
       <p>{T.static}<small>{T.staticReason}</small></p>
     </div>}
     <header className="exploration-header">
@@ -394,19 +491,19 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     {!panel&&<div className="exploration-view-actions" aria-label="탐사 도구">
       <button ref={toolsButton} className="exploration-primary" data-testid="open-instruments" disabled={!controllerReady} onClick={openTools}>{T.tools} <kbd>I</kbd></button>
       <button onClick={()=>approach()} data-testid="approach-target" disabled={!controllerReady}>{T.approach}</button>
-      <button ref={journalButton} onClick={openJournal}>{T.journal}</button>
+      <button ref={journalButton} onClick={()=>openJournal()}>{T.journal}</button>
     </div>}
     {panel&&<InstrumentPanel instrument={instrument} body={body} world={world} settings={settings} availability={can} status={status} progress={progress}
-      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={openJournal} busy={busy||!controllerReady}/>}
+      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
     {hypothesisPlaying&&<span className="exploration-hypothesis" role="status">{T.hypothesis}</span>}
     {notice&&<div className="exploration-notice" role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
       <div className="exploration-camera-row" aria-label="카메라 시점">
-        {modeValues.map(mode=><button aria-pressed={world.mode===mode} data-testid={`camera-${mode}`} disabled={!controllerReady} key={mode} onClick={()=>selectMode(mode)}><span>{mode}</span> {T.cameraNames[mode-1]}</button>)}
+        {modeValues.map(mode=><button aria-pressed={world.mode===mode} data-testid={`camera-${mode}`} disabled={!controllerReady||pressureLocked} key={mode} onClick={()=>selectMode(mode)}><span>{mode}</span> {T.cameraNames[mode-1]}</button>)}
       </div>
-      {!fallback&&<div className="exploration-pilot" aria-label="우주선 비행 조작">{controls.map(item=><button key={item.code} aria-label={item.label} disabled={!controllerReady} onPointerDown={e=>pilotDown(e,item.code)} onPointerUp={()=>setInput(item.code,false)} onLostPointerCapture={()=>setInput(item.code,false)} onPointerCancel={()=>setInput(item.code,false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setInput(item.code,true);}}} onKeyUp={()=>setInput(item.code,false)} onBlur={()=>setInput(item.code,false)}><span aria-hidden="true">{item.icon}</span></button>)}</div>}
+      {!fallback&&<div className="exploration-pilot" aria-label="우주선 비행 조작">{controls.map(item=><button key={item.code} aria-label={item.label} disabled={!controllerReady||pressureLocked} onPointerDown={e=>pilotDown(e,item.code)} onPointerUp={()=>setInput(item.code,false)} onLostPointerCapture={()=>setInput(item.code,false)} onPointerCancel={()=>setInput(item.code,false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setInput(item.code,true);}}} onKeyUp={()=>setInput(item.code,false)} onBlur={()=>setInput(item.code,false)}><span aria-hidden="true">{item.icon}</span></button>)}</div>}
       <details className="exploration-help"><summary>{T.options}</summary><p>{T.instruction}</p></details>
     </footer>
-    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal}/>}
+    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} comparisonId={settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined} onObserve={observeFromJournal}/>}
   </main>;
 }
