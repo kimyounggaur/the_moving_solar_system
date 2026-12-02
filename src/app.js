@@ -33,6 +33,11 @@ import { createEarthMagnetosphereVisuals } from './earth-magnetosphere-visuals.j
 import { createMagnetosphereFrame, updateMagnetosphereFrame, MAGNETOSPHERE_CONFIG } from './earth-magnetosphere-model.js';
 import './solar-wind-ui.css';
 import { createEnceladusObservation, ENCELADUS_PRESETS } from './enceladus-observation.js';
+import { createCometSystem, COMET_CONFIG } from './comet-system.js';
+import { createCometNucleus } from './comet-nucleus.js';
+import { createCometVisuals } from './comet-visuals.js';
+import { createCometObservation } from './comet-observation.js';
+import './comet-observation.css';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -48,6 +53,7 @@ const POEM = {
   pluto: '하트 지형을 품은 작은 얼음 세계.',
   charon: '명왕성과 함께 같은 면을 마주 봅니다.',
   enceladus: '남극의 얼음 균열에서 물과 얼음 알갱이를 뿜습니다.',
+  comet: '태양을 돌아 나오는 길에도 꼬리는 태양 반대쪽을 향합니다.',
 };
 
 const VIEW_NAMES = {
@@ -59,6 +65,7 @@ const VIEW_NAMES = {
   'enceladus-plume': '남극 분출 관측',
   'enceladus-e-ring': '토성 E 고리',
   'enceladus-interior': '엔셀라두스 내부 바다',
+  'comet-nucleus': '핵 가까이 보기', 'comet-tails': '혜성의 두 꼬리',
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
@@ -239,6 +246,9 @@ const windState = createWindState({ reduceMotion, captureMode });
 let windVisuals = null;
 let windUI = null;
 let enceladusObservation = null;
+let cometObservation = null;
+let cometReturn = null;
+const cometHiddenObjects = new Map();
 let enceladusReturn = null;
 const enceladusHiddenObjects = new Map();
 let windError = null;
@@ -297,7 +307,7 @@ function updateWindVisuals(view, deltaTime = 0) {
   if (windVisuals) {
     try {
       sunMesh.getWorldPosition(windSunPosition);
-      windVisuals.update(view, { ...windState, fade: magnetosphereState.active || enceladusObservation?.active ? 0 : windState.fade,
+      windVisuals.update(view, { ...windState, fade: magnetosphereState.active || enceladusObservation?.active || cometObservation?.active ? 0 : windState.fade,
         flightView: isFlightView(), viewMode: shipView?.mode ?? 4,
         mobile: windPointerQuery.matches || innerWidth <= 720,
         quality, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
@@ -312,6 +322,133 @@ function updateWindVisuals(view, deltaTime = 0) {
     }
   }
   syncWindUI();
+}
+
+function fitCometObservation(preserve = false) {
+  if (!cometObservation?.active) return;
+  const pose = cometObservation.fit(camera, { preserve });
+  focused = null;
+  camAnim = null;
+  followHold = false;
+  controls.minDistance = pose.minDistance;
+  controls.maxDistance = 180;
+  camera.position.copy(pose.position);
+  controls.target.copy(pose.target);
+  controls.update();
+  invalidateScene();
+}
+function enterCometObservation() {
+  if (cometObservation?.active) return;
+  if (enceladusObservation?.active) endEnceladusObservation();
+  if (magnetosphereState.active) endMagnetosphere();
+  const savedFocus = focused ? { ...focused } : null;
+  if (savedFocus) for (const key of ['prev', 'localTarget', 'localOffset', 'saturnEye']) {
+    if (savedFocus[key]?.clone) savedFocus[key] = savedFocus[key].clone();
+  }
+  cometReturn = { currentId, currentHl, observationKey, focused: savedFocus,
+    position: camera.position.clone(), target: controls.target.clone(), up: camera.up.clone(),
+    view: camera.view ? { ...camera.view } : null, minDistance: controls.minDistance,
+    maxDistance: controls.maxDistance, mode: shipView?.mode ?? 4, panelMode,
+    focus: document.activeElement, focusHighlight: document.activeElement?.dataset?.hl,
+    overviewActive: windState.overviewActive,
+    shipVelocity: isFlightView() && !flight.anchorId ? flight.velocity.clone() : null };
+  try {
+    windState.overviewActive = false;
+    changeView(4, true, false, true);
+    closePanel();
+    cometObservation ??= createCometObservation({
+      scene, sunPosition: sunMesh.getWorldPosition(new THREE.Vector3()), reduceMotion,
+      onExit: () => endCometObservation(),
+      onResize: (preserve, options) => options?.fit === false
+        ? invalidateScene() : fitCometObservation(Boolean(preserve)),
+    });
+    cometObservation.enter();
+    document.body.classList.add('comet-view');
+    currentId = 'comet';
+    currentHl = 'comet-tails';
+    observationKey = 'comet:comet-tails';
+    const hidden = [sysGroup, cometRoot, sunGlow, nodes.pluto.body, nodes.charon.body];
+    for (const object of hidden) {
+      cometHiddenObjects.set(object, object.visible);
+      object.visible = false;
+    }
+    focused = null;
+    clearStatus();
+    syncUI(cometCfg);
+    syncWindUI();
+    fitCometObservation();
+    document.getElementById('comet-exit')?.focus({ preventScroll: true });
+    if (captureMode) renderStill(simOrbit);
+  } catch (error) {
+    failCometObservation(error);
+  }
+}
+function endCometObservation(restore = true) {
+  const saved = cometReturn;
+  if (!cometObservation?.active && !saved) return;
+  cometReturn = null;
+  cometObservation?.exit();
+  document.body.classList.remove('comet-view');
+  for (const [object, visible] of cometHiddenObjects) object.visible = visible;
+  cometHiddenObjects.clear();
+  focused = null;
+  camAnim = null;
+  followHold = false;
+  camera.clearViewOffset();
+  controls.minDistance = .01;
+  controls.maxDistance = 300;
+  if (restore && saved) {
+    ({ currentId, currentHl, observationKey, focused } = saved);
+    windState.overviewActive = saved.overviewActive;
+    camera.up.copy(saved.up);
+    camera.position.copy(saved.position);
+    controls.target.copy(saved.target);
+    controls.minDistance = saved.minDistance;
+    controls.maxDistance = saved.maxDistance;
+    if (focused) {
+      const target = focusPoint();
+      if (focused.localOffset) camera.position.copy(focused.node.body.localToWorld(
+        focused.localTarget.clone().add(focused.localOffset)));
+      else camera.position.add(target.clone().sub(focused.prev));
+      controls.target.copy(target);
+      focused.prev.copy(target);
+    }
+    changeView(saved.mode, true, false, saved.overviewActive);
+    if (saved.shipVelocity && isFlightView() && !flight.anchorId) flight.velocity.copy(saved.shipVelocity);
+    setSolo(currentId);
+    if (saved.view?.enabled && saved.view.fullWidth === innerWidth && saved.view.fullHeight === innerHeight) {
+      camera.setViewOffset(innerWidth, innerHeight, saved.view.offsetX, saved.view.offsetY, innerWidth, innerHeight);
+    }
+    if (saved.overviewActive) fitWindOverview(true);
+    controls.update();
+    syncUI(currentId ? nodes[currentId].cfg : null);
+    if (saved.panelMode) openPanel(saved.panelMode);
+    const trigger = saved.focus?.isConnected ? saved.focus
+      : [...panelBody.querySelectorAll('[data-hl]')].find(button => button.dataset.hl === saved.focusHighlight);
+    (trigger ?? document.getElementById('viewport')).focus({ preventScroll: true });
+  } else {
+    currentHl = null;
+    observationKey = null;
+    setSolo(currentId);
+  }
+  invalidateScene();
+  syncWindUI();
+  setNavStates();
+}
+function failCometObservation(error) {
+  endCometObservation();
+  cometObservation?.dispose();
+  cometObservation = null;
+  showStatus('혜성 관측을 준비하지 못했습니다. 다시 열어 주세요.');
+  console.warn('혜성 관측 초기화 실패', error);
+}
+function updateCometObservation(view, dt = 0) {
+  if (!cometObservation?.active) return;
+  try {
+    cometObservation.update(view, { dt, quality, mobile: innerWidth <= 720 || windPointerQuery.matches,
+      width: innerWidth, height: innerHeight, pixelRatio: renderer.getPixelRatio() });
+    for (const object of cometHiddenObjects.keys()) object.visible = false;
+  } catch (error) { failCometObservation(error); }
 }
 
 function fitEnceladusObservation(preserve = false) {
@@ -361,6 +498,7 @@ function setEnceladusVisibility(mode) {
 }
 
 function enterEnceladusObservation(mode) {
+  if (cometObservation?.active) endCometObservation();
   if (!enceladusObservation || enceladusObservation.mode === mode) return;
   if (magnetosphereState.active) endMagnetosphere();
   try {
@@ -543,6 +681,7 @@ function fitMagnetosphere(preserve = false) {
 }
 
 function enterMagnetosphere() {
+  if (cometObservation?.active) endCometObservation();
   if (magnetosphereState.active) return;
   if (enceladusObservation?.active) endEnceladusObservation();
   const savedFocus = focused ? { ...focused } : null;
@@ -695,7 +834,7 @@ function phaseFor(text) {
 }
 
 for (const cfg of BODIES) {
-  if (cfg.system === 'pluto-charon') continue;
+  if (cfg.system === 'pluto-charon' || cfg.type === 'comet') continue;
   if (cfg.id === 'sun') { nodes.sun = { cfg, body: sunMesh, holder: null, orbit: null }; continue; }
   const orbit = new THREE.Group();
   sysGroup.add(orbit);
@@ -778,6 +917,44 @@ for (const cfg of BODIES) {
   hit.userData.bodyId = cfg.id;
   holder.add(hit);
   hitMeshes.push(hit);
+}
+
+const cometSystem = createCometSystem();
+const cometCfg = BODIES.find(cfg => cfg.id === 'comet');
+const cometRoot = new THREE.Group();
+cometRoot.name = 'comet-world-root';
+scene.add(cometRoot);
+const cometNucleus = createCometNucleus({ radius: COMET_CONFIG.radius });
+cometNucleus.mesh.name = 'comet-nucleus';
+cometNucleus.mesh.userData.bodyId = 'comet';
+cometRoot.add(cometNucleus.mesh);
+nodes.comet = { cfg: cometCfg, body: cometNucleus.mesh, holder: cometRoot, orbit: null };
+const cometOrbitPoints = [];
+for (let i = 0; i <= 512; i++) cometOrbitPoints.push(cometSystem.orbitPoint(i / 512, new THREE.Vector3()));
+const cometOrbitLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(cometOrbitPoints),
+  new THREE.LineBasicMaterial({ color: 0x6e7886, transparent: true, opacity: .35 }));
+cometOrbitLine.name = 'comet-orbit';
+sysGroup.add(cometOrbitLine);
+orbitLines.push(cometOrbitLine);
+let cometVisuals = null;
+let cometVisualError = false;
+function updateCometVisuals(view) {
+  const active = isInView(nodes.comet.body) && !cometObservation?.active
+    && !magnetosphereState.active && !enceladusObservation?.active;
+  try {
+    if (!cometVisuals && active && cometSystem.state.activity > .001 && !cometVisualError) {
+      cometVisuals = createCometVisuals({ parent: scene, radius: COMET_CONFIG.radius, system: cometSystem });
+    }
+    cometVisuals?.update(view, { active, sample: cometSystem.state, time: simOrbit,
+      quality, mobile: innerWidth <= 720 || windPointerQuery.matches, reduceMotion: windMotionQuery.matches,
+      paused: !playing || !orbitPlaying || !timeScale, width: innerWidth, height: innerHeight,
+      pixelRatio: renderer.getPixelRatio() });
+  } catch (error) {
+    cometVisuals?.dispose();
+    cometVisuals = null;
+    cometVisualError = true;
+    console.warn('혜성 꼬리 표시를 준비하지 못했습니다.', error);
+  }
 }
 
 /* 小卫星（非目录项） */
@@ -876,7 +1053,7 @@ const plutoUI = createPlutoUI({
     if (captureMode) window.__render();
   },
 });
-const flightBodies = createFlightBodies(nodes, plutoSystem);
+const flightBodies = createFlightBodies(nodes, plutoSystem, cometSystem);
 const plutoLoads = new Map();
 const plutoRetryAt = new Map();
 function loadPlutoTexture(cfg, requestedQuality = 'standard', retry = false) {
@@ -924,6 +1101,7 @@ function updatePlutoVisuals(view) {
 /* ================= 纹理质量 ================= */
 let quality = 'high';
 function applyQualityToBody(cfg) {
+  if (cfg.type === 'comet') return;
   if (cfg.id === 'enceladus') {
     if (quality === 'standard' && enceladusTexture.standard) applyEnceladusMap(enceladusTexture.standard);
     void loadEnceladusMaps();
@@ -1072,6 +1250,7 @@ function guardSaturnCamera() {
   else focused.localOffset.copy(pose.localOffset);
 }
 function refitObservationViews() {
+  if (cometObservation?.active) { fitCometObservation(true); return; }
   if (enceladusObservation?.active) fitEnceladusObservation(true);
   else if (magnetosphereState.active) fitMagnetosphere(true);
   else if (isNeptuneRingView()) fitNeptuneObservation(focused.neptunePreset, true);
@@ -1158,6 +1337,8 @@ function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, pr
 
 function setSolo(id) {
   invalidateScene();
+  cometRoot.visible = !cometObservation?.active && (!id || id === 'comet' || isFlightView() || windState.overviewActive);
+  if (cometObservation?.active) return;
   if (windState.overviewActive) id = null;
   const wideView = isFlightView() || windState.overviewActive;
   document.body.classList.toggle('pluto-pair-view', !wideView && !!focused?.pair);
@@ -1189,6 +1370,10 @@ function setSolo(id) {
 }
 
 function changeView(mode, immediate = false, alignFree = true, keepWindOverview = false) {
+  if (cometObservation?.active) {
+    endCometObservation(false);
+    if (mode === 4 && currentId && !isFlightView()) observeBody(nodes[currentId]);
+  }
   if (enceladusObservation?.active) {
     endEnceladusObservation(false);
     if (mode === 4 && currentId && !isFlightView()) observeBody(nodes[currentId]);
@@ -1273,6 +1458,18 @@ function startShipViews() {
 
 function observeBody(n, preset) {
   camera.clearViewOffset();
+  if (n.cfg.type === 'comet') {
+    const radius = COMET_CONFIG.radius;
+    focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
+    controls.minDistance = radius + camera.near * 2;
+    controls.maxDistance = 300;
+    const target = focusPoint();
+    const direction = target.clone().negate().normalize().multiplyScalar(.7)
+      .addScaledVector(new THREE.Vector3(0, 1, 0), .5).normalize();
+    const distance = frameDistance(radius * (preset === 'comet-nucleus' ? 1.3 : 2), .65);
+    flyCamTo(target.clone().addScaledVector(direction, distance), target);
+    return;
+  }
   focused = { node: n, prev: n.body.getWorldPosition(new THREE.Vector3()) };
   controls.minDistance = .01;
   controls.maxDistance = 300;
@@ -1340,6 +1537,8 @@ function observeBody(n, preset) {
 function select(id, preset) {
   const n = nodes[id];
   if (!n) return;
+  if (id === 'comet' && preset === 'comet-tails') return enterCometObservation();
+  if (cometObservation?.active) endCometObservation(false);
   if (id === 'enceladus' && Object.hasOwn(ENCELADUS_PRESETS, preset)) {
     return enterEnceladusObservation(ENCELADUS_PRESETS[preset]);
   }
@@ -1427,6 +1626,7 @@ function enterWindOverview() {
   }, { preferredCue: 'switch', changed: !windState.overviewActive });
 }
 function overview() {
+  if (cometObservation?.active) endCometObservation(false);
   if (enceladusObservation?.active) endEnceladusObservation(false);
   if (magnetosphereState.active) endMagnetosphere(false);
   if (windState.enabled || windState.overviewActive) return enterWindOverview();
@@ -1440,7 +1640,7 @@ function overview() {
     focused = null;
     setSolo(null);
     for (const cfg of BODIES) {
-      if (cfg.tiers.length > 1 && nodes[cfg.id] && !cfg.system) {
+      if (cfg.tiers.length > 1 && nodes[cfg.id] && !cfg.system && cfg.type !== 'comet') {
         get(cfg.texStd, 'standard').then((t) => {
           if (currentId === cfg.id) return;
           const material = nodes[cfg.id].body.material;
@@ -1516,7 +1716,7 @@ const selector = document.getElementById('selector');
 
 const ORDER = BODIES.map((b) => b.id);
 const NAV_ORDER = captureMode ? ORDER : flightBodies.list.map(body => body.id);
-const GROUPS = [['항성', ['sun']], ['행성', ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']], ['왜행성', ['pluto']], ['위성', ['moon']]];
+const GROUPS = [['항성', ['sun']], ['행성', ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']], ['왜행성', ['pluto']], ['위성', ['moon']], ['혜성', ['comet']]];
 const moonDisclosures = new Map();
 
 function addBodyButton(parent, id) {
@@ -1600,7 +1800,7 @@ function syncUI(cfg) {
       elStepLabel.textContent = cfg.cn;
       elDetails.style.display = '';
     } else {
-      elIndex.textContent = `태양과 여덟 행성, 왜행성, 위성 ${NAV_ORDER.filter(id => nodes[id].cfg.of).length}개 · ${NAV_ORDER.length}개 천체`;
+      elIndex.textContent = `태양과 여덟 행성, 왜행성, 위성 ${NAV_ORDER.filter(id => nodes[id].cfg.of).length}개와 혜성 · ${NAV_ORDER.length}개 천체`;
       elName.textContent = '움직이는 태양계';
       elEn.textContent = '';
       elKind.hidden = true;
@@ -1824,6 +2024,7 @@ elDetails.onclick = () => {
 
 /* 观察重点 */
 function runHighlight(cfg, h) {
+  if (h.id === 'comet-tails') { enterCometObservation(); return; }
   if (cfg.id === 'enceladus' && Object.hasOwn(ENCELADUS_PRESETS, h.id)) {
     enterEnceladusObservation(ENCELADUS_PRESETS[h.id]);
     return;
@@ -1880,6 +2081,9 @@ navSettings.onclick = () => {
 addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   if (panelMode) closePanel();
+  else if (cometObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
+    endCometObservation();
+  }
   else if (enceladusObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
     endEnceladusObservation();
   }
@@ -1938,6 +2142,7 @@ document.getElementById('orbitT').onclick = () => {
   switchCue();
 };
 document.getElementById('resetV').onclick = () => {
+  if (cometObservation?.active) { fitCometObservation(); return; }
   if (enceladusObservation?.active) { fitEnceladusObservation(); return; }
   if (windState.overviewActive) { fitWindOverview(); return; }
   if (isFlightView()) {
@@ -2075,6 +2280,9 @@ let last = performance.now();
 let simOrbit = 0, simSpin = 0;
 
 function applySceneTime() {
+  const comet = cometSystem.sample(simOrbit, playing && orbitPlaying ? timeScale : 0);
+  nodes.comet.body.position.copy(comet.center);
+  nodes.comet.body.rotation.set(.23, simSpin * TWO_PI / 14, -.16);
   const state = plutoSystem.sample(simOrbit, playing && orbitPlaying ? timeScale : 0);
   for (const cfg of PLUTO_BODIES) {
     nodes[cfg.id].body.position.copy(state[cfg.id].center);
@@ -2167,7 +2375,7 @@ function frame(now) {
   if (playing && spinPlaying) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
   const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
-  advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active });
+  advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active && !cometObservation?.active });
   if (magnetosphereState.active && !magnetosphereState.paused) magnetosphereState.localTime += dt;
   if (windWasFading) invalidateScene();
   applySceneTime();
@@ -2214,7 +2422,7 @@ function frame(now) {
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
       if (recovery === 'recovered') { shipUI.clearInput(); input = {}; }
-      if (previousTarget && !flight.targetId && !enceladusObservation?.active) {
+      if (previousTarget && !flight.targetId && !enceladusObservation?.active && !cometObservation?.active) {
         currentId = null;
         currentHl = null;
         focused = null;
@@ -2243,6 +2451,8 @@ function frame(now) {
   updateNeptuneVisuals(view);
   updateSaturnVisuals(view);
   updateWindVisuals(view, dt);
+  updateCometVisuals(view);
+  updateCometObservation(view, dt);
   updateEnceladusObservation(view, dt);
   solarUI.update(!playing || !timeScale);
   const demo = solarActivity.demo;
@@ -2256,7 +2466,7 @@ function frame(now) {
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
     !(playing && timeScale && (orbitPlaying || spinPlaying ||
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
-  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || sceneNeedsRender ||
+  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || cometVisuals?.needsAnimation || cometObservation?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
     renderer.render(scene, view);
     sceneNeedsRender = !staticFreeView;
@@ -2334,6 +2544,8 @@ window.__render = () => {
   updateNeptuneVisuals(view);
   updateSaturnVisuals(view);
   updateWindVisuals(view);
+  updateCometVisuals(view);
+  updateCometObservation(view);
   updateEnceladusObservation(view);
   renderer.render(scene, view);
 };
@@ -2352,12 +2564,15 @@ window.__views = {
   moonlit: () => select('moon', 'lit'),
   earth: () => select('earth'),
   saturn: () => select('saturn'),
+  comet: () => select('comet'),
+  cometNucleus: () => select('comet', 'comet-nucleus'),
+  cometTails: () => enterCometObservation(),
   enceladus: () => select('enceladus'),
   enceladusPlume: () => select('enceladus', 'enceladus-plume'),
   enceladusERing: () => select('enceladus', 'enceladus-e-ring'),
   enceladusInterior: () => select('enceladus', 'enceladus-interior'),
   jupiter: () => select('jupiter'),
-  top: () => { focused = null; setSolo(null); camera.position.set(0, 30, 0.01); controls.target.set(0, 0, 0); },
+  top: () => { if (cometObservation?.active) endCometObservation(false); focused = null; setSolo(null); camera.position.set(0, 30, 0.01); controls.target.set(0, 0, 0); },
 };
 for (const key of Object.keys(window.__views)) {
   const view = window.__views[key];
@@ -2379,6 +2594,13 @@ window.__dbgState = () => ({
     texture: { standard: !!enceladusTexture.standard, detail: !!enceladusTexture.detail,
       pending: enceladusTexture.pending, error: enceladusTexture.error } },
   currentId,
+  comet: { normal: { time: cometSystem.state.time, center: cometSystem.state.center.toArray(),
+      velocity: cometSystem.state.velocity.toArray(), baseVelocity: cometSystem.state.baseVelocity.toArray(),
+      out: cometSystem.state.out.toArray(), heading: cometSystem.state.heading.toArray(),
+      distance: cometSystem.state.distance, activity: cometSystem.state.activity,
+      directionAngleDeg: cometSystem.state.directionAngleDeg },
+    observation: cometObservation?.getState() ?? { active: false },
+    visuals: cometVisuals?.getState({ samples: captureMode }) ?? null },
   wind: { ...windState, ...(windVisuals?.getState({ samples: captureMode }) ?? {}),
     safeRect: windState.overviewActive ? windOverviewSafeRect : null, error: windError },
   saturnDetail: { ...(saturnDetail?.getState() ?? {}), safeRect: saturnSafeRect,
@@ -2445,6 +2667,8 @@ function renderStill(t = simOrbit) {
   updateNeptuneVisuals(camera);
   updateSaturnVisuals(camera);
   updateWindVisuals(camera);
+  updateCometVisuals(camera);
+  updateCometObservation(camera);
   updateEnceladusObservation(camera);
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
@@ -2507,6 +2731,7 @@ if (captureMode) {
 windUI = createSolarWindUI({
   onToggle: () => {
     if (enceladusObservation?.active) endEnceladusObservation();
+    if (cometObservation?.active) endCometObservation();
     setWindScan(!windState.enabled);
   },
   onPause: () => { windState.paused = !windState.paused; windChanged(); },

@@ -109,7 +109,7 @@ test('orbit helpers match sampled ellipses and accept reusable result vectors', 
 
 test('825-second sweep clears Neptune and every existing planet with physical protection margins', () => {
   const model = createPlutoSystem();
-  const existingPlanets = BODIES.filter(body => body.id !== 'sun' && !body.of && body.id !== 'pluto');
+  const existingPlanets = BODIES.filter(body => body.id !== 'sun' && !body.of && body.id !== 'pluto' && body.type !== 'comet');
   const planetPosition = new Vector3();
   let neptuneGap = Infinity;
   for (let step = 0; step <= 33000; step++) {
