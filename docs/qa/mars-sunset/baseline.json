@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-02T12:49:01.740Z",
+  "url": "http://127.0.0.1:4191",
+  "browser": "158.0.8127.0",
+  "results": {
+    "baseline": {
+      "durationMs": 15560,
+      "outcome": {
+        "observations": [
+          {
+            "instrument": "gravity",
+            "feature": "gravity",
+            "photoSize": 578642,
+            "kind": "physical_calculation"
+          },
+          {
+            "instrument": "spectrometer",
+            "feature": "spectral",
+            "photoSize": 675577,
+            "kind": "education_model"
+          },
+          {
+            "instrument": "optical",
+            "feature": "spectral",
+            "photoSize": 674925,
+            "kind": "education_model"
+          }
+        ],
+        "reopenedId": "fb3930ac-554c-452d-8f48-855ffa550783"
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02T12:50:58.709Z",
+  "browser": "158.0.8127.0",
+  "test": "CPU and WebGL shader 3x3 sky-ray samples at four sunset timeline points, both planets",
+  "tolerance": "3 sRGB8 units per channel",
+  "limitations": "Isolated shader output, before terrain, disc, overlay and antialiasing; software GPU.",
+  "samples": 144,
+  "maxDelta": [
+    1,
+    1,
+    1
+  ],
+  "failures": [],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

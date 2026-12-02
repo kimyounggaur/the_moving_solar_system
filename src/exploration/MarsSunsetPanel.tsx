@@ -124,9 +124,9 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
 
   useLayoutEffect(()=>{
     if(!view.current) return;
-    view.current.render({t,azimuthDeg,elevationDeg,compare,stacked,collecting,selected});
+    view.current.render({t,azimuthDeg,elevationDeg,compare,stacked,collecting,selected,playing});
     readGeometry();
-  },[t,azimuthDeg,elevationDeg,compare,stacked,collecting,samples,fallback,readGeometry]);
+  },[t,azimuthDeg,elevationDeg,compare,stacked,collecting,samples,fallback,readGeometry,playing]);
 
   useLayoutEffect(()=>{
     if(nextFocus.current){

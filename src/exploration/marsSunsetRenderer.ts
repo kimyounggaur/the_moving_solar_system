@@ -11,6 +11,7 @@ export type MarsSunsetRenderState = {
   elevationDeg: number;
   compare: boolean;
   stacked: boolean;
+  playing?: boolean;
   collecting?: boolean;
   selected?: readonly SunsetSlot[];
 };
@@ -134,7 +135,9 @@ type Landscape = {
   ground: THREE.ShaderMaterial;
   light: THREE.DirectionalLight;
   ambient: THREE.AmbientLight;
-  shadows: readonly { mesh: THREE.Mesh; position: THREE.Vector3; radius: number; height: number }[];
+  shadowMesh: THREE.InstancedMesh<THREE.CircleGeometry,THREE.MeshBasicMaterial>;
+  shadows: readonly { position: THREE.Vector3; radius: number; height: number }[];
+  shadowTransform: THREE.Object3D;
 };
 
 const GROUND_RINGS = [0.2, 3, 7, 16, 34, 72, 155, 300, 570, 900] as const;
@@ -223,23 +226,29 @@ function createLandscape(planet: SunsetPlanet): Landscape {
   rock.computeVertexNormals();
   let seed=mars?921671:414279;
   const rand=() => (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-  const shadows: {mesh:THREE.Mesh; position:THREE.Vector3; radius:number; height:number}[]=[];
+  const shadows: {position:THREE.Vector3; radius:number; height:number}[]=[];
   const rocks = [[-23,6.4,0.6,0.35],[37,11.5,0.42,0.24],[72,5.8,0.45,0.25],[112,12,0.48,0.28]];
   for(let index=0;index<29;index++){
     rocks.push([rand()*360-180,5+rand()*27,0.14+rand()*0.42,0.08+rand()*0.19]);
   }
-  for (const [angle,radius,size,height] of rocks) {
+  // All foreground stones and contact shadows share their respective geometry
+  // and material. Instancing avoids dozens of draw calls in each comparison pane.
+  const rockMesh=new THREE.InstancedMesh(rock,rockMaterial,rocks.length);
+  const shadowMesh=new THREE.InstancedMesh(shadowGeometry,shadowMaterial,rocks.length);
+  shadowMesh.frustumCulled=false;
+  shadowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const transform=new THREE.Object3D();
+  rocks.forEach(([angle,radius,size,height],index)=>{
     const p=new THREE.Vector3(-radius*Math.sin(angle*DEG),-1.65+height*0.57,radius*Math.cos(angle*DEG));
-    const stone=new THREE.Mesh(rock,rockMaterial);
-    stone.scale.set(size,height,size*(0.58+rand()*0.43));
-    stone.rotation.y=rand()*Math.PI;
-    stone.position.copy(p);
-    scene.add(stone);
-    const shadow=new THREE.Mesh(shadowGeometry,shadowMaterial);
-    shadow.position.set(p.x,-1.644,p.z);
-    scene.add(shadow);
-    shadows.push({mesh:shadow,position:p,radius:size,height});
-  }
+    transform.position.copy(p);
+    transform.scale.set(size,height,size*(0.58+rand()*0.43));
+    transform.rotation.y=rand()*Math.PI;
+    transform.updateMatrix();
+    rockMesh.setMatrixAt(index,transform.matrix);
+    shadows.push({position:p,radius:size,height});
+  });
+  rockMesh.instanceMatrix.needsUpdate=true;
+  scene.add(rockMesh,shadowMesh);
   if(!mars) {
     // Grass tufts are low, muted silhouettes beyond the foreground stones.
     const grassGeo=new THREE.BufferGeometry();
@@ -256,13 +265,14 @@ function createLandscape(planet: SunsetPlanet): Landscape {
     grassGeo.computeVertexNormals();
     scene.add(new THREE.Mesh(grassGeo,new THREE.MeshBasicMaterial({color:0x3d4535,side:THREE.DoubleSide})));
   }
-  return {scene,sky,ground,light,ambient,shadows};
+  return {scene,sky,ground,light,ambient,shadowMesh,shadows,shadowTransform:new THREE.Object3D()};
 }
 
 function disposeLandscape(landscape: Landscape) {
   const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();
   landscape.scene.traverse(object=>{
     if(object instanceof THREE.Mesh){
+      if(object instanceof THREE.InstancedMesh)object.dispose();
       geometries.add(object.geometry);
       for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);
     }
@@ -293,12 +303,16 @@ function setLandscape(landscape: Landscape, state: MarsSunsetRenderState, aspect
   landscape.light.position.set(-sun[0],Math.max(0.025,sun[1]),sun[2]).multiplyScalar(12);
   landscape.light.intensity=0.16+1.7*daylight;
   landscape.ambient.intensity=0.48+0.57*daylight;
-  for(const shadow of landscape.shadows) {
+  const transform=landscape.shadowTransform;
+  landscape.shadows.forEach((shadow,index)=>{
     const length=Math.min(6.8,shadow.height/Math.tan(Math.max(1.6,height)*DEG));
-    shadow.mesh.position.set(shadow.position.x,-1.644,shadow.position.z-length*0.38);
-    shadow.mesh.scale.set(shadow.radius*0.98,1,shadow.radius+length*0.54);
-    (shadow.mesh.material as THREE.MeshBasicMaterial).opacity=0.22*daylight;
-  }
+    transform.position.set(shadow.position.x,-1.644,shadow.position.z-length*0.38);
+    transform.scale.set(shadow.radius*0.98,1,shadow.radius+length*0.54);
+    transform.updateMatrix();
+    landscape.shadowMesh.setMatrixAt(index,transform.matrix);
+  });
+  landscape.shadowMesh.instanceMatrix.needsUpdate=true;
+  landscape.shadowMesh.material.opacity=0.22*daylight;
 }
 
 function renderWebGL(renderer: THREE.WebGLRenderer, scenes: Record<SunsetPlanet,Landscape>,
@@ -329,7 +343,7 @@ function paintFallbackViewport(ctx:CanvasRenderingContext2D, viewport:MarsSunset
   state:MarsSunsetRenderState, scratch:HTMLCanvasElement, highQuality:boolean) {
   // Use a modest internal resolution on mobile, but preserve the same camera
   // and direction-to-color model as the shader.
-  const maxPixels=highQuality?144000:46000;
+  const maxPixels=highQuality?144000:28000;
   const scale=Math.min(1,Math.sqrt(maxPixels/(viewport.width*viewport.height)));
   const width=Math.max(1,Math.round(viewport.width*scale));
   const height=Math.max(1,Math.round(viewport.height*scale));
@@ -517,6 +531,8 @@ export function createMarsSunsetRenderer(host:HTMLElement,options:Options={}):Ma
   const scratch=document.createElement('canvas');
   const camera=new THREE.PerspectiveCamera(40,1,.04,1300);
   let width=1,height=1;
+  const displayRatio=()=>Math.min(window.devicePixelRatio||1,1.5);
+  const preferredRatio=()=>last.playing?Math.min(displayRatio(),.65):displayRatio();
   let last:MarsSunsetRenderState={t:0,azimuthDeg:0,elevationDeg:3,compare:false,stacked:false};
   let layout:readonly MarsSunsetViewport[]=[];
   let raf=0;
@@ -577,7 +593,7 @@ export function createMarsSunsetRenderer(host:HTMLElement,options:Options={}):Ma
       const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
       if(context){
         renderer=new THREE.WebGLRenderer({canvas,context,antialias:true});
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+        renderer.setPixelRatio(displayRatio());
         renderer.setClearColor(0x121012,1);
         renderer.autoClear=false;
         renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -601,8 +617,11 @@ export function createMarsSunsetRenderer(host:HTMLElement,options:Options={}):Ma
   return {
     get mode(){return renderer?'webgl':'2d';},
     render(state){
+      const changed=state.t!==last.t||state.azimuthDeg!==last.azimuthDeg||state.elevationDeg!==last.elevationDeg||
+        state.compare!==last.compare||state.stacked!==last.stacked||state.playing!==last.playing;
       last={...state};
-      draw();
+      if(renderer&&renderer.getPixelRatio()!==preferredRatio())renderer.setPixelRatio(preferredRatio());
+      if(changed)draw();
     },
     getLayout(){return layout;},
     project(slot,planet){
@@ -633,10 +652,12 @@ export function createMarsSunsetRenderer(host:HTMLElement,options:Options={}):Ma
       try {
         if(renderer&&scenes&&webglCanvas&&!renderer.getContext().isContextLost()){
           try {
+            renderer.setPixelRatio(displayRatio());
             renderer.setSize(w,h,false);
             renderWebGL(renderer,scenes,camera,w,h,state);
             ctx.drawImage(webglCanvas,0,0,w,h);
           }finally{
+            renderer?.setPixelRatio(preferredRatio());
             renderer?.setSize(width,height,false);
             draw();
           }
