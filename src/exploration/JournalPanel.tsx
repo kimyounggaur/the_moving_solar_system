@@ -7,6 +7,7 @@ import type { MissionConclusion } from './journal';
 import { MISSIONS, missionEvidence, validateMission } from './missions';
 import { isMagneticMission, magneticObservationAction, orderedMagneticRecords, suggestedMagneticRecords } from './earthMagneticComparison';
 import type { BoundaryRegion, MissionId, Observation, PressureLevel } from './types';
+import { isMarsSunsetMeasurement } from './marsSunset';
 import './journal.css';
 
 type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel) => void;
@@ -14,6 +15,7 @@ type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: st
   initialMission?: MissionId | null; comparisonId?:string; onObserve?: Observe };
 
 function featureName(record: Observation) {
+  if(isMarsSunsetMeasurement(record.measurement?.marsSunset))return "푸른 노을 · 지구 비교";
   if (record.measurement?.earthMagnetic && record.measurement.earthMagnetic.siteId===null) return '자유 관측';
   return getFeature(record.bodyId, record.featureId)?.name ?? record.featureId ?? T.dataUnknown;
 }
@@ -99,6 +101,7 @@ function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'o
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const m = record.measurement;
+  const sunset=isMarsSunsetMeasurement(m?.marsSunset)?m.marsSunset:null;
   const sourceIds = [...new Set([...(m?.sourceIds ?? []), ...(record.evidenceIds ?? [])])];
   async function save(change: () => Promise<{persistent:boolean} | void>) {
     setBusy(true);
@@ -114,12 +117,23 @@ function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'o
     <p className="journal-meta">{T.instrumentNames[record.instrument]} · {T.kinds[m?.kind] ?? T.dataUnknown}</p>
     {(record.photo || record.instrument === 'optical') && <Photo record={record}/>}
     {m?.earthMagnetic && <MagneticCard record={record}/>}
+    {sunset&&<section className="journal-sunset" data-testid="journal-mars-sunset">
+      <h4>교육용 일몰 재현 · 화면색 sRGB</h4>
+      <table>
+        <thead><tr><th>관측 지점</th><th>화성</th><th>지구</th></tr></thead>
+        <tbody>{(['near','far'] as const).map(slot=><tr key={slot}><th scope="row">{slot==='near'?'○ 태양 바로 옆':'◇ 옆으로 먼 하늘'}</th>{(['mars','earth'] as const).map(planet=>{
+          const color=sunset.samples[slot][planet];
+          return <td key={planet} data-testid={`journal-sunset-${slot}-${planet}`}><span className="journal-sunset-chip" style={{background:`rgb(${color.srgb8.join(',')})`}} aria-hidden="true"/>{color.colorName}<small>{color.srgb8.join(', ')}</small></td>;
+        })}</tr>)}</tbody>
+      </table>
+      <p>화성에서 푸른빛이 가장 뚜렷했던 곳은 어디였나요?</p>
+    </section>}
     <dl className="journal-values">
-      <dt>{T.viewKind}</dt><dd>{record.world?.viewKind === 'fixed' ? T.fixedView : record.world?.viewKind === 'flight' ? T.flightView : T.dataUnknown}</dd>
+      <dt>{T.viewKind}</dt><dd>{sunset?(record.world?.viewKind==='fixed'?'착륙지 비교 · 간소화 보기':'착륙지 3D 비교 관측'):record.world?.viewKind === 'fixed' ? T.fixedView : record.world?.viewKind === 'flight' ? T.flightView : T.dataUnknown}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      <dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!sunset&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
-      <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd>
+      <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
       {m?.details?.map((d,i) => <div className="journal-kv" key={i}><dt>{d.label}</dt><dd>{d.value}</dd></div>)}
     </dl>
     {m?.summary && <p>{m.summary}</p>}

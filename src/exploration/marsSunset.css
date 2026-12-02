@@ -1,0 +1,98 @@
+.exploration-screen .mars-sunset-panel {
+  position:absolute;
+  inset:0;
+  z-index:40;
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr);
+  gap:8px;
+  padding:12px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:#070e17;
+  color:#e5edf1;
+  font-family:inherit;
+  outline:0;
+  overflow:hidden;
+}
+.mars-sunset-header { min-width:0; }
+.mars-sunset-title { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.mars-sunset-title h2 { margin:0; font-size:clamp(18px,2.3vw,24px); font-weight:650; color:#f2ece2; letter-spacing:-.04em; }
+.mars-sunset-title span { font-size:11px; color:#b6c3cb; }
+.mars-sunset-title .mars-sunset-fallback { color:#f2ce97; }
+.mars-sunset-header p { margin:3px 0 0; font-size:12px; color:#adbecb; }
+.mars-sunset-timeline { display:flex; align-items:center; min-height:34px; gap:12px; padding:0 8px; background:#111e2a; border:1px solid #263747; border-radius:6px; color:#e7ebef; }
+.mars-sunset-timeline label { white-space:nowrap; font-weight:600; }
+.mars-sunset-timeline input { min-width:0; flex:1; accent-color:#e6ba83; height:32px; margin:0; }
+.mars-sunset-timeline output { width:65px; flex-shrink:0; font-family:"IBM Plex Mono",monospace; text-align:right; color:#f3d5a9; font-variant-numeric:tabular-nums; }
+.mars-sunset-timeline input:focus-visible { outline:2px solid #f3d5a9; outline-offset:1px; }
+.mars-sunset-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(142px,17%); min-height:0; gap:8px; overflow:hidden; }
+.mars-sunset-main { min-width:0; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; overflow:hidden; }
+.mars-sunset-scene { position:relative; min-width:0; min-height:0; overflow:hidden; border-radius:8px; background:#12151b; cursor:grab; touch-action:none; border:1px solid #283746; }
+.mars-sunset-scene:active { cursor:grabbing; }
+.mars-sunset-scene canvas { position:absolute; inset:0; display:block; width:100%;height:100%; }
+.mars-sunset-planet { position:absolute; padding:4px 8px; color:#fff; background:#101721b8; border-radius:4px; border:1px solid #f2eee944; font-size:12px; font-weight:600; z-index:1; pointer-events:none; }
+.exploration-screen .mars-sunset-marker { position:absolute; display:grid; place-items:center; min-height:44px; width:44px; height:44px; padding:0; border:0; background:transparent; transform:translate(-50%,-50%); z-index:2; color:#fff; touch-action:none; }
+.exploration-screen .mars-sunset-marker[aria-pressed="true"] { background:transparent;color:#fff; }
+.mars-sunset-marker i { display:block; position:absolute; width:20px;height:20px; border:2px solid #fff; box-shadow:0 0 0 2px #17212eaa; border-radius:50%; background:#24385544; }
+.mars-sunset-marker-far i { border-radius:2px; transform:rotate(45deg); width:16px;height:16px; }
+.mars-sunset-marker span { position:relative;font-size:15px;font-weight:700;text-shadow:0 1px 1px #151b24,0 -1px 1px #151b24; }
+.mars-sunset-rail { display:flex; min-height:0; min-width:0; flex-direction:column; gap:6px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; padding-right:2px; }
+.exploration-screen .mars-sunset-rail button { min-height:44px; width:100%; flex-shrink:0; line-height:1.35; padding:6px 9px; white-space:normal; overflow-wrap:anywhere; }
+.exploration-screen .mars-sunset-rail .mars-sunset-accent { background:#dcc09b; color:#251912; border-color:#f3d5a9; font-weight:700; }
+.exploration-screen .mars-sunset-rail .mars-sunset-accent:disabled { opacity:.6; }
+.mars-sunset-rail-notice { display:flex; flex-direction:column; gap:5px; padding:6px; border:1px solid #36475b; border-radius:6px; color:#e0e7ef; font-size:12px; }
+.mars-sunset-rail-notice p { margin:0; line-height:1.45; }
+.mars-sunset-sources { background:#111c29; border-radius:6px; border:1px solid #36475b; font-size:12px; color:#d9e4eb; }
+.mars-sunset-sources summary { min-height:44px; cursor:pointer; display:flex; align-items:center; padding:6px; overflow-wrap:anywhere; }
+.mars-sunset-sources summary::marker { content:''; }
+.mars-sunset-sources summary::before { content:'＋'; margin-right:4px; }
+.mars-sunset-sources[open] summary::before { content:'−'; }
+.mars-sunset-sources p,.mars-sunset-sources a { display:block; margin:6px; line-height:1.45; }
+.mars-sunset-sources a { color:#9ad8ea; min-height:44px; overflow-wrap:anywhere; }
+.mars-sunset-readout { min-width:0; padding:6px 8px 2px; font-size:12px; }
+.mars-sunset-readout-head { display:flex; align-items:center; gap:6px; justify-content:space-between; margin:0 0 3px; }
+.mars-sunset-readout-head small { color:#acbac8; font-size:10px; text-align:right; }
+.mars-sunset-readout-head strong span { color:#f3d5a9; }
+.mars-sunset-swatches { width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px; }
+.mars-sunset-swatches th,.mars-sunset-swatches td { padding:3px 4px; text-align:left; border-bottom:1px solid #243542; vertical-align:middle; line-height:1.3; overflow-wrap:anywhere; }
+.mars-sunset-swatches th:first-child { width:36%; }
+.mars-sunset-swatches th { color:#ccd6dd; font-weight:500; }
+.mars-sunset-swatch { display:flex; align-items:center; gap:4px; min-width:0; }
+.mars-sunset-swatch i { width:14px;height:14px; border-radius:3px; border:1px solid #c9d4da; flex-shrink:0; }
+.mars-sunset-unsampled { color:#8495a4; }
+.mars-sunset-question { margin:4px 0 0; color:#ebd6b5; font-size:11px; line-height:1.3; }
+.mars-sunset-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:720px) {
+  .exploration-screen .mars-sunset-panel { gap:5px; padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)); }
+  .mars-sunset-title { gap:3px 6px; }
+  .mars-sunset-title h2 { font-size:16px; }
+  .mars-sunset-title span { font-size:10px; }
+  .mars-sunset-header p { font-size:11px; margin-top:2px; }
+  .mars-sunset-timeline { gap:5px; padding:0 5px; min-height:34px; font-size:11px; }
+  .mars-sunset-timeline output { width:55px; }
+  .mars-sunset-body { grid-template-columns:minmax(0,1fr) 100px;gap:5px; }
+  .mars-sunset-rail { gap:4px; padding-right:0; }
+  .exploration-screen .mars-sunset-rail button { padding:5px 3px; font-size:11px; }
+  .mars-sunset-rail-notice,.mars-sunset-sources { font-size:10px; }
+  .mars-sunset-readout { padding:4px 0 0; font-size:11px; }
+  .mars-sunset-readout-head small { font-size:9px; }
+  .mars-sunset-swatches { font-size:10px; }
+  .mars-sunset-swatches th,.mars-sunset-swatches td { padding:2px; }
+  .mars-sunset-swatch { gap:3px; }
+  .mars-sunset-swatch i { width:11px;height:11px; }
+  .mars-sunset-planet { font-size:11px; }
+}
+@media (max-height:460px) and (orientation:landscape) {
+  .exploration-screen .mars-sunset-panel { padding:5px 7px; gap:5px; }
+  .mars-sunset-title h2 { font-size:17px; }
+  .mars-sunset-header p { font-size:11px; }
+  .mars-sunset-body { grid-template-columns:minmax(0,1fr) 132px;gap:5px; }
+  .mars-sunset-readout { padding:3px 4px 0; }
+  .mars-sunset-readout-head { margin:0; }
+  .mars-sunset-swatches th,.mars-sunset-swatches td { padding:2px 4px; }
+}
+@media (max-width:720px) {
+  /* The angular offset from the small Sun is only a few pixels in a narrow pane.
+     Keep the visible symbol compact while retaining a full touch target. */
+  .mars-sunset-marker i { width:10px;height:10px; border-width:1.5px; box-shadow:0 0 0 1px #17212eaa; }
+  .mars-sunset-marker-far i { width:9px;height:9px; }
+  .mars-sunset-marker span { position:absolute; right:8px; top:8px; font-size:10px; line-height:1; }
+}

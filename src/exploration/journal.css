@@ -74,3 +74,9 @@
   .discovery-journal { max-height:96dvh; }
   .discovery-journal .journal-picks { max-height:8rem; }
 }
+
+.journal-sunset table {width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed;}
+.journal-sunset th,.journal-sunset td {padding:8px 4px; vertical-align:top; border-bottom:1px solid rgba(155,195,215,.25); text-align:left; overflow-wrap:anywhere;}
+.journal-sunset th {font-weight:600;}
+.journal-sunset-chip {display:block; width:100%; height:24px; border:1px solid rgba(255,255,255,.22); border-radius:4px; margin-bottom:4px;}
+.journal-sunset td small {display:block; font-size:10px; color:#c4d0d6;}

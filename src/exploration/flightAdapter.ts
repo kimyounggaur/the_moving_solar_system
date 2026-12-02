@@ -85,7 +85,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   const pickSphere=new THREE.Sphere();
   const ray=new THREE.Ray();
   const hitPoint=new THREE.Vector3();
-  let disposed=false, lost=false, frame=0, previous=0, elapsed=0, effectElapsed=0, lastPublish=-Infinity;
+  let disposed=false, lost=false, suspended=false, frame=0, previous=0, elapsed=0, effectElapsed=0, lastPublish=-Infinity;
   let targetId='moon', selectedFeature:string|null=null, mode:CameraMode=1;
   let instrument:InstrumentId|null=null, settings={...DEFAULT}, axes:Axes={...ZERO_AXES}, paused=false;
   let anchor:{id:string;featureId:string|null;direction:THREE.Vector3;distance:number}|null=null;
@@ -559,7 +559,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     }
   }
   function render(now:number,publish:boolean,preview=true) {
-    if(disposed||lost)return;
+    if(disposed||lost||suspended)return;
     updateCamera(now);
     lastKnown=sample();
     if(lastKnown.earthLesson) {
@@ -587,7 +587,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   }
   function draw(now:number) {
     frame=0;
-    if(disposed||lost||document.hidden)return;
+    if(disposed||lost||suspended||document.hidden)return;
     const realDelta=previous===0?0:Math.max(0,(now-previous)/1000);
     const dt=clamp(realDelta,0,.05);
     previous=now;
@@ -610,7 +610,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     if(!paused||layers.isAnimating())schedule();
   }
   function schedule() {
-    if(!frame&&!disposed&&!lost&&!document.hidden)frame=requestAnimationFrame(draw);
+    if(!frame&&!disposed&&!lost&&!suspended&&!document.hidden)frame=requestAnimationFrame(draw);
   }
   function resize() {
     if(disposed||lost)return;
@@ -619,7 +619,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     camera.aspect=Math.max(1,rect.width)/Math.max(1,rect.height);camera.updateProjectionMatrix();shipView.resize();schedule();
   }
   function publishNow() {
-    if(disposed||lost)return;
+    if(disposed||lost||suspended)return;
     render(performance.now(),true);
     schedule();
   }
@@ -671,11 +671,12 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     } else baseZoom=clamp(baseZoom*factor,.85,2.3);
     publishNow();
   }
-  function handleWheel(event:WheelEvent) {event.preventDefault();zoomBy(Math.exp(clamp(-event.deltaY*.0015,-.3,.3)));}
+  function handleWheel(event:WheelEvent) {if(suspended)return;event.preventDefault();zoomBy(Math.exp(clamp(-event.deltaY*.0015,-.3,.3)));}
   const pointers=new Map<number,{x:number;y:number}>();
   let pinchDistance=0;
   function clearPointers() {pointers.clear();pinchDistance=0;}
   function pointerDown(event:PointerEvent) {
+    if(suspended)return;
     if(lesson?.experiment==='pressure')return;
     if(event.pointerType==='mouse'&&event.button!==0)return;
     canvas.setPointerCapture(event.pointerId);
@@ -685,6 +686,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     }
   }
   function pointerMove(event:PointerEvent) {
+    if(suspended)return;
     if(lesson?.experiment==='pressure')return;
     const old=pointers.get(event.pointerId);if(!old)return;
     const dx=event.clientX-old.x,dy=event.clientY-old.y;
@@ -806,6 +808,13 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       ctx.drawImage(canvas,0,0,image.width,image.height);
       return new Promise<Blob|undefined>(resolve=>{image.toBlob(blob=>resolve(blob??undefined),'image/png');});
     },
-    setPaused(next){paused=next;axes={...ZERO_AXES};previous=0;core.resetSamples();publishNow();}
+    setPaused(next){paused=next;axes={...ZERO_AXES};previous=0;core.resetSamples();publishNow();},
+    setSuspended(next){
+      if(suspended===next)return;
+      suspended=next;
+      clearInput();
+      if(frame)cancelAnimationFrame(frame);frame=0;
+      if(!suspended)publishNow();
+    }
   };
 }
