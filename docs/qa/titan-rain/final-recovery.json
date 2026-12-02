@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-02T16:54:14.851Z",
+  "url": "http://127.0.0.1:4201",
+  "browser": "158.0.8127.0",
+  "results": {
+    "no-evidence": {
+      "durationMs": 3666,
+      "outcome": {
+        "unlinkedVIMSDenied": true,
+        "sourceLinkFromJournal": true
+      }
+    },
+    "context-loss": {
+      "durationMs": 7599,
+      "outcome": {
+        "before": {
+          "view": "basin",
+          "mode": "webgl",
+          "descent": 0,
+          "event": 12,
+          "channel": "optical",
+          "comparisonId": "0aeeb503-b038-469a-905a-26e4e7853c3e",
+          "playing": "none"
+        },
+        "after": {
+          "view": "basin",
+          "mode": "2d",
+          "descent": 0,
+          "event": 12,
+          "channel": "optical",
+          "comparisonId": "0aeeb503-b038-469a-905a-26e4e7853c3e",
+          "playing": "none"
+        },
+        "pair": {
+          "comparisonId": "0aeeb503-b038-469a-905a-26e4e7853c3e",
+          "ids": [
+            "titan:0aeeb503-b038-469a-905a-26e4e7853c3e:optical",
+            "titan:0aeeb503-b038-469a-905a-26e4e7853c3e:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "webgl",
+            "2d"
+          ]
+        },
+        "mixedRenderMissionCompleted": true
+      }
+    },
+    "renderer-fallback": {
+      "durationMs": 18916,
+      "outcome": {
+        "entry": {
+          "body": "titan",
+          "mode": "camera-2",
+          "tool": "instrument-tool-optical"
+        },
+        "mode": "2d",
+        "pair": {
+          "comparisonId": "2e6ab11e-99b2-470c-a4cb-d7c174ba390e",
+          "ids": [
+            "titan:2e6ab11e-99b2-470c-a4cb-d7c174ba390e:optical",
+            "titan:2e6ab11e-99b2-470c-a4cb-d7c174ba390e:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "2d",
+            "2d"
+          ]
+        },
+        "positions": {
+          "junction": [
+            415.99772963877086,
+            284.825953904947
+          ],
+          "mouth": [
+            547.6950509288295,
+            397.11877108421476
+          ],
+          "lake": [
+            619.9018199278354,
+            453.48927766451703
+          ],
+          "upland": [
+            659.0286405676906,
+            167.0196707861402
+          ]
+        },
+        "pixelSamples": {
+          "lake": {
+            "xy": [
+              620,
+              454
+            ],
+            "medianGray": 23
+          },
+          "upland": {
+            "xy": [
+              659,
+              167
+            ],
+            "medianGray": 166
+          }
+        },
+        "seekPixelsIdentical": true,
+        "persistent": true,
+        "returnStateRestored": true
+      }
+    },
+    "storage": {
+      "durationMs": 9524,
+      "outcome": {
+        "sameIdRetry": true,
+        "partialResume": true,
+        "pair": {
+          "comparisonId": "17ad1dd3-9afd-447e-b524-7bfe5ef1606b",
+          "ids": [
+            "titan:17ad1dd3-9afd-447e-b524-7bfe5ef1606b:optical",
+            "titan:17ad1dd3-9afd-447e-b524-7bfe5ef1606b:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "2d",
+            "2d"
+          ]
+        }
+      }
+    },
+    "concurrent": {
+      "durationMs": 8187,
+      "outcome": {
+        "pair": {
+          "comparisonId": "7c089012-5140-4b14-aa56-3599caa84e71",
+          "ids": [
+            "titan:7c089012-5140-4b14-aa56-3599caa84e71:optical",
+            "titan:7c089012-5140-4b14-aa56-3599caa84e71:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "2d",
+            "2d"
+          ]
+        },
+        "oneRecordPerChannel": true,
+        "originalUnchanged": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+  ]
+}

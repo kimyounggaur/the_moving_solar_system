@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-02T16:52:32.522Z",
+  "url": "http://127.0.0.1:4198",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl": {
+      "durationMs": 36289,
+      "outcome": {
+        "existingRecords": [
+          "adfda651-d117-42b4-b2ec-11197bb1b3a3",
+          "13e35f4d-a7c7-4fab-9931-7f9f953fdfae"
+        ],
+        "newPair": [
+          {
+            "id": "2ec21eea-100a-40c9-a4bd-11ffbba87072",
+            "feature": "control",
+            "meta": {
+              "modelVersion": "io-volcano-v1",
+              "comparisonId": "f226d3ac-6a3a-4993-84f1-65add25d1281",
+              "featureId": "control",
+              "plumeTimeSec": 6,
+              "cameraPreset": "terminator-side-v1",
+              "renderMode": "webgl"
+            },
+            "value": 0.22
+          },
+          {
+            "id": "a24e06bf-12ed-4761-92bd-9f7427715f1d",
+            "feature": "hotspot",
+            "meta": {
+              "modelVersion": "io-volcano-v1",
+              "comparisonId": "f226d3ac-6a3a-4993-84f1-65add25d1281",
+              "featureId": "hotspot",
+              "plumeTimeSec": 6,
+              "cameraPreset": "terminator-side-v1",
+              "renderMode": "webgl"
+            },
+            "value": 0.78
+          }
+        ],
+        "sameFrame": 6,
+        "markerPositions": {
+          "hotspot": [
+            554.546875,
+            492.4375
+          ],
+          "control": [
+            707.140625,
+            526.25
+          ]
+        },
+        "thermalPixelSamples": {
+          "hotspot": {
+            "signal": 0.78,
+            "xy": [
+              542,
+              437
+            ],
+            "expected": [
+              249,
+              170,
+              74
+            ],
+            "actual": [
+              249,
+              170,
+              74
+            ],
+            "maxChannelDelta": 0
+          },
+          "control": {
+            "signal": 0.22,
+            "xy": [
+              694,
+              471
+            ],
+            "expected": [
+              54,
+              63,
+              139
+            ],
+            "actual": [
+              54,
+              63,
+              139
+            ],
+            "maxChannelDelta": 0
+          }
+        },
+        "seekPixelsIdentical": true,
+        "tide": [
+          {
+            "phase": 0,
+            "km": 420112.8,
+            "k": 1.1
+          },
+          {
+            "phase": 25,
+            "km": 421806.7487280141,
+            "k": 1.059520019625821
+          },
+          {
+            "phase": 50,
+            "km": 423487.2,
+            "k": 1.02
+          },
+          {
+            "phase": 75,
+            "km": 421806.7487280141,
+            "k": 1.059520019625821
+          },
+          {
+            "phase": 100,
+            "km": 420112.8,
+            "k": 1.1
+          }
+        ],
+        "pairsAccepted": [
+          "old+new",
+          "old+old",
+          "new+new"
+        ],
+        "persistedAfterReload": true,
+        "selectionCancellation": true,
+        "duplicateSavePrevented": true,
+        "restoredFlight": true
+      }
+    },
+    "fallback": {
+      "durationMs": 22182,
+      "outcome": {
+        "existingRecords": [
+          "c1560327-a20d-4b99-aacc-d5d9a93bee97",
+          "752e385a-f3af-4818-9571-37fd3546a279"
+        ],
+        "newPair": [
+          {
+            "id": "4bd26427-3978-4fd7-8fd3-2c5d63dd182f",
+            "feature": "hotspot",
+            "meta": {
+              "modelVersion": "io-volcano-v1",
+              "comparisonId": "50e7d4e7-74e4-4d65-81bf-a5b7b53127e0",
+              "featureId": "hotspot",
+              "plumeTimeSec": 6,
+              "cameraPreset": "terminator-side-v1",
+              "renderMode": "2d"
+            },
+            "value": 0.78
+          },
+          {
+            "id": "6478e875-58f1-452a-8d2d-0b2ddfcb7f9a",
+            "feature": "control",
+            "meta": {
+              "modelVersion": "io-volcano-v1",
+              "comparisonId": "50e7d4e7-74e4-4d65-81bf-a5b7b53127e0",
+              "featureId": "control",
+              "plumeTimeSec": 6,
+              "cameraPreset": "terminator-side-v1",
+              "renderMode": "2d"
+            },
+            "value": 0.22
+          }
+        ],
+        "sameFrame": 6,
+        "markerPositions": {
+          "hotspot": [
+            554.546875,
+            492.4375
+          ],
+          "control": [
+            707.140625,
+            526.25
+          ]
+        },
+        "thermalPixelSamples": {
+          "hotspot": {
+            "signal": 0.78,
+            "xy": [
+              542,
+              437
+            ],
+            "expected": [
+              249,
+              170,
+              74
+            ],
+            "actual": [
+              249,
+              170,
+              74
+            ],
+            "maxChannelDelta": 0
+          },
+          "control": {
+            "signal": 0.22,
+            "xy": [
+              694,
+              471
+            ],
+            "expected": [
+              54,
+              63,
+              139
+            ],
+            "actual": [
+              54,
+              63,
+              139
+            ],
+            "maxChannelDelta": 0
+          }
+        },
+        "seekPixelsIdentical": true,
+        "tide": [
+          {
+            "phase": 0,
+            "km": 420112.8,
+            "k": 1.1
+          },
+          {
+            "phase": 25,
+            "km": 421806.7487280141,
+            "k": 1.059520019625821
+          },
+          {
+            "phase": 50,
+            "km": 423487.2,
+            "k": 1.02
+          },
+          {
+            "phase": 75,
+            "km": 421806.7487280141,
+            "k": 1.059520019625821
+          },
+          {
+            "phase": 100,
+            "km": 420112.8,
+            "k": 1.1
+          }
+        ],
+        "pairsAccepted": [
+          "old+new",
+          "old+old",
+          "new+new"
+        ],
+        "persistedAfterReload": true,
+        "selectionCancellation": true,
+        "duplicateSavePrevented": true,
+        "restoredFlight": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

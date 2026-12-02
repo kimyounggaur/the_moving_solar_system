@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-02T16:59:40.261Z",
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "results": {
+    "playback": {
+      "durationMs": 57694,
+      "outcome": {
+        "trials": [
+          {
+            "frames": 492,
+            "p50": 33.29999999999927,
+            "p95": 66.70000000000073
+          },
+          {
+            "frames": 506,
+            "p50": 33.29999999999927,
+            "p95": 66.69999999999709
+          },
+          {
+            "frames": 511,
+            "p50": 33.299999999995634,
+            "p95": 66.60000000000582
+          }
+        ],
+        "renderer": "SwiftShader software WebGL",
+        "physicalTargetMeasured": false,
+        "visibilityPause": true,
+        "nonLooping": true
+      }
+    },
+    "mobile-playback": {
+      "durationMs": 57094,
+      "outcome": {
+        "trials": [
+          {
+            "frames": 960,
+            "p50": 16.69999999999891,
+            "p95": 16.799999999999272
+          },
+          {
+            "frames": 958,
+            "p50": 16.69999999999709,
+            "p95": 16.700000000004366
+          },
+          {
+            "frames": 962,
+            "p50": 16.69999999999709,
+            "p95": 16.700000000004366
+          }
+        ],
+        "renderer": "SwiftShader software WebGL",
+        "physicalTargetMeasured": false,
+        "visibilityPause": true,
+        "nonLooping": true
+      }
+    },
+    "webgl": {
+      "durationMs": 21488,
+      "outcome": {
+        "entry": {
+          "body": "titan",
+          "mode": "camera-2",
+          "tool": "instrument-tool-optical"
+        },
+        "mode": "webgl",
+        "pair": {
+          "comparisonId": "7bb03ed5-4163-4290-a9e6-accc78263f18",
+          "ids": [
+            "titan:7bb03ed5-4163-4290-a9e6-accc78263f18:optical",
+            "titan:7bb03ed5-4163-4290-a9e6-accc78263f18:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "webgl",
+            "webgl"
+          ]
+        },
+        "positions": {
+          "junction": [
+            415.99772963877086,
+            284.825953904947
+          ],
+          "mouth": [
+            547.6950509288295,
+            397.11877108421476
+          ],
+          "lake": [
+            619.9018199278354,
+            453.48927766451703
+          ],
+          "upland": [
+            659.0286405676906,
+            167.0196707861402
+          ]
+        },
+        "pixelSamples": {
+          "lake": {
+            "xy": [
+              620,
+              454
+            ],
+            "medianGray": 23
+          },
+          "upland": {
+            "xy": [
+              659,
+              167
+            ],
+            "medianGray": 169
+          }
+        },
+        "seekPixelsIdentical": true,
+        "persistent": true,
+        "returnStateRestored": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+  ]
+}

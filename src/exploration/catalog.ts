@@ -38,10 +38,20 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('mars-sunset-comparison','지구와 화성의 일몰 사진 비교','NASA APOD','https://science.nasa.gov/image-article/apod-2025-june-15-two-worlds-one-sun/','실제 일몰 사진을 같은 각도 범위로 비교한다.'),
   source('sunset-scattering','대기와 하늘색의 원리','NASA Space Place','https://spaceplace.nasa.gov/blue-sky/en/','지구의 대기 분자와 화성의 미세 먼지에 의한 산란의 차이를 설명한다.','education_model'),
   source('mars-facts','화성의 표면색','NASA','https://science.nasa.gov/mars/','산화철이 많은 먼지는 화성의 붉은색에 기여한다. RGB 색만으로 특정 광물의 종류를 분광 측정할 수 없다.'),
+  source('titan-environment','타이탄의 대기와 탄화수소 순환','NASA','https://science.nasa.gov/saturn/moons/titan/facts/','표면의 대표 온도는 약 −179 °C이며 물얼음이 단단한 지형을 이룬다. 액체 메테인과 에테인이 지표를 깎고 호수를 채운다.','education_model'),
+  source('titan-huygens-drainage','하위헌스 강하 영상의 배수 흔적','NASA / ESA / Huygens DISR','https://science.nasa.gov/resource/huygens-titan-mosaic-1/','2005년 하위헌스 강하 영상에서 밝은 고지의 여러 선형 지형을 배수로로 해석했다. 게임의 유역은 이 관측을 참고해 만든 합성 지형이다.','public_observation','2005-01-14'),
+  source('titan-huygens-pebbles','하위헌스 착륙 지점의 둥근 자갈','ESA / Huygens DISR','https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Seeing_touching_and_smelling_the_extraordinarily_Earth-like_world_of_Titan','마른 하상에서 촬영한 둥근 자갈의 색과 분광 특성은 불순물이 섞인 물얼음과 부합한다. 강하 지점은 극지방의 호수와 다른 지역이다.','public_observation','2005-01-14'),
+  source('titan-river-radar','북극의 강 계곡과 리게이아 바다','NASA / Cassini RADAR','https://science.nasa.gov/resource/titans-nile-like-river-valley/','북극의 길게 이어진 강 계곡이 리게이아 바다로 연결되는 모습과 매끄러운 액체 표면으로 해석되는 어두운 레이더 신호를 관측했다.','public_observation','2012-09-26'),
+  source('titan-cassini-radar','카시니의 레이더 관측 원리','NASA / Cassini RADAR','https://science.nasa.gov/mission/cassini/spacecraft/cassini-orbiter/radio-detection-and-ranging/','카시니는 전파로 짙은 연무 아래의 표면을 관측했다. 거친 표면과 매끄러운 표면의 되돌아오는 신호가 다를 수 있다. 밝기만으로 조성을 판정하지 않는다.','education_model'),
+  source('titan-rain-wetting','폭풍 뒤 타이탄의 지표 젖음','NASA / JPL / Cassini','https://www.jpl.nasa.gov/images/pia12818-titanic-deluge/','적도 벨렛 지역에 폭풍이 지나간 뒤 나타난 지표 밝기의 변화를 메테인 비에 젖은 흔적으로 해석했다. 게임에서 재생되는 강수 기간과 빈도는 수업용이다.','public_observation','2010-09–2010-10'),
+  source('titan-ontario-vims','온타리오 호수에서 검출한 에테인','NASA / Cassini VIMS','https://science.nasa.gov/missions/cassini/cassini-significant-events-072908-080508/','카시니의 가시광·적외선 분광기(VIMS)가 타이탄 남극 주변 온타리오 호수에서 에테인을 검출했다. 이 호수의 액체에는 메테인 등의 물질도 섞여 있다. 게임에서 관측한 합성 유역의 성분을 직접 측정한 자료는 아니다.','public_observation','2008년 검출 결과 보고'),
+  source('earth-water-cycle','지구의 물 순환','NASA Earth Observatory','https://science.nasa.gov/earth/earth-observatory/the-water-cycle/','지구의 물은 증발, 응결과 구름 형성, 강수, 지표 유출 등을 거쳐 순환한다.','education_model'),
   source('solar-wind','태양풍과 하전 입자의 흐름','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양에서 방출된 플라스마의 흐름. 앱의 상대 밀도와 상대 에너지 지수는 학습 모형이다.'),
 ].map(card=>[card.id,card]));
 
 export const IO_VOLCANO_SOURCE_IDS=['io-jiram','io-tvashtar','io-chors-patera'] as const;
+export const TITAN_OPTICAL_SOURCE_IDS=['titan-huygens-drainage','titan-river-radar'] as const;
+export const TITAN_RADAR_SOURCE_IDS=['titan-river-radar','titan-cassini-radar','titan-ontario-vims'] as const;
 
 export const INSTRUMENTS:readonly {id:InstrumentId;name:string;asset:string;description:string}[] = [
   {id:'optical',name:'광학 카메라',asset:'optical_camera',description:'렌즈로 표적을 조준하고 가상 관측 사진을 남겨요.'},
@@ -130,6 +140,10 @@ export const BODIES:readonly Body[] = [
   {id:'neptune',name:'해왕성',radius:.35,orbit:21,period:270,color:0x4d77c8,texture:'neptune.webp',gaseous:true,instruments:['optical','spectrometer'],features:[
     f('spectral','메탄 대기 스펙트럼',[.6,.18,.8],['spectral'],['ice-giants']),
     f('ring_overview','희미한 고리',[.6,.35,.8],['ring_overview'],['neptune-facts'],'neptune_ring_scene'),
+  ]},
+  // Append to retain the index-based orbital phases of the original thirteen bodies.
+  {id:'titan',name:'타이탄',radius:.050,orbit:2.45,period:32,parentId:'saturn',color:0xd38f53,texture:'titan_haze.webp',instruments:['optical'],features:[
+    f('watershed','연무 아래 강과 호수',[.48,.28,.83],['watershed'],['titan-environment',...TITAN_OPTICAL_SOURCE_IDS]),
   ]},
 ];
 

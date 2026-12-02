@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-02T16:54:14.553Z",
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "results": {
+    "idle": {
+      "durationMs": 126409,
+      "outcome": {
+        "dryIdleSeconds": 60,
+        "postRainIdleSeconds": 60,
+        "nonLooping": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+  ]
+}

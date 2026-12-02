@@ -28,6 +28,7 @@ export type InstrumentPanelProps = {
   onEarthEnter:()=>void;
   onMarsSunset:()=>void;
   onIoVolcano:(trigger:HTMLButtonElement)=>void;
+  onTitanRain:(trigger:HTMLButtonElement)=>void;
   onEarthExit:()=>void;
   onEarthTrace:()=>void;
   onEarthPressure:()=>void;
@@ -363,7 +364,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
 export function InstrumentPanel(props: InstrumentPanelProps) {
   const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
     onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
-    onMarsSunset,onIoVolcano,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
+    onMarsSunset,onIoVolcano,onTitanRain,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
   const [mobileToolList, setMobileToolList] = useState(false);
   const lesson=instrument==='magnetometer'&&body.id==='earth'&&Boolean(settings.earthLesson);
@@ -429,6 +430,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={()=>{onEarthEnter();if(mobilePortrait())setExpanded(false)}}>지구 자기장 관측</button>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-sunset-enter" disabled={busy||status==='scanning'} onClick={onMarsSunset}>착륙지에서 노을 보기</button>}
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
+        {body.id==='titan'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="titan-rain-enter" disabled={busy||status==='scanning'} onClick={event=>onTitanRain(event.currentTarget)}>안개 아래로 내려가기</button>}
         {!lesson&&<section className="inst-point-section" aria-label={t.field}>
           <p>{local ? t.localSample : instrument === 'gravity' ? t.gravitySample : t.aimSample}</p>
           {sites.length > 0 && <label className="inst-point-select">

@@ -2,20 +2,22 @@ import React, { lazy, Suspense } from 'react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { FLIGHT_TEXT as T } from './flight-text';
 import { BODIES, BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS } from './catalog';
-import { availability, dropTime, measure, measureIoVolcano, measureParticleAcquisition } from './instruments';
+import { availability, dropTime, measure, measureIoVolcano, measureTitanRain, measureParticleAcquisition } from './instruments';
 import { InstrumentPanel } from './InstrumentPanel';
 import { EarthLessonStatic } from './EarthLessonPanel';
 import { JournalPanel } from './JournalPanel';
-import { listObservations, saveObservation } from './journal';
+import { listObservations, saveObservation, linkObservationSource, retryObservation } from './journal';
 import { createStaticController, staticImage } from './staticController';
 import { SCAN_MS, SITE_INSTRUMENTS, sameAcquisition } from './session';
 import type { Axes, CameraMode, FlightController, InstrumentId, Observation, Settings, WorldSample, MissionId, EarthLessonSettings } from './types';
 import { isMarsSunsetMeasurement, type MarsSunsetMeasurement } from './marsSunset';
 import type { IoVolcanoMeasurement } from './ioVolcano';
+import { isTitanRainMeasurement, titanRecordId, type TitanRainMeasurement } from './titanRain';
 import './exploration.css';
 
 const MarsSunsetPanel=lazy(()=>import('./MarsSunsetPanel').then(module=>({default:module.MarsSunsetPanel})));
 const IoVolcanoPanel=lazy(()=>import('./IoVolcanoPanel').then(module=>({default:module.IoVolcanoPanel})));
+const TitanRainPanel=lazy(()=>import('./TitanRainPanel').then(module=>({default:module.TitanRainPanel})));
 const sunsetSources=['mars-sunset-curiosity','mars-sunset-perseverance','mars-sunset-comparison','sunset-scattering'] as const;
 
 type ScanStatus = 'ready' | 'scanning' | 'result' | 'saved';
@@ -32,6 +34,11 @@ const controls = [
 ];
 const modeValues: CameraMode[] = [1,2,3,4];
 const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instruments[0] ?? 'optical';
+
+function TitanStaticPreview({src}:{src:string}) {
+  const [failed,setFailed]=useState(false);
+  return failed?<div className="exploration-titan-fallback" role="img" aria-label="타이탄 원반 · 간소화 모형">타이탄</div>:<img src={src} alt="타이탄 고정 관측 모형" onError={()=>setFailed(true)}/>;
+}
 
 export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
@@ -50,15 +57,20 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   const [settings,setSettings] = useState<Settings>({...DEFAULT_SETTINGS});
   const [paused,setPaused] = useState(false);
   const [journal,setJournal] = useState(false);
-  const [classroom,setClassroom] = useState<'marsSunset'|'ioVolcano'|null>(null);
+  const [classroom,setClassroom] = useState<'marsSunset'|'ioVolcano'|'titanRain'|null>(null);
   const marsSunset=classroom==='marsSunset';
   const ioVolcano=classroom==='ioVolcano';
+  const titanRain=classroom==='titanRain';
+  const [titanRecordsReady,setTitanRecordsReady]=useState(false);
   const classroomOpen=classroom!==null;
   const sunsetEntry=useRef<{world:WorldSample;settings:Settings}|null>(null);
   const sunsetTrigger=useRef<HTMLElement|null>(null);
   const ioEntry=useRef<{world:WorldSample;settings:Settings}|null>(null);
   const ioTrigger=useRef<HTMLButtonElement|null>(null);
-  const restoreIoFocus=useRef(false);
+  const titanEntry=useRef<{world:WorldSample;settings:Settings}|null>(null);
+  const titanTrigger=useRef<HTMLButtonElement|null>(null);
+  const restoreClassroomFocus=useRef<HTMLButtonElement|null>(null);
+  const [journalComparison,setJournalComparison]=useState<string|undefined>(undefined);
   const [journalMission,setJournalMission] = useState<MissionId|null>(null);
   const lessonEntry = useRef<{globalField:boolean;borrowedMode:CameraMode|null}|null>(null);
   const inclinationBeforePressure=useRef<{globalField:boolean;lesson:EarthLessonSettings}|null>(null);
@@ -196,23 +208,23 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     controller.current?.setPaused(paused||journal||classroomOpen||document.hidden);
   },[paused,journal,classroomOpen,fallback]);
   useLayoutEffect(()=>{
-    if(classroomOpen||journal||!restoreIoFocus.current)return;
+    if(classroomOpen||journal||!restoreClassroomFocus.current)return;
     // Chromium may retain hidden visibility for a frame after the classroom
     // is removed. Only restore once the entry button is actually focusable.
     let frame=0, attempts=0;
     const restore=()=>{
-      const trigger=ioTrigger.current;
+      const trigger=restoreClassroomFocus.current;
       const active=document.activeElement;
       if(active&&active!==document.body&&active!==document.documentElement&&active!==trigger) {
-        restoreIoFocus.current=false;
+        restoreClassroomFocus.current=null;
         return;
       }
       if(trigger?.isConnected&&!trigger.disabled&&!trigger.closest('[inert]')&&getComputedStyle(trigger).visibility==='visible') {
         trigger.focus({preventScroll:true});
-        if(document.activeElement===trigger){restoreIoFocus.current=false;return;}
+        if(document.activeElement===trigger){restoreClassroomFocus.current=null;return;}
       }
       if(++attempts<8)frame=requestAnimationFrame(restore);
-      else restoreIoFocus.current=false;
+      else restoreClassroomFocus.current=null;
     };
     frame=requestAnimationFrame(restore);
     return()=>cancelAnimationFrame(frame);
@@ -391,7 +403,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   function endIoVolcano(openLog=false) {
     if(saving.current)return;
     ioEntry.current=null;
-    restoreIoFocus.current=!openLog;
+    restoreClassroomFocus.current=openLog?null:ioTrigger.current;
     setClassroom(null);
     const flight=controller.current;
     flight?.setPaused(paused||openLog||document.hidden);
@@ -415,8 +427,69 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       return response;
     }finally{saving.current=false;}
   }
-  function openJournal(mission:MissionId|null=null) {
+  async function beginTitanRain(trigger:HTMLButtonElement) {
+    const flight=controller.current;
+    if(!flight||!controllerReady||classroomOpen||titanEntry.current||body.id!=='titan'||instrument!=='optical'||saving.current||phase.current==='scanning')return;
+    const sample=flight.sample();
+    if(sample.bodyId!=='titan')return;
+    releaseKeys();
+    titanEntry.current={world:{...sample,viewKind:fallback?'fixed':'flight'},settings:{...settings}};
+    titanTrigger.current=trigger;
+    flight.setSuspended?.(true);
+    // Resolve stored incomplete comparisons before the panel chooses its session.
+    const entry=titanEntry.current;
+    setTitanRecordsReady(false);
+    setClassroom('titanRain');
+    await reloadJournal();
+    if(mounted.current&&titanEntry.current===entry)setTitanRecordsReady(true);
+  }
+  function endTitanRain(comparisonId?:string) {
+    if(saving.current)return;
+    titanEntry.current=null;
+    setTitanRecordsReady(false);
+    restoreClassroomFocus.current=comparisonId?null:titanTrigger.current;
+    setClassroom(null);
+    const flight=controller.current;
+    flight?.setPaused(paused||Boolean(comparisonId)||document.hidden);
+    flight?.setSuspended?.(false);
+    if(comparisonId){openJournal('titan-cycle',comparisonId);journalTrigger.current=titanTrigger.current;}
+  }
+  async function saveTitanRain(data:TitanRainMeasurement,id:string) {
+    const entry=titanEntry.current;
+    const measurement=measureTitanRain(data);
+    if(!entry||!measurement||id!==titanRecordId(data.comparisonId,data.channel)||saving.current)throw new Error('유효한 타이탄 관측을 먼저 완료해 주세요.');
+    saving.current=true;
+    try {
+      const record:Observation={
+        id,createdAt:new Date().toISOString(),bodyId:'titan',featureId:'watershed',instrument:data.channel,
+        world:entry.world,settings:entry.settings,measurement,evidenceIds:[],
+      };
+      const response=await saveObservation(record);
+      await reloadJournal();
+      return response;
+    } finally {saving.current=false;}
+  }
+  async function linkTitanSource(id:string,sourceId:string) {
+    if(!titanEntry.current||saving.current||sourceId!=='titan-ontario-vims'||!records.some(r=>r.id===id&&isTitanRainMeasurement(r.measurement.titanRain)&&r.measurement.titanRain.channel==='radar'))throw new Error('레이더 기록에 연결할 자료를 확인해 주세요.');
+    saving.current=true;
+    try {
+      const response=await linkObservationSource(id,sourceId);
+      await reloadJournal();
+      return response;
+    } finally {saving.current=false;}
+  }
+  async function retryTitanRecord(id:string) {
+    if(!titanEntry.current||saving.current||!records.some(r=>r.id===id&&isTitanRainMeasurement(r.measurement.titanRain)))throw new Error('다시 저장할 관측 기록을 확인해 주세요.');
+    saving.current=true;
+    try {
+      const response=await retryObservation(id);
+      await reloadJournal();
+      return response;
+    } finally {saving.current=false;}
+  }
+  function openJournal(mission:MissionId|null=null,comparisonId?:string) {
     setJournalMission(mission);
+    setJournalComparison(comparisonId);
     if (phase.current==='scanning') invalidate(T.cancelled);
     stopHypothesis();
     journalTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -425,12 +498,21 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   }
   function closeJournal() {
     setJournal(false);
+    if(journalTrigger.current===titanTrigger.current&&titanTrigger.current){restoreClassroomFocus.current=titanTrigger.current;return;}
     requestAnimationFrame(()=>{if(journalTrigger.current?.isConnected)journalTrigger.current.focus();else journalButton.current?.focus();});
   }
   function observeFromJournal(mission:MissionId,siteId?:string,pressure?:'normal'|'high') {
     closeJournal();
     const flight=controller.current;
     if(!flight)return;
+    if(mission==='titan-cycle'){
+      invalidate();stopHypothesis();releaseKeys();endEarthLesson();releaseGlobalView();
+      flight.setTarget('titan');setInstrument('optical');setPanel(true);
+      setSettings({...DEFAULT_SETTINGS});flight.setInstrument('optical',DEFAULT_SETTINGS);
+      flight.approach('watershed');
+      requestAnimationFrame(()=>root.current?.querySelector<HTMLButtonElement>('[data-testid=titan-rain-enter]')?.focus());
+      return;
+    }
     if(mission!=='earth-inclination'&&mission!=='earth-pressure')return;
     if(settings.earthLesson){
       if(mission==='earth-pressure'){
@@ -453,7 +535,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function setInput(code:string,down:boolean) {
-    if (!keys[code]||pressureLocked||sunsetEntry.current||ioEntry.current)return;
+    if (!keys[code]||pressureLocked||sunsetEntry.current||ioEntry.current||titanEntry.current)return;
     if(down&&settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
     if(down)activeKeys.current.add(code);else activeKeys.current.delete(code);
     applyInput();
@@ -585,7 +667,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
-      {world.earthLesson?<EarthLessonStatic world={world}/>:<img src={hypothesisPlaying&&settings.hypothesis&&body.id==='europa'?'/exploration/previews/europa_hypothesis_plume.webp':preview} className={isTexture?'exploration-static-globe':''} alt={`${body.name} ${feature?.name??''} 고정 관측 모형`}/>}
+      {world.earthLesson?<EarthLessonStatic world={world}/>:body.id==='titan'?<TitanStaticPreview key={preview} src={preview}/>:<img src={hypothesisPlaying&&settings.hypothesis&&body.id==='europa'?'/exploration/previews/europa_hypothesis_plume.webp':preview} className={isTexture?'exploration-static-globe':''} alt={`${body.name} ${feature?.name??''} 고정 관측 모형`}/>}
       <p>{T.static}<small>{T.staticReason}</small></p>
     </div>}
     <header className="exploration-header">
@@ -607,7 +689,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       <button ref={journalButton} onClick={()=>openJournal()}>{T.journal}</button>
     </div>}
     {panel&&<InstrumentPanel instrument={instrument} body={body} world={world} settings={settings} availability={can} status={status} progress={progress}
-      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onIoVolcano={beginIoVolcano} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
+      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onIoVolcano={beginIoVolcano} onTitanRain={trigger=>void beginTitanRain(trigger)} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
     {hypothesisPlaying&&<span className="exploration-hypothesis" role="status">{T.hypothesis}</span>}
     {notice&&<div className="exploration-notice" role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
@@ -617,13 +699,17 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       {!fallback&&<div className="exploration-pilot" aria-label="우주선 비행 조작">{controls.map(item=><button key={item.code} aria-label={item.label} disabled={!controllerReady||pressureLocked} onPointerDown={e=>pilotDown(e,item.code)} onPointerUp={()=>setInput(item.code,false)} onLostPointerCapture={()=>setInput(item.code,false)} onPointerCancel={()=>setInput(item.code,false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setInput(item.code,true);}}} onKeyUp={()=>setInput(item.code,false)} onBlur={()=>setInput(item.code,false)}><span aria-hidden="true">{item.icon}</span></button>)}</div>}
       <details className="exploration-help"><summary>{T.options}</summary><p>{T.instruction}</p></details>
     </footer>
-    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} comparisonId={settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined} onObserve={observeFromJournal}/>}
+    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}/>}
     </div>
     {marsSunset&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>착륙지를 준비하고 있어요.</p><button onClick={()=>endMarsSunset()}>비행으로 돌아가기</button></div>}>
       <MarsSunsetPanel onExit={()=>endMarsSunset()} onJournal={()=>endMarsSunset(true)} onSave={saveMarsSunset} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
     {ioVolcano&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>이오의 화산 지형을 준비하고 있어요.</p><button onClick={()=>endIoVolcano()}>비행으로 돌아가기</button></div>}>
       <IoVolcanoPanel onExit={()=>endIoVolcano()} onJournal={()=>endIoVolcano(true)} onSave={saveIoVolcano} reducedMotion={reduced} forceFallback={fallback}/>
+    </Suspense>}
+    {titanRain&&!titanRecordsReady&&<div className="mars-sunset-loading" role="status"><p>관측일지를 확인하고 있어요.</p><button onClick={()=>endTitanRain()}>비행으로 돌아가기</button></div>}
+    {titanRain&&titanRecordsReady&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>타이탄의 유역과 대기를 준비하고 있어요.</p><button onClick={()=>endTitanRain()}>비행으로 돌아가기</button></div>}>
+      <TitanRainPanel onExit={()=>endTitanRain()} onJournal={endTitanRain} onSave={saveTitanRain} onLink={linkTitanSource} onRetry={retryTitanRecord} records={records} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
   </main>;
 }

@@ -1,6 +1,7 @@
-import { BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS, IO_VOLCANO_SOURCE_IDS } from './catalog';
+import { BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS, IO_VOLCANO_SOURCE_IDS, TITAN_OPTICAL_SOURCE_IDS, TITAN_RADAR_SOURCE_IDS } from './catalog';
 import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample } from './types';
 import { ioFeatureSignal, isIoVolcanoMeasurement, type IoVolcanoMeasurement } from './ioVolcano';
+import { isTitanRainMeasurement, TITAN_SCENARIO, TITAN_POINTS, type TitanRainMeasurement } from './titanRain';
 import { dipoleField, earthBoundary, earthInclination, earthMagneticSite, earthRelativePosition, magnetopauseRadius, pressureNose, pressureRegionName } from './earthMagnetic';
 export { dipoleField, magnetopauseRadius } from './earthMagnetic';
 
@@ -121,6 +122,31 @@ export function measureIoVolcano(data:IoVolcanoMeasurement):Measurement|null {
     details:[...measurement.details,detail('재현 시각',data.plumeTimeSec.toFixed(1)+'초'),detail('자료 유형','여러 관측을 참고한 교육용 재현')],
   };
 }
+/** Titan's paired classroom surfaces have a fixed scene, not the flight radar's range/altimetry profile. */
+export function measureTitanRain(data:TitanRainMeasurement):Measurement|null {
+  if(!isTitanRainMeasurement(data))return null;
+  const feature=getFeature('titan','watershed');
+  const details=[
+    detail('재현 시각',data.eventTimeSec+'초 (하구 도달)'),
+    detail('관측 방식',data.renderMode==='webgl'?'3D':data.renderMode==='2d'?'간소화 보기':'텍스트 관측'),
+    detail('자료 유형','여러 지역의 관측을 한 경로로 구성한 교육용 장면입니다.'),
+  ];
+  if(data.channel==='optical') {
+    return {...base('optical',feature,TITAN_SCENARIO,'상류에서 합류점과 하구를 거쳐 호수까지 연결되는 경로를 직접 짚은 기록입니다.'),
+      title:'타이탄 광학 경로 기록',quality:'valid',sourceIds:TITAN_OPTICAL_SOURCE_IDS,
+      titanRain:{...data,tracedPath:[...data.tracedPath]},
+      details:[detail('추적 경로',data.tracedPath.map(id=>TITAN_POINTS[id].name).join(' → ')),...details],
+    };
+  }
+  const {lake,upland}=data.samples;
+  return {...base('radar',feature,TITAN_SCENARIO,'매끄러운 호수 표면과 거친 고지의 상대 반사 신호를 비교한 교육용 예시입니다. 레이더 밝기만으로 성분을 판정할 수 없습니다.'),
+    title:'타이탄 레이더 비교 기록',quality:'valid',sourceIds:TITAN_RADAR_SOURCE_IDS,
+    unit:'상대 반사 신호',labels:['호수 안쪽','거친 고지'],values:[lake,upland],range:[0,1],
+    titanRain:{...data,samples:{...data.samples}},
+    details:[detail('호수 안쪽',lake.toFixed(2)),detail('거친 고지',upland.toFixed(2)),detail('고정 범례','0 = 약한 신호, 1 = 강한 신호'),...details],
+  };
+}
+
 function thermal(world:WorldSample,body:Body,feature:Feature|undefined):Measurement {
   if(body.id==='sun') {
     const euv=feature?.id==='euv';

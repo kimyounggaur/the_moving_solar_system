@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-02T16:51:58.177Z",
+  "url": "http://127.0.0.1:4198",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl": {
+      "durationMs": 24403,
+      "outcome": {
+        "snapshots": [
+          {
+            "t": 0,
+            "altitude": 16,
+            "center": [
+              255,
+              248,
+              229
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              191,
+              169,
+              145
+            ]
+          },
+          {
+            "t": 0.75,
+            "altitude": 2.5,
+            "center": [
+              255,
+              248,
+              229
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              168,
+              191,
+              205
+            ]
+          },
+          {
+            "t": 0.875,
+            "altitude": 0.25,
+            "center": [
+              88,
+              78,
+              70
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              97,
+              85,
+              74
+            ]
+          },
+          {
+            "t": 1,
+            "altitude": -2,
+            "center": [
+              77,
+              55,
+              47
+            ],
+            "upper": [
+              79,
+              57,
+              49
+            ],
+            "lower": [
+              76,
+              53,
+              45
+            ]
+          },
+          {
+            "t": 0.75,
+            "altitude": 2.5,
+            "center": [
+              255,
+              248,
+              229
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              168,
+              191,
+              205
+            ]
+          }
+        ],
+        "blue": [
+          152,
+          176,
+          194
+        ],
+        "warm": [
+          190,
+          154,
+          116
+        ],
+        "layout": {
+          "stacked": false,
+          "vw": 515,
+          "vh": 579
+        },
+        "screenDeltas": [
+          {
+            "slot": "near",
+            "planet": "mars",
+            "actual": [
+              152,
+              176,
+              193
+            ],
+            "expected": [
+              151,
+              177,
+              194
+            ],
+            "delta": [
+              1,
+              -1,
+              -1
+            ]
+          },
+          {
+            "slot": "near",
+            "planet": "earth",
+            "actual": [
+              231,
+              162,
+              97
+            ],
+            "expected": [
+              231,
+              162,
+              96
+            ],
+            "delta": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "slot": "far",
+            "planet": "mars",
+            "actual": [
+              190,
+              154,
+              116
+            ],
+            "expected": [
+              190,
+              154,
+              116
+            ],
+            "delta": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "slot": "far",
+            "planet": "earth",
+            "actual": [
+              196,
+              162,
+              131
+            ],
+            "expected": [
+              196,
+              162,
+              131
+            ],
+            "delta": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "photoSize": 476271,
+        "oldRecords": 4,
+        "reopened": true,
+        "links": [
+          "https://science.nasa.gov/resource/sunset-sequence-in-mars-gale-crater/",
+          "https://science.nasa.gov/resource/mastcam-zs-first-martian-sunset/",
+          "https://science.nasa.gov/image-article/apod-2025-june-15-two-worlds-one-sun/"
+        ]
+      }
+    },
+    "fallback": {
+      "durationMs": 8937,
+      "outcome": {
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "photoSize": 431129,
+        "viewKind": "fixed"
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

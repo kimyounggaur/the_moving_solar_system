@@ -91,6 +91,7 @@
 .exploration-hypothesis { position:absolute;top:80px;left:50%;transform:translateX(-50%);z-index:8;background:#523f35;color:#ffe5ac;border:1px solid #b99467;padding:7px 12px;border-radius:20px;white-space:nowrap;pointer-events:none; }
 .exploration-static { position:absolute;inset:80px 10% 110px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:6px;pointer-events:none; }
 .exploration-static img { width:min(52vw,520px);height:min(53vh,520px);object-fit:contain; }
+.exploration-titan-fallback { width:min(36vw,330px,36vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#f5cb85,#ba7947 50%,#4d2c20 83%,#19110d);box-shadow:0 0 18px #d79c5b55;color:#fff2d9;text-shadow:0 1px 4px #261a16;font-weight:600; }
 .exploration-static img.exploration-static-globe { width:min(36vw,330px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:inset -30px 0 55px #0009; }
 .exploration-static p { font-size:14px;text-align:center;color:#c2dce6;background:#0a1520c0;padding:10px;border-radius:9px; }
 .exploration-static small { display:block;color:#9eb3c2; }

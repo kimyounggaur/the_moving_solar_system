@@ -1,0 +1,544 @@
+{
+  "date": "2026-12-02T16:54:14.473Z",
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "results": {
+    "keyboard": {
+      "durationMs": 8551,
+      "outcome": {
+        "focusTrail": [
+          "titan-exit",
+          "titan-descent-time",
+          "titan-descent-start",
+          "titan-descent-orbit",
+          "titan-descent-haze",
+          "titan-descent-junction",
+          "titan-descent-shore",
+          "titan-basin",
+          "titan-earth",
+          "관측과 원리의 근거",
+          "titan-exit",
+          "titan-descent-time",
+          "titan-descent-start",
+          "titan-descent-orbit",
+          "titan-descent-haze",
+          "titan-descent-junction",
+          "titan-descent-shore",
+          "titan-basin",
+          "titan-earth",
+          "관측과 원리의 근거",
+          "titan-exit",
+          "titan-descent-time",
+          "titan-descent-start",
+          "titan-descent-orbit"
+        ],
+        "keyboardRecords": {
+          "comparisonId": "8f692f59-74f0-41de-b2cf-e69206c99a49",
+          "ids": [
+            "titan:8f692f59-74f0-41de-b2cf-e69206c99a49:optical",
+            "titan:8f692f59-74f0-41de-b2cf-e69206c99a49:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "2d",
+            "2d"
+          ]
+        },
+        "focusRestored": true
+      }
+    },
+    "webgl": {
+      "durationMs": 21395,
+      "outcome": {
+        "entry": {
+          "body": "titan",
+          "mode": "camera-2",
+          "tool": "instrument-tool-optical"
+        },
+        "mode": "webgl",
+        "pair": {
+          "comparisonId": "409e5049-c128-48b2-b119-fffc9856cb5a",
+          "ids": [
+            "titan:409e5049-c128-48b2-b119-fffc9856cb5a:optical",
+            "titan:409e5049-c128-48b2-b119-fffc9856cb5a:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "webgl",
+            "webgl"
+          ]
+        },
+        "positions": {
+          "junction": [
+            415.99772963877086,
+            284.825953904947
+          ],
+          "mouth": [
+            547.6950509288295,
+            397.11877108421476
+          ],
+          "lake": [
+            619.9018199278354,
+            453.48927766451703
+          ],
+          "upland": [
+            659.0286405676906,
+            167.0196707861402
+          ]
+        },
+        "pixelSamples": {
+          "lake": {
+            "xy": [
+              620,
+              454
+            ],
+            "medianGray": 23
+          },
+          "upland": {
+            "xy": [
+              659,
+              167
+            ],
+            "medianGray": 169
+          }
+        },
+        "seekPixelsIdentical": true,
+        "persistent": true,
+        "returnStateRestored": true
+      }
+    },
+    "fallback": {
+      "durationMs": 13541,
+      "outcome": {
+        "entry": {
+          "body": "titan",
+          "mode": "camera-2",
+          "tool": "instrument-tool-optical"
+        },
+        "mode": "2d",
+        "pair": {
+          "comparisonId": "82568d10-b916-4757-ab85-5ad213497e9d",
+          "ids": [
+            "titan:82568d10-b916-4757-ab85-5ad213497e9d:optical",
+            "titan:82568d10-b916-4757-ab85-5ad213497e9d:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "2d",
+            "2d"
+          ]
+        },
+        "positions": {
+          "junction": [
+            415.99772963877086,
+            284.825953904947
+          ],
+          "mouth": [
+            547.6950509288295,
+            397.11877108421476
+          ],
+          "lake": [
+            619.9018199278354,
+            453.48927766451703
+          ],
+          "upland": [
+            659.0286405676906,
+            167.0196707861402
+          ]
+        },
+        "pixelSamples": {
+          "lake": {
+            "xy": [
+              620,
+              454
+            ],
+            "medianGray": 23
+          },
+          "upland": {
+            "xy": [
+              659,
+              167
+            ],
+            "medianGray": 166
+          }
+        },
+        "seekPixelsIdentical": true,
+        "persistent": true,
+        "returnStateRestored": true
+      }
+    },
+    "mobile-webgl": {
+      "durationMs": 23352,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "mode": "webgl",
+          "positions": {
+            "junction": [
+              142.32228144362048,
+              49.85538005946562
+            ],
+            "mouth": [
+              165.37432398297625,
+              69.51089600408629
+            ],
+            "lake": [
+              178.01325615175202,
+              79.37787965208442
+            ],
+            "upland": [
+              184.86193860773884,
+              29.23479777839593
+            ]
+          },
+          "pair": {
+            "comparisonId": "3ae36535-9b98-4550-a139-ce534c5957ca",
+            "ids": [
+              "titan:3ae36535-9b98-4550-a139-ce534c5957ca:optical",
+              "titan:3ae36535-9b98-4550-a139-ce534c5957ca:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "webgl",
+              "webgl"
+            ]
+          },
+          "rotation": false,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "mode": "webgl",
+          "positions": {
+            "junction": [
+              167.10881152012703,
+              97.54313489895446
+            ],
+            "mouth": [
+              212.21063387973615,
+              135.9995791384297
+            ],
+            "lake": [
+              236.93897942734085,
+              155.30454714538254
+            ],
+            "upland": [
+              250.33857553688034,
+              57.19851739251377
+            ]
+          },
+          "pair": {
+            "comparisonId": "7fd9a1f7-72e2-4a2f-b443-477239eb582a",
+            "ids": [
+              "titan:7fd9a1f7-72e2-4a2f-b443-477239eb582a:optical",
+              "titan:7fd9a1f7-72e2-4a2f-b443-477239eb582a:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "webgl",
+              "webgl"
+            ]
+          },
+          "rotation": true,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "mode": "webgl",
+          "positions": {
+            "junction": [
+              260.83772409757523,
+              117.48528692274071
+            ],
+            "mouth": [
+              315.16036347292663,
+              163.80393754006423
+            ],
+            "lake": [
+              344.9442818880417,
+              187.05569900621632
+            ],
+            "upland": [
+              361.08335097997593,
+              68.89243650387215
+            ]
+          },
+          "pair": {
+            "comparisonId": "1aa00cdf-fa68-465c-acf7-3e3ca8664ce0",
+            "ids": [
+              "titan:1aa00cdf-fa68-465c-acf7-3e3ca8664ce0:optical",
+              "titan:1aa00cdf-fa68-465c-acf7-3e3ca8664ce0:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "webgl",
+              "webgl"
+            ]
+          },
+          "rotation": false,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    "text": {
+      "durationMs": 18541,
+      "outcome": {
+        "entry": {
+          "body": "titan",
+          "mode": "camera-2",
+          "tool": "instrument-tool-optical"
+        },
+        "mode": "text",
+        "pair": {
+          "comparisonId": "1a179004-89b8-491b-9136-5c7d1fc6c9ea",
+          "ids": [
+            "titan:1a179004-89b8-491b-9136-5c7d1fc6c9ea:optical",
+            "titan:1a179004-89b8-491b-9136-5c7d1fc6c9ea:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "text",
+            "text"
+          ]
+        },
+        "positions": null,
+        "pixelSamples": null,
+        "seekPixelsIdentical": false,
+        "persistent": true,
+        "returnStateRestored": true
+      }
+    },
+    "mobile": {
+      "durationMs": 15397,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "mode": "2d",
+          "positions": {
+            "junction": [
+              142.32228144362048,
+              49.85538005946562
+            ],
+            "mouth": [
+              165.37432398297625,
+              69.51089600408629
+            ],
+            "lake": [
+              178.01325615175202,
+              79.37787965208442
+            ],
+            "upland": [
+              184.86193860773884,
+              29.23479777839593
+            ]
+          },
+          "pair": {
+            "comparisonId": "871fb21f-5e0f-4be9-99a2-48d2cffddc0c",
+            "ids": [
+              "titan:871fb21f-5e0f-4be9-99a2-48d2cffddc0c:optical",
+              "titan:871fb21f-5e0f-4be9-99a2-48d2cffddc0c:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "2d",
+              "2d"
+            ]
+          },
+          "rotation": false,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "mode": "2d",
+          "positions": {
+            "junction": [
+              167.10881152012703,
+              97.54313489895446
+            ],
+            "mouth": [
+              212.21063387973615,
+              135.9995791384297
+            ],
+            "lake": [
+              236.93897942734085,
+              155.30454714538254
+            ],
+            "upland": [
+              250.33857553688034,
+              57.19851739251377
+            ]
+          },
+          "pair": {
+            "comparisonId": "dad8693e-13a0-4e11-9091-b385e4f01562",
+            "ids": [
+              "titan:dad8693e-13a0-4e11-9091-b385e4f01562:optical",
+              "titan:dad8693e-13a0-4e11-9091-b385e4f01562:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "2d",
+              "2d"
+            ]
+          },
+          "rotation": true,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "mode": "2d",
+          "positions": {
+            "junction": [
+              260.83772409757523,
+              117.48528692274071
+            ],
+            "mouth": [
+              315.16036347292663,
+              163.80393754006423
+            ],
+            "lake": [
+              344.9442818880417,
+              187.05569900621632
+            ],
+            "upland": [
+              361.08335097997593,
+              68.89243650387215
+            ]
+          },
+          "pair": {
+            "comparisonId": "4ebb770a-d583-4af4-9d41-c4e9c9684f2f",
+            "ids": [
+              "titan:4ebb770a-d583-4af4-9d41-c4e9c9684f2f:optical",
+              "titan:4ebb770a-d583-4af4-9d41-c4e9c9684f2f:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "2d",
+              "2d"
+            ]
+          },
+          "rotation": false,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    "native": {
+      "durationMs": 8628,
+      "outcome": {
+        "nativeTitanCount": 1,
+        "explorationTitanCount": 1,
+        "sameTargetReturned": true
+      }
+    },
+    "asset-fallback": {
+      "durationMs": 3681,
+      "outcome": {
+        "aborted": 1,
+        "recordCount": 1
+      }
+    },
+    "lifecycle": {
+      "durationMs": 25178,
+      "outcome": {
+        "cycles": 20,
+        "before": [
+          {
+            "className": "",
+            "lesson": false,
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 17,
+              "Framebuffer": 3,
+              "Buffer": 127,
+              "Program": 13,
+              "VertexArray": 41
+            }
+          },
+          {
+            "className": "exploration-canvas",
+            "lesson": false,
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 10,
+              "Framebuffer": 3,
+              "Buffer": 78,
+              "Program": 9,
+              "VertexArray": 44
+            }
+          }
+        ],
+        "after": [
+          {
+            "className": "",
+            "lesson": false,
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 17,
+              "Framebuffer": 3,
+              "Buffer": 127,
+              "Program": 13,
+              "VertexArray": 41
+            }
+          },
+          {
+            "className": "exploration-canvas",
+            "lesson": false,
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 10,
+              "Framebuffer": 3,
+              "Buffer": 78,
+              "Program": 9,
+              "VertexArray": 44
+            }
+          }
+        ],
+        "lessonContexts": 22,
+        "allLessonContextsLost": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+  ]
+}

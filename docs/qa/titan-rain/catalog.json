@@ -1,0 +1,27 @@
+[
+  {
+    "mode": "static-preview-loaded",
+    "catalogCount": 14,
+    "failures": [],
+    "errors": [],
+    "screenshot": "/tmp/titan-catalog-static-preview-loaded.png"
+  },
+  {
+    "mode": "static-preview-failed",
+    "catalogCount": 14,
+    "failures": [
+      "http://127.0.0.1:4198/exploration/previews/titan_globe.webp"
+    ],
+    "errors": [],
+    "screenshot": "/tmp/titan-catalog-static-preview-failed.png"
+  },
+  {
+    "mode": "webgl-texture-failed",
+    "catalogCount": 14,
+    "failures": [
+      "http://127.0.0.1:4198/assets/system/tex/titan_haze.webp"
+    ],
+    "errors": [],
+    "screenshot": "/tmp/titan-catalog-webgl-texture-failed.png"
+  }
+]
