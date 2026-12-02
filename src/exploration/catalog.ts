@@ -1,4 +1,5 @@
 import type { Body, Feature, InstrumentId, Settings, SourceCard, Vec3 } from './types';
+import { earthMagneticSite } from './earthMagnetic';
 
 const source = (id:string,title:string,provider:string,url:string,description:string,kind:SourceCard['kind']='public_observation',observedAt?:string):SourceCard => ({id,title,provider,url,description,kind,observedAt});
 
@@ -7,6 +8,8 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('saturn-rings','토성의 고리를 구성하는 입자','NASA / Cassini','https://science.nasa.gov/resource/translucent-rings/','분광 관측으로 고리의 주성분이 물얼음임을 확인했다. 화면의 입자 크기와 간격은 모형이다.'),
   source('earth-magnetosphere','태양풍과 지구 자기권','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양풍에 의해 태양 쪽 자기권이 압축되고 반대쪽 꼬리가 길어진다는 설명 자료. 경계 위치와 세기는 시간에 따라 변한다.'),
+  source('earth-magnetic-inclination','자기 적도와 자기극에서의 복각','NOAA NCEI','https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions','자기 적도에서 복각은 0°이며 북쪽 자기극에서는 바늘이 아래를 향한다. 화면의 수치는 중심 쌍극자 교육 모형이다.','education_model'),
+  source('earth-magnetic-pressure','태양풍 압력에 따른 자기권 경계 비교','NASA IMAGE','https://science.nasa.gov/wp-content/uploads/2023/09/Exploring_Earth_s_Magnetic_Fields.pdf#page=21','교육 자료의 그림 4·5는 태양 쪽 경계 압축을 비교한다. 게임의 7·6 R_E와 고정 관측점은 반복 학습용 모형값이다.','education_model'),
   source('io-jiram','이오의 적외선 열점','NASA / Juno JIRAM','https://science.nasa.gov/photojournal/junos-jiram-captures-hots-spots-on-io/','이오 남극 영역의 적외선 관측. 앱의 열점과 주변 상대 신호는 교육용 예시다.','public_observation','2024-12-27'),
   source('enceladus-cassini','엔셀라두스 남극의 관측된 분출','NASA / Cassini','https://science.nasa.gov/mission/cassini/science/enceladus/','카시니가 남극 균열의 따뜻한 지형과 얼음·수증기 분출을 여러 차례 관측했다.','public_observation','2005–2017'),
   source('europa-vapor','유로파 주변 수증기 검출','NASA / Keck','https://science.nasa.gov/missions/europa-clipper/nasa-scientists-confirm-water-vapor-on-europa/','수증기가 검출되었다. 특정 균열의 분출 위치와 반복 빈도를 확정하는 관측 결과로 해석할 수 없다.','public_observation','2016–2017'),
@@ -71,6 +74,9 @@ export const BODIES:readonly Body[] = [
     f('inside','자기권 안',[1,.4,0],['particle','inside'],['earth-magnetosphere'],'earth_magnetosphere'),
     f('surface','지구 표면',[.7,.1,.7],['surface'],['earth-magnetosphere']),
     f('gravity','지구 낙하 실험',[0,0,1],['gravity'],['jpl-parameters','jpl-gm','nasa-fall'],'gravity_drop_rig'),
+    f('mag_equator','자기 적도',earthMagneticSite('mag_equator')!,['magnetosphere','earth_magnetic','inclination'],['earth-magnetic-inclination']),
+    f('mag_north','북반구 고위도',earthMagneticSite('mag_north')!,['magnetosphere','earth_magnetic','inclination'],['earth-magnetic-inclination']),
+    f('mag_pressure','태양 쪽 고정 경계',[1,0,0],['magnetosphere','earth_magnetic','pressure'],['earth-magnetosphere','earth-magnetic-pressure']),
   ]},
   {id:'moon',name:'달',radius:.034,orbit:.43,period:11,parentId:'earth',color:0xaba7a1,texture:'moon.webp',instruments:['optical','thermal','radar','gravity'],gm:4.9028e12,physicalRadius:1737400,features:[
     f('crater','충돌구 중심',[.2,.3,.9],['crater','radar'],['moon-facts'],'lunar_crater'),

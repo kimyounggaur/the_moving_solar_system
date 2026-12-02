@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-02T09:13:51.367Z",
+  "url": "http://127.0.0.1:4188",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl-earth-perf": {
+      "durationMs": 240217,
+      "outcome": {
+        "repeatedToggles": 20,
+        "before": {
+          "Texture": 9,
+          "Framebuffer": 3,
+          "Buffer": 78,
+          "Program": 12,
+          "VertexArray": 38
+        },
+        "after": {
+          "Texture": 9,
+          "Framebuffer": 3,
+          "Buffer": 78,
+          "Program": 12,
+          "VertexArray": 38
+        },
+        "repeatedEntries": 20,
+        "entryBefore": {
+          "Texture": 9,
+          "Framebuffer": 3,
+          "Buffer": 78,
+          "Program": 12,
+          "VertexArray": 38
+        },
+        "entryAfter": {
+          "Texture": 9,
+          "Framebuffer": 3,
+          "Buffer": 78,
+          "Program": 12,
+          "VertexArray": 38
+        },
+        "trials": [
+          {
+            "baseline": {
+              "frames": 1793,
+              "p95": 16.70000000001164,
+              "median": 16.69999999999709
+            },
+            "active": {
+              "frames": 1789,
+              "p95": 16.70000000001164,
+              "median": 16.69999999999709
+            },
+            "p95Delta": 0
+          },
+          {
+            "baseline": {
+              "frames": 1796,
+              "p95": 16.70000000001164,
+              "median": 16.699999999982538
+            },
+            "active": {
+              "frames": 1793,
+              "p95": 16.70000000001164,
+              "median": 16.699999999982538
+            },
+            "p95Delta": 0
+          },
+          {
+            "baseline": {
+              "frames": 1797,
+              "p95": 16.70000000001164,
+              "median": 16.699999999982538
+            },
+            "active": {
+              "frames": 1793,
+              "p95": 16.70000000001164,
+              "median": 16.699999999982538
+            },
+            "p95Delta": 0
+          }
+        ],
+        "goal": true,
+        "measurement": "browser RAF interval; software renderer and desktop emulation"
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

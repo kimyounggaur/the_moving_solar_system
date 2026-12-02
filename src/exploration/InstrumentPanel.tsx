@@ -1,9 +1,10 @@
 import React from 'react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { EVIDENCE_KIND_LABELS, EXPLORATION_FOCUS_LABELS, EXPLORATION_PANEL_TEXT as t } from './panel-text';
 import { INSTRUMENTS, SOURCES } from './catalog';
 import { dipoleField, sunSide, spectralCandidate, spectrumValues, supportsSite } from './instruments';
-import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample } from './types';
+import { EarthLessonControls, EarthLessonReadout, EarthLessonSummary } from './EarthLessonPanel';
+import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample, MissionId, PressureLevel } from './types';
 import './instrument.css';
 
 export type InstrumentPanelProps = {
@@ -24,6 +25,13 @@ export type InstrumentPanelProps = {
   onClose: () => void;
   onReplay: () => void;
   onJournal: () => void;
+  onEarthEnter:()=>void;
+  onEarthExit:()=>void;
+  onEarthTrace:()=>void;
+  onEarthPressure:()=>void;
+  onPressureChange:(pressure:PressureLevel)=>void;
+  onReturnInclination:()=>void;
+  onEarthCompare:(mission:MissionId)=>void;
   busy: boolean;
 };
 
@@ -352,9 +360,15 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
 
 export function InstrumentPanel(props: InstrumentPanelProps) {
   const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
-    onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal } = props;
+    onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
+    onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
   const [mobileToolList, setMobileToolList] = useState(false);
+  const lesson=instrument==='magnetometer'&&body.id==='earth'&&Boolean(settings.earthLesson);
+  const mobilePortrait=()=>window.innerWidth<=780&&window.innerHeight>=window.innerWidth;
+  useEffect(()=>{
+    if(!lesson)setExpanded(true);
+  },[lesson]);
   const current = INSTRUMENTS.find(item => item.id === instrument);
   const scanLabel = instrument === 'optical' ? t.camera : instrument === 'gravity' ? t.experiment : t.scan;
   const statusText = status === 'saved' ? t.saved : status === 'result' ? t.result : status === 'scanning' ? t.scanning : t.ready;
@@ -364,12 +378,12 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
   const preferredTag = instrument === 'magnetometer' ? 'magnetosphere' : instrument === 'particle' ? 'particle' :
     instrument === 'gravity' ? 'gravity' : null;
   const sites = body.instruments.includes(instrument) ? body.features.filter(feature =>
-    preferredTag ? feature.tags.includes(preferredTag) : supportsSite(instrument, body.id, feature)) : [];
+    !feature.tags.includes('earth_lesson') && !feature.id.startsWith('mag_') && (preferredTag ? feature.tags.includes(preferredTag) : supportsSite(instrument, body.id, feature))) : [];
   const currentFeature = sites.find(feature => feature.id === world.featureId)?.id ?? sites[0]?.id ?? '';
   const panelId = useId();
   const selectedName = current?.name ?? instrument;
 
-  return <div className="instrument-layer">
+  return <div className={'instrument-layer'+(lesson?' instrument-earth-active':'')}>
     {instrument === 'optical' && <div className="inst-lens-reticle" data-aimed={world.aimed && world.visible ? 'true' : 'false'} aria-hidden="true">
       <span/><span/><span/><span/><b/>
     </div>}
@@ -391,22 +405,27 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
       </div>
     </nav>
 
+    <div className={lesson?'inst-earth-column':'inst-ordinary-column'}>
+    {lesson&&<EarthLessonControls world={world} globalField={settings.globalField} busy={busy} onApproach={onApproach} onTrace={onEarthTrace}
+      onGlobal={()=>onSettings({globalField:!settings.globalField})} onPressure={onEarthPressure} onPressureChange={onPressureChange} onReturn={onReturnInclination} onExit={()=>{onEarthExit();setExpanded(true)}} onCompare={onEarthCompare}/> }
     <aside className="inst-result-panel" aria-label={selectedName} data-testid="instrument-panel">
       <header className="inst-header">
         <div>
           <span className="inst-target">{body.name}</span>
           <h2>{selectedName}</h2>
+          {lesson&&<EarthLessonSummary world={world}/>}
         </div>
         <button type="button" className="inst-fold" aria-expanded={expanded} aria-controls={panelId + '-content'}
           onClick={() => setExpanded(open => !open)}>{expanded ? t.collapse : t.expand}</button>
         <button type="button" className="inst-close" onClick={onClose} aria-label={t.close} title={t.close}>×</button>
       </header>
       <section className="inst-panel-content" id={panelId + '-content'} hidden={!expanded}>
-        <div className="inst-observation-status">
+        {!lesson&&<div className="inst-observation-status">
           <span className={'inst-state ' + (availability.ok ? 'inst-ok' : 'inst-unavailable')}>{statusText}</span>
           <p>{availability.reason}</p>
-        </div>
-        <section className="inst-point-section" aria-label={t.field}>
+        </div>}
+        {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={()=>{onEarthEnter();if(mobilePortrait())setExpanded(false)}}>지구 자기장 관측</button>}
+        {!lesson&&<section className="inst-point-section" aria-label={t.field}>
           <p>{local ? t.localSample : instrument === 'gravity' ? t.gravitySample : t.aimSample}</p>
           {sites.length > 0 && <label className="inst-point-select">
             <span>{t.field}</span>
@@ -419,12 +438,13 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
             {currentFeature && <button type="button" onClick={() => onAim(currentFeature)} disabled={busy}>{t.aim}</button>}
             <button type="button" onClick={() => onApproach(currentFeature || undefined)} disabled={busy}>{t.approach}</button>
           </div>
-        </section>
-        {instrument === 'magnetometer' && body.instruments.includes('magnetometer') && <LocalMagneticReadout world={world}/> }
-        <InstrumentSettings instrument={instrument} body={body} world={world} settings={settings} onSettings={patch=>{
+        </section>}
+        {lesson&&<EarthLessonReadout world={world}/>}
+        {instrument === 'magnetometer' && body.instruments.includes('magnetometer') && (!lesson||world.earthLesson?.experiment==='inclination') && <LocalMagneticReadout world={world}/> }
+        {!lesson&&<InstrumentSettings instrument={instrument} body={body} world={world} settings={settings} onSettings={patch=>{
           if(patch.globalField===true && window.innerWidth<=780 && window.innerHeight<=700 && window.innerHeight>=window.innerWidth) setExpanded(false);
           onSettings(patch);
-        }} onReplay={onReplay} busy={busy} />
+        }} onReplay={onReplay} busy={busy} />}
         {status === 'scanning' && <div className="inst-progress" role="progressbar" aria-label={t.scanning} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
           <span style={{width: progressPercent + '%'}} /><b>{progressPercent}%</b>
         </div>}
@@ -446,12 +466,13 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
       </section>
       <div className="inst-actions">
         <button type="button" onClick={onScan} disabled={busy || !availability.ok || status === 'scanning'} className="inst-main-action" data-testid="instrument-scan" aria-label={scanLabel}>
-          {scanLabel}<kbd>R</kbd>
+          {lesson&&status==='scanning'?`스캔 ${progressPercent}%`:scanLabel}<kbd>R</kbd>
         </button>
-        <button type="button" onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-label={t.save}>{t.save}<kbd>P</kbd></button>
+        <button type="button" onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-label={t.save}>{lesson&&status==='saved'?t.saved:t.save}<kbd>P</kbd></button>
         <button type="button" onClick={onJournal}>{t.journal}</button>
       </div>
       <div className="inst-live" role="status" aria-live="polite">{statusText}</div>
     </aside>
+    </div>
   </div>;
 }

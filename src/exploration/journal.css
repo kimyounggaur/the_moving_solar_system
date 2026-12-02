@@ -47,6 +47,20 @@
 .discovery-journal .journal-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
 .discovery-journal .journal-comparison > div { padding:.6rem; border:1px solid #405863; border-radius:.4rem; }
 .discovery-journal .journal-comparison img { margin-top:.45rem; }
+.discovery-journal .magnetic-card-data {
+  display:grid; gap:.3rem; min-width:0; margin:.55rem 0;
+  padding:.55rem; background:#081720; border-radius:.4rem;
+}
+.discovery-journal .magnetic-card-data svg {
+  width:100%; max-width:20rem; margin:auto; display:block; aspect-ratio:160/126;
+  font-size:10px; font-family:inherit;
+}
+.discovery-journal .magnetic-card-data .journal-values {
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:.25rem .5rem;
+}
+.discovery-journal .magnetic-card-data .journal-values dd {
+  text-align:right; font-variant-numeric:tabular-nums;
+}
 .discovery-journal .journal-verdict { color: #f3d9a5; }
 .discovery-journal .journal-free-text { white-space:pre-wrap; }
 .discovery-journal .journal-prior ul { padding-inline-start:1.2rem; }

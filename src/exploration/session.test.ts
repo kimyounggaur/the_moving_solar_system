@@ -20,4 +20,14 @@ describe('관측 실행 수명주기', () => {
     expect(sameAcquisition('gravity',sample,{...sample,available:false,aimed:false})).toBe(true);
     expect(sameAcquisition('gravity',sample,{...sample,bodyId:'mars'})).toBe(false);
   });
+  it('자기장 수업의 정착한 같은 위치만 한 스캔에 포함한다', () => {
+    const a: WorldSample = {...sample,bodyId:'earth',featureId:'mag_equator',region:'day',
+      earthLesson:{experiment:'inclination',trace:true,pressure:'normal',comparisonId:'lesson-1',noseRE:7,transitioning:false}};
+    expect(sameAcquisition('magnetometer',a,{...a,center:[2,1,0],ship:[2,1,2],camera:[3,4,5]})).toBe(true);
+    expect(sameAcquisition('magnetometer',a,{...a,ship:[0,.011,2]})).toBe(false);
+    expect(sameAcquisition('magnetometer',a,{...a,featureId:'mag_north'})).toBe(false);
+    for (const change of [{moving:true},{transitioning:true},{pressure:'high' as const},{trace:false},{comparisonId:'other'}]) {
+      expect(sameAcquisition('magnetometer',a,{...a,earthLesson:{...a.earthLesson!,...change}})).toBe(false);
+    }
+  });
 });

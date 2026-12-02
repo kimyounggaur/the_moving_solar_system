@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
 import { measure } from './instruments';
 import { missionEvidence, MISSIONS, validateMission } from './missions';
+import { earthMagneticSite, pressureNose } from './earthMagnetic';
+import { suggestedMagneticRecords, orderedMagneticRecords } from './earthMagneticComparison';
 import { isSessionObservation, listConclusions, listObservations, linkObservationSource, retryObservation, saveConclusion, saveObservation, updateObservationNote } from './journal';
-import type { InstrumentId, MissionId, Observation, Settings, WorldSample } from './types';
+import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
 function observation(bodyId: string, featureId: string, instrument: InstrumentId, settings: Settings = DEFAULT_SETTINGS): Observation {
   const radius = BODY_BY_ID[bodyId].radius;
@@ -19,12 +21,24 @@ function observation(bodyId: string, featureId: string, instrument: InstrumentId
   };
 }
 const globalSettings={...DEFAULT_SETTINGS,globalField:true};
+function magneticObservation(site: 'mag_equator'|'mag_north'|'mag_pressure',level:PressureLevel='normal',comparisonId='same-session') {
+  const record=observation('earth',site,'magnetometer',globalSettings);
+  const p=earthMagneticSite(site,[1,0,0])!;
+  const earthLesson:EarthLessonWorld={experiment:site==='mag_pressure'?'pressure':'inclination',trace:true,pressure:level,comparisonId,sunDirection:[1,0,0],noseRE:pressureNose(level),transitioning:false};
+  record.world={...record.world,ship:p.map(n=>n*record.world.radius) as unknown as Vec3,earthLesson,surfaceDistance:(Math.hypot(...p)-1)*record.world.radius};
+  record.settings={...record.settings,earthLesson};
+  record.measurement=measure('magnetometer',record.world,record.settings);
+  record.id += '-' + level + '-' + comparisonId;
+  return record;
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
   magnetosphere:[observation('earth','day','magnetometer',globalSettings),observation('earth','night','magnetometer',globalSettings)],
   io:[observation('io','hotspot','thermal'),observation('io','control','thermal')],
   ice:[observation('enceladus','plume','optical'),observation('europa','fissure','optical')],
   gravity:[observation('earth','gravity','gravity'),observation('moon','gravity','gravity')],
+  'earth-inclination':[magneticObservation('mag_equator'),magneticObservation('mag_north')],
+  'earth-pressure':[magneticObservation('mag_pressure'),magneticObservation('mag_pressure','high')],
 };
 
 describe('evidence before interpretation',()=>{
@@ -76,6 +90,28 @@ describe('evidence before interpretation',()=>{
     const [a,b]=pairs.io;
     expect(missionEvidence('io',[{...a,measurement:{...a.measurement,quality:undefined}},b]).ok).toBe(false);
     expect(missionEvidence('io',[{...a,measurement:{...a.measurement,scenario:''}},b]).ok).toBe(false);
+  });
+  it('compares actual magnetic coordinates and stored vector instead of a selected preset label',()=>{
+    const [a,b]=pairs['earth-inclination'];
+    expect(missionEvidence('earth-inclination',[a,{...b,world:{...b.world,ship:a.world.ship}}]).ok).toBe(false);
+    expect(missionEvidence('earth-inclination',[a,{...b,measurement:{...b.measurement,earthMagnetic:undefined}}]).ok).toBe(false);
+    const m=b.measurement.earthMagnetic!;
+    if(m.experiment!=='inclination') throw new Error('inclination fixture');
+    expect(missionEvidence('earth-inclination',[a,{...b,measurement:{...b.measurement,earthMagnetic:{...m,inclinationDeg:45}}}]).ok).toBe(false);
+    expect(orderedMagneticRecords([b,a]).map(r=>r.id)).toEqual([a.id,b.id]);
+    expect(suggestedMagneticRecords('earth-inclination',[b,a])).toEqual([a.id,b.id]);
+  });
+  it('requires settled pressure states from one fixed session and one actual position',()=>{
+    const [a,b]=pairs['earth-pressure'];
+    const different=magneticObservation('mag_pressure','high','another-session');
+    expect(missionEvidence('earth-pressure',[a,different]).ok).toBe(false);
+    expect(missionEvidence('earth-pressure',[a,{...b,world:{...b.world,earthLesson:{...b.world.earthLesson!,transitioning:true}}}]).ok).toBe(false);
+    const m=b.measurement.earthMagnetic!;
+    if(m.experiment!=='pressure') throw new Error('pressure fixture');
+    expect(missionEvidence('earth-pressure',[a,{...b,measurement:{...b.measurement,earthMagnetic:{...m,boundaryRegion:'inside'}}}]).ok).toBe(false);
+    expect(suggestedMagneticRecords('earth-pressure',[different,b,a],'same-session')).toEqual([a.id,b.id]);
+    expect(suggestedMagneticRecords('earth-pressure',[different,b,a],'another-session')).toEqual([different.id]);
+    expect(orderedMagneticRecords([b,a]).map(r=>r.id)).toEqual([a.id,b.id]);
   });
 });
 

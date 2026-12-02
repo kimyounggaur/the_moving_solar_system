@@ -237,3 +237,44 @@
 .inst-field-readout svg text { fill:var(--inst-sub); font-size:9px; }
 .inst-field-readout > div { min-width:0; overflow-wrap:anywhere; }
 .inst-field-readout strong { font-size:12px; color:var(--inst-accent); }
+
+.inst-ordinary-column { display:contents; }
+.inst-earth-column { display:flex; flex-direction:column; align-items:flex-end; gap:6px; width:min(304px,38vw); min-width:225px; height:100%; pointer-events:none; }
+.inst-earth-column .inst-result-panel { width:100%; flex:1 1 auto; min-height:0; }
+.inst-earth-enter { display:block; width:100%; margin-bottom:8px; border-color:#83dce8!important; background:#215762!important; font-weight:700!important; text-align:center!important; }
+.inst-earth-control-group { display:grid; grid-template-columns:1fr 1fr; gap:5px; border:1px solid #426374; padding:6px; border-radius:10px; background:var(--inst-bg); pointer-events:auto; width:100%; max-height:52%; overflow-y:auto; touch-action:pan-y; flex:none; }
+.inst-earth-rail-main,.inst-earth-rail-extra { display:grid; gap:4px; align-content:start; }
+.inst-earth-caption { color:#a9deeb; font-size:11px; }
+.inst-earth-control-group button { font-size:12px; line-height:1.25; text-align:center; }
+.inst-earth-readout { display:grid; gap:5px; padding:7px; margin-bottom:6px; border:1px solid #426374; border-radius:8px; background:#10212c; }
+.inst-earth-readout > strong { font-size:14px; color:var(--inst-accent); }
+.inst-earth-readout b { color:#c7f9ff; font-weight:650; }
+.inst-earth-readout svg { display:block; max-height:120px; width:100%; background:#07151f; border-radius:6px; }
+.inst-earth-readout svg text { font-size:9px; }
+.inst-earth-readout [data-testid=earth-lesson-status] { color:#d8f6fb; font-weight:600; }
+.earth-lesson-static-svg { width:min(42vw,550px); height:auto; max-height:65%; display:block; }
+.earth-lesson-static-svg text { font-size:9px; font-family:inherit; }
+@media (max-width:780px) and (orientation:portrait) {
+  .inst-earth-column { display:contents; }
+  .inst-earth-control-group { position:absolute; top:0; right:0; width:126px; max-height:calc(100% - 112px); grid-template-columns:1fr; padding:4px; gap:4px; }
+  .inst-earth-control-group button { min-height:44px; padding:3px 5px; font-size:11px; }
+  .inst-earth-column .inst-result-panel { width:min(100%,310px); flex:0 1 auto; max-height:min(35dvh,calc(100% - 53px)); }
+  .instrument-earth-active .inst-tool-nav { max-width:calc(100% - 132px); }
+  .exploration-earth-lesson .exploration-static { inset:178px 137px 253px 6px; }
+  .exploration-earth-lesson .exploration-static p { display:none; }
+  .exploration-earth-lesson .exploration-static .earth-lesson-static-svg { width:100%; height:auto; max-height:100%; }
+}
+@media (max-height:460px) and (orientation:landscape) {
+  .inst-earth-column { min-width:0; width:min(304px,37vw); gap:3px; }
+  .inst-earth-control-group { max-height:48%; padding:3px; gap:3px; }
+  .inst-earth-control-group button { font-size:11px; }
+}
+.instrument-layer .inst-earth-control-group button[aria-pressed="true"]:hover:not(:disabled) { background:#bfe0e5; color:#142b34; border-color:#cbe7ea; }
+.inst-earth-column .inst-actions { display:flex; gap:4px; padding:6px; }
+.inst-earth-column .inst-actions button { flex:1; padding:5px 3px; font-size:11px; justify-content:center; text-align:center; }
+.inst-earth-column .inst-actions kbd { display:none; }
+.inst-earth-readout svg { max-height:94px; }
+.inst-earth-summary { display:block; font-size:11px; color:#bbe5ed; }
+@media (max-width:780px) and (orientation:portrait) {
+  .inst-earth-control-group { max-height:calc(100% - 132px); }
+}

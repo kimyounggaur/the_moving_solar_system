@@ -1,0 +1,125 @@
+{
+  "steps": [
+    "pressure transitions and same camera/position verified",
+    "rapid reversal and pressure flight lock",
+    "return pressure -> same inclination/position/mode",
+    "context loss fallback keeps pressure selection and supports scan/save"
+  ],
+  "errors": [],
+  "timeline": [
+    {
+      "t": 15646.30000000447,
+      "text": "경계 안쪽",
+      "disabled": false
+    },
+    {
+      "t": 15693,
+      "text": "경계 변화 중 · 경계 안쪽",
+      "disabled": true
+    },
+    {
+      "t": 16078.60000000149,
+      "text": "경계 변화 중 · 경계 부근",
+      "disabled": true
+    },
+    {
+      "t": 16093.20000000298,
+      "text": "경계 변화 중 · 경계 바깥쪽",
+      "disabled": true
+    },
+    {
+      "t": 16480.60000000149,
+      "text": "경계 바깥쪽",
+      "disabled": false
+    }
+  ],
+  "records": [
+    {
+      "model": {
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -2.5733961768446783,
+          0,
+          -5.968888683582662
+        ],
+        "radiusRE": 6.499999999999998,
+        "experiment": "pressure",
+        "pressureLevel": "normal",
+        "boundaryRE": 7,
+        "boundaryRegion": "inside",
+        "sunDirection": [
+          -0.39590710412995034,
+          0,
+          -0.9182905667050255
+        ],
+        "comparisonId": "3d1e3124-2fc4-48f9-83d0-1347e5761a73"
+      },
+      "photoBytes": 52459,
+      "camera": [
+        -0.42122970408801796,
+        0,
+        6.034873963917281
+      ],
+      "worldShip": [
+        1.7568377745766544,
+        0,
+        4.074914389753551
+      ]
+    },
+    {
+      "model": {
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -2.5733961768446783,
+          0,
+          -5.968888683582662
+        ],
+        "radiusRE": 6.499999999999998,
+        "experiment": "pressure",
+        "pressureLevel": "high",
+        "boundaryRE": 6,
+        "boundaryRegion": "outside",
+        "sunDirection": [
+          -0.39590710412995034,
+          0,
+          -0.9182905667050255
+        ],
+        "comparisonId": "3d1e3124-2fc4-48f9-83d0-1347e5761a73"
+      },
+      "photoBytes": 55348,
+      "camera": [
+        -0.42122970408801796,
+        0,
+        6.034873963917281
+      ],
+      "worldShip": [
+        1.7568377745766544,
+        0,
+        4.074914389753551
+      ]
+    }
+  ],
+  "fixed": {
+    "modelVersion": "earth-mag-lesson-v1",
+    "siteId": "mag_pressure",
+    "shipRE": [
+      -2.5146736759102266,
+      0,
+      -5.993864888674432
+    ],
+    "radiusRE": 6.500000000000001,
+    "experiment": "pressure",
+    "pressureLevel": "high",
+    "boundaryRE": 6,
+    "boundaryRegion": "outside",
+    "sunDirection": [
+      -0.38687287321695796,
+      0,
+      -0.9221330597960664
+    ],
+    "comparisonId": "67dbdc25-5a89-4398-a8f4-f189820b0f0c"
+  },
+  "ok": true
+}

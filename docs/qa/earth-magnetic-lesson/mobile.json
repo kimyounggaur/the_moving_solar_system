@@ -1,0 +1,494 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "errors": [],
+    "layout": {
+      "rail": [
+        187,
+        130,
+        126,
+        149,
+        298,
+        147
+      ],
+      "panel": [
+        7,
+        295.625,
+        306,
+        115.375,
+        113,
+        113
+      ],
+      "pilot": [
+        8,
+        468,
+        140,
+        92,
+        92,
+        92
+      ],
+      "nav": [
+        7,
+        130,
+        170,
+        52,
+        50,
+        50
+      ],
+      "summary": [
+        14,
+        333.0625,
+        184.875,
+        15.9375,
+        16,
+        16
+      ],
+      "scroll": 320
+    },
+    "saved": [
+      {
+        "id": "3a6bc50b-ccf4-4bb3-9e55-5a9d945f1e01",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 13389,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -3.954856151461879,
+          0,
+          -5.158402157765924
+        ],
+        "radiusRE": 6.5,
+        "experiment": "pressure",
+        "pressureLevel": "high",
+        "boundaryRE": 6,
+        "boundaryRegion": "outside",
+        "sunDirection": [
+          -0.6084394079172122,
+          0,
+          -0.793600331963988
+        ],
+        "comparisonId": "85bcc948-6078-4a79-ace4-51646211cfc4"
+      },
+      {
+        "id": "48869082-6e67-4c3d-a13a-2fae95c19da5",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 15071,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_north",
+        "shipRE": [
+          0.20465850721150147,
+          1.1142518725959458,
+          0.8225312515901066
+        ],
+        "radiusRE": 1.3999999999999997,
+        "experiment": "inclination",
+        "magLatitudeDeg": 50,
+        "magLongitudeDeg": 7.431181733581229e-14,
+        "inclinationDeg": 67.23952372538336,
+        "fieldRelative": [
+          -0.05675818296910265,
+          -0.3090167739428882,
+          -0.5175966728700973
+        ]
+      },
+      {
+        "id": "77054853-2817-45c4-9309-34848ec95303",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 13772,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_equator",
+        "shipRE": [
+          0.017724243605975687,
+          0.09649865963254217,
+          1.3965578612709635
+        ],
+        "radiusRE": 1.400000000000003,
+        "experiment": "inclination",
+        "magLatitudeDeg": -2.067360542951286e-14,
+        "magLongitudeDeg": -5.834354431109746e-14,
+        "inclinationDeg": -4.254627997393774e-14,
+        "fieldRelative": [
+          0.06567323533555859,
+          0.35755428127137456,
+          -0.025539591519383502
+        ]
+      },
+      {
+        "id": "ce74d4e9-f5ac-49b3-b1af-28eb5ab8f7bc",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 12051,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -3.954856151461879,
+          0,
+          -5.158402157765924
+        ],
+        "radiusRE": 6.5,
+        "experiment": "pressure",
+        "pressureLevel": "normal",
+        "boundaryRE": 7,
+        "boundaryRegion": "inside",
+        "sunDirection": [
+          -0.6084394079172122,
+          0,
+          -0.793600331963988
+        ],
+        "comparisonId": "85bcc948-6078-4a79-ace4-51646211cfc4"
+      }
+    ],
+    "projectionBefore": [
+      [
+        155.12,
+        259
+      ],
+      [
+        42.62,
+        259
+      ]
+    ],
+    "projectionAfter": [
+      [
+        155.12,
+        259
+      ],
+      [
+        42.62,
+        259
+      ]
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "errors": [],
+    "layout": {
+      "rail": [
+        257,
+        130,
+        126,
+        299.5625,
+        298,
+        298
+      ],
+      "panel": [
+        73,
+        571.625,
+        310,
+        115.375,
+        113,
+        113
+      ],
+      "pilot": [
+        8,
+        744,
+        140,
+        92,
+        92,
+        92
+      ],
+      "nav": [
+        7,
+        130,
+        170,
+        52,
+        50,
+        50
+      ],
+      "summary": [
+        80,
+        609.0625,
+        188.875,
+        15.9375,
+        16,
+        16
+      ],
+      "scroll": 390
+    },
+    "saved": [
+      {
+        "id": "40145a88-9ea3-409c-9c3a-0b8eb657cb40",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 32548,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_north",
+        "shipRE": [
+          0.20465850721150147,
+          1.1142518725959458,
+          0.8225312515901066
+        ],
+        "radiusRE": 1.3999999999999997,
+        "experiment": "inclination",
+        "magLatitudeDeg": 50,
+        "magLongitudeDeg": 7.431181733581229e-14,
+        "inclinationDeg": 67.23952372538336,
+        "fieldRelative": [
+          -0.05675818296910265,
+          -0.3090167739428882,
+          -0.5175966728700973
+        ]
+      },
+      {
+        "id": "521ea50d-2eff-43b3-87c9-fac383940a9c",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 27143,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -3.954856151461879,
+          0,
+          -5.158402157765924
+        ],
+        "radiusRE": 6.5,
+        "experiment": "pressure",
+        "pressureLevel": "normal",
+        "boundaryRE": 7,
+        "boundaryRegion": "inside",
+        "sunDirection": [
+          -0.6084394079172122,
+          0,
+          -0.793600331963988
+        ],
+        "comparisonId": "d895aab1-4c0b-478e-a443-56ff74fd325f"
+      },
+      {
+        "id": "6965ca9d-15d0-498c-aea6-ef955723ac64",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 28587,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_equator",
+        "shipRE": [
+          0.017724243605975687,
+          0.09649865963254217,
+          1.3965578612709635
+        ],
+        "radiusRE": 1.400000000000003,
+        "experiment": "inclination",
+        "magLatitudeDeg": -2.067360542951286e-14,
+        "magLongitudeDeg": -5.834354431109746e-14,
+        "inclinationDeg": -4.254627997393774e-14,
+        "fieldRelative": [
+          0.06567323533555859,
+          0.35755428127137456,
+          -0.025539591519383502
+        ]
+      },
+      {
+        "id": "ab2ddd06-1b58-4956-b547-255a8019fada",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 33406,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -3.954856151461879,
+          0,
+          -5.158402157765924
+        ],
+        "radiusRE": 6.5,
+        "experiment": "pressure",
+        "pressureLevel": "high",
+        "boundaryRE": 6,
+        "boundaryRegion": "outside",
+        "sunDirection": [
+          -0.6084394079172122,
+          0,
+          -0.793600331963988
+        ],
+        "comparisonId": "d895aab1-4c0b-478e-a443-56ff74fd325f"
+      }
+    ],
+    "projectionBefore": [
+      [
+        212.33,
+        387
+      ],
+      [
+        56.08,
+        387
+      ]
+    ],
+    "projectionAfter": [
+      [
+        212.33,
+        387
+      ],
+      [
+        56.08,
+        387
+      ]
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "errors": [],
+    "layout": {
+      "rail": [
+        531,
+        64,
+        304,
+        124.796875,
+        186,
+        123
+      ],
+      "panel": [
+        531,
+        191.796875,
+        304,
+        132.203125,
+        130,
+        130
+      ],
+      "pilot": [
+        387.515625,
+        342,
+        284,
+        44,
+        44,
+        44
+      ],
+      "nav": [
+        9,
+        64,
+        154,
+        260,
+        386,
+        258
+      ],
+      "summary": [
+        537,
+        227.984375,
+        195.90625,
+        15.9375,
+        16,
+        16
+      ],
+      "scroll": 844
+    },
+    "saved": [
+      {
+        "id": "103ae77c-f29b-4d95-af30-b1c909bd0e59",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 15127,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -3.954856151461879,
+          0,
+          -5.158402157765924
+        ],
+        "radiusRE": 6.5,
+        "experiment": "pressure",
+        "pressureLevel": "normal",
+        "boundaryRE": 7,
+        "boundaryRegion": "inside",
+        "sunDirection": [
+          -0.6084394079172122,
+          0,
+          -0.793600331963988
+        ],
+        "comparisonId": "3ca96ea7-be62-4537-ad22-c9c2ab11fb46"
+      },
+      {
+        "id": "377ccf4c-8fb0-47cb-8f97-84f64c1b4754",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 16170,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_pressure",
+        "shipRE": [
+          -3.954856151461879,
+          0,
+          -5.158402157765924
+        ],
+        "radiusRE": 6.5,
+        "experiment": "pressure",
+        "pressureLevel": "high",
+        "boundaryRE": 6,
+        "boundaryRegion": "outside",
+        "sunDirection": [
+          -0.6084394079172122,
+          0,
+          -0.793600331963988
+        ],
+        "comparisonId": "3ca96ea7-be62-4537-ad22-c9c2ab11fb46"
+      },
+      {
+        "id": "8d948a9d-8ee4-497c-a5b1-371825f3122e",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 27514,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_north",
+        "shipRE": [
+          0.20465850721150147,
+          1.1142518725959458,
+          0.8225312515901066
+        ],
+        "radiusRE": 1.3999999999999997,
+        "experiment": "inclination",
+        "magLatitudeDeg": 50,
+        "magLongitudeDeg": 7.431181733581229e-14,
+        "inclinationDeg": 67.23952372538336,
+        "fieldRelative": [
+          -0.05675818296910265,
+          -0.3090167739428882,
+          -0.5175966728700973
+        ]
+      },
+      {
+        "id": "a9f1a985-134c-46e1-823b-9e06552db980",
+        "kind": "education_model",
+        "view": "flight",
+        "photoBytes": 24961,
+        "modelVersion": "earth-mag-lesson-v1",
+        "siteId": "mag_equator",
+        "shipRE": [
+          0.017724243605975687,
+          0.09649865963254217,
+          1.3965578612709635
+        ],
+        "radiusRE": 1.400000000000003,
+        "experiment": "inclination",
+        "magLatitudeDeg": -2.067360542951286e-14,
+        "magLongitudeDeg": -5.834354431109746e-14,
+        "inclinationDeg": -4.254627997393774e-14,
+        "fieldRelative": [
+          0.06567323533555859,
+          0.35755428127137456,
+          -0.025539591519383502
+        ]
+      }
+    ],
+    "projectionBefore": [
+      [
+        331.88,
+        195
+      ],
+      [
+        227.06,
+        195
+      ]
+    ],
+    "projectionAfter": [
+      [
+        331.88,
+        195
+      ],
+      [
+        227.06,
+        195
+      ]
+    ]
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-02T09:02:24.611Z",
+  "url": "http://127.0.0.1:4188",
+  "browser": "158.0.8127.0",
+  "results": {
+    "mission": {
+      "durationMs": 30453,
+      "outcome": {
+        "instruments": 7,
+        "records": 13,
+        "conclusions": [
+          "gravity",
+          "ice",
+          "io",
+          "magnetosphere",
+          "rings"
+        ],
+        "sourcesAtCapture": true,
+        "spectrumInterpretation": true,
+        "particleSamples": 30,
+        "persistenceAfterReload": true
+      }
+    },
+    "webgl": {
+      "durationMs": 32728,
+      "outcome": {
+        "photoSize": 978761,
+        "realWebGL": true,
+        "instrumentModels": 7,
+        "globalAndLocalField": true,
+        "realHypothesisDurationMs": 6304,
+        "realHypothesisPhotoSize": 563664,
+        "fetchedModels": [
+          "saturn_ring_scene.glb",
+          "optical_camera.glb",
+          "thermal_imager.glb",
+          "radar_altimeter.glb",
+          "spectrometer.glb",
+          "magnetometer.glb",
+          "particle_detector.glb",
+          "gravity_explorer.glb",
+          "earth_magnetosphere.glb",
+          "europa_globe.glb",
+          "jupiter_optical_globe.glb",
+          "europa_hypothesis_plume.glb"
+        ]
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

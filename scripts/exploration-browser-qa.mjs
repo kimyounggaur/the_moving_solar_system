@@ -47,7 +47,7 @@ const visible = locator => locator.waitFor({ state: 'visible', timeout: 20000 })
 const hidden = locator => locator.waitFor({ state: 'hidden', timeout: 20000 });
 async function screenshot(page, name) { await page.screenshot({ path: `${output}/${name}.png`, animations: 'disabled' }); }
 
-async function fresh({ width = 1280, height = 800, fallback = true, mobile = false, blocked = false } = {}) {
+async function fresh({ width = 1280, height = 800, fallback = true, mobile = false, blocked = false, diagnostics = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [];
@@ -59,6 +59,28 @@ async function fresh({ width = 1280, height = 800, fallback = true, mobile = fal
       if (!response.ok() && response.status() >= 400) failedResponses.push({ url: response.url(), status: response.status() });
       else if (response.ok() && response.url().endsWith('.glb')) models.add(response.url().split('/').pop());
     }
+  });
+  if (diagnostics) await page.addInitScript(() => {
+    const counts = new WeakMap();
+    for (const name of ['Buffer', 'Texture', 'Program', 'VertexArray', 'Framebuffer']) {
+      const prototype = WebGL2RenderingContext.prototype;
+      const create = prototype['create' + name], remove = prototype['delete' + name];
+      if (!create || !remove) continue;
+      prototype['create' + name] = function (...args) {
+        const object = create.apply(this, args);
+        if (object && this.canvas.classList.contains('exploration-canvas')) {
+          const current = counts.get(this.canvas) ?? {};
+          (current[name] ??= new Set()).add(object);
+          counts.set(this.canvas, current);
+        }
+        return object;
+      };
+      prototype['delete' + name] = function (object) {
+        counts.get(this.canvas)?.[name]?.delete(object);
+        return remove.call(this, object);
+      };
+    }
+    window.__earthQACounts = () => Object.fromEntries(Object.entries(counts.get(document.querySelector('.exploration-canvas')) ?? {}).map(([key, value])=>[key,value.size]));
   });
   if (fallback || blocked) await page.addInitScript(({ fallback, blocked }) => {
     if (fallback) {
@@ -454,12 +476,154 @@ async function storage({ page }) {
   return { sessionFallback: true, retryAction: true, metadataOnlyAction: true };
 }
 
-const checks = { assets, mission, controls, hypothesis, mobile, webgl, storage, 'webgl-mobile': test => mobile(test, true), 'webgl-instruments': webglInstruments };
+async function earthLesson({page}, fallback = true) {
+  await enter(page, fallback);
+  await target(page).selectOption('earth');
+  await chooseTool(page, 'magnetometer');
+  const byId = id => page.getByTestId(id);
+  await byId('earth-lesson-enter').click();
+  await byId('earth-lesson-equator').click();
+  await enabled(scanButton(page));
+  await byId('earth-lesson-trace').click();
+  await enabled(scanButton(page));
+  await screenshot(page, 'earth-equator');
+  const global = byId('earth-lesson-global');
+  if(await global.getAttribute('aria-pressed')!=='true') await global.click();
+  await hasAttr(byId('camera-4'), 'aria-pressed', 'true');
+  await screenshot(page, 'earth-trace-global');
+  await global.click();
+  await enabled(scanButton(page));
+  await acquire(page);
+  await byId('earth-lesson-north').click();
+  await enabled(scanButton(page));
+  await acquire(page);
+  await screenshot(page, 'earth-north');
+  await byId('earth-lesson-pressure').click();
+  await byId('earth-pressure-normal').click();
+  await enabled(scanButton(page));
+  await acquire(page);
+  await screenshot(page, 'earth-pressure-normal');
+  const canvas=page.locator('.exploration-canvas');
+  const projection=async()=>fallback?null:Promise.all(['data-magnetic-earth-px','data-magnetic-ship-px'].map(async attr=>(await canvas.getAttribute(attr))?.split(',').map(Number)));
+  const beforeProjection=await projection();
+  await byId('earth-pressure-high').click();
+  await enabled(scanButton(page));
+  await acquire(page);
+  await screenshot(page, 'earth-pressure-high');
+  const afterProjection=await projection();
+  if(!fallback) {
+    for(let i=0;i<2;i++) {
+      assert.equal(beforeProjection[i]?.length,2);
+      assert.equal(afterProjection[i]?.length,2);
+      assert.ok(Math.hypot(...afterProjection[i].map((v,j)=>v-beforeProjection[i][j]))<=1,'Pressure comparison camera moved');
+    }
+  }
+  const saved = (await rows(page)).filter(r=>r.measurement.earthMagnetic);
+  assert.equal(saved.length,4);
+  const equator=saved.find(r=>r.measurement.earthMagnetic.siteId==='mag_equator');
+  const north=saved.find(r=>r.measurement.earthMagnetic.siteId==='mag_north');
+  const normal=saved.find(r=>r.measurement.earthMagnetic.pressureLevel==='normal');
+  const high=saved.find(r=>r.measurement.earthMagnetic.pressureLevel==='high');
+  assert.ok(equator&&north&&normal&&high);
+  const e=equator.measurement.earthMagnetic, n=north.measurement.earthMagnetic, a=normal.measurement.earthMagnetic, b=high.measurement.earthMagnetic;
+  assert.ok(Math.abs(e.inclinationDeg)<.2 && Math.abs(n.inclinationDeg-67.2395)<.2);
+  for(const record of [e,n]) assert.ok(Math.abs(record.radiusRE-1.4)<.01);
+  for(const record of [a,b]) assert.ok(Math.abs(record.radiusRE-6.5)<.01);
+  assert.equal(a.boundaryRegion,'inside'); assert.equal(b.boundaryRegion,'outside');
+  assert.ok(Math.abs(a.boundaryRE-7)<.001 && Math.abs(b.boundaryRE-6)<.001);
+  assert.equal(a.comparisonId,b.comparisonId);
+  assert.ok(saved.every(r=>r.measurement.kind==='education_model' && r.world.viewKind===(fallback?'fixed':'flight')));
+  if(!fallback) assert.ok(saved.every(r=>r.photoSize>0));
+  await byId('earth-lesson-exit').click();
+  await result(page).getByRole('button', { name: '관측일지', exact: true }).click();
+  const dialog=byId('journal-dialog');
+  await dialog.getByRole('button',{name:'관측 미션',exact:true}).click();
+  for(const [id, pair, cards] of [
+    ['earth-inclination',[equator,north],['mag_equator','mag_north']],
+    ['earth-pressure',[normal,high],['normal','high']],
+  ]) {
+    await dialog.getByTestId('mission-'+id).click();
+    for (const row of pair) if(!await dialog.getByTestId('mission-pick-'+row.id).isChecked()) await dialog.getByTestId('mission-pick-'+row.id).check();
+    await hasText(dialog.locator('.journal-verdict'),'두 기록을 근거로 사용할 수 있어요.');
+    for (const card of cards) await visible(byId('magnetic-card-'+card));
+    await screenshot(page,id+'-compare');
+    await dialog.getByTestId('mission-answer-'+(id==='earth-pressure'?1:0)).check();
+    await dialog.getByRole('textbox',{name:'관측한 근거로 설명하기'}).fill('동일한 거리에서 측정값을 비교했어요.');
+    await dialog.getByTestId('mission-submit').click();
+    await contains(dialog.locator('.journal-mission').getByRole('status'),'근거와 결론을 저장했어요.');
+    await dialog.getByRole('button',{name:'일지로',exact:true}).click();
+  }
+  await page.reload(); await startOriginal(page); await enter(page,fallback);
+  const reloaded=await rows(page);
+  assert.deepEqual(reloaded.map(r=>r.id).sort(),saved.map(r=>r.id).sort());
+  assert.equal((await rows(page,'conclusions')).filter(r=>r.completed).length,2);
+  await screen(page).getByRole('button',{name:'기존 탐험으로 복귀',exact:true}).click();
+  await visible(entry(page));
+  return {records:saved.map(r=>({id:r.id,viewKind:r.world.viewKind,photoBytes:r.photoSize,measurement:r.measurement.earthMagnetic})),comparisons:2,beforeProjection,afterProjection,persistenceAfterReload:true,returned:true};
+}
+
+async function earthPerformance({page}) {
+  await enter(page,false);
+  await target(page).selectOption('earth');
+  await chooseTool(page,'magnetometer');
+  const id=name=>page.getByTestId(name);
+  await id('earth-lesson-enter').click();
+  await id('earth-lesson-equator').click();
+  await enabled(scanButton(page));
+  const trace=id('earth-lesson-trace');
+  const global=id('earth-lesson-global');
+  if(await global.getAttribute('aria-pressed')!=='true') await global.click();
+  const toggle=async on=>{
+    if ((await trace.getAttribute('aria-pressed')==='true')!==on) await trace.click();
+    await page.waitForTimeout(350);
+  };
+  await toggle(true); await toggle(false);
+  const before=await page.evaluate(()=>window.__earthQACounts());
+  for(let i=0;i<20;i++){await toggle(true);await toggle(false);}
+  const after=await page.evaluate(()=>window.__earthQACounts());
+  assert.deepEqual(after,before,'Repeated trace toggle leaked WebGL resources');
+  async function leaveAndEnter(){
+    await id('earth-lesson-exit').click();
+    await id('earth-lesson-enter').click();
+    await id('earth-lesson-equator').click();
+    await enabled(scanButton(page));
+    if(await global.getAttribute('aria-pressed')!=='true') await global.click();
+    await toggle(true);
+    await toggle(false);
+  }
+  await leaveAndEnter();
+  const entryBefore=await page.evaluate(()=>window.__earthQACounts());
+  for(let i=0;i<20;i++)await leaveAndEnter();
+  const entryAfter=await page.evaluate(()=>window.__earthQACounts());
+  assert.deepEqual(entryAfter,entryBefore,'Repeated lesson entry leaked WebGL resources');
+  const block=()=>page.evaluate(()=>new Promise(resolve=>{
+    let start,last,values=[];
+    const sample=time=>{
+      start??=time;
+      if(last!==undefined)values.push(time-last);
+      last=time;
+      if(time-start<30000)requestAnimationFrame(sample);
+      else {
+        values.sort((a,b)=>a-b);
+        resolve({frames:values.length,p95:values[Math.floor(values.length*.95)],median:values[Math.floor(values.length*.5)]});
+      }
+    };requestAnimationFrame(sample);
+  }));
+  const trials=[];
+  for(let i=0;i<3;i++){
+    await toggle(false);const baseline=await block();
+    await toggle(true);const active=await block();
+    trials.push({baseline,active,p95Delta:active.p95-baseline.p95});
+  }
+  const goal=trials.every(t=>t.p95Delta<=3);
+  return {repeatedToggles:20,before,after,repeatedEntries:20,entryBefore,entryAfter,trials,goal,measurement:'browser RAF interval; software renderer and desktop emulation'};
+}
+const checks = { assets, mission, controls, hypothesis, mobile, webgl, storage, 'webgl-mobile': test => mobile(test, true), 'webgl-instruments': webglInstruments, 'earth-lesson': earthLesson, 'webgl-earth-lesson': test=>earthLesson(test,false),'webgl-earth-perf':earthPerformance };
 for (const name of sections) {
   let test;
   try {
     const started = Date.now();
-    test = await fresh({ fallback: !name.startsWith('webgl'), mobile: name.endsWith('mobile'), blocked: name === 'storage' });
+    test = await fresh({ fallback: !name.startsWith('webgl'), mobile: name.endsWith('mobile'), blocked: name === 'storage',diagnostics:name==='webgl-earth-perf' });
     const outcome = await checks[name](test);
     assert.deepEqual(test.errors, [], 'Page errors');
     assert.deepEqual(test.failedResponses, [], 'Failed exploration assets');

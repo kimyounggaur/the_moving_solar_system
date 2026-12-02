@@ -5,12 +5,16 @@ import { JOURNAL_LABELS as T } from './journal-texts';
 import { isSessionObservation, linkObservationSource, listConclusions, retryObservation, saveConclusion, updateObservationNote } from './journal';
 import type { MissionConclusion } from './journal';
 import { MISSIONS, missionEvidence, validateMission } from './missions';
-import type { MissionId, Observation } from './types';
+import { isMagneticMission, magneticObservationAction, orderedMagneticRecords, suggestedMagneticRecords } from './earthMagneticComparison';
+import type { BoundaryRegion, MissionId, Observation, PressureLevel } from './types';
 import './journal.css';
 
-type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: string, note: string) => void | Promise<void>; onReload: () => void | Promise<void> };
+type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel) => void;
+type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: string, note: string) => void | Promise<void>; onReload: () => void | Promise<void>;
+  initialMission?: MissionId | null; comparisonId?:string; onObserve?: Observe };
 
 function featureName(record: Observation) {
+  if (record.measurement?.earthMagnetic && record.measurement.earthMagnetic.siteId===null) return '자유 관측';
   return getFeature(record.bodyId, record.featureId)?.name ?? record.featureId ?? T.dataUnknown;
 }
 function place(record: Observation) {
@@ -36,6 +40,60 @@ function Photo({ record }: { record: Observation }) {
     : <span className="journal-missing">{T.noPhoto}</span>;
 }
 
+const regionNames: Record<BoundaryRegion,string> = {inside:'경계 안쪽',edge:'경계 부근',outside:'경계 바깥쪽'};
+function fixed(value: number, places:number) {
+  return Number.isFinite(value) ? (Math.abs(value)<.5*10**(-places)?0:value).toFixed(places) : T.dataUnknown;
+}
+
+function MagneticCard({record}:{record:Observation}) {
+  const m=record.measurement?.earthMagnetic;
+  if (!m || !Number.isFinite(m.radiusRE)) return null;
+  if (m.experiment==='inclination') {
+    const theta=m.inclinationDeg*Math.PI/180;
+    if (!Number.isFinite(theta)) return null;
+    const dx=46*Math.cos(theta), dy=46*Math.sin(theta);
+    const endX=80+dx,endY=68+dy;
+    const backX=endX-8*Math.cos(theta),backY=endY-8*Math.sin(theta);
+    const title=m.siteId==='mag_north'?'북반구 고위도':m.siteId==='mag_equator'?'자기 적도':'자유 관측';
+    return <div className="magnetic-card-data" data-testid={'magnetic-card-'+(m.siteId??'free')}>
+      <svg viewBox="0 0 160 126" aria-label={title+'의 현지 수평과 바늘'}>
+        <line x1="18" x2="142" y1="68" y2="68" stroke="#d3dce4" strokeWidth="1.5"/>
+        <text x="18" y="57" fill="#d3dce4">이 지점의 수평</text>
+        <line x1="80" x2={endX} y1="68" y2={endY} stroke="#9ce7ff" strokeWidth="2.5" strokeLinecap="round"/>
+        <polygon points={`${endX},${endY} ${backX-4*Math.sin(theta)},${backY+4*Math.cos(theta)} ${backX+4*Math.sin(theta)},${backY-4*Math.cos(theta)}`} fill="#9ce7ff"/>
+        <circle cx="80" cy="68" r="3" fill="#eff6fb"/>
+        <text x="18" y="113" fill="#b8c6d4">↓ 지구 중심</text>
+      </svg>
+      <dl className="journal-values">
+        <dt>자기위도</dt><dd>{fixed(m.magLatitudeDeg,1)}°</dd>
+        <dt>중심 거리</dt><dd>{fixed(m.radiusRE,2)} R_E</dd>
+        <dt>복각</dt><dd>{m.inclinationDeg>0.05?'아래 ':m.inclinationDeg<-.05?'위 ':''}{fixed(Math.abs(m.inclinationDeg),1)}°</dd>
+      </dl>
+      <small>교육용 자기장 모형 · {record.world.viewKind==='fixed'?T.fixedView:T.flightView}</small>
+    </div>;
+  }
+  if (!Number.isFinite(m.boundaryRE)) return null;
+  const unit=14, earthX=142, markerX=earthX-m.radiusRE*unit, edgeX=earthX-m.boundaryRE*unit;
+  return <div className="magnetic-card-data" data-testid={'magnetic-card-'+m.pressureLevel}>
+    <svg viewBox="0 0 160 126" aria-label={(m.pressureLevel==='normal'?'보통':'높은')+' 압력의 경계와 우주선 위치'}>
+      <text x="8" y="18" fill="#f1cc83">태양 쪽 →</text>
+      <path d={`M ${edgeX+14} 24 Q ${edgeX} 40 ${edgeX} 64 Q ${edgeX} 88 ${edgeX+14} 104`} fill="none" stroke="#9ce7ff" strokeWidth="2"/>
+      <path d="M 10 44 h 10 m -4 -3 l 4 3 -4 3 M 10 84 h 10 m -4 -3 l 4 3 -4 3" fill="none" stroke="#f1cc83" strokeWidth="1.5"/>
+      <circle cx={earthX} cy="64" r={unit*.9} fill="#467da7"/>
+      <text x={earthX} y="92" textAnchor="middle" fill="#d3dce4">지구</text>
+      <path d={`M ${markerX} 59 l 5 5 -5 5 -5 -5 z`} fill="#fff" stroke="#172b38" strokeWidth=".8"/>
+      <text x="78" y="119" textAnchor="middle" fill="#d3dce4">{regionNames[m.boundaryRegion]}</text>
+    </svg>
+    <dl className="journal-values">
+      <dt>압력</dt><dd>{m.pressureLevel==='normal'?'보통':'높음'}</dd>
+      <dt>우주선 중심 거리</dt><dd>{fixed(m.radiusRE,2)} R_E</dd>
+      <dt>경계 중심 거리</dt><dd>{fixed(m.boundaryRE,2)} R_E</dd>
+      <dt>상태</dt><dd>{regionNames[m.boundaryRegion]}</dd>
+    </dl>
+    <small>교육용 경계 모형 · {record.world.viewKind==='fixed'?T.fixedView:T.flightView}</small>
+  </div>;
+}
+
 function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'onSaveNote'> & {record: Observation}) {
   const [note, setNote] = useState(record.note ?? '');
   const [message, setMessage] = useState('');
@@ -55,6 +113,7 @@ function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'o
     <h3>{place(record)}</h3>
     <p className="journal-meta">{T.instrumentNames[record.instrument]} · {T.kinds[m?.kind] ?? T.dataUnknown}</p>
     {(record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    {m?.earthMagnetic && <MagneticCard record={record}/>}
     <dl className="journal-values">
       <dt>{T.viewKind}</dt><dd>{record.world?.viewKind === 'fixed' ? T.fixedView : record.world?.viewKind === 'flight' ? T.flightView : T.dataUnknown}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
@@ -90,19 +149,34 @@ function RecordDetail({ record, onReload, onSaveNote }: Pick<Props,'onReload'|'o
   </article>;
 }
 
-function MissionWork({ records, id, previous, onSubmitted, onDetail }: {
+function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, comparisonId, direct }: {
   records: Observation[]; id: MissionId; previous?: MissionConclusion;
   onSubmitted: (result: MissionConclusion) => void; onDetail: (id:string) => void;
+  onObserve?: Observe; comparisonId?: string; direct?: boolean;
 }) {
   const mission = MISSIONS.find(m=>m.id===id)!;
-  const [picked, setPicked] = useState<string[]>(previous?.recordIds ?? []);
-  const [answer, setAnswer] = useState<number|null>(previous?.answer ?? null);
-  const [explanation, setExplanation] = useState(previous?.explanation ?? '');
+  const magnetic = isMagneticMission(id);
+  const previousPair = previous && (!direct || !magnetic);
+  const [picked, setPicked] = useState<string[]>(previousPair ? previous.recordIds : magnetic ? suggestedMagneticRecords(id,records,comparisonId) : []);
+  const [answer, setAnswer] = useState<number|null>(previousPair ? previous.answer : null);
+  const [explanation, setExplanation] = useState(previousPair ? previous.explanation : '');
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
+  const edited = useRef(false);
+  useEffect(()=>{
+    // A fresh page may load observations after the journal itself opens.
+    if (magnetic && !previousPair && !edited.current) setPicked(suggestedMagneticRecords(id,records,comparisonId));
+  },[id,magnetic,previousPair,records,comparisonId]);
   const selected = picked.map(key => records.find(r => r.id===key)).filter((r):r is Observation => Boolean(r));
   const evidence = missionEvidence(id,selected);
+  const displayed = magnetic ? orderedMagneticRecords(selected) : selected;
+  const candidates = magnetic ? records.filter(r => r.measurement?.earthMagnetic?.experiment===(id==='earth-inclination'?'inclination':'pressure')) : records;
+  const currentSessionRecords=magnetic&&id==='earth-pressure'
+    ? selected.filter(r=>r.measurement.earthMagnetic?.experiment==='pressure'&&r.measurement.earthMagnetic.comparisonId===comparisonId)
+    : selected;
+  const action = magnetic && !evidence.ok ? magneticObservationAction(id,currentSessionRecords) : null;
   function select(recordId: string) {
+    edited.current=true;
     setStatus('');
     setPicked(list => list.includes(recordId) ? list.filter(k=>k!==recordId) : [...list,recordId]);
   }
@@ -124,39 +198,44 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail }: {
       <ul>{previous.recordIds.map(recordId => { const r=records.find(item=>item.id===recordId); return <li key={recordId}>{r ? <button type="button" onClick={()=>onDetail(recordId)}>{place(r)}</button> : T.dataUnknown}</li>; })}</ul>
     </details>}
     <fieldset><legend>{T.choose}</legend>
-      {records.length===0 && <p>{T.noRecords}</p>}
-      <div className="journal-picks">{records.map(r=><label key={r.id}>
+      {candidates.length===0 && <p>{T.noRecords}</p>}
+      <div className="journal-picks">{candidates.map(r=><label key={r.id}>
         <input data-testid={'mission-pick-'+r.id} type="checkbox" checked={picked.includes(r.id)} disabled={saving || (!picked.includes(r.id) && selected.length>=2)} onChange={()=>select(r.id)}/>
         <span>{place(r)}<small>{T.instrumentNames[r.instrument]} · {date(r.createdAt)}</small></span>
       </label>)}</div>
     </fieldset>
-    {selected.length>0 && <div className="journal-comparison" aria-label={T.observationPair}>{selected.map(r=><div key={r.id}>
+    {displayed.length>0 && <div className="journal-comparison" aria-label={T.observationPair}>{displayed.map(r=><div key={r.id}>
       <strong>{place(r)}</strong>
+      <small>{date(r.createdAt)}</small>
+      {magnetic && <MagneticCard record={r}/>}
       {r.photo?.size ? <Photo record={r}/> : null}
-      <p>{r.measurement?.summary ?? T.dataUnknown}</p>
-      {r.measurement?.details?.map((part,i)=><small key={i}>{part.label} · {part.value}</small>)}
+      {!magnetic && <><p>{r.measurement?.summary ?? T.dataUnknown}</p>
+        {r.measurement?.details?.map((part,i)=><small key={i}>{part.label} · {part.value}</small>)}</>}
       <button type="button" onClick={()=>onDetail(r.id)}>{T.view}</button>
     </div>)}</div>}
     <p className="journal-verdict" aria-live="polite">{evidence.reason}</p>
+    {action && onObserve && <button type="button" data-testid="magnetic-observe" onClick={()=>onObserve(id,action.siteId,action.pressure)}>{
+      id==='earth-pressure'&&!comparisonId?'새 고정 관측에서 두 압력 기록 시작':action.label
+    }</button>}
     <fieldset disabled={!evidence.ok || saving}><legend>{T.chooseAnswer}</legend>
       {mission.options.map((option,i)=><label className="journal-option" key={option}>
-        <input data-testid={'mission-answer-'+i} type="radio" name={'exploration-answer-'+id} checked={answer===i} onChange={()=>{setAnswer(i);setStatus('');}}/>{option}
+        <input data-testid={'mission-answer-'+i} type="radio" name={'exploration-answer-'+id} checked={answer===i} onChange={()=>{edited.current=true;setAnswer(i);setStatus('');}}/>{option}
       </label>)}
-      <label>{T.explanation}<textarea value={explanation} maxLength={4000} onChange={e=>setExplanation(e.target.value)} placeholder={T.noteHint}/></label>
-      <small>{T.teacherPrompts}</small>
+      <label>{T.explanation}<textarea value={explanation} maxLength={4000} onChange={e=>{edited.current=true;setExplanation(e.target.value)}} placeholder={T.noteHint}/></label>
+      <small>{magnetic?T.magneticPrompts:T.teacherPrompts}</small>
     </fieldset>
     <button data-testid="mission-submit" type="button" disabled={!evidence.ok || answer===null || !explanation.trim() || saving} onClick={()=>void submit()}>{T.submit}</button>
     <p role="status">{status}</p>
   </section>;
 }
 
-export function JournalPanel({ records, onClose, onSaveNote, onReload }: Props) {
+export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMission, comparisonId, onObserve }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const [detailId,setDetailId] = useState<string|null>(null);
-  const [missionId,setMissionId] = useState<MissionId|null>(null);
-  const [missionView,setMissionView] = useState(false);
+  const [missionId,setMissionId] = useState<MissionId|null>(initialMission??null);
+  const [missionView,setMissionView] = useState(Boolean(initialMission));
   const [conclusions,setConclusions] = useState<MissionConclusion[]>([]);
   const [ready,setReady] = useState(false);
   const detail = records.find(r=>r.id===detailId);
@@ -198,7 +277,7 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload }: Props) 
           <span className="journal-tag">{T.kinds[r.measurement?.kind] ?? T.dataUnknown}</span>
           {isSessionObservation(r.id) && <small>{T.memory}</small>}
         </button>)}
-      </div> : missionId && ready ? <MissionWork key={missionId} id={missionId} records={records} previous={conclusions.find(c=>c.id===missionId)}
+      </div> : missionId && ready ? <MissionWork key={missionId} id={missionId} records={records} previous={conclusions.find(c=>c.id===missionId)} direct={initialMission===missionId} comparisonId={comparisonId} onObserve={onObserve}
         onDetail={showDetail} onSubmitted={c=>setConclusions(items=>[...items.filter(item=>item.id!==c.id),c])}/>
         : <div className="journal-records">{MISSIONS.map(m=><button key={m.id} type="button" data-testid={'mission-'+m.id} onClick={()=>setMissionId(m.id)}>
           <strong>{m.title}</strong>{conclusions.some(c=>c.id===m.id&&c.completed) && <span className="journal-tag">{T.completed}</span>}
