@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-02T05:52:37.038Z",
+  "url": "http://127.0.0.1:4192",
+  "baseline": "http://127.0.0.1:4193",
+  "browser": "158.0.8127.0",
+  "results": {
+    "desktop": {
+      "clocks": [
+        {
+          "speed": 0,
+          "systemDelta": 0,
+          "localDelta": 0.9999999999999698
+        },
+        {
+          "speed": 4,
+          "systemDelta": 3.999999999999879,
+          "localDelta": 0.9999999999999645
+        }
+      ],
+      "orbit": [
+        {
+          "time": 1,
+          "planeError": 2.8796409701215e-16,
+          "saturnFacing": 1.0000000000000002,
+          "centerDistance": 1.5149999999999995
+        },
+        {
+          "time": 3.4,
+          "planeError": -2.7755575615628914e-17,
+          "saturnFacing": 1,
+          "centerDistance": 1.515
+        },
+        {
+          "time": 5.8,
+          "planeError": 1.1102230246251565e-16,
+          "saturnFacing": 1.0000000000000002,
+          "centerDistance": 1.5150000000000003
+        },
+        {
+          "time": 8.2,
+          "planeError": 8.326672684688674e-17,
+          "saturnFacing": 0.9999999999999998,
+          "centerDistance": 1.515
+        }
+      ],
+      "initial": {
+        "mode": "plume",
+        "localTime": 1.1668666666659424,
+        "paused": false,
+        "plume": {
+          "pointCount": 480,
+          "ribbonCount": 8,
+          "drawCalls": 2,
+          "lod": "detail",
+          "projectedRadius": 80.9118900528457
+        },
+        "eRing": null,
+        "interior": null,
+        "texture": {
+          "standard": true,
+          "detail": true,
+          "pending": false,
+          "error": null
+        }
+      },
+      "resumed": 1.1836333333303741,
+      "restoredMap": [
+        2048,
+        1024
+      ],
+      "ring": {
+        "visible": true,
+        "innerRadius": 1.44,
+        "centerRadius": 1.515,
+        "outerRadius": 2.05,
+        "demoActive": true,
+        "demoPlaying": true,
+        "elapsed": 2.9999999999999027,
+        "sampleCount": 96,
+        "returnCount": 32,
+        "disperseCount": 64,
+        "drawCalls": 2,
+        "geometryIds": [
+          66,
+          67
+        ],
+        "materialIds": [
+          69,
+          70
+        ]
+      },
+      "interior": {
+        "visible": true,
+        "radius": 0.015,
+        "layerRadii": {
+          "core": 0.6,
+          "ocean": 0.84,
+          "ice": 1
+        },
+        "drawCalls": 3,
+        "geometryIds": [
+          68,
+          69,
+          70
+        ],
+        "materialIds": [
+          71,
+          72,
+          73
+        ]
+      },
+      "plumeFrame": {
+        "calls": 4,
+        "triangles": 7296,
+        "memory": {
+          "geometries": 44,
+          "textures": 14
+        },
+        "programs": 16,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "ringFrame": {
+        "calls": 6,
+        "triangles": 18688,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 17,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "demoFrame": {
+        "calls": 7,
+        "triangles": 18688,
+        "memory": {
+          "geometries": 46,
+          "textures": 14
+        },
+        "programs": 18,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "interiorFrame": {
+        "calls": 4,
+        "triangles": 8392,
+        "memory": {
+          "geometries": 49,
+          "textures": 14
+        },
+        "programs": 20,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "returnsPreserved": true,
+      "directViewAndBodySelection": true
+    },
+    "regression": {
+      "cockpit": {
+        "calls": 14,
+        "triangles": 25984,
+        "memory": {
+          "geometries": 42,
+          "textures": 13
+        },
+        "programs": 13,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "mode": 1
+      },
+      "saturnClose": {
+        "calls": 9,
+        "triangles": 28172,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "cameraLocal": [
+          -1.1670749747263276,
+          0.08500000000000085,
+          -0.9026489161725855
+        ]
+      },
+      "titan": {
+        "calls": 6,
+        "triangles": 19584,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "earth": {
+        "calls": 6,
+        "triangles": 18154,
+        "memory": {
+          "geometries": 48,
+          "textures": 17
+        },
+        "programs": 19,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "wind": {
+        "calls": 16,
+        "triangles": 26244,
+        "memory": {
+          "geometries": 50,
+          "textures": 18
+        },
+        "programs": 19,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "drawCalls": 2,
+        "pointCount": 127
+      }
+    },
+    "baseline": {
+      "cockpit": {
+        "calls": 14,
+        "triangles": 25984,
+        "memory": {
+          "geometries": 42,
+          "textures": 13
+        },
+        "programs": 13,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "mode": 1
+      },
+      "saturnClose": {
+        "calls": 9,
+        "triangles": 28172,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "cameraLocal": [
+          -1.1670749747262583,
+          0.08499999999999375,
+          -0.902648916172716
+        ]
+      },
+      "titan": {
+        "calls": 3,
+        "triangles": 1536,
+        "memory": {
+          "geometries": 45,
+          "textures": 14
+        },
+        "programs": 15,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "earth": {
+        "calls": 6,
+        "triangles": 18154,
+        "memory": {
+          "geometries": 48,
+          "textures": 17
+        },
+        "programs": 19,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "wind": {
+        "calls": 16,
+        "triangles": 26244,
+        "memory": {
+          "geometries": 50,
+          "textures": 18
+        },
+        "programs": 19,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false,
+        "drawCalls": 2,
+        "pointCount": 127
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+    "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+    "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+    "No physical GPU completion time, Safari, or physical touch device benchmark."
+  ]
+}

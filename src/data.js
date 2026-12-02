@@ -203,7 +203,40 @@ BODIES.push({
 
 export const MOONS_MINOR = [
   { id: 'io', cn: '이오', of: 'jupiter', R: 0.26, D: 7.3, T: 3, tex: 'io' },
-  { id: 'europa', cn: '유로파', of: 'jupiter', R: 0.22, D: 8.2, T: 4, tex: 'europa' },
+  {
+    id: 'europa', cn: '유로파', of: 'jupiter', R: 0.22, D: 8.2, T: 4, tex: 'europa',
+    tidallyLocked: true, orbitPhase: 0, mapYaw: 0,
+    tiers: ['standard', 'high', 'ultra'], dia: '약 3,122 킬로미터',
+    brief: '밝은 얼음 표면에 길고 붉은 갈색 균열이 이어지는 목성의 위성입니다.',
+    intro: '유로파는 목성의 얼음 위성입니다. 밝은 얼음 표면에 길게 이어진 적갈색 균열과 능선이 보입니다. 얼음 아래에 액체 바다가 있을 가능성을 뒷받침하는 관측이 있습니다. 2019년에 발표된 연구는 유로파 상공의 수증기를 직접 검출했습니다. 개별 균열의 분출 여부와 위치·발생 빈도·규모는 아직 확인되지 않았습니다.',
+    facts: [
+      '공전 주기 · 약 3.55일',
+      '동주기 자전 · 평균적으로 같은 면을 목성에 향함',
+      '얼음 지형 · 밝은 표면과 적갈색 띠·균열',
+      '관측 사실 · 2019년 상공 수증기 검출 발표',
+      '가설 · 개별 분출 위치·빈도·규모·기원 미확인',
+      '표면 색과 천체 크기·거리·운동 시간은 설명을 위해 조정했습니다.',
+    ],
+    highlights: [
+      { id: 'default', title: '유로파 전체 보기', desc: '얼음으로 덮인 위성의 전체 모습을 관찰합니다.', camDir: 'default' },
+      { id: 'europa-fissures', title: '균열 따라 보기', desc: '목성을 배경으로 긴 얼음 균열을 따라 이동합니다.', camDir: 'europa-fissures' },
+      { id: 'europa-hypothesis', title: '분출 가설 알아보기', desc: '수증기 검출과 가능한 분출의 차이를 살펴봅니다.', camDir: 'europa-hypothesis' },
+    ],
+    sources: [
+      'NASA/JPL Galileo SSI·Voyager, USGS Astrogeology 전역 지도',
+      'I, Voyager / Charlie Whitfield (Apache 2.0) 지도 색 재구성, 앱에서 색·해상도 조정',
+      '남극 등 미관측 부분에는 실제 지형 자료가 부족합니다.',
+      '분출 위치·색·크기·재생 시간은 학습용 예시입니다.',
+    ],
+    more: [
+      { t: 'NASA · 유로파', u: 'https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/' },
+      { t: 'NASA · 수증기 검출 연구', u: 'https://science.nasa.gov/missions/europa-clipper/nasa-scientists-confirm-water-vapor-on-europa/' },
+      { t: 'NASA · 분출 가능성', u: 'https://www.nasa.gov/missions/are-water-plumes-spraying-from-europa-nasas-europa-clipper-is-on-the-case/' },
+      { t: 'USGS · 전역 관측 모자이크', u: 'https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m' },
+      { t: 'I, Voyager · 지도 원본 배포 및 출처', u: 'https://github.com/ivoyager/asset_downloads/releases/tag/v0.2.1' },
+      { t: '지도 라이선스 및 변경 사항', u: './assets/europa/NOTICE.txt' },
+    ],
+  },
   { id: 'ganymede', cn: '가니메데', of: 'jupiter', R: 0.38, D: 9.3, T: 6, tex: 'ganymede' },
   { id: 'callisto', cn: '칼리스토', of: 'jupiter', R: 0.34, D: 10.7, T: 9, tex: 'callisto' },
   { id: 'titan', cn: '타이탄', of: 'saturn', R: 0.36, D: 13.0, T: 10, tex: null },
