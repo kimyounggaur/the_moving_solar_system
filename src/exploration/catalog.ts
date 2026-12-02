@@ -29,6 +29,10 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('moon-facts','달 표면과 충돌구','NASA','https://science.nasa.gov/moon/','달의 충돌 지형을 설명하는 자료. 근접 에셋은 가상의 크레이터 단면이다.'),
   source('mercury-facts','수성의 낮과 밤','NASA','https://science.nasa.gov/mercury/','수성은 낮과 밤의 온도 차가 크다. 교육용 열화상은 상대 신호만 표시한다.'),
   source('neptune-facts','해왕성의 고리','NASA','https://science.nasa.gov/neptune/','해왕성의 희미한 고리와 고리 아크를 설명하는 자료.'),
+  source('mars-sunset-curiosity','큐리오시티가 촬영한 게일 분화구 일몰','NASA / JPL-Caltech / MSSS','https://science.nasa.gov/resource/sunset-sequence-in-mars-gale-crater/','실제 관측 사진 · 해 가까운 하늘의 푸른빛과 일몰 연속 장면.','public_observation','2015-04-15'),
+  source('mars-sunset-perseverance','퍼서비어런스가 관측한 옅은 일몰','NASA / JPL-Caltech / ASU','https://science.nasa.gov/resource/mastcam-zs-first-martian-sunset/','실제 관측 사진 · 대기 먼지가 적어 평소보다 색이 옅었던 사례.','public_observation','2021-11-09'),
+  source('mars-sunset-comparison','지구와 화성의 일몰 사진 비교','NASA APOD','https://science.nasa.gov/image-article/apod-2025-june-15-two-worlds-one-sun/','실제 일몰 사진을 같은 각도 범위로 비교한다.'),
+  source('sunset-scattering','대기와 하늘색의 원리','NASA Space Place','https://spaceplace.nasa.gov/blue-sky/en/','지구의 대기 분자와 화성의 미세 먼지에 의한 산란의 차이를 설명한다.','education_model'),
   source('mars-facts','화성의 표면색','NASA','https://science.nasa.gov/mars/','산화철이 많은 먼지는 화성의 붉은색에 기여한다. RGB 색만으로 특정 광물의 종류를 분광 측정할 수 없다.'),
   source('solar-wind','태양풍과 하전 입자의 흐름','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양에서 방출된 플라스마의 흐름. 앱의 상대 밀도와 상대 에너지 지수는 학습 모형이다.'),
 ].map(card=>[card.id,card]));

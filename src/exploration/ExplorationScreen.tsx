@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { FLIGHT_TEXT as T } from './flight-text';
 import { BODIES, BODY_BY_ID, DEFAULT_SETTINGS, getFeature, INSTRUMENTS } from './catalog';
@@ -10,7 +10,11 @@ import { listObservations, saveObservation } from './journal';
 import { createStaticController, staticImage } from './staticController';
 import { SCAN_MS, SITE_INSTRUMENTS, sameAcquisition } from './session';
 import type { Axes, CameraMode, FlightController, InstrumentId, Observation, Settings, WorldSample, MissionId, EarthLessonSettings } from './types';
+import { isMarsSunsetMeasurement, type MarsSunsetMeasurement } from './marsSunset';
 import './exploration.css';
+
+const MarsSunsetPanel=lazy(()=>import('./MarsSunsetPanel').then(module=>({default:module.MarsSunsetPanel})));
+const sunsetSources=['mars-sunset-curiosity','mars-sunset-perseverance','mars-sunset-comparison','sunset-scattering'] as const;
 
 type ScanStatus = 'ready' | 'scanning' | 'result' | 'saved';
 const moon = BODY_BY_ID.moon;
@@ -44,6 +48,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   const [settings,setSettings] = useState<Settings>({...DEFAULT_SETTINGS});
   const [paused,setPaused] = useState(false);
   const [journal,setJournal] = useState(false);
+  const [marsSunset,setMarsSunset] = useState(false);
+  const sunsetEntry=useRef<{world:WorldSample;settings:Settings}|null>(null);
+  const sunsetTrigger=useRef<HTMLElement|null>(null);
   const [journalMission,setJournalMission] = useState<MissionId|null>(null);
   const lessonEntry = useRef<{globalField:boolean;borrowedMode:CameraMode|null}|null>(null);
   const inclinationBeforePressure=useRef<{globalField:boolean;lesson:EarthLessonSettings}|null>(null);
@@ -142,7 +149,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||document.hidden);
+    next.setPaused(paused||journal||marsSunset||document.hidden);
+    next.setSuspended?.(marsSunset);
   });
 
   useEffect(() => {
@@ -177,20 +185,20 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||document.hidden);
-  },[paused,journal,fallback]);
+    controller.current?.setPaused(paused||journal||marsSunset||document.hidden);
+  },[paused,journal,marsSunset,fallback]);
   useEffect(()=>{
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||document.hidden);
+      controller.current?.setPaused(paused||journal||marsSunset||document.hidden);
     };
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('blur',releaseKeys);
     return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal]);
+  },[paused,journal,marsSunset]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -303,6 +311,42 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       hypothesisTimer.current=setTimeout(()=>{hypothesisTimer.current=undefined;setHypothesisPlaying(false);},6000);
     }
   }
+  function beginMarsSunset() {
+    const flight=controller.current;
+    if(!flight||body.id!=='mars'||instrument!=='optical'||saving.current||phase.current==='scanning')return;
+    releaseKeys();
+    sunsetEntry.current={world:flight.sample(),settings:{...settings}};
+    sunsetTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    flight.setSuspended?.(true);
+    setMarsSunset(true);
+  }
+  function endMarsSunset(openLog=false) {
+    if(saving.current)return;
+    sunsetEntry.current=null;
+    setMarsSunset(false);
+    const flight=controller.current;
+    flight?.setPaused(paused||openLog||document.hidden);
+    flight?.setSuspended?.(false);
+    if(openLog){openJournal();journalTrigger.current=sunsetTrigger.current;}
+    else requestAnimationFrame(()=>sunsetTrigger.current?.focus());
+  }
+  async function saveMarsSunset(data:MarsSunsetMeasurement,photo:Blob|undefined,id:string,viewKind:'webgl'|'2d') {
+    const entry=sunsetEntry.current;
+    if(!entry||!isMarsSunsetMeasurement(data)||saving.current)throw new Error('유효한 일몰 관측을 먼저 완료해 주세요.');
+    saving.current=true;
+    try{
+      const record:Observation={
+        id,createdAt:new Date().toISOString(),bodyId:'mars',featureId:'sunset',instrument:'optical',
+        world:{...entry.world,bodyId:'mars',featureId:'sunset',viewKind:viewKind==='webgl'?'flight':'fixed'},
+        settings:entry.settings,photo,evidenceIds:sunsetSources,
+        measurement:{kind:'education_model',title:'화성의 푸른 노을',summary:'화성에서 푸른빛이 가장 뚜렷했던 곳은 어디였나요? 두 행성의 같은 높이 하늘색을 비교해 보세요.',unit:'',labels:[],values:[],sourceIds:sunsetSources,
+          details:[{label:'태양 중심 고도',value:data.sunAltitudeDeg.toFixed(2)+'°'},{label:'관측 구분',value:'교육용 일몰 재현 · 화면색 sRGB'}],scenario:'mars_sunset_comparison',marsSunset:data}
+      };
+      const response=await saveObservation(record);
+      await reloadJournal();
+      return response;
+    }finally{saving.current=false;}
+  }
   function openJournal(mission:MissionId|null=null) {
     setJournalMission(mission);
     if (phase.current==='scanning') invalidate(T.cancelled);
@@ -341,7 +385,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
     releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function setInput(code:string,down:boolean) {
-    if (!keys[code]||pressureLocked)return;
+    if (!keys[code]||pressureLocked||sunsetEntry.current)return;
     if(down&&settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
     if(down)activeKeys.current.add(code);else activeKeys.current.delete(code);
     applyInput();
@@ -435,7 +479,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (journal) return;
+    if (journal||marsSunset) return;
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
     if(editable)return;
     if(event.key==='Escape'){
@@ -469,6 +513,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
   const preview=staticImage(body,world,settings,panel?instrument:null);
   const isTexture=preview.startsWith('/assets/system/tex/');
   return <main className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
+    <div className="exploration-flight-content" inert={marsSunset} aria-hidden={marsSunset||undefined} style={marsSunset?{visibility:'hidden'}:undefined}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
@@ -494,7 +539,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       <button ref={journalButton} onClick={()=>openJournal()}>{T.journal}</button>
     </div>}
     {panel&&<InstrumentPanel instrument={instrument} body={body} world={world} settings={settings} availability={can} status={status} progress={progress}
-      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
+      result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={closeTools} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/>}
     {hypothesisPlaying&&<span className="exploration-hypothesis" role="status">{T.hypothesis}</span>}
     {notice&&<div className="exploration-notice" role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
@@ -505,5 +550,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget }: { gl:b
       <details className="exploration-help"><summary>{T.options}</summary><p>{T.instruction}</p></details>
     </footer>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} comparisonId={settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined} onObserve={observeFromJournal}/>}
+    </div>
+    {marsSunset&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>착륙지를 준비하고 있어요.</p><button onClick={()=>endMarsSunset()}>비행으로 돌아가기</button></div>}>
+      <MarsSunsetPanel onExit={()=>endMarsSunset()} onJournal={()=>endMarsSunset(true)} onSave={saveMarsSunset} reducedMotion={reduced} forceFallback={fallback}/>
+    </Suspense>}
   </main>;
 }

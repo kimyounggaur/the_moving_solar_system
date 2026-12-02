@@ -1,0 +1,168 @@
+{
+  "320x568": {
+    "geometry": {
+      "doc": [
+        320,
+        320
+      ],
+      "panel": [
+        320,
+        568
+      ],
+      "scene": [
+        6,
+        91.125,
+        203,
+        353.640625
+      ],
+      "rail": [
+        214,
+        91.125,
+        100,
+        470.875,
+        580
+      ],
+      "markers": [
+        {
+          "id": "mars-sunset-marker-mars-near",
+          "inside": true,
+          "rect": [
+            65.765625,
+            157.5625,
+            44,
+            44
+          ]
+        },
+        {
+          "id": "mars-sunset-marker-mars-far",
+          "inside": true,
+          "rect": [
+            119.640625,
+            157.453125,
+            44,
+            44
+          ]
+        },
+        {
+          "id": "mars-sunset-marker-earth-near",
+          "inside": true,
+          "rect": [
+            65.765625,
+            334.5625,
+            44,
+            44
+          ]
+        },
+        {
+          "id": "mars-sunset-marker-earth-far",
+          "inside": true,
+          "rect": [
+            119.640625,
+            334.453125,
+            44,
+            44
+          ]
+        }
+      ],
+      "labels": [
+        [
+          "mars-sunset-view-mars",
+          13,
+          98.125
+        ],
+        [
+          "mars-sunset-view-earth",
+          13,
+          275.125
+        ]
+      ],
+      "view": "webgl",
+      "count": "2/2"
+    },
+    "errors": [],
+    "status": "관측 일지에 저장했어요.\n\n일지 열기\n실제 관측 사진"
+  },
+  "844x390": {
+    "geometry": {
+      "doc": [
+        844,
+        844
+      ],
+      "panel": [
+        844,
+        390
+      ],
+      "scene": [
+        7,
+        92.578125,
+        693,
+        199.84375
+      ],
+      "rail": [
+        705,
+        92.578125,
+        132,
+        292.421875,
+        596
+      ],
+      "markers": [
+        {
+          "id": "mars-sunset-marker-mars-near",
+          "inside": true,
+          "rect": [
+            124.234375,
+            170.484375,
+            44,
+            44
+          ]
+        },
+        {
+          "id": "mars-sunset-marker-mars-far",
+          "inside": true,
+          "rect": [
+            216.4375,
+            170.296875,
+            44,
+            44
+          ]
+        },
+        {
+          "id": "mars-sunset-marker-earth-near",
+          "inside": true,
+          "rect": [
+            470.234375,
+            170.484375,
+            44,
+            44
+          ]
+        },
+        {
+          "id": "mars-sunset-marker-earth-far",
+          "inside": true,
+          "rect": [
+            562.4375,
+            170.296875,
+            44,
+            44
+          ]
+        }
+      ],
+      "labels": [
+        [
+          "mars-sunset-view-mars",
+          14,
+          99.578125
+        ],
+        [
+          "mars-sunset-view-earth",
+          360,
+          99.578125
+        ]
+      ],
+      "view": "webgl",
+      "count": "2/2"
+    },
+    "errors": [],
+    "status": "관측 일지에 저장했어요.\n\n일지 열기\n실제 관측 사진"
+  }
+}

@@ -1,0 +1,931 @@
+{
+  "date": "2026-12-02T12:59:24.405Z",
+  "url": "http://127.0.0.1:4192",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl": {
+      "durationMs": 21397,
+      "outcome": {
+        "snapshots": [
+          {
+            "t": 0,
+            "altitude": 16,
+            "center": [
+              255,
+              248,
+              229
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              191,
+              169,
+              145
+            ]
+          },
+          {
+            "t": 0.75,
+            "altitude": 2.5,
+            "center": [
+              255,
+              248,
+              229
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              168,
+              191,
+              205
+            ]
+          },
+          {
+            "t": 0.875,
+            "altitude": 0.25,
+            "center": [
+              88,
+              78,
+              70
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              97,
+              85,
+              74
+            ]
+          },
+          {
+            "t": 1,
+            "altitude": -2,
+            "center": [
+              77,
+              55,
+              47
+            ],
+            "upper": [
+              79,
+              57,
+              49
+            ],
+            "lower": [
+              76,
+              53,
+              45
+            ]
+          },
+          {
+            "t": 0.75,
+            "altitude": 2.5,
+            "center": [
+              255,
+              248,
+              229
+            ],
+            "upper": [
+              255,
+              248,
+              229
+            ],
+            "lower": [
+              168,
+              191,
+              205
+            ]
+          }
+        ],
+        "blue": [
+          152,
+          176,
+          194
+        ],
+        "warm": [
+          190,
+          154,
+          116
+        ],
+        "layout": {
+          "stacked": false,
+          "vw": 515,
+          "vh": 579
+        },
+        "screenDeltas": [
+          {
+            "slot": "near",
+            "planet": "mars",
+            "actual": [
+              152,
+              176,
+              193
+            ],
+            "expected": [
+              151,
+              177,
+              194
+            ],
+            "delta": [
+              1,
+              -1,
+              -1
+            ]
+          },
+          {
+            "slot": "near",
+            "planet": "earth",
+            "actual": [
+              231,
+              162,
+              97
+            ],
+            "expected": [
+              231,
+              162,
+              96
+            ],
+            "delta": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "slot": "far",
+            "planet": "mars",
+            "actual": [
+              190,
+              154,
+              116
+            ],
+            "expected": [
+              190,
+              154,
+              116
+            ],
+            "delta": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "slot": "far",
+            "planet": "earth",
+            "actual": [
+              196,
+              162,
+              131
+            ],
+            "expected": [
+              196,
+              162,
+              131
+            ],
+            "delta": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "photoSize": 476271,
+        "oldRecords": 4,
+        "reopened": true,
+        "links": [
+          "https://science.nasa.gov/resource/sunset-sequence-in-mars-gale-crater/",
+          "https://science.nasa.gov/resource/mastcam-zs-first-martian-sunset/",
+          "https://science.nasa.gov/image-article/apod-2025-june-15-two-worlds-one-sun/"
+        ]
+      }
+    },
+    "fallback": {
+      "durationMs": 6180,
+      "outcome": {
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "photoSize": 431129,
+        "viewKind": "fixed"
+      }
+    },
+    "mobile": {
+      "durationMs": 12213,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "layout": {
+            "stacked": true,
+            "vw": 201,
+            "vh": 188
+          },
+          "photoSize": 476271,
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "rects": {
+            "panelWidth": 320,
+            "panelScrollWidth": 320,
+            "scene": {
+              "x": 6,
+              "y": 91.125,
+              "width": 203,
+              "height": 353.640625,
+              "top": 91.125,
+              "right": 209,
+              "bottom": 444.765625,
+              "left": 6
+            },
+            "rail": {
+              "x": 214,
+              "y": 91.125,
+              "width": 100,
+              "height": 470.875,
+              "top": 91.125,
+              "right": 314,
+              "bottom": 562,
+              "left": 214
+            },
+            "points": [
+              {
+                "x": 65.765625,
+                "y": 164.0625,
+                "width": 44,
+                "height": 44,
+                "top": 164.0625,
+                "right": 109.765625,
+                "bottom": 208.0625,
+                "left": 65.765625
+              },
+              {
+                "x": 119.640625,
+                "y": 163.953125,
+                "width": 44,
+                "height": 44,
+                "top": 163.953125,
+                "right": 163.640625,
+                "bottom": 207.953125,
+                "left": 119.640625
+              },
+              {
+                "x": 65.765625,
+                "y": 354.0625,
+                "width": 44,
+                "height": 44,
+                "top": 354.0625,
+                "right": 109.765625,
+                "bottom": 398.0625,
+                "left": 65.765625
+              },
+              {
+                "x": 119.640625,
+                "y": 353.953125,
+                "width": 44,
+                "height": 44,
+                "top": 353.953125,
+                "right": 163.640625,
+                "bottom": 397.953125,
+                "left": 119.640625
+              }
+            ],
+            "windowWidth": 320,
+            "documentScrollWidth": 320
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "layout": {
+            "stacked": true,
+            "vw": 271,
+            "vh": 333
+          },
+          "photoSize": 476271,
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "rects": {
+            "panelWidth": 390,
+            "panelScrollWidth": 390,
+            "scene": {
+              "x": 6,
+              "y": 91.125,
+              "width": 273,
+              "height": 655.640625,
+              "top": 91.125,
+              "right": 279,
+              "bottom": 746.765625,
+              "left": 6
+            },
+            "rail": {
+              "x": 284,
+              "y": 91.125,
+              "width": 100,
+              "height": 746.875,
+              "top": 91.125,
+              "right": 384,
+              "bottom": 838,
+              "left": 284
+            },
+            "points": [
+              {
+                "x": 93.890625,
+                "y": 236.546875,
+                "width": 44,
+                "height": 44,
+                "top": 236.546875,
+                "right": 137.890625,
+                "bottom": 280.546875,
+                "left": 93.890625
+              },
+              {
+                "x": 166.53125,
+                "y": 236.40625,
+                "width": 44,
+                "height": 44,
+                "top": 236.40625,
+                "right": 210.53125,
+                "bottom": 280.40625,
+                "left": 166.53125
+              },
+              {
+                "x": 93.890625,
+                "y": 571.546875,
+                "width": 44,
+                "height": 44,
+                "top": 571.546875,
+                "right": 137.890625,
+                "bottom": 615.546875,
+                "left": 93.890625
+              },
+              {
+                "x": 166.53125,
+                "y": 571.40625,
+                "width": 44,
+                "height": 44,
+                "top": 571.40625,
+                "right": 210.53125,
+                "bottom": 615.40625,
+                "left": 166.53125
+              }
+            ],
+            "windowWidth": 390,
+            "documentScrollWidth": 390
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "layout": {
+            "stacked": false,
+            "vw": 344,
+            "vh": 212
+          },
+          "photoSize": 476271,
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "rects": {
+            "panelWidth": 844,
+            "panelScrollWidth": 844,
+            "scene": {
+              "x": 7,
+              "y": 92.578125,
+              "width": 693,
+              "height": 199.84375,
+              "top": 92.578125,
+              "right": 700,
+              "bottom": 292.421875,
+              "left": 7
+            },
+            "rail": {
+              "x": 705,
+              "y": 92.578125,
+              "width": 132,
+              "height": 292.421875,
+              "top": 92.578125,
+              "right": 837,
+              "bottom": 385,
+              "left": 705
+            },
+            "points": [
+              {
+                "x": 124.234375,
+                "y": 177.484375,
+                "width": 44,
+                "height": 44,
+                "top": 177.484375,
+                "right": 168.234375,
+                "bottom": 221.484375,
+                "left": 124.234375
+              },
+              {
+                "x": 216.4375,
+                "y": 177.296875,
+                "width": 44,
+                "height": 44,
+                "top": 177.296875,
+                "right": 260.4375,
+                "bottom": 221.296875,
+                "left": 216.4375
+              },
+              {
+                "x": 470.234375,
+                "y": 177.484375,
+                "width": 44,
+                "height": 44,
+                "top": 177.484375,
+                "right": 514.234375,
+                "bottom": 221.484375,
+                "left": 470.234375
+              },
+              {
+                "x": 562.4375,
+                "y": 177.296875,
+                "width": 44,
+                "height": 44,
+                "top": 177.296875,
+                "right": 606.4375,
+                "bottom": 221.296875,
+                "left": 562.4375
+              }
+            ],
+            "windowWidth": 844,
+            "documentScrollWidth": 844
+          }
+        }
+      ]
+    },
+    "keyboard": {
+      "durationMs": 4141,
+      "outcome": {
+        "keyboardComplete": true,
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.499999999999993,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.499999999999993,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "durationMs": 4090,
+      "outcome": {
+        "sessionFallback": true,
+        "oneRecord": true
+      }
+    },
+    "photo-failure": {
+      "durationMs": 5153,
+      "outcome": {
+        "photoSize": 0,
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        }
+      }
+    },
+    "context-loss": {
+      "durationMs": 4660,
+      "outcome": {
+        "photoSize": 431129,
+        "viewKind": "fixed",
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "retained": true
+      }
+    },
+    "lifecycle": {
+      "durationMs": 10190,
+      "outcome": {
+        "cycles": 20,
+        "connectedBefore": [
+          {
+            "className": "",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 18,
+              "Framebuffer": 3,
+              "Buffer": 127,
+              "Program": 13,
+              "VertexArray": 41
+            }
+          },
+          {
+            "className": "exploration-canvas",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 8,
+              "Framebuffer": 3,
+              "Buffer": 54,
+              "Program": 6,
+              "VertexArray": 29
+            }
+          }
+        ],
+        "connectedAfter": [
+          {
+            "className": "",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 18,
+              "Framebuffer": 3,
+              "Buffer": 127,
+              "Program": 13,
+              "VertexArray": 41
+            }
+          },
+          {
+            "className": "exploration-canvas",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 8,
+              "Framebuffer": 3,
+              "Buffer": 54,
+              "Program": 6,
+              "VertexArray": 29
+            }
+          }
+        ],
+        "detachedContexts": 20,
+        "restored": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "earthLesson": true
+      }
+    },
+    "motion": {
+      "durationMs": 6234,
+      "outcome": {
+        "manualPause": true,
+        "comparePause": true,
+        "replay": true,
+        "autoStop": true,
+        "visibilityPause": true,
+        "pausedTime": 0.029166666666666667
+      }
+    },
+    "performance": {
+      "durationMs": 38578,
+      "outcome": {
+        "trial": {
+          "durationMs": 30048.800000000003,
+          "frames": 776,
+          "p95Ms": 83.29999999999927,
+          "medianMs": 33.30000000000291
+        },
+        "targetMs": 20,
+        "emulatedGoal": false,
+        "renderer": "SwiftShader software WebGL2",
+        "note": "One 30s browser RAF trial; physical-device performance not measured."
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}
