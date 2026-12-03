@@ -319,3 +319,8 @@
 .exploration-screen textarea { font-family:inherit; }
 
 .mars-sunset-loading { position:absolute; inset:0; z-index:30; background:#111820; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+
+/* Read-only shared thruster gauge follows the local rail, not the optical
+   image or the controls' pointer target area. */
+.exploration-thruster-host { flex:none; min-width:0; pointer-events:none; }
+.exploration-thruster-host[hidden] { display:none; }

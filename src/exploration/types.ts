@@ -58,5 +58,5 @@ export type Mission = { id: MissionId; title: string; prompt: string; options: r
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;
   aim(featureId: string): void; setAxes(axes: Axes): void; setInstrument(id: InstrumentId | null, settings: Settings): void;
-  replayHypothesis(): void; cancelHypothesis(): void; startGravityExperiment?(durationSeconds?: number): void; cancelGravityExperiment?(): void; sample(): WorldSample; capture(): Promise<Blob | undefined>; setPaused(paused: boolean): void; setSuspended?(suspended: boolean): void;
+  replayHypothesis(): void; cancelHypothesis(): void; startGravityExperiment?(durationSeconds?: number): void; cancelGravityExperiment?(): void; sample(): WorldSample; capture(): Promise<Blob | undefined>; shutter?(): void; setPaused(paused: boolean): void; setSuspended?(suspended: boolean): void;
 };

@@ -1,12 +1,13 @@
 import './ship-view.css';
 import { createFlightKeyboard } from './ui-extras.js';
+import { createThrusterInstrument } from './ship-instruments.mjs';
 
 const BASE_FOV = 50;
 const MIN_FOV = 22;
 const MAX_FOV = 65;
 const TAP_SLOP = 8;
 
-export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
+export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, onInputCleared = () => {} }) {
   const views = document.getElementById('ship-views');
   const toggle = document.getElementById('ship-view-toggle');
   const choices = document.getElementById('ship-view-choices');
@@ -29,6 +30,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   const controlButtons = [...controls.querySelectorAll('button')];
   const ui = document.getElementById('ui');
   const caption = ui.querySelector('.caption');
+  const thrustInstrument = createThrusterInstrument(document.getElementById('native-rail'));
   const panelSizes = new ResizeObserver(entries => {
     for (const { target, borderBoxSize } of entries) {
       const property = target.id === 'time-toolbar' ? '--toolbar-height' : '--caption-height';
@@ -46,7 +48,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
 
   function piloting() { return visible && getMode() >= 1 && getMode() <= 3; }
   function inputAvailable() {
-    return piloting() && !document.body.classList.contains('flight-tools-open') &&
+    return piloting() && !ui.inert && !document.hidden && !document.body.classList.contains('flight-tools-open') &&
       !document.getElementById('native-menu').open && document.getElementById('selector').classList.contains('hidden') && toggle.getAttribute('aria-expanded') !== 'true' &&
       !panel.classList.contains('open') && !document.querySelector('#kbd-help.show');
   }
@@ -79,14 +81,21 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     held.clear();
     drawControls();
     discardGesture();
+    onInputCleared();
+    thrustInstrument.update(undefined, cockpit());
   }
   document.addEventListener('focusin', event => {
-    if (event.target.closest?.('#panel, #kbd-help, #selector, #native-menu, #time-toolbar, input, select, textarea, [contenteditable]')) clearInput();
+    if (event.target.closest?.('#panel, #kbd-help, #selector, #native-menu, #time-toolbar, button, a, summary, input, select, textarea, [contenteditable]')) clearInput();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Tab' || event.altKey || event.metaKey || event.ctrlKey) clearInput();
   }, true);
   function readInput() {
+    if (!inputAvailable()) {
+      keyboard.clear();
+      if (held.size) { held.clear(); drawControls(); }
+      return {forward: 0, turn: 0, lift: 0};
+    }
     const axes = keyboard.read();
     for (const entry of held.values()) {
       axes.forward += entry.forward;
@@ -293,15 +302,21 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   }, true);
 
   function update(mode, nextFov = fov) {
-    if (mode !== lastMode) discardGesture();
+    const changed = mode !== lastMode;
+    if (changed) {
+      clearInput();
+      setCockpitRendered(false);
+    }
     const pilot = visible && mode >= 1 && mode <= 3;
-    if (!pilot && lastMode !== mode) clearInput();
     controls.hidden = !pilot;
     document.body.classList.toggle('piloting', pilot);
     caption.setAttribute('aria-live', pilot ? 'off' : 'polite');
     fov = nextFov;
     lastMode = mode;
+    ui.dataset.shipMode = visible ? String(mode) : '';
     frame.hidden = !visible || mode !== 1;
+    if (mode !== 1 || !visible) setCockpitRendered(false);
+    if (changed || !visible || mode !== 1) thrustInstrument.update(undefined, visible && mode === 1);
     zoom.hidden = mode !== 1;
     for (const button of buttons) {
       const current = Number(button.dataset.mode) === mode;
@@ -322,7 +337,18 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
       clearInput();
     }
     update(getMode());
+    thrustInstrument.update(undefined, cockpit());
   }
 
-  return { update, setVisible, consumeTap, readInput, clearInput, handleFlightKey };
+  function setCockpitRendered(rendered) {
+    const model = rendered && cockpit();
+    if (model && frame.dataset.model !== '3d') frame.dataset.model = '3d';
+    else if (!model && frame.dataset.model) delete frame.dataset.model;
+  }
+
+  function updateThrust(output) {
+    thrustInstrument.update(output, cockpit());
+  }
+
+  return { update, setVisible, setCockpitRendered, updateThrust, consumeTap, readInput, clearInput, handleFlightKey };
 }

@@ -1,0 +1,38 @@
+.ship-thrust-instrument {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid #64757c;
+  background: #10171de8;
+  color: #edf4f4;
+  text-align: center;
+  padding: 4px;
+  pointer-events: none;
+  user-select: none;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.ship-thrust-instrument[hidden] { display: none !important; }
+.ship-thrust-heading { display: block; font-size: 12px; font-weight: 600; color: #dae6e7; white-space: nowrap; }
+.ship-thrust-map { display: block; width: 100%; height: 88px; margin: 2px auto; }
+.ship-thrust-structure { stroke: #9ca8aa; stroke-width: 1; fill: #303b42; stroke-linejoin: round; }
+.ship-thrust-labels { fill: #dae6e7; font-size: 13px; }
+.ship-thrust-dot { fill: #30383d; stroke: #859298; stroke-width: 1; }
+.ship-thrust-dot.is-active { fill: #ebfaff; stroke: #ffcc86; stroke-width: 1.5; }
+.ship-thrust-dot.is-active { opacity: calc(.48 + .52 * var(--thrust-level, 1)); }
+.ship-thrust-readout { display: block; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+.ship-thrust-compact { display: none; }
+.ship-thrust-pair { display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+.ship-thrust-pair b { color: #d9e2e6; font-size: 10px; font-weight: 500; }
+.ship-thrust-pair i { display: inline-block; height: 6px; width: 6px; box-sizing: border-box; border-radius: 50%; background: #30383d; border: 1px solid #859298; }
+.ship-thrust-pair i.is-active { background: #ebfaff; border-color: #ffcc86; }
+@media (max-height: 740px), (max-width: 360px) {
+  .ship-thrust-map { display: none; }
+  .ship-thrust-compact { display: grid; gap: 2px; grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 3px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .ship-thrust-heading { display: none; }
+  .ship-thrust-instrument { padding: 3px 4px; }
+  .ship-thrust-readout { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

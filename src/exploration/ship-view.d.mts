@@ -1,16 +1,29 @@
-import type { Scene, PerspectiveCamera, Group, Vector3 } from 'three';
+import type { Scene, PerspectiveCamera, Group, Vector3, WebGLRenderer } from 'three';
 import type { FlightPose } from './flight-core.mjs';
 import type { CameraMode, Axes } from './types';
+import type { ThrusterOutput } from '../ship-thruster-output.mjs';
 export function createShipView(options: {
   scene: Scene; camera: PerspectiveCamera; reduceMotion: boolean;
   cameraArmFraction?: (eye:Vector3,end:Vector3)=>number;
+  onChange?: () => void;
+  enabled?: boolean;
+  deferAssets?: boolean;
 }): {
   ship: Group;
   readonly mode: CameraMode;
   readonly activeCamera: PerspectiveCamera;
   readonly cockpitFov: number;
+  readonly cockpitReady: boolean;
+  readonly decorationAnimating: boolean;
+  readonly thrusterOutput: ThrusterOutput;
   setMode(mode: CameraMode, now?: number, immediate?: boolean): void;
   update(now: number, pose: FlightPose, axes?: Partial<Axes>): void;
+  clearThrust(now?: number): void;
+  renderCockpit(renderer: WebGLRenderer): boolean;
+  startAssets(): void;
+  setOptical(active: boolean): void;
+  shutter(now?: number): void;
+  dispose(): void;
   resize(): void;
   zoomBy(factor: number): void;
   resetZoom(): void;

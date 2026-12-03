@@ -7,6 +7,7 @@ import { BODIES, BODY_BY_ID, getFeature } from './catalog';
 import { createFlight, SHIP_LENGTH, type FlightBody } from './flight-core.mjs';
 import { createShipView } from './ship-view.mjs';
 import { createLayers } from './layers';
+import { renderSurveyFrame } from './surveyFrame';
 import { magnetopauseRadius } from './instruments';
 import { dipoleField, earthMagneticSite, pressureNose } from './earthMagnetic';
 import type { Axes, Body, CameraMode, EarthLessonSettings, EarthLessonWorld, Feature, FlightController, InstrumentId, Settings, Vec3, WorldSample } from './types';
@@ -17,6 +18,7 @@ type Options = {
   onUnavailable: () => void;
   onZoom?: (zoom:number)=>void;
   onHypothesis?: (playing:boolean)=>void;
+  onThrust?: (output:ReturnType<typeof createShipView>['thrusterOutput'],visible:boolean)=>void;
 };
 type BodyNode = FlightBody & {
   body: Body;
@@ -213,7 +215,24 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   updateBodies(0);
   const core=createFlight({reduceMotion:options.reduced});
   core.spawn(nodes);
-  const shipView=createShipView({scene,camera,reduceMotion:options.reduced,cameraArmFraction:(eye,end)=>Math.max(0,core.cameraArmFraction(eye,end)-.01)});
+  // During the staged intro the existing first frame must be publishable
+  // before any decorative downloads start.
+  const introHost=canvas.closest<HTMLElement>('[data-intro-pending]');
+  const shipView=createShipView({scene,camera,reduceMotion:options.reduced,deferAssets:Boolean(introHost),onChange:schedule,cameraArmFraction:(eye,end)=>Math.max(0,core.cameraArmFraction(eye,end)-.01)});
+  const assetObserver=introHost ? new MutationObserver(()=>{
+    if(disposed||introHost.hasAttribute('data-intro-pending'))return;
+    assetObserver?.disconnect();
+    if(canvas.isConnected)shipView.startAssets();
+  }) : null;
+  if(assetObserver&&introHost)assetObserver.observe(introHost,{attributes:true,attributeFilter:['data-intro-pending']});
+  function publishThrust() {
+    options.onThrust?.(shipView.thrusterOutput,mode===1&&!lost&&!suspended);
+  }
+  function stopThrust() {
+    axes={...ZERO_AXES};
+    shipView.clearThrust();
+    publishThrust();
+  }
   const layers=createLayers(scene,schedule,options.onHypothesis,options.reduced);
   const target=()=>bodyNodes.get(targetId)!;
   const feature=()=>getFeature(targetId,selectedFeature);
@@ -245,7 +264,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     core.relocate(point,point.clone().add(value.forward),nodes);
     core.velocity.copy(value.velocity);
     if(anchor)placeAnchor();
-    axes={...ZERO_AXES};rangeReady=false;
+    stopThrust();rangeReady=false;
     shipView.setMode(mode,performance.now(),true);
     if(lesson?.experiment==='inclination'&&mode===4&&!anchor)freeHold=snapshotFlight();
   }
@@ -272,7 +291,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     direction.normalize();
     lesson={...task,sunDirection:tuple(direction),noseRE:pressureNose(task.pressure),transitioning:false};
     pressureTransition=null;previousSettled=task.pressure;freeHold=null;
-    mode=4;axes={...ZERO_AXES};clearPointers();baseZoom=1;
+    mode=4;stopThrust();clearPointers();baseZoom=1;
     shipView.setMode(4,performance.now(),true);
     selectedFeature='mag_pressure';aimLock=true;rangeReady=false;blockedPresetReported=false;
     anchor={id:'earth',featureId:selectedFeature,direction,distance:target().radius*6.5};
@@ -541,7 +560,8 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   }
   function updateCamera(now:number) {
     if(mode===4)moveFreeCamera();
-    shipView.update(now,core,axes);
+    shipView.update(now,core,paused||suspended?ZERO_AXES:axes);
+    publishThrust();
     const active=shipView.activeCamera;
     const base=mode===3?58:50;
     const zoom=instrument==='optical'?clamp(settings.zoom,1,8):baseZoom;
@@ -581,8 +601,15 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       ? clamp(Math.abs(Math.log((ratio+.2)/((settings.focus==='near'?.8:2.8)+.2)))*1.4,0,2.3):0;
     canvas.style.filter=focusBlur>.04?`blur(${focusBlur.toFixed(2)}px)`:originalFilter;
     renderer.toneMappingExposure=1.12*(instrument==='optical'?Math.pow(2,clamp(settings.exposure,-1,1)*.58):1);
-    renderer.render(scene,shipView.activeCamera);
-    if(preview)layers.renderInstrumentPreview(renderer);
+    // Capture uses the current optics but excludes the entire vessel and its
+    // propulsion effects. The foreground cockpit has its own pass below.
+    renderSurveyFrame(shipView.ship,()=>renderer.render(scene,shipView.activeCamera),preview?()=>{
+      const cockpit=shipView.renderCockpit(renderer);
+      canvas.dataset.shipCockpit=mode===1?(cockpit?'3d':'fallback'):'hidden';
+      canvas.dataset.shipMode=String(mode);
+      canvas.dataset.opticalActive=String(instrument==='optical');
+      layers.renderInstrumentPreview(renderer);
+    }:undefined);
     if(publish) options.onSample(lastKnown);
   }
   function draw(now:number) {
@@ -607,7 +634,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     const publish=pressureMoving||now-lastPublish>=100;
     if(publish)lastPublish=now;
     render(now,publish);
-    if(!paused||layers.isAnimating())schedule();
+    if(!paused||layers.isAnimating()||shipView.decorationAnimating)schedule();
   }
   function schedule() {
     if(!frame&&!disposed&&!lost&&!suspended&&!document.hidden)frame=requestAnimationFrame(draw);
@@ -627,6 +654,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     if(!BODY_BY_ID[id])return;
     if(targetId!==id) {
       if(lesson)restoreLesson();
+      stopThrust();
       layers.cancelHypothesis();layers.cancelGravityExperiment();beforeGlobal=null;
       targetId=id;selectedFeature=null;anchor=null;rangeReady=false;aimLock=false;
       core.setTarget(id);requestBody(target());
@@ -640,7 +668,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     const f=featureId?getFeature(targetId,featureId):feature()??target().body.features[0];
     if(featureId&&!f)return;
     layers.cancelHypothesis();
-    selectedFeature=f?.id??null;axes={...ZERO_AXES};rangeReady=false;aimLock=true;freeHold=null;blockedPresetReported=false;
+    selectedFeature=f?.id??null;stopThrust();rangeReady=false;aimLock=true;freeHold=null;blockedPresetReported=false;
     const preset=desiredApproach(target(),f);
     anchor={id:targetId,featureId:selectedFeature,direction:preset.dir.clone(),distance:preset.distance};
     placeAnchor();
@@ -710,7 +738,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     publishNow();
   }
   function pointerEnd(event:PointerEvent) {pointers.delete(event.pointerId);pinchDistance=0;}
-  const clearInput=()=>{axes={...ZERO_AXES};clearPointers();previous=0;core.resetSamples();};
+  const clearInput=()=>{stopThrust();clearPointers();previous=0;core.resetSamples();};
   function onVisibility() {clearInput();if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;}else schedule();}
   function onContextLost(event:Event) {event.preventDefault();lost=true;clearInput();if(frame)cancelAnimationFrame(frame);frame=0;options.onUnavailable();}
   const observer=new ResizeObserver(resize);
@@ -732,12 +760,13 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
   return {
     dispose(){
       if(disposed)return;disposed=true;if(frame)cancelAnimationFrame(frame);frame=0;
-      observer.disconnect();clearPointers();
+      observer.disconnect();assetObserver?.disconnect();clearPointers();
       canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);
       canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerEnd);
       canvas.removeEventListener('lostpointercapture',pointerEnd);canvas.removeEventListener('wheel',handleWheel);
       canvas.removeEventListener('webglcontextlost',onContextLost);
       window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',onVisibility);
+      stopThrust();shipView.dispose();
       canvas.style.touchAction=originalTouch;canvas.style.filter=originalFilter;layers.dispose();disposeTree(scene);renderer.dispose();renderer.forceContextLoss();
     },
     setTarget,setMode(next){
@@ -745,7 +774,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       if(mode===next)return;
       if(lesson&&next===4&&!anchor)freeHold=snapshotFlight();
       else if(freeHold&&next!==4){core.velocity.copy(freeHold.velocity);freeHold=null;}
-      mode=next;axes={...ZERO_AXES};
+      mode=next;clearInput();
       if(next===4 && !(settings.globalField&&instrument==='magnetometer')){
         freeDirection=anchor&&anchor.featureId===selectedFeature?desiredApproach(target(),feature()).dir:core.position.clone().sub(target().center).normalize();
         if(freeDirection.lengthSq()<.1)freeDirection.copy(DEFAULT_DIRECTION);
@@ -754,7 +783,12 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       shipView.setMode(next,performance.now(),true);publishNow();
     },
     approach,aim,
-    setAxes(next){if(lesson?.experiment==='pressure')return;axes={forward:clamp(next.forward,-1,1),turn:clamp(next.turn,-1,1),lift:clamp(next.lift,-1,1)};if(axes.turn||axes.forward||axes.lift) schedule();},
+    setAxes(next){
+      if(paused||suspended||mode===4||lesson?.experiment==='pressure'){stopThrust();return;}
+      axes={forward:clamp(next.forward,-1,1),turn:clamp(next.turn,-1,1),lift:clamp(next.lift,-1,1)};
+      if(!(axes.turn||axes.forward||axes.lift))stopThrust();
+      schedule();
+    },
     setInstrument(id,next){
       if(instrument!==id){rangeReady=false;layers.cancelHypothesis();layers.cancelGravityExperiment();}
       if(!next.hypothesis)layers.cancelHypothesis();
@@ -789,7 +823,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
       } else if(!restored&&oldLesson?.experiment!=='pressure'&&lesson?.experiment!=='pressure'&&wasGlobal&&!isGlobal&&beforeGlobal) {
         freeDirection=beforeGlobal.direction;freeRatio=beforeGlobal.ratio;beforeGlobal=null;globalAuto=false;
       }
-      instrument=id;settings={...next};publishNow();
+      instrument=id;settings={...next};shipView.setOptical(id==='optical');publishNow();
     },
     replayHypothesis(){previous=0;layers.replayHypothesis();publishNow();},
     cancelHypothesis(){layers.cancelHypothesis();publishNow();},
@@ -797,18 +831,32 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
     cancelGravityExperiment(){layers.cancelGravityExperiment();publishNow();},
     sample:()=>disposed||lost?lastKnown:sample(),
     async capture(){
-      if(disposed||lost)return undefined;
-      // Render and copy synchronously before the browser clears the WebGL drawing buffer.
-      render(performance.now(),false,false);
+      if(disposed||lost||suspended||renderer.getContext().isContextLost())return undefined;
       const image=document.createElement('canvas');
       const longest=window.innerWidth<600?768:1280,scale=Math.min(1,longest/Math.max(canvas.width,canvas.height));
       image.width=Math.max(1,Math.round(canvas.width*scale));image.height=Math.max(1,Math.round(canvas.height*scale));
       const ctx=image.getContext('2d');if(!ctx)return undefined;
-      if(focusBlur>.04)ctx.filter=`blur(${(focusBlur*scale).toFixed(2)}px)`;
-      ctx.drawImage(canvas,0,0,image.width,image.height);
+      // Make the copy synchronously while the clean WebGL frame is still
+      // current, then redraw the observation view before asynchronous encoding.
+      const now=performance.now();
+      try {
+        render(now,false,false);
+        if(renderer.getContext().isContextLost())return undefined;
+        if(focusBlur>.04)ctx.filter=`blur(${(focusBlur*scale).toFixed(2)}px)`;
+        ctx.drawImage(canvas,0,0,image.width,image.height);
+      } catch {
+        return undefined;
+      } finally {
+        if(!disposed&&!lost&&!suspended&&!renderer.getContext().isContextLost())render(now,false);
+      }
       return new Promise<Blob|undefined>(resolve=>{image.toBlob(blob=>resolve(blob??undefined),'image/png');});
     },
-    setPaused(next){paused=next;axes={...ZERO_AXES};previous=0;core.resetSamples();publishNow();},
+    shutter(){
+      if(!disposed&&!lost&&!suspended&&instrument==='optical'){
+        shipView.shutter(performance.now());schedule();
+      }
+    },
+    setPaused(next){paused=next;clearInput();publishNow();},
     setSuspended(next){
       if(suspended===next)return;
       suspended=next;

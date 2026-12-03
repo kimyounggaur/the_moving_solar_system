@@ -145,6 +145,9 @@ test('plasma follows effective control input and extinguishes on release and par
   }
   rig.update(200, pose, { forward: 1, lift: 1 });
   rig.setMode(3, 200, true);
+  // A persisted input must be deliberately re-applied after a view change.
+  assert.deepEqual(active(), []);
+  rig.update(205, pose, { forward: 1, lift: 1 });
   assert.deepEqual(active(), ['main-left', 'main-right', 'lift-left', 'lift-right']);
   rig.setMode(4, 210, true);
   assert.equal(root.visible, false);

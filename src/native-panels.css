@@ -129,6 +129,17 @@ body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #ui #nativ
 #ui #wind-controls {max-height:calc(100dvh - var(--native-top) - 12px); overflow:auto; overscroll-behavior:contain; pointer-events:auto}
 #ui #wind-controls .wind-button {font-size:14px}
 body.survey-active #ui {visibility:hidden}
+#ui:has(#panel.open,#selector:not(.hidden),#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) .ship-thrust-instrument,
+body.flight-tools-open #ui .ship-thrust-instrument {display:none}
+#ui[data-ship-mode="1"] #flight-course:not([hidden]) {
+  top:var(--native-top); left:max(14px,env(safe-area-inset-left)); right:auto; bottom:auto;
+  flex-wrap:wrap; max-width:min(43vw,360px); justify-content:flex-start;
+}
+#ui[data-ship-mode="1"]:has(#panel.open,#selector:not(.hidden),#kbd-help.show,#native-menu[open]) #flight-course,
+body.flight-tools-open #ui[data-ship-mode="1"] #flight-course {visibility:hidden}
+@media (max-width:720px), (max-height:500px) {
+  #ui[data-ship-mode="1"] #flight-course:not([hidden]) {left:max(8px,env(safe-area-inset-left)); max-width:min(calc(100vw - 110px),48vw);}
+}
 @media (max-width:720px), (max-height:500px) {
   #ui {--native-edge:max(8px,env(safe-area-inset-right)); --native-top:calc(58px + env(safe-area-inset-top)); --native-tool-width:118px; --native-gap:4px}
   #ui .topbar {min-height:52px; padding-left:max(8px,env(safe-area-inset-left)); gap:3px}
@@ -230,4 +241,14 @@ body.survey-active #ui {visibility:hidden}
   #ui .native-card-folded .native-card-actions, #ui .native-card-folded p {display:none}
   #ui .native-card-folded .name-row {flex-wrap:nowrap}
   #ui .native-card-folded h1 {white-space:nowrap}
+}
+/* On narrow rear views the bottom card would cover the actual engine ports.
+   Keep the same native card/buttons, move it out of the silhouette. */
+@media (max-width:720px) and (orientation:portrait) {
+  body.piloting #ui:is([data-ship-mode="2"],[data-ship-mode="3"]):has(#ship-views:not([hidden])) .caption {
+    top:var(--native-top); bottom:auto; right:auto;
+    width:calc(100vw - 108px); max-width:calc(100vw - 108px); min-width:0; height:auto;
+    width:calc(100vw - 108px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    max-height:min(32dvh,210px); overflow:auto; overscroll-behavior:contain;
+  }
 }
