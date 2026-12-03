@@ -1,0 +1,270 @@
+{
+  "url": "http://127.0.0.1:4200",
+  "baseline": "http://127.0.0.1:4201",
+  "browser": "158.0.8127.0",
+  "date": "2026-12-03T13:58:45.233Z",
+  "results": {
+    "profile": {
+      "Q05": {
+        "profile": [
+          {
+            "kind": "asset-off",
+            "wind": false,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 191,
+                "p95": 100,
+                "median": 50
+              },
+              {
+                "frames": 172,
+                "p95": 100,
+                "median": 50
+              },
+              {
+                "frames": 166,
+                "p95": 116.59999999999854,
+                "median": 50.10000000000218
+              }
+            ],
+            "p95Median": 100,
+            "mode": 2,
+            "windEnabled": false,
+            "requests": []
+          },
+          {
+            "kind": "asset-off",
+            "wind": true,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 257,
+                "p95": 83.29999999999563,
+                "median": 33.30000000000291
+              },
+              {
+                "frames": 582,
+                "p95": 16.80000000000291,
+                "median": 16.69999999999709
+              },
+              {
+                "frames": 600,
+                "p95": 16.70000000001164,
+                "median": 16.69999999999709
+              }
+            ],
+            "p95Median": 16.80000000000291,
+            "mode": 2,
+            "windEnabled": true,
+            "requests": []
+          },
+          {
+            "kind": "asset-on",
+            "wind": false,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 152,
+                "p95": 100.09999999999854,
+                "median": 66.69999999999891
+              },
+              {
+                "frames": 132,
+                "p95": 100,
+                "median": 83.29999999999927
+              },
+              {
+                "frames": 154,
+                "p95": 116.70000000000073,
+                "median": 66.60000000000218
+              }
+            ],
+            "p95Median": 100.09999999999854,
+            "mode": 2,
+            "windEnabled": false,
+            "requests": [
+              "cockpit.glb",
+              "exterior-near.glb",
+              "optical-pod.glb"
+            ]
+          },
+          {
+            "kind": "asset-on",
+            "wind": true,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 116,
+                "p95": 149.90000000000146,
+                "median": 83.39999999999418
+              },
+              {
+                "frames": 215,
+                "p95": 83.30000000000291,
+                "median": 49.900000000001455
+              },
+              {
+                "frames": 418,
+                "p95": 33.400000000001455,
+                "median": 16.700000000004366
+              }
+            ],
+            "p95Median": 83.30000000000291,
+            "mode": 2,
+            "windEnabled": true,
+            "requests": [
+              "cockpit.glb",
+              "exterior-near.glb",
+              "optical-pod.glb"
+            ]
+          }
+        ]
+      },
+      "Q12": {
+        "comparison": [
+          {
+            "wind": false,
+            "off": 100,
+            "on": 100.09999999999854,
+            "deltaPercent": 0.0999999999985457,
+            "meetsTenPercentGoal": true
+          },
+          {
+            "wind": true,
+            "off": 16.80000000000291,
+            "on": 83.30000000000291,
+            "deltaPercent": 395.83333333326476,
+            "meetsTenPercentGoal": false
+          }
+        ],
+        "profile": [
+          {
+            "kind": "asset-off",
+            "wind": false,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 191,
+                "p95": 100,
+                "median": 50
+              },
+              {
+                "frames": 172,
+                "p95": 100,
+                "median": 50
+              },
+              {
+                "frames": 166,
+                "p95": 116.59999999999854,
+                "median": 50.10000000000218
+              }
+            ],
+            "p95Median": 100,
+            "mode": 2,
+            "windEnabled": false,
+            "requests": []
+          },
+          {
+            "kind": "asset-off",
+            "wind": true,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 257,
+                "p95": 83.29999999999563,
+                "median": 33.30000000000291
+              },
+              {
+                "frames": 582,
+                "p95": 16.80000000000291,
+                "median": 16.69999999999709
+              },
+              {
+                "frames": 600,
+                "p95": 16.70000000001164,
+                "median": 16.69999999999709
+              }
+            ],
+            "p95Median": 16.80000000000291,
+            "mode": 2,
+            "windEnabled": true,
+            "requests": []
+          },
+          {
+            "kind": "asset-on",
+            "wind": false,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 152,
+                "p95": 100.09999999999854,
+                "median": 66.69999999999891
+              },
+              {
+                "frames": 132,
+                "p95": 100,
+                "median": 83.29999999999927
+              },
+              {
+                "frames": 154,
+                "p95": 116.70000000000073,
+                "median": 66.60000000000218
+              }
+            ],
+            "p95Median": 100.09999999999854,
+            "mode": 2,
+            "windEnabled": false,
+            "requests": [
+              "cockpit.glb",
+              "exterior-near.glb",
+              "optical-pod.glb"
+            ]
+          },
+          {
+            "kind": "asset-on",
+            "wind": true,
+            "duration": 10000,
+            "runs": 3,
+            "samples": [
+              {
+                "frames": 116,
+                "p95": 149.90000000000146,
+                "median": 83.39999999999418
+              },
+              {
+                "frames": 215,
+                "p95": 83.30000000000291,
+                "median": 49.900000000001455
+              },
+              {
+                "frames": 418,
+                "p95": 33.400000000001455,
+                "median": 16.700000000004366
+              }
+            ],
+            "p95Median": 83.30000000000291,
+            "mode": 2,
+            "windEnabled": true,
+            "requests": [
+              "cockpit.glb",
+              "exterior-near.glb",
+              "optical-pod.glb"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium with SwiftShader software WebGL. Physical GPUs, real mobile devices, Safari and OS screen readers are not measured."
+  ]
+}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
+import { createThrusterOutput, mixThrusterOutput } from './ship-thruster-output.mjs';
 
 const UP = new THREE.Vector3(0, 1, 0);
-const axis = value => Number.isFinite(value) ? THREE.MathUtils.clamp(value, -1, 1) : 0;
 
 // A rounded, narrowing envelope gives the plasma a soft body from every angle.
 function plumeGeometry() {
@@ -33,6 +33,8 @@ function plumeMaterial(time, core) {
   return new THREE.ShaderMaterial({
     uniforms: { time, core: { value: core ? 1 : 0 } },
     vertexShader: `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       uniform float time;
       varying vec2 plumeUv;
       varying vec3 surfaceNormal;
@@ -46,9 +48,11 @@ function plumeMaterial(time, core) {
         surfaceNormal = normalize(normalMatrix * normal);
         viewDirection = -viewPosition.xyz;
         gl_Position = projectionMatrix * viewPosition;
+        #include <logdepthbuf_vertex>
       }
     `,
     fragmentShader: `
+      #include <logdepthbuf_pars_fragment>
       uniform float time;
       uniform float core;
       varying vec2 plumeUv;
@@ -66,6 +70,7 @@ function plumeMaterial(time, core) {
         vec3 color = mix(amber, whiteBlue, core);
         float alpha = fade * softEdge * pulse * mix(.62, .94, core);
         color += vec3(.15, .22, .24) * diamonds * core;
+        #include <logdepthbuf_fragment>
         gl_FragColor = vec4(color, alpha);
       }
     `,
@@ -79,6 +84,7 @@ function plumeMaterial(time, core) {
 }
 
 export function createShipThrusters({ ship, reduceMotion = false }) {
+  const output = createThrusterOutput();
   const root = new THREE.Group();
   root.name = 'Ship plasma thrusters';
   root.visible = false;
@@ -98,13 +104,24 @@ export function createShipThrusters({ ship, reduceMotion = false }) {
   const sheathMaterial = plumeMaterial(time, false);
   const coreMaterial = plumeMaterial(time, true);
   const glowMaterial = new THREE.ShaderMaterial({
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    vertexShader: `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }
+    `,
     fragmentShader: `
+      #include <logdepthbuf_pars_fragment>
       varying vec2 vUv;
       void main() {
         float r = length(vUv - .5) * 2.0;
         float opacity = pow(max(0.0, 1.0 - r), 2.0);
         vec3 color = mix(vec3(1.0, .30, .05), vec3(1.0, .94, .73), opacity);
+        #include <logdepthbuf_fragment>
         gl_FragColor = vec4(color, opacity * .8);
       }
     `,
@@ -148,11 +165,11 @@ export function createShipThrusters({ ship, reduceMotion = false }) {
     return plume;
   }
 
-  const left = jet('main-left', [-.274, -.011, .502], [0, 0, 1], .056, 1.05);
-  const right = jet('main-right', [.274, -.011, .502], [0, 0, 1], .056, 1.05);
-  const reverse = [-1, 1].map(side => jet(side < 0 ? 'reverse-left' : 'reverse-right', [side * .274, -.011, -.194], [0, 0, -1], .027, .48, true));
-  const rising = [-1, 1].map(side => jet(side < 0 ? 'lift-left' : 'lift-right', [side * .274, -.082, .10], [0, -1, 0], .028, .52, true));
-  const falling = [-1, 1].map(side => jet(side < 0 ? 'descent-left' : 'descent-right', [side * .274, .067, .10], [0, 1, 0], .028, .52, true));
+  jet('main-left', [-.274, -.011, .502], [0, 0, 1], .056, 1.05);
+  jet('main-right', [.274, -.011, .502], [0, 0, 1], .056, 1.05);
+  for (const side of [-1, 1]) jet(side < 0 ? 'reverse-left' : 'reverse-right', [side * .274, -.011, -.194], [0, 0, -1], .027, .48, true);
+  for (const side of [-1, 1]) jet(side < 0 ? 'lift-left' : 'lift-right', [side * .274, -.082, .10], [0, -1, 0], .028, .52, true);
+  for (const side of [-1, 1]) jet(side < 0 ? 'descent-left' : 'descent-right', [side * .274, .067, .10], [0, 1, 0], .028, .52, true);
 
   function fire(plume, amount, now) {
     plume.visible = amount > 0;
@@ -162,16 +179,25 @@ export function createShipThrusters({ ship, reduceMotion = false }) {
   }
 
   function update(now, input = {}) {
-    const forward = axis(input.forward), turn = axis(input.turn), lift = axis(input.lift);
-    root.visible = Boolean(forward || turn || lift);
+    mixThrusterOutput(input, output);
     const instant = Number.isFinite(now) ? now : 0;
     time.value = reduceMotion ? 0 : instant / 1000;
-    fire(left, Math.min(1, Math.max(0, forward + .72 * turn)), instant);
-    fire(right, Math.min(1, Math.max(0, forward - .72 * turn)), instant);
-    for (const plume of reverse) fire(plume, Math.max(0, -forward), instant);
-    for (const plume of rising) fire(plume, Math.max(0, lift), instant);
-    for (const plume of falling) fire(plume, Math.max(0, -lift), instant);
+    let firing = false;
+    for (const plume of root.children) {
+      fire(plume, output[plume.name], instant);
+      firing ||= plume.visible;
+    }
+    root.visible = firing;
   }
 
-  return { root, update };
+  return {
+    root, output, update,
+    setPortsVisible(visible) { ports.visible = Boolean(visible); },
+    dispose() {
+      root.removeFromParent();
+      ports.removeFromParent();
+      for (const item of [geometry, glowGeometry, nozzleGeometry, throatGeometry]) item.dispose();
+      for (const item of [sheathMaterial, coreMaterial, glowMaterial, nozzleMaterial, throatMaterial]) item.dispose();
+    },
+  };
 }

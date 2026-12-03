@@ -401,7 +401,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
   const current = INSTRUMENTS.find(item => item.id === instrument);
   const scanLabel = instrument === 'thermal' && body.id === 'sun' ? '가시광·극자외선 채널 보기' : MEASURE_LABEL[instrument];
   const sessionOnly = Boolean(props.resultId && isSessionObservation(props.resultId));
-  const statusText = status === 'saved' ? (sessionOnly ? '이 탭에만 보관됨' : t.saved) : status === 'result' ? t.result : status === 'scanning' ? t.scanning : t.ready;
+  const statusText = status === 'saved' ? (sessionOnly ? '이 탭에만 보관됨' : t.saved) : status === 'result' ? t.result : status === 'scanning' ? t.scanning : instrument==='optical' ? (availability.ok?'촬영 준비':'광학 장비 활성 · 관측 조건 확인') : t.ready;
   const progressPercent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   const aimedFeature = body.features.find(feature => feature.id === world.featureId);
   const local = instrument === 'magnetometer' || instrument === 'particle';
@@ -497,7 +497,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         {lesson&&<EarthLessonControls returnLabel={props.returnLabel} nextAction={nextEarth} savedCount={earthRecords.length} world={world} globalField={settings.globalField} busy={busy} onApproach={onApproach} onTrace={onEarthTrace}
           onGlobal={()=>onSettings({globalField:!settings.globalField})} onPressure={onEarthPressure} onPressureChange={onPressureChange} onReturn={onReturnInclination} onExit={()=>{onEarthExit();setExpanded(true)}} onCompare={onEarthCompare}/> }
         {!lesson&&<div className="inst-observation-status">
-          <span className={'inst-state ' + (availability.ok ? 'inst-ok' : 'inst-unavailable')}>{statusText}</span>
+          <span className={'inst-state ' + (availability.ok ? 'inst-ok' : 'inst-unavailable')} data-testid={instrument==='optical'?'optical-status':undefined}>{statusText}</span>
           <p>{availability.reason}</p>
         </div>}
         {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={onEarthEnter}>지구 자기장 관측</button>}

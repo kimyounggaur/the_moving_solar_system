@@ -1,0 +1,263 @@
+{
+  "url": "http://127.0.0.1:4200",
+  "baseline": "http://127.0.0.1:4201",
+  "browser": "158.0.8127.0",
+  "date": "2026-12-03T14:02:56.530Z",
+  "results": {
+    "profileFixed": {
+      "windEnabled": true,
+      "duration": 10000,
+      "runs": 3,
+      "alternateOrder": true,
+      "warmupMs": 3000,
+      "reference": {
+        "targetId": "moon",
+        "viewMode": 2,
+        "simOrbit": 0,
+        "simSpin": 0,
+        "shipPosition": [
+          5.4315,
+          0,
+          0
+        ],
+        "viewPosition": [
+          5.3931,
+          0.0102,
+          6.938893903907228e-18
+        ],
+        "viewQuaternion": [
+          -0.04813347912345845,
+          -0.7054666315195011,
+          -0.048133479123458445,
+          0.7054666315195012
+        ]
+      },
+      "off": 66.79999999999927,
+      "on": 116.60000000000036,
+      "deltaPercent": 74.55089820359527,
+      "meetsTenPercentGoal": false,
+      "results": [
+        {
+          "pair": 0,
+          "kind": "asset-off",
+          "frames": 206,
+          "p95": 66.70000000000073,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "requests": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 0,
+          "kind": "asset-on",
+          "frames": 162,
+          "p95": 116.69999999999891,
+          "median": 66.59999999999945,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "requests": [
+            "cockpit.glb",
+            "exterior-near.glb",
+            "optical-pod.glb"
+          ],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 1,
+          "kind": "asset-on",
+          "frames": 162,
+          "p95": 116.60000000000036,
+          "median": 66.59999999999854,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "requests": [
+            "cockpit.glb",
+            "exterior-near.glb",
+            "optical-pod.glb"
+          ],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 1,
+          "kind": "asset-off",
+          "frames": 204,
+          "p95": 83.39999999999964,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "requests": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 2,
+          "kind": "asset-off",
+          "frames": 215,
+          "p95": 66.79999999999927,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "requests": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 2,
+          "kind": "asset-on",
+          "frames": 155,
+          "p95": 83.39999999999964,
+          "median": 66.60000000000036,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "requests": [
+            "cockpit.glb",
+            "exterior-near.glb",
+            "optical-pod.glb"
+          ],
+          "errors": [],
+          "httpErrors": []
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium with SwiftShader software WebGL. Physical GPUs, real mobile devices, Safari and OS screen readers are not measured."
+  ]
+}

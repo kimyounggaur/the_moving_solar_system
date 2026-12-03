@@ -10,6 +10,8 @@
 #cockpit-frame[hidden], #ship-views[hidden], #cockpit-zoom[hidden] {
   display: none;
 }
+/* The fallback is replaced only when a 3D foreground actually drew. */
+#cockpit-frame[data-model="3d"] { visibility: hidden; }
 .canopy-post {
   position: absolute;
   top: 0;

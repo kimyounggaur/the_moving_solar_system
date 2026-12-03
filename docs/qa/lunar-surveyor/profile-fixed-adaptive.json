@@ -1,0 +1,227 @@
+{
+  "url": "http://127.0.0.1:4200",
+  "baseline": "http://127.0.0.1:4201",
+  "browser": "158.0.8127.0",
+  "date": "2026-12-03T14:06:28.847Z",
+  "results": {
+    "profileFixed": {
+      "windEnabled": true,
+      "duration": 10000,
+      "runs": 2,
+      "alternateOrder": true,
+      "warmupMs": 6000,
+      "reference": {
+        "targetId": "moon",
+        "viewMode": 2,
+        "simOrbit": 0,
+        "simSpin": 0,
+        "shipPosition": [
+          5.4315,
+          0,
+          0
+        ],
+        "viewPosition": [
+          5.3931,
+          0.0102,
+          6.938893903907228e-18
+        ],
+        "viewQuaternion": [
+          -0.04813347912345845,
+          -0.7054666315195011,
+          -0.048133479123458445,
+          0.7054666315195012
+        ]
+      },
+      "off": 75,
+      "on": 91.69999999999891,
+      "deltaPercent": 22.266666666665213,
+      "meetsTenPercentGoal": false,
+      "results": [
+        {
+          "pair": 0,
+          "kind": "asset-off",
+          "frames": 208,
+          "p95": 66.70000000000073,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "asset": null,
+          "requests": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 0,
+          "kind": "asset-on",
+          "frames": 180,
+          "p95": 83.39999999999782,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "asset": {
+            "materialQuality": "economy",
+            "materials": [
+              "MeshLambertMaterial"
+            ],
+            "triangles": 19151,
+            "namedParts": [
+              "Hull",
+              "CanopyHoop",
+              "EngineL",
+              "EngineR",
+              "PodMount",
+              "LensBarrel",
+              "CoverHinge",
+              "Shutter"
+            ]
+          },
+          "requests": [
+            "cockpit.glb",
+            "exterior-near.glb",
+            "optical-pod.glb"
+          ],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 1,
+          "kind": "asset-on",
+          "frames": 177,
+          "p95": 100,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "asset": {
+            "materialQuality": "economy",
+            "materials": [
+              "MeshLambertMaterial"
+            ],
+            "triangles": 19151,
+            "namedParts": [
+              "Hull",
+              "CanopyHoop",
+              "EngineL",
+              "EngineR",
+              "PodMount",
+              "LensBarrel",
+              "CoverHinge",
+              "Shutter"
+            ]
+          },
+          "requests": [
+            "cockpit.glb",
+            "exterior-near.glb",
+            "optical-pod.glb"
+          ],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "pair": 1,
+          "kind": "asset-off",
+          "frames": 208,
+          "p95": 83.29999999999927,
+          "median": 50,
+          "poseBefore": {
+            "targetId": "moon",
+            "viewMode": 2,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "shipPosition": [
+              5.4315,
+              0,
+              0
+            ],
+            "viewPosition": [
+              5.3931,
+              0.0102,
+              6.938893903907228e-18
+            ],
+            "viewQuaternion": [
+              -0.04813347912345845,
+              -0.7054666315195011,
+              -0.048133479123458445,
+              0.7054666315195012
+            ]
+          },
+          "shipDrift": 0,
+          "viewDrift": 0,
+          "asset": null,
+          "requests": [],
+          "errors": [],
+          "httpErrors": []
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium with SwiftShader software WebGL. Physical GPUs, real mobile devices, Safari and OS screen readers are not measured."
+  ]
+}

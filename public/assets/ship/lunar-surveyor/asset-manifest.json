@@ -1,0 +1,39 @@
+{
+  "project": "달빛 관측정",
+  "version": "1.0",
+  "source": "Lunar_Surveyor_3D_Assets.zip",
+  "files": {
+    "cockpit.glb": {
+      "bytes": 737224,
+      "sha256": "d8830b7496e69609ec2683452b8d7d613a287691fba3078d172c26d887e85960",
+      "triangles": 10474,
+      "draws": 6,
+      "animations": []
+    },
+    "exterior-far.glb": {
+      "bytes": 362604,
+      "sha256": "a53a56e796729cde76d6e506fb842ff2825ce7389ce777058defd58ccb67f56a",
+      "triangles": 4124,
+      "draws": 4,
+      "animations": []
+    },
+    "exterior-near.glb": {
+      "bytes": 1573484,
+      "sha256": "c4b4713652b662975466a3f01db4befde10f4b807e7c009ef7a0c2c55efc03c5",
+      "triangles": 11778,
+      "draws": 4,
+      "animations": []
+    },
+    "optical-pod.glb": {
+      "bytes": 333856,
+      "sha256": "4ca01c4d3320cb21394aa9d0ad665922b24fa63476c2a99ed3bcd1840d78d572",
+      "triangles": 7373,
+      "draws": 4,
+      "animations": [
+        "OpticalOpen",
+        "OpticalClose",
+        "OpticalShutter"
+      ]
+    }
+  }
+}

@@ -16,6 +16,8 @@ import { isTitanRainMeasurement, titanRecordId, type TitanRainMeasurement } from
 import { isJupiterMagneticMeasurement, jupiterRecordId, measureJupiterFootprint, JUPITER_HUBBLE_SOURCE_ID, type JupiterMagneticMeasurement } from './jupiterMagnetic';
 import { recommendedActivity, type ObservationActivity } from './activity-routing';
 import { latestIncompleteJupiterComparison, jupiterMagneticOf } from './jupiterMagneticComparison';
+import { createThrusterInstrument } from '../ship-instruments.mjs';
+import { createFlightKeyboard } from '../ui-extras.js';
 import './exploration.css';
 
 const MarsSunsetPanel=lazy(()=>import('./MarsSunsetPanel').then(module=>({default:module.MarsSunsetPanel})));
@@ -43,6 +45,7 @@ const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instrument
 export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
   const canvas = useRef<HTMLCanvasElement>(null);
+  const thrustHost = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const cardHeading = useRef<HTMLElement>(null);
   const firstViewDelivered = useRef(false);
@@ -51,6 +54,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const journalTrigger = useRef<HTMLElement|null>(null);
   const controller = useRef<FlightController | null>(null);
   const activeKeys = useRef(new Set<string>());
+  const [keyboard] = useState(()=>createFlightKeyboard());
+  const shiftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const [fallback,setFallback] = useState(!gl);
   const [failedPreview,setFailedPreview]=useState<string|null>(null);
   const [controllerReady,setControllerReady]=useState(false);
@@ -150,11 +155,12 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(borrowedMode.current!==null){controller.current?.setMode(borrowedMode.current);borrowedMode.current=null;}
   }
   function releaseKeys() {
-    activeKeys.current.clear();
+    activeKeys.current.clear(); keyboard.clear(); clearTimeout(shiftTimer.current);
+    shiftTimer.current=undefined;
     controller.current?.setAxes({forward:0,turn:0,lift:0});
   }
   function applyInput() {
-    const axes:Axes = {forward:0,turn:0,lift:0};
+    const axes:Axes = keyboard.read();
     for (const key of activeKeys.current) {
       const axis=keys[key];
       if (axis) axes[axis]+=negative.has(key)?-1:1;
@@ -211,6 +217,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   useEffect(() => {
     let alive=true;
     mounted.current=true;
+    const thrustInstrument=!fallback&&gl&&thrustHost.current ? createThrusterInstrument(thrustHost.current) : null;
+    thrustInstrument?.update(undefined,false);
     const attach = (next:FlightController) => {
       if(!alive || !Number.isFinite(next.sample().surfaceDistance)){ next.dispose(); return; }
       controller.current=next;
@@ -224,15 +232,15 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       void import('./flightAdapter').then(({createFlightController})=>{
         if(!alive)return;
         try {
-          attach(createFlightController(target,{reduced,onSample:sample=>{if(alive)onWorld(sample);},onUnavailable:()=>{if(alive)onGLFailed();},onZoom:zoom=>{if(alive)onZoom(zoom);},onHypothesis:playing=>{if(alive)onHypothesis(playing);}}));
+          attach(createFlightController(target,{reduced,onSample:sample=>{if(alive)onWorld(sample);},onUnavailable:()=>{if(alive)onGLFailed();},onZoom:zoom=>{if(alive)onZoom(zoom);},onHypothesis:playing=>{if(alive)onHypothesis(playing);},onThrust:(output,visible)=>{if(alive)thrustInstrument?.update(output,visible);}}));
         } catch { if(alive)onGLFailed(); }
       }).catch(()=>{if(alive)onGLFailed();});
     }
     return ()=>{
       // This ref is a generation counter, not a React-owned element. Cleanup must invalidate its current generation.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      alive=false; mounted.current=false; token.current++; clearTimeout(timer.current); clearTimeout(hypothesisTimer.current);
-      controller.current?.dispose(); controller.current=null;
+      alive=false; mounted.current=false; token.current++; clearTimeout(timer.current); clearTimeout(hypothesisTimer.current); clearTimeout(shiftTimer.current); keyboard.clear(); activeKeys.current.clear();
+      controller.current?.dispose(); controller.current=null;thrustInstrument?.dispose();
     };
   },[fallback,gl,reduced]);
 
@@ -285,9 +293,13 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
       controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
     };
+    const focusChanged=(event:FocusEvent)=>{
+      if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="dialog"]'))releaseKeys();
+    };
     document.addEventListener('visibilitychange',visibility);
+    document.addEventListener('focusin',focusChanged);
     window.addEventListener('blur',releaseKeys);window.addEventListener('orientationchange',releaseKeys);
-    return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
+    return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focusChanged);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[paused,journal,rulebookOpen,classroomOpen]);
@@ -754,10 +766,17 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(saving.current)return;
     setPendingActivity(null);releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
+  function canPilot() {
+    return !fallback&&controllerReady&&!paused&&!journal&&!rulebookOpen&&!needsTargetChoice&&!cameraOpen&&!pressureLocked&&
+      !sunsetEntry.current&&!ioEntry.current&&!titanEntry.current&&!jupiterEntry.current&&world.mode!==4;
+  }
+  // Pointer/focused control input remains independent from physical keys.
   function setInput(code:string,down:boolean) {
-    if (!keys[code]||rulebookOpen||needsTargetChoice||cameraOpen||pressureLocked||sunsetEntry.current||ioEntry.current||titanEntry.current||jupiterEntry.current)return;
-    if(down&&settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
-    if(down)activeKeys.current.add(code);else activeKeys.current.delete(code);
+    if (!keys[code])return;
+    if(!down){activeKeys.current.delete(code);applyInput();return;}
+    if(!canPilot())return;
+    if(settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
+    activeKeys.current.add(code);
     applyInput();
   }
   function pilotDown(e:ReactPointerEvent<HTMLButtonElement>,code:string) {
@@ -797,11 +816,14 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         if(measured.scenario==='unavailable'){invalidate(T.cancelled);return;}
         const photo=sample.earthLesson&&fallback?undefined:await flight.capture();
         if(!valid())return;
-        if(sample.earthLesson&&!sameAcquisition(scanInstrument,sample,flight.sample())){invalidate(T.cancelled);return;}
-        if(scanInstrument==='optical'&&!photo){invalidate(T.captureFailed);return;}
+        if((sample.earthLesson||scanInstrument==='optical')&&!sameAcquisition(scanInstrument,sample,flight.sample())){invalidate(T.cancelled);return;}
+        if(scanInstrument==='optical'&&!photo?.size){invalidate(T.captureFailed);return;}
         const id=globalThis.crypto?.randomUUID?.()??`${Date.now()}-${currentToken}-${Math.random().toString(36).slice(2)}`;
         const record:Observation={id,createdAt:new Date().toISOString(),bodyId:sample.bodyId,featureId:sample.featureId,instrument:scanInstrument,world:{...sample,viewKind:fallback?'fixed':'flight'},settings:scanSettings,measurement:measured,photo,evidenceIds:[]};
         setResult(record); setProgress(1); updateStatus('result');
+        // The pod reacts only to an accepted capture, never on selection,
+        // failed encoding, replay, or journal save.
+        if(scanInstrument==='optical'&&photo?.size)flight.shutter?.();
       }catch(error){
         if(valid())invalidate(error instanceof Error ? error.message : T.cancelled);
       }
@@ -848,7 +870,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     }
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
-    if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if(event.key==='Tab'||event.ctrlKey||event.metaKey||event.altKey){releaseKeys();return;}
+    if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing) return;
     if (journal||rulebookOpen||classroomOpen) return;
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
     if(editable)return;
@@ -859,7 +882,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       event.preventDefault();
       const n=Number(event.code.at(-1)) as CameraMode;
       if(event.shiftKey) {
-        setInput('ShiftLeft',false);setInput('ShiftRight',false);
+        keyboard.press(event);
+        releaseKeys();
         chooseTarget(['sun','mercury','venus','earth'][n-1]);
       }else {selectMode(n);if(cameraOpen){setCameraOpen(false);cameraButton.current?.focus();}}
       return;
@@ -868,14 +892,22 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(cameraOpen)return;
     if(event.code==='KeyR'&&!event.repeat&&panel){event.preventDefault();scan();return;}
     if(event.code==='KeyP'&&!event.repeat&&panel){event.preventDefault();void save();return;}
-    if(keys[event.code]&&!fallback&&!pressureLocked){
-      if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary')&&(event.code==='Space'||event.code.startsWith('Arrow')))return;
-      event.preventDefault();setInput(event.code,true);
+    if(keys[event.code]&&canPilot()){
+      if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary'))return;
+      event.preventDefault();
+      if(settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
+      keyboard.press(event);applyInput();
+      // Same 160 ms hold rule as native flight. A timer lets the standalone
+      // Shift become a descent input without waiting for a repeated key event.
+      if(event.code.startsWith('Shift')&&!event.repeat){
+        clearTimeout(shiftTimer.current);
+        shiftTimer.current=setTimeout(()=>{shiftTimer.current=undefined;applyInput();},170);
+      }
     }
   });
   useEffect(()=>{
     const down=(e:KeyboardEvent)=>handleKey(e);
-    const up=(e:KeyboardEvent)=>{if(keys[e.code])setInput(e.code,false);};
+    const up=(e:KeyboardEvent)=>{if(keys[e.code]){keyboard.release(e.code);applyInput();}};
     window.addEventListener('keydown',down);window.addEventListener('keyup',up);
     return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);};
   // Inputs are released through the stable ref and unmounted controller.
@@ -946,6 +978,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <button ref={cameraButton} data-testid="exploration-camera-toggle" data-mode={world.mode} aria-controls="exploration-camera-chooser" aria-expanded={cameraOpen} disabled={!controllerReady||pressureLocked} onClick={()=>{releaseKeys();setCameraOpen(value=>!value);}}><span>시점</span><small>{T.cameraNames[world.mode-1]}</small></button>
       <button ref={toolsButton} data-testid="open-instruments" aria-expanded={panel} disabled={!controllerReady||busy||needsTargetChoice} onClick={()=>panel?closeTools():openTools()}>{T.tools} <kbd>I</kbd></button>
       <button ref={journalButton} data-testid="exploration-journal-open" disabled={busy} onClick={()=>openJournal()}>{T.journal}</button>
+      {!fallback&&<div ref={thrustHost} data-testid="exploration-thruster-instrument" className="exploration-thruster-host" hidden={world.mode!==1||cameraOpen}/>}
     </nav>
     {cameraOpen&&<section className="exploration-camera-chooser" id="exploration-camera-chooser" aria-label="시점 선택">
       <header><strong>시점 선택</strong><button type="button" onClick={()=>{setCameraOpen(false);cameraButton.current?.focus();}}>닫기</button></header>
@@ -971,7 +1004,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     {panel&&body.id==='europa'&&instrument==='optical'&&settings.hypothesis&&<span className="exploration-hypothesis" role="status">{hypothesisPlaying?T.hypothesis:'가설 보기 켜짐 · 분출 위치와 빈도 미확인'}</span>}
     {notice&&<div className="exploration-notice" role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
-      {!fallback&&<div className="exploration-pilot" aria-label="우주선 비행 조작">{controls.map(item=><button key={item.code} aria-label={item.label} disabled={!controllerReady||pressureLocked||needsTargetChoice} onPointerDown={e=>pilotDown(e,item.code)} onPointerUp={()=>setInput(item.code,false)} onLostPointerCapture={()=>setInput(item.code,false)} onPointerCancel={()=>setInput(item.code,false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setInput(item.code,true);}}} onKeyUp={()=>setInput(item.code,false)} onBlur={()=>setInput(item.code,false)}><span aria-hidden="true">{item.icon}</span></button>)}</div>}
+      {!fallback&&<div className="exploration-pilot" aria-label="우주선 비행 조작">{controls.map(item=><button key={item.code} aria-label={item.label} disabled={!canPilot()} onPointerDown={e=>pilotDown(e,item.code)} onPointerUp={()=>setInput(item.code,false)} onLostPointerCapture={()=>setInput(item.code,false)} onPointerCancel={()=>setInput(item.code,false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setInput(item.code,true);}}} onKeyUp={()=>setInput(item.code,false)} onBlur={()=>setInput(item.code,false)}><span aria-hidden="true">{item.icon}</span></button>)}</div>}
       <details className="exploration-help"><summary>{T.options}</summary><p>{T.instruction}</p></details>
     </footer>
     </div>

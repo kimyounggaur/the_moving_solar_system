@@ -1501,6 +1501,7 @@ function closeExploration() {
     document.body.classList.remove('survey-active');
     for (const id of ['experience', 'ui']) document.getElementById(id).inert = false;
     explorationActive = false;
+    shipView?.startAssets();
     const now = performance.now();
     if (camAnim) camAnim.t0 += now - explorationStart;
     last = now;
@@ -1780,7 +1781,7 @@ function changeView(mode, immediate = false, alignFree = true, keepWindOverview 
     if (leavingWindOverview) setSolo(currentId);
     return;
   }
-  if (mode === 4) shipUI.clearInput();
+  shipUI.clearInput();
   flight.setParked(mode === 4);
   if (europaSaved?.shipVelocity && mode !== 4 && !flight.anchorId) flight.velocity.copy(europaSaved.shipVelocity);
   shipView.setMode(mode, performance.now(), immediate);
@@ -1805,7 +1806,7 @@ function useOriginalView(error) {
   shipUI?.clearInput();
   flightHUD?.dispose();
   flightHUD = null;
-  if (shipView) scene.remove(shipView.ship);
+  shipView?.dispose();
   shipUI?.setVisible(false);
   shipView = null;
   flight = null;
@@ -1820,13 +1821,14 @@ function startShipViews() {
   try {
     flight = createFlight({ reduceMotion });
     flight.spawn(flightBodies.sample(playing && orbitPlaying ? timeScale : 0));
-    shipView = createShipView({ scene, camera, reduceMotion,
+    shipView = createShipView({ scene, camera, reduceMotion, deferAssets: true, onChange: invalidateScene,
       cameraArmFraction: (eye, end) => flight.cameraArmFraction(eye, end),
     });
     shipView.update(performance.now(), flight);
     shipUI = createShipUI({
       canvas: renderer.domElement, setMode: changeView, zoomBy: zoomCockpit,
       getMode: () => shipView?.mode ?? 4,
+      onInputCleared: () => shipView?.clearThrust(),
       resetZoom() {
         if (shipView?.mode !== 1) return;
         shipView.resetZoom();
@@ -2905,6 +2907,14 @@ function updateLabels(view = activeCamera()) {
   }
 }
 
+function renderFlightScene(view) {
+  renderer.render(scene, view);
+  // A newly loaded model must not replace the fallback halfway through the
+  // intro handoff. Once published, the first successful foreground draw owns it.
+  const foreground = exploring && shipView?.mode === 1 && shipView.renderCockpit(renderer);
+  shipUI?.setCockpitRendered(!!foreground);
+}
+
 function frame(now, _xrFrame, frozenIntroFrame = false) {
   if ((!exploring && !captureMode && !frozenIntroFrame) || explorationActive || nativeRulebookActive || contextLost || document.hidden) return;
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
@@ -2974,6 +2984,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       resetMotionSamples = false;
       lastOrbitRate = orbitRate;
       shipView.update(now, flight, input);
+      shipUI.updateThrust(shipView.thrusterOutput);
       audio.setThrust({ ...input, mode: shipView.mode, parked: flight.parked,
         anchored: !!flight.anchorId, recovered: recovery === 'recovered' });
       syncAudioEvents({ quiet: recovery === 'recovered' });
@@ -3010,7 +3021,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
   if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || cometVisuals?.needsAnimation || cometObservation?.needsAnimation || europaObservation?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
-    renderer.render(scene, view);
+    renderFlightScene(view);
     sceneNeedsRender = !staticFreeView;
     if (staticFreeView) {
       lastFreeWorld.copy(view.matrixWorld);
@@ -3042,6 +3053,7 @@ window.addEventListener('pageshow', resetFrameClock);
 renderer.domElement.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   contextLost = true;
+  shipUI?.setCockpitRendered(false);
   renderer.setAnimationLoop(null);
   resetFrameClock();
 });
@@ -3092,7 +3104,7 @@ window.__render = () => {
   updateCometObservation(view);
   updateEnceladusObservation(view);
   updateEuropaObservation(view);
-  renderer.render(scene, view);
+  renderFlightScene(view);
 };
 window.__views = {
   saturnClose: () => select('saturn', 'saturn-ring-close'),
@@ -3172,6 +3184,10 @@ window.__dbgState = () => ({
   viewFov: activeCamera().fov, viewPosition: activeCamera().position.toArray(),
   viewQuaternion: activeCamera().quaternion.toArray(),
   shipPosition: shipView?.ship.position.toArray() ?? null, shipVisible: shipView?.ship.visible ?? false,
+  cockpitReady: shipView?.cockpitReady ?? false,
+  shipMaterialQuality: shipView?.materialQuality ?? null,
+  cockpit3D: document.getElementById('cockpit-frame').dataset.model === '3d',
+  thrusterOutput: shipView ? { ...shipView.thrusterOutput } : null,
   targetId: flight?.targetId ?? currentId, anchorId: flight?.anchorId ?? null,
   parked: flight?.parked ?? false, input: shipUI?.readInput() ?? null,
   shipVelocity: flight?.velocity.toArray() ?? null, heading: flight?.heading ?? null,
@@ -3359,6 +3375,7 @@ function publishIntroDestination(route, { failedSurvey } = {}) {
   viewport.focus({ preventScroll: true });
   renderIntroCockpit();
   document.dispatchEvent(new Event('solar:intro-first-native-frame'));
+  shipView?.startAssets();
   // Disregard time spent compositing or compiling the first native frame.
   last = performance.now();
   if (!contextLost) renderer.setAnimationLoop(frame);

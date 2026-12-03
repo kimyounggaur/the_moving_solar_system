@@ -3,6 +3,8 @@ import { SHIP_LENGTH } from './flight.js';
 import { createShipModel } from './ship-model.js';
 import { createShipThrusters } from './ship-thrusters.js';
 
+import { createLunarSurveyor } from './lunar-surveyor.mjs';
+
 const DEFAULT_FOV = 50;
 const TRANSITION_MS = 240;
 const FORWARD_PITCH = THREE.MathUtils.degToRad(6);
@@ -26,7 +28,10 @@ const VIEWS = [
   viewpoint(3.2, 0.85, 3, DEFAULT_FOV), viewpoint(8, 2.2, 9, 58),
 ];
 
-export function createShipView({ scene, camera, reduceMotion, cameraArmFraction = () => 1 }) {
+export function createShipView({
+  scene, camera, reduceMotion, cameraArmFraction = () => 1, onChange, deferAssets = false,
+  enabled = typeof window !== 'undefined' && import.meta.env?.VITE_LUNAR_SURVEYOR_ENABLED !== '0',
+}) {
   const observation = new THREE.PerspectiveCamera(DEFAULT_FOV, camera.aspect, camera.near, camera.far);
   const ship = new THREE.Group();
   ship.name = 'Survey vessel';
@@ -34,7 +39,11 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
   attitude.name = 'Spacecraft attitude';
   attitude.rotation.order = 'YXZ';
   ship.add(attitude);
+  const legacyModel = [...attitude.children];
   const thrusters = createShipThrusters({ ship: attitude, reduceMotion });
+  const surveyor = enabled ? createLunarSurveyor({
+    attitude, legacyModel, thrusters, reduceMotion, onChange, deferAssets,
+  }) : null;
   ship.scale.setScalar(SHIP_LENGTH);
   ship.visible = false;
   scene.add(ship);
@@ -49,6 +58,7 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
   let cockpitFov = DEFAULT_FOV;
   let transition = null;
   let lastUpdate = null;
+  let disposed = false;
 
   function renderPose(now) {
     if (mode === 4) return;
@@ -93,18 +103,24 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
   }
 
   function setMode(next, now = performance.now(), immediate = false) {
-    if (![1, 2, 3, 4].includes(next) || next === mode) return;
+    if (disposed || ![1, 2, 3, 4].includes(next) || next === mode) return;
     const blend = !reduceMotion && !immediate && mode !== 4 && next !== 4;
     transition = blend ? {
       start: now, eye: localEye.clone(), rotation: localRotation.clone(), fov: observation.fov,
     } : null;
     mode = next;
-    if (mode === 4) thrusters.update(now);
+    clearThrust(now);
     ship.visible = mode === 2 || mode === 3;
+    surveyor?.setMode(mode);
     renderPose(now);
   }
 
+  function clearThrust(now = performance.now()) {
+    if (!disposed) thrusters.update(now);
+  }
+
   function update(now, pose, input = {}) {
+    if (disposed) return;
     if (!Number.isFinite(pose.position.lengthSq() + pose.quaternion.lengthSq()) || pose.quaternion.lengthSq() < 1e-12) {
       throw new Error('우주선의 비행 자세를 계산할 수 없습니다.');
     }
@@ -123,8 +139,9 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
       attitude.rotation.x = THREE.MathUtils.damp(attitude.rotation.x, pitch, response, dt);
       attitude.rotation.z = THREE.MathUtils.damp(attitude.rotation.z, -turn * TURN_BANK, response, dt);
     }
-    thrusters.update(now, effectiveInput);
-    renderPose(now);
+    thrusters.update(instant, effectiveInput);
+    surveyor?.update(instant);
+    renderPose(instant);
   }
 
   return {
@@ -132,7 +149,32 @@ export function createShipView({ scene, camera, reduceMotion, cameraArmFraction 
     get mode() { return mode; },
     get activeCamera() { return mode === 4 ? camera : observation; },
     get cockpitFov() { return cockpitFov; },
-    setMode, update,
+    get cockpitReady() { return Boolean(surveyor?.cockpitReady); },
+    get materialQuality() { return surveyor?.materialQuality ?? null; },
+    get decorationAnimating() { return Boolean(surveyor?.decorationAnimating); },
+    get thrusterOutput() { return thrusters.output; },
+    setMode, update, clearThrust,
+    renderCockpit(renderer) {
+      return !disposed && mode === 1 && Boolean(surveyor?.renderCockpit(renderer));
+    },
+    startAssets() { if (!disposed) surveyor?.startAssets(); },
+    setOptical(active) { if (!disposed) surveyor?.setOptical(active); },
+    shutter(now) { if (!disposed) surveyor?.shutter(now); },
+    dispose() {
+      if (disposed) return;
+      clearThrust();
+      disposed = true;
+      surveyor?.dispose();
+      thrusters.dispose();
+      for (const part of legacyModel) {
+        part.traverse(object => {
+          if (!object.isMesh) return;
+          object.geometry.dispose();
+          for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
+        });
+      }
+      ship.removeFromParent();
+    },
     resize() {
       observation.aspect = camera.aspect;
       observation.updateProjectionMatrix();

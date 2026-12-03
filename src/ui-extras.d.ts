@@ -1,0 +1,6 @@
+export function createFlightKeyboard(now?:()=>number): {
+  press(event: KeyboardEvent): boolean;
+  release(code: string): void;
+  clear(): void;
+  read(): { forward: number; turn: number; lift: number };
+};
