@@ -1,0 +1,559 @@
+{
+  "date": "2026-12-03T03:13:22.652Z",
+  "url": "http://127.0.0.1:4208",
+  "browser": "158.0.8127.0",
+  "results": {
+    "webgl": {
+      "mode": "webgl",
+      "pair": {
+        "comparisonId": "748ed971-1f6e-4643-b01b-8b031806dee9",
+        "ids": [
+          "jupiter:748ed971-1f6e-4643-b01b-8b031806dee9:A",
+          "jupiter:748ed971-1f6e-4643-b01b-8b031806dee9:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "748ed971-1f6e-4643-b01b-8b031806dee9",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "webgl"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "748ed971-1f6e-4643-b01b-8b031806dee9",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "webgl"
+          }
+        ]
+      },
+      "firstFlight": {
+        "body": "jupiter",
+        "camera": "camera-2",
+        "tool": "instrument-tool-magnetometer"
+      },
+      "missionRestored": true,
+      "journalResumeSameGroup": true,
+      "focusRestored": true,
+      "geometry": {
+        "cx": 542.64,
+        "cy": 319.5,
+        "radius": 292.5,
+        "spot": [
+          714.5946537182898,
+          235.889840393874
+        ],
+        "box": {
+          "x": 13,
+          "y": 76.75,
+          "width": 952,
+          "height": 642.75
+        }
+      },
+      "mapStability": {
+        "compared": 249063,
+        "unchanged": 249063,
+        "fraction": 1
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "2d": {
+      "mode": "2d",
+      "pair": {
+        "comparisonId": "86d1d7c4-e9eb-422b-b358-970651a90b7d",
+        "ids": [
+          "jupiter:86d1d7c4-e9eb-422b-b358-970651a90b7d:A",
+          "jupiter:86d1d7c4-e9eb-422b-b358-970651a90b7d:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "86d1d7c4-e9eb-422b-b358-970651a90b7d",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "86d1d7c4-e9eb-422b-b358-970651a90b7d",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "firstFlight": {
+        "body": "jupiter",
+        "camera": "camera-2",
+        "tool": "instrument-tool-magnetometer"
+      },
+      "missionRestored": true,
+      "journalResumeSameGroup": true,
+      "focusRestored": true,
+      "geometry": {
+        "cx": 542.64,
+        "cy": 319.5,
+        "radius": 292.5,
+        "spot": [
+          714.5946537182898,
+          235.889840393874
+        ],
+        "box": {
+          "x": 13,
+          "y": 76.75,
+          "width": 952,
+          "height": 642.75
+        }
+      },
+      "mapStability": {
+        "compared": 249063,
+        "unchanged": 249063,
+        "fraction": 1
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "mobile": {
+      "viewports": [
+        [
+          320,
+          568
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ]
+      ],
+      "pair": {
+        "comparisonId": "e9ac12f8-c68a-4c3f-ae7f-f3228f2d2fbf",
+        "ids": [
+          "jupiter:e9ac12f8-c68a-4c3f-ae7f-f3228f2d2fbf:A",
+          "jupiter:e9ac12f8-c68a-4c3f-ae7f-f3228f2d2fbf:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "e9ac12f8-c68a-4c3f-ae7f-f3228f2d2fbf",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "e9ac12f8-c68a-4c3f-ae7f-f3228f2d2fbf",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "regression": {
+      "cameraModes": 4,
+      "legacyTools": 5,
+      "missions": 9,
+      "noEarlyPhoto": true,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "lifecycle": {
+      "entries": 20,
+      "contextsBefore": [
+        {
+          "lesson": false,
+          "className": "",
+          "connected": true,
+          "lost": false,
+          "resources": {
+            "Texture": 17,
+            "Framebuffer": 3,
+            "Buffer": 127,
+            "Program": 13,
+            "VertexArray": 41
+          }
+        },
+        {
+          "lesson": false,
+          "className": "exploration-canvas",
+          "connected": true,
+          "lost": false,
+          "resources": {
+            "Texture": 7,
+            "Framebuffer": 3,
+            "Buffer": 55,
+            "Program": 6,
+            "VertexArray": 30
+          }
+        }
+      ],
+      "contextsAfter": [
+        {
+          "lesson": false,
+          "className": "",
+          "connected": true,
+          "lost": false,
+          "resources": {
+            "Texture": 17,
+            "Framebuffer": 3,
+            "Buffer": 127,
+            "Program": 13,
+            "VertexArray": 41
+          }
+        },
+        {
+          "lesson": false,
+          "className": "exploration-canvas",
+          "connected": true,
+          "lost": false,
+          "resources": {
+            "Texture": 8,
+            "Framebuffer": 3,
+            "Buffer": 60,
+            "Program": 8,
+            "VertexArray": 32
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "lesson": true,
+          "className": "",
+          "connected": false,
+          "lost": true,
+          "resources": {
+            "Texture": 4,
+            "Framebuffer": 3,
+            "Buffer": 0,
+            "Program": 0,
+            "VertexArray": 0
+          }
+        }
+      ],
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+  ]
+}

@@ -1,6 +1,7 @@
 import { SOURCES } from './catalog';
 import type { MissionId, Observation } from './types';
 import { isTitanRainMeasurement, titanRecordId } from './titanRain';
+import { validJupiterRecord } from './jupiterMagneticComparison';
 
 export type MissionConclusion = {
   id: MissionId;
@@ -77,6 +78,10 @@ export async function listConclusions(): Promise<MissionConclusion[]> {
   return listRows('conclusions', conclusionsInSession, pendingConclusions);
 }
 
+export function isSessionConclusion(id: MissionId): boolean {
+  return pendingConclusions.has(id);
+}
+
 // Read and write under the same lock so a metadata edit cannot replace another tab's photo.
 async function storeObservation(id: string, change: (previous?: Observation) => Observation | undefined): Promise<SaveStatus> {
   let attempted: Observation | undefined;
@@ -88,12 +93,12 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
         const stored = read.result as Observation | undefined;
         const cached = recordsInSession.get(id);
         let previous = pendingRecords.has(id) ? cached ?? stored : stored ?? cached;
-        // A Titan lesson has one immutable record per comparison and channel.
+        // Titan and Jupiter lessons have one immutable record per comparison channel/phase.
         // If another tab persisted that ID during a temporary-storage failure,
         // retain the first stored measurement and merge pending evidence/notes.
         const titan = stored?.measurement?.titanRain;
-        if (stored && cached && pendingRecords.has(id) && isTitanRainMeasurement(titan)
-          && id === titanRecordId(titan.comparisonId,titan.channel)) {
+        if (stored && cached && pendingRecords.has(id)
+          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored))) {
           previous = {
             ...stored,
             ...(cached.note !== undefined && {note:cached.note}),
@@ -124,7 +129,7 @@ export function saveObservation(record: Observation): Promise<SaveStatus> {
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
     : { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-      sourceCatalogVersion: '2026-12-03.v2',
+      sourceCatalogVersion: '2026-12-03.v3',
       sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
     });
 }

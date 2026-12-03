@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-03T03:17:58.694Z",
+  "url": "http://127.0.0.1:4209",
+  "browser": "158.0.8127.0",
+  "results": {
+    "mobile": {
+      "viewports": [
+        [
+          320,
+          568
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ]
+      ],
+      "pair": {
+        "comparisonId": "073ab3ea-5eaf-4c4c-8f78-687c582e7878",
+        "ids": [
+          "jupiter:073ab3ea-5eaf-4c4c-8f78-687c582e7878:A",
+          "jupiter:073ab3ea-5eaf-4c4c-8f78-687c582e7878:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "073ab3ea-5eaf-4c4c-8f78-687c582e7878",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "073ab3ea-5eaf-4c4c-8f78-687c582e7878",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+  ]
+}

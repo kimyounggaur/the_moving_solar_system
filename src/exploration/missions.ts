@@ -3,6 +3,7 @@ import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
 import type { Mission, MissionId, Observation } from './types';
 import { inclinationEvidence, pressureEvidence } from './earthMagneticComparison';
 import { titanComparisonEvidence, titanHasCompositionSource } from './titanRainComparison';
+import { jupiterComparisonEvidence } from './jupiterMagneticComparison';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
 export type MissionVerdict = { ok: boolean; reason: string; recordIds: string[] };
@@ -69,6 +70,7 @@ function titanEvidence(a: Observation,b: Observation): string | null {
 const conditions: Record<MissionId,(a: Observation,b: Observation) => string | null> = {
   rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
+  'jupiter-io-footprint': jupiterComparisonEvidence,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
@@ -89,6 +91,10 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   if (id === 'titan-cycle' && !correct) {
     if (answer === 0) reason = T.titanReviewRain;
     if (answer === 2) reason = T.titanReviewRadar;
+  }
+  if (id === 'jupiter-io-footprint' && !correct) {
+    if (answer === 0) reason = T.jupiterReviewOval;
+    if (answer === 2) reason = T.jupiterReviewConnection;
   }
   return { ...evidence, ok: correct, reason };
 }
