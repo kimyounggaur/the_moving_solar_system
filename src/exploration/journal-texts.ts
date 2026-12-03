@@ -49,14 +49,14 @@ export const MISSION_COPY = [
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
-  title: '관측일지', dismiss: '비행 복귀', observations: '관측 기록', missions: '관측 미션',
-  noRecords: '아직 기록이 없어요. 탐사 장비에서 촬영하거나 스캔한 후 일지에 저장하세요.',
+  title: '관측일지', dismiss: '탐사 비행으로 돌아가기', observations: '관측 기록', missions: '관측 미션',
+  noRecords: '아직 관측 기록이 없어요.', loading: '관측일지를 여는 중',
   choose: '비교할 기록 두 개 선택', clearSelection: '선택 지우기', openRecord: '기록 상세', back: '일지로',
   recorded: '기록 시각', dataUnknown: '기록 당시 정보 없음', noPhoto: '사진이 첨부되지 않은 기록입니다.',
   distance: '표면까지 가상 거리', zoom: '배율', hypothesis: '가설 재현', source: '연결할 자료',
-  linked: '연결됨', link: '근거로 연결', sourcePage: '원자료 열기', note: '내가 관측한 내용',
-  saveNote: '메모 저장', memory: '이번 수업 동안만 보관', saved: '저장됨',
-  retry: '저장 다시 시도', metadataOnly: '사진 없이 수치·메모 저장', recordNumber: '근거',
+  linked: '연결됨', link: '이 기록에 근거로 연결', sourcePage: '원자료 열기', note: '내가 관측한 내용',
+  saveNote: '메모 저장', memory: '이 탭에만 보관됨', saved: '이 기기에 저장됨',
+  retry: '저장 다시 시도', metadataOnly: '사진 없이 측정값·메모 저장', recordNumber: '근거',
   chooseTwo: '서로 다른 기록 두 개를 근거로 선택하세요.', valid: '두 기록을 근거로 사용할 수 있어요.',
   explanation: '관측한 근거로 설명하기', chooseAnswer: '두 근거에 알맞은 해석',
   submit: '결론 저장', submitted: '근거와 결론을 저장했어요.', review: '선택한 두 근거를 다시 읽고 해석을 바꿔 보세요.',
@@ -97,7 +97,7 @@ export const JOURNAL_LABELS = {
   close: '닫기', view: '상세 보기', kind: '기록 생성 방식', unit: '단위', observationPair: '선택한 근거 비교',
   localOnly: '이 기기에 보관됩니다.', sensor: '장비', fieldOn: '전체 보기', fieldOff: '국소 관측',
   sourceUnavailable: '자료 설명이 없는 이전 기록입니다.', saveError: '저장하지 못했어요. 다시 시도해 주세요.',
-  volatileConclusion: '근거와 결론을 이번 수업 동안만 보관합니다.', noteHint: '사진이나 수치에서 직접 알아본 점을 적어 보세요.',
+  volatileConclusion: '근거와 결론은 이 탭에만 보관됨', noteHint: '사진이나 수치에서 직접 알아본 점을 적어 보세요.',
   records: '건', chooseMission: '미션 선택', explanationNeeded: '관측한 내용을 한 줄 이상 적어 주세요.',
   instrumentNames: {
     optical: '광학 카메라', thermal: '열화상 카메라', radar: '레이더', spectrometer: '분광기',

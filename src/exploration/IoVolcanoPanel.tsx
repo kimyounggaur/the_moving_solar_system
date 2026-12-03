@@ -8,6 +8,9 @@ import './ioVolcano.css';
 type Props = {
   onExit: () => void;
   onJournal: () => void;
+  onOpenJournal?: () => void;
+  journalOpen?: boolean;
+  returnLabel?: string;
   onSave: (data: IoVolcanoMeasurement, id: string) => Promise<{ persistent: boolean }>;
   reducedMotion: boolean;
   forceFallback: boolean;
@@ -103,7 +106,7 @@ function TidalModel({ phase, onPhase }: { phase: number; onPhase: (value: number
   </div>;
 }
 
-export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, forceFallback }: Props) {
+export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, journalOpen=false, returnLabel='탐사 장비로 돌아가기', onSave, reducedMotion, forceFallback }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -208,13 +211,13 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
   }, [forceFallback, pause, cancelScan, readMarkers]);
 
   useLayoutEffect(() => {
-    if (tide) return;
+    if (tide||journalOpen) return;
     view.current?.render({ plumeTimeSec: time, channel, playing });
     readMarkers();
-  }, [time, channel, playing, tide, displayMode, renderReady, readMarkers]);
+  }, [time, channel, playing, tide, displayMode, renderReady, readMarkers, journalOpen]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing||journalOpen) return;
     let frame = 0;
     let previous: number | null = null;
     function tick(now: number) {
@@ -229,7 +232,7 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, pause, seek]);
+  }, [playing, journalOpen, pause, seek]);
 
   useEffect(() => {
     function onVisibility() {
@@ -441,10 +444,16 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
         (next ?? candidates[0]).focus();
       }
     }
+    if (journalOpen) return;
     document.addEventListener('keydown', trapKeys, true);
     return () => document.removeEventListener('keydown', trapKeys, true);
-  }, []);
+  }, [journalOpen]);
 
+  const nextTarget = IO_TARGETS.find(target=>!drafts[target.id])?.id ?? 'hotspot';
+  const nextAction = tide?'return':bothStored?'journal':channel==='optical'?(time===0&&!playing?'play':'thermal'):
+    !feature||selected?.status==='saved'||selected?.status==='session'?nextTarget:selected?.status==='measured'?'save':'scan';
+  const priority=(action:string)=>nextAction===action?'io-volcano-primary':undefined;
+  const recordedCount=IO_TARGETS.filter(target=>drafts[target.id] && drafts[target.id]?.status!=='measured').length;
   const timelineDisabled = !renderReady || locked || scanning || saving;
   return <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="io-volcano-title" className="io-volcano-panel" data-testid="io-volcano-panel"
       data-time={time} data-channel={channel} data-view={displayMode} data-tide={String(tide)} data-locked={String(locked)} data-feature={feature??''}
@@ -452,6 +461,7 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
     <header className="io-volcano-header">
       <h2 id="io-volcano-title" ref={heading} tabIndex={-1}>{tide ? '이오의 조석 가열' : '이오 화산 분출 관측'}</h2>
       <span>{tide ? '조석 가열 · 원리 모형' : '여러 관측을 참고한 재현'}</span>
+      <button type="button" data-testid={tide?'io-volcano-tide-exit':'io-volcano-exit'} className="io-volcano-return" disabled={saving} onClick={exit}>{returnLabel}</button>
       {!tide && displayMode === '2d' && <span className="io-volcano-fallback">간소화 보기</span>}
     </header>
     <div className="io-volcano-observation" hidden={tide}>
@@ -473,12 +483,13 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
         </div>
       </div>
       <aside ref={observationRail} className="io-volcano-rail" aria-label="이오 관측 조작">
+        <p className="io-volcano-lock">가시광 분출 · 열화상 표적 {recordedCount}/2 기록</p>
         <div className="io-volcano-modes" role="group" aria-label="영상 방식">
           <button type="button" data-testid="io-volcano-optical" aria-pressed={channel==='optical'} onClick={()=>changeChannel('optical')} disabled={!renderReady||saving}>가시광</button>
-          <button type="button" data-testid="io-volcano-thermal" aria-pressed={channel==='thermal'} onClick={()=>changeChannel('thermal')} disabled={!renderReady||saving}>열화상</button>
+          <button type="button" data-testid="io-volcano-thermal" className={priority('thermal')} aria-pressed={channel==='thermal'} onClick={()=>changeChannel('thermal')} disabled={!renderReady||saving}>열화상으로 보기</button>
         </div>
-        <button data-testid="io-volcano-play" type="button" aria-pressed={playing} disabled={timelineDisabled} onClick={togglePlay}>
-          {playing?'일시정지':time>=IO_PLUME_SECONDS?'다시 재생':'재생'}
+        <button data-testid="io-volcano-play" className={priority('play')} type="button" aria-pressed={playing} disabled={timelineDisabled} onClick={togglePlay}>
+          {playing?'일시정지':time>=IO_PLUME_SECONDS?'분출 다시 재생':'분출 재생'}
         </button>
         <button data-testid="io-volcano-keyframe" type="button" disabled={timelineDisabled} onClick={()=>changeTime(IO_PLUME_KEY_FRAME)}>우산이 펼쳐진 순간</button>
         <div className="io-volcano-range">
@@ -493,20 +504,20 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
             const draft = drafts[target.id];
             const status = draft?.status ?? 'unobserved';
             return <div key={target.id} data-testid={'io-volcano-result-'+target.id} data-status={status} className="io-volcano-target-row">
-              <button type="button" data-testid={'io-volcano-'+target.id} aria-pressed={feature===target.id} disabled={!renderReady||saving} onClick={()=>selectTarget(target.id)}>{target.id==='hotspot'?'○':'□'} {target.name}</button>
+              <button type="button" data-testid={'io-volcano-'+target.id} className={priority(target.id)} aria-pressed={feature===target.id} disabled={!renderReady||saving} onClick={()=>selectTarget(target.id)}>{target.id==='hotspot'?'○':'□'} {target.name}</button>
               <div><span>{statusNames[status]}</span>{draft && <strong>{target.signal.toFixed(2)}</strong>}</div>
             </div>;
           })}
         </div>
-        <button type="button" data-testid="io-volcano-scan" className="io-volcano-primary" disabled={!renderReady||channel!=='thermal'||feature===null||Boolean(selected)||scanning||saving} onClick={beginScan}>
-          {scanning ? '스캔 중…' : '스캔'}
+        <button type="button" data-testid="io-volcano-scan" className={priority('scan')} disabled={!renderReady||channel!=='thermal'||feature===null||Boolean(selected)||scanning||saving} onClick={beginScan}>
+          {scanning ? '열 신호 측정 중…' : '열 신호 측정'}
         </button>
-        <button type="button" data-testid="io-volcano-save" disabled={channel!=='thermal'||selected?.status!=='measured'||scanning||saving} onClick={()=>void save()}>{saving?'저장 중…':'일지에 저장'}</button>
+        <button type="button" data-testid="io-volcano-save" className={priority('save')} disabled={channel!=='thermal'||selected?.status!=='measured'||scanning||saving} onClick={()=>void save()}>{saving?'저장 중…':'이 지점 기록 저장'}</button>
         <p className="io-volcano-notice">{notice || (channel==='optical'?'열화상으로 바꿔 두 지표를 비교해 보세요.':'열점이나 대조 지형을 선택하고 스캔하세요.')}</p>
         <button type="button" data-testid="io-volcano-tide" disabled={saving} onClick={showTide}>왜 이렇게 뜨거울까?</button>
-        <button type="button" data-testid="io-volcano-journal" disabled={!bothStored||saving} onClick={openJournal}>일지에서 비교</button>
+        <button type="button" data-testid="io-volcano-journal" className={priority('journal')} disabled={!bothStored||saving} onClick={openJournal}>일지에서 두 지점 비교</button>
         {bothStored && <button type="button" data-testid="io-volcano-new-comparison" disabled={saving} onClick={resetComparison}>새 비교</button>}
-        <button type="button" data-testid="io-volcano-exit" disabled={saving} onClick={exit}>비행으로 돌아가기</button>
+        {onOpenJournal&&<button type="button" data-testid="io-volcano-open-journal" disabled={saving||scanning} onClick={onOpenJournal}>관측일지 열기</button>}
         <SourcesPanel/>
       </aside>
     </div>
@@ -518,7 +529,7 @@ export function IoVolcanoPanel({ onExit, onJournal, onSave, reducedMotion, force
         <p>암석이 반복해서 변형되며 에너지 일부가 내부의 열이 되고, 화산 활동을 이어가게 해요.</p>
         <p className="io-tide-note">궤도와 표면은 변형을 보기 쉽게 확대했어요. 공전 위치와 개별 분출 시각은 독립된 모형이에요.</p>
         <button type="button" data-testid="io-volcano-return" className="io-volcano-primary" onClick={()=>setTide(false)}>분출 관측으로</button>
-        <button type="button" data-testid="io-volcano-tide-exit" onClick={exit}>비행으로 돌아가기</button>
+        {onOpenJournal&&<button type="button" data-testid="io-tide-open-journal" onClick={onOpenJournal}>관측일지 열기</button>}
         <SourcesPanel tidal/>
       </aside>
     </div>}

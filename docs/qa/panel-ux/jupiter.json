@@ -1,0 +1,832 @@
+{
+  "first": {
+    "date": "2026-12-03T04:54:43.593Z",
+    "url": "http://127.0.0.1:4261",
+    "browser": "158.0.8127.0",
+    "results": {
+      "2d": {
+        "mode": "2d",
+        "pair": {
+          "comparisonId": "88d5352e-77ae-4a40-8bf0-ec35638801f4",
+          "ids": [
+            "jupiter:88d5352e-77ae-4a40-8bf0-ec35638801f4:A",
+            "jupiter:88d5352e-77ae-4a40-8bf0-ec35638801f4:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "88d5352e-77ae-4a40-8bf0-ec35638801f4",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "88d5352e-77ae-4a40-8bf0-ec35638801f4",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            }
+          ]
+        },
+        "firstFlight": {
+          "body": "jupiter",
+          "camera": "2",
+          "tool": "instrument-tool-magnetometer"
+        },
+        "missionRestored": true,
+        "journalResumeSameGroup": true,
+        "focusRestored": true,
+        "geometry": {
+          "cx": 542.64,
+          "cy": 320.5,
+          "radius": 293.5,
+          "spot": [
+            715.182532876301,
+            236.6039936943659
+          ],
+          "box": {
+            "x": 13,
+            "y": 73.109375,
+            "width": 952,
+            "height": 644.515625
+          }
+        },
+        "mapStability": {
+          "compared": 250745,
+          "unchanged": 250745,
+          "fraction": 1
+        },
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "keyboard": {
+        "keyboardCandidates": true,
+        "modalEscape": true,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "storage": {
+        "pair": {
+          "comparisonId": "72d9493f-a4ab-42f4-b529-a51165c9ceca",
+          "ids": [
+            "jupiter:72d9493f-a4ab-42f4-b529-a51165c9ceca:A",
+            "jupiter:72d9493f-a4ab-42f4-b529-a51165c9ceca:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "72d9493f-a4ab-42f4-b529-a51165c9ceca",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "72d9493f-a4ab-42f4-b529-a51165c9ceca",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            }
+          ]
+        },
+        "recovery": true,
+        "partialReload": true,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "context-loss": {
+        "pair": {
+          "comparisonId": "fa01e06f-a14b-4bc1-82c1-8a82a3a52120",
+          "ids": [
+            "jupiter:fa01e06f-a14b-4bc1-82c1-8a82a3a52120:A",
+            "jupiter:fa01e06f-a14b-4bc1-82c1-8a82a3a52120:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "fa01e06f-a14b-4bc1-82c1-8a82a3a52120",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "webgl"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "fa01e06f-a14b-4bc1-82c1-8a82a3a52120",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            }
+          ]
+        },
+        "fallbackPreservesProgress": true,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "regression": {
+        "cameraModes": 4,
+        "legacyTools": 5,
+        "missions": 9,
+        "noEarlyPhoto": true,
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "failures": {
+      "mobile": {
+        "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.instrument-layer').locator('.inst-mobile-tool-toggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" aria-label=\"장비 선택 · 광학 카메라\" aria-controls=\"_r_0_-tools\" class=\"inst-mobile-tool-toggle\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <select aria-label=\"천체 선택\">…</select> from <header class=\"exploration-header\">…</header> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <select aria-label=\"천체 선택\">…</select> from <header class=\"exploration-header\">…</header> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <select aria-label=\"천체 선택\">…</select> from <header class=\"exploration-header\">…</header> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at selectExplorationTool (/workspace/scratch/d89974c73125/solar-flight/scripts/panel-qa-controls.mjs:14:16)\n    at async choose (/workspace/scratch/d89974c73125/solar-flight/scripts/jupiter-magnetic-browser-qa.mjs:133:3)\n    at async enter (/workspace/scratch/d89974c73125/solar-flight/scripts/jupiter-magnetic-browser-qa.mjs:141:3)\n    at async mobile (/workspace/scratch/d89974c73125/solar-flight/scripts/jupiter-magnetic-browser-qa.mjs:356:31)\n    at async file:///workspace/scratch/d89974c73125/solar-flight/scripts/jupiter-magnetic-browser-qa.mjs:501:20",
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "limitations": [
+      "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+    ]
+  },
+  "afterEquipmentLayoutFix": {
+    "date": "2026-12-03T04:59:12.101Z",
+    "url": "http://127.0.0.1:4271",
+    "browser": "158.0.8127.0",
+    "results": {
+      "mobile": {
+        "viewports": [
+          [
+            320,
+            568
+          ],
+          [
+            390,
+            844
+          ],
+          [
+            844,
+            390
+          ]
+        ],
+        "pair": {
+          "comparisonId": "e2e39404-0ffd-4de9-89bb-139a20ad47d5",
+          "ids": [
+            "jupiter:e2e39404-0ffd-4de9-89bb-139a20ad47d5:A",
+            "jupiter:e2e39404-0ffd-4de9-89bb-139a20ad47d5:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "e2e39404-0ffd-4de9-89bb-139a20ad47d5",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "e2e39404-0ffd-4de9-89bb-139a20ad47d5",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            }
+          ]
+        },
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "text": {
+        "mode": "text",
+        "pair": {
+          "comparisonId": "1dd549de-a9e3-41f3-83c2-9722880030e3",
+          "ids": [
+            "jupiter:1dd549de-a9e3-41f3-83c2-9722880030e3:A",
+            "jupiter:1dd549de-a9e3-41f3-83c2-9722880030e3:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "1dd549de-a9e3-41f3-83c2-9722880030e3",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "text"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "1dd549de-a9e3-41f3-83c2-9722880030e3",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "text"
+            }
+          ]
+        },
+        "firstFlight": {
+          "body": "jupiter",
+          "camera": "2",
+          "tool": "instrument-tool-magnetometer"
+        },
+        "missionRestored": true,
+        "journalResumeSameGroup": true,
+        "focusRestored": true,
+        "geometry": null,
+        "mapStability": null,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "photo-failure": {
+        "completedWithoutPhoto": true,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "lifecycle": {
+        "entries": 20,
+        "contextsBefore": [
+          {
+            "lesson": false,
+            "className": "",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 17,
+              "Framebuffer": 3,
+              "Buffer": 127,
+              "Program": 13,
+              "VertexArray": 41
+            }
+          },
+          {
+            "lesson": false,
+            "className": "exploration-canvas",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 7,
+              "Framebuffer": 3,
+              "Buffer": 55,
+              "Program": 6,
+              "VertexArray": 30
+            }
+          }
+        ],
+        "contextsAfter": [
+          {
+            "lesson": false,
+            "className": "",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 17,
+              "Framebuffer": 3,
+              "Buffer": 127,
+              "Program": 13,
+              "VertexArray": 41
+            }
+          },
+          {
+            "lesson": false,
+            "className": "exploration-canvas",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 8,
+              "Framebuffer": 3,
+              "Buffer": 60,
+              "Program": 8,
+              "VertexArray": 32
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          },
+          {
+            "lesson": true,
+            "className": "",
+            "connected": false,
+            "lost": true,
+            "resources": {
+              "Texture": 4,
+              "Framebuffer": 3,
+              "Buffer": 0,
+              "Program": 0,
+              "VertexArray": 0
+            }
+          }
+        ],
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "failures": {},
+    "limitations": [
+      "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+    ]
+  },
+  "finalBuild": {
+    "date": "2026-12-03T05:02:28.904Z",
+    "url": "http://127.0.0.1:4290",
+    "browser": "158.0.8127.0",
+    "results": {
+      "mobile": {
+        "viewports": [
+          [
+            320,
+            568
+          ],
+          [
+            390,
+            844
+          ],
+          [
+            844,
+            390
+          ]
+        ],
+        "pair": {
+          "comparisonId": "4de46aa3-f014-4e0f-a4ec-1250ac778a57",
+          "ids": [
+            "jupiter:4de46aa3-f014-4e0f-a4ec-1250ac778a57:A",
+            "jupiter:4de46aa3-f014-4e0f-a4ec-1250ac778a57:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "4de46aa3-f014-4e0f-a4ec-1250ac778a57",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "4de46aa3-f014-4e0f-a4ec-1250ac778a57",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            }
+          ]
+        },
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "webgl": {
+        "mode": "webgl",
+        "pair": {
+          "comparisonId": "26942925-31a0-46eb-bf72-ee87e0b6cd2a",
+          "ids": [
+            "jupiter:26942925-31a0-46eb-bf72-ee87e0b6cd2a:A",
+            "jupiter:26942925-31a0-46eb-bf72-ee87e0b6cd2a:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "26942925-31a0-46eb-bf72-ee87e0b6cd2a",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "webgl"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "26942925-31a0-46eb-bf72-ee87e0b6cd2a",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "webgl"
+            }
+          ]
+        },
+        "firstFlight": {
+          "body": "jupiter",
+          "camera": "2",
+          "tool": "instrument-tool-magnetometer"
+        },
+        "missionRestored": true,
+        "journalResumeSameGroup": true,
+        "focusRestored": true,
+        "geometry": {
+          "cx": 542.64,
+          "cy": 355,
+          "radius": 328,
+          "spot": [
+            735.4643638276891,
+            261.2422825613357
+          ],
+          "box": {
+            "x": 13,
+            "y": 73.109375,
+            "width": 952,
+            "height": 713.890625
+          }
+        },
+        "mapStability": {
+          "compared": 313177,
+          "unchanged": 313177,
+          "fraction": 1
+        },
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "regression": {
+        "cameraModes": 4,
+        "legacyTools": 5,
+        "missions": 9,
+        "noEarlyPhoto": true,
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "failures": {},
+    "limitations": [
+      "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+    ]
+  }
+}

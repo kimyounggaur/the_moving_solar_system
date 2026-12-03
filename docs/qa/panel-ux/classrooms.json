@@ -1,0 +1,270 @@
+{
+  "mars-sunset": {
+    "date": "2026-12-03T04:55:47.615Z",
+    "url": "http://127.0.0.1:4261",
+    "browser": "158.0.8127.0",
+    "results": {
+      "fallback": {
+        "durationMs": 6304,
+        "outcome": {
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "photoSize": 431129,
+          "viewKind": "fixed"
+        }
+      }
+    },
+    "failures": {},
+    "limitations": [
+      "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+    ]
+  },
+  "io-volcano": {
+    "date": "2026-12-03T04:55:54.262Z",
+    "url": "http://127.0.0.1:4261",
+    "browser": "158.0.8127.0",
+    "results": {
+      "fallback": {
+        "durationMs": 22092,
+        "outcome": {
+          "existingRecords": [
+            "7f61e7a5-6e8d-4678-ae05-04a5e0e11abc",
+            "1e4d261d-a054-48c1-ab83-e6e92c6ebd26"
+          ],
+          "newPair": [
+            {
+              "id": "ab205176-f5b7-4fe7-b006-74531b3615da",
+              "feature": "hotspot",
+              "meta": {
+                "modelVersion": "io-volcano-v1",
+                "comparisonId": "2ae6b13f-e4a5-44ed-92c9-b4d4d8957fcb",
+                "featureId": "hotspot",
+                "plumeTimeSec": 6,
+                "cameraPreset": "terminator-side-v1",
+                "renderMode": "2d"
+              },
+              "value": 0.78
+            },
+            {
+              "id": "dde7fca0-c4da-4dea-a978-398a051ce5ba",
+              "feature": "control",
+              "meta": {
+                "modelVersion": "io-volcano-v1",
+                "comparisonId": "2ae6b13f-e4a5-44ed-92c9-b4d4d8957fcb",
+                "featureId": "control",
+                "plumeTimeSec": 6,
+                "cameraPreset": "terminator-side-v1",
+                "renderMode": "2d"
+              },
+              "value": 0.22
+            }
+          ],
+          "sameFrame": 6,
+          "markerPositions": {
+            "hotspot": [
+              554.546875,
+              497.9375
+            ],
+            "control": [
+              707.140625,
+              531.75
+            ]
+          },
+          "thermalPixelSamples": {
+            "hotspot": {
+              "signal": 0.78,
+              "xy": [
+                542,
+                431
+              ],
+              "expected": [
+                249,
+                170,
+                74
+              ],
+              "actual": [
+                249,
+                170,
+                74
+              ],
+              "maxChannelDelta": 0
+            },
+            "control": {
+              "signal": 0.22,
+              "xy": [
+                694,
+                465
+              ],
+              "expected": [
+                54,
+                63,
+                139
+              ],
+              "actual": [
+                54,
+                63,
+                139
+              ],
+              "maxChannelDelta": 0
+            }
+          },
+          "seekPixelsIdentical": true,
+          "tide": [
+            {
+              "phase": 0,
+              "km": 420112.8,
+              "k": 1.1
+            },
+            {
+              "phase": 25,
+              "km": 421806.7487280141,
+              "k": 1.059520019625821
+            },
+            {
+              "phase": 50,
+              "km": 423487.2,
+              "k": 1.02
+            },
+            {
+              "phase": 75,
+              "km": 421806.7487280141,
+              "k": 1.059520019625821
+            },
+            {
+              "phase": 100,
+              "km": 420112.8,
+              "k": 1.1
+            }
+          ],
+          "pairsAccepted": [
+            "old+new",
+            "old+old",
+            "new+new"
+          ],
+          "persistedAfterReload": true,
+          "selectionCancellation": true,
+          "duplicateSavePrevented": true,
+          "restoredFlight": true
+        }
+      }
+    },
+    "failures": {},
+    "limitations": [
+      "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+    ]
+  },
+  "titan-rain": {
+    "date": "2026-12-03T04:56:16.661Z",
+    "url": "http://127.0.0.1:4261",
+    "browser": "158.0.8127.0",
+    "results": {
+      "fallback": {
+        "durationMs": 13091,
+        "outcome": {
+          "entry": {
+            "body": "titan",
+            "mode": "2",
+            "tool": "instrument-tool-optical"
+          },
+          "mode": "2d",
+          "pair": {
+            "comparisonId": "ab81bf63-c33f-424c-807f-e4f467b0f7a2",
+            "ids": [
+              "titan:ab81bf63-c33f-424c-807f-e4f467b0f7a2:optical",
+              "titan:ab81bf63-c33f-424c-807f-e4f467b0f7a2:radar"
+            ],
+            "values": {
+              "lake": 0.10680669536588087,
+              "upland": 0.649798423797981
+            },
+            "renderModes": [
+              "2d",
+              "2d"
+            ]
+          },
+          "positions": {
+            "junction": [
+              414.6049837401127,
+              291.32882956487737
+            ],
+            "mouth": [
+              549.3090931874785,
+              406.1854096934434
+            ],
+            "lake": [
+              623.1644185563247,
+              463.84291414087585
+            ],
+            "upland": [
+              663.1845456034827,
+              170.83290527897447
+            ]
+          },
+          "pixelSamples": {
+            "lake": {
+              "xy": [
+                623,
+                464
+              ],
+              "medianGray": 23
+            },
+            "upland": {
+              "xy": [
+                663,
+                171
+              ],
+              "medianGray": 167
+            }
+          },
+          "seekPixelsIdentical": true,
+          "persistent": true,
+          "returnStateRestored": true
+        }
+      }
+    },
+    "failures": {},
+    "limitations": [
+      "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+    ]
+  }
+}

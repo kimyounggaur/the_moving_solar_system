@@ -41,6 +41,9 @@ import { createCometNucleus } from './comet-nucleus.js';
 import { createCometVisuals } from './comet-visuals.js';
 import { createCometObservation } from './comet-observation.js';
 import './comet-observation.css';
+import './native-panels.css';
+import { installPanelSize } from './native-panel-size.js';
+import { recommendedActivity } from './exploration/activity-routing.ts';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -152,22 +155,21 @@ window.__loadErrors = loadErrors;
 
 function showStatus(msg) { statusEl.textContent = msg; }
 function clearStatus() { statusEl.textContent = ''; }
-function showError(msg, retryFn) {
+function showError(msg, retryFn, standardFn) {
   errorText.textContent = msg;
   errorEl.hidden = false;
   document.getElementById('retry').onclick = () => { errorEl.hidden = true; retryFn(); };
-  document.getElementById('use-standard').onclick = () => {
-    errorEl.hidden = true;
-    const q = panelBody.querySelector('#qSel');
-    if (q) { q.value = 'standard'; q.dispatchEvent(new Event('change')); }
-  };
+  const fallback = document.getElementById('use-standard');
+  fallback.hidden = !standardFn;
+  fallback.onclick = () => { errorEl.hidden = true; standardFn?.(); };
 }
-function track(p, label) {
+function track(start, label) {
+  const p = start();
   pendingAssets++;
   showStatus(booted ? '현재 천체의 표면을 불러오는 중…' : '장면을 준비하는 중…');
   p.catch((e) => {
     loadErrors.push(String(e.message || e));
-    showError(label ? `${label} 자료를 불러오지 못했습니다` : '표면 자료를 불러오지 못했습니다', () => track(p, label));
+    showError(label ? `${label} 자료를 불러오지 못했습니다` : '표면 자료를 불러오지 못했습니다', () => track(start, label));
   }).finally(() => {
     invalidateScene();
     pendingAssets--;
@@ -201,7 +203,7 @@ const uSunDir = { value: new THREE.Vector3(1, 0, 0) };
 
 /* ================= 太阳 ================= */
 const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(12 * K, 64, 48), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-track(get('sun', 'standard').then((t) => { sunMesh.material.map = t; sunMesh.material.needsUpdate = true; }), '태양');
+track(() => get('sun', 'standard').then((t) => { sunMesh.material.map = t; sunMesh.material.needsUpdate = true; }), '태양');
 scene.add(sunMesh);
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -802,7 +804,7 @@ function updateEuropaObservation(view, dt = 0) {
 }
 
 function getWindBlockedRects() {
-  const ids = ['.topbar', '#selector', '#ship-views', '#time-toolbar', '#wind-controls', '#panel', '.caption'];
+  const ids = ['.topbar', '#selector', '#native-rail', '#time-toolbar', '#wind-controls', '#panel', '.caption'];
   const signature = [innerWidth, innerHeight, currentId, shipView?.mode, windState.enabled,
     windState.overviewActive, magnetosphereState.active, panelMode,
     document.getElementById('flight-tools-toggle')?.getAttribute('aria-expanded'),
@@ -1009,11 +1011,6 @@ const labLayer = document.createElement('div');
 labLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;';
 document.body.appendChild(labLayer);
 
-const texCache = {};
-function stdTex(id, opt) {
-  if (!texCache[id]) texCache[id] = track(get(id, 'standard', opt), id);
-  return texCache[id];
-}
 function boundingRadius(cfg) {
   if (cfg.id === 'saturn') return 2.4 * cfg.R * K;
   return cfg.R * K;
@@ -1033,7 +1030,7 @@ for (const cfg of BODIES) {
   orbit.add(holder);
 
   const mat = new THREE.MeshStandardMaterial({ roughness: cfg.type === 'gas' ? 0.75 : 0.92, metalness: 0 });
-  track(stdTex(cfg.texStd).then((t) => {
+  track(() => get(cfg.texStd, 'standard').then((t) => {
     mat.map = t;
     if (cfg.bump) { mat.bumpMap = t; mat.bumpScale = cfg.bump; }
     mat.needsUpdate = true;
@@ -1041,9 +1038,9 @@ for (const cfg of BODIES) {
 
   let body;
   if (cfg.type === 'earth') {
-    track(stdTex(cfg.night).then((t) => { earthNight(mat, t, uSunDir); mat.needsUpdate = true; }), '지구 밤 불빛');
+    track(() => get(cfg.night).then((t) => { earthNight(mat, t, uSunDir); mat.needsUpdate = true; }), '지구 밤 불빛');
     body = new THREE.Mesh(new THREE.SphereGeometry(cfg.R * K, 96, 64), mat);
-    track(stdTex(cfg.clouds, { srgb: false }).then((t) => {
+    track(() => get(cfg.clouds, 'standard', { srgb: false }).then((t) => {
       const cl = makeClouds(cfg.R * K, t);
       holder.add(cl);
       nodes.earth.clouds = cl;
@@ -1067,7 +1064,7 @@ for (const cfg of BODIES) {
     tiltG.rotation.z = THREE.MathUtils.degToRad(27);
     holder.remove(body);
     tiltG.add(body);
-    track(get('saturn_ring', 'standard', { ext: 'webp' }).then((t) => {
+    track(() => get('saturn_ring', 'standard', { ext: 'webp' }).then((t) => {
       const ring = makeSaturnRing(cfg.R * K, t);
       tiltG.add(ring);
       nodes.saturn.ring = ring;
@@ -1159,7 +1156,7 @@ for (const mc of MOONS_MINOR) {
     : new THREE.MeshStandardMaterial({ color: 0xb5763a, roughness: 0.55, metalness: 0 });
   const mappedIce = ['enceladus', 'europa'].includes(mc.id);
   if (mappedIce) mat.color.setHex(0xdce7ed);
-  else if (mc.tex) track(stdTex(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
+  else if (mc.tex) track(() => get(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
   const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
     mappedIce ? 64 : 32, mappedIce ? 48 : 24), mat);
   mo.position.x = mc.D * K;
@@ -1320,7 +1317,22 @@ function updatePlutoVisuals(view) {
 
 /* ================= 纹理质量 ================= */
 let quality = 'high';
+let surfaceRequest = 0;
+function setSurfaceQuality(value) {
+  quality = value;
+  solarActivity.setOptions({ quality });
+  const control = document.getElementById('qSel');
+  if (control) control.value = quality;
+  invalidateScene();
+  if (currentId) applyQualityToBody(flightBodies.byId.get(currentId).cfg);
+}
 function applyQualityToBody(cfg) {
+  const request = ++surfaceRequest;
+  const requested = quality;
+  if (errorEl.dataset.surface) {
+    errorEl.hidden = true;
+    delete errorEl.dataset.surface;
+  }
   if (cfg.id === 'europa') { void requestEuropaQuality(!!europaSurface.getState().error); return; }
   if (cfg.type === 'comet') return;
   if (cfg.id === 'enceladus') {
@@ -1336,29 +1348,37 @@ function applyQualityToBody(cfg) {
   if (!cfg.tiers.includes(quality)) return;
   const n = nodes[cfg.id];
   showStatus('현재 천체의 표면을 불러오는 중…');
+  function reportSurfaceError() {
+    if (currentId !== cfg.id || request !== surfaceRequest) return;
+    clearStatus();
+    const tier = {standard:'표준', high:'고화질', ultra:'최고 화질'}[requested];
+    errorEl.dataset.surface = cfg.id;
+    showError(cfg.cn + '의 ' + tier + ' 지도를 불러오지 못했어요.',
+      () => applyQualityToBody(cfg), requested === 'standard' ? null : () => setSurfaceQuality('standard'));
+  }
   loadSelected('body-' + cfg.id, cfg.texStd, quality).then((t) => {
-    if (!t || currentId !== cfg.id) return;
+    if (!t || currentId !== cfg.id || request !== surfaceRequest) return;
     n.body.material.map = t;
     if (cfg.bump) n.body.material.bumpMap = t;
     n.body.material.needsUpdate = true;
     invalidateScene();
     if (currentId === cfg.id) clearStatus();
-  }).catch(() => {});
+  }).catch(reportSurfaceError);
   if (cfg.type === 'earth') {
     loadSelected('earth-night', cfg.night, quality).then((t) => {
-      if (!t || currentId !== cfg.id) return;
+      if (!t || currentId !== cfg.id || request !== surfaceRequest) return;
       const u = n.body.material.userData.shader?.uniforms?.atlasNight;
       if (u) u.value = t;
       n.body.material.needsUpdate = true;
       invalidateScene();
-    }).catch(() => {});
+    }).catch(reportSurfaceError);
     if (nodes.earth.clouds) {
       loadSelected('earth-clouds', cfg.clouds, quality, { srgb: false }).then((t) => {
-        if (!t || currentId !== cfg.id) return;
+        if (!t || currentId !== cfg.id || request !== surfaceRequest) return;
         nodes.earth.clouds.material.alphaMap = t;
         nodes.earth.clouds.material.needsUpdate = true;
         invalidateScene();
-      }).catch(() => {});
+      }).catch(reportSurfaceError);
     }
   }
 }
@@ -1388,16 +1408,17 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
-async function openExploration() {
+async function openExploration(intent = null, origin = null) {
   if (!explorationEnabled || !exploring || explorationActive || explorationLoading) return;
   const button = document.getElementById('exploration-open');
   const host = document.getElementById('exploration-host');
   explorationLoading = true;
+  const launcher = origin ?? document.activeElement;
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
   try {
     const { mountExploration } = await import('./exploration/mount.tsx');
-    explorationReturnFocus = document.activeElement;
+    explorationReturnFocus = launcher;
     explorationStart = performance.now();
     explorationActive = true;
     shipUI?.clearInput();
@@ -1407,7 +1428,8 @@ async function openExploration() {
     for (const id of ['experience', 'ui']) document.getElementById(id).inert = true;
     host.hidden = false;
     explorationCleanup = mountExploration(host, {
-      initialTarget: currentId ?? flight?.targetId ?? 'moon',
+      initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
+      initialActivityId: intent?.activityId,
       onBack: closeExploration,
     });
   } catch (error) {
@@ -1446,8 +1468,20 @@ function closeExploration() {
     if (exploring && !contextLost && !captureMode) renderer.setAnimationLoop(frame);
     const previous = explorationReturnFocus;
     explorationReturnFocus = null;
-    (previous instanceof HTMLElement && previous.isConnected && previous !== document.body
-      ? previous : document.getElementById('exploration-open')).focus({ preventScroll: true });
+    const restore = previous instanceof HTMLElement && previous.isConnected && previous !== document.body
+      ? previous : document.getElementById('exploration-open');
+    // Native focus can become available one frame after the React host is
+    // removed and the original canvas is visible again.
+    let attempts = 0;
+    const restoreOrigin = () => {
+      if (explorationActive || !restore.isConnected) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && active !== document.documentElement &&
+          active !== restore && active.id !== 'viewport') return;
+      restore.focus({ preventScroll: true });
+      if (document.activeElement !== restore && ++attempts < 60) requestAnimationFrame(restoreOrigin);
+    };
+    requestAnimationFrame(restoreOrigin);
   }
 }
 
@@ -1496,7 +1530,7 @@ function observationViewRect() {
   if (mobile && !selector.classList.contains('hidden')) top = Math.max(top, selectorRect.bottom + 12);
   const left = mobile || selector.classList.contains('hidden') ? 16 : Math.max(16, selectorRect.right + 16);
   const right = innerWidth - (panelMode && !mobile ? panel.offsetWidth + 16 : 16);
-  const bottom = Math.min(toolbar.top - 12, innerHeight - 16);
+  const bottom = toolbar.height ? Math.min(toolbar.top - 12, innerHeight - 16) : innerHeight - 16;
   const aboveCaption = { left, top, right, bottom: Math.min(bottom, caption.top - 12) };
   const besideCaption = { left: Math.max(left, caption.right + 16), top, right, bottom };
   const available = [aboveCaption, besideCaption].filter(rect => rect.right - rect.left >= 40 && rect.bottom - rect.top >= 40);
@@ -2039,7 +2073,11 @@ function addBodyButton(parent, id) {
   const label = document.createElement('span');
   label.textContent = flightBodies.byId.get(id).name;
   button.append(number, label);
-  button.onclick = () => select(id);
+  button.onclick = () => {
+    setSelectorOpen(false);
+    select(id);
+    document.getElementById('navBodies').focus({ preventScroll: true });
+  };
   parent.appendChild(button);
 }
 
@@ -2084,7 +2122,36 @@ function addMoonGroup(parent, moons) {
   }
 }
 
+const targetCard = document.querySelector('.caption');
+const cardFold = document.getElementById('native-card-fold');
+function foldTargetCard(folded) {
+  targetCard.classList.toggle('native-card-folded', folded);
+  cardFold.setAttribute('aria-expanded', String(!folded));
+  cardFold.textContent = folded ? '관측 펼치기' : '접기';
+}
+cardFold.onclick = () => foldTargetCard(cardFold.getAttribute('aria-expanded') === 'true');
 function syncUI(cfg) {
+  const changed = targetCard.dataset.bodyId !== (cfg?.id || '');
+  targetCard.dataset.bodyId = cfg?.id || '';
+  if (changed) foldTargetCard(false);
+  const primary = document.getElementById('native-primary-activity');
+  const extra = document.getElementById('native-activities');
+  document.getElementById('native-breadcrumb').textContent = cfg?.cn ?? '태양계';
+  const recommendation = explorationEnabled && !captureMode && cfg ? recommendedActivity(cfg.id) : null;
+  const nativeHighlight = cfg?.highlights?.[0];
+  primary.hidden = !(recommendation || nativeHighlight);
+  primary.textContent = recommendation?.label ?? nativeHighlight?.title ?? '';
+  primary.onclick = () => {
+    if (currentId !== cfg?.id) return;
+    if (recommendation) {
+      document.dispatchEvent(new CustomEvent('solar:observe-activity', {
+        detail: { bodyId: cfg.id, activityId: recommendation.id },
+      }));
+    } else if (nativeHighlight) {
+      runHighlight(cfg, nativeHighlight);
+    }
+  };
+  extra.hidden = !cfg;
   moonDisclosures.get(currentId)?.();
   for (const button of planetList.querySelectorAll('button[data-id]')) {
     const selected = button.dataset.id === currentId;
@@ -2133,16 +2200,20 @@ let panelHideTimer = 0;
 let panelReturnFocus = null;
 
 function openPanel(mode) {
-  if (mode === 'details' && !currentId) return;
+  if ((mode === 'details' || mode === 'activities') && !currentId) return;
+  setSelectorOpen(false);
+  setTimeOpen(false);
   const changed = panelMode !== mode;
   shipUI?.clearInput();
   clearTimeout(panelHideTimer);
-  if (panel.hidden) panelReturnFocus = document.activeElement;
+  if (panel.hidden || !panel.contains(document.activeElement)) panelReturnFocus = nativeReturnFocus(document.activeElement);
   panelMode = mode;
+  document.getElementById('native-activities').setAttribute('aria-expanded', String(mode === 'activities'));
   elDetails.setAttribute('aria-expanded', String(mode === 'details'));
   document.getElementById('navSettings').setAttribute('aria-expanded', String(mode === 'settings'));
   panel.hidden = false;
   requestAnimationFrame(() => {
+    if (panelMode !== mode) return;
     panel.classList.add('open');
     pixelReveal(panel.querySelector('.panel-head'));
   });
@@ -2156,6 +2227,7 @@ function closePanel() {
   clearTimeout(panelHideTimer);
   panel.classList.remove('open');
   panelMode = null;
+  document.getElementById('native-activities').setAttribute('aria-expanded', 'false');
   setNavStates();
   elDetails.setAttribute('aria-expanded', 'false');
   document.getElementById('navSettings').setAttribute('aria-expanded', 'false');
@@ -2168,116 +2240,108 @@ function closePanel() {
   switchCue(changed);
 }
 document.getElementById('close-panel').onclick = closePanel;
+document.getElementById('native-activities').onclick = () => panelMode === 'activities' ? closePanel() : openPanel('activities');
 
+const displayControls = ['orbitT', 'labelT'].map(id => document.getElementById(id));
 function renderPanel() {
+  document.getElementById('native-display-store').append(...displayControls);
   panelBody.dataset.bodyId = currentId || '';
   if (panelMode === 'settings') {
-    panelTitle.textContent = '표시 설정';
+    panelTitle.textContent = '화면·소리 설정';
     renderSettingsPanel();
-  } else if (panelMode === 'details' && currentId) {
-    panelTitle.textContent = '천체 자료';
-    renderDetailsPanel(flightBodies.byId.get(currentId).cfg);
+  } else if (currentId && (panelMode === 'details' || panelMode === 'activities')) {
+    const cfg = flightBodies.byId.get(currentId).cfg;
+    panelTitle.textContent = panelMode === 'details' ? cfg.cn + ' · 천체 자료' : cfg.cn + ' · 여기서 해볼 관측';
+    renderDetailsPanel(cfg);
+  } else {
+    closePanel();
   }
 }
 
 function renderSettingsPanel() {
   panelBody.innerHTML = `
-    <h3>운동과 시간</h3>
-    <div class="row"><span>전체 운동</span><button class="chip" id="sPause" aria-pressed="${playing}">${playing ? '일시정지' : '재생'}</button></div>
-    <div class="row"><span>자전</span><button class="chip" id="sSpin" aria-pressed="${spinPlaying}">${spinPlaying ? '켜짐' : '꺼짐'}</button></div>
-    <div class="row"><span>공전</span><button class="chip" id="sOrb" aria-pressed="${orbitPlaying}">${orbitPlaying ? '켜짐' : '꺼짐'}</button></div>
-    <div class="row"><span>시간 진행 속도</span><input id="sSpd" type="range" min="0" max="4" step="0.1" value="${timeScale}" aria-label="시간 진행 속도"></div>
-    <h3>관측 시점</h3>
-    <div class="view-grid">
-      <button class="chip" id="sLit">낮쪽</button><button class="chip" id="sTer">주야 경계</button>
-      <button class="chip" id="sPol">극지</button><button class="chip" id="sNight">밤쪽</button>
-      <button class="chip" id="sDetail">세부 관찰</button>
-    </div>
-    <p class="kv">조종석에서는 휠이나 두 손가락으로 확대합니다. 자유 관측에서는 화면을 끌어 방향도 바꿀 수 있습니다.</p>
-    <h3>화면 표시</h3>
-    <div class="row"><span>천체 이름</span><button class="chip" id="sLab" aria-pressed="${showLabels}">${showLabels ? '켜짐' : '꺼짐'}</button></div>
-    <div class="row" id="earthLayers" style="display:${currentId === 'earth' ? '' : 'none'}"><span>지구 표시 요소</span>
-      <span><button class="chip" id="layClouds" aria-pressed="true">구름</button> <button class="chip" id="layAtmo" aria-pressed="true">대기</button> <button class="chip" id="layNight" aria-pressed="true">밤 불빛</button></span></div>
-    ${currentId === 'earth' ? '<div class="row"><span>태양풍과 지구</span><button type="button" class="chip" id="earth-magnetosphere-open">지구 자기권 보기</button></div>' : ''}
-    <h3>화질</h3>
-    <div class="row"><span>표면 그림 해상도</span>
-      <select id="qSel" aria-label="표면 그림 해상도">
-        <option value="standard">표준</option>
-        <option value="high">고화질</option>
-        <option value="ultra">최고 화질</option>
-      </select></div>
-    <p class="kv">최고 화질은 불러오는 시간과 그래픽 메모리 사용량이 늘어납니다. 실제 선명도는 원본 자료에 따라 달라지며, 일부 천체만 고화질을 제공합니다.</p>
-    <h3>관측 안내</h3>
-    <p class="kv">낮과 밤의 경계에서는 지형의 그림자가 길어져 충돌구를 보기 좋습니다. 지구는 밤쪽에서 도시 불빛을, 토성은 극지에서 고리의 기울기를 관찰해 보세요.</p>
-    <p class="kv">천체의 크기·거리·운동 속도는 실제 비율이 아니라 한눈에 살펴기 위해 조정했습니다.</p>`;
-  if (currentId === 'sun') {
-    panelBody.insertBefore(solarUI.element, panelBody.firstChild);
-    solarUI.update(!playing || !timeScale);
-  }
-  if (['pluto', 'charon'].includes(currentId)) {
-    panelBody.insertBefore(plutoUI.element, panelBody.firstChild);
-    plutoUI.update(plutoOptions);
-  }
+    <h3>화면 표시</h3><div class="native-options" id="native-display-options"></div>
+    <h3>화질</h3><div class="row"><label for="qSel">표면 그림 해상도</label>
+      <select id="qSel"><option value="standard">표준</option>
+      <option value="high">고화질</option><option value="ultra">최고 화질</option></select></div>
+    <p class="kv">고화질은 원본 자료가 있는 천체에서 제공해요.</p>`;
+  panelBody.querySelector('#native-display-options').append(...displayControls);
   const q = panelBody.querySelector('#qSel');
   q.value = quality;
-  q.onchange = (e) => {
-    quality = e.target.value;
-    solarActivity.setOptions({ quality });
-    invalidateScene();
-    if (currentId) applyQualityToBody(flightBodies.byId.get(currentId).cfg);
-  };
-  panelBody.querySelector('#sPause').onclick = () => setPlaying(!playing);
-  panelBody.querySelector('#sSpin').onclick = () => setSpin(!spinPlaying);
-  panelBody.querySelector('#sOrb').onclick = () => setOrbit(!orbitPlaying);
-  panelBody.querySelector('#sSpd').oninput = (e) => { timeScale = parseFloat(e.target.value); document.getElementById('spd').value = timeScale; };
-  panelBody.querySelector('#sLit').onclick = () => select(currentId || 'moon', 'lit');
-  panelBody.querySelector('#sTer').onclick = () => select(currentId || 'moon', 'terminator');
-  panelBody.querySelector('#sPol').onclick = () => select(currentId || 'saturn', 'polar');
-  panelBody.querySelector('#sNight').onclick = () => select(currentId || 'earth', 'nightside');
-  panelBody.querySelector('#sDetail').onclick = () => select(currentId || 'moon', 'detail');
-  panelBody.querySelector('#sLab').onclick = () => setLabels(!showLabels);
-  const magnetosphereButton = panelBody.querySelector('#earth-magnetosphere-open');
-  if (magnetosphereButton) magnetosphereButton.onclick = enterMagnetosphere;
-  panelBody.querySelector('#layClouds').onclick = () => {
-    const c = nodes.earth?.clouds;
-    if (!c) return;
-    c.visible = !c.visible;
-    setLayerState(panelBody.querySelector('#layClouds'), c.visible);
-  };
-  panelBody.querySelector('#layAtmo').onclick = () => {
-    if (!atmoMesh) return;
-    atmoMesh.visible = !atmoMesh.visible;
-    setLayerState(panelBody.querySelector('#layAtmo'), atmoMesh.visible);
-  };
-  panelBody.querySelector('#layNight').onclick = () => {
-    const sh = nodes.earth?.body.material.userData.shader;
-    if (!sh) return;
-    const on = sh.uniforms.atlasNightOn.value > 0 ? 0 : 1;
-    sh.uniforms.atlasNightOn.value = on;
-    setLayerState(panelBody.querySelector('#layNight'), on > 0);
+  q.onchange = () => {
+    setSurfaceQuality(q.value);
   };
   audioUI.mountSettings(panelBody);
 }
 
-function setLayerState(btn, on) {
+function appendBodyControls(cfg) {
+  const controls = document.createElement('div');
+  controls.innerHTML = `<details><summary>관측 시점 더 보기</summary><div class="view-grid">
+    <button class="chip" id="sLit" data-view="lit">낮쪽</button>
+    <button class="chip" id="sTer" data-view="terminator">주야 경계</button>
+    <button class="chip" id="sPol" data-view="polar">극지</button>
+    <button class="chip" id="sNight" data-view="nightside">밤쪽</button>
+    <button class="chip" id="sDetail" data-view="detail">세부 관찰</button>
+    </div></details>`;
+  for (const button of controls.querySelectorAll('[data-view]')) {
+    button.onclick = () => select(cfg.id, button.dataset.view);
+  }
+  if (cfg.id === 'sun') {
+    controls.prepend(solarUI.element);
+    solarUI.update(!playing || !timeScale);
+  } else if (cfg.id === 'pluto' || cfg.id === 'charon') {
+    controls.prepend(plutoUI.element);
+    plutoUI.update(plutoOptions);
+  } else if (cfg.id === 'earth') {
+    const layers = document.createElement('div');
+    layers.id = 'earthLayers';
+    layers.innerHTML = '<h3>지구에 겹쳐 표시</h3><div class="native-options"></div>';
+    const clouds = nodes.earth?.clouds;
+    const shader = nodes.earth?.body.material.userData.shader;
+    const night = shader?.uniforms.atlasNightOn;
+    for (const [id, label, layer, prop] of [
+      ['layClouds', '구름', clouds, 'visible'],
+      ['layAtmo', '대기', atmoMesh, 'visible'],
+      ['layNight', '밤 불빛', night, 'value'],
+    ]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = id;
+      btn.className = 'chip';
+      const isOn = Boolean(layer?.[prop]);
+      btn.setAttribute('aria-pressed', String(isOn));
+      btn.textContent = label + (isOn ? ' · 켜짐' : ' · 꺼짐');
+      btn.disabled = !layer;
+      btn.onclick = () => {
+        layer[prop] = prop === 'value' ? Number(!layer[prop]) : !layer[prop];
+        setLayerState(btn, Boolean(layer[prop]), label);
+      };
+      layers.lastElementChild.append(btn);
+    }
+    controls.prepend(layers);
+  }
+  panelBody.append(controls);
+}
+
+function setLayerState(btn, on, label) {
   invalidateScene();
-  const label = btn.textContent.replace(/·켜짐|·꺼짐|켜짐|꺼짐/g, '');
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  btn.textContent = label + (on ? '·켜짐' : '·꺼짐');
+  btn.textContent = label + (on ? ' · 켜짐' : ' · 꺼짐');
   switchCue();
 }
 
 function renderDetailsPanel(cfg) {
-  panelBody.innerHTML = `
-    <h3>${cfg.cn} <span class="kv">${cfg.kind}</span></h3>
-    <p>${cfg.intro}</p>
-    <h3>핵심 정보</h3>
-    <ul>${cfg.facts.map((f) => `<li>${f}</li>`).join('')}</ul>
-    <h3>관측 포인트</h3>
-    <div class="hl" id="iHl"></div>
-    <h3>자료 출처</h3>
-    <p class="kv">${cfg.sources.join('；')}</p>
-    ${cfg.more.length ? `<details><summary>더 알아보기</summary>${cfg.more.map((m) => `<p><a href="${m.u}" target="_blank" rel="noopener">${m.t} ↗</a></p>`).join('')}</details>` : ''}`;
+  if (panelMode === 'details') {
+    panelBody.innerHTML = `
+      <p>${cfg.intro}</p><p>${cfg.kind} · 지름 ${cfg.dia}</p>
+      <h3>핵심 정보</h3><ul>${cfg.facts.map(fact => `<li>${fact}</li>`).join('')}</ul>
+      <h3>자료·출처</h3><p>${cfg.sources.join(' · ')}</p>
+      ${cfg.more.map(link => `<p><a href="${link.u}" target="_blank" rel="noopener">${link.t} ↗</a></p>`).join('')}
+      <button class="chip" id="native-data-activities">여기서 해볼 관측</button>`;
+    panelBody.querySelector('#native-data-activities').onclick = () => openPanel('activities');
+    return;
+  }
+  panelBody.innerHTML = '<div class="hl" id="iHl"></div>';
   if (cfg.id === 'europa') {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'chip'; button.id = 'europa-texture-retry';
@@ -2291,8 +2355,9 @@ function renderDetailsPanel(cfg) {
     const b = document.createElement('button');
     b.className = 'hlbtn';
     b.dataset.hl = h.id;
+    if (cfg.id === 'earth' && h.id === 'magnetosphere') b.id = 'earth-magnetosphere-open';
     b.setAttribute('aria-pressed', currentHl === h.id ? 'true' : 'false');
-    b.innerHTML = `<b>${h.title}</b><span>${h.desc}</span>`;
+    b.innerHTML = `<b>${cfg.id === 'jupiter' && h.id === 'surface' ? '밝은 면의 구름띠' : h.title}</b><span>${h.desc}</span>`;
     b.onclick = () => runHighlight(cfg, h);
     hl.appendChild(b);
   }
@@ -2331,6 +2396,7 @@ function renderDetailsPanel(cfg) {
       <p class="kv">입자의 모양을 알아보기 쉽도록 크기와 간격을 조정했습니다.</p>`;
     hl.after(info);
   }
+  appendBodyControls(cfg);
 }
 
 elDetails.onclick = () => {
@@ -2371,7 +2437,7 @@ function runHighlight(cfg, h) {
   if (h.layer === 'atmo' && atmoMesh) atmoMesh.visible = true;
   select(cfg.id, active ? h.camDir : 'default');
   currentHl = active ? h.id : null;
-  if (panelMode === 'details') {
+  if (panelMode === 'activities') {
     for (const b of panelBody.querySelectorAll('.hlbtn')) {
       b.setAttribute('aria-pressed', b.dataset.hl === currentHl ? 'true' : 'false');
     }
@@ -2389,7 +2455,64 @@ function setNavStates() {
   navBodies.setAttribute('aria-expanded', selector.classList.contains('hidden') ? 'false' : 'true');
 }
 navOverview.onclick = () => { overview(); setNavStates(); };
-navBodies.onclick = () => { selector.classList.toggle('hidden'); setNavStates(); refitObservationViews(); switchCue(); };
+function setSelectorOpen(open) {
+  if (open) {
+    shipUI?.clearInput();
+    if (panelMode) closePanel();
+    setTimeOpen(false);
+    document.getElementById('native-menu').open = false;
+  }
+  selector.classList.toggle('hidden', !open);
+  setNavStates();
+  refitObservationViews();
+  if (open) (selector.querySelector('[aria-pressed="true"]') ?? selector.querySelector('button')).focus({ preventScroll: true });
+}
+navBodies.onclick = () => { setSelectorOpen(selector.classList.contains('hidden')); switchCue(); };
+document.getElementById('native-selector-close').onclick = () => {
+  setSelectorOpen(false);
+  navBodies.focus();
+};
+const nativeMenu = document.getElementById('native-menu');
+function nativeReturnFocus(el) {
+  return nativeMenu.contains(el) ? nativeMenu.querySelector('summary') : el;
+}
+function setTimeOpen(open) {
+  if (open) {
+    shipUI?.clearInput();
+    setSelectorOpen(false);
+    if (panelMode) closePanel();
+  }
+  document.body.classList.toggle('flight-tools-open', open);
+  document.getElementById('flight-tools-toggle').setAttribute('aria-expanded', String(open));
+  if (open) document.getElementById('native-time-close').focus({ preventScroll: true });
+}
+document.getElementById('flight-tools-toggle').onclick = () => setTimeOpen(!document.body.classList.contains('flight-tools-open'));
+document.getElementById('native-time-close').onclick = () => {
+  setTimeOpen(false);
+  nativeMenu.querySelector('summary').focus();
+};
+nativeMenu.addEventListener('toggle', () => {
+  if (!nativeMenu.open) return;
+  shipUI?.clearInput();
+  setSelectorOpen(false);
+  setTimeOpen(false);
+});
+for (const drawer of [panel, selector, document.getElementById('time-toolbar')]) {
+  installPanelSize(drawer, drawer.querySelector('.panel-head, .native-sheet-head'), refitObservationViews);
+}
+document.getElementById('native-rail').addEventListener('click', event => {
+  if (!event.target.closest?.('button')) return;
+  if (panelMode) closePanel();
+  if (!selector.classList.contains('hidden')) setSelectorOpen(false);
+  if (document.body.classList.contains('flight-tools-open')) setTimeOpen(false);
+}, true);
+nativeMenu.addEventListener('click', e => {
+  if (e.target.closest('button')) nativeMenu.open = false;
+});
+document.addEventListener('pointerdown', e => {
+  if (nativeMenu.open && !nativeMenu.contains(e.target)) nativeMenu.open = false;
+});
+
 navSettings.onclick = () => {
   if (panelMode === 'settings') { closePanel(); }
   else openPanel('settings');
@@ -2398,7 +2521,11 @@ navSettings.onclick = () => {
 };
 const explorationEntry = document.getElementById('exploration-open');
 explorationEntry.hidden = !explorationEnabled || captureMode;
-explorationEntry.onclick = () => void openExploration();
+explorationEntry.onclick = () => void openExploration(null, explorationEntry);
+document.addEventListener('solar:observe-activity', event => {
+  const intent = event.detail;
+  if (intent && typeof intent.bodyId === 'string' && typeof intent.activityId === 'string') void openExploration(intent, document.getElementById('native-primary-activity'));
+});
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
@@ -2410,7 +2537,34 @@ addEventListener('keydown', event => {
     void openExploration();
     return;
   }
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (document.querySelector('#kbd-help.show')) return;
+  const innerDisclosure = document.activeElement?.closest?.('details[open]');
+  if (innerDisclosure && innerDisclosure !== nativeMenu && panel.contains(innerDisclosure)) {
+    innerDisclosure.open = false;
+    innerDisclosure.querySelector('summary')?.focus();
+    return;
+  }
+  for (const [openSelector, toggleId] of [
+    ['#europa-facts-panel:not([hidden])', 'europa-facts'],
+    ['#wind-explanation:not([hidden])', 'wind-explanation-toggle'],
+  ]) {
+    if (document.querySelector(openSelector)) {
+      const button = document.getElementById(toggleId);
+      button.click();
+      button.focus();
+      return;
+    }
+  }
+  const cometLegend = document.querySelector('#comet-observation:not([hidden]) details[open]');
+  if (cometLegend) {
+    cometLegend.open = false;
+    cometLegend.querySelector('summary')?.focus();
+    return;
+  }
+  if (nativeMenu.open) { nativeMenu.open = false; nativeMenu.querySelector('summary').focus(); return; }
+  if (!selector.classList.contains('hidden')) { document.getElementById('native-selector-close').click(); return; }
+  if (document.body.classList.contains('flight-tools-open')) { document.getElementById('native-time-close').click(); return; }
   if (panelMode) closePanel();
   else if (europaObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
     endEuropaObservation();
@@ -2431,8 +2585,6 @@ function setPlaying(on) {
   const b = document.getElementById('pp');
   b.setAttribute('aria-pressed', String(on));
   b.innerHTML = `<span class="ic" aria-hidden="true">${on ? '⏸' : '▶'}</span>${on ? '일시정지' : '재생'}`;
-  const s = panelBody.querySelector('#sPause');
-  if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '일시정지' : '재생'; }
   switchCue(changed);
 }
 function setSpin(on) {
@@ -2440,8 +2592,7 @@ function setSpin(on) {
   spinPlaying = on;
   const b = document.getElementById('spn');
   b.setAttribute('aria-pressed', String(on));
-  const s = panelBody.querySelector('#sSpin');
-  if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '켜짐' : '꺼짐'; }
+  document.getElementById('spn').textContent = '자전 · ' + (on ? '켜짐' : '꺼짐');
   switchCue(changed);
 }
 function setOrbit(on) {
@@ -2449,8 +2600,7 @@ function setOrbit(on) {
   orbitPlaying = on;
   const b = document.getElementById('orb');
   b.setAttribute('aria-pressed', String(on));
-  const s = panelBody.querySelector('#sOrb');
-  if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '켜짐' : '꺼짐'; }
+  document.getElementById('orb').textContent = '공전 · ' + (on ? '켜짐' : '꺼짐');
   switchCue(changed);
 }
 function setLabels(on) {
@@ -2458,8 +2608,7 @@ function setLabels(on) {
   showLabels = on;
   document.getElementById('labelT').setAttribute('aria-pressed', String(on));
   updateLabels();
-  const s = panelBody.querySelector('#sLab');
-  if (s) { s.setAttribute('aria-pressed', String(on)); s.textContent = on ? '켜짐' : '꺼짐'; }
+  document.getElementById('labelT').textContent = '천체 이름 · ' + (on ? '켜짐' : '꺼짐');
   switchCue(changed);
 }
 
@@ -2467,12 +2616,16 @@ document.getElementById('pp').onclick = () => setPlaying(!playing);
 document.getElementById('spn').onclick = () => setSpin(!spinPlaying);
 document.getElementById('orb').onclick = () => setOrbit(!orbitPlaying);
 document.getElementById('labelT').onclick = () => setLabels(!showLabels);
-document.getElementById('spd').oninput = (e) => timeScale = parseFloat(e.target.value);
+document.getElementById('spd').oninput = (e) => {
+  timeScale = parseFloat(e.target.value);
+  document.getElementById('native-speed').textContent = timeScale.toFixed(1) + '×';
+};
 document.getElementById('orbitT').onclick = () => {
   invalidateScene();
   showOrbits = !showOrbits;
   for (const ol of orbitLines) ol.visible = (!focused || isFlightView()) && showOrbits;
   document.getElementById('orbitT').setAttribute('aria-pressed', String(showOrbits));
+  document.getElementById('orbitT').textContent = '궤도선 · ' + (showOrbits ? '켜짐' : '꺼짐');
   switchCue();
 };
 document.getElementById('resetV').onclick = () => {
@@ -3049,8 +3202,8 @@ europaObservation = createEuropaObservation({
 europaObservation.setSurfaceStatus(europaSurface.getState());
 syncUI(null);
 void loadEnceladusMaps();
-track(europaSurface.request('standard'), '유로파');
-track(Promise.resolve(), '초기화');
+track(() => europaSurface.request('standard'), '유로파');
+track(() => Promise.resolve(), '초기화');
 
 let pendingPeak = 1;
 const _origShowStatus = showStatus;

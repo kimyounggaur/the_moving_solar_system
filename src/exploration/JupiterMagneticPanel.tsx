@@ -14,6 +14,10 @@ import './jupiterMagnetic.css';
 
 export type JupiterMagneticPanelProps = {
   onExit: () => void;
+  onOpenJournal?: (comparisonId: string, phase?: JupiterPhase, view?: View) => void;
+  journalOpen?: boolean;
+  returnLabel?: string;
+  resumePhase?: { phase: JupiterPhase; key: number };
   onJournal: (comparisonId: string) => void;
   onSave: (data: JupiterMagneticMeasurement, id: string) => Promise<{ persistent: boolean }>;
   onLink: (id: string, sourceId: string) => Promise<{ persistent: boolean }>;
@@ -81,12 +85,13 @@ function TextScene({ view, phase, angle, axes, marks }: { view: View; phase: Jup
   </div>;
 }
 
-export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetry, records, reducedMotion, forceFallback, initialComparisonId }: JupiterMagneticPanelProps) {
+export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetry, records, reducedMotion, forceFallback, initialComparisonId, onOpenJournal, journalOpen = false, returnLabel = '탐사 장비로 돌아가기', resumePhase }: JupiterMagneticPanelProps) {
   const [initial] = useState(() => initialState(records, initialComparisonId));
   const [comparisonId, setComparisonId] = useState(initial.id);
   const [view, setView] = useState<View>(initial.view);
   const [phase, setPhase] = useState<JupiterPhase>(initial.phase);
   const [angle, setAngle] = useState(0);
+  const [controlsExpanded, setControlsExpanded] = useState(true);
   const [showAxes, setShowAxes] = useState(false);
   const [transition, setTransition] = useState(1);
   const [playing, setPlaying] = useState<Playback>('none');
@@ -96,6 +101,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
   const [notice, setNotice] = useState(initial.resumed ? '이전 탐구를 이어서 관측해요.' : '탐사선이 멈춰 있어도 바늘이 움직일까요?');
   const [announcement, setAnnouncement] = useState('');
   const [geometry, setGeometry] = useState<MapBounds | null>(null);
+  const [failedPick, setFailedPick] = useState<{ phase: JupiterPhase; uv: JupiterUV; inputMethod: 'pointer' | 'candidate' } | null>(null);
   const [sourceOpen, setSourceOpen] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [photoHighlight, setPhotoHighlight] = useState(false);
@@ -104,6 +110,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
   const photoHeading = useRef<HTMLHeadingElement>(null);
   const photoTrigger = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLElement>(null);
+  const layout = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const renderer = useRef<ReturnType<typeof createJupiterMagneticRenderer>>(null);
   const mounted = useRef(false);
@@ -178,10 +185,10 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     else onExit();
   }
   function exit() { if (!busyRef.current) { pause(); onExit(); } }
-  function journal() { if (count === 2 && !busyRef.current) { pause(); onJournal(comparisonId); } }
+  function journal() { if (count === 2 && !busyRef.current) onJournal(comparisonId); }
   function newGroup() {
     if (busyRef.current) return;
-    pause(); seekTransition(1); setComparisonId(newComparison()); setLocal({});
+    pause(); seekTransition(1); setComparisonId(newComparison()); setLocal({}); setFailedPick(null);
     setPhase('A'); setView('uv'); message('새 비교를 시작했어요. 오로라 띠 곁의 작은 빛점을 찾으세요.');
   }
   function openSource() {
@@ -214,12 +221,13 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     return () => { renderer.current = null; instance?.dispose(); };
   }, [forceFallback]);
   useLayoutEffect(() => {
+    if (journalOpen) return;
     renderer.current?.render({ scene: view, spinAngleDeg: angle, axes: showAxes, phaseId: phase, marks, transition, playing: playing !== 'none' });
     updateGeometry();
-  }, [view, angle, showAxes, phase, marks, transition, playing, mode]);
+  }, [view, angle, showAxes, phase, marks, transition, playing, mode, journalOpen]);
 
   useEffect(() => {
-    if (playing === 'none') return;
+    if (playing === 'none' || journalOpen) return;
     let frame = 0;
     let previous: number | undefined;
     function tick(now: number) {
@@ -237,7 +245,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, journalOpen]);
   useEffect(() => {
     const visibility = () => { if (document.hidden) pause(); };
     document.addEventListener('visibilitychange', visibility);
@@ -264,10 +272,14 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     try {
       const outcome = await onSave(data, jupiterRecordId(comparisonId, target));
       if (!mounted.current) return;
+      setFailedPick(null);
       setLocal(previous => ({ ...previous, [target]: { data, persistent: outcome.persistent, linked: false } }));
       message('위치 ' + target + '에서 작은 빛점을 표시했어요. ' + (outcome.persistent ? '일지에 저장했어요.' : '이번 수업 동안만 보관해요. 새로고침 전에 저장을 다시 시도하세요.'));
     } catch {
-      if (mounted.current) message('저장에 실패했어요. 같은 점을 다시 선택해 주세요.');
+      if (mounted.current) {
+        setFailedPick({ phase: target, uv, inputMethod });
+        message('점의 위치를 보관했어요. 저장을 다시 시도하세요.');
+      }
     } finally {
       busyRef.current = false; if (mounted.current) setBusy(false);
     }
@@ -302,6 +314,20 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     finally { busyRef.current = false; if (mounted.current) setBusy(false); }
   }
 
+  const applyResume = useEffectEvent((requested: JupiterPhase) => {
+    pause(); seekTransition(1); setSourceOpen(false); setView('uv'); setPhase(requested);
+    setControlsExpanded(true);
+    message('이오의 위치 ' + requested + ' · ' + (pair[requested] ? '저장된 표식을 살펴보세요.' : '작은 빛점을 찾아보세요.'));
+    heading.current?.focus({ preventScroll: true });
+  });
+  const lastResumeKey = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!journalOpen && resumePhase && resumePhase.key !== lastResumeKey.current) {
+      lastResumeKey.current = resumePhase.key;
+      applyResume(resumePhase.phase);
+    }
+  }, [journalOpen, resumePhase]);
+
   const escape = useEffectEvent(() => {
     if (busyRef.current) return;
     if (sourceOpen) closeSource();
@@ -309,6 +335,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     else exit();
   });
   useLayoutEffect(() => {
+    if (journalOpen) return;
     const trap = (event: KeyboardEvent) => {
       const root = dialog.current;
       if (!root || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
@@ -325,16 +352,18 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     };
     document.addEventListener('keydown', trap, true);
     return () => document.removeEventListener('keydown', trap, true);
-  }, []);
+  }, [journalOpen]);
   const previousView = useRef(view);
   useLayoutEffect(() => {
     if (previousView.current === view) return;
     previousView.current = view;
+    setControlsExpanded(true);
     if (rail.current) rail.current.scrollTop = 0;
+    if (layout.current) layout.current.scrollTop = 0;
     heading.current?.focus({ preventScroll: true });
   }, [view]);
   useLayoutEffect(() => {
-    if (!dialog.current || !document.hasFocus()) return;
+    if (journalOpen || !dialog.current || !document.hasFocus()) return;
     const active = document.activeElement as HTMLElement | null;
     if (!active || !dialog.current.contains(active) || active.matches(':disabled') || active.closest('[hidden],[inert]') || !active.getClientRects().length) {
       (sourceOpen ? photoHeading : heading).current?.focus({ preventScroll: true });
@@ -347,50 +376,61 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     const record = pair[id];
     return <div className="jm-record" key={id} data-testid={'jupiter-record-' + id} data-state={record ? record.persistent ? 'saved' : 'session' : 'missing'} data-linked={record?.linked ?? false}>
       <span className={'jm-symbol jm-symbol-' + id.toLowerCase()} aria-hidden="true"/>
-      <div><strong>위치 {id}</strong><span>{record ? record.persistent ? '저장됨' : '이번 수업 동안만 보관' : '미기록'}</span>
+      <div><strong>위치 {id}</strong><span>{record ? (record.persistent ? '저장됨' : '이 탭에만 보관됨') + ' · ' + count + '/2' : '미기록'}</span>
       {record?.linked && <small>허블 자료 연결됨</small>}</div>
       {record && !record.persistent && <button type="button" onClick={() => void retry(id)} data-testid={'jupiter-retry-' + id} aria-disabled={busy}>저장 다시 시도</button>}
     </div>;
   };
 
-  return <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="jupiter-magnetic-title" className="jupiter-magnetic-panel"
+  return <section ref={dialog} inert={journalOpen} aria-hidden={journalOpen || undefined} role="dialog" aria-modal="true" aria-labelledby="jupiter-magnetic-title" className="jupiter-magnetic-panel"
       data-testid="jupiter-magnetic-panel" data-view={view} data-phase={phase} data-render-mode={mode} data-spin-angle={angle.toFixed(3)}
-      data-transition={transition.toFixed(3)} data-playing={playing} data-comparison-id={comparisonId} data-record-count={count}>
+      data-transition={transition.toFixed(3)} data-playing={journalOpen ? 'none' : playing} data-comparison-id={comparisonId} data-record-count={count}>
     <div className="jm-classroom" inert={sourceOpen} aria-hidden={sourceOpen || undefined}>
       <header className="jm-header">
         <div><p className="jm-kicker">목성 · 자기장 탐지기(자력계)</p><h2 id="jupiter-magnetic-title" tabIndex={-1} ref={heading}>{title}</h2></div>
         <span className="jm-mode">{modeText}</span>
-        <button data-testid="jupiter-exit" type="button" onClick={exit} aria-disabled={busy}>비행으로 돌아가기</button>
+        {onOpenJournal && <button data-testid="jupiter-open-journal" type="button" disabled={busy} onClick={() => onOpenJournal(comparisonId, view === 'rotation' ? undefined : phase, view)}>관측일지</button>}
+        <button data-testid="jupiter-exit" type="button" onClick={exit} aria-disabled={busy}>{returnLabel}</button>
       </header>
-      <div className="jm-layout">
+      <div className="jm-layout" ref={layout} data-controls-expanded={controlsExpanded}>
         <main className="jm-main">
           <div className="jm-stage">
-            <div ref={host} className="jm-scene" data-testid="jupiter-scene" onClick={onSceneClick}
+            <div ref={host} className="jm-scene" role="group" aria-label={title + ' · 교육용 모형'} data-testid="jupiter-scene" onClick={onSceneClick}
               data-map-cx={geometry?.cx} data-map-cy={geometry?.cy} data-map-radius={geometry?.radius}
               data-map-spot-x={geometry ? geometry.cx + geometry.radius * footprint.uv[0] : undefined}
               data-map-spot-y={geometry ? geometry.cy - geometry.radius * footprint.uv[1] : undefined}
               data-point-a={marks.A?.join(',')} data-point-b={marks.B?.join(',')}>
               {mode === 'text' && <TextScene view={view} phase={phase} angle={angle} axes={showAxes} marks={marks}/>}
             </div>
-            {(view !== 'connection' || mode === 'text') && <div className="jm-scene-label">{view === 'rotation' ? '고정 관측점 · 자력계 모형값' : view === 'uv' ? '자외선 교육 재현 · 밝기 구분용 색' : '연결 경로 모형'}</div>}
+            {(view !== 'connection' || mode === 'text') && <div className="jm-scene-label">{view === 'rotation' ? '고정 관측점 · 자력계 모형값' : view === 'uv' ? '교육용 자외선 재현 · 이오 위치 ' + phase + ' · ' + count + '/2' : '연결 경로 모형'}</div>}
           </div>
           {view === 'rotation' && mode !== 'text' && <MeterReadout angle={angle} axes={showAxes}/>}
-          {view !== 'rotation' && <div className="jm-map-caption"><span>목성 고정 북극 · 경도 기준 유지</span><strong>이오 위치 {phase} · {footprint.ioLongitudeDeg}°</strong><span>주 오로라 띠와 작은 빛점은 교육 모형입니다.</span></div>}
-          <p className="jm-notice" data-testid="jupiter-notice">{notice}</p>
+          {view === 'connection' && <div className="jm-map-caption"><span>목성 고정 북극 · 경도 기준 유지</span><strong>이오 위치 {phase} · {footprint.ioLongitudeDeg}°</strong><span>주 오로라 띠와 작은 빛점은 교육 모형입니다.</span></div>}
+          {view !== 'uv' && <p className="jm-notice" data-testid="jupiter-notice">{notice}</p>}
         </main>
-        <aside ref={rail} className="jm-rail" aria-label="목성 관측 조작">
+        <div className="jm-controls-bar">
+          {!controlsExpanded && view === 'uv' && count === 1 && pair[phase] && <button type="button" className="jm-primary" disabled={busy}
+            data-testid="jupiter-compact-next" onClick={() => changePhase(pair.A ? 'B' : 'A')}>위치 {pair.A ? 'B' : 'A'} 관측 이어하기</button>}
+          {!controlsExpanded && view === 'uv' && count === 2 && <button type="button" className="jm-primary" disabled={busy}
+            data-testid="jupiter-compact-connection" onClick={showConnection}>이오와 빛점의 연결 보기</button>}
+          <button type="button" className="jm-controls-toggle" aria-expanded={controlsExpanded} aria-controls="jupiter-lesson-controls"
+          data-testid="jupiter-toggle-controls" onClick={() => setControlsExpanded(value => !value)}>{controlsExpanded ? '관측 조작 접기' : '관측 조작 펼치기'}</button>
+        </div>
+        <aside id="jupiter-lesson-controls" ref={rail} className="jm-rail" aria-label="목성 관측 조작">
           {view === 'rotation' ? <>
-            <p className="jm-guide">탐사선을 고정한 채 목성만 자전시킵니다. 속 빈 화살표는 시작, 꽉 찬 화살표는 현재 방향이에요.</p>
-            <button data-testid="jupiter-spin" type="button" className="jm-primary" onClick={toggleRotation} aria-disabled={busy}>{playing === 'rotation' ? '일시정지' : angle > 0 && angle < 180 ? '자전 계속 보기' : '반 바퀴 자전'}</button>
+            <p className="jm-guide"><strong>목성이 반 바퀴 돌면 바늘은 어떻게 될까요?</strong> 탐사선은 같은 자리에 있어요. 속 빈 화살표는 시작, 꽉 찬 화살표는 현재 방향이에요.</p>
+            <button data-testid="jupiter-spin" type="button" className={angle < 180 ? 'jm-primary' : undefined} onClick={toggleRotation} aria-disabled={busy}>{playing === 'rotation' ? '목성 자전 일시정지' : angle > 0 && angle < 180 ? '목성 자전 이어보기' : '반 바퀴 돌려 비교'}</button>
             <button data-testid="jupiter-start" type="button" aria-pressed={angle === 0} onClick={startRotation}>시작 · 0°</button>
             <button data-testid="jupiter-half" type="button" aria-pressed={angle === 180} onClick={finishRotation}>반 바퀴 · 180°</button>
-            <button data-testid="jupiter-axes" type="button" aria-pressed={showAxes} onClick={() => setShowAxes(old => !old)}>두 축 보기</button>
+            <button data-testid="jupiter-axes" type="button" aria-pressed={showAxes} onClick={() => setShowAxes(old => !old)}>자전축·자기축 보기 · {showAxes ? '켜짐' : '꺼짐'}</button>
             {showAxes && <div className="jm-guide jm-axes"><span><i className="jm-axis-spin"/>자전축 · 흰 점선</span><span><i className="jm-axis-mag"/>자기축 · 청록 실선</span><p>약 10° · 근접 모형</p></div>}
-            <button className="jm-primary" data-testid="jupiter-uv" type="button" onClick={openUv}>북극 자외선 보기</button>
+            <button className={angle === 180 ? 'jm-primary' : undefined} data-testid="jupiter-uv" type="button" onClick={openUv}>북극 자외선 보기</button>
             <details className="jm-info"><summary>자기장 과학 자료</summary>{JUPITER_SOURCE_IDS.filter(id => id !== JUPITER_HUBBLE_SOURCE_ID).map(id => {
               const source = SOURCES[id]; return source && <div className="jm-source-info" key={id}><strong>{source.title}</strong><p>{source.description}</p><a href={source.url} target="_blank" rel="noreferrer">원자료 열기 ↗</a></div>;
             })}</details>
           </> : <>
+            {view === 'uv' && <div className="jm-map-caption"><strong>목성 고정 북극 · 이오 위치 {phase} · {footprint.ioLongitudeDeg}°</strong><span>같은 기준 경선에서 두 위치를 비교하세요.</span></div>}
+            {view === 'uv' && <p className="jm-notice" data-testid="jupiter-notice">{notice}</p>}
             <div className="jm-phase-group" role="group" aria-label="이오의 상대 위치">
               {PHASES.map(id => <button key={id} data-testid={'jupiter-phase-' + id} type="button" aria-pressed={phase === id} onClick={() => changePhase(id)} aria-disabled={busy}>이오 위치 {id} · {jupiterFootprint(id).ioLongitudeDeg}°</button>)}
             </div>
@@ -398,18 +438,20 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
               <h3>지도 후보 탐색</h3><p>각 위치의 밝기와 모양을 읽고 하나를 선택하세요.</p>
               {candidates.map((candidate, index) => <button key={candidate.id} type="button" data-testid={'jupiter-candidate-' + candidate.id} data-candidate-index={index} data-candidate-uv={candidate.uv.join(',')} onClick={() => void pick(candidate.uv, 'candidate')} aria-disabled={busy}>{candidate.label}</button>)}
             </div>}
+            {failedPick?.phase === phase && !pair[phase] && <button type="button" data-testid="jupiter-retry-pick" disabled={busy}
+              onClick={() => void pick(failedPick.uv, failedPick.inputMethod)}>이 위치의 기록 저장 다시 시도</button>}
             <div className="jm-records" aria-label="관측 기록"><strong data-testid="jupiter-record-count">발견 {count}/2</strong>{PHASES.map(status)}</div>
             {view === 'uv' ? <>
               {count < 2 && <p className="jm-guide">두 위치의 빛점을 표시하면 연결을 볼 수 있어요.</p>}
-              <button type="button" data-testid="jupiter-connection" className="jm-primary" disabled={count !== 2} aria-disabled={busy || count !== 2} onClick={showConnection}>연결 보기</button>
-              {count === 1 && <button type="button" data-testid="jupiter-other-phase" aria-disabled={busy} onClick={() => changePhase(pair.A ? 'B' : 'A')}>아직 발견하지 않은 위치 보기</button>}
+              <button type="button" data-testid="jupiter-connection" className={count === 2 ? 'jm-primary' : undefined} disabled={count !== 2} aria-disabled={busy || count !== 2} onClick={showConnection}>이오와 빛점의 연결 보기</button>
+              {count === 1 && pair[phase] && <button type="button" className="jm-primary" data-testid="jupiter-other-phase" aria-disabled={busy} onClick={() => changePhase(pair.A ? 'B' : 'A')}>위치 {pair.A ? 'B' : 'A'} 관측 이어하기</button>}
             </> : <>
               {transition < 1 && <button type="button" data-testid="jupiter-skip" className="jm-primary" onClick={() => { seekTransition(1); pause(); }}>건너뛰기</button>}
               {transition < 1 && playing === 'none' && <button type="button" data-testid="jupiter-resume-connection" onClick={() => setPlay('connection')}>계속 보기</button>}
               <p className="jm-guide">점선은 이오에서 목성 극지까지 이어지는 교육용 자기장 경로입니다. 실제 발자국의 위치에는 교란 전달 시간이 영향을 미쳐요.</p>
             </>}
-            <button ref={photoTrigger} data-testid="jupiter-source" type="button" disabled={count !== 2} aria-disabled={busy || count !== 2} onClick={openSource}>실제 관측 사진</button>
-            <button data-testid="jupiter-journal" className="jm-primary" disabled={count !== 2} aria-disabled={busy || count !== 2} type="button" onClick={journal}>일지에서 두 장면 비교</button>
+            <button ref={photoTrigger} data-testid="jupiter-source" type="button" disabled={count !== 2} aria-disabled={busy || count !== 2} onClick={openSource}>허블 실제 사진 보기</button>
+            <button data-testid="jupiter-journal" className={view === 'connection' && transition >= 1 ? 'jm-primary' : undefined} disabled={count !== 2} aria-disabled={busy || count !== 2} type="button" onClick={journal}>두 기록 비교하기</button>
             <button data-testid="jupiter-back" type="button" aria-disabled={busy} onClick={back}>{view === 'connection' ? '북극 지도로 돌아가기' : '고정점 자력계로 돌아가기'}</button>
             <button data-testid="jupiter-new" type="button" aria-disabled={busy} onClick={newGroup}>새 비교</button>
           </>}
@@ -418,7 +460,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
     </div>
     <div className="jm-live" aria-live="polite" aria-atomic="true">{announcement}</div>
     {sourceOpen && <section className="jm-source-modal" role="dialog" aria-modal="true" aria-labelledby="jupiter-photo-title" data-testid="jupiter-source-card">
-      <header><div><p className="jm-kicker">허블 실제 관측 · 자외선 표시색</p><h3 ref={photoHeading} tabIndex={-1} id="jupiter-photo-title">목성의 북극을 장식하는 오로라</h3></div><button data-testid="jupiter-source-close" type="button" aria-disabled={busy} onClick={closeSource}>뒤로</button></header>
+      <header><div><p className="jm-kicker">허블 실제 관측 · 자외선 표시색</p><h3 ref={photoHeading} tabIndex={-1} id="jupiter-photo-title">목성의 북극을 장식하는 오로라</h3></div><button data-testid="jupiter-source-close" type="button" aria-disabled={busy} onClick={closeSource}>{view === 'connection' ? '연결 경로로 돌아가기' : '북극 지도로 돌아가기'}</button></header>
       <div className="jm-photo-meta">1998년 11월 26일 관측 · 허블 우주망원경 STIS<br/>2000년 12월 14일 공개</div>
       <figure className="jm-photo-figure">
         {photoFailed ? <div className="jm-photo-error" data-testid="jupiter-photo-error">사진을 불러오지 못했어요. 아래 설명과 출처를 확인할 수 있어요.</div> :

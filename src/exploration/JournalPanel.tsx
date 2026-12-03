@@ -1,8 +1,8 @@
 import React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BODY_BY_ID, getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T } from './journal-texts';
-import { isSessionConclusion, isSessionObservation, linkObservationSource, listConclusions, retryObservation, saveConclusion, updateObservationNote } from './journal';
+import { isSessionConclusion, isSessionObservation, journalReadUnavailable, linkObservationSource, listConclusions, retryObservation, saveConclusion, updateObservationNote } from './journal';
 import type { MissionConclusion } from './journal';
 import { MISSIONS, missionEvidence, validateMission } from './missions';
 import { isMagneticMission, magneticObservationAction, orderedMagneticRecords, suggestedMagneticRecords } from './earthMagneticComparison';
@@ -15,9 +15,70 @@ import { jupiterLonLatToVector, jupiterOval, projectJupiterNorth, JUPITER_HUBBLE
 import { jupiterMagneticOf, jupiterHasHubbleSource, orderedJupiterRecords, suggestedJupiterRecords } from './jupiterMagneticComparison';
 import './journal.css';
 
-type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel, comparisonId?: string) => void;
+type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel, comparisonId?: string, reference?: Observation, phase?: 'A'|'B') => void;
 type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: string, note: string) => void | Promise<void>; onReload: () => void | Promise<void>;
-  initialMission?: MissionId | null; comparisonId?:string; onObserve?: Observe };
+  initialMission?: MissionId | null; initialRecordId?:string; comparisonId?:string; onObserve?: Observe;
+  returnLabel?: string; onReturnToActivity?: () => void; onStartObservation?: () => void;
+  activeActivity?: { bodyId:string; comparisonId?:string; phase?:'A'|'B' } };
+
+type MissionDraft = { picked:string[]; answer:number|null; explanation:string };
+// Text not yet submitted stays in this tab when a student briefly returns to the scene.
+const missionDrafts = new Map<string, MissionDraft>();
+const noteDrafts = new Map<string, string>();
+
+function missingPhase(record:Observation, records:Observation[]) {
+  const jupiter=jupiterMagneticOf(record);
+  if (!jupiter) return undefined;
+  const phase = jupiter.phaseId==='A'?'B':'A';
+  const hasOther = records.some(item=>{
+    const other=jupiterMagneticOf(item);
+    return other?.comparisonId===jupiter.comparisonId && other.phaseId===phase;
+  });
+  return hasOther?undefined:phase;
+}
+
+function missingTitanChannel(record:Observation, records:Observation[]) {
+  if (!validTitanRecord(record)) return undefined;
+  const data=record.measurement.titanRain;
+  const channel = data.channel==='optical'?'radar':'optical';
+  return records.some(item=>validTitanRecord(item) && item.measurement.titanRain.comparisonId===data.comparisonId
+    && item.measurement.titanRain.channel===channel)?undefined:channel;
+}
+
+type FollowUp = {label:string; siteId:string; reference?:Observation; detailId?:string};
+function nextMissionObservation(id:MissionId, selected:Observation[], reason:string):FollowUp | undefined {
+  const sourceAction = (record:Observation|undefined, sourceId:string, label:string) => record?.measurement?.sourceIds?.includes(sourceId)
+    && !record.evidenceIds?.includes(sourceId) ? {label,siteId:record.featureId??'',detailId:record.id} : undefined;
+  switch(id) {
+    case 'rings': {
+      const photos=selected.filter(r=>r.bodyId==='saturn' && r.instrument==='optical' && r.photo?.size);
+      if (reason===T.ringSource) return sourceAction(photos[0],'saturn-rings','물얼음 구성 자료 연결하기');
+      return photos.some(r=>r.featureId==='ring_overview') ?
+        {siteId:'ring_particle',label:'고리 입자 촬영하기'}:{siteId:'ring_overview',label:'고리 전체 촬영하기'};
+    }
+    case 'magnetosphere': {
+      const day=selected.find(r=>r.bodyId==='earth' && r.instrument==='magnetometer' && r.settings?.globalField && r.measurement?.boundarySide==='day');
+      return day?{siteId:'night',label:'같은 배율로 밤 쪽 관측',reference:day}:{siteId:'day',label:'낮 쪽 자기권 경계 관측'};
+    }
+    case 'io': {
+      const hotspot=selected.find(r=>r.bodyId==='io' && r.instrument==='thermal' && r.featureId==='hotspot');
+      return hotspot?{siteId:'control',label:'같은 범례로 주변 지형 측정',reference:hotspot}:{siteId:'hotspot',label:'화산 열점 측정하기'};
+    }
+    case 'ice': {
+      const enceladus=selected.find(r=>r.bodyId==='enceladus' && r.measurement?.sourceIds?.includes('enceladus-cassini'));
+      const europa=selected.find(r=>r.bodyId==='europa' && r.measurement?.sourceIds?.includes('europa-vapor'));
+      if(enceladus && europa) return sourceAction(enceladus,'enceladus-cassini','카시니 분출 자료 연결하기')
+        ?? sourceAction(europa,'europa-vapor','유로파 수증기 자료 연결하기');
+      return enceladus?{siteId:'fissure',label:'유로파 얼음 균열 관측하기'}:{siteId:'plume',label:'엔셀라두스 남극 분출 관측하기'};
+    }
+    case 'gravity': {
+      const earth=selected.find(r=>r.bodyId==='earth' && r.instrument==='gravity' && r.measurement?.experiment?.height);
+      const moon=selected.find(r=>r.bodyId==='moon' && r.instrument==='gravity' && r.measurement?.experiment?.height);
+      return earth?{siteId:'moon',label:'같은 높이로 달에서 물체 놓기',reference:earth}:
+        {siteId:'earth',label:moon?'같은 높이로 지구에서 물체 놓기':'지구에서 물체 놓기',reference:moon};
+    }
+  }
+}
 
 function ioVolcanoOf(record:Observation) {
   const data=record.measurement?.ioVolcano;
@@ -40,7 +101,7 @@ function isJupiterClassroomRecord(record: Observation) {
   return record.bodyId==='jupiter'&&record.measurement?.jupiterMagnetic!==undefined;
 }
 function instrumentName(record: Observation) {
-  return isJupiterClassroomRecord(record)?'북극 자외선 재현':T.instrumentNames[record.instrument];
+  return isJupiterClassroomRecord(record)?'북극 자외선 재현':T.instrumentNames[record.instrument]??T.dataUnknown;
 }
 function date(value: string | undefined) {
   if (!value) return T.dataUnknown;
@@ -91,7 +152,7 @@ function MagneticCard({record}:{record:Observation}) {
         <dt>중심 거리</dt><dd>{fixed(m.radiusRE,2)} R_E</dd>
         <dt>복각</dt><dd>{m.inclinationDeg>0.05?'아래 ':m.inclinationDeg<-.05?'위 ':''}{fixed(Math.abs(m.inclinationDeg),1)}°</dd>
       </dl>
-      <small>교육용 자기장 모형 · {record.world.viewKind==='fixed'?T.fixedView:T.flightView}</small>
+      <small>교육용 자기장 모형 · {record.world?.viewKind==='fixed'?T.fixedView:record.world?T.flightView:T.dataUnknown}</small>
     </div>;
   }
   if (!Number.isFinite(m.boundaryRE)) return null;
@@ -112,7 +173,7 @@ function MagneticCard({record}:{record:Observation}) {
       <dt>경계 중심 거리</dt><dd>{fixed(m.boundaryRE,2)} R_E</dd>
       <dt>상태</dt><dd>{regionNames[m.boundaryRegion]}</dd>
     </dl>
-    <small>교육용 경계 모형 · {record.world.viewKind==='fixed'?T.fixedView:T.flightView}</small>
+    <small>교육용 경계 모형 · {record.world?.viewKind==='fixed'?T.fixedView:record.world?T.flightView:T.dataUnknown}</small>
   </div>;
 }
 
@@ -176,8 +237,8 @@ function JupiterCard({record,detail=false}:{record:Observation;detail?:boolean})
   </section>;
 }
 
-function RecordDetail({ record, onReload, onSaveNote, onObserve }: Pick<Props,'onReload'|'onSaveNote'|'onObserve'> & {record: Observation}) {
-  const [note, setNote] = useState(record.note ?? '');
+function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick<Props,'records'|'onReload'|'onSaveNote'|'onObserve'> & {record: Observation}) {
+  const [note, setNote] = useState(()=>noteDrafts.get(record.id) ?? record.note ?? '');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const m = record.measurement;
@@ -185,6 +246,8 @@ function RecordDetail({ record, onReload, onSaveNote, onObserve }: Pick<Props,'o
   const ioVolcano=ioVolcanoOf(record);
   const titan=titanRainOf(record);
   const jupiter=jupiterMagneticOf(record);
+  const remainingPhase=missingPhase(record, records);
+  const remainingChannel=missingTitanChannel(record,records);
   const jupiterClassroomRecord=isJupiterClassroomRecord(record);
   const titanClassroomRecord=record.bodyId==='titan'&&m?.titanRain!==undefined;
   const ioClassroomRecord=record.bodyId==='io'&&record.instrument==='thermal'&&m?.ioVolcano!==undefined;
@@ -199,21 +262,28 @@ function RecordDetail({ record, onReload, onSaveNote, onObserve }: Pick<Props,'o
   const details=Array.isArray(m?.details)?m.details.filter(d=>typeof d?.label==='string'&&typeof d?.value==='string'):[];
   const values=Array.isArray(m?.values)?m.values:[];
   async function save(change: () => Promise<{persistent:boolean} | void>) {
+    if(busy)return;
     setBusy(true);
+    setMessage('기록 저장 중');
     try {
       const status = await change();
       await onReload();
-      setMessage((status && !status.persistent) || isSessionObservation(record.id) ? T.memory : T.saved);
+      setMessage(isSessionObservation(record.id)?T.memory:status && !status.persistent?T.saveError:T.saved);
     } catch { setMessage(T.saveError); }
     finally { setBusy(false); }
   }
   return <article className="journal-detail">
     <h3>{place(record)}</h3>
-    <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown}</p>
+    <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown} · {isSessionObservation(record.id)?T.memory:T.saved}</p>
     {!titanClassroomRecord&&!jupiterClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
     {titanClassroomRecord && (titan?<TitanCard record={record} detail/>:<p>{T.titanConditions}</p>)}
     {jupiterClassroomRecord && (jupiter?<JupiterCard record={record} detail/>:<p>{T.jupiterConditions}</p>)}
-    {jupiter&&onObserve&&<button type="button" data-testid="jupiter-record-observe" onClick={()=>onObserve('jupiter-io-footprint','magnetic',undefined,jupiter.comparisonId)}>활동으로 돌아가기</button>}
+    {jupiter&&onObserve&&<button type="button" className={remainingPhase?'journal-next':undefined} data-testid="jupiter-record-observe"
+      onClick={()=>onObserve('jupiter-io-footprint','magnetic',undefined,jupiter.comparisonId,record,remainingPhase)}>
+      {remainingPhase?'위치 '+remainingPhase+' 관측 이어하기':'이 묶음의 북극 지도 보기'}</button>}
+    {titan&&onObserve&&<button type="button" data-testid="titan-record-observe"
+      onClick={()=>onObserve('titan-cycle',remainingChannel??'watershed',undefined,titan.comparisonId,record)}>
+      {remainingChannel==='radar'?'레이더 비교 이어하기':remainingChannel==='optical'?'광학 경로 관측 이어하기':'이 묶음의 타이탄 유역 보기'}</button>}
     {m?.earthMagnetic && <MagneticCard record={record}/>}
     {sunset&&<section className="journal-sunset" data-testid="journal-mars-sunset">
       <h4>교육용 일몰 재현 · 화면색 sRGB</h4>
@@ -252,11 +322,17 @@ function RecordDetail({ record, onReload, onSaveNote, onObserve }: Pick<Props,'o
           : <button type="button" data-testid={titan&&id==='titan-ontario-vims'?'journal-titan-source-link':jupiter&&id===JUPITER_HUBBLE_SOURCE_ID?'journal-jupiter-source-link':undefined} disabled={busy || !source || (jupiterClassroomRecord&&!jupiter)} onClick={() => void save(() => linkObservationSource(record.id,id))}>{T.link}</button>}
       </div>;
     }) : <p>{T.noSources}</p>}
-    <label>{T.note}<textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={4000} placeholder={T.noteHint}/></label>
-    <button type="button" disabled={busy} onClick={() => void save(async () => onSaveNote ? onSaveNote(record.id,note) : updateObservationNote(record.id,note))}>{T.saveNote}</button>
+    <label>{T.note}<textarea value={note} onChange={e=>{setNote(e.target.value);noteDrafts.set(record.id,e.target.value);}} maxLength={4000} placeholder={T.noteHint}/></label>
+    <button type="button" disabled={busy} onClick={() => void save(async () => {
+      const result=await (onSaveNote ? onSaveNote(record.id,note) : updateObservationNote(record.id,note));
+      if(noteDrafts.get(record.id)===note)noteDrafts.delete(record.id);
+      return result;
+    })}>{T.saveNote}</button>
     {isSessionObservation(record.id) && <div className="journal-storage"><strong>{T.memory}</strong>
+      <p>새로고침 전에 이 기기에 저장을 다시 시도하세요.</p>
       <button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id))}>{T.retry}</button>
-      {record.photo && <button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id,true))}>{T.metadataOnly}</button>}
+      {record.photo && <><button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id,true))}>{T.metadataOnly}</button>
+        {record.bodyId==='saturn'&&record.instrument==='optical'&&<small>토성 고리 미션에는 사진이 필요해요.</small>}</>}
     </div>}
     <p role="status">{message}</p>
   </article>;
@@ -273,17 +349,22 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   const titan = id==='titan-cycle';
   const jupiter=id==='jupiter-io-footprint';
   const previousPair = previous && (!direct || (!magnetic && id!=='io' && !titan && !jupiter));
-  const [picked, setPicked] = useState<string[]>(previousPair ? previous.recordIds : magnetic ? suggestedMagneticRecords(id,records,comparisonId) : titan&&direct?suggestedTitanRecords(records,comparisonId):jupiter&&direct?suggestedJupiterRecords(records,comparisonId):[]);
-  const [answer, setAnswer] = useState<number|null>(previousPair ? previous.answer : null);
-  const [explanation, setExplanation] = useState(previousPair ? previous.explanation : '');
+  const priorRecordIds=Array.isArray(previous?.recordIds)?previous.recordIds.filter(key=>typeof key==='string'):[];
+  const draftKey = id+'/'+(direct?comparisonId??'activity':'journal');
+  const [draft,setDraft] = useState<MissionDraft>(()=>missionDrafts.get(draftKey)??{
+    picked:previousPair ? priorRecordIds : [],
+    answer:previousPair && Number.isInteger(previous.answer) ? previous.answer : null,
+    explanation:previousPair && typeof previous.explanation==='string' ? previous.explanation : ''
+  });
+  const {picked,answer,explanation}=draft;
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
-  const edited = useRef(false);
+  const edited = useRef(missionDrafts.has(draftKey));
   useEffect(()=>{
-    // A fresh page may load observations after the journal itself opens.
-    if (magnetic && !previousPair && !edited.current) setPicked(suggestedMagneticRecords(id,records,comparisonId));
-    if (titan && direct && !previousPair && !edited.current) setPicked(suggestedTitanRecords(records,comparisonId));
-    if (jupiter && direct && !previousPair && !edited.current) setPicked(suggestedJupiterRecords(records,comparisonId));
+    if(previousPair || edited.current)return;
+    const suggested=magnetic?suggestedMagneticRecords(id,records,comparisonId):
+      titan&&direct?suggestedTitanRecords(records,comparisonId):jupiter&&direct?suggestedJupiterRecords(records,comparisonId):null;
+    if(suggested)setDraft(current=>({...current,picked:suggested}));
   },[id,magnetic,titan,jupiter,direct,previousPair,records,comparisonId]);
   const selected = picked.map(key => records.find(r => r.id===key)).filter((r):r is Observation => Boolean(r));
   const evidence = missionEvidence(id,selected);
@@ -293,12 +374,22 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     ? selected.filter(r=>r.measurement.earthMagnetic?.experiment==='pressure'&&r.measurement.earthMagnetic.comparisonId===comparisonId)
     : selected;
   const action = magnetic && !evidence.ok ? magneticObservationAction(id,currentSessionRecords) : null;
+  const next = !evidence.ok?nextMissionObservation(id,selected,evidence.reason):undefined;
   const radarEvidence = titan ? selected.find(r=>titanRainOf(r)?.channel==='radar') : undefined;
-  const jupiterGroup = jupiter && (selected.map(jupiterMagneticOf).find(Boolean)?.comparisonId ?? comparisonId);
-  function select(recordId: string) {
+  const titanReference=titan?selected.find(validTitanRecord):undefined;
+  const titanNext=titanReference?missingTitanChannel(titanReference,records):undefined;
+  const jupiterReference=jupiter?selected.find(r=>jupiterMagneticOf(r)):undefined;
+  const jupiterGroup = (jupiterReference&&jupiterMagneticOf(jupiterReference)?.comparisonId) ?? comparisonId;
+  const jupiterNext=jupiterReference?missingPhase(jupiterReference,records):undefined;
+  function edit(changes:Partial<MissionDraft>) {
+    const nextDraft={...draft,...changes};
+    missionDrafts.set(draftKey,nextDraft);
     edited.current=true;
+    setDraft(nextDraft);
     setStatus('');
-    setPicked(list => list.includes(recordId) ? list.filter(k=>k!==recordId) : [...list,recordId]);
+  }
+  function select(recordId: string) {
+    edit({picked:picked.includes(recordId)?picked.filter(key=>key!==recordId):[...picked,recordId]});
   }
   async function submit() {
     if (!evidence.ok || answer === null || !explanation.trim() || saving) return;
@@ -311,11 +402,12 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       }
       const row: MissionConclusion = {id,recordIds:evidence.recordIds,answer,explanation:explanation.trim(),completed:result.ok,updatedAt:new Date().toISOString()};
       const saved = await saveConclusion(row);
+      if(result.ok)missionDrafts.delete(draftKey);
       onSubmitted(row);
       setStatus([result.reason, !saved.persistent ? T.volatileConclusion : ''].filter(Boolean).join(' '));
-    } finally { setSaving(false); }
+    } catch { setStatus(T.saveError); } finally { setSaving(false); }
   }
-  async function retryJupiterConclusion() {
+  async function retryPendingConclusion() {
     if(!previous || saving)return;
     setSaving(true);
     try {
@@ -324,15 +416,15 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       await onReload();
       setStatus(saved.persistent?T.saved:T.volatileConclusion);
       onSubmitted({...previous});
-    } finally {setSaving(false);}
+    } catch {setStatus(T.saveError);} finally {setSaving(false);}
   }
   return <section className="journal-mission">
     <h3>{mission.title}</h3><p>{mission.prompt}</p>
     {previous && <details className="journal-prior"><summary>{T.prior} · {previous.completed ? T.completed : T.revisit}</summary>
-      <p>{mission.options[previous.answer]}</p><p className="journal-free-text">{previous.explanation}</p>
-      <ul>{previous.recordIds.map(recordId => { const r=records.find(item=>item.id===recordId); return <li key={recordId}>{r ? <button type="button" onClick={()=>onDetail(recordId)}>{place(r)}</button> : T.dataUnknown}</li>; })}</ul>
-      {jupiter&&isSessionConclusion(id)&&<div className="journal-storage"><small>{T.volatileConclusion}</small>
-        <button type="button" disabled={saving} onClick={()=>void retryJupiterConclusion()}>{T.retry}</button>
+      <p>{mission.options[previous.answer]??T.dataUnknown}</p><p className="journal-free-text">{previous.explanation??T.dataUnknown}</p>
+      {priorRecordIds.length?<ul>{priorRecordIds.map(recordId => { const r=records.find(item=>item.id===recordId); return <li key={recordId}>{r ? <button type="button" onClick={()=>onDetail(recordId)}>{place(r)}</button> : T.dataUnknown}</li>; })}</ul>:<p>{T.dataUnknown}</p>}
+      {isSessionConclusion(id)&&<div className="journal-storage"><small>{T.volatileConclusion}</small>
+        <button type="button" disabled={saving} onClick={()=>void retryPendingConclusion()}>{T.retry}</button>
       </div>}
     </details>}
     <fieldset><legend>{T.choose}</legend>
@@ -364,79 +456,145 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       <button type="button" onClick={()=>onDetail(r.id)}>{T.view}</button>
     </div>)}</div>}
     <p className="journal-verdict" aria-live="polite">{evidence.reason}</p>
+    {next&&(onObserve||next.detailId)&&<button className="journal-next" type="button" data-testid="journal-mission-observe"
+      onClick={()=>next.detailId?onDetail(next.detailId):onObserve?.(id,next.siteId,undefined,undefined,next.reference)}>{next.label}</button>}
     {action && onObserve && <button type="button" data-testid="magnetic-observe" onClick={()=>onObserve(id,action.siteId,action.pressure)}>{
       id==='earth-pressure'&&!comparisonId?'새 고정 관측에서 두 압력 기록 시작':action.label
     }</button>}
     {titan && !evidence.ok && evidence.reason===T.titanSource && radarEvidence && <button type="button" data-testid="titan-mission-source" onClick={()=>onDetail(radarEvidence.id)}>온타리오 호수 분광 자료 연결하기</button>}
-    {titan && !evidence.ok && evidence.reason!==T.titanSource && onObserve && <button type="button" data-testid="titan-mission-observe" onClick={()=>onObserve(id,'watershed')}>타이탄 유역으로 돌아가기</button>}
-    {jupiter&&onObserve&&<button type="button" data-testid="jupiter-mission-observe" onClick={()=>onObserve(id,'magnetic',undefined,jupiterGroup||undefined)}>{jupiterGroup?'활동으로 돌아가기':'목성 자기장 수업 열기'}</button>}
+    {titan && !evidence.ok && evidence.reason!==T.titanSource && onObserve && <button type="button" data-testid="titan-mission-observe"
+      onClick={()=>onObserve(id,titanNext??'watershed',undefined,(titanReference && titanRainOf(titanReference)?.comparisonId)??comparisonId,titanReference)}>
+      {titanNext==='radar'?'레이더 비교 이어하기':titanNext==='optical'?'광학 경로 관측 이어하기':'타이탄 유역으로 돌아가기'}</button>}
+    {jupiter&&onObserve&&<button type="button" data-testid="jupiter-mission-observe"
+      onClick={()=>onObserve(id,'magnetic',undefined,jupiterGroup,jupiterReference,jupiterNext)}>
+      {jupiterNext?'위치 '+jupiterNext+' 관측 이어하기':jupiterGroup?'이 묶음의 북극 지도 보기':'목성 자기장 수업 열기'}</button>}
     <fieldset disabled={!evidence.ok || saving}><legend>{T.chooseAnswer}</legend>
       {mission.options.map((option,i)=><label className="journal-option" key={option}>
-        <input data-testid={'mission-answer-'+i} type="radio" name={'exploration-answer-'+id} checked={answer===i} onChange={()=>{edited.current=true;setAnswer(i);setStatus('');}}/>{option}
+        <input data-testid={'mission-answer-'+i} type="radio" name={'exploration-answer-'+id} checked={answer===i} onChange={()=>edit({answer:i})}/>{option}
       </label>)}
-      <label>{T.explanation}<textarea value={explanation} maxLength={4000} onChange={e=>{edited.current=true;setExplanation(e.target.value)}} placeholder={T.noteHint}/></label>
+      <label>{T.explanation}<textarea value={explanation} maxLength={4000} onChange={e=>edit({explanation:e.target.value})} placeholder={T.noteHint}/></label>
       <small>{magnetic?T.magneticPrompts:titan?T.titanPrompts:jupiter?T.jupiterPrompts:T.teacherPrompts}</small>
       {jupiter&&evidence.ok&&!explanation.trim()&&<small role="status">{T.explanationNeeded}</small>}
     </fieldset>
-    <button data-testid="mission-submit" type="button" disabled={!evidence.ok || answer===null || !explanation.trim() || saving} onClick={()=>void submit()}>{T.submit}</button>
+    <button className={evidence.ok?'journal-next':undefined} data-testid="mission-submit" type="button" disabled={!evidence.ok || answer===null || !explanation.trim() || saving} onClick={()=>void submit()}>{saving?'기록 저장 중':T.submit}</button>
     <p role="status">{status}</p>
     {titan && status.startsWith(T.titanReviewRadar) && radarEvidence && <button type="button" onClick={()=>onDetail(radarEvidence.id)}>레이더 기록과 분광 자료 함께 보기</button>}
   </section>;
 }
 
-export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMission, comparisonId, onObserve }: Props) {
+function unfinishedRecord(records:Observation[], active:Props['activeActivity']) {
+  const groups=new Map<string,{first:Observation; parts:Set<string>}>();
+  for(const record of records) {
+    if(active && record.bodyId!==active.bodyId)continue;
+    const data=jupiterMagneticOf(record)??(validTitanRecord(record)?record.measurement.titanRain:null);
+    if(!data || (active?.comparisonId && data.comparisonId!==active.comparisonId))continue;
+    const key=record.bodyId+'/'+data.comparisonId;
+    const group=groups.get(key)??{first:record,parts:new Set<string>()};
+    group.parts.add('phaseId' in data?data.phaseId:data.channel);
+    groups.set(key,group);
+  }
+  for(const group of groups.values())if(group.parts.size===1)return group.first;
+}
+
+export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMission, initialRecordId, comparisonId, onObserve,
+  returnLabel=T.dismiss,onReturnToActivity,onStartObservation,activeActivity }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
-  const [detailId,setDetailId] = useState<string|null>(null);
+  const visits=useRef(new Map<string,{scroll:number;focus:HTMLElement|null;testId:string|undefined}>());
+  const restore=useRef(false);
+  const [detailId,setDetailId] = useState<string|null>(initialRecordId??null);
   const [missionId,setMissionId] = useState<MissionId|null>(initialMission??null);
   const [missionView,setMissionView] = useState(Boolean(initialMission));
   const [conclusions,setConclusions] = useState<MissionConclusion[]>([]);
   const [ready,setReady] = useState(false);
+  const [readAttempt,setReadAttempt]=useState(0);
+  const [readError,setReadError]=useState(false);
+  const reloadRef=useRef(onReload);
+  useLayoutEffect(()=>{reloadRef.current=onReload;},[onReload]);
   const detail = records.find(r=>r.id===detailId);
+  const screen=detailId?'record/'+detailId:missionId?'mission/'+missionId:missionView?'missions':'records';
+  const partial=React.useMemo(()=>unfinishedRecord(records,activeActivity),[records,activeActivity]);
+  const jupiter=partial&&jupiterMagneticOf(partial);
+  const titan=partial&&titanRainOf(partial);
   useEffect(() => {
     const el = dialog.current;
     const launcher = document.activeElement;
     if (el && !el.open) el.showModal();
-    let alive = true;
-    void listConclusions().then(items=>{if(alive){setConclusions(items);setReady(true);}});
-    return () => { alive=false; el?.close(); if(launcher instanceof HTMLElement && launcher.isConnected) launcher.focus(); };
+    return () => { el?.close(); if(launcher instanceof HTMLElement && launcher.isConnected && !launcher.closest('[inert]')) launcher.focus({preventScroll:true}); };
   }, []);
-  function showDetail(id:string) {
-    opener.current=document.activeElement as HTMLElement;
-    setDetailId(id);
-    requestAnimationFrame(()=>back.current?.focus());
+  useEffect(()=>{
+    let current=true;
+    void Promise.all([listConclusions(),reloadRef.current()]).then(([items])=>{
+      if(!current)return;
+      setConclusions(items);
+      setReadError(journalReadUnavailable());
+    }).catch(()=>{if(current)setReadError(true);}).finally(()=>{if(current)setReady(true);});
+    return ()=>{current=false;};
+  },[readAttempt]);
+  useLayoutEffect(()=>{
+    if(!restore.current || !dialog.current)return;
+    restore.current=false;
+    const old=visits.current.get(screen);
+    const oldFocus=old?.focus?.isConnected?old.focus:old?.testId?
+      dialog.current.querySelector<HTMLElement>('[data-testid="'+CSS.escape(old.testId)+'"]'):null;
+    (oldFocus??back.current)?.focus({preventScroll:true});
+    dialog.current.scrollTop=old?.scroll??0;
+  },[screen]);
+  function remember() {
+    const focus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    visits.current.set(screen,{scroll:dialog.current?.scrollTop??0,focus,testId:focus?.dataset.testid});
+    restore.current=true;
   }
-  function closeDetail() {
-    setDetailId(null);
-    requestAnimationFrame(()=>{if(opener.current?.isConnected)opener.current.focus();else back.current?.focus();});
+  function showDetail(id:string) {
+    remember();setDetailId(id);
   }
   function goBack() {
-    if(detailId) closeDetail();
-    else if(missionId) setMissionId(null);
-    else onClose();
+    remember();
+    if(detailId)setDetailId(null);
+    else if(missionId)setMissionId(null);
+    else (onReturnToActivity??onClose)();
   }
+  function switchTab(missions:boolean) {
+    remember();setMissionView(missions);setMissionId(null);
+  }
+  const backLabel=detailId?(missionId?'비교 중인 미션으로':'관측 기록으로'):missionId?'관측 미션 목록으로':returnLabel;
   return <dialog ref={dialog} className="discovery-journal" data-testid="journal-dialog" aria-labelledby="journal-heading"
     onCancel={e=>{e.preventDefault();goBack();}} onKeyDown={e=>e.stopPropagation()}>
-    <header><h2 id="journal-heading">{T.title}</h2><button type="button" ref={back} onClick={goBack}>{detailId || missionId ? T.back : T.dismiss}</button></header>
+    <header><h2 id="journal-heading">{T.title}</h2>
+      <button type="button" ref={back} data-testid="journal-back" onClick={goBack}>{backLabel}</button></header>
+    {(detailId||missionId)&&onReturnToActivity&&<button className="journal-origin" type="button" data-testid="journal-return-activity" onClick={onReturnToActivity}>{returnLabel}</button>}
     {!detailId && <nav aria-label={T.title}>
-      <button type="button" aria-pressed={!missionView} onClick={()=>{setMissionView(false);setMissionId(null);}}>{T.observations} ({records.length})</button>
-      <button type="button" aria-pressed={missionView} onClick={()=>{setMissionView(true);setMissionId(null);}}>{T.missions}</button>
+      <button type="button" aria-pressed={!missionView} onClick={()=>switchTab(false)}>{T.observations} ({records.length})</button>
+      <button type="button" aria-pressed={missionView} onClick={()=>switchTab(true)}>{T.missions}</button>
     </nav>}
-    {detail && <RecordDetail key={detail.id} record={detail} onSaveNote={onSaveNote} onReload={onReload} onObserve={onObserve}/>}
-    <div hidden={Boolean(detail)}>
+    {!ready&&<p role="status">{T.loading}</p>}
+    {ready&&readError&&<div className="journal-storage" data-testid="journal-storage-unavailable">
+      <p>기기에 저장된 일지를 읽을 수 없어요. 지금 확인할 수 있는 기록을 표시해요.</p>
+      <button type="button" onClick={()=>{setReady(false);setReadAttempt(n=>n+1);}}>일지 다시 읽기</button></div>}
+    {detail && <RecordDetail key={detail.id} record={detail} records={records} onSaveNote={onSaveNote} onReload={onReload} onObserve={onObserve}/>}
+    {ready&&detailId&&!detail&&<p role="status">이 기록을 찾을 수 없어요. 관측 기록에서 다시 선택하세요.</p>}
+    <div hidden={Boolean(detailId)||!ready}>
       {!missionView ? <div className="journal-records">
-        {!records.length && <p>{T.noRecords}</p>}
-        {records.map(r=><button data-testid={'journal-record-'+r.id} key={r.id} type="button" onClick={()=>showDetail(r.id)}>
+        {!records.length && <div className="journal-empty"><p>{readError?'이 탭에서 확인할 수 있는 기록이 없어요.':T.noRecords}</p>
+          {onStartObservation&&<button className="journal-next" type="button" data-testid="journal-start-observation" onClick={onStartObservation}>첫 관측 시작</button>}</div>}
+        {records.map(r=><article className="journal-row" key={r.id}><button data-testid={'journal-record-'+r.id} type="button" onClick={()=>showDetail(r.id)}>
           <strong>{place(r)}</strong><small>{instrumentName(r)} · {date(r.createdAt)}</small>
           <span className="journal-tag">{T.kinds[r.measurement?.kind] ?? T.dataUnknown}</span>
-          {isSessionObservation(r.id) && <small>{T.memory}</small>}
-        </button>)}
-      </div> : missionId && ready ? <MissionWork key={missionId} id={missionId} records={records} previous={conclusions.find(c=>c.id===missionId)} direct={initialMission===missionId} comparisonId={comparisonId} onObserve={onObserve}
+          <small>{isSessionObservation(r.id)?T.memory:T.saved}</small>
+        </button>{onObserve && partial?.id===r.id && jupiter && <button type="button" data-testid="journal-resume-incomplete"
+          onClick={()=>onObserve('jupiter-io-footprint','magnetic',undefined,jupiter.comparisonId,r,jupiter.phaseId==='A'?'B':'A')}>
+          위치 {jupiter.phaseId==='A'?'B':'A'} 관측 이어하기</button>}
+        {onObserve && partial?.id===r.id && titan && <button type="button" data-testid="journal-resume-incomplete"
+          onClick={()=>onObserve('titan-cycle',titan.channel==='optical'?'radar':'optical',undefined,titan.comparisonId,r)}>
+          {titan.channel==='optical'?'레이더 비교 이어하기':'광학 경로 관측 이어하기'}</button>}</article>)}
+      </div> : missionId && ready ? <MissionWork key={missionId+'/'+(comparisonId??'')} id={missionId} records={records} previous={conclusions.find(c=>c.id===missionId)} direct={initialMission===missionId} comparisonId={comparisonId} onObserve={onObserve}
         onDetail={showDetail} onReload={onReload} onSubmitted={c=>setConclusions(items=>[...items.filter(item=>item.id!==c.id),c])}/>
-        : <div className="journal-records">{MISSIONS.map(m=><button key={m.id} type="button" data-testid={'mission-'+m.id} onClick={()=>setMissionId(m.id)}>
-          <strong>{m.title}</strong>{conclusions.some(c=>c.id===m.id&&c.completed) && <span className="journal-tag">{T.completed}</span>}
-        </button>)}</div>}
+        : <div className="journal-records">{MISSIONS.map(m=>{
+          const conclusion=conclusions.find(c=>c.id===m.id);
+          return <button key={m.id} type="button" data-testid={'mission-'+m.id} onClick={()=>{remember();setMissionId(m.id);}}>
+            <strong>{m.title}</strong><small>{isSessionConclusion(m.id)?T.volatileConclusion:conclusion?.completed?T.completed:conclusion?T.revisit:'결론 작성 전'}</small>
+          </button>;
+        })}</div>}
     </div>
   </dialog>;
 }

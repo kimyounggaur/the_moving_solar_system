@@ -4,10 +4,8 @@ import './solar-wind-ui.css';
 export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere, onLocalPause, onChange } = {}) {
   const ui = document.getElementById('ui');
   const header = document.querySelector('.topbar');
-  const nav = header.querySelector('nav');
   const toolbar = document.getElementById('time-toolbar');
   const compactQuery = matchMedia('(max-width: 1100px), (pointer: coarse), (max-height: 500px)');
-  const flightToolsQuery = matchMedia('(max-width: 720px), (pointer: coarse), (max-height: 500px)');
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.id = 'wind-toggle';
@@ -16,8 +14,8 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
   toggle.setAttribute('aria-pressed', 'false');
   toggle.setAttribute('aria-controls', 'wind-controls');
 
-  const toolbarRow = document.createElement('div');
-  toolbarRow.id = 'wind-toolbar-row';
+  const toolbarRow = document.getElementById('wind-toolbar-row');
+  toolbarRow.append(toggle);
   const panel = document.createElement('section');
   panel.id = 'wind-controls';
   panel.setAttribute('aria-label', '태양풍 스캔 관측');
@@ -80,55 +78,12 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
   let previousUIState = '';
   let previousLabelLayout = '';
 
-  function placeToggle() {
-    if (disposed) return;
-    if (compactQuery.matches) {
-      if (toolbarRow.parentElement !== ui) ui.append(toolbarRow);
-      if (toggle.parentElement !== toolbarRow) toolbarRow.append(toggle);
-    } else {
-      if (toggle.parentElement !== nav) nav.append(toggle);
-      toolbarRow.remove();
-    }
-    positionControls();
-  }
-
-  function positionToggle() {
-    if (!compactQuery.matches || disposed) return;
-    const toolbarRect = toolbar.getBoundingClientRect();
-    toolbarRow.hidden = !toolbarRect.height;
-    if (toolbarRow.hidden) return;
-    const buttonWidth = toggle.getBoundingClientRect().width;
-    const views = document.getElementById('ship-views');
-    const viewsRect = views.getBoundingClientRect();
-    let top;
-    let left;
-    if (document.body.classList.contains('piloting') && flightToolsQuery.matches) {
-      // The open flight tools already hide the caption. Float their first control
-      // above the footer without changing the camera's legacy layout bounds.
-      top = toolbarRect.top - 50;
-      left = toolbarRect.left + (toolbarRect.width - buttonWidth) / 2;
-    } else if (!views.hidden && viewsRect.width > 0 && viewsRect.left - buttonWidth - 8 >= 16) {
-      top = viewsRect.top;
-      left = viewsRect.left - buttonWidth - 8;
-    } else {
-      const selector = document.getElementById('selector');
-      const selectorRect = selector.getBoundingClientRect();
-      top = header.getBoundingClientRect().bottom + 8;
-      if (innerWidth <= 720 && !selector.classList.contains('hidden')) top = Math.max(top, selectorRect.bottom + 8);
-      if (!views.hidden && viewsRect.height > 0) top = Math.max(top, viewsRect.bottom + 8);
-      left = innerWidth - buttonWidth - 16;
-    }
-    toolbarRow.style.top = `${Math.max(8, top)}px`;
-    toolbarRow.style.left = `${Math.max(16, left)}px`;
-  }
-
   function positionControls() {
-    positionToggle();
     if (disposed || (!state.enabled && !state.magnetosphereActive)) return;
     const compact = compactQuery.matches;
     const headerRect = header.getBoundingClientRect();
     const selector = document.getElementById('selector');
-    const views = document.getElementById('ship-views');
+    const views = document.getElementById('native-rail');
     const selectorRect = selector.getBoundingClientRect();
     const viewsRect = views.getBoundingClientRect();
     const selectorVisible = !selector.classList.contains('hidden') && selectorRect.height > 0;
@@ -139,7 +94,7 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
       left = 16;
       right = innerWidth - 16;
       if (innerWidth <= 720 && selectorVisible) top = Math.max(top, selectorRect.bottom + 8);
-      if (!views.hidden && viewsRect.height > 0) top = Math.max(top, viewsRect.bottom + 8);
+      if (viewsRect.height > 0 && innerWidth > 720) right = Math.min(right, viewsRect.left - 10);
     } else {
       if (selectorVisible) left = Math.max(left, selectorRect.right + 18);
       if (!views.hidden && viewsRect.height > 0) right = Math.min(right, viewsRect.left - 18);
@@ -231,13 +186,14 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
     panel.setAttribute('aria-label', local ? '지구 자기권 관측' : '태양풍 스캔 관측');
     title.textContent = local ? '지구 자기권 관측' : '느린 재생 · 관측 시각화';
     paused.hidden = !isPaused;
+    toggle.textContent = enabled ? '태양풍 스캔 · 켜짐' : '태양풍 스캔';
     if (local) pause.textContent = isPaused ? '흐름 재생' : '흐름 일시정지';
     else pause.textContent = isPaused ? '스캔 재생' : '스캔 일시정지';
     pause.setAttribute('aria-pressed', String(isPaused));
     field.hidden = !wide;
     field.setAttribute('aria-pressed', String(Boolean(state.showField)));
     magnetosphere.hidden = !local && !state.earthSelected;
-    magnetosphere.textContent = local ? '관측 종료' : '지구 자기권 보기';
+    magnetosphere.textContent = local ? '자기권 관측 종료' : '지구 자기권 보기';
     magnetosphere.setAttribute('aria-pressed', String(local));
     legend.textContent = message;
     detailLegend.textContent = local || wide ? message : flowMessage;
@@ -285,6 +241,7 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
   const explanationHandler = () => {
     explanation.hidden = !explanation.hidden;
     explanationToggle.setAttribute('aria-expanded', String(!explanation.hidden));
+    explanationToggle.textContent = explanation.hidden ? '범례·설명' : '범례 접기';
     onChange?.();
   };
   toggle.addEventListener('click', toggleHandler);
@@ -292,8 +249,8 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
   field.addEventListener('click', fieldHandler);
   magnetosphere.addEventListener('click', magnetosphereHandler);
   explanationToggle.addEventListener('click', explanationHandler);
-  compactQuery.addEventListener('change', placeToggle);
-  window.addEventListener('resize', placeToggle);
+  compactQuery.addEventListener('change', positionControls);
+  window.addEventListener('resize', positionControls);
   const observer = new ResizeObserver(positionControls);
   observer.observe(toolbar);
   observer.observe(header);
@@ -301,17 +258,17 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
   observer.observe(document.getElementById('ship-views'));
   const bodyObserver = new MutationObserver(positionControls);
   bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  placeToggle();
+  positionControls();
   sync(state);
 
   return {
     sync,
-    relayout: placeToggle,
+    relayout: positionControls,
     setMagnetosphereLabels,
     dispose() {
       disposed = true;
-      compactQuery.removeEventListener('change', placeToggle);
-      window.removeEventListener('resize', placeToggle);
+      compactQuery.removeEventListener('change', positionControls);
+      window.removeEventListener('resize', positionControls);
       observer.disconnect();
       bodyObserver.disconnect();
       toggle.removeEventListener('click', toggleHandler);
@@ -320,7 +277,7 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
       magnetosphere.removeEventListener('click', magnetosphereHandler);
       explanationToggle.removeEventListener('click', explanationHandler);
       toggle.remove();
-      toolbarRow.remove();
+
       panel.remove();
       status.remove();
       sunLabel.remove();

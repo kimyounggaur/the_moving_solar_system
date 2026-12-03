@@ -203,7 +203,7 @@ export function createEnceladusObservation({ body, frame, radius, orbitRadius, h
     const narrow = innerWidth <= 720;
     const left = !narrow && listRect.width ? listRect.right + margin : margin;
     let right = innerWidth - margin;
-    if (!narrow && !menu.hidden) right = Math.min(right, menuRect.left - margin);
+    if (!narrow && menuRect.width > 0) right = Math.min(right, menuRect.left - margin);
     if (!narrow && !panel.hidden && panel.classList.contains('open')) {
       right = Math.min(right, panel.getBoundingClientRect().left - margin);
     }
@@ -214,7 +214,8 @@ export function createEnceladusObservation({ body, frame, radius, orbitRadius, h
     ui.style.top = `${top}px`;
     ui.style.maxWidth = `${Math.max(160, right - left)}px`;
     const actionBottom = actions.getBoundingClientRect().bottom;
-    const bottom = Math.min(innerHeight - margin, bar.getBoundingClientRect().top - margin);
+    const barRect = bar.getBoundingClientRect();
+    const bottom = barRect.height ? Math.min(innerHeight - margin, barRect.top - margin) : innerHeight - margin;
     return { left, right: Math.max(left + 40, right),
       top: Math.min(actionBottom + 8, bottom - 40), bottom };
   }

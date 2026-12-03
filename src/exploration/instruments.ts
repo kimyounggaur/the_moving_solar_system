@@ -16,9 +16,9 @@ const isFiniteVector=(v:Vec3)=>v.every(Number.isFinite);
 const has=(f:Feature|undefined,tag:string)=>f?.tags.includes(tag)??false;
 const siteInstruments:readonly InstrumentId[]=['optical','thermal','radar','spectrometer'];
 
-type Availability = { ok:boolean;reason:string };
+export type Availability = {ok:boolean; reason:string; action?:'approach'|'aim'};
 const available:Availability={ok:true,reason:'관측 가능'};
-const blocked=(reason:string):Availability=>({ok:false,reason});
+const blocked=(reason:string, action?:Availability['action']):Availability=>({ok:false,reason,action});
 
 export function supportsSite(id:InstrumentId,bodyId:string,feature:Feature|undefined) {
   if (!feature) return false;
@@ -42,7 +42,7 @@ export function availability(id:InstrumentId,world:WorldSample):Availability {
   if(!Number.isFinite(r)||r<=1)return blocked('천체 표면 밖으로 이동하세요.');
   if(id==='magnetometer'||id==='particle') {
     const limit=body.id==='earth'?35:body.id==='jupiter'?50:6;
-    if (r>limit||!world.available)return blocked('계측 영역에 가까이 접근하세요.');
+    if (r>limit||!world.available)return blocked('계측 영역에 가까이 접근하세요.','approach');
     if(body.id==='earth'&&world.earthLesson) {
       const lesson=world.earthLesson,p=earthRelativePosition(world);
       if(lesson.moving)return blocked('관측점으로 이동 중');
@@ -58,16 +58,16 @@ export function availability(id:InstrumentId,world:WorldSample):Availability {
   }
   if(id==='gravity') {
     if(!(body.gm&&body.physicalRadius))return blocked('물리 상수 자료가 준비되지 않았어요.');
-    return world.available?available:blocked('학습 실험을 할 천체 가까이 접근하세요.');
+    return world.available?available:blocked('학습 실험을 할 천체 가까이 접근하세요.','approach');
   }
   if(siteInstruments.includes(id)){
-    if(!world.available||!Number.isFinite(world.surfaceDistance)||world.surfaceDistance/world.radius>3.3||r>4.3+1e-8)return blocked('천체 가까이 접근하세요.');
-    if(!supportsSite(id,body.id,getFeature(body.id,world.featureId)))return blocked('이 장비로 관측할 지점을 선택하세요.');
-    if(!world.visible)return blocked('표적이 가려졌어요. 다른 위치에서 관측하세요.');
-    if(!world.aimed)return blocked('표적을 조준경 중앙에 맞추세요.');
+    if(!world.available||!Number.isFinite(world.surfaceDistance)||world.surfaceDistance/world.radius>3.3||r>4.3+1e-8)return blocked('천체 가까이 접근하세요.','approach');
+    if(!supportsSite(id,body.id,getFeature(body.id,world.featureId)))return blocked('이 장비로 관측할 지점을 선택하세요.','aim');
+    if(!world.visible)return blocked('표적이 가려졌어요. 다른 위치에서 관측하세요.','approach');
+    if(!world.aimed)return blocked('표적을 조준경 중앙에 맞추세요.','aim');
     if(id==='radar'&&world.targetNormal){
       const towardSensor=sub(sub(world.ship,world.center),scale(world.targetNormal,world.radius));
-      if(!radarIncidenceValid(world.targetNormal,towardSensor))return blocked('수직에 가까운 방향(10° 이내)에서 다시 조준하세요.');
+      if(!radarIncidenceValid(world.targetNormal,towardSensor))return blocked('수직에 가까운 방향(10° 이내)에서 다시 조준하세요.','aim');
     }
   }
   return available;

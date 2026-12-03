@@ -1,3 +1,4 @@
+import { installPanelSize } from './native-panel-size.js';
 // UI 附加体验：字符解码 / 观测十字线 / 悬停预览 / 键盘操控 / 观测日志 / 系统罗盘
 import * as THREE from 'three';
 
@@ -176,8 +177,10 @@ export function initExtras(api) {
   help.innerHTML = `<header><h3>조작법</h3><button type="button" aria-label="조작법 닫기">닫기</button></header>
     <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>Space 상승 · Shift를 길게 눌러 하강<br>모바일은 왼손 방향 패드와 오른손 상승·하강으로 조종합니다.<br>조종석에서 휠·두 손가락으로 확대합니다.<br>U는 기체에서 천체 표면까지의 모형 거리입니다.</p>
     <p class="observer-help">← → 이전·다음 천체 · ↑ ↓ 거리 확대·축소<br>드래그로 둘러보기 · Space 재생·정지</p>
-    <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 화성·목성·토성·천왕성·해왕성·달<br>명왕성·카론은 전체 목록에서 선택하고 표시 설정에서 관측합니다.<br>O 전체 보기 · D 자세히 · S 설정 · H 조작법${document.getElementById('exploration-open')?.hidden ? '' : ' · I 탐사 장비'}</p>`;
+    <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 화성·목성·토성·천왕성·해왕성·달<br>명왕성과 카론은 천체 선택에서 고른 뒤 다른 관측 보기를 눌러요.<br>O 태양계 전체 보기 · D 천체 자료 · S 화면·소리 설정 · H 조작법${document.getElementById('exploration-open')?.hidden ? '' : ' · I 장비로 관측하기'}</p>`;
   document.getElementById('ui').appendChild(help);
+  const helpClose = help.querySelector('button');
+  installPanelSize(help, help.querySelector('header'));
   let helpReturnFocus;
   function showHelp(open) {
     if (open === !help.hidden) return;
@@ -186,8 +189,9 @@ export function initExtras(api) {
     helpButton.setAttribute('aria-expanded', String(open));
     api.onHelpChange?.(open);
     if (open) {
-      helpReturnFocus = document.activeElement;
-      help.querySelector('button').focus({ preventScroll: true });
+      const menu = document.getElementById('native-menu');
+      helpReturnFocus = menu?.contains(document.activeElement) ? menu.querySelector('summary') : document.activeElement;
+      helpClose.focus({ preventScroll: true });
     } else if (helpReturnFocus?.isConnected && helpReturnFocus !== document.body) {
       helpReturnFocus.focus({ preventScroll: true });
     } else {
@@ -195,7 +199,7 @@ export function initExtras(api) {
     }
   }
   helpButton.onclick = () => showHelp(help.hidden);
-  help.querySelector('button').onclick = () => showHelp(false);
+  helpClose.onclick = () => showHelp(false);
   addEventListener('keydown', (e) => {
     if (api.isExplorationActive?.()) return;
     if (e.repeat && ['Enter', ' '].includes(e.key) && e.target.closest?.('button')) {

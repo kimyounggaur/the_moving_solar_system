@@ -1,6 +1,7 @@
 // Browser acceptance checks for Titan's guided observation lesson. Playwright and
 // pngjs are external QA tools, not application dependencies.
 import assert from 'node:assert/strict';
+import { selectExplorationCamera, selectExplorationTool } from './panel-qa-controls.mjs';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 
@@ -135,9 +136,8 @@ async function start(page,fallback=false,direct=true) {
 async function chooseTool(page,tool) {
   const tools=page.locator('.instrument-layer');
   if(!await tools.isVisible())await page.getByTestId('open-instruments').click();
-  const button=page.getByTestId('instrument-tool-'+tool);
-  if(!await button.isVisible())await tools.locator('.inst-mobile-tool-toggle').click();
-  await button.click();
+  const button = page.getByTestId('instrument-tool-' + tool);
+  await selectExplorationTool(page, tool);
   await hasAttr(button,'aria-pressed','true');
 }
 async function enter(page,mode,discover=false) {
@@ -161,7 +161,7 @@ async function enter(page,mode,discover=false) {
 async function flightState(page) {
   return {
     body:await target(page).inputValue(),
-    mode:await page.locator('[data-testid^="camera-"][aria-pressed=true]').getAttribute('data-testid'),
+    mode:await page.getByTestId('exploration-camera-toggle').getAttribute('data-mode'),
     tool:await page.locator('[data-testid^="instrument-tool-"][aria-pressed=true]').getAttribute('data-testid')
   };
 }
@@ -352,7 +352,7 @@ async function native({page}){
 }
 async function functional({page},mode='webgl',fallback=false){
   await start(page,fallback);
-  await page.getByTestId('camera-2').click();
+  await selectExplorationCamera(page, 2);
   const entry=await enter(page,mode,true);
   await screenshot(page,'orbit');
   for(const [stage,time] of [['haze',8],['junction',16],['shore',24]]){
@@ -392,13 +392,13 @@ async function functional({page},mode='webgl',fallback=false){
   await start(page,fallback);
   assert.deepEqual((await titanRows(page)).map(r=>r.id).sort(),pair.ids.sort());
   assert.ok((await rows(page,'conclusions')).some(r=>r.id==='titan-cycle'&&r.completed));
-  await flight(page).getByRole('button',{name:'관측일지 · 미션',exact:true}).click();
+  await page.getByTestId('exploration-journal-open').click();
   await visible(journal(page));await journal(page).getByTestId('journal-record-'+pair.ids.find(id=>id.endsWith(':radar'))).click();
   await visible(journal(page).getByTestId('journal-titan-radar'));
   await visible(journal(page).getByTestId('journal-titan-source-linked'));
   await screenshot(page,'stored-radar-detail');
   await start(page,fallback);
-  await page.getByTestId('camera-4').click();
+  await selectExplorationCamera(page, 4);
   const returnEntry=await enter(page,mode);
   await exit(page,returnEntry);
   return {entry,mode,pair,positions,pixelSamples,seekPixelsIdentical:Boolean(first),persistent:true,returnStateRestored:true};
@@ -595,7 +595,7 @@ async function noEvidence({page}){
   await visible(page.getByTestId('journal-titan-radar'));
   await page.getByTestId('journal-titan-source-link').click();
   await visible(page.getByTestId('journal-titan-source-linked'));
-  await journal(page).getByRole('button',{name:'일지로',exact:true}).click();
+  await journal(page).getByTestId('journal-back').click();
   await textIncludes(journal(page).locator('.journal-verdict'),'두 기록을 근거로 사용할 수 있어요.');
   return {unlinkedVIMSDenied:true,sourceLinkFromJournal:true};
 }

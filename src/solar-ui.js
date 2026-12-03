@@ -26,6 +26,7 @@ export function createSolarUI({ activity, onObserve, onChange }) {
   element.innerHTML = `
     <h3 id="solar-title">태양 관측</h3>
     <p class="solar-note">관측 구조를 보기 쉽게 색·크기·시간을 조정했습니다.</p>
+    <p id="solar-prominence-hint" class="solar-note" hidden>태양 활동 강조와 홍염 표시를 켜면 홍염을 옆에서 볼 수 있어요.</p>
     <button type="button" class="chip solar-wide" id="solar-enabled" aria-pressed="true">태양 활동 강조 보기 · 켜짐</button>
     <div class="solar-grid solar-layers" role="group" aria-label="태양 표시 레이어">
       <button type="button" class="chip" id="solar-surface" aria-pressed="true">표면 · 켜짐</button>
@@ -39,7 +40,7 @@ export function createSolarUI({ activity, onObserve, onChange }) {
     </div>
     <div class="solar-grid solar-observe" role="group" aria-label="태양 관측 지점">
       <button type="button" class="chip" id="solar-observe-surface">표면 관찰</button>
-      <button type="button" class="chip" id="solar-observe-prominence">홍염 관찰</button>
+      <button type="button" class="chip" id="solar-observe-prominence" aria-describedby="solar-prominence-hint">홍염 관찰</button>
       <button type="button" class="chip solar-wide" id="solar-observe-activity">활동 영역 보기</button>
     </div>
     <div class="solar-grid solar-demos" role="group" aria-label="태양 활동 시범">
@@ -123,6 +124,7 @@ export function createSolarUI({ activity, onObserve, onChange }) {
       button.disabled = !options.enabled;
     }
     buttons['solar-observe-prominence'].disabled = !options.enabled || !options.prominences;
+    element.querySelector('#solar-prominence-hint').hidden = !buttons['solar-observe-prominence'].disabled;
     buttons['solar-observe-activity'].disabled = !options.enabled || !options.surface;
     buttons['solar-flare'].disabled = !options.enabled;
     buttons['solar-cme'].disabled = !options.enabled;

@@ -75,7 +75,8 @@ const setText = (element, value) => { if (element.textContent !== value) element
 const visibleRect = selector => {
   const element = document.querySelector(selector);
   if (!element || element.hidden || getComputedStyle(element).display === 'none') return null;
-  return element.getBoundingClientRect();
+  const rect = element.getBoundingClientRect();
+  return rect.width && rect.height ? rect : null;
 };
 
 export function createCometObservation({ scene, sunPosition = ORIGIN, reduceMotion = false,
@@ -111,12 +112,12 @@ export function createCometObservation({ scene, sunPosition = ORIGIN, reduceMoti
       <button type="button" data-comet-preset="inbound">접근</button>
       <button type="button" data-comet-preset="perihelion">근일점</button>
       <button type="button" data-comet-preset="outbound">멀어짐</button>
-      <button type="button" id="comet-pause" aria-pressed="true">재생</button>
-      <button type="button" id="comet-exit" aria-label="혜성 관측 종료">종료</button>
+      <button type="button" id="comet-pause" aria-pressed="true">혜성 궤도 재생</button>
+      <button type="button" id="comet-exit" aria-label="혜성 관측 종료">관측 종료</button>
     </div>
     <div class="comet-time-row"><label for="comet-time">궤도 위치</label>
       <input id="comet-time" type="range" min="0" max="${PERIOD}" step=".05" aria-label="혜성 궤도 위치">
-      <button type="button" id="comet-wind" aria-pressed="false" aria-label="태양풍 방향 보기">태양풍</button>
+      <button type="button" id="comet-wind" aria-pressed="false" aria-label="태양풍 방향 보기">태양풍 방향</button>
       <details class="comet-explanation"><summary aria-label="혜성 범례와 설명">범례</summary>
         <p>흰 화살표는 이동 방향, 청색 화살표는 태양 반대 방향입니다.</p>
         <p>청백색 이온 꼬리는 태양풍에, 넓은 회백색 먼지 꼬리는 복사압과 먼지의 궤도에 영향을 받습니다.</p>
@@ -172,7 +173,7 @@ export function createCometObservation({ scene, sunPosition = ORIGIN, reduceMoti
   function syncUI() {
     slider.value = String(time);
     slider.setAttribute('aria-valuetext', `${time.toFixed(1)} 모형초`);
-    setText(pauseButton, paused ? '재생' : '정지');
+    setText(pauseButton, paused ? '혜성 궤도 재생' : '혜성 궤도 일시정지');
     pauseButton.setAttribute('aria-pressed', String(paused));
     windButton.setAttribute('aria-pressed', String(showWind));
     setText(angle, `진행 ↔ 이온 ${Math.round(state.directionAngleDeg)}°`);

@@ -81,3 +81,37 @@
 .journal-sunset-chip {display:block; width:100%; height:24px; border:1px solid rgba(255,255,255,.22); border-radius:4px; margin-bottom:4px;}
 .journal-sunset td small {display:block; font-size:10px; color:#c4d0d6;}
 .discovery-journal .jupiter-journal-card svg {aspect-ratio:1; max-width:16rem;}
+.discovery-journal .journal-row {
+  display: grid;
+  min-width: 0;
+  gap: .3rem;
+}
+.discovery-journal .journal-row > button:first-child { width: 100%; }
+.discovery-journal .journal-row > button + button { justify-self: start; }
+.discovery-journal .journal-next:not(:disabled) {
+  color: #142429;
+  background: #c6e6df;
+  border-color: #c6e6df;
+  font-weight: 650;
+}
+.discovery-journal .journal-origin,
+.discovery-journal .journal-empty button { margin-block: .5rem; }
+.discovery-journal > header button {
+  max-width: 65%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.discovery-journal .journal-storage button { margin: .25rem .25rem .25rem 0; }
+.discovery-journal button { overflow-wrap: anywhere; touch-action: manipulation; }
+.discovery-journal .journal-detail, .discovery-journal .journal-mission { min-width: 0; }
+.discovery-journal .journal-detail > *, .discovery-journal .journal-mission > * { min-width: 0; }
+@media(max-width:32rem) {
+  .discovery-journal {
+    margin: auto 0 0;
+    width: 100%; max-width: 100%;
+    max-height: calc(100dvh - max(.5rem, env(safe-area-inset-top)));
+    padding-bottom: max(.9rem, env(safe-area-inset-bottom));
+    border-radius: .8rem .8rem 0 0;
+  }
+  .discovery-journal .journal-source a { margin: 0 .3rem .3rem 0; }
+}

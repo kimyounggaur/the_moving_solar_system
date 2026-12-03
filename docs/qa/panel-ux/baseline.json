@@ -1,0 +1,238 @@
+{
+  "revision": "052c33eae7321bd407e40eefa56adceb1d07f39b",
+  "flight": {
+    "date": "2026-12-03T04:48:40.687Z",
+    "url": "http://127.0.0.1:4258",
+    "browser": "158.0.8127.0",
+    "results": {
+      "controls": {
+        "durationMs": 8989,
+        "outcome": {
+          "directIntroEntry": true,
+          "keyboard": "1–4 / I / R / P / Escape / Shift+4",
+          "cancellation": true,
+          "duplicateSavePrevented": true,
+          "gasGiantRadarRestricted": true,
+          "originalBefore": [
+            "earth",
+            2
+          ],
+          "originalAfter": [
+            "earth",
+            2
+          ],
+          "originalInputRestored": true
+        }
+      },
+      "mobile": {
+        "durationMs": 5204,
+        "outcome": [
+          {
+            "width": 320,
+            "height": 568,
+            "actionsVisible": true,
+            "cameraButtonsVisible": true,
+            "noHorizontalOverflow": true
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "actionsVisible": true,
+            "cameraButtonsVisible": true,
+            "noHorizontalOverflow": true
+          },
+          {
+            "width": 844,
+            "height": 390,
+            "actionsVisible": true,
+            "cameraButtonsVisible": true,
+            "noHorizontalOverflow": true
+          }
+        ]
+      },
+      "mission": {
+        "durationMs": 24425,
+        "outcome": {
+          "instruments": 7,
+          "records": 13,
+          "conclusions": [
+            "gravity",
+            "ice",
+            "io",
+            "magnetosphere",
+            "rings"
+          ],
+          "sourcesAtCapture": true,
+          "spectrumInterpretation": true,
+          "particleSamples": 30,
+          "persistenceAfterReload": true
+        }
+      }
+    },
+    "failures": {},
+    "errors": [],
+    "limitations": [
+      "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+      "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+      "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+    ]
+  },
+  "jupiter": {
+    "date": "2026-12-03T04:49:19.867Z",
+    "url": "http://127.0.0.1:4258",
+    "browser": "158.0.8127.0",
+    "results": {
+      "mobile": {
+        "viewports": [
+          [
+            320,
+            568
+          ],
+          [
+            390,
+            844
+          ],
+          [
+            844,
+            390
+          ]
+        ],
+        "pair": {
+          "comparisonId": "42cf1f4a-8a58-405f-9396-024a34845404",
+          "ids": [
+            "jupiter:42cf1f4a-8a58-405f-9396-024a34845404:A",
+            "jupiter:42cf1f4a-8a58-405f-9396-024a34845404:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "42cf1f4a-8a58-405f-9396-024a34845404",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "42cf1f4a-8a58-405f-9396-024a34845404",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "2d"
+            }
+          ]
+        },
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "keyboard": {
+        "keyboardCandidates": true,
+        "modalEscape": true,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "webgl": {
+        "mode": "webgl",
+        "pair": {
+          "comparisonId": "f72aa793-b384-4fc8-a1b4-691440e75340",
+          "ids": [
+            "jupiter:f72aa793-b384-4fc8-a1b4-691440e75340:A",
+            "jupiter:f72aa793-b384-4fc8-a1b4-691440e75340:B"
+          ],
+          "data": [
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "f72aa793-b384-4fc8-a1b4-691440e75340",
+              "phaseId": "A",
+              "ioLongitudeDeg": 35,
+              "targetLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "selectedLonLatDeg": [
+                25.930585803244924,
+                57.31551438206117
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "webgl"
+            },
+            {
+              "modelVersion": "jupiter-tilted-dipole-v1",
+              "mapId": "jupiter-north-aeqd-40-v1",
+              "channel": "uv-reconstruction",
+              "comparisonId": "f72aa793-b384-4fc8-a1b4-691440e75340",
+              "phaseId": "B",
+              "ioLongitudeDeg": 115,
+              "targetLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "selectedLonLatDeg": [
+                91.59756686806242,
+                68.08281231213164
+              ],
+              "inputMethod": "candidate",
+              "renderMode": "webgl"
+            }
+          ]
+        },
+        "firstFlight": {
+          "body": "jupiter",
+          "camera": "camera-2",
+          "tool": "instrument-tool-magnetometer"
+        },
+        "missionRestored": true,
+        "journalResumeSameGroup": true,
+        "focusRestored": true,
+        "geometry": {
+          "cx": 542.64,
+          "cy": 319.5,
+          "radius": 292.5,
+          "spot": [
+            714.5946537182898,
+            235.889840393874
+          ],
+          "box": {
+            "x": 13,
+            "y": 76.75,
+            "width": 952,
+            "height": 642.75
+          }
+        },
+        "mapStability": {
+          "compared": 249063,
+          "unchanged": 249063,
+          "fraction": 1
+        },
+        "pageErrors": [],
+        "httpErrors": []
+      }
+    },
+    "failures": {},
+    "limitations": [
+      "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+    ]
+  }
+}

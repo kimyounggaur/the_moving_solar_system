@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-03T05:01:03.812Z",
+  "browser": "158.0.8127.0",
+  "results": [
+    {
+      "name": "pending-retry-does-not-replace-durable-snapshot",
+      "passed": true
+    },
+    {
+      "name": "two-tabs-one-record-for-the-same-phase",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

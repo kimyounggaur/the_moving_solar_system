@@ -17,20 +17,16 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   const zoomReset = zoom.querySelector('[data-zoom="reset"]');
   const zoomIn = zoom.querySelector('[data-zoom="in"]');
   const buttons = [...choices.querySelectorAll('[data-mode]')];
-  const compact = matchMedia('(max-width: 1024px), (max-height: 540px)');
   const pointers = new Map();
   const viewport = document.getElementById('viewport');
   const controls = document.getElementById('flight-controls');
   const pad = document.getElementById('flight-pad');
-  const toolsToggle = document.getElementById('flight-tools-toggle');
-  const helpButton = document.getElementById('flight-help');
   const panel = document.getElementById('panel');
   const keyboard = createFlightKeyboard();
   const held = new Map();
   const controlContact = new Map();
   let lastReleaseWasControl = false;
   const controlButtons = [...controls.querySelectorAll('button')];
-  const toolLayout = matchMedia('(max-width: 720px), (pointer: coarse), (max-height: 500px)');
   const ui = document.getElementById('ui');
   const caption = ui.querySelector('.caption');
   const panelSizes = new ResizeObserver(entries => {
@@ -46,11 +42,12 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   let fov = BASE_FOV;
   let lastGap = 0;
   let rejectClick = false;
-  let toolsOpen = false;
+
 
   function piloting() { return visible && getMode() >= 1 && getMode() <= 3; }
   function inputAvailable() {
-    return piloting() && !toolsOpen && toggle.getAttribute('aria-expanded') !== 'true' &&
+    return piloting() && !document.body.classList.contains('flight-tools-open') &&
+      !document.getElementById('native-menu').open && document.getElementById('selector').classList.contains('hidden') && toggle.getAttribute('aria-expanded') !== 'true' &&
       !panel.classList.contains('open') && !document.querySelector('#kbd-help.show');
   }
   function handleFlightKey(event) {
@@ -83,16 +80,8 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     drawControls();
     discardGesture();
   }
-  function setTools(open) {
-    toolsOpen = open;
-    toolsToggle.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('flight-tools-open', open);
-    if (open) clearInput();
-  }
-  toolsToggle.addEventListener('click', () => setTools(!toolsOpen));
-  toolLayout.addEventListener('change', () => setTools(false));
   document.addEventListener('focusin', event => {
-    if (event.target.closest?.('#panel, #kbd-help, input, select, textarea, [contenteditable]')) clearInput();
+    if (event.target.closest?.('#panel, #kbd-help, #selector, #native-menu, #time-toolbar, input, select, textarea, [contenteditable]')) clearInput();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Tab' || event.altKey || event.metaKey || event.ctrlKey) clearInput();
@@ -182,7 +171,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   function openChoices(open, restoreFocus = false) {
     if (open) clearInput();
     toggle.setAttribute('aria-expanded', String(open));
-    if (restoreFocus && compact.matches && visible) toggle.focus({ preventScroll: true });
+    if (restoreFocus && visible) toggle.focus({ preventScroll: true });
   }
 
   toggle.addEventListener('click', () => {
@@ -208,7 +197,6 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     event.preventDefault();
     openChoices(false, true);
   });
-  compact.addEventListener('change', () => openChoices(false));
   zoomIn.addEventListener('click', () => zoomBy(0.85));
   zoomOut.addEventListener('click', () => zoomBy(1 / 0.85));
   zoomReset.addEventListener('click', resetZoom);
@@ -299,7 +287,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
       return;
     }
     if ((event.detail || event.pointerType) && event.target.closest?.(
-      '.lbl, #planet-list button, #ship-view-choices button, #flight-observe, #cockpit-zoom button, #close-panel, #previous, #next, #flight-tools-toggle')) {
+      '.lbl, #planet-list button, #ship-view-choices button, #flight-observe, #cockpit-zoom button, #previous, #next')) {
       setTimeout(() => { if (inputAvailable()) viewport.focus({ preventScroll: true }); }, 0);
     }
   }, true);
@@ -307,10 +295,8 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
   function update(mode, nextFov = fov) {
     if (mode !== lastMode) discardGesture();
     const pilot = visible && mode >= 1 && mode <= 3;
-    if (!pilot && lastMode !== mode) { clearInput(); setTools(false); }
+    if (!pilot && lastMode !== mode) clearInput();
     controls.hidden = !pilot;
-    toolsToggle.hidden = !pilot;
-    helpButton.hidden = !visible;
     document.body.classList.toggle('piloting', pilot);
     caption.setAttribute('aria-live', pilot ? 'off' : 'polite');
     fov = nextFov;
@@ -334,7 +320,6 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode }) {
     if (!value) {
       openChoices(false);
       clearInput();
-      setTools(false);
     }
     update(getMode());
   }

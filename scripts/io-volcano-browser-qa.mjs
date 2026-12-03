@@ -1,5 +1,6 @@
 // Io volcano acceptance checks in the real production build. No app dependency.
 import assert from 'node:assert/strict';
+import { selectExplorationTool } from './panel-qa-controls.mjs';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 
@@ -138,8 +139,7 @@ async function chooseTool(page, tool) {
   if (!await tools(page).isVisible()) await page.getByTestId('open-instruments').click();
   await visible(tools(page));
   const button = page.getByTestId('instrument-tool-' + tool);
-  if (!await button.isVisible()) await tools(page).locator('.inst-mobile-tool-toggle').click();
-  await button.click();
+  await selectExplorationTool(page, tool);
   await hasAttr(button,'aria-pressed','true');
 }
 async function aimAt(page, body, tool, point) {
@@ -147,7 +147,9 @@ async function aimAt(page, body, tool, point) {
   await chooseTool(page, tool);
   await feature(page).selectOption(point);
   await result(page).getByRole('button', { name:'관측 위치로 이동', exact:true }).click();
-  await result(page).getByRole('button', { name:'선택 지점 조준', exact:true }).click();
+  if (!['gravity','magnetometer','particle'].includes(tool)) {
+    await result(page).getByRole('button', {name:/선택 지점 조준|표면을 정면으로 조준/}).click();
+  }
   await enabled(scanButton(page));
 }
 async function acquire(page, save=true) {
@@ -160,7 +162,7 @@ async function acquire(page, save=true) {
 }
 async function openJournal(page) {
   if (await tools(page).isVisible()) await result(page).locator('.inst-close').click();
-  await screen(page).getByRole('button',{name:'관측일지 · 미션',exact:true}).click();
+  await page.getByTestId('exploration-journal-open').click();
   await visible(journal(page));
 }
 async function oldIoObservation(page, point) {
@@ -223,7 +225,7 @@ async function enterLesson(page, view, checkDiscovery=false) {
     assert.equal(await id(page,'enter').count(),0);
   }
   await target(page).selectOption('io'); await chooseTool(page,'optical');
-  const flight = {target:await target(page).inputValue(), mode:await page.locator('[data-testid^="camera-"][aria-pressed=true]').getAttribute('data-testid'),tool:'optical'};
+  const flight = {target:await target(page).inputValue(), mode:await page.getByTestId('exploration-camera-toggle').getAttribute('data-mode'),tool:'optical'};
   await id(page,'enter').click();
   await visible(panel(page)); await visible(canvas(page));
   await visible(id(page,'marker-hotspot')); await visible(id(page,'marker-control'));
@@ -432,7 +434,7 @@ async function functional({page},fallback=false) {
   await id(page,'exit').click();
   await hidden(panel(page));
   assert.equal(await target(page).inputValue(),flight.target);
-  await hasAttr(page.getByTestId(flight.mode),'aria-pressed','true');
+  await hasAttr(page.getByTestId('exploration-camera-toggle'),'data-mode',flight.mode);
   await hasAttr(page.getByTestId('instrument-tool-optical'),'aria-pressed','true');
   await eventually(()=>page.evaluate(()=>document.activeElement?.getAttribute('data-testid')==='io-volcano-enter'),'Entry focus not restored');
   return {existingRecords:[oldHot.id,oldControl.id],newPair:pair.map(r=>({id:r.id,feature:r.featureId,meta:r.measurement.ioVolcano,value:r.measurement.values[0]})),sameFrame:meta[0].plumeTimeSec,markerPositions:positions,thermalPixelSamples:pixels,seekPixelsIdentical:identicalPixels,tide,pairsAccepted:['old+new','old+old','new+new'],persistedAfterReload:true,selectionCancellation:true,duplicateSavePrevented:true,restoredFlight:true};
@@ -493,7 +495,7 @@ async function storage({page}) {
   const entries=journal(page).locator('[data-testid^="journal-record-"]');
   assert.equal(await entries.count(),1);
   await entries.first().click();
-  assert.ok((await journal(page).textContent()).includes('이번 수업 동안만 보관'));
+  assert.ok((await journal(page).textContent()).includes('이 탭에만 보관됨'));
   const text=await journal(page).textContent();
   await page.evaluate(()=>window.__ioQARestoreIDB());
   await journal(page).getByRole('button',{name:'저장 다시 시도',exact:true}).click();

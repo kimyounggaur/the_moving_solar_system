@@ -1,0 +1,33 @@
+import type { InstrumentId } from './types';
+
+export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
+export interface ObservationActivity {
+  id: string;
+  bodyId: string;
+  label: string;
+  instrument: InstrumentId;
+  featureId: string;
+  lesson?: ClassroomId;
+}
+
+const activities: readonly Omit<ObservationActivity, 'id'>[] = [
+  {bodyId:'sun',label:'태양풍 입자 측정하기',instrument:'particle',featureId:'wind'},
+  {bodyId:'mercury',label:'낮과 밤의 열 신호 비교하기',instrument:'thermal',featureId:'day'},
+  {bodyId:'venus',label:'구름 아래 산악 단면 보기',instrument:'radar',featureId:'radar'},
+  {bodyId:'earth',label:'지구 자기장 측정하기',instrument:'magnetometer',featureId:'mag_equator',lesson:'earth'},
+  {bodyId:'moon',label:'충돌구 촬영하기',instrument:'optical',featureId:'crater'},
+  {bodyId:'mars',label:'푸른 노을 보기',instrument:'optical',featureId:'spectral',lesson:'marsSunset'},
+  {bodyId:'jupiter',label:'이오의 오로라 발자국 찾기',instrument:'magnetometer',featureId:'magnetic',lesson:'jupiterMagnetic'},
+  {bodyId:'io',label:'화산 분출 보기',instrument:'optical',featureId:'hotspot',lesson:'ioVolcano'},
+  {bodyId:'europa',label:'얼음 균열 관측하기',instrument:'optical',featureId:'fissure'},
+  {bodyId:'saturn',label:'고리를 가까이에서 보기',instrument:'optical',featureId:'ring_overview'},
+  {bodyId:'enceladus',label:'남극 분출 관측하기',instrument:'optical',featureId:'plume'},
+  {bodyId:'uranus',label:'대기의 흡수 무늬 찾기',instrument:'spectrometer',featureId:'spectral'},
+  {bodyId:'neptune',label:'희미한 고리 촬영하기',instrument:'optical',featureId:'ring_overview'},
+  {bodyId:'titan',label:'메테인 빗물길 따라가기',instrument:'optical',featureId:'watershed',lesson:'titanRain'},
+];
+
+export function recommendedActivity(bodyId: string): ObservationActivity | null {
+  const activity = activities.find(item => item.bodyId === bodyId);
+  return activity ? {...activity, id: bodyId + '-recommended'} : null;
+}

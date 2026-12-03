@@ -1,10 +1,12 @@
 import React from 'react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { EVIDENCE_KIND_LABELS, EXPLORATION_FOCUS_LABELS, EXPLORATION_PANEL_TEXT as t } from './panel-text';
 import { INSTRUMENTS, SOURCES } from './catalog';
-import { dipoleField, sunSide, spectralCandidate, spectrumValues, supportsSite } from './instruments';
+import { dipoleField, sunSide, spectralCandidate, spectrumValues, supportsSite, type Availability } from './instruments';
 import { EarthLessonControls, EarthLessonReadout, EarthLessonSummary } from './EarthLessonPanel';
-import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample, MissionId, PressureLevel } from './types';
+import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample, MissionId, PressureLevel, Observation } from './types';
+import { suggestedMagneticRecords } from './earthMagneticComparison';
+import { isSessionObservation } from './journal';
 import './instrument.css';
 
 export type InstrumentPanelProps = {
@@ -12,7 +14,12 @@ export type InstrumentPanelProps = {
   body: Body;
   world: WorldSample;
   settings: Settings;
-  availability: { ok: boolean; reason: string };
+  availability: Availability;
+  returnLabel?: string;
+  records?: readonly Observation[];
+  photo?: Blob;
+  resultId?: string;
+  onOpenRecord?: (id:string)=>void;
   status: 'ready' | 'scanning' | 'result' | 'saved';
   progress: number;
   result: Measurement | null;
@@ -38,6 +45,22 @@ export type InstrumentPanelProps = {
   onEarthCompare:(mission:MissionId)=>void;
   busy: boolean;
 };
+
+const NO_RECORDS: readonly Observation[] = [];
+const MEASURE_LABEL: Record<InstrumentId,string> = {
+  optical:'사진 찍기', thermal:'열 신호 측정', radar:'지형 단면 측정', spectrometer:'스펙트럼 측정',
+  magnetometer:'현재 위치의 자기장 측정', particle:'현재 위치의 입자 측정', gravity:'물체 놓기 · 낙하 실험',
+};
+
+function PhotoPreview({photo}: {photo:Blob}) {
+  const [url,setUrl]=useState('');
+  useEffect(()=>{
+    const objectUrl=URL.createObjectURL(photo);
+    setUrl(objectUrl);
+    return ()=>URL.revokeObjectURL(objectUrl);
+  },[photo]);
+  return url ? <img className="inst-photo-preview" src={url} alt="방금 촬영한 표적의 관측 사진"/> : null;
+}
 
 const ZOOM_STEPS = [1, 2, 4, 8];
 const EXPOSURE_STEPS = [-1, 0, 1];
@@ -306,7 +329,8 @@ function SpectrumResult({ measurement, bodyId }: { measurement: Measurement; bod
 function InstrumentSettings({ instrument, body, world, settings, onSettings, onReplay, busy }: Pick<InstrumentPanelProps,
   'instrument' | 'body' | 'world' | 'settings' | 'onSettings' | 'onReplay' | 'busy'>) {
   return <div className="inst-settings">
-    {instrument === 'optical' && <>
+    {instrument === 'optical' && <details className="inst-disclosure inst-camera-settings" data-testid="optical-settings">
+      <summary>촬영 설정</summary>
       <fieldset disabled={busy}>
         <legend>{t.zoom}</legend>
         <div className="inst-step-row">
@@ -328,7 +352,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
             {exposure > 0 ? '+' : ''}{exposure} EV</button>)}
         </div>
       </fieldset>
-    </>}
+    </details>}
     {instrument === 'thermal' && body.id !== 'sun' && <>
       <p className="inst-note">{t.thermalLegend}</p>
       <img className="inst-thermal-lut" src="/exploration/textures/thermal_relative_lut.png" alt="" width={256} height={16} />
@@ -367,15 +391,17 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
     onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
     onMarsSunset,onIoVolcano,onTitanRain,onJupiterMagnetic,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
+  const [tall, setTall] = useState(false);
   const [mobileToolList, setMobileToolList] = useState(false);
+  const toolPicker=useRef<HTMLButtonElement>(null);
   const lesson=instrument==='magnetometer'&&body.id==='earth'&&Boolean(settings.earthLesson);
-  const mobilePortrait=()=>window.innerWidth<=780&&window.innerHeight>=window.innerWidth;
   useEffect(()=>{
     if(!lesson)setExpanded(true);
   },[lesson]);
   const current = INSTRUMENTS.find(item => item.id === instrument);
-  const scanLabel = instrument === 'optical' ? t.camera : instrument === 'gravity' ? t.experiment : t.scan;
-  const statusText = status === 'saved' ? t.saved : status === 'result' ? t.result : status === 'scanning' ? t.scanning : t.ready;
+  const scanLabel = instrument === 'thermal' && body.id === 'sun' ? '가시광·극자외선 채널 보기' : MEASURE_LABEL[instrument];
+  const sessionOnly = Boolean(props.resultId && isSessionObservation(props.resultId));
+  const statusText = status === 'saved' ? (sessionOnly ? '이 탭에만 보관됨' : t.saved) : status === 'result' ? t.result : status === 'scanning' ? t.scanning : t.ready;
   const progressPercent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   const aimedFeature = body.features.find(feature => feature.id === world.featureId);
   const local = instrument === 'magnetometer' || instrument === 'particle';
@@ -387,48 +413,94 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
   const panelId = useId();
   const selectedName = current?.name ?? instrument;
 
+  const supported = INSTRUMENTS.filter(item=>body.instruments.includes(item.id));
+  const others = INSTRUMENTS.filter(item=>!body.instruments.includes(item.id));
+  const records = props.records ?? NO_RECORDS;
+  const earthState = world.earthLesson;
+  const earthMission = earthState?.experiment === 'pressure' ? 'earth-pressure' : 'earth-inclination';
+  const comparisonId=earthState?.comparisonId;
+  const earthRecords=useMemo(()=>{
+    if (!lesson || !comparisonId) return [];
+    const group=records.filter(record=>record.world?.earthLesson?.comparisonId===comparisonId);
+    const chosen=new Set(suggestedMagneticRecords(earthMission,group,comparisonId));
+    return group.filter(record=>chosen.has(record.id));
+  },[records,lesson,comparisonId,earthMission]);
+
+  let nextEarth: string | undefined;
+  if (lesson && earthState && !earthState.moving && !earthState.transitioning && status !== 'result' && status !== 'scanning') {
+    if (earthRecords.length===2) nextEarth='compare';
+    else if (earthState.experiment==='pressure') {
+      const previous=earthRecords[0]?.measurement.earthMagnetic;
+      if (previous?.experiment==='pressure' && previous.pressureLevel===earthState.pressure) nextEarth=previous.pressureLevel==='high'?'normal':'high';
+    } else {
+      const remaining = earthRecords[0]?.featureId==='mag_equator'?'mag_north':'mag_equator';
+      if (earthRecords.length && world.featureId===earthRecords[0].featureId) nextEarth=remaining;
+      else if (world.featureId!=='mag_equator'&&world.featureId!=='mag_north') nextEarth=remaining;
+    }
+  }
+  const nextAction=nextEarth ?? (status==='saved'?'journal':status==='result'?'save':availability.ok?'scan':availability.action);
+  const prepareAction=nextAction==='approach'||nextAction==='aim'?nextAction:undefined;
+  const prepareLabel=prepareAction==='approach'?t.approach:instrument==='radar'&&availability.reason.includes('10°')?'표면을 정면으로 조준':t.aim;
+  const emphasis=(action:string)=>nextAction===action?'inst-main-action':undefined;
+  const showRecord=()=>{
+    if(status==='saved'&&props.resultId&&props.onOpenRecord) props.onOpenRecord(props.resultId);
+    else onJournal();
+  };
+  const toolButton=(item:typeof INSTRUMENTS[number])=><button type="button" key={item.id}
+    aria-pressed={item.id===instrument} data-testid={'instrument-tool-'+item.id} className="inst-tool-button"
+    onClick={()=>{onInstrument(item.id);setMobileToolList(false);setExpanded(true);toolPicker.current?.focus();}}
+    title={item.description} aria-label={item.name+(body.instruments.includes(item.id)?'':' · '+t.toolDisabled)}>
+    <EquipmentImage asset={item.asset} name={item.name}/><span>{item.name}</span>
+    {!body.instruments.includes(item.id)&&<small>이 천체에서 사용 불가</small>}
+  </button>;
+
   return <div className={'instrument-layer'+(lesson?' instrument-earth-active':'')}>
     {instrument === 'optical' && <div className="inst-lens-reticle" data-aimed={world.aimed && world.visible ? 'true' : 'false'} aria-hidden="true">
       <span/><span/><span/><span/><b/>
     </div>}
-    <nav className="inst-tool-nav" aria-label={t.tools}>
-      <h2 className="inst-nav-title">{t.tools}</h2>
-      <button type="button" className="inst-mobile-tool-toggle" aria-expanded={mobileToolList} aria-controls={panelId + '-tools'}
-        onClick={() => setMobileToolList(open => !open)}>
-        {current && <EquipmentImage asset={current.asset} name={current.name} />}
-        <span>{selectedName}</span><span aria-hidden="true">{mobileToolList ? '▴' : '▾'}</span>
-      </button>
-      <div className={'inst-tool-list' + (mobileToolList ? ' inst-tool-list-open' : '')} id={panelId + '-tools'}>
-        {INSTRUMENTS.map(item => <button type="button" key={item.id} aria-pressed={item.id === instrument} data-testid={'instrument-tool-' + item.id}
-          className="inst-tool-button" onClick={() => { onInstrument(item.id); setMobileToolList(false); setExpanded(true); }}
-          title={item.description} aria-label={item.name + (!body.instruments.includes(item.id) ? ' · ' + t.toolDisabled : '')}>
-          <EquipmentImage asset={item.asset} name={item.name} />
-          <span>{item.name}</span>
-          {!body.instruments.includes(item.id) && <span className="inst-tool-disabled-dot" title={t.toolDisabled} aria-label={t.toolDisabled}>–</span>}
-        </button>)}
-      </div>
-    </nav>
-
+    <div className="inst-panel-shell" data-sheet={!expanded?'collapsed':tall?'large':'default'}>
     <div className={lesson?'inst-earth-column':'inst-ordinary-column'}>
-    {lesson&&<EarthLessonControls world={world} globalField={settings.globalField} busy={busy} onApproach={onApproach} onTrace={onEarthTrace}
-      onGlobal={()=>onSettings({globalField:!settings.globalField})} onPressure={onEarthPressure} onPressureChange={onPressureChange} onReturn={onReturnInclination} onExit={()=>{onEarthExit();setExpanded(true)}} onCompare={onEarthCompare}/> }
     <aside className="inst-result-panel" aria-label={selectedName} data-testid="instrument-panel">
       <header className="inst-header">
         <div>
-          <span className="inst-target">{body.name}</span>
-          <h2>{selectedName}</h2>
+          <span className="inst-target">{body.name} · 장비 선택</span>
+          <h2 className={expanded?'sr-only':undefined}>{selectedName}</h2>
+          <nav className="inst-tool-nav" hidden={!expanded} aria-label={t.tools}
+            onBlur={event=>{if(mobileToolList && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))setMobileToolList(false);}}
+            onKeyDown={event=>{
+              if(mobileToolList && event.key==='Escape' && !event.nativeEvent.isComposing) {
+                event.preventDefault();event.stopPropagation();setMobileToolList(false);toolPicker.current?.focus();
+              }
+            }}>
+            <button type="button" ref={toolPicker} className="inst-mobile-tool-toggle" aria-label={'장비 선택 · '+selectedName} aria-expanded={mobileToolList} aria-controls={panelId + '-tools'}
+              onClick={() => setMobileToolList(open => !open)}>
+              {current && <EquipmentImage asset={current.asset} name={current.name} />}
+              <span>{selectedName}</span><span aria-hidden="true">{mobileToolList ? '▴' : '▾'}</span>
+            </button>
+            <div className={'inst-tool-list' + (mobileToolList ? ' inst-tool-list-open' : '')} id={panelId + '-tools'}>
+              {supported.map(toolButton)}
+              <details className="inst-other-tools inst-disclosure">
+                <summary>전체 장비 {INSTRUMENTS.length}종</summary>
+                <p className="inst-note">이 천체의 지원 장비 {supported.length}종은 위에 있어요. 다른 장비의 사용 조건도 살펴보세요.</p>
+                {others.map(toolButton)}
+              </details>
+            </div>
+          </nav>
           {lesson&&<EarthLessonSummary world={world}/>}
         </div>
         <button type="button" className="inst-fold" aria-expanded={expanded} aria-controls={panelId + '-content'}
-          onClick={() => setExpanded(open => !open)}>{expanded ? t.collapse : t.expand}</button>
+          onClick={() => {setExpanded(open => !open);setMobileToolList(false);}}>{expanded ? '접기' : '펼치기'}</button>
         <button type="button" className="inst-close" onClick={onClose} aria-label={t.close} title={t.close}>×</button>
       </header>
       <section className="inst-panel-content" id={panelId + '-content'} hidden={!expanded}>
+        <button type="button" className="inst-sheet-size" aria-pressed={tall} onClick={()=>setTall(old=>!old)}>{tall?'기본 높이로 줄이기':'자세히 펼치기'}</button>
+        {lesson&&<EarthLessonControls returnLabel={props.returnLabel} nextAction={nextEarth} savedCount={earthRecords.length} world={world} globalField={settings.globalField} busy={busy} onApproach={onApproach} onTrace={onEarthTrace}
+          onGlobal={()=>onSettings({globalField:!settings.globalField})} onPressure={onEarthPressure} onPressureChange={onPressureChange} onReturn={onReturnInclination} onExit={()=>{onEarthExit();setExpanded(true)}} onCompare={onEarthCompare}/> }
         {!lesson&&<div className="inst-observation-status">
           <span className={'inst-state ' + (availability.ok ? 'inst-ok' : 'inst-unavailable')}>{statusText}</span>
           <p>{availability.reason}</p>
         </div>}
-        {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={()=>{onEarthEnter();if(mobilePortrait())setExpanded(false)}}>지구 자기장 관측</button>}
+        {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={onEarthEnter}>지구 자기장 관측</button>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-sunset-enter" disabled={busy||status==='scanning'} onClick={onMarsSunset}>착륙지에서 노을 보기</button>}
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
         {body.id==='jupiter'&&instrument==='magnetometer'&&<button className="inst-earth-enter" data-testid="jupiter-magnetic-enter" disabled={busy||status==='scanning'} onClick={event=>onJupiterMagnetic(event.currentTarget)}>목성의 자전 관측</button>}
@@ -441,18 +513,15 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
               {sites.map(feature => <option value={feature.id} key={feature.id}>{feature.name}</option>)}
             </select>
           </label>}
-          <small className="inst-note">{t.currentFeature} · {aimedFeature?.name ?? t.unAimed}</small>
+          <small className="inst-note">{local||instrument==='gravity'?'관측 위치':t.currentFeature} · {aimedFeature?.name ?? (local?'우주선 위치':t.unAimed)}</small>
           <div className="inst-location-actions">
-            {currentFeature && <button type="button" onClick={() => onAim(currentFeature)} disabled={busy}>{t.aim}</button>}
-            <button type="button" onClick={() => onApproach(currentFeature || undefined)} disabled={busy}>{t.approach}</button>
+            {currentFeature && !local && instrument!=='gravity' && prepareAction!=='aim' && <button type="button" className={emphasis('aim')} onClick={() => onAim(currentFeature)} disabled={busy}>{instrument==='radar'&&!availability.ok&&availability.reason.includes('10°')?'표면을 정면으로 조준':t.aim}</button>}
+            {prepareAction!=='approach'&&<button type="button" onClick={() => onApproach(currentFeature || undefined)} disabled={busy}>{t.approach}</button>}
           </div>
         </section>}
         {lesson&&<EarthLessonReadout world={world}/>}
         {instrument === 'magnetometer' && body.instruments.includes('magnetometer') && (!lesson||world.earthLesson?.experiment==='inclination') && <LocalMagneticReadout world={world}/> }
-        {!lesson&&<InstrumentSettings instrument={instrument} body={body} world={world} settings={settings} onSettings={patch=>{
-          if(patch.globalField===true && window.innerWidth<=780 && window.innerHeight<=700 && window.innerHeight>=window.innerWidth) setExpanded(false);
-          onSettings(patch);
-        }} onReplay={onReplay} busy={busy} />}
+        {!lesson&&<InstrumentSettings instrument={instrument} body={body} world={world} settings={settings} onSettings={onSettings} onReplay={onReplay} busy={busy} />}
         {status === 'scanning' && <div className="inst-progress" role="progressbar" aria-label={t.scanning} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
           <span style={{width: progressPercent + '%'}} /><b>{progressPercent}%</b>
         </div>}
@@ -460,6 +529,8 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
           <h3>{t.resultHeading}</h3>
           {result ? <>
             <div className="inst-result-head"><EvidenceBadge kind={result.kind}/><strong>{result.title}</strong></div>
+            {props.photo && instrument==='optical' && <PhotoPreview photo={props.photo}/>}
+            {instrument==='spectrometer' && <p className="inst-note">교육용 합성 스펙트럼</p>}
             <p className="inst-measurement-summary">{result.summary}</p>
             {!!result.details.length && <dl className="inst-result-facts">
               {result.details.map((detail, i) => <div key={i}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
@@ -472,15 +543,18 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         </section>
         {current && <EquipmentDisclosure key={current.asset} current={current} feature={sites.find(site=>site.id===world.featureId)}/>}
       </section>
-      <div className="inst-actions">
-        <button type="button" onClick={onScan} disabled={busy || !availability.ok || status === 'scanning'} className="inst-main-action" data-testid="instrument-scan" aria-label={scanLabel}>
-          {lesson&&status==='scanning'?`스캔 ${progressPercent}%`:scanLabel}<kbd>R</kbd>
+      <div className="inst-actions" hidden={!expanded}>
+        {prepareAction&&<button type="button" className="inst-main-action" data-testid="instrument-prepare" disabled={busy}
+          onClick={()=>prepareAction==='approach'?onApproach(currentFeature||undefined):onAim(currentFeature)}>{prepareLabel}</button>}
+        <button type="button" hidden={Boolean(prepareAction)} onClick={onScan} disabled={busy || !availability.ok || status === 'scanning'} className={emphasis('scan')} data-testid="instrument-scan" aria-label={status==='result'||status==='saved'?'다시 '+scanLabel:scanLabel}>
+          {status==='scanning'?`측정 중 ${progressPercent}%`:status==='result'||status==='saved'?'다시 '+scanLabel:scanLabel}<kbd>R</kbd>
         </button>
-        <button type="button" onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-label={t.save}>{lesson&&status==='saved'?t.saved:t.save}<kbd>P</kbd></button>
-        <button type="button" onClick={onJournal}>{t.journal}</button>
+        <button type="button" hidden={Boolean(prepareAction)} className={emphasis('save')} onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-label={t.save}>{status==='saved'?statusText:t.save}<kbd>P</kbd></button>
+        <button type="button" hidden={Boolean(prepareAction)} onClick={showRecord} data-testid="instrument-view-record" className={emphasis('journal')}>{status==='saved'?'저장한 기록 보기':t.journal}</button>
       </div>
       <div className="inst-live" role="status" aria-live="polite">{statusText}</div>
     </aside>
+    </div>
     </div>
   </div>;
 }
