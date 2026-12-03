@@ -79,6 +79,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const [settings,setSettings] = useState<Settings>({...DEFAULT_SETTINGS});
   const [paused,setPaused] = useState(false);
   const [journal,setJournal] = useState(false);
+  const [rulebookOpen,setRulebookOpen]=useState(false);
+  const rulebookPending=useRef(false);
   const [classroom,setClassroom] = useState<'marsSunset'|'ioVolcano'|'titanRain'|'jupiterMagnetic'|null>(null);
   const marsSunset=classroom==='marsSunset';
   const ioVolcano=classroom==='ioVolcano';
@@ -204,7 +206,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||classroomOpen||document.hidden);
+    next.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
     next.setSuspended?.(classroomOpen);
   });
 
@@ -240,8 +242,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||classroomOpen||document.hidden);
-  },[paused,journal,classroomOpen,fallback]);
+    controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
+  },[paused,journal,rulebookOpen,classroomOpen,fallback]);
   useLayoutEffect(()=>{
     if(classroomOpen||journal||panel||!restoreCardFocus.current)return;
     let frame=0,attempts=0;
@@ -283,14 +285,14 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||classroomOpen||document.hidden);
+      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
     };
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('blur',releaseKeys);window.addEventListener('orientationchange',releaseKeys);
     return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal,classroomOpen]);
+  },[paused,journal,rulebookOpen,classroomOpen]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -665,6 +667,25 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     window.addEventListener('keydown',key);
     return()=>window.removeEventListener('keydown',key);
   },[jupiterMagnetic,jupiterRecordsReady]);
+  async function openGuide(trigger:HTMLButtonElement, sectionId?:string) {
+    if(rulebookPending.current||saving.current||phase.current==='scanning')return;
+    rulebookPending.current=true;
+    releaseKeys();
+    controller.current?.setPaused(true);
+    setRulebookOpen(true);
+    const resume=()=>{
+      rulebookPending.current=false;
+      if(mounted.current)setRulebookOpen(false);
+    };
+    try {
+      const {openRulebook}=await import('../rulebook/dialog');
+      if(!mounted.current){resume();return;}
+      if(!openRulebook({returnFocus:trigger,onClose:resume,sectionId}))resume();
+    }catch{
+      resume();
+      if(mounted.current)setNotice('롤북을 준비하지 못했어요. 다시 눌러 주세요.');
+    }
+  }
   function openJournal(mission:MissionId|null=null,comparisonId?:string,activity?:JournalActivity) {
     if(saving.current)return;
     setCameraOpen(false);setJournalActivity(activity??(classroomOpen?{bodyId:body.id,comparisonId}:undefined));
@@ -736,7 +757,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     setPendingActivity(null);releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function setInput(code:string,down:boolean) {
-    if (!keys[code]||needsTargetChoice||cameraOpen||pressureLocked||sunsetEntry.current||ioEntry.current||titanEntry.current||jupiterEntry.current)return;
+    if (!keys[code]||rulebookOpen||needsTargetChoice||cameraOpen||pressureLocked||sunsetEntry.current||ioEntry.current||titanEntry.current||jupiterEntry.current)return;
     if(down&&settings.earthLesson&&phase.current!=='ready')invalidate(T.cancelled);
     if(down)activeKeys.current.add(code);else activeKeys.current.delete(code);
     applyInput();
@@ -830,7 +851,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (journal||classroomOpen) return;
+    if (journal||rulebookOpen||classroomOpen) return;
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
     if(editable)return;
     if(event.key==='Escape'){
@@ -866,7 +887,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const preview=staticImage(body,world,settings,panel?instrument:null);
   const isTexture=preview.startsWith('/assets/system/tex/');
   return <main className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
-    <div className="exploration-flight-content" inert={classroomOpen||journal} aria-hidden={classroomOpen||journal||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
+    <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen} aria-hidden={classroomOpen||journal||rulebookOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
@@ -883,6 +904,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <div className="exploration-header-items">
         <label className="exploration-target-picker"><span className="sr-only">{T.target}</span><select aria-label={T.target} disabled={!controllerReady} value={needsTargetChoice?'':body.id} onChange={e=>chooseTarget(e.target.value)}>{needsTargetChoice&&<option value="">탐사할 천체 선택</option>}{BODIES.map(item=><option key={item.id} value={item.id}>{item.parentId?'위성 · ':''}{item.name}</option>)}</select></label>
         <button aria-pressed={paused} disabled={!controllerReady} onClick={()=>{releaseKeys();setPaused(value=>!value)}}>{paused?T.resume:T.pause}</button>
+        <button type="button" data-testid="exploration-rulebook-open" aria-haspopup="dialog" disabled={busy||status==='scanning'} onClick={event=>void openGuide(event.currentTarget)}>롤북</button>
       </div>
     </header>
     {!panel&&<div className="exploration-center-marker" aria-hidden="true"><span/><span/></div>}
@@ -919,20 +941,20 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <details className="exploration-help"><summary>{T.options}</summary><p>{T.instruction}</p></details>
     </footer>
     </div>
-    <div className="exploration-classrooms" inert={journal} aria-hidden={journal||undefined}>
+    <div className="exploration-classrooms" inert={journal||rulebookOpen} aria-hidden={journal||rulebookOpen||undefined}>
     {marsSunset&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>착륙지를 준비하고 있어요.</p><button onClick={()=>endMarsSunset()}>{returnLabel}</button></div>}>
-      <MarsSunsetPanel onExit={()=>endMarsSunset()} onJournal={id=>{openJournal();setJournalRecord(id);}} onOpenJournal={()=>openJournal()} journalOpen={journal} returnLabel={returnLabel} onSave={saveMarsSunset} reducedMotion={reduced} forceFallback={fallback}/>
+      <MarsSunsetPanel onOpenRulebook={trigger=>void openGuide(trigger,'mars')} onExit={()=>endMarsSunset()} onJournal={id=>{openJournal();setJournalRecord(id);}} onOpenJournal={()=>openJournal()} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} onSave={saveMarsSunset} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
     {ioVolcano&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>이오의 화산 지형을 준비하고 있어요.</p><button onClick={()=>endIoVolcano()}>{returnLabel}</button></div>}>
-      <IoVolcanoPanel onExit={()=>endIoVolcano()} onJournal={()=>openJournal('io')} onOpenJournal={()=>openJournal()} journalOpen={journal} returnLabel={returnLabel} onSave={saveIoVolcano} reducedMotion={reduced} forceFallback={fallback}/>
+      <IoVolcanoPanel onOpenRulebook={trigger=>void openGuide(trigger,'io')} onExit={()=>endIoVolcano()} onJournal={()=>openJournal('io')} onOpenJournal={()=>openJournal()} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} onSave={saveIoVolcano} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
     {titanRain&&!titanRecordsReady&&<div className="mars-sunset-loading" role="status"><p>관측일지를 확인하고 있어요.</p><button onClick={()=>endTitanRain()}>{returnLabel}</button></div>}
     {titanRain&&titanRecordsReady&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>타이탄의 유역과 대기를 준비하고 있어요.</p><button onClick={()=>endTitanRain()}>{returnLabel}</button></div>}>
-      <TitanRainPanel onExit={()=>endTitanRain()} onJournal={id=>openJournal('titan-cycle',id,{bodyId:'titan',comparisonId:id})} onOpenJournal={id=>openJournal(null,id,{bodyId:'titan',comparisonId:id})} journalOpen={journal} returnLabel={returnLabel} initialComparisonId={titanInitialComparison} resumeChannel={titanResumeChannel} onSave={saveTitanRain} onLink={linkTitanSource} onRetry={retryTitanRecord} records={records} reducedMotion={reduced} forceFallback={fallback}/>
+      <TitanRainPanel onOpenRulebook={trigger=>void openGuide(trigger,'titan-lesson')} onExit={()=>endTitanRain()} onJournal={id=>openJournal('titan-cycle',id,{bodyId:'titan',comparisonId:id})} onOpenJournal={id=>openJournal(null,id,{bodyId:'titan',comparisonId:id})} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} initialComparisonId={titanInitialComparison} resumeChannel={titanResumeChannel} onSave={saveTitanRain} onLink={linkTitanSource} onRetry={retryTitanRecord} records={records} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
     {jupiterMagnetic&&!jupiterRecordsReady&&<div className="mars-sunset-loading" role="status"><p>목성 관측일지를 확인하고 있어요.</p><button onClick={()=>endJupiterMagnetic()}>{returnLabel}</button></div>}
     {jupiterMagnetic&&jupiterRecordsReady&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>목성의 자력계와 북극 지도를 준비하고 있어요.</p><button onClick={()=>endJupiterMagnetic()}>{returnLabel}</button></div>}>
-      <JupiterMagneticPanel onExit={()=>endJupiterMagnetic()} onJournal={id=>openJournal('jupiter-io-footprint',id,{bodyId:'jupiter',comparisonId:id})} onOpenJournal={(id,phase,view)=>openJournal(null,id,{bodyId:'jupiter',comparisonId:id,phase,view})} journalOpen={journal} returnLabel={returnLabel} resumePhase={jupiterResumePhase} onSave={saveJupiterMagnetic} onLink={linkJupiterSource} onRetry={retryJupiterRecord} records={records} reducedMotion={reduced} forceFallback={fallback} initialComparisonId={jupiterInitialComparison}/>
+      <JupiterMagneticPanel onOpenRulebook={trigger=>void openGuide(trigger,'jupiter-lesson')} onExit={()=>endJupiterMagnetic()} onJournal={id=>openJournal('jupiter-io-footprint',id,{bodyId:'jupiter',comparisonId:id})} onOpenJournal={(id,phase,view)=>openJournal(null,id,{bodyId:'jupiter',comparisonId:id,phase,view})} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} resumePhase={jupiterResumePhase} onSave={saveJupiterMagnetic} onLink={linkJupiterSource} onRetry={retryJupiterRecord} records={records} reducedMotion={reduced} forceFallback={fallback} initialComparisonId={jupiterInitialComparison}/>
     </Suspense>}
     </div>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}

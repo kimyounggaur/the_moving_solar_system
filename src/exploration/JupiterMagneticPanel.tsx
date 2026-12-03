@@ -15,6 +15,7 @@ import './jupiterMagnetic.css';
 export type JupiterMagneticPanelProps = {
   onExit: () => void;
   onOpenJournal?: (comparisonId: string, phase?: JupiterPhase, view?: View) => void;
+  onOpenRulebook?: (trigger: HTMLButtonElement) => void;
   journalOpen?: boolean;
   returnLabel?: string;
   resumePhase?: { phase: JupiterPhase; key: number };
@@ -85,7 +86,7 @@ function TextScene({ view, phase, angle, axes, marks }: { view: View; phase: Jup
   </div>;
 }
 
-export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetry, records, reducedMotion, forceFallback, initialComparisonId, onOpenJournal, journalOpen = false, returnLabel = '탐사 장비로 돌아가기', resumePhase }: JupiterMagneticPanelProps) {
+export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetry, records, reducedMotion, forceFallback, initialComparisonId, onOpenJournal, onOpenRulebook, journalOpen = false, returnLabel = '탐사 장비로 돌아가기', resumePhase }: JupiterMagneticPanelProps) {
   const [initial] = useState(() => initialState(records, initialComparisonId));
   const [comparisonId, setComparisonId] = useState(initial.id);
   const [view, setView] = useState<View>(initial.view);
@@ -390,6 +391,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
         <div><p className="jm-kicker">목성 · 자기장 탐지기(자력계)</p><h2 id="jupiter-magnetic-title" tabIndex={-1} ref={heading}>{title}</h2></div>
         <span className="jm-mode">{modeText}</span>
         {onOpenJournal && <button data-testid="jupiter-open-journal" type="button" disabled={busy} onClick={() => onOpenJournal(comparisonId, view === 'rotation' ? undefined : phase, view)}>관측일지</button>}
+        {onOpenRulebook&&<button type="button" data-rulebook-entry data-testid="jupiter-rulebook-open" aria-haspopup="dialog" disabled={busy} onClick={event=>onOpenRulebook(event.currentTarget)}>롤북</button>}
         <button data-testid="jupiter-exit" type="button" onClick={exit} aria-disabled={busy}>{returnLabel}</button>
       </header>
       <div className="jm-layout" ref={layout} data-controls-expanded={controlsExpanded}>

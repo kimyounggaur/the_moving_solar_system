@@ -1,0 +1,463 @@
+/* Shared, top-layer guide. Every selector stays within the dialog. */
+.rulebook-dialog {
+  --rb-ink: #eef5f7;
+  --rb-muted: #aebec9;
+  --rb-line: #334553;
+  --rb-surface: #121f2b;
+  --rb-accent: #a8dfe9;
+  --rb-gold: #f0cd8d;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  margin: auto;
+  width: min(1240px, calc(100vw - 32px));
+  max-width: none;
+  height: min(940px, calc(100dvh - 32px));
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #465462;
+  border-radius: 16px;
+  background: #0d151f;
+  color: var(--rb-ink);
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 1.143rem;
+  line-height: 1.7;
+  text-align: left;
+  box-shadow: 0 24px 80px #000b;
+  color-scheme: dark;
+}
+.rulebook-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.rulebook-dialog::backdrop { background: rgb(2 5 10 / 78%); }
+.rulebook-dialog *, .rulebook-dialog *::before, .rulebook-dialog *::after { box-sizing: border-box; }
+.rulebook-dialog [hidden] { display: none !important; }
+.rulebook-dialog :is(button, input) {
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--rb-ink);
+  line-height: 1.35;
+}
+.rulebook-dialog button {
+  border: 1px solid var(--rb-line);
+  border-radius: 8px;
+  background: #182734;
+  padding: 10px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.rulebook-dialog button:hover { background: #263b4b; text-decoration: none; }
+.rulebook-dialog button:active { opacity: .85; }
+.rulebook-dialog button:disabled { opacity: .45; cursor: default; }
+.rulebook-dialog :is(button, input, h2, h3, article):focus-visible {
+  outline: 2px solid var(--rb-gold);
+  outline-offset: 2px;
+}
+.rulebook-dialog .rb-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 14px 22px;
+  background: #121d27;
+  border-bottom: 1px solid var(--rb-line);
+}
+.rulebook-dialog .rb-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.03em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rulebook-dialog .rb-close { flex: none; min-width: 64px; }
+.rulebook-dialog .rb-toc-toggle { display: none; flex: none; }
+.rulebook-dialog .rb-search {
+  position: relative;
+  display: flex;
+  flex: 0 1 330px;
+  min-width: 0;
+  gap: 6px;
+}
+.rulebook-dialog .rb-search input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #465462;
+  border-radius: 8px;
+  background: #0a121b;
+  padding: 10px 12px;
+  outline-offset: 1px;
+}
+.rulebook-dialog .rb-search input::-webkit-search-cancel-button { display: none; }
+.rulebook-dialog .rb-search input::placeholder { color: #9fb0bc; opacity: 1; }
+.rulebook-dialog .rb-clear-search {
+  flex: none;
+  font-size: .85rem;
+  padding-inline: 10px;
+}
+.rulebook-dialog .rb-body {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(205px, 255px) minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+.rulebook-dialog .rb-sidebar {
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 22px 12px 24px 18px;
+  background: #101a24;
+  border-right: 1px solid var(--rb-line);
+}
+.rulebook-dialog .rb-sidebar-title {
+  margin: 0 0 11px 12px;
+  color: var(--rb-muted);
+  font-weight: 600;
+  font-size: .86rem;
+}
+.rulebook-dialog .rb-chapter-list { display: grid; gap: 5px; }
+.rulebook-dialog .rb-chapter {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 48px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  font-size: .94rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rulebook-dialog .rb-chapter:hover { background: #1c2b37; }
+.rulebook-dialog .rb-chapter[aria-current="page"] {
+  color: #d8f7ff;
+  border-color: #4d7e8d;
+  background: #1b3441;
+}
+.rulebook-dialog .rb-chapter-number {
+  flex: 0 0 auto;
+  min-width: 2ch;
+  color: var(--rb-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: .85rem;
+}
+.rulebook-dialog .rb-chapter[aria-current="page"] .rb-chapter-number { color: var(--rb-accent); }
+.rulebook-dialog .rb-content {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 28px clamp(18px, 4vw, 58px) 36px;
+  scroll-padding-top: 16px;
+}
+.rulebook-dialog .rb-content:focus-visible { outline-offset: -2px; }
+.rulebook-dialog .rb-intro {
+  border-bottom: 1px solid var(--rb-line);
+  padding-bottom: 20px;
+}
+.rulebook-dialog .rb-reading-position {
+  margin: 0 0 5px;
+  color: var(--rb-accent);
+  font-size: .88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rulebook-dialog .rb-chapter-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rulebook-dialog .rb-subtitle { margin: 8px 0 0; color: var(--rb-muted); }
+.rulebook-dialog .rb-section { padding-top: 26px; }
+.rulebook-dialog .rb-section + .rb-section {
+  margin-top: 26px;
+  border-top: 1px solid var(--rb-line);
+}
+.rulebook-dialog .rb-section h3 {
+  margin: 0 0 10px;
+  font-size: clamp(1.16rem, 2vw, 1.32rem);
+  color: var(--rb-ink);
+  line-height: 1.45;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 8px;
+}
+.rulebook-dialog .rb-paragraph {
+  margin: 8px 0 10px;
+  color: #dce8ee;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.rulebook-dialog .rb-steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.65rem;
+  margin: 14px 0 18px;
+  color: #dce8ee;
+}
+.rulebook-dialog .rb-steps li { padding-left: 4px; overflow-wrap: anywhere; word-break: keep-all; }
+.rulebook-dialog .rb-steps li::marker { color: var(--rb-accent); font-weight: 700; }
+.rulebook-dialog .rb-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 20px;
+}
+.rulebook-dialog .rb-figures[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.rulebook-dialog .rb-figure {
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid #314452;
+  border-radius: 11px;
+  background: var(--rb-surface);
+}
+.rulebook-dialog .rb-figure-frame {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: #08101a;
+  aspect-ratio: 4 / 3;
+}
+.rulebook-dialog .rb-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
+}
+.rulebook-dialog .rb-figures[data-count="1"] .rb-figure-frame { aspect-ratio: 16 / 9; }
+.rulebook-dialog .rb-image-unavailable {
+  padding: 16px;
+  text-align: center;
+  font-size: .94rem;
+  color: var(--rb-muted);
+}
+.rulebook-dialog figcaption {
+  padding: 12px 14px;
+  color: #d7e7ef;
+  font-size: .92rem;
+  line-height: 1.6;
+  border-top: 1px solid var(--rb-line);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rulebook-dialog .rb-tip {
+  margin-top: 17px;
+  padding: 13px 15px;
+  background: #202a32;
+  border-left: 3px solid var(--rb-gold);
+  border-radius: 6px;
+}
+.rulebook-dialog .rb-tip strong { display: block; color: var(--rb-gold); font-size: .92rem; }
+.rulebook-dialog .rb-tip p { margin: 3px 0 0; color: #e1e8ea; }
+.rulebook-dialog .rb-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rulebook-dialog .rb-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--rb-line);
+  padding: 10px 22px;
+  background: #121d27;
+}
+.rulebook-dialog .rb-navigation { min-width: 100px; }
+.rulebook-dialog .rb-navigation-next:not(:disabled) {
+  background: #c7e8ec;
+  border-color: #c7e8ec;
+  color: #132d3b;
+  font-weight: 650;
+}
+.rulebook-dialog .rb-position { color: var(--rb-muted); font-variant-numeric: tabular-nums; font-size: .9rem; }
+.rulebook-dialog .rb-search-results { display: grid; gap: 10px; margin-top: 18px; }
+.rulebook-dialog .rb-search-result {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  text-align: left;
+  line-height: 1.5;
+  padding: 14px 16px;
+  background: var(--rb-surface);
+}
+.rulebook-dialog .rb-result-context { color: var(--rb-accent); font-size: .85rem; }
+.rulebook-dialog .rb-search-result strong { font-size: 1.08rem; color: var(--rb-ink); }
+.rulebook-dialog .rb-result-excerpt { font-size: .94rem; color: var(--rb-muted); }
+.rulebook-dialog .rb-empty-search { color: var(--rb-muted); }
+
+@media (max-width: 780px) {
+  .rulebook-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .rulebook-dialog .rb-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 8px;
+    min-height: 0;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  }
+  .rulebook-dialog .rb-title { grid-column: 1; grid-row: 1; }
+  .rulebook-dialog .rb-toc-toggle { display: block; grid-column: 2; grid-row: 1; padding-inline: 10px; }
+  .rulebook-dialog .rb-close { grid-column: 3; grid-row: 1; min-width: 44px; padding-inline: 10px; }
+  .rulebook-dialog .rb-search { grid-column: 1 / -1; grid-row: 2; }
+  .rulebook-dialog .rb-body { display: block; }
+  .rulebook-dialog .rb-content { height: 100%; padding: 20px 16px 30px; }
+  .rulebook-dialog .rb-sidebar {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: 0;
+    padding: 14px 14px 18px;
+  }
+  .rulebook-dialog[data-toc-open="true"] .rb-sidebar { display: block; }
+  .rulebook-dialog[data-toc-open="true"] .rb-content { visibility: hidden; }
+  .rulebook-dialog[data-toc-open="true"] .rb-toc-toggle { background: #1b3441; border-color: #4d7e8d; }
+  .rulebook-dialog .rb-chapter { min-height: 46px; }
+  .rulebook-dialog .rb-section { padding-top: 20px; }
+  .rulebook-dialog .rb-section + .rb-section { margin-top: 20px; }
+  .rulebook-dialog .rb-figures { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .rulebook-dialog .rb-figure-frame { aspect-ratio: 16 / 10; }
+  .rulebook-dialog .rb-footer {
+    padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .rulebook-dialog .rb-navigation { min-width: 80px; padding-inline: 10px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .rulebook-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .rulebook-dialog .rb-header { min-height: 0; padding-block: 7px; }
+  .rulebook-dialog .rb-footer { padding-block: 5px; }
+  .rulebook-dialog .rb-content { padding-top: 16px; }
+  .rulebook-dialog .rb-sidebar { padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rulebook-dialog *, .rulebook-dialog *::before, .rulebook-dialog *::after { scroll-behavior: auto !important; }
+}
+
+/* Enlargements stay in the same top-layer dialog. In original-size mode,
+ * native scrollbars, touch swipes and keyboard scrolling expose every label. */
+.rulebook-dialog figcaption { display: grid; gap: 8px; }
+.rulebook-dialog .rb-expand-figure {
+  justify-self: start;
+  min-width: 88px;
+  color: var(--rb-accent);
+  font-size: .9rem;
+  padding: 7px 12px;
+}
+.rulebook-dialog[data-image-open="true"] :is(.rb-header, .rb-body, .rb-footer) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.rulebook-dialog .rb-zoom-view {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  background: #0a121b;
+}
+.rulebook-dialog .rb-zoom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #121d27;
+  border-bottom: 1px solid var(--rb-line);
+}
+.rulebook-dialog .rb-zoom-toolbar h2 { margin: 0; flex: 1 1 auto; font-size: 1.15rem; }
+.rulebook-dialog .rb-zoom-mode[aria-pressed="true"] {
+  background: #c7e8ec;
+  color: #132d3b;
+  border-color: #c7e8ec;
+  font-weight: 650;
+}
+.rulebook-dialog .rb-zoom-close { margin-left: 8px; }
+.rulebook-dialog .rb-image-viewport {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  padding: 12px;
+  background: #050c14;
+}
+.rulebook-dialog .rb-image-viewport:focus-visible { outline: 2px solid var(--rb-gold); outline-offset: -3px; }
+.rulebook-dialog .rb-image-viewport[data-fit="true"] {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rulebook-dialog .rb-image-viewport img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  width: auto;
+  height: auto;
+}
+.rulebook-dialog .rb-image-viewport[data-fit="true"] img {
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.rulebook-dialog .rb-zoom-caption {
+  margin: 0;
+  padding: 12px 18px;
+  background: #121d27;
+  color: #dce8ee;
+  border-top: 1px solid var(--rb-line);
+  font-size: .95rem;
+  max-height: 25vh;
+  overflow: auto;
+}
+@media (max-width: 780px) {
+  .rulebook-dialog .rb-zoom-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+  }
+  .rulebook-dialog .rb-zoom-toolbar h2 { grid-column: 1 / -1; font-size: .95rem; }
+  .rulebook-dialog .rb-zoom-toolbar button { margin: 0; padding-inline: 7px; font-size: .9rem; }
+  .rulebook-dialog .rb-zoom-caption { padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .rulebook-dialog .rb-zoom-toolbar { padding-block: 6px; }
+  .rulebook-dialog .rb-zoom-caption { padding-block: 6px; }
+}

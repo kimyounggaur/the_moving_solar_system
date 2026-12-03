@@ -13,6 +13,7 @@ import './titanRain.css';
 type Props = {
   onExit: () => void;
   onOpenJournal?: (comparisonId: string) => void;
+  onOpenRulebook?: (trigger: HTMLButtonElement) => void;
   journalOpen?: boolean;
   returnLabel?: string;
   initialComparisonId?: string;
@@ -135,7 +136,7 @@ function CycleDiagram({titan,step}:{titan:boolean;step:CycleId}) {
   </figure>;
 }
 
-export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,reducedMotion,forceFallback,onOpenJournal,journalOpen=false,returnLabel='탐사 장비로 돌아가기',initialComparisonId,resumeChannel}:Props) {
+export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,reducedMotion,forceFallback,onOpenJournal,onOpenRulebook,journalOpen=false,returnLabel='탐사 장비로 돌아가기',initialComparisonId,resumeChannel}:Props) {
   const dialog=useRef<HTMLElement>(null);
   const heading=useRef<HTMLHeadingElement>(null);
   const host=useRef<HTMLDivElement>(null);
@@ -573,7 +574,8 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
       <div><h2 ref={heading} id="titan-rain-title" tabIndex={-1}>타이탄 <span> / {viewTitle}</span></h2><p>여러 지역의 관측을 한 경로로 구성한 교육용 장면입니다.</p></div>
       <span className="tr-mode">{mode==='text'?'텍스트 관측':mode==='2d'?'간소화 보기':'3D 관측'}</span>
       {onOpenJournal && <button type="button" data-testid="titan-open-journal" disabled={busy} onClick={()=>onOpenJournal(comparisonId)}>관측일지</button>}
-      <button type="button" data-testid="titan-exit" disabled={busy} onClick={exit}>{returnLabel}</button>
+      {onOpenRulebook&&<button type="button" data-rulebook-entry data-testid="titan-rulebook-open" aria-haspopup="dialog" disabled={busy} onClick={event=>onOpenRulebook(event.currentTarget)}>롤북</button>}
+        <button type="button" data-testid="titan-exit" disabled={busy} onClick={exit}>{returnLabel}</button>
     </header>
     <div className={'tr-observation'+(collapsed?' tr-collapsed':'')} hidden={view==='earth'}>
       <div className={'tr-main'+(view==='basin'?' tr-basin-main':'')}>
