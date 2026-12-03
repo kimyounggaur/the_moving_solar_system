@@ -42,6 +42,7 @@ import { createCometVisuals } from './comet-visuals.js';
 import { createCometObservation } from './comet-observation.js';
 import './comet-observation.css';
 import './native-panels.css';
+import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
 import { recommendedActivity } from './exploration/activity-routing.ts';
 
@@ -1394,6 +1395,7 @@ let flightHUD = null;
 let exploring = false;
 let contextLost = false;
 let explorationActive = false;
+let nativeRulebookActive = false;
 let explorationLoading = false;
 let explorationCleanup = null;
 let explorationStart = 0;
@@ -1409,7 +1411,7 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null) {
-  if (!explorationEnabled || !exploring || explorationActive || explorationLoading) return;
+  if (!explorationEnabled || !exploring || explorationActive || explorationLoading || nativeRulebookActive) return;
   const button = document.getElementById('exploration-open');
   const host = document.getElementById('exploration-host');
   explorationLoading = true;
@@ -1440,6 +1442,35 @@ async function openExploration(intent = null, origin = null) {
     explorationLoading = false;
     button.disabled = false;
     button.removeAttribute('aria-busy');
+  }
+}
+
+async function openNativeRulebook(trigger) {
+  if (nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
+  nativeRulebookActive = true;
+  const openedAt = performance.now();
+  shipUI?.clearInput();
+  audio.suspend();
+  renderer.setAnimationLoop(null);
+  trigger.setAttribute('aria-busy', 'true');
+  for (const id of ['experience', 'ui']) document.getElementById(id).inert = true;
+  const resume = () => {
+    if (!nativeRulebookActive) return;
+    nativeRulebookActive = false;
+    for (const id of ['experience', 'ui']) document.getElementById(id).inert = false;
+    trigger.removeAttribute('aria-busy');
+    if (camAnim) camAnim.t0 += performance.now() - openedAt;
+    resetFrameClock();
+    if (exploring && !contextLost && !captureMode) renderer.setAnimationLoop(frame);
+  };
+  try {
+    const { openRulebook } = await import('./rulebook/dialog.ts');
+    if (!openRulebook({ returnFocus: trigger, onClose: resume })) resume();
+  } catch (error) {
+    console.warn('롤북 준비 실패', error);
+    resume();
+    showStatus('롤북을 준비하지 못했어요. 다시 눌러 주세요.');
+    trigger.focus({ preventScroll: true });
   }
 }
 
@@ -2519,6 +2550,9 @@ navSettings.onclick = () => {
   navSettings.setAttribute('aria-expanded', panelMode === 'settings' ? 'true' : 'false');
   setNavStates();
 };
+const rulebookEntry = document.getElementById('rulebook-open');
+rulebookEntry.hidden = captureMode;
+rulebookEntry.onclick = () => void openNativeRulebook(rulebookEntry);
 const explorationEntry = document.getElementById('exploration-open');
 explorationEntry.hidden = !explorationEnabled || captureMode;
 explorationEntry.onclick = () => void openExploration(null, explorationEntry);
@@ -2529,7 +2563,7 @@ document.addEventListener('solar:observe-activity', event => {
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
-  if (explorationActive) return;
+  if (explorationActive || nativeRulebookActive) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -2852,7 +2886,7 @@ function updateLabels(view = activeCamera()) {
 }
 
 function frame(now) {
-  if (explorationActive || contextLost || document.hidden) return;
+  if (explorationActive || nativeRulebookActive || contextLost || document.hidden) return;
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
@@ -2977,7 +3011,7 @@ function resetFrameClock(event) {
   flight?.resetSamples();
   shipUI?.clearInput();
   if (audioReady) audioEvents.prime(audioSnapshot());
-  const stopped = explorationActive || contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
+  const stopped = explorationActive || nativeRulebookActive || contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
   if (stopped) audio.suspend(event?.type ?? 'webgl');
   else { audio.setThrust({}); audio.resume(); }
 }
@@ -2996,7 +3030,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   contextLost = false;
   resetFrameClock();
   if (captureMode) renderStill(simOrbit);
-  else if (exploring && !explorationActive) renderer.setAnimationLoop(frame);
+  else if (exploring && !explorationActive && !nativeRulebookActive) renderer.setAnimationLoop(frame);
 });
 
 /* ================= resize ================= */
@@ -3274,7 +3308,7 @@ initExtras({
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
-  isExplorationActive: () => explorationActive,
+  isExplorationActive: () => explorationActive || nativeRulebookActive,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
   onHelpChange: () => switchCue(),
   dollyFocus: factor => {

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-03T05:28:30.857Z",
+  "url": "http://127.0.0.1:4438",
+  "browser": "158.0.8127.0",
+  "results": {
+    "mobile": {
+      "viewports": [
+        [
+          320,
+          568
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ]
+      ],
+      "pair": {
+        "comparisonId": "a5918231-30e6-4648-bb00-ff3f2a2cd34f",
+        "ids": [
+          "jupiter:a5918231-30e6-4648-bb00-ff3f2a2cd34f:A",
+          "jupiter:a5918231-30e6-4648-bb00-ff3f2a2cd34f:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "a5918231-30e6-4648-bb00-ff3f2a2cd34f",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "a5918231-30e6-4648-bb00-ff3f2a2cd34f",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "pointer": {
+      "invalidPointersRejected": true,
+      "priorPinRejected": true,
+      "repeatConnections": 20,
+      "pair": {
+        "comparisonId": "35c34402-159b-403a-ab3b-77f5812fdffa",
+        "ids": [
+          "jupiter:35c34402-159b-403a-ab3b-77f5812fdffa:A",
+          "jupiter:35c34402-159b-403a-ab3b-77f5812fdffa:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "35c34402-159b-403a-ab3b-77f5812fdffa",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              26.069529716865816,
+              57.35563794682436
+            ],
+            "inputMethod": "pointer",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "35c34402-159b-403a-ab3b-77f5812fdffa",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.844159026081,
+              68.02072340423688
+            ],
+            "inputMethod": "pointer",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "keyboard": {
+      "keyboardCandidates": true,
+      "modalEscape": true,
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+  ]
+}

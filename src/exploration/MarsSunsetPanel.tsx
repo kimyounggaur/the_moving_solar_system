@@ -17,6 +17,7 @@ type Props = {
   onSave:(data:MarsSunsetMeasurement,photo:Blob|undefined,id:string,viewKind:ViewKind)=>Promise<SaveResult>;
   onJournal?:(recordId:string)=>void;
   onOpenJournal?:()=>void;
+  onOpenRulebook?: (trigger: HTMLButtonElement) => void;
   journalOpen?:boolean;
   returnLabel?:string;
   reducedMotion?:boolean;
@@ -50,7 +51,7 @@ export function MarsSunsetSwatches({samples}:{samples:Samples}) {
   </table>;
 }
 
-export function MarsSunsetPanel({onExit,onSave,onJournal,onOpenJournal,journalOpen=false,returnLabel='탐사 장비로 돌아가기',forceFallback=false}:Props) {
+export function MarsSunsetPanel({onExit,onSave,onJournal,onOpenJournal,onOpenRulebook,journalOpen=false,returnLabel='탐사 장비로 돌아가기',forceFallback=false}:Props) {
   const host = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
   const view = useRef<Renderer|null>(null);
@@ -304,7 +305,7 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,onOpenJournal,journalOp
     }} onKeyUp={event=>event.stopPropagation()}>
     <header className="mars-sunset-header">
       <div className="mars-sunset-title"><h2>화성의 푸른 노을</h2><span>교육용 일몰 재현</span>{fallback&&<span className="mars-sunset-fallback" data-testid="mars-sunset-fallback">간소화 보기</span>}</div>
-      <button className="mars-sunset-return" data-testid="mars-sunset-exit" onClick={onExit} disabled={busy}>{returnLabel}</button>
+      <div className="rulebook-lesson-actions">{onOpenRulebook&&<button type="button" data-rulebook-entry data-testid="mars-rulebook-open" aria-haspopup="dialog" disabled={busy} onClick={event=>onOpenRulebook(event.currentTarget)}>롤북</button>}<button className="mars-sunset-return" data-testid="mars-sunset-exit" onClick={onExit} disabled={busy}>{returnLabel}</button></div>
       <p>{complete?'화성의 해 옆과 먼 하늘이 어떻게 달랐나요?':collecting?'같은 높이의 하늘 두 곳을 골라 보세요.':'해 가까운 하늘을 본 뒤 옆으로 고개를 돌려 보세요.'}</p>
     </header>
     <div className="mars-sunset-timeline">

@@ -9,6 +9,7 @@ type Props = {
   onExit: () => void;
   onJournal: () => void;
   onOpenJournal?: () => void;
+  onOpenRulebook?: (trigger: HTMLButtonElement) => void;
   journalOpen?: boolean;
   returnLabel?: string;
   onSave: (data: IoVolcanoMeasurement, id: string) => Promise<{ persistent: boolean }>;
@@ -106,7 +107,7 @@ function TidalModel({ phase, onPhase }: { phase: number; onPhase: (value: number
   </div>;
 }
 
-export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, journalOpen=false, returnLabel='탐사 장비로 돌아가기', onSave, reducedMotion, forceFallback }: Props) {
+export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, onOpenRulebook, journalOpen=false, returnLabel='탐사 장비로 돌아가기', onSave, reducedMotion, forceFallback }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -461,7 +462,7 @@ export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, journalOpen=f
     <header className="io-volcano-header">
       <h2 id="io-volcano-title" ref={heading} tabIndex={-1}>{tide ? '이오의 조석 가열' : '이오 화산 분출 관측'}</h2>
       <span>{tide ? '조석 가열 · 원리 모형' : '여러 관측을 참고한 재현'}</span>
-      <button type="button" data-testid={tide?'io-volcano-tide-exit':'io-volcano-exit'} className="io-volcano-return" disabled={saving} onClick={exit}>{returnLabel}</button>
+      <div className="rulebook-lesson-actions">{onOpenRulebook&&<button type="button" data-rulebook-entry data-testid="io-rulebook-open" aria-haspopup="dialog" disabled={saving||scanning} onClick={event=>onOpenRulebook(event.currentTarget)}>롤북</button>}<button type="button" data-testid={tide?'io-volcano-tide-exit':'io-volcano-exit'} className="io-volcano-return" disabled={saving} onClick={exit}>{returnLabel}</button></div>
       {!tide && displayMode === '2d' && <span className="io-volcano-fallback">간소화 보기</span>}
     </header>
     <div className="io-volcano-observation" hidden={tide}>

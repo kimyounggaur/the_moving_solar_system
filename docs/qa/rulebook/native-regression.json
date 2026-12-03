@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:4438",
+  "results": {
+    "native-rail-and-view": true,
+    "time-settings-help": true,
+    "high-quality-recovery": true,
+    "solar-activity": true,
+    "wind-and-earth": true,
+    "rings-and-pluto": true,
+    "comet": true,
+    "europa": true,
+    "enceladus": true,
+    "minor-moon-and-sheet": true
+  },
+  "errors": []
+}
