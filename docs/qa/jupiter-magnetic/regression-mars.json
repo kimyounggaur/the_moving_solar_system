@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-03T03:11:35.902Z",
+  "url": "http://127.0.0.1:4208",
+  "browser": "158.0.8127.0",
+  "results": {
+    "fallback": {
+      "durationMs": 6059,
+      "outcome": {
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "photoSize": 431129,
+        "viewKind": "fixed"
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

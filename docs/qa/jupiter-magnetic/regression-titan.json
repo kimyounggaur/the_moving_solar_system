@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-03T03:12:04.401Z",
+  "url": "http://127.0.0.1:4208",
+  "browser": "158.0.8127.0",
+  "results": {
+    "fallback": {
+      "durationMs": 13604,
+      "outcome": {
+        "entry": {
+          "body": "titan",
+          "mode": "camera-2",
+          "tool": "instrument-tool-optical"
+        },
+        "mode": "2d",
+        "pair": {
+          "comparisonId": "3b6780db-e85d-44d0-a22a-89d07f13106b",
+          "ids": [
+            "titan:3b6780db-e85d-44d0-a22a-89d07f13106b:optical",
+            "titan:3b6780db-e85d-44d0-a22a-89d07f13106b:radar"
+          ],
+          "values": {
+            "lake": 0.10680669536588087,
+            "upland": 0.649798423797981
+          },
+          "renderModes": [
+            "2d",
+            "2d"
+          ]
+        },
+        "positions": {
+          "junction": [
+            415.99772963877086,
+            284.825953904947
+          ],
+          "mouth": [
+            547.6950509288295,
+            397.11877108421476
+          ],
+          "lake": [
+            619.9018199278354,
+            453.48927766451703
+          ],
+          "upland": [
+            659.0286405676906,
+            167.0196707861402
+          ]
+        },
+        "pixelSamples": {
+          "lake": {
+            "xy": [
+              620,
+              454
+            ],
+            "medianGray": 23
+          },
+          "upland": {
+            "xy": [
+              659,
+              167
+            ],
+            "medianGray": 166
+          }
+        },
+        "seekPixelsIdentical": true,
+        "persistent": true,
+        "returnStateRestored": true
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL via SwiftShader. Mobile screen and touch are emulated; physical device GPU and screen reader remain unmeasured."
+  ]
+}

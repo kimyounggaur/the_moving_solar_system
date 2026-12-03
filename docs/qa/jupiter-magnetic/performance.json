@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-03T03:14:28.282Z",
+  "url": "http://127.0.0.1:4208",
+  "browser": "158.0.8127.0",
+  "results": {
+    "long-playback": {
+      "mobileEmulation": false,
+      "renderer": "software WebGL",
+      "trials": [
+        {
+          "elapsedMs": 30002.30000000009,
+          "activeMs": 29502.300000000097,
+          "loops": 5,
+          "frames": 1731,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "active": {
+            "frames": 1701,
+            "p50": 16.69999999999891,
+            "p95": 16.799999999995634
+          }
+        },
+        {
+          "elapsedMs": 30005.099999999904,
+          "activeMs": 29504.999999999905,
+          "loops": 5,
+          "frames": 1800,
+          "p50": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "active": {
+            "frames": 1770,
+            "p50": 16.69999999999709,
+            "p95": 16.799999999995634
+          }
+        },
+        {
+          "elapsedMs": 30004.39999999995,
+          "activeMs": 29504.39999999992,
+          "loops": 5,
+          "frames": 1799,
+          "p50": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "active": {
+            "frames": 1769,
+            "p50": 16.69999999999709,
+            "p95": 16.79999999998836
+          }
+        }
+      ],
+      "frameTargetMs": 25,
+      "targetMet": true,
+      "physicalTargetUnmeasured": true,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "mobile-playback": {
+      "mobileEmulation": true,
+      "renderer": "software WebGL",
+      "trials": [
+        {
+          "elapsedMs": 30005.599999999904,
+          "activeMs": 29489.19999999991,
+          "loops": 5,
+          "frames": 1789,
+          "p50": 16.69999999999891,
+          "p95": 16.700000000004366,
+          "active": {
+            "frames": 1759,
+            "p50": 16.69999999999891,
+            "p95": 16.799999999999272
+          }
+        },
+        {
+          "elapsedMs": 30005.89999999995,
+          "activeMs": 29505.99999999995,
+          "loops": 5,
+          "frames": 1799,
+          "p50": 16.69999999999709,
+          "p95": 16.700000000004366,
+          "active": {
+            "frames": 1769,
+            "p50": 16.69999999999709,
+            "p95": 16.700000000004366
+          }
+        },
+        {
+          "elapsedMs": 30008.900000000052,
+          "activeMs": 29508.90000000008,
+          "loops": 5,
+          "frames": 1800,
+          "p50": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "active": {
+            "frames": 1770,
+            "p50": 16.69999999999709,
+            "p95": 16.70000000001164
+          }
+        }
+      ],
+      "frameTargetMs": 40,
+      "targetMet": true,
+      "physicalTargetUnmeasured": true,
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+  ]
+}
