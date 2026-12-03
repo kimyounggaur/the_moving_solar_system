@@ -280,3 +280,52 @@
 @media (prefers-reduced-motion: reduce) {
   .jupiter-magnetic-panel * { scroll-behavior: auto !important; }
 }
+
+.jm-controls-toggle { display: none; }
+.exploration-screen .jupiter-magnetic-panel { font-size: 1rem; }
+.jm-header, .jm-rail, .jm-phase-group, .jm-candidate-group, .jm-records { gap: 8px; }
+.exploration-screen .jupiter-magnetic-panel button { font-size: 1rem; }
+.exploration-screen .jupiter-magnetic-panel .jm-primary { background: #f2f3ee; color: #171b20; border-color: #f2f3ee; }
+.exploration-screen .jupiter-magnetic-panel .jm-primary:focus-visible { box-shadow: inset 0 0 0 2px #171b20; }
+.jm-guide, .jm-mode, .jm-kicker, .jm-meter dt, .jm-records, .jm-map-caption, .jm-info,
+.jm-candidate-group p, .jm-scene-label, .jm-record small, .jm-photo-meta, .jm-photo-figure figcaption { font-size: .875rem; }
+.jm-guide strong { display: block; margin-bottom: 3px; color: var(--jm-text); }
+.jm-header h2 { font-size: clamp(1.25rem,2.5vw,1.7rem); }
+.jm-header > button { max-width: 100%; }
+@media (max-width: 720px) and (orientation: portrait) {
+  .jm-controls-toggle { display: block; width: 100%; margin-top: 8px; }
+  .jm-layout[data-controls-expanded="false"] > .jm-rail { display: none; }
+  .exploration-screen .jupiter-magnetic-panel { padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+  .jm-header { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 8px; }
+  .jm-header > div { grid-column: 1; }
+  .jm-header .jm-mode { grid-column: 2; grid-row: 1; }
+  .jm-header button { margin: 0; }
+  .jm-header button:last-child { grid-column: span 1; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .jm-layout { grid-template-columns: minmax(0,1fr) clamp(240px,32vw,288px); }
+  .jm-header h2 { font-size: 1.25rem; }
+}
+
+/* Keep the map stationary while students scroll among candidates and controls. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .jupiter-magnetic-panel[data-view="uv"] .jm-layout {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto minmax(105px,29%);
+    gap: 8px;
+    overflow: hidden;
+  }
+  .jupiter-magnetic-panel[data-view="uv"] .jm-layout[data-controls-expanded="false"] { grid-template-rows: minmax(0,1fr) auto; }
+  .jupiter-magnetic-panel[data-view="uv"] .jm-stage { flex: 1; height: auto; min-height: 0; }
+  .jupiter-magnetic-panel[data-view="uv"] .jm-scene { min-height: 0; }
+  .jupiter-magnetic-panel[data-view="uv"] .jm-controls-toggle,
+  .jupiter-magnetic-panel[data-view="uv"] .jm-rail { margin-top: 0; }
+  .jupiter-magnetic-panel[data-view="uv"] .jm-rail { overflow-y: auto; }
+}
+.jm-controls-bar { display: none; }
+@media (max-width: 720px) and (orientation: portrait) {
+  .jm-controls-bar { display: flex; align-items: stretch; gap: 8px; }
+  .jm-controls-bar button { flex: 1; min-width: 0; }
+  .jm-controls-bar .jm-controls-toggle { width: auto; }
+}

@@ -77,7 +77,7 @@ export function startIntro(api) {
     const dur = api.reduceMotion ? 0 : 820;
     const dloop = (now) => {
       const k = dur === 0 ? 1 : Math.min(1, (now - d0) / dur);
-      ditherDrawWave(cv, img, { cell: 4, levels: 4, exposure: 0.82, p: k });
+      if (ready) ditherDrawWave(cv, img, { cell: 4, levels: 4, exposure: 0.82, p: k });
       if (k < 1) {
         raf = requestAnimationFrame(dloop);
       } else {

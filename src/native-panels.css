@@ -1,0 +1,245 @@
+/* General flight chrome. The classroom UI lives in its own host. */
+#ui {
+  --native-panel: var(--panel-surface, #15191f);
+  --native-text: var(--panel-text, #f2f3ee);
+  --native-muted: var(--panel-muted, #c3c9ce);
+  --native-stroke: #68747d;
+  --native-gap: 8px;
+  --native-edge: max(14px, env(safe-area-inset-right));
+  --native-top: calc(68px + env(safe-area-inset-top));
+  --native-tool-width: 156px;
+}
+#intro .native-entries {display:grid; gap:10px; max-width:360px; margin:30px auto 0}
+#intro .native-entries button {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:3px; margin:0; padding:15px 20px; min-width:200px; border-radius:10px;
+  text-align:left; letter-spacing:0; line-height:1.45;
+}
+#intro .native-entries button[hidden] {display:none}
+#intro .native-entries strong {font:700 18px/1.5 var(--mono)}
+#intro .native-entries span {font:400 14px/1.5 var(--mono)}
+#intro #intro-exploration {background:#15191f; color:#f2f3ee; border-color:#73808b}
+#ui .topbar {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; height:auto;
+  min-height:60px; padding:calc(4px + env(safe-area-inset-top)) var(--native-edge) 4px max(14px, env(safe-area-inset-left));
+  background:rgba(13,16,20,.96); border-bottom:1px solid #404951; z-index:19;
+}
+#ui .topbar .brand {display:flex; align-items:center; gap:8px; min-width:0; color:var(--native-muted); font-size:16px; letter-spacing:0}
+#ui .topbar .brand-en {display:inline; letter-spacing:0; font:inherit}
+#ui #native-breadcrumb {color:var(--native-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#ui .topbar nav {display:flex; gap:6px; align-items:center}
+#ui .topbar nav button, #ui #native-menu summary, #ui #native-rail button, #ui .native-card-actions button,
+#ui .native-sheet-head button, #ui #native-card-fold {
+  display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; height:auto;
+  padding:5px 10px; font:500 16px/1.28 var(--mono); letter-spacing:0; color:var(--native-text);
+  border:1px solid var(--native-stroke); border-radius:7px; background:var(--native-panel); text-decoration:none;
+}
+#ui .topbar nav button:hover, #ui #native-menu summary:hover, #ui #native-rail button:hover,
+#ui .native-card-actions button:hover, #ui .native-sheet-head button:hover {background:#29333b}
+#ui button:focus-visible, #ui summary:focus-visible, #ui a:focus-visible, #ui select:focus-visible, #ui input:focus-visible {
+  outline:2px solid #fff5ca; outline-offset:2px; box-shadow:inset 0 0 0 2px #263642
+}
+#ui .topbar nav [hidden], #ui #native-rail [hidden], #ui .native-card-actions [hidden], #ui #flight-course[hidden], #ui #flight-observe[hidden] {display:none}
+#ui #native-menu {position:relative}
+#ui #native-menu summary {cursor:pointer; list-style:none}
+#ui #native-menu summary::-webkit-details-marker {display:none}
+#ui #native-menu .native-menu-items {position:absolute; top:calc(100% + 5px); right:0; z-index:23;
+  display:grid; width:max-content; min-width:150px; padding:6px; gap:4px; border:1px solid var(--native-stroke); background:var(--native-panel); border-radius:9px;}
+#ui #native-menu:not([open]) .native-menu-items {display:none}
+#ui #native-menu .native-menu-items button {justify-content:flex-start; border-color:transparent; position:static; transform:none}
+#ui #native-rail {position:fixed; right:var(--native-edge); top:var(--native-top); z-index:8;
+  display:flex; flex-direction:column; align-items:stretch; width:var(--native-tool-width); gap:var(--native-gap)}
+#ui #native-rail #ship-views, #ui #native-rail #wind-toolbar-row {
+  display:flex; position:relative; inset:auto; align-items:stretch; flex-direction:column; width:100%; padding:0; gap:0;
+}
+#ui #native-rail #ship-views[hidden] {display:none}
+#ui #native-rail #ship-view-toggle {display:flex; justify-content:space-between; gap:6px;}
+#ui #native-rail #ship-view-toggle b {font-size:14px; font-weight:500; color:var(--native-muted)}
+#ui #native-rail #wind-toggle {width:100%; white-space:normal}
+#ui #native-rail #ship-view-choices {
+  display:none; position:absolute; top:0; right:calc(100% + var(--native-gap)); padding:6px; width:145px;
+  border:1px solid var(--native-stroke); background:var(--native-panel); border-radius:8px; gap:4px;
+}
+#ui #native-rail #ship-view-toggle[aria-expanded="true"] + #ship-view-choices {display:flex; flex-direction:column}
+#ui #native-rail #ship-view-choices button {justify-content:flex-start; gap:8px}
+#ui #native-rail #ship-view-choices button[aria-pressed="true"], #ui .native-card-actions .native-primary {
+  background:var(--native-text); color:#171b20; font-weight:700; border-color:var(--native-text);
+}
+#ui #native-rail #cockpit-zoom {display:none; position:absolute; top:198px; right:calc(100% + var(--native-gap));
+  width:145px; flex-direction:row; justify-content:center; gap:0; padding:3px; background:var(--native-panel)}
+#ui #native-rail #ship-view-toggle[aria-expanded="true"] ~ #cockpit-zoom:not([hidden]) {display:flex}
+#ui #native-rail #cockpit-zoom button {padding:0 3px; font-size:16px; flex:1; border:0}
+#ui #native-rail #wind-toggle[aria-pressed="true"] {color:#dff4ff; border-color:#8ec6de; background:#20313b}
+#ui .native-sheet-head {display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+#ui .native-sheet-head h2 {font-size:20px; line-height:1.3; margin:0}
+#ui #selector, #ui #time-toolbar, #ui #panel, #ui #kbd-help {
+  color:var(--native-text); background:var(--native-panel); border:1px solid var(--native-stroke); border-radius:12px; pointer-events:auto;
+}
+#ui #selector:not(.hidden) {
+  position:fixed; inset:var(--native-top) auto auto max(14px, env(safe-area-inset-left)); z-index:18;
+  width:min(330px, calc(100vw - 28px)); max-height:calc(100dvh - var(--native-top) - 20px);
+  overflow:auto; padding:12px; overscroll-behavior:contain;
+}
+#ui #selector .stepper {justify-content:space-between; padding:0; margin:4px 0; border:0}
+#ui #selector #planet-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; overflow:visible;}
+#ui #selector .group {display:block; grid-column:1/-1; font-size:14px; color:var(--native-muted); letter-spacing:0}
+#ui #selector #planet-list button {font-size:16px; min-width:44px; min-height:44px; padding:6px; color:var(--native-muted); letter-spacing:0; white-space:normal; align-items:center}
+#ui #selector #planet-list .no {display:none}
+#ui #selector #planet-list button.on {color:var(--native-text); border:1px solid #8ca1a8; border-radius:7px; background:#243337}
+#ui #time-toolbar {display:none}
+body.flight-tools-open #ui #time-toolbar {
+  display:block; z-index:20; top:var(--native-top); right:var(--native-edge); left:auto; bottom:auto; transform:none;
+  width:min(340px, calc(100vw - 28px)); max-width:100%; max-height:calc(100dvh - var(--native-top) - 12px);
+  overflow:auto; padding:14px; overscroll-behavior:contain;
+}
+#ui #time-toolbar .tb-group {display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+#ui #time-toolbar .tb, #ui .native-options button {min-height:44px; min-width:44px; font-size:16px; letter-spacing:0; justify-content:center;
+  padding:4px 8px; border:1px solid var(--native-stroke); border-radius:7px; color:var(--native-text);}
+#ui #time-toolbar .spd {grid-column:1/-1; display:grid; grid-template-columns:auto 1fr; padding:8px 10px}
+#ui #time-toolbar .spd input {grid-column:1/-1; width:100%}
+#ui #time-toolbar output {text-align:right}
+#ui:has(#ship-views:not([hidden])) .caption, #ui .caption {
+  left:max(16px,env(safe-area-inset-left)); right:auto; bottom:max(20px,env(safe-area-inset-bottom)); width:max-content;
+  max-width:min(430px,calc(100vw - 220px)); background:rgba(21,25,31,.96); border:1px solid #56636e;
+  border-radius:12px; display:block; padding:11px 13px; pointer-events:auto;
+}
+#ui .caption .caption-index, #ui .caption .caption-dia {display:none}
+#ui .caption h1 {font-size:22px; line-height:1.2; letter-spacing:0}
+#ui .caption .tag {font-size:14px; letter-spacing:0;}
+#ui .caption p {font-size:14px; line-height:1.35; letter-spacing:0; margin:6px 0; color:var(--native-muted)}
+#ui .caption .name-row {align-items:center; gap:7px}
+#ui .caption .native-card-actions {display:flex; flex-wrap:wrap; gap:4px; margin-top:6px}
+#ui .native-card-actions button {font-size:14px; white-space:normal; padding:5px 8px}
+#ui #flight-course:not([hidden]) {position:fixed; display:flex; align-items:center; bottom:max(20px,env(safe-area-inset-bottom));
+  top:auto; right:var(--native-edge); left:auto; background:none; border:0; z-index:7; pointer-events:none;}
+#ui #flight-course .flight-course-readout {min-height:0; padding:4px 6px; border-radius:5px;
+  color:var(--native-muted); background:#10171dd9; font:14px/1.4 var(--mono)}
+#ui #flight-observe {min-width:44px; min-height:44px; border-radius:6px; background:var(--native-panel); border:1px solid var(--native-stroke); color:var(--native-text); padding:4px 8px}
+#ui #panel {top:var(--native-top); right:calc(var(--native-edge) + var(--native-tool-width) + 10px); bottom:auto;
+  width:min(400px,calc(100vw - var(--native-tool-width) - 40px)); max-height:calc(100dvh - var(--native-top) - 14px); z-index:18}
+#ui #panel .panel-head {padding:8px 14px;}
+#ui #panel .panel-head h2, #ui #kbd-help h3 {font:600 20px/1.3 var(--mono); letter-spacing:0}
+#ui #panel-body {padding:8px 16px 16px; overscroll-behavior:contain}
+#ui #panel-body button, #ui #panel-body summary, #ui #panel-body select, #ui #panel-body input {
+  min-width:44px; min-height:44px; font-size:16px; letter-spacing:0
+}
+#ui #panel-body summary {align-content:center}
+#ui #panel-body :is(p,li,.hlbtn b,#solar-title,#pluto-title) {font-size:16px; letter-spacing:0}
+#ui #panel-body :is(.kv,.hlbtn span,.solar-note,.pluto-note) {font-size:14px; letter-spacing:0; color:var(--native-muted)}
+#ui #panel-body h3 {margin:12px 0 8px; color:var(--native-text); font-size:16px; letter-spacing:0}
+#ui .native-options {display:flex; flex-wrap:wrap; gap:6px}
+#ui #kbd-help {top:var(--native-top); right:var(--native-edge); max-width:calc(100vw - 24px); max-height:calc(100dvh - var(--native-top) - 14px)}
+#ui #kbd-help p {font-size:14px; color:var(--native-muted)}
+#ui #obslog {bottom:62px; max-width:calc(100vw - 470px)}
+#ui #load-error {top:var(--native-top); z-index:22; max-width:min(500px,calc(100vw - 24px)); background:#302227; padding:8px; border-radius:8px}
+#ui #load-status {top:var(--native-top); max-width:calc(100vw - var(--native-tool-width) - 52px)}
+#ui:has(#selector:not(.hidden),#panel.open,#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #flight-controls {display:none}
+#ui:has(#selector:not(.hidden),#kbd-help.show,#native-menu[open]) .caption {visibility:hidden}
+body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #ui #native-rail {display:none}
+#ui #wind-controls {max-height:calc(100dvh - var(--native-top) - 12px); overflow:auto; overscroll-behavior:contain; pointer-events:auto}
+#ui #wind-controls .wind-button {font-size:14px}
+body.survey-active #ui {visibility:hidden}
+@media (max-width:720px), (max-height:500px) {
+  #ui {--native-edge:max(8px,env(safe-area-inset-right)); --native-top:calc(58px + env(safe-area-inset-top)); --native-tool-width:118px; --native-gap:4px}
+  #ui .topbar {min-height:52px; padding-left:max(8px,env(safe-area-inset-left)); gap:3px}
+  #ui .topbar .brand {font-size:14px; gap:4px}
+  #ui .topbar .brand-mark {display:none}
+  #ui .topbar nav {gap:3px}
+  #ui .topbar nav button, #ui .topbar #native-menu summary {padding:4px 6px; font-size:14px;}
+  #ui .topbar #audio-toggle span {display:none}
+  #ui .topbar #audio-toggle {display:flex; padding:4px}
+  #ui #native-rail button {font-size:14px; padding:4px 6px}
+  #ui #native-rail #ship-view-toggle {gap:4px}
+  #ui #native-rail #ship-view-choices, #ui #native-rail #cockpit-zoom {width:143px}
+  #ui #selector:not(.hidden), #ui #panel, #ui #kbd-help, body.flight-tools-open #ui #time-toolbar {
+    inset:auto 0 0; top:auto; left:0; right:0; bottom:0; width:100%; max-width:100%; max-height:65dvh;
+    border-radius:12px 12px 0 0; padding-bottom:max(12px,env(safe-area-inset-bottom)); z-index:21;
+  }
+  #ui #selector:not(.hidden) {display:flex; flex-direction:column; overflow:hidden}
+  #ui #selector #planet-list {overflow:auto; padding:4px; overscroll-behavior:contain}
+  #ui .native-sheet-head {flex:none}
+  #ui:has(#panel.open) #native-rail, #ui:has(#kbd-help.show) #native-rail, #ui:has(#selector:not(.hidden)) #native-rail {visibility:hidden}
+  #ui:has(#ship-views:not([hidden])) .caption, #ui .caption {
+    left:max(8px,env(safe-area-inset-left)); right:8px; bottom:max(12px,env(safe-area-inset-bottom));
+    max-width:calc(100vw - 16px); width:fit-content; padding:7px 9px;
+  }
+  body.piloting #ui:has(#ship-views:not([hidden])) .caption {bottom:calc(152px + env(safe-area-inset-bottom))}
+  #ui .caption .name-row {gap:6px}
+  #ui .caption h1 {font-size:20px}
+  #ui .caption .tag {font-size:13px}
+  #ui .caption p {margin:4px 0}
+  #ui .caption .native-card-actions {gap:4px; margin-top:3px}
+  #ui .native-card-actions button {padding:4px 6px}
+  #ui #flight-course:not([hidden]) {bottom:calc(106px + env(safe-area-inset-bottom)); flex-wrap:wrap; max-width:calc(100vw - 154px); justify-content:flex-end}
+  #ui #wind-controls {max-height:38dvh; padding:4px; border-radius:6px; background:#15191feb;}
+  body.wind-scan-on:not(.wind-overview):not(.wind-magnetosphere) #ui #wind-controls {width:calc(100vw - var(--native-tool-width) - 22px) !important; left:6px !important}
+  #ui #wind-controls .wind-button {font-size:14px}
+  body.wind-scan-on #ui .caption, #ui:has(#panel.open) .caption {visibility:hidden}
+  #ui #flight-pad {left:max(8px,env(safe-area-inset-left))}
+  #ui .flight-marker-lane {inset:calc(68px + env(safe-area-inset-top)) calc(var(--native-tool-width) + 18px) min(41dvh,240px) 14px}
+  #ui #obslog {display:none}
+  #ui #native-rail #exploration-open {font-size:14px}
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #ui {--native-tool-width:130px}
+  #ui:has(#ship-views:not([hidden])) .caption, body.piloting #ui:has(#ship-views:not([hidden])) .caption {
+    left:calc(145px + env(safe-area-inset-left)); right:auto; bottom:max(8px,env(safe-area-inset-bottom));
+    width:fit-content; max-width:calc(100vw - 300px);}
+  #ui .caption p {display:none}
+  #ui #selector:not(.hidden), #ui #panel, #ui #kbd-help, body.flight-tools-open #ui #time-toolbar {
+    left:auto; right:0; bottom:0; top:0; max-height:100dvh; width:min(330px,50vw); overflow:auto; z-index:22
+  }
+  #ui #selector:not(.hidden) {overflow:hidden}
+  #ui .flight-marker-lane {bottom:80px}
+}
+@media (min-width:721px) and (min-height:501px) and (pointer:coarse) {
+  body.piloting #ui:has(#ship-views:not([hidden])) .caption {bottom:calc(154px + env(safe-area-inset-bottom))}
+  #ui #flight-course:not([hidden]) {bottom:calc(114px + env(safe-area-inset-bottom))}
+}
+@media (max-width:400px) {
+  #intro .intro-center {padding:20px 12px; width:100%}
+  #intro .native-entries {max-width:275px}
+  #ui .topbar .brand-en {font-size:13px}
+}
+#ui #panel {width:min(384px,calc(100vw - var(--native-tool-width) - 40px))}
+#ui:has(#ship-views:not([hidden])) #obslog {bottom:68px}
+#ui #panel .panel-head h2, #ui .native-sheet-head h2 {min-width:0; overflow-wrap:anywhere; margin-right:auto}
+#ui .native-sheet-sizes {display:none}
+@media (max-width:1023px) and (min-height:481px), (max-width:720px) and (orientation:portrait) {
+  #ui {--native-tool-width:76px; --native-edge:max(8px,env(safe-area-inset-right)); --native-gap:8px}
+  #ui #native-rail :is(#ship-view-toggle,#wind-toggle,#exploration-open) {display:flex; flex-direction:column; gap:1px; font-size:14px; line-height:1.2; padding:4px 5px; white-space:normal; word-break:keep-all; text-wrap:balance}
+  #ui #native-rail #ship-view-toggle i {display:none}
+  #ui #selector:not(.hidden), #ui #panel, #ui #kbd-help, body.flight-tools-open #ui #time-toolbar {
+    top:auto; left:0; right:0; bottom:0; width:100%; max-width:none;
+    height:42dvh; max-height:75dvh; min-height:56px; margin:0; border-radius:12px 12px 0 0; transform:none;
+    padding-bottom:max(4px,env(safe-area-inset-bottom)); z-index:21; overflow:auto;
+  }
+  #ui #selector:not(.hidden), #ui #panel {overflow:hidden; display:flex; flex-direction:column}
+  #ui #selector #planet-list {overflow:auto; overscroll-behavior:contain}
+  #ui .native-sheet-sizes {display:flex; align-items:center; gap:4px}
+  #ui .native-sheet-sizes button {font-size:14px; min-height:44px; min-width:44px; padding:3px 6px; flex:0 0 auto}
+  #ui :is(.panel-head,.native-sheet-head) {gap:5px; padding:4px 8px; margin:0; flex:0 0 auto}
+  #ui #selector .native-sheet-head {padding:0}
+  #ui :is(#panel,#selector,#time-toolbar,#kbd-help)[data-size="expanded"]:not([hidden]) {height:75dvh}
+  #ui :is(#panel,#selector,#time-toolbar,#kbd-help)[data-size="collapsed"]:not([hidden]) {height:auto; min-height:56px; max-height:75dvh}
+  #ui [data-size="collapsed"] > :not(.panel-head,.native-sheet-head,header) {display:none}
+  #ui .native-sheet-head h2,#ui #panel .panel-head h2 {font-size:17px}
+}
+@media (max-height:480px) and (orientation:landscape) {
+  #ui {--native-tool-width:100px; --native-gap:8px}
+  #ui #native-rail button {white-space:normal; word-break:keep-all; font-size:14px}
+  #ui #selector:not(.hidden), #ui #panel, #ui #kbd-help, body.flight-tools-open #ui #time-toolbar {
+    left:auto; right:calc(var(--native-edge) + var(--native-tool-width) + 8px); top:var(--native-top); bottom:8px;
+    width:clamp(240px,34vw,288px); height:auto; max-height:calc(100dvh - var(--native-top) - 8px); overflow:auto;
+    z-index:18; border-radius:10px;
+  }
+  #ui #panel, #ui #selector:not(.hidden) {overflow:hidden}
+}
+#ui #panel[hidden], #ui #kbd-help[hidden], #ui #native-rail #exploration-open[hidden], #ui #native-rail #ship-views[hidden] {display:none}
+#ui #native-card-fold {display:none}
+@media (max-width:1023px), (max-height:480px) {
+  #ui #native-card-fold {display:inline-flex; min-height:44px; min-width:44px; padding:4px 6px; margin-left:auto; border:0; background:none; font-size:14px; color:var(--native-muted)}
+  #ui .native-card-folded .native-card-actions, #ui .native-card-folded p {display:none}
+  #ui .native-card-folded .name-row {flex-wrap:nowrap}
+  #ui .native-card-folded h1 {white-space:nowrap}
+}

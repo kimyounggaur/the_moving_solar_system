@@ -22,7 +22,7 @@ export function createEuropaObservation({body,jupiter,radius,hostRadius,camera,c
   root.innerHTML=`
     <div id="europa-actions" role="group" aria-label="유로파 관측 조작">
       <button type="button" id="europa-route" aria-pressed="false">균열 경로 재생</button>
-      <button type="button" id="europa-hypothesis-toggle" aria-pressed="false" aria-describedby="europa-hypothesis-explanation">가설 보기 OFF</button>
+      <button type="button" id="europa-hypothesis-toggle" aria-pressed="false" aria-describedby="europa-hypothesis-explanation">가설 보기 · 꺼짐</button>
       <button type="button" id="europa-replay" aria-pressed="false" hidden>가능한 분출 재현</button>
       <button type="button" id="europa-facts" aria-expanded="false" aria-controls="europa-facts-panel">관측 근거</button>
       <button type="button" id="europa-exit">관측 종료</button>
@@ -71,7 +71,7 @@ export function createEuropaObservation({body,jupiter,radius,hostRadius,camera,c
       routeState==='complete'?'균열 다시 보기':'균열 경로 재생');
     routeButton.setAttribute('aria-pressed',String(routeState==='running'));
     hypothesisButton.setAttribute('aria-pressed',String(hypothesis.enabled));
-    changeText(hypothesisButton,`가설 보기 ${hypothesis.enabled?'ON':'OFF'}`);
+    changeText(hypothesisButton,`가설 보기 · ${hypothesis.enabled?'켜짐':'꺼짐'}`);
     replayButton.hidden=!hypothesis.enabled;
     caption.hidden=!hypothesis.enabled;
     root.dataset.hypothesis=String(hypothesis.enabled);
@@ -98,12 +98,8 @@ export function createEuropaObservation({body,jupiter,radius,hostRadius,camera,c
   function layout(){
     const w=innerWidth,h=innerHeight,margin=10;
     const header=visibleRect(document.querySelector('.topbar'));
-    // Reserve the view selector even during the panel-close visibility transition.
-    // Its fixed box remains real; relying on transient CSS visibility can place
-    // the first action over the toggle on a reduced-motion phone.
-    const menuEl=document.getElementById('ship-views');
-    const menu=menuEl && !menuEl.hidden && getComputedStyle(menuEl).display!=='none'
-      ? menuEl.getBoundingClientRect() : null;
+    const rail=document.getElementById('native-rail');
+    const menu=visibleRect(rail);
     const list=visibleRect(document.getElementById('selector'));
     const toolbar=visibleRect(document.getElementById('time-toolbar'));
     const panelEl=document.getElementById('panel');

@@ -16,7 +16,12 @@ const recordsInSession = new Map<string, Observation>();
 const pendingRecords = new Set<string>();
 const conclusionsInSession = new Map<string, MissionConclusion>();
 const pendingConclusions = new Set<string>();
+const unavailableReads = new Set<string>();
 const dbName = 'solar-exploration';
+
+export function journalReadUnavailable(): boolean {
+  return unavailableReads.size > 0;
+}
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -61,7 +66,10 @@ async function listRows<T extends { id: string }>(store: string, cache: Map<stri
       read.onsuccess = () => receive(read.result);
     });
     for (const row of saved) if (!pending.has(row.id)) cache.set(row.id, row);
-  } catch { /* Session records remain available with browser storage disabled. */ }
+    unavailableReads.delete(store);
+  } catch {
+    unavailableReads.add(store);
+  }
   return Array.from(cache.values());
 }
 

@@ -12,6 +12,11 @@ import './titanRain.css';
 
 type Props = {
   onExit: () => void;
+  onOpenJournal?: (comparisonId: string) => void;
+  journalOpen?: boolean;
+  returnLabel?: string;
+  initialComparisonId?: string;
+  resumeChannel?: { channel: Channel; key: number };
   onJournal: (comparisonId:string) => void;
   onSave: (data:TitanRainMeasurement,id:string) => Promise<{persistent:boolean}>;
   onLink: (id:string,sourceId:string) => Promise<{persistent:boolean}>;
@@ -130,14 +135,14 @@ function CycleDiagram({titan,step}:{titan:boolean;step:CycleId}) {
   </figure>;
 }
 
-export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,reducedMotion,forceFallback}:Props) {
+export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,reducedMotion,forceFallback,onOpenJournal,journalOpen=false,returnLabel='탐사 장비로 돌아가기',initialComparisonId,resumeChannel}:Props) {
   const dialog=useRef<HTMLElement>(null);
   const heading=useRef<HTMLHeadingElement>(null);
   const host=useRef<HTMLDivElement>(null);
   const renderer=useRef<ReturnType<typeof createTitanRainRenderer>|null>(null);
   const mounted=useRef(false);
   const busyRef=useRef(false);
-  const [view,setView]=useState<View>('descent');
+  const [view,setView]=useState<View>(initialComparisonId ? 'basin' : 'descent');
   const [afterEarth,setAfterEarth]=useState<Scene>('descent');
   const [afterBasin,setAfterBasin]=useState<'descent'|'shore'>('descent');
   const [mode,setMode]=useState<TitanRenderMode>(forceFallback?'2d':'webgl');
@@ -145,14 +150,18 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
   const [rain,setRain]=useState(0);
   const [playing,setPlaying]=useState<Playback>('none');
   const playback=useRef<Playback>('none');
-  const visitedBasin=useRef(false);
+  const visitedBasin=useRef(Boolean(initialComparisonId));
   const clocks=useRef({descent:0,rain:0});
-  const [channel,setChannel]=useState<Channel>('optical');
+  const [channel,setChannel]=useState<Channel>(() => {
+    if (!initialComparisonId) return 'optical';
+    const group = records.map(titanRecord).filter(record => record?.comparisonId === initialComparisonId);
+    return group.some(record => record?.channel === 'optical') ? 'radar' : 'optical';
+  });
   const [path,setPath]=useState<TitanPointId[]>([]);
   const [radar,setRadar]=useState<RadarPoint[]>([]);
   const [selected,setSelected]=useState<TitanPointId>();
   const [markers,setMarkers]=useState<Marker[]>([]);
-  const [comparisonId,setComparisonId]=useState(newComparison);
+  const [comparisonId,setComparisonId]=useState(() => initialComparisonId ?? newComparison());
   const [local,setLocal]=useState<Pair>({});
   const [busy,setBusy]=useState(false);
   const [step,setStep]=useState<CycleId>('evaporation');
@@ -162,6 +171,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
   const [pebbles,setPebbles]=useState(false);
   const [collapsed,setCollapsed]=useState(false);
   const railRef=useRef<HTMLElement>(null);
+  const compositionTrigger=useRef<HTMLButtonElement>(null);
   const samples=useMemo(()=>titanRadarSamples(),[]);
   const currentPair=useMemo(()=>{
     const found:Pair={...local};
@@ -264,7 +274,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
     return()=>{renderer.current=null;instance.dispose();};
   },[forceFallback]);
   useLayoutEffect(()=>{
-    if(view==='earth')return;
+    if(view==='earth' || journalOpen)return;
     renderer.current?.render({
       view,
       descentTimeSec:descent,
@@ -275,10 +285,10 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
       tracedPath:channel==='optical'&&view==='basin'?existingPath:[],
     });
     refreshMarkers();
-  },[view,descent,rain,channel,playing,mode,selected,existingPath]);
+  },[view,descent,rain,channel,playing,mode,selected,existingPath,journalOpen]);
 
   useEffect(()=>{
-    if(playing==='none')return;
+    if(playing==='none'||journalOpen)return;
     let frame=0;
     let last:number|null=null;
     const tick=(now:number)=>{
@@ -298,7 +308,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
     };
     frame=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(frame);
-  },[playing]);
+  },[playing,journalOpen]);
   useEffect(()=>{
     function hidden(){if(document.hidden)pause();}
     document.addEventListener('visibilitychange',hidden);
@@ -327,7 +337,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
   function back(){
     if(busyRef.current)return;
     pause();
-    if(composition){setComposition(false);return;}
+    if(composition){closeComposition();return;}
     if(view==='earth')setView(afterEarth);
     else if(view==='basin')setView(afterBasin);
     else jumpDescent(0);
@@ -339,7 +349,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
   }
   function journal(){
     if(!bothStored||busyRef.current)return;
-    pause();onJournal(comparisonId);
+    onJournal(comparisonId);
   }
   function changeChannel(next:Channel){
     if(busyRef.current)return;
@@ -458,20 +468,41 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
     setView('basin');
     message(id?'이전 묶음을 이어서 비교합니다.':'새 비교를 시작했어요.');
   }
-  function showComposition(){
+  function showComposition(event: MouseEvent<HTMLButtonElement>){
     if(busyRef.current)return;
-    setComposition(true);
+    compositionTrigger.current=event.currentTarget;
+    setComposition(open => !open);
   }
+  function closeComposition(){
+    setComposition(false);
+    requestAnimationFrame(()=>compositionTrigger.current?.focus({preventScroll:true}));
+  }
+
+  const applyResume = useEffectEvent((requested: Channel) => {
+    pause();
+    if(view==='descent'||view==='shore')setAfterBasin(view);
+    visitedBasin.current=true;
+    setView('basin');setChannel(requested);setCollapsed(false);setComposition(false);
+    message(requested==='radar'?'같은 유역에서 호수와 고지의 레이더 신호를 살펴보세요.':'같은 유역에서 상류부터 호수까지 물길을 살펴보세요.');
+    heading.current?.focus({preventScroll:true});
+  });
+  const lastResumeKey = useRef<number|undefined>(undefined);
+  useLayoutEffect(()=>{
+    if(!journalOpen && resumeChannel && resumeChannel.key!==lastResumeKey.current){
+      lastResumeKey.current=resumeChannel.key;applyResume(resumeChannel.channel);
+    }
+  },[journalOpen,resumeChannel]);
 
   const closeInner=useEffectEvent(()=>{
     if(busyRef.current)return;
-    if(composition){setComposition(false);return;}
+    if(composition){closeComposition();return;}
     const details=[...(dialog.current?.querySelectorAll<HTMLDetailsElement>('details[open]')??[])].filter(el=>el.getClientRects().length);
     const last=details.at(-1);
     if(last){last.open=false;last.querySelector('summary')?.focus();return;}
     if(view==='basin'||view==='earth')back();else exit();
   });
   useLayoutEffect(()=>{
+    if(journalOpen)return;
     const trap=(event:KeyboardEvent)=>{
       if(!dialog.current||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return;
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeInner();return;}
@@ -488,7 +519,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
     };
     document.addEventListener('keydown',trap,true);
     return()=>document.removeEventListener('keydown',trap,true);
-  },[]);
+  },[journalOpen]);
   const previousView=useRef<View>(view);
   useLayoutEffect(()=>{
     if(previousView.current!==view){
@@ -504,7 +535,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
     // the current focus. Keep an already focused visible control undisturbed.
     const active=document.activeElement as HTMLElement|null;
     const root=dialog.current;
-    if(!root||!document.hasFocus())return;
+    if(journalOpen||!root||!document.hasFocus())return;
     if(!active||!root.contains(active)||active.matches(':disabled')||
         active.closest('[hidden],[inert]')||!active.getClientRects().length)heading.current?.focus({preventScroll:true});
   });
@@ -517,19 +548,36 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
     </div>;
   };
 
+  function nextAction(){
+    if(view==='descent')return 'descent';
+    if(view==='shore')return rain===TITAN_EVENT_SECONDS?'basin':'rain';
+    if(view==='earth' || bothStored){
+      if(currentPair.radar?.linked && bothStored)return 'journal';
+      if(!composition)return 'source';
+      if(!currentPair.radar)return 'return-radar';
+      return currentPair.radar.linked ? 'return-basin':'link';
+    }
+    if(currentPair[channel])return channel==='optical'?'radar':'optical';
+    if(channel==='radar' && existingSamples.length===2)return 'save-radar';
+    if(channel==='optical' && isTitanPath(path))return 'save-optical';
+    return null;
+  }
+  const next=nextAction();
+  const primary=(action:string)=>next===action?'tr-primary':undefined;
   const viewTitle=view==='earth'?'지구와 나란히':view==='basin'?'유역 비교':view==='shore'?'호숫가':stageInfo.label;
 
-  return <section ref={dialog} className="titan-rain-panel" role="dialog" aria-modal="true" aria-labelledby="titan-rain-title"
+  return <section ref={dialog} className="titan-rain-panel" role="dialog" inert={journalOpen} aria-hidden={journalOpen||undefined} aria-modal="true" aria-labelledby="titan-rain-title"
       data-testid="titan-rain-panel" data-view={view} data-channel={channel} data-render-mode={mode} data-descent-time={descent.toFixed(3)}
-      data-event-time={(view==='basin'?TITAN_COMPARE_TIME:rain).toFixed(3)} data-playing={playing} data-comparison-id={comparisonId}>
+      data-event-time={(view==='basin'?TITAN_COMPARE_TIME:rain).toFixed(3)} data-playing={journalOpen?'none':playing} data-comparison-id={comparisonId}>
     <header className="tr-header">
       <div><h2 ref={heading} id="titan-rain-title" tabIndex={-1}>타이탄 <span> / {viewTitle}</span></h2><p>여러 지역의 관측을 한 경로로 구성한 교육용 장면입니다.</p></div>
       <span className="tr-mode">{mode==='text'?'텍스트 관측':mode==='2d'?'간소화 보기':'3D 관측'}</span>
-      <button type="button" data-testid="titan-exit" disabled={busy} onClick={exit}>비행으로 돌아가기</button>
+      {onOpenJournal && <button type="button" data-testid="titan-open-journal" disabled={busy} onClick={()=>onOpenJournal(comparisonId)}>관측일지</button>}
+      <button type="button" data-testid="titan-exit" disabled={busy} onClick={exit}>{returnLabel}</button>
     </header>
     <div className={'tr-observation'+(collapsed?' tr-collapsed':'')} hidden={view==='earth'}>
       <div className={'tr-main'+(view==='basin'?' tr-basin-main':'')}>
-        <div ref={host} className="tr-scene" data-testid="titan-scene" onClick={pointOnScene}
+        <div ref={host} className="tr-scene" role="group" aria-label={viewTitle+' · 타이탄 교육 재현'} data-testid="titan-scene" onClick={pointOnScene}
           {...Object.fromEntries(markers.map(m=>['data-point-'+m.id.toLowerCase(),m.x+','+m.y]))}>
           {mode==='text'&&<div className="tr-text-scene" data-testid="titan-text-scene">
             <strong>{viewTitle}</strong><p>{view==='basin'?(channel==='optical'?'두 상류는 합류점에서 만나 본류를 이루고 하구에서 호수로 이어져요.':'호수 안쪽과 거친 고지에서 반사된 신호를 비교해 보세요.'):view==='shore'?rainCaption(rain):stageInfo.caption}</p>
@@ -559,7 +607,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
             <input id="tr-descent" data-testid="titan-descent-time" type="range" min={0} max={TITAN_DESCENT_SECONDS} step={.1} value={descent}
               disabled={busy} onChange={event=>jumpDescent(Number(event.currentTarget.value))}/>
           </div>
-          <button data-testid="titan-descent-start" className="tr-primary" onClick={toggleDescent} disabled={busy}>{playing==='descent'?'일시정지':reducedMotion?'다음 지점':'강하 시작'}</button>
+          <button data-testid="titan-descent-start" className={primary('descent')} onClick={toggleDescent} disabled={busy}>{playing==='descent'?'강하 일시정지':reducedMotion?'다음 강하 지점':'안개 아래로 내려가기'}</button>
           <div className="tr-action-set" aria-label="강하 지점">
             {DESCENT_STOPS.map(stop=><button type="button" key={stop.id} data-testid={'titan-descent-'+stop.id} aria-pressed={stage===stop.id} disabled={busy} onClick={()=>jumpDescent(stop.time)}>{stop.label}</button>)}
           </div>
@@ -567,7 +615,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
         </>}
         {view==='shore'&&<>
           <button className="tr-primary" data-testid="titan-rain-start" type="button" disabled={busy} onClick={toggleRain}>
-            {playing==='rain'?'일시정지':rain===0?'메테인 비 재현':rain===TITAN_EVENT_SECONDS?'다시 재생':reducedMotion?'다음 시점':'이어서 재생'}
+            {playing==='rain'?'메테인 비 일시정지':rain===0?'메테인 비 재현':rain===TITAN_EVENT_SECONDS?'메테인 비 다시 재생':reducedMotion?'강우의 다음 시점':'메테인 비 이어서 재생'}
           </button>
           <div className="tr-range">
             <label htmlFor="tr-rain-time">강우 재현 <output>{rain.toFixed(1)}초</output></label>
@@ -583,7 +631,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
         </>}
         {view==='basin'&&<>
           <div className="tr-action-set" aria-label="관측 채널">
-            {(['optical','radar'] as const).map(value=><button type="button" key={value} data-testid={'titan-channel-'+value} disabled={busy}
+            {(['optical','radar'] as const).map(value=><button type="button" key={value} data-testid={'titan-channel-'+value} className={primary(value)} disabled={busy}
                 aria-pressed={channel===value} onClick={()=>changeChannel(value)}>{value==='optical'?'광학':'레이더'}</button>)}
           </div>
           {channel==='optical'?<>
@@ -597,7 +645,7 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
             </div>
             <button type="button" data-testid="titan-reset-path" disabled={busy||Boolean(currentPair.optical)||path.length===0}
               onClick={()=>{setPath([]);setSelected(undefined);message('물길을 처음부터 짚어 보세요.');}}>경로 다시 짚기</button>
-            <button type="button" data-testid="titan-save-optical" className="tr-primary" disabled={busy||Boolean(currentPair.optical)||!isTitanPath(path)}
+            <button type="button" data-testid="titan-save-optical" className={primary('save-optical')} disabled={busy||Boolean(currentPair.optical)||!isTitanPath(path)}
               onClick={()=>void runSave('optical')}>광학 경로 기록</button>
           </>:<>
             <p className="tr-instructions">호수와 고지를 눌러 되돌아온 신호를 비교하세요.</p>
@@ -609,25 +657,25 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
               </div>)}
             </div>
             <p className="tr-instructions">매끈한 호수 표면은 레이더파를 다른 방향으로 보내 신호가 약할 수 있어요. 어두운 지형의 성분은 분광 자료에서도 확인해야 해요.</p>
-            <button type="button" data-testid="titan-save-radar" className="tr-primary" disabled={busy||Boolean(currentPair.radar)||radar.length!==2}
+            <button type="button" data-testid="titan-save-radar" className={primary('save-radar')} disabled={busy||Boolean(currentPair.radar)||radar.length!==2}
               onClick={()=>void runSave('radar')}>레이더 비교 기록</button>
           </>}
           {recordStatus('optical')}{recordStatus('radar')}
-          <button type="button" data-testid="titan-composition" onClick={showComposition} aria-expanded={composition} disabled={busy}>실제 호수에서 무엇을 찾았을까?</button>
+          <button type="button" data-testid="titan-composition" className={primary('source')} onClick={showComposition} aria-expanded={composition} disabled={busy}>{composition ? '분광 자료 접기' : '온타리오 호수 분광 자료 보기'}</button>
           {composition&&<div className="tr-composition"><SourceCard id={COMPOSITION}/>
             <p>지금 탐사한 유역은 여러 장소의 자료로 구성한 학습 지형이에요.</p>
-            <button type="button" data-testid="titan-link" disabled={busy||!currentPair.radar||currentPair.radar.linked} onClick={()=>void link()}>{currentPair.radar?.linked?'레이더 기록에 근거 연결됨':'이 자료를 레이더 기록의 근거로 연결'}</button>
-            {!currentPair.radar&&<button type="button" onClick={()=>{setComposition(false);changeChannel('radar');}}>레이더 비교로 돌아가기</button>}
-            <button type="button" data-testid="titan-close-composition" disabled={busy} onClick={()=>setComposition(false)}>자료 카드 닫기</button>
+            <button type="button" data-testid="titan-link" className={primary('link')} disabled={busy||!currentPair.radar||currentPair.radar.linked} onClick={()=>void link()}>{currentPair.radar?.linked?'레이더 기록에 근거 연결됨':'이 자료를 레이더 기록의 근거로 연결'}</button>
+            {!currentPair.radar&&<button type="button" className={primary('return-radar')} onClick={()=>{setComposition(false);changeChannel('radar');}}>레이더 관측으로 이동</button>}
+            <button type="button" data-testid="titan-close-composition" disabled={busy} onClick={closeComposition}>자료 카드 닫기</button>
           </div>}
-          <button type="button" data-testid="titan-journal" className="tr-primary" disabled={busy||!bothStored} onClick={journal}>관측일지에서 결론 쓰기</button>
+          <button type="button" data-testid="titan-journal" className={primary('journal')} disabled={busy||!bothStored} onClick={journal}>관측일지에서 결론 쓰기</button>
           <button type="button" data-testid="titan-new-comparison" disabled={busy} onClick={()=>resetComparison()}>새 비교</button>
           {resumable&&<button type="button" data-testid="titan-resume" disabled={busy} onClick={()=>resetComparison(titanRecord(resumable)!.comparisonId)}>이어서 비교 <small>{resumable.instrument==='optical'?'A 광학 저장됨':'B 레이더 저장됨'} · {new Date(resumable.createdAt).toLocaleString('ko-KR')}</small></button>}
           <button type="button" data-testid="titan-back" disabled={busy} onClick={back}>이전 강하 장면으로</button>
         </>}
         {notice&&<p className="tr-notice" data-testid="titan-notice">{notice}</p>}
-        {view!=='basin'&&<button type="button" data-testid="titan-basin" className="tr-primary" disabled={busy} onClick={openBasin}>유역 비교</button>}
-        <button type="button" data-testid="titan-earth" disabled={busy} onClick={openEarth}>지구와 나란히</button>
+        {view!=='basin'&&<button type="button" data-testid="titan-basin" className={primary('basin')} disabled={busy} onClick={openBasin}>유역 비교</button>}
+        <button type="button" data-testid="titan-earth" disabled={busy} onClick={openEarth}>지구와 나란히 보기</button>
         <details className="tr-sources">
           <summary>관측과 원리의 근거</summary>
           {SOURCE_IDS.map(id=><SourceCard key={id} id={id}/>)}
@@ -647,17 +695,17 @@ export function TitanRainPanel({onExit,onJournal,onSave,onLink,onRetry,records,r
       </div>
       <aside className="tr-rail" aria-label="지구 비교 조작">
         <p className="tr-instructions">지구와 타이탄 모두 액체가 순환해요. 어떤 물질이 순환하는지 네 단계에서 찾아보세요.</p>
-        <button type="button" data-testid="titan-composition" className="tr-primary" aria-expanded={composition} disabled={busy} onClick={showComposition}>실제 호수에서 무엇을 찾았을까?</button>
+        <button type="button" data-testid="titan-composition" className={primary('source')} aria-expanded={composition} disabled={busy} onClick={showComposition}>{composition ? '분광 자료 접기' : '온타리오 호수 분광 자료 보기'}</button>
         {composition&&<div className="tr-composition"><SourceCard id={COMPOSITION}/>
           <p>카시니의 가시광·적외선 분광기(VIMS)가 타이탄 남쪽의 온타리오 호수에서 에테인을 검출했어요. 지금 탐사한 유역은 여러 장소의 자료로 구성한 학습 지형이에요.</p>
-          {currentPair.radar?<button type="button" data-testid="titan-link" disabled={busy||currentPair.radar.linked} onClick={()=>void link()}>{currentPair.radar.linked?'레이더 기록에 근거 연결됨':'이 자료를 레이더 기록의 근거로 연결'}</button>
-            :<button type="button" data-testid="titan-basin-return" disabled={busy} onClick={()=>{setComposition(false); if(afterEarth!=='basin')setAfterBasin(afterEarth);visitedBasin.current=true;setView('basin');setChannel('radar');}}>유역 비교로 돌아가기</button>}
-          <button type="button" data-testid="titan-close-composition" disabled={busy} onClick={()=>setComposition(false)}>자료 카드 닫기</button>
+          {currentPair.radar?<button type="button" data-testid="titan-link" className={primary('link')} disabled={busy||currentPair.radar.linked} onClick={()=>void link()}>{currentPair.radar.linked?'레이더 기록에 근거 연결됨':'이 자료를 레이더 기록의 근거로 연결'}</button>
+            :<button type="button" data-testid="titan-basin-return" className={primary('return-radar')} disabled={busy} onClick={()=>{setComposition(false); if(afterEarth!=='basin')setAfterBasin(afterEarth);visitedBasin.current=true;setView('basin');setChannel('radar');}}>레이더 관측으로 이동</button>}
+          <button type="button" data-testid="titan-close-composition" disabled={busy} onClick={closeComposition}>자료 카드 닫기</button>
         </div>}
         {notice&&<p className="tr-notice">{notice}</p>}
         {recordStatus('radar')}
-        {bothStored&&<button type="button" data-testid="titan-journal" className="tr-primary" disabled={busy} onClick={journal}>관측일지에서 결론 쓰기</button>}
-        <button type="button" data-testid="titan-back" disabled={busy} onClick={()=>{setComposition(false);setView(afterEarth);}}>이전 관측으로</button>
+        {bothStored&&<button type="button" data-testid="titan-journal" className={primary('journal')} disabled={busy} onClick={journal}>관측일지에서 결론 쓰기</button>}
+        <button type="button" data-testid="titan-back" className={primary('return-basin')} disabled={busy} onClick={()=>{setComposition(false);setView(afterEarth);}}>이전 관측으로</button>
         <details className="tr-sources"><summary>순환의 관측 근거</summary><SourceCard id="titan-environment"/><SourceCard id="earth-water-cycle"/><SourceCard id="titan-rain-wetting"/></details>
       </aside>
     </div>}

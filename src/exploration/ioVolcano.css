@@ -320,3 +320,19 @@
   .io-volcano-caption { font-size: 11px; padding-top: 5px; }
   .io-tide-content { grid-template-rows: minmax(218px,1fr) auto auto auto auto; }
 }
+
+.io-volcano-header .io-volcano-return { margin-left:auto; min-height:44px; max-width:12em; }
+.exploration-screen .io-volcano-rail { gap:8px; padding:3px; }
+.exploration-screen .io-volcano-rail button, .io-volcano-header .io-volcano-return {
+  font-size:1rem; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;
+}
+.exploration-screen .io-volcano-rail .io-volcano-primary { background:#f2f3ee; border-color:#f2f3ee; color:#171b20; }
+.io-volcano-panel :is(button,input,summary,a):focus-visible {
+  outline:2px solid #ffe6a8; outline-offset:2px; box-shadow:inset 0 0 0 2px #292b31;
+}
+@media (max-width:650px) and (orientation:portrait) {
+  .io-volcano-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 6px; }
+  .io-volcano-header .io-volcano-return { grid-column:2; grid-row:1 / 3; max-width:7em; }
+  .io-volcano-header h2 { font-size:1.125rem; }
+  .exploration-screen .io-volcano-rail button { font-size:.875rem; }
+}

@@ -119,8 +119,8 @@ export function EarthLessonReadout({world}:{world:WorldSample}) {
   </section>;
 }
 
-export function EarthLessonControls({world,globalField,busy,onApproach,onTrace,onGlobal,onPressure,onPressureChange,onReturn,onExit,onCompare}:{
-  world:WorldSample;globalField:boolean;busy:boolean;onApproach:(id:string)=>void;onTrace:()=>void;onGlobal:()=>void;onPressure:()=>void;onPressureChange:(p:PressureLevel)=>void;onReturn:()=>void;onExit:()=>void;onCompare:(m:MissionId)=>void;
+export function EarthLessonControls({world,returnLabel,nextAction,savedCount,globalField,busy,onApproach,onTrace,onGlobal,onPressure,onPressureChange,onReturn,onExit,onCompare}:{
+  world:WorldSample;returnLabel?:string;nextAction?:string;savedCount:number;globalField:boolean;busy:boolean;onApproach:(id:string)=>void;onTrace:()=>void;onGlobal:()=>void;onPressure:()=>void;onPressureChange:(p:PressureLevel)=>void;onReturn:()=>void;onExit:()=>void;onCompare:(m:MissionId)=>void;
 }) {
   const lesson=world.earthLesson;
   if(!lesson)return null;
@@ -131,16 +131,16 @@ export function EarthLessonControls({world,globalField,busy,onApproach,onTrace,o
   return <div className="inst-earth-control-group" aria-label="지구 자기장 관측 조작">
     <div className="inst-earth-rail-main">
     {pressure?<>
-      <span className="inst-earth-caption">태양풍 압력</span>
-      <span data-testid="earth-lesson-rail-status" className="inst-earth-caption">{sample?pressureRegionName(sample.boundaryRegion):'이동 중'}</span>
-      <button data-testid="earth-pressure-normal" disabled={busy} aria-pressed={lesson.pressure==='normal'} onClick={()=>onPressureChange('normal')}>보통</button>
-      <button data-testid="earth-pressure-high" disabled={busy} aria-pressed={lesson.pressure==='high'} onClick={()=>onPressureChange('high')}>높음</button>
-      <button data-testid="earth-lesson-return" disabled={busy} onClick={onReturn}>비행으로 복귀</button>
+      <strong className="inst-earth-caption">태양풍 압력 · 기록 {savedCount}/2</strong>
+      <span data-testid="earth-lesson-rail-status" className="inst-earth-caption">{lesson.transitioning?'경계 이동 중':sample?pressureRegionName(sample.boundaryRegion):'관측점으로 이동 중'}</span>
+      <button data-testid="earth-pressure-normal" className={nextAction==='normal'?'inst-main-action':undefined} disabled={busy} aria-pressed={lesson.pressure==='normal'} onClick={()=>onPressureChange('normal')}>보통</button>
+      <button data-testid="earth-pressure-high" className={nextAction==='high'?'inst-main-action':undefined} disabled={busy} aria-pressed={lesson.pressure==='high'} onClick={()=>onPressureChange('high')}>높음</button>
+      <button data-testid="earth-lesson-return" disabled={busy} onClick={onReturn}>복각 관측으로 돌아가기</button>
     </>:<>
-      <span className="inst-earth-caption">지구 자기장 관측</span>
+      <strong className="inst-earth-caption">지구 자기장 · 기록 {savedCount}/2</strong>
       {field&&<span className="inst-earth-caption" data-testid="earth-lesson-rail-angle">복각 {heading(field.inclinationDeg)}</span>}
-      <button data-testid="earth-lesson-equator" disabled={busy} aria-pressed={world.featureId==='mag_equator'} onClick={()=>onApproach('mag_equator')}>{world.featureId==='mag_equator'?'자기 적도':'자기 적도 이동'}</button>
-      <button data-testid="earth-lesson-north" disabled={busy} aria-pressed={world.featureId==='mag_north'} onClick={()=>onApproach('mag_north')}>{world.featureId==='mag_north'?'북반구 고위도':'북반구 고위도 이동'}</button>
+      <button data-testid="earth-lesson-equator" className={nextAction==='mag_equator'?'inst-main-action':undefined} disabled={busy} aria-pressed={world.featureId==='mag_equator'} onClick={()=>onApproach('mag_equator')}>{world.featureId==='mag_equator'?'자기 적도':'자기 적도로 이동'}</button>
+      <button data-testid="earth-lesson-north" className={nextAction==='mag_north'?'inst-main-action':undefined} disabled={busy} aria-pressed={world.featureId==='mag_north'} onClick={()=>onApproach('mag_north')}>{world.featureId==='mag_north'?'북반구 고위도':'북반구 고위도로 이동'}</button>
       <button data-testid="earth-lesson-trace" disabled={busy||!world.available||lesson.moving||!p||!earthInclination(p)} aria-pressed={lesson.trace} onClick={onTrace}>내 위치의 자기장선</button>
     </>}
     </div>
@@ -149,8 +149,8 @@ export function EarthLessonControls({world,globalField,busy,onApproach,onTrace,o
         <button data-testid="earth-lesson-global" disabled={busy} aria-pressed={globalField} onClick={onGlobal}>전역 자기권 보기</button>
         <button data-testid="earth-lesson-pressure" disabled={busy} onClick={onPressure}>태양풍 압력 실험</button>
       </>}
-      <button data-testid="earth-lesson-compare" onClick={()=>onCompare(pressure?'earth-pressure':'earth-inclination')}>{pressure?'압력 전후 비교':'두 지점 비교'}</button>
-      <button data-testid="earth-lesson-exit" disabled={busy} onClick={onExit}>자기장 관측 종료</button>
+      <button data-testid="earth-lesson-compare" className={nextAction==='compare'?'inst-main-action':undefined} onClick={()=>onCompare(pressure?'earth-pressure':'earth-inclination')}>{pressure?'압력 전후 비교':'두 지점의 복각 비교'}</button>
+      <button data-testid="earth-lesson-exit" disabled={busy} onClick={onExit}>{returnLabel??'자기장 관측 종료'}</button>
     </div>
   </div>;
 }

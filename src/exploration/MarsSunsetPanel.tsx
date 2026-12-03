@@ -15,7 +15,10 @@ type Geometry = {
 type Props = {
   onExit:()=>void;
   onSave:(data:MarsSunsetMeasurement,photo:Blob|undefined,id:string,viewKind:ViewKind)=>Promise<SaveResult>;
-  onJournal?:()=>void;
+  onJournal?:(recordId:string)=>void;
+  onOpenJournal?:()=>void;
+  journalOpen?:boolean;
+  returnLabel?:string;
   reducedMotion?:boolean;
   forceFallback?:boolean;
 };
@@ -47,7 +50,7 @@ export function MarsSunsetSwatches({samples}:{samples:Samples}) {
   </table>;
 }
 
-export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Props) {
+export function MarsSunsetPanel({onExit,onSave,onJournal,onOpenJournal,journalOpen=false,returnLabel='탐사 장비로 돌아가기',forceFallback=false}:Props) {
   const host = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
   const view = useRef<Renderer|null>(null);
@@ -123,13 +126,13 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
   },[forceFallback,readGeometry,setPlayback]);
 
   useLayoutEffect(()=>{
-    if(!view.current) return;
+    if(!view.current||journalOpen) return;
     view.current.render({t,azimuthDeg,elevationDeg,compare,stacked,collecting,selected,playing});
     readGeometry();
-  },[t,azimuthDeg,elevationDeg,compare,stacked,collecting,samples,fallback,readGeometry,playing]);
+  },[t,azimuthDeg,elevationDeg,compare,stacked,collecting,samples,fallback,readGeometry,playing,journalOpen]);
 
   useLayoutEffect(()=>{
-    if(nextFocus.current){
+    if(!journalOpen&&nextFocus.current){
       dialog.current?.querySelector<HTMLElement>('[data-testid="'+nextFocus.current+'"]')?.focus();
       nextFocus.current=null;
     }
@@ -148,7 +151,7 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
   },[setPlayback]);
 
   useEffect(()=>{
-    if(!playing) return;
+    if(!playing||journalOpen) return;
     let frame=0;
     let previous:number|null=null;
     const tick=(now:number)=>{
@@ -160,7 +163,7 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
     };
     frame=requestAnimationFrame(tick);
     return ()=>cancelAnimationFrame(frame);
-  },[playing,setTime,setPlayback]);
+  },[playing,journalOpen,setTime,setPlayback]);
 
   function setLook(azimuth:number,elevation=altitude) {
     setAzimuth(wrapAngle(azimuth)); setElevation(elevation);
@@ -281,9 +284,14 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
     if(event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   }
 
+  const nextAction = saveState==='photo-failed'?'samplesOnly':saved?'journal':complete?'save':movePrompt?'relocate':
+    collecting ? (samples.near?'far':'near') : compare?'collect':t===0&&!playing?'play':'compare';
+  const priority=(id:string)=>nextAction===id?'mars-sunset-accent':undefined;
+
   return <section ref={dialog} className="mars-sunset-panel" role="dialog" aria-modal="true" aria-label="화성의 푸른 노을" tabIndex={-1}
     data-testid="mars-sunset-panel" data-time={t} data-sun-altitude={altitude} data-azimuth={azimuthDeg} data-elevation={elevationDeg} data-view={fallback?'2d':'webgl'} data-compare={compare?'true':'false'}
     onKeyDown={event=>{
+      if(journalOpen) return;
       event.stopPropagation();
       if(event.key==='Escape'&&!busy){event.preventDefault();onExit();return;}
       if(event.key==='Tab'&&dialog.current){
@@ -296,6 +304,7 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
     }} onKeyUp={event=>event.stopPropagation()}>
     <header className="mars-sunset-header">
       <div className="mars-sunset-title"><h2>화성의 푸른 노을</h2><span>교육용 일몰 재현</span>{fallback&&<span className="mars-sunset-fallback" data-testid="mars-sunset-fallback">간소화 보기</span>}</div>
+      <button className="mars-sunset-return" data-testid="mars-sunset-exit" onClick={onExit} disabled={busy}>{returnLabel}</button>
       <p>{complete?'화성의 해 옆과 먼 하늘이 어떻게 달랐나요?':collecting?'같은 높이의 하늘 두 곳을 골라 보세요.':'해 가까운 하늘을 본 뒤 옆으로 고개를 돌려 보세요.'}</p>
     </header>
     <div className="mars-sunset-timeline">
@@ -318,36 +327,36 @@ export function MarsSunsetPanel({onExit,onSave,onJournal,forceFallback=false}:Pr
             aria-pressed={Boolean(samples[marker.slot])} tabIndex={-1} disabled={busy} onPointerDown={event=>event.stopPropagation()} onClick={()=>choose(marker.slot)}><i aria-hidden="true"/><span aria-hidden="true">{samples[marker.slot]?'✓':''}</span></button>)}
         </div>
         {(collecting||count>0)&&<div className="mars-sunset-readout">
-          <div className="mars-sunset-readout-head"><strong>하늘색 채집 <span data-testid="mars-sunset-count">{count}/2</span></strong><small>화면색 sRGB</small></div>
+          <div className="mars-sunset-readout-head"><strong>하늘색 채집 · 위치 <span data-testid="mars-sunset-count">{count}/2</span> · 색 표본 {2*count}개</strong><small>화면색 sRGB</small></div>
           <MarsSunsetSwatches samples={samples}/>
           {complete&&<p className="mars-sunset-question">화성에서 푸른빛이 가장 뚜렷했던 곳은?</p>}
         </div>}
       </div>
       <aside className="mars-sunset-rail" aria-label="일몰 관측 조작">
-        <button data-testid="mars-sunset-exit" onClick={onExit} disabled={busy}>비행으로 돌아가기</button>
-        <button data-testid="mars-sunset-play" onClick={togglePlay} aria-pressed={playing} disabled={Boolean(count)||busy}>{playing?'멈춤':t>=1?'다시 재생':'재생'}</button>
+        <button data-testid="mars-sunset-play" className={priority('play')} onClick={togglePlay} aria-pressed={playing} disabled={Boolean(count)||busy}>{playing?'노을 일시정지':t>=1?'노을 다시 재생':'노을 재생'}</button>
         <button data-testid="mars-sunset-sun" onClick={()=>setLook(0)} disabled={busy}>해 쪽 보기</button>
         <button data-testid="mars-sunset-side" onClick={()=>setLook(55)} disabled={busy}>옆 하늘 보기</button>
-        <button data-testid="mars-sunset-compare" onClick={toggleCompare} aria-pressed={compare} disabled={busy}>{compare?'비교 닫기':'지구와 나란히'}</button>
-        {compare&&!collecting&&!movePrompt&&<button data-testid="mars-sunset-collect" className="mars-sunset-accent" onClick={startCollection} disabled={busy}>하늘색 채집</button>}
+        <button data-testid="mars-sunset-compare" className={priority('compare')} onClick={toggleCompare} aria-pressed={compare} disabled={busy}>{compare?'비교 닫기':'지구와 나란히 보기'}</button>
+        {compare&&!collecting&&!movePrompt&&<button data-testid="mars-sunset-collect" className={priority('collect')} onClick={startCollection} disabled={busy}>하늘색 채집</button>}
         {movePrompt&&<div className="mars-sunset-rail-notice" role="status">
           <p>해가 능선 위에 있을 때 채집할 수 있어요.</p>
-          <button data-testid="mars-sunset-move" className="mars-sunset-accent" onClick={()=>{resetDraft();prepareCollection(SUNSET_REFERENCE_T);}} disabled={busy}>관측하기 좋은 높이로 이동</button>
+          <button data-testid="mars-sunset-move" className={priority('relocate')} onClick={()=>{resetDraft();prepareCollection(SUNSET_REFERENCE_T);}} disabled={busy}>관측하기 좋은 높이로 이동</button>
           <button onClick={()=>{nextFocus.current='mars-sunset-collect';setMovePrompt(false);}}>현재 시각 유지</button>
         </div>}
         {collecting&&<>
           <button data-testid="mars-sunset-sample-view" onClick={()=>setLook(SUNSET_CAPTURE_VIEW.azimuthDeg,SUNSET_CAPTURE_VIEW.elevationDeg)} disabled={busy}>채집 구도</button>
-          <button data-testid="mars-sunset-near" aria-pressed={Boolean(samples.near)} onClick={()=>choose('near')} disabled={busy}>○ 태양 바로 옆</button>
-          <button data-testid="mars-sunset-far" aria-pressed={Boolean(samples.far)} onClick={()=>choose('far')} disabled={busy}>◇ 옆으로 먼 하늘</button>
+          <button data-testid="mars-sunset-near" className={priority('near')} aria-pressed={Boolean(samples.near)} onClick={()=>choose('near')} disabled={busy}>○ 태양 바로 옆</button>
+          <button data-testid="mars-sunset-far" className={priority('far')} aria-pressed={Boolean(samples.far)} onClick={()=>choose('far')} disabled={busy}>◇ 옆으로 먼 하늘</button>
           <button data-testid="mars-sunset-reset" onClick={resetDraft} disabled={busy}>다시 고르기</button>
           <button data-testid="mars-sunset-close-collect" onClick={()=>{resetDraft();nextFocus.current='mars-sunset-collect';setCollecting(false);}} disabled={busy}>채집 닫기</button>
         </>}
         {complete&&<button className="mars-sunset-accent" data-testid="mars-sunset-save" disabled={busy||saveState==='saved'} onClick={()=>void save()}>{busy?'저장 중…':saveState==='saved'?'저장 완료':saveState==='session'?'영구 저장 재시도':'관측 일지에 저장'}</button>}
-        {saveState==='photo-failed'&&<div className="mars-sunset-rail-notice" role="status"><p>사진을 만들 수 없어요. 표본 네 개를 저장할 수 있어요.</p><button data-testid="mars-sunset-save-samples" onClick={()=>void save(true)}>표본만 저장</button></div>}
+        {saveState==='photo-failed'&&<div className="mars-sunset-rail-notice" role="status"><p>사진을 만들 수 없어요. 표본 네 개를 저장할 수 있어요.</p><button data-testid="mars-sunset-save-samples" className={priority('samplesOnly')} onClick={()=>void save(true)}>색 표본 4개만 저장</button></div>}
         {saveState==='failed'&&<p className="mars-sunset-rail-notice" role="alert">저장하지 못했어요. 표본을 유지한 채 다시 시도하세요.</p>}
+        {onOpenJournal&&!saved&&<button type="button" disabled={busy} data-testid="mars-sunset-open-journal" onClick={onOpenJournal}>관측일지 열기</button>}
         {saved&&<div className="mars-sunset-rail-notice" data-testid="mars-sunset-save-status" role="status">
           <p>{saveState==='saved'?'관측 일지에 저장했어요.':'이 탭에서만 보관 중'}</p>
-          {onJournal&&<button data-testid="mars-sunset-journal" onClick={onJournal}>일지 열기</button>}
+          {onJournal&&<button data-testid="mars-sunset-journal" className={priority('journal')} onClick={()=>id.current&&onJournal(id.current)}>저장한 기록 보기</button>}
           <details className="mars-sunset-sources"><summary>실제 관측 사진</summary>
             <a href="https://science.nasa.gov/resource/sunset-sequence-in-mars-gale-crater/" target="_blank" rel="noreferrer">NASA 큐리오시티 일몰 연속사진 ↗</a>
             <a href="https://science.nasa.gov/resource/mastcam-zs-first-martian-sunset/" target="_blank" rel="noreferrer">NASA 퍼서비어런스의 옅은 일몰 ↗</a>

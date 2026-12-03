@@ -1,6 +1,6 @@
 export const FLIGHT_TEXT = {
-  title:'탐사 비행', back:'기존 탐험으로 복귀', tools:'탐사 장비', closeTools:'비행 복귀',
-  target:'천체 선택', approach:'관측 위치로 이동', journal:'관측일지 · 미션',
+  title:'탐사 비행', back:'일반 비행으로 돌아가기', tools:'탐사 장비', closeTools:'탐사 비행으로 돌아가기',
+  target:'천체 선택', approach:'관측 지점으로 접근', journal:'관측일지',
   range:'표면까지', loading:'탐사 장면 준비 중…', ready:'관측 가능', far:'접근 필요', selectTool:'장비를 선택하세요.',
   static:'고정 관측점 · 3D 대체 화면', staticReason:'이 화면에서는 위치를 선택해 같은 관측 근거를 기록할 수 있어요.',
   model:'교육용 모형', pause:'공전 정지', resume:'공전 시작',

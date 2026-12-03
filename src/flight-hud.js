@@ -13,15 +13,15 @@ export function createFlightHUD({ onObserve }) {
   const course = document.createElement('section');
   course.id = 'flight-course';
   course.hidden = true;
-  course.setAttribute('aria-label', '비행 목표');
+  course.setAttribute('aria-label', '비행 목표와 표면까지의 모형 거리');
   course.innerHTML = `
     <div class="flight-course-readout">
       <span class="flight-course-sight" aria-hidden="true"></span>
       <strong class="flight-name"></strong>
       <span id="flight-distance" title="기체에서 천체 표면까지의 모형 거리"></span>
     </div>
-    <button type="button" id="flight-observe" hidden>함께 관측</button>`;
-  document.getElementById('ship-views').appendChild(course);
+    <button type="button" id="flight-observe" hidden>천체 따라가기</button>`;
+  ui.appendChild(course);
   const name = course.querySelector('.flight-name');
   const distance = course.querySelector('#flight-distance');
   const observe = course.querySelector('#flight-observe');
@@ -130,16 +130,16 @@ export function createFlightHUD({ onObserve }) {
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
     if (changed || anchorId !== lastAnchor) {
-      writeText(observe, observing ? '관측 해제' : '함께 관측');
-      observe.setAttribute('aria-label', target.name + (observing ? ' 관측 해제' : ' 함께 관측'));
+      writeText(observe, observing ? '따라가기 해제' : '천체 따라가기');
+      observe.setAttribute('aria-label', target.name + (observing ? ' 따라가기 해제' : ' 따라가기'));
     }
     if (changed) {
-      writeText(name, target.name);
+      writeText(name, target.name + '까지');
       writeText(message, target.name + ' 목표 선택');
     } else if (lastAnchor && !observing) {
-      writeText(message, target.name + ' 관측 해제');
+      writeText(message, target.name + ' 따라가기 해제');
     } else if (canObserve && !arrived && !observing) {
-      writeText(message, target.name + ' 도착. 함께 관측할 수 있습니다.');
+      writeText(message, target.name + ' 도착. 이 천체를 따라갈 수 있습니다.');
     }
     if (changed || now >= nextDistanceUpdate) {
       const remaining = Math.max(0, position.distanceTo(target.center) - target.radius);

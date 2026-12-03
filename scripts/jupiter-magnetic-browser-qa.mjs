@@ -2,6 +2,7 @@
 // Playwright and pngjs are external QA dependencies. Use QA_URL for a Vite preview
 // server (or production alias) and QA_SECTIONS to rerun an isolated check.
 import assert from 'node:assert/strict';
+import { selectExplorationCamera, selectExplorationTool } from './panel-qa-controls.mjs';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 
@@ -128,13 +129,12 @@ async function choose(page,body,tool){
   await target(page).selectOption(body);
   const tools=page.locator('.instrument-layer');
   if(!await tools.isVisible())await page.getByTestId('open-instruments').click();
-  const button=page.getByTestId('instrument-tool-'+tool);
-  if(!await button.isVisible())await tools.locator('.inst-mobile-tool-toggle').click();
-  await button.click();
+  const button = page.getByTestId('instrument-tool-' + tool);
+  await selectExplorationTool(page, tool);
   await attr(button,'aria-pressed','true');
 }
 async function flightState(page){
-  return {body:await target(page).inputValue(),camera:await page.locator('[data-testid^="camera-"][aria-pressed=true]').getAttribute('data-testid'),
+  return {body:await target(page).inputValue(),camera:await page.getByTestId('exploration-camera-toggle').getAttribute('data-mode'),
     tool:await page.locator('[data-testid^="instrument-tool-"][aria-pressed=true]').getAttribute('data-testid')};
 }
 async function enter(page,mode){
@@ -265,7 +265,7 @@ async function functional({page},mode,fallback){
   await openFlight(page,fallback);
   await choose(page,'earth','magnetometer');assert.equal(await entryButton(page).count(),0);
   await choose(page,'jupiter','optical');assert.equal(await entryButton(page).count(),0);
-  await page.getByTestId('camera-2').click();
+  await selectExplorationCamera(page, 2);
   const original=await enter(page,mode);
   await rotation(page,{pictures:true});
   assert.equal(await id(page,'connection').isEnabled(),false);
@@ -470,12 +470,12 @@ async function longPlayback({page},mobile=false){
 }
 async function regression({page,requests}){
   await openFlight(page,true);
-  for(const n of [1,2,3,4]){await page.getByTestId('camera-'+n).click();await attr(page.getByTestId('camera-'+n),'aria-pressed','true')}
+  for(const n of [1,2,3,4]){await selectExplorationCamera(page, n);await attr(page.getByTestId('exploration-camera-toggle'),'data-mode',String(n))}
   for(const [body,tool] of [['jupiter','particle'],['earth','magnetometer'],['io','optical'],['mars','optical'],['titan','optical']]){
     await choose(page,body,tool);
     assert.equal(await entryButton(page).count(),0);
   }
-  await page.getByTestId('instrument-panel').getByRole('button',{name:'관측일지',exact:true}).click();await visible(journal(page));
+  await page.getByTestId('exploration-journal-open').click();await visible(journal(page));
   await journal(page).getByRole('button',{name:'관측 미션',exact:true}).click();
   assert.equal(await journal(page).locator('button[data-testid^="mission-"]').count(),9);
   assert.ok(!requests.some(r=>r.includes('/hubble-io-footprint-1998.')),'Photo loaded before lesson');

@@ -2,6 +2,7 @@
 // PLAYWRIGHT_MODULE may point to an external Playwright installation, as in the
 // original flight project's browser QA scripts. No additional app dependency.
 import assert from 'node:assert/strict';
+import { selectExplorationTool, chooseNativeBody } from './panel-qa-controls.mjs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -122,8 +123,7 @@ async function openTools(page) {
 async function chooseTool(page, id) {
   await openTools(page);
   const button = page.getByTestId('instrument-tool-' + id);
-  if (!await button.isVisible()) await tools(page).locator('.inst-mobile-tool-toggle').click();
-  await button.click();
+  await selectExplorationTool(page, id);
   await hasAttr(button, 'aria-pressed', 'true');
 }
 async function aimAt(page, body, instrument, point, real = false) {
@@ -131,7 +131,9 @@ async function aimAt(page, body, instrument, point, real = false) {
   await chooseTool(page, instrument);
   await feature(page).selectOption(point);
   if (real) await result(page).getByRole('button', { name: '관측 위치로 이동', exact: true }).click();
-  await result(page).getByRole('button', { name: '선택 지점 조준', exact: true }).click();
+  if (!['gravity','magnetometer','particle'].includes(instrument)) {
+    await result(page).getByRole('button', {name:/선택 지점 조준|표면을 정면으로 조준/}).click();
+  }
   await enabled(scanButton(page));
 }
 async function acquire(page, save = true) {
@@ -191,10 +193,10 @@ async function mission({ page }) {
     await aimAt(page, 'earth', 'magnetometer', point);
     const global = result(page).getByRole('checkbox', { name: '전역 자기권 보기' });
     await global.check();
-    await hasAttr(page.getByTestId('camera-4'), 'aria-pressed', 'true');
+    await hasAttr(page.getByTestId('exploration-camera-toggle'), 'data-mode', '4');
     await acquire(page);
     await global.uncheck();
-    await hasAttr(page.getByTestId('camera-1'), 'aria-pressed', 'true');
+    await hasAttr(page.getByTestId('exploration-camera-toggle'), 'data-mode', '1');
   }
   for (const point of ['hotspot', 'control']) { await aimAt(page, 'io', 'thermal', point); await acquire(page); }
   await aimAt(page, 'enceladus', 'optical', 'plume'); await acquire(page);
@@ -226,7 +228,7 @@ async function mission({ page }) {
   assert.equal(particle.measurement.labels.length, 30);
 
   await page.reload(); await startOriginal(page); await enter(page);
-  await screen(page).getByRole('button', { name: '관측일지 · 미션', exact: true }).click();
+  await page.getByTestId('exploration-journal-open').click();
   const dialog = page.getByTestId('journal-dialog');
   await visible(dialog);
   assert.deepEqual((await rows(page)).map(r => r.id).sort(), saved.map(r => r.id).sort());
@@ -236,8 +238,8 @@ async function mission({ page }) {
   await visible(dialog.locator('.journal-photo'));
   await dialog.getByRole('textbox', { name: '내가 관측한 내용' }).fill('고리는 서로 다른 크기의 입자로 이루어져 있어요.');
   await dialog.getByRole('button', { name: '메모 저장' }).click();
-  await hasText(dialog.locator('.journal-detail').getByRole('status'), '저장됨');
-  await dialog.getByRole('button', { name: '일지로', exact: true }).click();
+  await hasText(dialog.locator('.journal-detail').getByRole('status'), '이 기기에 저장됨');
+  await dialog.getByTestId('journal-back').click();
   await dialog.getByRole('button', { name: '관측 미션', exact: true }).click();
   const plans = [
     ['rings', [ring, find('saturn', 'ring_particle', 'optical')], 1, '물얼음 자료와 입자 근접 모형을 비교했어요.'],
@@ -260,7 +262,7 @@ async function mission({ page }) {
     await dialog.getByRole('textbox', { name: '관측한 근거로 설명하기' }).fill(explanation);
     await dialog.getByTestId('mission-submit').click();
     await contains(dialog.locator('.journal-mission').getByRole('status'), '근거와 결론을 저장했어요.');
-    await dialog.getByRole('button', { name: '일지로', exact: true }).click();
+    await dialog.getByTestId('journal-back').click();
     await contains(dialog.getByTestId('mission-' + id), '완료');
   }
   await screenshot(page, 'missions-complete');
@@ -272,7 +274,7 @@ async function mission({ page }) {
 }
 
 async function controls({ page }) {
-  await page.locator('#planet-list [data-id="earth"]').click();
+  await chooseNativeBody(page, 'earth');
   await page.locator('#viewport').focus(); await page.keyboard.press('2');
   await eventually(async () => (await state(page)).viewMode === 2, 'Original camera did not change');
   const before = await state(page);
@@ -281,7 +283,7 @@ async function controls({ page }) {
   await hasText(page.getByTestId('flight-target'), '지구');
   for (const mode of [2, 3, 4, 1]) {
     await page.keyboard.press(String(mode));
-    await hasAttr(page.getByTestId('camera-' + mode), 'aria-pressed', 'true');
+    await hasAttr(page.getByTestId('exploration-camera-toggle'), 'data-mode', String(mode));
   }
   await target(page).selectOption('moon');
   await page.getByTestId('approach-target').click();
@@ -366,18 +368,29 @@ async function mobile({ page }, real = false) {
     await page.setViewportSize({ width, height });
     await enter(page, !real);
     const cameras = [1, 2, 3, 4].map(mode => page.getByTestId('camera-' + mode));
-    for (const l of [page.getByTestId('open-instruments'), ...cameras]) await onscreen(l, page);
+    const cameraToggle = page.getByTestId('exploration-camera-toggle');
+    await onscreen(cameraToggle, page);
+    await cameraToggle.click();
+    for (const button of cameras) {
+      await button.scrollIntoViewIfNeeded();
+      await onscreen(button, page);
+    }
+    await cameraToggle.click();
+    await onscreen(page.getByTestId('open-instruments'),page);
     await aimAt(page, 'moon', 'optical', 'crater', real);
     for (const l of [scanButton(page),saveButton(page)]) await onscreen(l,page);
     const actions = await result(page).locator('.inst-actions').boundingBox();
-    const cameraRow = await screen(page).locator('.exploration-camera-row').boundingBox();
-    assert.ok(actions && cameraRow && actions.y + actions.height <= cameraRow.y + 1, `Panel and camera overlap ${width}x${height}`);
+    const rail = await cameraToggle.boundingBox();
+    assert.ok(actions && rail && !rectanglesOverlap(actions,rail), `Panel and camera toggle overlap ${width}x${height}`);
     await acquire(page);
     if (real) {
       const controls = screen(page).locator('.exploration-pilot button');
-      for (const button of await controls.all()) await onscreen(button, page);
-      const pilot = await screen(page).locator('.exploration-pilot').boundingBox();
-      assert.ok(pilot && actions && actions.y + actions.height <= pilot.y + 1, 'Instrument actions overlap pilot controls');
+      for (const button of await controls.all()) {
+        if (await button.isVisible()) {
+          await onscreen(button,page);
+          assert.equal(rectanglesOverlap(await button.boundingBox(),actions),false,'Instrument actions overlap pilot controls');
+        }
+      }
     }
     await screenshot(page, `${real ? 'webgl-' : ''}mobile-${width}x${height}`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
@@ -387,6 +400,9 @@ async function mobile({ page }, real = false) {
     summaries.push({ width, height, actionsVisible: true, cameraButtonsVisible: true, noHorizontalOverflow: true });
   }
   return summaries;
+}
+function rectanglesOverlap(a,b) {
+  return a.x < b.x+b.width-1 && a.x+a.width > b.x+1 && a.y < b.y+b.height-1 && a.y+a.height > b.y+1;
 }
 async function onscreen(locator, page) {
   await visible(locator);
@@ -465,14 +481,14 @@ async function storage({ page }) {
   await enter(page);
   await aimAt(page, 'moon', 'optical', 'crater'); await acquire(page, false); await saveButton(page).click();
   await contains(page.getByTestId('exploration-notice'), '이번 수업 동안만 보관');
-  await result(page).getByRole('button', { name: '관측일지', exact: true }).click();
+  await page.getByTestId('exploration-journal-open').click();
   const dialog = page.getByTestId('journal-dialog'); await visible(dialog);
   const record = dialog.locator('.journal-records button');
   assert.equal(await record.count(), 1);
-  await contains(record, '이번 수업 동안만 보관');
+  await contains(record, '이 탭에만 보관됨');
   await record.click();
   await visible(dialog.getByRole('button', { name: '저장 다시 시도' }));
-  await visible(dialog.getByRole('button', { name: '사진 없이 수치·메모 저장' }));
+  await visible(dialog.getByRole('button', { name: '사진 없이 측정값·메모 저장' }));
   return { sessionFallback: true, retryAction: true, metadataOnlyAction: true };
 }
 
@@ -489,7 +505,7 @@ async function earthLesson({page}, fallback = true) {
   await screenshot(page, 'earth-equator');
   const global = byId('earth-lesson-global');
   if(await global.getAttribute('aria-pressed')!=='true') await global.click();
-  await hasAttr(byId('camera-4'), 'aria-pressed', 'true');
+  await hasAttr(page.getByTestId('exploration-camera-toggle'), 'data-mode', '4');
   await screenshot(page, 'earth-trace-global');
   await global.click();
   await enabled(scanButton(page));
@@ -535,7 +551,7 @@ async function earthLesson({page}, fallback = true) {
   assert.ok(saved.every(r=>r.measurement.kind==='education_model' && r.world.viewKind===(fallback?'fixed':'flight')));
   if(!fallback) assert.ok(saved.every(r=>r.photoSize>0));
   await byId('earth-lesson-exit').click();
-  await result(page).getByRole('button', { name: '관측일지', exact: true }).click();
+  await page.getByTestId('exploration-journal-open').click();
   const dialog=byId('journal-dialog');
   await dialog.getByRole('button',{name:'관측 미션',exact:true}).click();
   for(const [id, pair, cards] of [
@@ -551,13 +567,13 @@ async function earthLesson({page}, fallback = true) {
     await dialog.getByRole('textbox',{name:'관측한 근거로 설명하기'}).fill('동일한 거리에서 측정값을 비교했어요.');
     await dialog.getByTestId('mission-submit').click();
     await contains(dialog.locator('.journal-mission').getByRole('status'),'근거와 결론을 저장했어요.');
-    await dialog.getByRole('button',{name:'일지로',exact:true}).click();
+    await dialog.getByTestId('journal-back').click();
   }
   await page.reload(); await startOriginal(page); await enter(page,fallback);
   const reloaded=await rows(page);
   assert.deepEqual(reloaded.map(r=>r.id).sort(),saved.map(r=>r.id).sort());
   assert.equal((await rows(page,'conclusions')).filter(r=>r.completed).length,2);
-  await screen(page).getByRole('button',{name:'기존 탐험으로 복귀',exact:true}).click();
+  await screen(page).getByRole('button',{name:'일반 비행으로 돌아가기',exact:true}).click();
   await visible(entry(page));
   return {records:saved.map(r=>({id:r.id,viewKind:r.world.viewKind,photoBytes:r.photoSize,measurement:r.measurement.earthMagnetic})),comparisons:2,beforeProjection,afterProjection,persistenceAfterReload:true,returned:true};
 }

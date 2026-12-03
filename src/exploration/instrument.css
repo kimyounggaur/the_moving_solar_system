@@ -278,3 +278,114 @@
 @media (max-width:780px) and (orientation:portrait) {
   .inst-earth-control-group { max-height:calc(100% - 132px); }
 }
+
+
+/* The flight grid owns the available scene rectangle, including its header,
+   safe area, footer and the independent tool rail. */
+.exploration-flight-content .instrument-layer {
+  grid-area: 2 / 1 / 3 / 2;
+  position: relative;
+  inset: auto;
+  margin: 8px 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.inst-panel-shell {
+  --inst-bg: #15191f;
+  --inst-border: #4a525c;
+  --inst-text: #f2f3ee;
+  --inst-sub: #c3c9ce;
+  --inst-accent: #bedde8;
+  width: min(100%, 352px);
+  max-height: 100%;
+  min-height: 0;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  color: var(--inst-text);
+}
+.inst-panel-shell .inst-ordinary-column, .inst-panel-shell .inst-earth-column { display: contents; }
+.inst-panel-shell .inst-result-panel {
+  position: relative; width: 100%; min-width: 0; max-height: 100%; flex: 0 1 auto;
+  margin: 0; background: var(--inst-bg);
+}
+.inst-panel-shell .inst-header { flex: none; gap: 8px; padding: 6px 8px; }
+.inst-panel-shell .inst-header > div { min-width: 0; }
+.inst-panel-shell .inst-header > button { min-width: 44px; height: auto; }
+.inst-panel-shell .inst-target { line-height: 1.3; color: var(--inst-sub); font-size: .875rem; }
+.inst-panel-shell .inst-tool-nav {
+  position: static; width: auto; max-width: none; max-height: none; padding: 0;
+  border: 0; background: transparent; box-shadow: none; overflow: visible;
+}
+.inst-panel-shell .inst-tool-nav[hidden],
+.inst-panel-shell .inst-actions[hidden],
+.inst-panel-shell .inst-actions button[hidden],
+.inst-panel-shell .inst-panel-content[hidden] { display:none; }
+.inst-panel-shell .inst-mobile-tool-toggle {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 2px 4px;
+  color: var(--inst-text); font-weight: 650; font-size: 1rem!important; line-height: 1.3;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.inst-panel-shell .inst-mobile-tool-toggle .inst-icon { width: 28px; height: 28px; flex-basis: 28px; }
+.inst-panel-shell .inst-mobile-tool-toggle span:first-of-type { flex: 1; }
+.inst-panel-shell .inst-tool-list { display:none; }
+.inst-panel-shell .inst-tool-list-open {
+  display: grid; position:absolute; z-index:3; inset: 76px 8px auto; width:auto;
+  max-height:calc(100% - 84px); max-height:max(44px,calc(100% - 84px));
+  overflow-y:auto; scrollbar-gutter:stable; overscroll-behavior:contain; touch-action:pan-y;
+  background:#15191f; border:1px solid var(--inst-border); border-radius:8px;
+  padding:6px; gap:6px; box-shadow:0 4px 15px #000a;
+}
+.inst-panel-shell .inst-other-tools { display:block; }
+.inst-other-tools .inst-tool-button { flex-wrap:wrap; margin:4px 0; }
+.inst-other-tools small { width:100%; color:var(--inst-sub); }
+.inst-panel-shell .inst-actions { display:flex; flex-wrap:wrap; gap:6px; padding:6px; flex:none; }
+.inst-panel-shell .inst-actions button { flex:1; justify-content:center; gap:4px; min-width:44px; text-align:center; }
+.inst-panel-shell .inst-actions kbd { display:none; }
+.inst-panel-shell .inst-panel-content { min-height:0; scrollbar-gutter:stable; overscroll-behavior:contain; }
+.inst-panel-shell .inst-earth-control-group {
+  position:static; width:100%; max-height:none; padding:6px; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible;
+}
+.inst-panel-shell .inst-earth-rail-main,.inst-panel-shell .inst-earth-rail-extra { gap:8px; }
+.inst-panel-shell .inst-earth-enter { background:#25323c!important; border-color:#64717d!important; }
+.instrument-layer .inst-main-action, .instrument-layer button.inst-main-action:hover:not(:disabled) {
+  background:#f2f3ee!important; color:#171b20!important; border-color:#f2f3ee!important; font-weight:700!important;
+}
+.inst-panel-shell :is(button,summary,select,a) { scroll-margin-block: 8px; }
+.inst-panel-shell :is(button,summary,select,a,input):focus-visible { outline:2px solid #ffe6a8; outline-offset:2px; box-shadow:inset 0 0 0 2px #292b31; }
+.inst-panel-shell summary { min-height:44px; }
+.inst-camera-settings fieldset { border:0; margin:8px 0; }
+.inst-photo-preview { width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:6px; }
+.inst-sheet-size { display:none; }
+.inst-lens-reticle { position:fixed; left:50%; top:50%; }
+.inst-panel-shell[data-sheet="collapsed"] .inst-header { min-height:56px; }
+.inst-panel-shell[data-sheet="collapsed"] .inst-header h2 { font-size:1.125rem; }
+@media (max-width:1023px) {
+  .exploration-flight-content .instrument-layer { flex-direction:row; align-items:flex-end; }
+  .inst-panel-shell { width:100%; max-height:min(42dvh,100%); }
+  .inst-panel-shell[data-sheet="large"] { max-height:min(75dvh,100%); }
+  .inst-panel-shell[data-sheet="collapsed"] { max-height:100%; }
+  .inst-panel-shell:not([data-sheet="collapsed"]) { height:42dvh; }
+  .inst-panel-shell[data-sheet="large"] { height:75dvh; }
+  .inst-panel-shell .inst-result-panel { width:100%; height:100%; max-height:100%; }
+  .inst-panel-shell .inst-sheet-size { display:block; width:100%; margin-block-end:6px; }
+  .inst-panel-shell .inst-earth-control-group { grid-template-columns:1fr; }
+  .inst-panel-shell .inst-actions button { font-size:.875rem!important; }
+}
+@media (max-width:400px) {
+  .inst-panel-shell .inst-mobile-tool-toggle .inst-icon { display:none; }
+  .inst-panel-shell .inst-header { gap:4px; }
+  .inst-panel-shell .inst-actions { gap:4px; }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .exploration-flight-content .instrument-layer { flex-direction:row; align-items:flex-start; }
+  .inst-panel-shell, .inst-panel-shell[data-sheet="large"],.inst-panel-shell:not([data-sheet="collapsed"]) {
+    width:min(100%,272px); max-height:100%; height:auto;
+  }
+  .inst-panel-shell .inst-result-panel { height:auto; }
+  .inst-panel-shell .inst-sheet-size { display:none; }
+}

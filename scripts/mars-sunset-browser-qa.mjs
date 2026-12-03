@@ -1,5 +1,6 @@
 // Mars sunset acceptance checks in the real production build. No app dependency.
 import assert from 'node:assert/strict';
+import { selectExplorationCamera, selectExplorationTool } from './panel-qa-controls.mjs';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 
@@ -134,8 +135,7 @@ async function chooseTool(page, tool) {
   if (!await tools(page).isVisible()) await page.getByTestId('open-instruments').click();
   await visible(tools(page));
   const button = page.getByTestId('instrument-tool-' + tool);
-  if (!await button.isVisible()) await tools(page).locator('.inst-mobile-tool-toggle').click();
-  await button.click();
+  await selectExplorationTool(page, tool);
   await hasAttr(button,'aria-pressed','true');
 }
 async function aimAt(page, body, tool, point) {
@@ -143,7 +143,9 @@ async function aimAt(page, body, tool, point) {
   await chooseTool(page, tool);
   await feature(page).selectOption(point);
   await result(page).getByRole('button', { name:'관측 위치로 이동', exact:true }).click();
-  await result(page).getByRole('button', { name:'선택 지점 조준', exact:true }).click();
+  if (!['gravity','magnetometer','particle'].includes(tool)) {
+    await result(page).getByRole('button', {name:/선택 지점 조준|표면을 정면으로 조준/}).click();
+  }
   await enabled(scanButton(page));
 }
 async function acquire(page, save=true) {
@@ -156,7 +158,7 @@ async function acquire(page, save=true) {
 }
 async function openJournal(page) {
   if (await tools(page).isVisible()) await result(page).locator('.inst-close').click();
-  await screen(page).getByRole('button',{name:'관측일지 · 미션',exact:true}).click();
+  await page.getByTestId('exploration-journal-open').click();
   await visible(journal(page));
 }
 async function oldMarsObservations(page) {
@@ -465,7 +467,7 @@ async function webgl({page}) {
   assert.deepEqual(reopened.measurement.marsSunset,m);
   const old=(await rows(page)).find(item=>item.instrument==='optical'&&item.bodyId==='mars'&&!item.measurement.marsSunset);
   assert.ok(old);
-  await journal(page).getByRole('button',{name:'일지로',exact:true}).click();
+  await journal(page).getByTestId('journal-back').click();
   await journal(page).getByTestId('journal-record-'+old.id).click();
   assert.equal(await journal(page).getByTestId('journal-mars-sunset').count(),0);
   await visible(journal(page).locator('.journal-photo'));
@@ -643,7 +645,7 @@ async function lifecycle({page}) {
   await start(page);
   await target(page).selectOption('mars');
   await chooseTool(page,'optical');
-  await page.getByTestId('camera-4').click();
+  await selectExplorationCamera(page, 4);
   const before=await page.evaluate(()=>window.__marsQAGL().filter(x=>x.connected&&!x.lost));
   const restored=[];
   for(let i=0;i<20;i++) {
@@ -654,7 +656,7 @@ async function lifecycle({page}) {
     await id(page,'exit').click();
     await hidden(id(page,'panel'));
     assert.equal(await target(page).inputValue(),'mars');
-    assert.equal(await page.getByTestId('camera-4').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.getByTestId('exploration-camera-toggle').getAttribute('data-mode'),'4');
     assert.equal(await page.getByTestId('instrument-tool-optical').getAttribute('aria-pressed'),'true');
     restored.push(await page.evaluate(()=>window.__marsQAGL().filter(x=>x.connected&&!x.lost).length));
   }

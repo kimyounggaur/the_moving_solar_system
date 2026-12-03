@@ -186,3 +186,25 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .tr-basin-main { grid-template-rows:minmax(0,1fr) 62px; }
 }
+
+.exploration-screen .titan-rain-panel { font-size: 1rem; }
+.tr-header, .tr-rail, .tr-action-set, .tr-cycle-steps { gap: 8px; }
+.exploration-screen .titan-rain-panel button { font-size: 1rem; min-width: 44px; }
+.exploration-screen .titan-rain-panel .tr-primary { background: #f2f3ee; color: #171b20; border-color: #f2f3ee; }
+.exploration-screen .titan-rain-panel .tr-primary:focus-visible { box-shadow: inset 0 0 0 2px #171b20; }
+.tr-header h2 { font-size: clamp(1.25rem,2.5vw,1.7rem); }
+.tr-header p, .tr-mode, .tr-caption, .tr-route, .tr-record-status, .tr-record-status strong,
+.tr-rail button small, .tr-source-card small, .tr-sources, .tr-composition, .tr-range label,
+.tr-notice, .tr-instructions, .tr-radar-samples span, .tr-scene-label { font-size: .875rem; }
+.tr-basin-main { grid-template-rows: minmax(0,1fr) auto; }
+@media (max-width: 720px) and (orientation: portrait) {
+  .exploration-screen .titan-rain-panel { padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+  .tr-header { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 8px; }
+  .tr-header > div { grid-column: 1; }
+  .tr-header .tr-mode { grid-column: 2; grid-row: 1; }
+  .tr-header button { margin: 0; max-width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .tr-observation,.tr-earth-view { grid-template-columns: minmax(0,1fr) clamp(240px,32vw,288px); }
+  .tr-header h2 { font-size: 1.25rem; }
+}

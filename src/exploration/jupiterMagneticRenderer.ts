@@ -112,7 +112,7 @@ function rotationRegion(w:number,h:number):{main:Region;gauge:Region}{
 function uvMapBounds(w:number,h:number):Bounds {
   const wide=w>=530;
   const x=wide?w*.57:w*.5;
-  const available=wide?Math.min(x-w*.20,w-x-36):w*.5-27;
+  const available=wide?Math.min(x-w*.20,w-x-36):w*.5-36;
   return{cx:x,cy:h*.5-2,radius:Math.max(18,Math.min(available,(h-(wide?58:72))/2))};
 }
 function connectionRegion(w:number,h:number):{main:Region;inset:Bounds}{
