@@ -7,6 +7,7 @@ import { suggestedMagneticRecords, orderedMagneticRecords } from './earthMagneti
 import { isSessionObservation, listConclusions, listObservations, linkObservationSource, retryObservation, saveConclusion, saveObservation, updateObservationNote } from './journal';
 import { TITAN_MODEL_VERSION, TITAN_SCENARIO, TITAN_TERRAIN_ID, TITAN_CAMERA_PRESET, TITAN_COMPARE_TIME, titanRadarSamples, titanRecordId, type TitanRainMeasurement } from './titanRain';
 import { orderedTitanRecords, suggestedTitanRecords, titanRainOf } from './titanRainComparison';
+import { jupiterFootprint, jupiterRecordId, makeJupiterMeasurement, type JupiterPhase } from './jupiterMagnetic';
 import { JOURNAL_LABELS as T } from './journal-texts';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
@@ -44,6 +45,12 @@ function titanObservation(channel:'optical'|'radar',comparisonId='titan-current'
   if (!measurement) throw new Error('Missing Titan measurement fixture');
   return {...record,id:titanRecordId(comparisonId,channel),photo:undefined,measurement,instrument:channel,evidenceIds:channel==='radar'?['titan-ontario-vims']:[]};
 }
+function jupiterObservation(phase:JupiterPhase):Observation {
+  const record=observation('jupiter','magnetic','optical');
+  const comparisonId='jupiter-current';
+  const measurement=makeJupiterMeasurement(comparisonId,phase,jupiterFootprint(phase).uv,'pointer',phase==='A'?'webgl':'2d')!;
+  return {...record,id:jupiterRecordId(comparisonId,phase),photo:undefined,measurement,evidenceIds:[]};
+}
 
 const pairs:Record<MissionId,[Observation,Observation]>={
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
@@ -54,6 +61,7 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'earth-inclination':[magneticObservation('mag_equator'),magneticObservation('mag_north')],
   'earth-pressure':[magneticObservation('mag_pressure'),magneticObservation('mag_pressure','high')],
   'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
+  'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
 };
 
 describe('evidence before interpretation',()=>{
