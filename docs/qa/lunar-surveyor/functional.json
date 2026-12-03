@@ -1,0 +1,522 @@
+{
+  "url": "http://127.0.0.1:4200",
+  "browser": "158.0.8127.0",
+  "date": "2026-12-03T13:53:59.776Z",
+  "results": {
+    "native": {
+      "Q01": {
+        "fallbackBeforeLoad": true,
+        "intro": {
+          "state": {
+            "phase": "published",
+            "route": "pilot",
+            "ready": true,
+            "destinationReady": true,
+            "commonMs": 283.3,
+            "branchMs": 750,
+            "staticMode": false,
+            "revisiting": false,
+            "failedSurvey": false,
+            "decorationFailed": false,
+            "lastMotion": {
+              "center": {
+                "x": 400.0000000000001,
+                "y": 250
+              },
+              "diameter": 318.5830967768999,
+              "fov": 50,
+              "anchor": {
+                "x": 356.0464811544679,
+                "y": 199.76740703367744
+              },
+              "quality": "full"
+            },
+            "handoff": {
+              "center": {
+                "x": 400.0000000000001,
+                "y": 250
+              },
+              "diameter": 318.5830967769,
+              "fov": 50
+            },
+            "events": {
+              "first-visible": 168.40000000037253,
+              "boot-ready": 286.19999999925494,
+              "entry-accepted": 486,
+              "destination-ready": 501.19999999925494,
+              "interactive": 2065.4000000003725
+            },
+            "rafPending": false,
+            "drawCount": 33,
+            "selections": 1,
+            "publications": 1
+          },
+          "events": {
+            "solar:intro-terminal-frame": {
+              "center": {
+                "x": 400.0000000000001,
+                "y": 250
+              },
+              "diameter": 318.5830967769,
+              "fov": 50
+            },
+            "solar:intro-first-native-frame": {
+              "center": {
+                "x": 400.0000000000001,
+                "y": 250
+              },
+              "diameter": 318.5830967769,
+              "fov": 50
+            }
+          }
+        },
+        "frames": "3d"
+      },
+      "Q02": {
+        "rapidChanges": 20,
+        "target": "moon",
+        "requests": [
+          "cockpit.glb",
+          "exterior-near.glb",
+          "optical-pod.glb",
+          "exterior-far.glb"
+        ],
+        "responses": [
+          [
+            "cockpit.glb",
+            200
+          ],
+          [
+            "exterior-near.glb",
+            200
+          ],
+          [
+            "optical-pod.glb",
+            200
+          ],
+          [
+            "exterior-far.glb",
+            200
+          ]
+        ]
+      },
+      "Q04": {
+        "allNozzles": [
+          "main-left",
+          "main-right",
+          "reverse-left",
+          "reverse-right",
+          "lift-left",
+          "lift-right",
+          "descent-left",
+          "descent-right"
+        ],
+        "combined": [
+          0.28,
+          1
+        ],
+        "blurCleared": true,
+        "uiSpaceNoLift": true
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    "survey": {
+      "Q06": {
+        "activeOnlyWithPanel": true,
+        "noAutomaticRecords": true
+      },
+      "Q07": {
+        "before": 0,
+        "after": 2,
+        "records": [
+          {
+            "id": "205ebad7-1f04-47d8-849d-38cb1f866b4e",
+            "bodyId": "moon",
+            "featureId": "crater",
+            "instrument": "optical",
+            "photoSize": 618992,
+            "photoType": "image/png",
+            "viewKind": "flight",
+            "mode": 1
+          },
+          {
+            "id": "46194d1e-4c5a-4098-9d86-341cc406ae3f",
+            "bodyId": "moon",
+            "featureId": "crater",
+            "instrument": "optical",
+            "photoSize": 340601,
+            "photoType": "image/png",
+            "viewKind": "flight",
+            "mode": 2
+          }
+        ],
+        "journalOpened": true
+      },
+      "Q09": {
+        "photos": [
+          "moon-record-1.png",
+          "moon-record-2.png"
+        ],
+        "surveyorMode2Restored": true
+      },
+      "assets": [
+        "cockpit.glb",
+        "exterior-near.glb",
+        "optical-pod.glb"
+      ],
+      "responses": [
+        [
+          "cockpit.glb",
+          200
+        ],
+        [
+          "exterior-near.glb",
+          200
+        ],
+        [
+          "optical-pod.glb",
+          200
+        ]
+      ],
+      "errors": [],
+      "httpErrors": []
+    },
+    "failures": {
+      "Q08": {
+        "missingGLBFallback": true,
+        "failedPhotoNoRecord": true,
+        "retry": {
+          "id": "5f6c4a35-442d-4bd8-b68c-6ad872f1fbad",
+          "bodyId": "moon",
+          "featureId": "crater",
+          "instrument": "optical",
+          "photoSize": 296440,
+          "photoType": "image/png",
+          "viewKind": "flight",
+          "mode": 1
+        }
+      },
+      "errors": [],
+      "httpErrors": [
+        [
+          "/assets/ship/lunar-surveyor/cockpit.glb",
+          404
+        ],
+        [
+          "/assets/ship/lunar-surveyor/exterior-near.glb",
+          404
+        ],
+        [
+          "/assets/ship/lunar-surveyor/optical-pod.glb",
+          404
+        ],
+        [
+          "/assets/ship/lunar-surveyor/cockpit.glb",
+          404
+        ]
+      ]
+    },
+    "fallback": {
+      "Q10": {
+        "staticFallback": true,
+        "record": {
+          "id": "e3d344ae-d50d-4344-b8a2-c23ded218531",
+          "bodyId": "moon",
+          "featureId": "crater",
+          "instrument": "optical",
+          "photoSize": 23818,
+          "photoType": "image/webp",
+          "viewKind": "fixed",
+          "mode": 1
+        }
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    "lifecycle": {
+      "Q11": {
+        "roundTrips": 10,
+        "requests": 3,
+        "activeInstrument": 1,
+        "routeDelayMs": 350
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    "mobile": {
+      "Q03": [
+        {
+          "width": 390,
+          "height": 844,
+          "zoom": [
+            22,
+            65
+          ],
+          "controls": [
+            {
+              "label": "시점조종석",
+              "bounds": [
+                306,
+                58,
+                76,
+                44.59375
+              ]
+            },
+            {
+              "label": "전진",
+              "bounds": [
+                52,
+                700,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "좌회전",
+              "bounds": [
+                8,
+                744,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "우회전",
+              "bounds": [
+                96,
+                744,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "후진",
+              "bounds": [
+                52,
+                788,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "↑ 상승",
+              "bounds": [
+                309.90625,
+                739,
+                70.09375,
+                44
+              ]
+            },
+            {
+              "label": "↓ 하강",
+              "bounds": [
+                309.90625,
+                788,
+                70.09375,
+                44
+              ]
+            }
+          ],
+          "under44px": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "width": 360,
+          "height": 640,
+          "zoom": [
+            22,
+            65
+          ],
+          "controls": [
+            {
+              "label": "시점조종석",
+              "bounds": [
+                276,
+                58,
+                76,
+                44.59375
+              ]
+            },
+            {
+              "label": "전진",
+              "bounds": [
+                52,
+                496,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "좌회전",
+              "bounds": [
+                8,
+                540,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "우회전",
+              "bounds": [
+                96,
+                540,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "후진",
+              "bounds": [
+                52,
+                584,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "↑ 상승",
+              "bounds": [
+                279.90625,
+                535,
+                70.09375,
+                44
+              ]
+            },
+            {
+              "label": "↓ 하강",
+              "bounds": [
+                279.90625,
+                584,
+                70.09375,
+                44
+              ]
+            }
+          ],
+          "under44px": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "zoom": [
+            22,
+            65
+          ],
+          "controls": [
+            {
+              "label": "시점조종석",
+              "bounds": [
+                736,
+                58,
+                100,
+                44
+              ]
+            },
+            {
+              "label": "전진",
+              "bounds": [
+                52,
+                246,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "좌회전",
+              "bounds": [
+                8,
+                290,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "우회전",
+              "bounds": [
+                96,
+                290,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "후진",
+              "bounds": [
+                52,
+                334,
+                44,
+                44
+              ]
+            },
+            {
+              "label": "↑ 상승",
+              "bounds": [
+                763.90625,
+                285,
+                70.09375,
+                44
+              ]
+            },
+            {
+              "label": "↓ 하강",
+              "bounds": [
+                763.90625,
+                334,
+                70.09375,
+                44
+              ]
+            }
+          ],
+          "under44px": [],
+          "errors": [],
+          "httpErrors": []
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "zoom": [
+            22,
+            65
+          ],
+          "controls": [
+            {
+              "label": "시점조종석",
+              "bounds": [
+                1110,
+                68,
+                156,
+                44
+              ]
+            }
+          ],
+          "under44px": [],
+          "errors": [],
+          "httpErrors": []
+        }
+      ],
+      "Q10": {
+        "touch": true,
+        "reducedMotion": true,
+        "physicalDevice": false,
+        "screenReader": false
+      }
+    },
+    "storage": {
+      "Q08": {
+        "temporarySave": true,
+        "retryWithOriginalPhoto": true,
+        "recordId": "f9b2cfa7-d626-44b7-abf9-d8ad96840ead",
+        "photoSize": 296440
+      },
+      "errors": [],
+      "httpErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium with SwiftShader software WebGL. Physical GPUs, real mobile devices, Safari and OS screen readers are not measured."
+  ]
+}

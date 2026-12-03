@@ -9,6 +9,7 @@ export function createLunarSurveyor(options: {
   onChange?: () => void;
 }): {
   readonly cockpitReady: boolean;
+  readonly materialQuality: 'full' | 'economy';
   readonly decorationAnimating: boolean;
   setMode(mode: 1 | 2 | 3 | 4): void;
   startAssets(): void;

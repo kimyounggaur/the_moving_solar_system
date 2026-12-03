@@ -214,3 +214,52 @@ test('foreground has a fixed safe window and restores render settings on success
   assert.equal(h.ship.renderCockpit(renderer), false);
   h.ship.dispose();
 });
+
+
+test('sustained frame pressure downgrades near and pod materials once and disposes only obsolete data', async () => {
+  const near = model('exterior-near'), pod = model('optical-pod'), far = model('exterior-far');
+  const standard = near.mesh.material;
+  const geometry = near.mesh.geometry;
+  const duplicate = new THREE.Mesh(geometry, standard);
+  near.scene.add(duplicate);
+  let oldMaterialDisposals = 0, mapDisposals = 0, normalDisposals = 0;
+  const albedo = new THREE.Texture();
+  const normal = new THREE.Texture();
+  standard.map = albedo;
+  standard.normalMap = normal;
+  standard.addEventListener('dispose', () => oldMaterialDisposals++);
+  albedo.addEventListener('dispose', () => mapDisposals++);
+  normal.addEventListener('dispose', () => normalDisposals++);
+  const h = mount({ assetLoader: name => Promise.resolve({
+    'exterior-near': near, 'optical-pod': pod, 'exterior-far': far,
+  }[name]) });
+  h.ship.setMode(2);
+  await tick();
+  let now = performance.now();
+  const frames = gaps => { for (const gap of gaps) h.ship.update(now += gap); };
+  frames(Array(20).fill(16.7));
+  frames([90, 16.7, 85, ...Array(15).fill(16.7)]);
+  assert.equal(h.ship.materialQuality, 'full');
+  frames([500, ...Array(8).fill(80), ...Array(11).fill(80)]);
+  assert.equal(h.ship.materialQuality, 'full', 'startup and windows must complete');
+  frames([80]);
+  assert.equal(h.ship.materialQuality, 'economy');
+  const economy = near.mesh.material;
+  assert.equal(economy.isMeshLambertMaterial, true);
+  assert.equal(economy.map, albedo);
+  assert.equal(economy.normalMap, null);
+  assert.equal(duplicate.material, economy);
+  assert.equal(near.mesh.geometry, geometry);
+  assert.equal(pod.mesh.material.isMeshLambertMaterial, true);
+  assert.equal(near.scene.getObjectByName('OpticalSocket').children[0], pod.scene);
+  assert.deepEqual([oldMaterialDisposals, mapDisposals, normalDisposals], [1, 0, 1]);
+
+  frames(Array(60).fill(16.7));
+  h.ship.setMode(3);
+  await tick();
+  assert.equal(far.mesh.material.isMeshStandardMaterial, true);
+  h.ship.setMode(2);
+  assert.equal(near.mesh.material, economy);
+  h.ship.dispose();
+  assert.deepEqual([oldMaterialDisposals, mapDisposals, normalDisposals], [1, 1, 1]);
+});

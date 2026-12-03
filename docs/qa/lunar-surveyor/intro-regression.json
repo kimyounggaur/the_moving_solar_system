@@ -1,0 +1,127 @@
+{
+  "url": "http://127.0.0.1:4201",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-03T14:05:01.390Z",
+  "results": {
+    "A05": [
+      {
+        "width": 640,
+        "height": 360,
+        "dpr": 1,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936802,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936813,
+          "fov": 50,
+          "anchor": {
+            "x": 288.3534664312168,
+            "y": 143.83253306424774
+          },
+          "quality": "full"
+        },
+        "error": {
+          "center": 0,
+          "diameter": 1.1368683772161603e-13,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 48185,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            41560,
+            41560
+          ],
+          "radius": 123.86510802685874
+        }
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "dpr": 2,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385584,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385585,
+          "fov": 50,
+          "anchor": {
+            "x": 110.0688025914755,
+            "y": 226.9357743902575
+          },
+          "quality": "full"
+        },
+        "error": {
+          "center": 0,
+          "diameter": 1.1368683772161603e-13,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 109182,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            98277,
+            98277
+          ],
+          "radius": 195.43161488682154
+        }
+      }
+    ],
+    "A06": {
+      "target": "달",
+      "records": 0,
+      "focus": "exploration-open"
+    },
+    "A10": {
+      "abandonRetainsFirstVisit": true,
+      "seenAfterEntry": true,
+      "staticDraws": 0,
+      "corruptAndDenied": true
+    },
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 307818,
+      "notePreserved": true
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

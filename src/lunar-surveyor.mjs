@@ -66,6 +66,62 @@ function configureMaterials(root, environment) {
   });
 }
 
+// Keep the authored albedo, depth and animation with a smaller diffuse shader.
+// Releasing the displaced GPU resources prevents a hidden PBR copy accumulating.
+function useEconomyMaterials(root, environment) {
+  const replacements = new Map(), obsoleteTextures = new Set(), keptTextures = new Set();
+  root.traverse(node => {
+    if (!node.isMesh) return;
+    const convert = material => {
+      if (!material?.isMeshStandardMaterial) {
+        for (const value of Object.values(material ?? {})) {
+          if (value?.isTexture) keptTextures.add(value);
+        }
+        return material;
+      }
+      if (!replacements.has(material)) {
+        const lighter = new THREE.MeshLambertMaterial({
+          name: material.name,
+          color: material.color,
+          map: material.map,
+          alphaMap: material.alphaMap,
+          emissive: material.color.clone().multiplyScalar(.22),
+          emissiveMap: material.map,
+          transparent: material.transparent,
+          opacity: material.opacity,
+          depthWrite: material.depthWrite,
+          depthTest: material.depthTest,
+          alphaTest: material.alphaTest,
+          side: material.side,
+          vertexColors: material.vertexColors,
+          flatShading: material.flatShading,
+          toneMapped: material.toneMapped,
+          fog: material.fog,
+        });
+        replacements.set(material, lighter);
+        for (const value of Object.values(material)) {
+          if (value?.isTexture && value !== environment) obsoleteTextures.add(value);
+        }
+        for (const value of Object.values(lighter)) {
+          if (value?.isTexture) keptTextures.add(value);
+        }
+      }
+      return replacements.get(material);
+    };
+    node.material = Array.isArray(node.material) ? node.material.map(convert) : convert(node.material);
+  });
+  for (const material of replacements.keys()) material.dispose();
+  const keptImages = new Set([...keptTextures].map(texture => texture.source?.data));
+  const obsoleteImages = new Set();
+  for (const texture of obsoleteTextures) {
+    if (keptTextures.has(texture)) continue;
+    const image = texture.source?.data;
+    if (!keptImages.has(image) && typeof image?.close === 'function') obsoleteImages.add(image);
+    texture.dispose();
+  }
+  for (const image of obsoleteImages) image.close();
+}
+
 function disposeModel(root, environment) {
   const geometries = new Set();
   const materials = new Set();
@@ -140,6 +196,14 @@ export function createLunarSurveyor({
   let currentMode = 4, disposed = false, started = !deferAssets;
   let attached = null, renderFailed = false;
   let opticalActive = false, pod = null, hingeMotion = null, shutterStart = null;
+  let materialQuality = 'full';
+  let lastFrame = null, warmFrames = 0;
+  const recentGaps = [];
+  function resetFrameSample() {
+    lastFrame = null;
+    warmFrames = 0;
+    recentGaps.length = 0;
+  }
   const notify = () => { if (!disposed) onChange(); };
   const currentKey = () => MODE_ASSET[currentMode];
 
@@ -148,6 +212,7 @@ export function createLunarSurveyor({
     const wanted = currentMode === 2 || currentMode === 3
       ? resources.get(currentKey()) ?? null : null;
     if (attached !== wanted) {
+      resetFrameSample();
       attached?.removeFromParent();
       attached = wanted ?? null;
       if (attached) attitude.add(attached);
@@ -171,8 +236,47 @@ export function createLunarSurveyor({
     }
   }
 
+  function sampleQuality(now) {
+    if (materialQuality === 'economy' || currentMode !== 2 || !attached ||
+        typeof document !== 'undefined' && document.hidden) {
+      resetFrameSample();
+      return;
+    }
+    if (lastFrame === null) {
+      lastFrame = now;
+      return;
+    }
+    const gap = now - lastFrame;
+    if (gap < 5) return; // Ignore incidental same-frame state updates.
+    if (gap > 300) { // Ignore tab suspensions, pauses and single long I/O stalls.
+      resetFrameSample();
+      lastFrame = now;
+      return;
+    }
+    lastFrame = now;
+    if (warmFrames < 8) {
+      warmFrames++;
+      return;
+    }
+    recentGaps.push(gap);
+    if (recentGaps.length > 12) recentGaps.shift();
+    if (recentGaps.length === 12 && recentGaps.filter(value => value > 50).length >= 10) {
+      // Once per vessel session. Do not oscillate between shader programs.
+      useEconomyMaterials(attached, environment);
+      materialQuality = 'economy';
+      resetFrameSample();
+      notify();
+    }
+  }
+
   function update(now) {
-    if (disposed || !pod || !Number.isFinite(now)) return;
+    if (disposed || !Number.isFinite(now)) return;
+    sampleQuality(now);
+    updateAnimations(now);
+  }
+
+  function updateAnimations(now) {
+    if (!pod) return;
     applyHinge(now);
     if (shutterStart !== null) {
       const elapsed = THREE.MathUtils.clamp(now - shutterStart, 0, pod.shutterMs);
@@ -260,7 +364,7 @@ export function createLunarSurveyor({
     opticalActive = Boolean(active);
     if (pod) {
       const now = performance.now();
-      update(now);
+      updateAnimations(now);
       if (!opticalActive) {
         shutterStart = null;
         pod.blades.morphTargetInfluences[0] = 0;
@@ -319,6 +423,7 @@ export function createLunarSurveyor({
 
   return {
     setMode, startAssets, update, setOptical, shutter, renderCockpit,
+    get materialQuality() { return materialQuality; },
     get cockpitReady() { return !disposed && currentMode === 1 && resources.has('cockpit') && !renderFailed; },
     get decorationAnimating() { return currentMode === 2 && !!(hingeMotion || shutterStart !== null); },
     dispose() {

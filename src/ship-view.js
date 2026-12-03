@@ -150,6 +150,7 @@ export function createShipView({
     get activeCamera() { return mode === 4 ? camera : observation; },
     get cockpitFov() { return cockpitFov; },
     get cockpitReady() { return Boolean(surveyor?.cockpitReady); },
+    get materialQuality() { return surveyor?.materialQuality ?? null; },
     get decorationAnimating() { return Boolean(surveyor?.decorationAnimating); },
     get thrusterOutput() { return thrusters.output; },
     setMode, update, clearThrust,

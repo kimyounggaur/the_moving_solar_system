@@ -3185,6 +3185,7 @@ window.__dbgState = () => ({
   viewQuaternion: activeCamera().quaternion.toArray(),
   shipPosition: shipView?.ship.position.toArray() ?? null, shipVisible: shipView?.ship.visible ?? false,
   cockpitReady: shipView?.cockpitReady ?? false,
+  shipMaterialQuality: shipView?.materialQuality ?? null,
   cockpit3D: document.getElementById('cockpit-frame').dataset.model === '3d',
   thrusterOutput: shipView ? { ...shipView.thrusterOutput } : null,
   targetId: flight?.targetId ?? currentId, anchorId: flight?.anchorId ?? null,

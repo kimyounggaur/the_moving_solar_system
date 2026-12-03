@@ -1,0 +1,35 @@
+{
+  "url": "http://127.0.0.1:4201",
+  "browser": "158.0.8127.0",
+  "results": {
+    "native-bridge": {
+      "nativeTarget": "jupiter",
+      "nativeCamera": 2,
+      "nativeFocus": "native-primary-activity",
+      "unsupported": "charon",
+      "pageErrors": []
+    },
+    "one-record": {
+      "sameGroup": true,
+      "directlyRestoredPhase": "A",
+      "explicitResume": "B",
+      "uniqueObservations": 2,
+      "metadata": [
+        {
+          "body": "jupiter",
+          "phase": "A"
+        },
+        {
+          "body": "jupiter",
+          "phase": "B"
+        }
+      ],
+      "keyboardDraft": true,
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+  ]
+}

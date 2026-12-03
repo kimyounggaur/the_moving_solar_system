@@ -14,6 +14,7 @@ export function createShipView(options: {
   readonly activeCamera: PerspectiveCamera;
   readonly cockpitFov: number;
   readonly cockpitReady: boolean;
+  readonly materialQuality: 'full' | 'economy' | null;
   readonly decorationAnimating: boolean;
   readonly thrusterOutput: ThrusterOutput;
   setMode(mode: CameraMode, now?: number, immediate?: boolean): void;
