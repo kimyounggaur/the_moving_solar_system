@@ -40,21 +40,19 @@ const controls = [
 const modeValues: CameraMode[] = [1,2,3,4];
 const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instruments[0] ?? 'optical';
 
-function TitanStaticPreview({src}:{src:string}) {
-  const [failed,setFailed]=useState(false);
-  return failed?<div className="exploration-titan-fallback" role="img" aria-label="타이탄 원반 · 간소화 모형">타이탄</div>:<img src={src} alt="타이탄 고정 관측 모형" onError={()=>setFailed(true)}/>;
-}
-
-export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string }) {
+export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
   const canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLElement>(null);
+  const cardHeading = useRef<HTMLElement>(null);
+  const firstViewDelivered = useRef(false);
   const toolsButton = useRef<HTMLButtonElement>(null);
   const journalButton = useRef<HTMLButtonElement>(null);
   const journalTrigger = useRef<HTMLElement|null>(null);
   const controller = useRef<FlightController | null>(null);
   const activeKeys = useRef(new Set<string>());
   const [fallback,setFallback] = useState(!gl);
+  const [failedPreview,setFailedPreview]=useState<string|null>(null);
   const [controllerReady,setControllerReady]=useState(false);
   const [world,setWorld] = useState<WorldSample>(() => ({...initialWorld, bodyId:firstBody.id, radius:firstBody.radius, surfaceDistance:firstBody.radius*4}));
   const [panel,setPanel] = useState(false);
@@ -850,7 +848,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     }
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
-    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     if (journal||rulebookOpen||classroomOpen) return;
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
     if(editable)return;
@@ -884,14 +882,50 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
   useEffect(()=>{if(cameraOpen)root.current?.querySelector<HTMLButtonElement>('.exploration-camera-row button[aria-pressed=true]')?.focus();},[cameraOpen]);
-  const preview=staticImage(body,world,settings,panel?instrument:null);
+  const preview=hypothesisPlaying&&settings.hypothesis&&body.id==='europa'?'/exploration/previews/europa_hypothesis_plume.webp':staticImage(body,world,settings,panel?instrument:null);
   const isTexture=preview.startsWith('/assets/system/tex/');
+  useLayoutEffect(()=>{
+    if(!onFirstViewReady||firstViewDelivered.current||!controllerReady||!root.current)return;
+    // attach() initializes the chosen view with a synchronous WebGL render. A
+    // static view instead needs its image, or its rendered error alternative.
+    const heading=cardHeading.current??root.current;
+    const image=fallback?root.current.querySelector<HTMLImageElement>('.exploration-static img'):null;
+    let active=true;
+    let frame=0;
+    const ready=()=>{
+      frame=requestAnimationFrame(()=>{
+        if(firstViewDelivered.current||!heading.isConnected||!heading.getClientRects().length)return;
+        firstViewDelivered.current=true;
+        onFirstViewReady(heading);
+      });
+    };
+    const prepareImage=()=>{
+      if(!image?.decode){ready();return;}
+      void image.decode().then(()=>{
+        if(active)ready();
+      }).catch(()=>{
+        if(active)setFailedPreview(preview);
+      });
+    };
+    if(!image)ready();
+    else if(image.complete&&image.naturalWidth>0)prepareImage();
+    else image.addEventListener('load',prepareImage,{once:true});
+    return ()=>{
+      active=false;
+      image?.removeEventListener('load',prepareImage);
+      cancelAnimationFrame(frame);
+    };
+  },[onFirstViewReady,controllerReady,fallback,preview,failedPreview]);
   return <main className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
     <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen} aria-hidden={classroomOpen||journal||rulebookOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
-      {world.earthLesson?<EarthLessonStatic world={world}/>:body.id==='titan'?<TitanStaticPreview key={preview} src={preview}/>:<img src={hypothesisPlaying&&settings.hypothesis&&body.id==='europa'?'/exploration/previews/europa_hypothesis_plume.webp':preview} className={isTexture?'exploration-static-globe':''} alt={`${body.name} ${feature?.name??''} 고정 관측 모형`}/>}
+      {world.earthLesson?<EarthLessonStatic world={world}/>:failedPreview===preview?(
+        <div className={body.id==='titan'?'exploration-titan-fallback':'exploration-static-placeholder'} role="img" aria-label={body.name+' 원반 · 간소화 모형'}>{body.name}</div>
+      ):(
+        <img src={preview} onError={()=>setFailedPreview(preview)} className={isTexture?'exploration-static-globe':''} alt={(body.id==='titan'?body.name:[body.name,feature?.name].filter(Boolean).join(' '))+' 고정 관측 모형'}/>
+      )}
       <p>{T.static}<small>{T.staticReason}</small></p>
     </div>}
     <header className="exploration-header">
@@ -920,7 +954,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       </div>
     </section>}
     {!panel&&!cameraOpen&&!needsTargetChoice&&<section className="exploration-target-card" data-collapsed={!showTargetCard} aria-label={body.name+' 관측 카드'}>
-      <header><div><strong>{body.name}</strong><small>여기서 해볼 관측</small></div><button type="button" data-testid="exploration-target-toggle" aria-expanded={showTargetCard} onClick={()=>{releaseKeys();setShowTargetCard(value=>!value);}}>{showTargetCard?'접기':'펼치기'}</button></header>
+      <header><div><strong ref={cardHeading} role="heading" aria-level={2} aria-label={body.name+' 관측 카드'} tabIndex={-1}>{body.name}</strong><small>여기서 해볼 관측</small></div><button type="button" data-testid="exploration-target-toggle" aria-expanded={showTargetCard} onClick={()=>{releaseKeys();setShowTargetCard(value=>!value);}}>{showTargetCard?'접기':'펼치기'}</button></header>
       <div hidden={!showTargetCard}>
       {recommended&&<button type="button" ref={recommendationButton} data-testid="recommend-observation" className="exploration-primary" disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter,trigger:event.currentTarget})}>{incompleteJupiter?'위치 '+nextJupiterPhase+' 관측 이어하기':recommended.label}</button>}
       <button onClick={()=>approach()} data-testid="approach-target" disabled={!controllerReady}>{T.approach}</button>

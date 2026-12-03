@@ -1,0 +1,102 @@
+{
+  "source": "cb6caed",
+  "browser": "Chromium/SwiftShader",
+  "results": [
+    {
+      "width": 1280,
+      "height": 720,
+      "route": "pilot",
+      "readyMs": 911.1999999992549,
+      "acceptedMs": 1220.0999999996275,
+      "destinationMs": 2672.7999999988824,
+      "state": {
+        "mode": 1,
+        "body": "moon",
+        "fov": 50,
+        "focus": "viewport",
+        "audio": 0,
+        "simOrbit": 0.06680000000000019,
+        "simSpin": 0.06680000000000019
+      },
+      "back": null,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "route": "survey",
+      "readyMs": 569.2999999988824,
+      "acceptedMs": 570,
+      "destinationMs": 3204.5999999996275,
+      "state": {
+        "mode": 1,
+        "body": "moon",
+        "fov": 50,
+        "focus": "",
+        "audio": 0,
+        "simOrbit": 0.06659999999999991,
+        "simSpin": 0.06659999999999991,
+        "card": "달 관측 카드",
+        "existingRecords": 0
+      },
+      "back": {
+        "mode": 1,
+        "body": "moon",
+        "fov": 50,
+        "focus": "viewport",
+        "audio": 0,
+        "simOrbit": 0.11659999999999991,
+        "simSpin": 0.11659999999999991
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "pilot",
+      "readyMs": 381.40000000037253,
+      "acceptedMs": 483.2999999988824,
+      "destinationMs": 2279.0999999996275,
+      "state": {
+        "mode": 1,
+        "body": "moon",
+        "fov": 50,
+        "focus": "viewport",
+        "audio": 0,
+        "simOrbit": 0.13320000000000026,
+        "simSpin": 0.13320000000000026
+      },
+      "back": null,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "survey",
+      "readyMs": 289.3999999985099,
+      "acceptedMs": 289.7999999988824,
+      "destinationMs": 2497.5999999996275,
+      "state": {
+        "mode": 1,
+        "body": "moon",
+        "fov": 50,
+        "focus": "",
+        "audio": 0,
+        "simOrbit": 0.05,
+        "simSpin": 0.05,
+        "card": "달 관측 카드",
+        "existingRecords": 0
+      },
+      "back": {
+        "mode": 1,
+        "body": "moon",
+        "fov": 50,
+        "focus": "viewport",
+        "audio": 0,
+        "simOrbit": 0.11660000000000037,
+        "simSpin": 0.11660000000000037
+      },
+      "errors": []
+    }
+  ]
+}

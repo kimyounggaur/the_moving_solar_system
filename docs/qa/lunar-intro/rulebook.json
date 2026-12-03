@@ -1,0 +1,137 @@
+{
+  "url": "http://127.0.0.1:4361",
+  "browser": "158.0.8127.0",
+  "results": {
+    "native": {
+      "target": "earth",
+      "mode": 2,
+      "frozen": true,
+      "escapeAndFocusRestored": true,
+      "neutralInput": true,
+      "pageErrors": []
+    },
+    "exploration": {
+      "target": "moon",
+      "feature": "crater",
+      "mode": "1",
+      "inert": true,
+      "focusRestored": true,
+      "recordsUnchanged": true,
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            260,
+            58,
+            52,
+            44
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            330,
+            58,
+            52,
+            44
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            784,
+            4,
+            52,
+            44
+          ]
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1212,
+            14,
+            52,
+            44
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "classroom": {
+      "chapter": "jupiter",
+      "group": "e3b2a75a-8fda-4a8d-873a-44170673d573",
+      "phase": "A",
+      "view": "uv",
+      "records": [
+        {
+          "id": "jupiter:e3b2a75a-8fda-4a8d-873a-44170673d573:A",
+          "bodyId": "jupiter",
+          "phase": "A",
+          "group": "e3b2a75a-8fda-4a8d-873a-44170673d573"
+        }
+      ],
+      "escapeAndFocusRestored": true,
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            95,
+            57,
+            79,
+            44
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            114,
+            57,
+            98,
+            44
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            601,
+            5,
+            50,
+            44
+          ]
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1033,
+            14,
+            50,
+            44
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "search": {
+      "searchTerm": "토성",
+      "found": 7,
+      "multiTerm": 4,
+      "keyboardTyping": true,
+      "keyboardNavigation": true,
+      "focusTrap": true,
+      "emptyResult": true,
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ]
+}

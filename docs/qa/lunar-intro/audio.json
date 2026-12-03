@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03T06:30:00.189Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "S01": {
+      "target": "moon",
+      "view": 1,
+      "enabled": false,
+      "audioContexts": 0,
+      "totalCues": 0
+    },
+    "S02": {
+      "settingsVolume": 31,
+      "resumedVolume": 31,
+      "startupCues": 1,
+      "totalEntryCues": 1,
+      "trustedEnterSoundOnCues": 1,
+      "audioContexts": 1
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Physical speakers, headphones, Chrome/Whale desktop builds, Android hardware and iOS Safari were not listened to.",
+    "Entry checks used desktop Chromium in a 960×600 viewport with reduced motion and normal rendering."
+  ]
+}

@@ -5,6 +5,8 @@ import { BODIES, MOONS_MINOR, TILTS, SPIN_T, ORBIT_T, K, PLUTO_BODIES, SHORTCUT_
 import { initTextureStore, get, loadSelected, releaseEuropaDetail } from './textures.js';
 import { earthNight, makeAtmosphere, makeClouds, makeSaturnRing } from './materials.js';
 import { startIntro } from './intro.js';
+import { createIntroMotion, projectIntroMoon } from './intro-motion.js';
+import { warmCockpitAssets } from './intro-prewarm.js';
 import { initExtras } from './ui-extras.js';
 import { createShipView } from './ship-view.js';
 import { createShipUI } from './ship-ui.js';
@@ -154,8 +156,8 @@ let booted = false, pendingAssets = 0;
 const loadErrors = [];
 window.__loadErrors = loadErrors;
 
-function showStatus(msg) { statusEl.textContent = msg; }
-function clearStatus() { statusEl.textContent = ''; }
+function showStatus(msg) { statusEl.textContent = statusEl.dataset.introNotice ?? msg; }
+function clearStatus() { statusEl.textContent = statusEl.dataset.introNotice ?? ''; }
 function showError(msg, retryFn, standardFn) {
   errorText.textContent = msg;
   errorEl.hidden = false;
@@ -1393,6 +1395,9 @@ let shipUI = null;
 let flight = null;
 let flightHUD = null;
 let exploring = false;
+let introShipPrepared = false;
+let needsInitialMoonDetail = false;
+let stagedSurvey = null;
 let contextLost = false;
 let explorationActive = false;
 let nativeRulebookActive = false;
@@ -1410,8 +1415,9 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
-async function openExploration(intent = null, origin = null) {
-  if (!explorationEnabled || !exploring || explorationActive || explorationLoading || nativeRulebookActive) return;
+async function openExploration(intent = null, origin = null, stage = null) {
+  if (!explorationEnabled || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
+  if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
   const host = document.getElementById('exploration-host');
   explorationLoading = true;
@@ -1420,33 +1426,45 @@ async function openExploration(intent = null, origin = null) {
   button.setAttribute('aria-busy', 'true');
   try {
     const { mountExploration } = await import('./exploration/mount.tsx');
+    if (stage?.signal.aborted) return;
     explorationReturnFocus = launcher;
     explorationStart = performance.now();
     explorationActive = true;
     shipUI?.clearInput();
     renderer.setAnimationLoop(null);
-    audio.suspend();
-    document.body.classList.add('survey-active');
+    if (!stage) {
+      audio.suspend();
+      document.body.classList.add('survey-active');
+    } else {
+      host.dataset.introPending = 'true';
+      host.inert = true;
+    }
     for (const id of ['experience', 'ui']) document.getElementById(id).inert = true;
     host.hidden = false;
     explorationCleanup = mountExploration(host, {
       initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
       initialActivityId: intent?.activityId,
       onBack: closeExploration,
+      onFirstViewReady: stage?.ready,
+      onFirstViewError: stage?.fail,
     });
   } catch (error) {
+    if (stage) { stage.fail(error); return; }
     console.warn('탐사 장비 준비 실패', error);
     if (explorationActive) closeExploration();
     showStatus('탐사 장비를 준비하지 못했습니다. 다시 시도해 주세요.');
   } finally {
-    explorationLoading = false;
-    button.disabled = false;
-    button.removeAttribute('aria-busy');
+    // An old import may settle after cancellation and a later ordinary entry.
+    if (!stage || stage === stagedSurvey) {
+      explorationLoading = false;
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
   }
 }
 
 async function openNativeRulebook(trigger) {
-  if (nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
+  if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
   const openedAt = performance.now();
   shipUI?.clearInput();
@@ -1497,6 +1515,7 @@ function closeExploration() {
     if (audioReady) audioEvents.prime(audioSnapshot());
     if (!document.hidden && !contextLost) audio.resume();
     if (exploring && !contextLost && !captureMode) renderer.setAnimationLoop(frame);
+    scheduleInitialMoonDetail();
     const previous = explorationReturnFocus;
     explorationReturnFocus = null;
     const restore = previous instanceof HTMLElement && previous.isConnected && previous !== document.body
@@ -1819,9 +1838,9 @@ function startShipViews() {
       syncAudioEvents();
     } });
     changeView(1, true);
-    select('moon');
+    select('moon', undefined, { deferDetail: true });
+    needsInitialMoonDetail = true;
     shipUI.setVisible(true);
-    document.getElementById('viewport').focus({ preventScroll: true });
   } catch (error) {
     useOriginalView(error);
   }
@@ -1905,7 +1924,8 @@ function observeBody(n, preset) {
   flyCamTo(p.clone().add(off), p);
 }
 
-function select(id, preset) {
+function select(id, preset, { deferDetail = false } = {}) {
+  delete statusEl.dataset.introNotice;
   const n = nodes[id];
   if (!n) return;
   if (id === 'europa' && EUROPA_PRESETS.includes(preset)) return enterEuropaObservation(preset);
@@ -1928,7 +1948,7 @@ function select(id, preset) {
     if (!isFlightView()) observeBody(n, preset);
     setSolo(id);
     clearStatus();
-    applyQualityToBody(n.cfg);
+    if (!deferDetail) applyQualityToBody(n.cfg);
     syncUI(n.cfg);
     notifySelection(n.cfg, preset);
     if (captureMode) renderStill(simOrbit);
@@ -2885,8 +2905,8 @@ function updateLabels(view = activeCamera()) {
   }
 }
 
-function frame(now) {
-  if (explorationActive || nativeRulebookActive || contextLost || document.hidden) return;
+function frame(now, _xrFrame, frozenIntroFrame = false) {
+  if ((!exploring && !captureMode && !frozenIntroFrame) || explorationActive || nativeRulebookActive || contextLost || document.hidden) return;
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
@@ -2999,10 +3019,8 @@ function frame(now) {
   }
   window.__SCENE_READY__ = true;
 }
-if (!captureMode) {
-  frame(performance.now());
-  renderer.setAnimationLoop(null);
-}
+// Synchronize the celestial bodies before spawn without advancing simulation time.
+if (!captureMode) applySceneTime();
 
 function resetFrameClock(event) {
   invalidateScene();
@@ -3012,6 +3030,7 @@ function resetFrameClock(event) {
   shipUI?.clearInput();
   if (audioReady) audioEvents.prime(audioSnapshot());
   const stopped = explorationActive || nativeRulebookActive || contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
+  if (!exploring && !stopped) return;
   if (stopped) audio.suspend(event?.type ?? 'webgl');
   else { audio.setThrust({}); audio.resume(); }
 }
@@ -3035,7 +3054,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 
 /* ================= resize ================= */
 addEventListener('resize', () => {
-  if (explorationActive) { explorationNeedsResize = true; return; }
+  if (explorationActive && !stagedSurvey) { explorationNeedsResize = true; return; }
   invalidateScene();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -3117,6 +3136,7 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  introLanding: introLanding(),
   magnetosphere: { ...magnetosphereState, ...(magnetosphereVisuals?.getState({ samples: captureMode }) ?? {}),
     active: magnetosphereState.active, safeRect: magnetosphereSafeRect },
   enceladus: { ...enceladusObservation?.getState(),
@@ -3239,36 +3259,132 @@ void loadEnceladusMaps();
 track(() => europaSurface.request('standard'), '유로파');
 track(() => Promise.resolve(), '초기화');
 
-let pendingPeak = 1;
-const _origShowStatus = showStatus;
-showStatus = function (msg) {
-  pendingPeak = Math.max(pendingPeak, pendingAssets);
-  _origShowStatus(msg);
-};
+function introLanding() {
+  if (!shipView) return null;
+  const canvas = renderer.domElement;
+  const moon = nodes.moon;
+  return projectIntroMoon(activeCamera(), moon.body.getWorldPosition(_v), moon.cfg.R * K,
+    canvas.clientWidth, canvas.clientHeight);
+}
+
+function scheduleInitialMoonDetail() {
+  if (!needsInitialMoonDetail) return;
+  requestAnimationFrame(() => {
+    if (explorationActive || !needsInitialMoonDetail) return;
+    needsInitialMoonDetail = false;
+    if (currentId === 'moon') applyQualityToBody(nodes.moon.cfg);
+  });
+}
+
+function renderIntroCockpit() {
+  if (!introShipPrepared || contextLost || document.hidden) return;
+  invalidateScene();
+  last = performance.now();
+  frame(last, undefined, true);
+}
+
+function prepareIntroDestination(route, { signal }) {
+  if (!introShipPrepared) {
+    overview();
+    startShipViews();
+    introShipPrepared = true;
+  }
+  if (route === 'pilot') return;
+  // A late import or React commit belongs only to the original request.
+  // Keep the host laid out, inert and covered until its first card is ready.
+  return new Promise((resolve, reject) => {
+    const stage = {
+      signal, focus: null,
+      ready(target) {
+        if (stage !== stagedSurvey || signal.aborted) return;
+        stage.focus = target;
+        resolve();
+      },
+      fail(error) {
+        if (stage !== stagedSurvey) return;
+        cancel();
+        reject(error);
+      },
+      detach() { signal.removeEventListener('abort', abort); },
+    };
+    function cancel() {
+      stage.detach();
+      if (stage !== stagedSurvey) return;
+      stagedSurvey = null;
+      explorationCleanup?.();
+      explorationCleanup = null;
+      explorationLoading = false;
+      explorationActive = false;
+      explorationReturnFocus = null;
+      const host = document.getElementById('exploration-host');
+      host.hidden = true;
+      delete host.dataset.introPending;
+      host.inert = false;
+      explorationEntry.disabled = false;
+      explorationEntry.removeAttribute('aria-busy');
+    }
+    function abort() {
+      cancel();
+      reject(new DOMException('관측 진입 취소', 'AbortError'));
+    }
+    stagedSurvey = stage;
+    if (signal.aborted) { abort(); return; }
+    signal.addEventListener('abort', abort, { once: true });
+    void openExploration({ bodyId: 'moon' }, explorationEntry, stage);
+  });
+}
+
+function publishIntroDestination(route, { failedSurvey } = {}) {
+  exploring = true;
+  audioEvents.prime(audioSnapshot());
+  audioReady = true;
+  shipUI?.clearInput();
+  if (route === 'survey' && stagedSurvey) {
+    const stage = stagedSurvey;
+    stage.detach();
+    stagedSurvey = null;
+    const host = document.getElementById('exploration-host');
+    document.body.classList.add('survey-active');
+    delete host.dataset.introPending;
+    host.inert = false;
+    audio.suspend();
+    stage.focus?.focus({ preventScroll: true });
+    return;
+  }
+  if (failedSurvey) {
+    statusEl.dataset.introNotice = '관측 화면을 열지 못했어요. 장비로 관측하기를 눌러 다시 시도해 주세요.';
+    clearStatus();
+  }
+  const viewport = document.getElementById('viewport');
+  viewport.focus({ preventScroll: true });
+  renderIntroCockpit();
+  document.dispatchEvent(new Event('solar:intro-first-native-frame'));
+  // Disregard time spent compositing or compiling the first native frame.
+  last = performance.now();
+  if (!contextLost) renderer.setAnimationLoop(frame);
+  scheduleInitialMoonDetail();
+}
 
 let intro = { finish: () => {} };
 if (captureMode) {
   document.getElementById('intro')?.remove();
+  for (const id of ['experience', 'ui']) document.getElementById(id).inert = false;
 } else {
   intro = startIntro({
-    reduceMotion,
-    onGesture: () => {
-      if (audio.settings.enabled && audio.settings.volume > 0) audio.unlockFromGesture();
+    ready: window.__ready, rendererCanvas: renderer.domElement,
+    createMotion: async () => createIntroMotion({ renderer, texture: await get(nodes.moon.cfg.texStd, 'standard') }),
+    onGesture() {
+      if (audio.settings.enabled && audio.settings.volume > 0) {
+        audio.unlockFromGesture().then(unlocked => {
+          if (unlocked && !document.hidden) audio.playCue('startup');
+        });
+      }
     },
-    getProgress: () => (booted ? 1 : 1 - pendingAssets / pendingPeak),
-    onEnter: (surveyRequested) => {
-      exploring = true;
-      overview();
-      startShipViews();
-      audioEvents.prime(audioSnapshot());
-      audioReady = true;
-      audio.playCue('startup');
-      last = performance.now();
-      frame(last);
-      renderer.setAnimationLoop(frame);
-      if (surveyRequested) void openExploration();
-    },
+    prepare: prepareIntroDestination, getLanding: introLanding,
+    renderPilotFrame: renderIntroCockpit, publish: publishIntroDestination,
   });
+  window.__ready.then(() => warmCockpitAssets({ renderer, scene, camera, earth: nodes.earth.body, moon: nodes.moon.body,
+    canWarm: () => !introShipPrepared && !contextLost && !document.hidden }));
 }
 
 windUI = createSolarWindUI({
@@ -3308,7 +3424,7 @@ initExtras({
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.list.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
-  isExplorationActive: () => explorationActive || nativeRulebookActive,
+  isExplorationActive: () => (!exploring && !captureMode) || explorationActive || nativeRulebookActive,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
   onHelpChange: () => switchCue(),
   dollyFocus: factor => {

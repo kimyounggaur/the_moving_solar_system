@@ -1,0 +1,20 @@
+[
+  {
+    "scope": "?capture",
+    "time": 0,
+    "mode": 4,
+    "intro": false,
+    "cached": null,
+    "sounds": 0,
+    "imageHash": "5af738a9c168de0d788b52c94b3905f2a7ff5744ef89d73f2e8c9c023ba44da0"
+  },
+  {
+    "scope": "?t=12",
+    "time": 12,
+    "mode": 4,
+    "intro": false,
+    "cached": null,
+    "sounds": 0,
+    "imageHash": "2c9e5a08a8a925f334d31a2ad9368af097be7456371cda3103e7112a0ce0090e"
+  }
+]
