@@ -6,32 +6,48 @@
   <meta name="theme-color" content="#050505">
   <meta name="description" content="태양과 여덟 행성, 달을 입체로 탐험하는 한국어 태양계 관측실">
   <title>움직이는 태양계</title>
+  <script>
+    const introQuery = new URLSearchParams(location.search);
+    if (introQuery.has('capture') || introQuery.has('t')) document.documentElement.dataset.capture = '';
+  </script>
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/intro.css">
 </head>
 <body>
-  <main id="experience" aria-label="직접 조작할 수 있는 태양계">
+  <main id="experience" aria-label="직접 조작할 수 있는 태양계" inert>
     <div id="viewport" role="region" tabindex="0" aria-label="태양계 탐험 화면. 조종 도움말은 H 키로 엽니다."></div>
   </main>
 
-  <div id="intro" aria-label="시작 화면">
+  <section id="intro" aria-labelledby="intro-title">
     <canvas id="introBg" aria-hidden="true"></canvas>
-    <div class="intro-center">
-      <div class="intro-brand-en">태양계 관측실</div>
-      <h1 class="intro-title">움직이는 태양계</h1>
-      <div class="native-entries">
-        <button id="introGo" type="button" aria-labelledby="pilot-entry-label" aria-describedby="pilot-entry-note">
-          <strong id="pilot-entry-label">우주선 조종하기</strong><span id="pilot-entry-note">조종석에서 태양계를 둘러봐요</span>
-        </button>
-        <button id="intro-exploration" type="button" aria-labelledby="survey-entry-label" aria-describedby="survey-entry-note" hidden>
-          <strong id="survey-entry-label">장비로 관측하기</strong><span id="survey-entry-note">천체를 고르고 관측을 기록해요</span>
-        </button>
+    <div id="intro-reticle" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+    <div class="intro-scroll">
+      <div class="intro-stack">
+        <div class="intro-center">
+          <div class="intro-brand-en"><span class="brand-mark" aria-hidden="true"></span>태양계 관측실</div>
+          <h1 id="intro-title" class="intro-title">움직이는 태양계</h1>
+          <div class="native-entries">
+            <button id="introGo" type="button" aria-labelledby="pilot-entry-label" aria-describedby="pilot-entry-note" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 8 18-8-4-8 4 8-18Z"/><path d="M12 7v9"/></svg>
+              <span class="intro-entry-copy"><strong id="pilot-entry-label">우주선 조종하기</strong><span id="pilot-entry-note">조종석에서 태양계를 둘러봐요</span></span>
+            </button>
+            <button id="intro-exploration" type="button" aria-labelledby="survey-entry-label" aria-describedby="survey-entry-note" hidden disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+              <span class="intro-entry-copy"><strong id="survey-entry-label">장비로 관측하기</strong><span id="survey-entry-note">천체를 고르고 관측을 기록해요</span></span>
+            </button>
+          </div>
+        </div>
+        <div class="intro-foot">
+          <span id="introStatus" role="status" aria-live="polite" aria-atomic="true">장면을 준비하는 중…</span>
+          <button id="intro-to-pilot" type="button" hidden>조종석으로 가기</button>
+          <button id="intro-retry" type="button" hidden>다시 시도</button>
+        </div>
       </div>
     </div>
-    <div class="intro-foot"><span id="introStatus">장면을 준비하는 중…</span></div>
-  </div>
+  </section>
 
-  <div id="ui">
+  <div id="ui" inert>
     <div id="cockpit-frame" aria-hidden="true" hidden>
       <div class="canopy-post port"></div>
       <div class="canopy-post starboard"></div>
@@ -157,6 +173,6 @@
   <div id="exploration-host" hidden></div>
 
   <noscript>이 태양계 관측실을 사용하려면 자바스크립트를 켜 주세요.</noscript>
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/boot.js"></script>
 </body>
 </html>

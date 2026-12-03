@@ -1,0 +1,281 @@
+/* The Moon is rendered behind this layer. Keep the two routes ordinary HTML
+   so the first screen and recovery remain usable without the decorative scene. */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1010;
+  isolation: isolate;
+  overflow: hidden;
+  background: #08090b;
+  color: #faf7f0;
+  --intro-gold: #e5c88f;
+  --intro-pad: clamp(24px, 5.6vw, 100px);
+}
+
+html[data-capture] #intro:not([data-phase="failed"]) { display: none; }
+#intro[data-scene="live"], #intro[data-scene="poster-fade"] { background: transparent; }
+#intro::before, #intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+html:not([data-capture]) #intro:not([data-scene="live"])::before {
+  /* The atlas places a 1280×720 landscape view beside a 390×844 portrait
+     view. Match the live projection's scale and anchor, including rotation. */
+  inset: auto;
+  left: 49%;
+  top: 48%;
+  width: min(100%, 225vh);
+  aspect-ratio: 1280 / 720;
+  transform: translate(-49%, -48%);
+  background: url("/assets/intro/lunar-horizon.webp") left top / 130.46875% auto no-repeat;
+  opacity: var(--intro-poster-opacity, 1);
+}
+#intro::after {
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(5, 8, 11, .97) 0%, rgba(5, 8, 11, .92) 19%, rgba(5, 8, 11, .78) 31%, rgba(5, 8, 11, .21) 47%, transparent 65%);
+  transition: opacity 150ms ease-out;
+}
+#introBg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#intro[data-composite="true"] #introBg { display: block; }
+
+#intro .intro-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  padding: max(24px, env(safe-area-inset-top)) max(var(--intro-pad), env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom)) max(var(--intro-pad), env(safe-area-inset-left));
+}
+#intro .intro-stack {
+  flex: none;
+  margin-block: auto;
+  width: min(100%, min(36vw, 28rem));
+  font-size: 1rem;
+  container-type: inline-size;
+}
+#intro .intro-center, #intro .intro-foot { transition: opacity 150ms ease-out; }
+#intro .intro-brand-en {
+  display: flex;
+  align-items: center;
+  gap: .72em;
+  font: 600 .93rem/1.4 var(--body-cn);
+  letter-spacing: .18em;
+  color: #e5cfa5;
+}
+#intro .brand-mark {
+  width: .91em;
+  height: .91em;
+  background: conic-gradient(currentColor 0 25%, transparent 25% 50%, currentColor 50% 75%, transparent 75%);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+#intro .intro-title {
+  margin: .35em 0 .68em;
+  color: #faf8f2;
+  font: 650 clamp(2.6rem, 4.25vw, 4.8rem)/1.18 var(--body-cn);
+  letter-spacing: -.065em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 15px #080a0d;
+}
+#intro .native-entries {
+  display: grid;
+  gap: .68rem;
+  width: min(100%, 23rem);
+}
+#intro .native-entries button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.4em minmax(0, 1fr) .45em;
+  align-items: center;
+  gap: 1em;
+  min-height: 44px;
+  margin: 0;
+  padding: .92em 1.16em;
+  border: 1px solid #dedace;
+  border-radius: .45rem;
+  background: #eeeadf;
+  color: #181b1d;
+  text-align: left;
+  font: 500 1rem/1.45 var(--body-cn);
+  letter-spacing: 0;
+  transition: background-color 120ms, border-color 120ms;
+}
+#intro .native-entries button::after {
+  content: "";
+  width: .40em;
+  height: .40em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  justify-self: end;
+}
+#intro .native-entries svg {
+  width: 1.4em;
+  height: 1.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#intro .intro-entry-copy { display: grid; gap: .14em; }
+#intro .intro-entry-copy strong {
+  font-size: 1.18em;
+  font-weight: 650;
+  line-height: 1.35;
+}
+#intro .intro-entry-copy > span {
+  font-size: .94em;
+  font-weight: 400;
+  color: #444b4c;
+}
+#intro #intro-exploration { background: #151b20; border-color: #81898c; color: #f0f2f0; }
+#intro #intro-exploration .intro-entry-copy > span { color: #bec6c8; }
+#intro .native-entries button:disabled {
+  opacity: 1;
+  filter: saturate(.4);
+  background: #a6a69f;
+  border-color: #a6a69f;
+  color: #202526;
+}
+#intro #intro-exploration:disabled { color: #c4c9c8; }
+#intro button:focus-visible { outline: 3px solid #ffdda1; outline-offset: 4px; }
+#intro button { scroll-margin-block: 8px; }
+@media (hover: hover) {
+  #intro button:hover { text-decoration: none; }
+  #intro #introGo:enabled:hover { background: #fff9ec; border-color: #fff9ec; }
+  #intro #intro-exploration:enabled:hover { background: #263035; border-color: #d5d3c5; }
+}
+#intro .intro-foot {
+  margin-top: 1.25rem;
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  justify-items: start;
+  gap: .7rem;
+  color: #c3c9cb;
+  font: 400 .9rem/1.5 var(--body-cn);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#intro .intro-foot button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: .45em 1em;
+  border: 1px solid #b0b5b6;
+  border-radius: .35rem;
+  background: #1c2328;
+  color: #f4f3ee;
+}
+#intro [hidden] { display: none !important; }
+/* Before boot resolves the optional survey route, reserve its layout slot.
+   A delayed module load must not shift the title or the first button. */
+#intro:not([data-phase]) #intro-exploration[hidden] {
+  display: grid !important;
+  visibility: hidden;
+}
+#intro[data-route] .intro-center,
+#intro[data-route] .intro-foot,
+#intro[data-route]::after { opacity: 0; }
+#intro[data-route] .intro-center { pointer-events: none; }
+#intro[data-phase="waiting"] .intro-center { display: none; }
+#intro[data-phase="waiting"] .intro-foot,
+#intro[data-phase="failed"] .intro-foot {
+  opacity: 1;
+  padding: .75em 1em;
+  border-left: 2px solid var(--intro-gold);
+  background: rgba(9, 14, 17, .94);
+  color: #f2ede3;
+}
+#intro[data-phase="failed"] .native-entries { display: none; }
+#intro[data-phase="failed"] .intro-center { opacity: 1; }
+
+#intro-reticle {
+  position: absolute;
+  z-index: 2;
+  left: var(--intro-anchor-x, 50%);
+  top: var(--intro-anchor-y, 48%);
+  width: calc(2 * var(--intro-frame-half, 20vmin));
+  height: calc(2 * var(--intro-frame-half, 20vmin));
+  transform: translate(-50%, -50%);
+  color: var(--intro-gold);
+  opacity: var(--intro-frame-opacity, 1);
+  pointer-events: none;
+}
+#intro-reticle i {
+  position: absolute;
+  width: clamp(11px, 2.2vmin, 20px);
+  height: clamp(11px, 2.2vmin, 20px);
+  border: solid currentColor;
+}
+#intro-reticle i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+#intro-reticle i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+#intro-reticle i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+#intro-reticle i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+body:has(> #intro) #ui { visibility: hidden; }
+body.intro-running #experience { visibility: visible; }
+body.intro-running #exploration-host, #exploration-host[data-intro-pending="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+body.intro-pilot-handoff #ui { z-index: 1011; }
+body.intro-pilot-handoff #ui > :not(#cockpit-frame) { opacity: 0; }
+body.intro-pilot-handoff #cockpit-frame {
+  visibility: visible;
+  opacity: var(--intro-canopy, 0);
+}
+body.intro-pilot-handoff .canopy-post.port { translate: calc((var(--intro-canopy, 0) - 1) * 40%) 0; }
+body.intro-pilot-handoff .canopy-post.starboard { translate: calc((1 - var(--intro-canopy, 0)) * 40%) 0; }
+body.intro-pilot-handoff .canopy-sill { translate: 0 calc((1 - var(--intro-canopy, 0)) * 45%); }
+
+@media (orientation: portrait) {
+  html:not([data-capture]) #intro:not([data-scene="live"])::before {
+    top: 27%;
+    width: 100%;
+    aspect-ratio: 390 / 844;
+    transform: translate(-49%, -27%);
+    background-position: right top;
+    background-size: 428.2051282% auto;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #intro { --intro-pad: clamp(18px, 6vw, 35px); }
+  #intro::after { background: linear-gradient(0deg, #080c10 2%, rgba(8, 12, 16, .97) 28%, rgba(8, 12, 16, .79) 45%, rgba(8, 12, 16, .17) 63%, transparent 78%); }
+  #intro .intro-stack { width: 100%; margin: auto 0 0; }
+  #intro .intro-title { font-size: clamp(2.45rem, 9vw, 3.9rem); }
+  #intro .native-entries { width: min(100%, 28rem); }
+  #intro[data-phase="waiting"] .intro-stack { margin: auto 0 max(20px, 5vh); }
+}
+/* Give magnified text the space otherwise used by nonessential glyphs. */
+@container (max-width: 14em) {
+  #intro .native-entries button {
+    grid-template-columns: minmax(0, 1fr);
+    padding: .65em .75em;
+  }
+  #intro .native-entries svg, #intro .native-entries button::after { display: none; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #intro { --intro-pad: clamp(14px, 4.5vw, 42px); }
+  #intro .intro-scroll { padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+  #intro .intro-stack { width: min(100%, 45vw); }
+  #intro .intro-title { margin: .2em 0 .37em; font-size: 2.3rem; }
+  #intro .native-entries { gap: .45rem; }
+  #intro .native-entries button { padding-block: .6em; }
+  #intro .intro-foot { margin-top: .65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro *, #intro::after { transition: none; }
+}

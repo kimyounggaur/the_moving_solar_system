@@ -9,16 +9,6 @@
   --native-top: calc(68px + env(safe-area-inset-top));
   --native-tool-width: 156px;
 }
-#intro .native-entries {display:grid; gap:10px; max-width:360px; margin:30px auto 0}
-#intro .native-entries button {
-  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
-  gap:3px; margin:0; padding:15px 20px; min-width:200px; border-radius:10px;
-  text-align:left; letter-spacing:0; line-height:1.45;
-}
-#intro .native-entries button[hidden] {display:none}
-#intro .native-entries strong {font:700 18px/1.5 var(--mono)}
-#intro .native-entries span {font:400 14px/1.5 var(--mono)}
-#intro #intro-exploration {background:#15191f; color:#f2f3ee; border-color:#73808b}
 #ui .topbar {
   display:flex; align-items:center; justify-content:space-between; gap:8px; height:auto;
   min-height:60px; padding:calc(4px + env(safe-area-inset-top)) var(--native-edge) 4px max(14px, env(safe-area-inset-left));
@@ -197,8 +187,6 @@ body.survey-active #ui {visibility:hidden}
   #ui #flight-course:not([hidden]) {bottom:calc(114px + env(safe-area-inset-bottom))}
 }
 @media (max-width:400px) {
-  #intro .intro-center {padding:20px 12px; width:100%}
-  #intro .native-entries {max-width:275px}
   #ui .topbar .brand-en {font-size:13px}
 }
 #ui #panel {width:min(384px,calc(100vw - var(--native-tool-width) - 40px))}

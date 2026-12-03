@@ -1,5 +1,6 @@
 // Run against `npm run dev -- --host 127.0.0.1 --port 4760`.
 // PLAYWRIGHT_MODULE and CHROMIUM_MODULE (or CHROMIUM_EXECUTABLE) select local tools.
+// QA_ENTRY_ONLY=1 exercises S01/S02 with normal browser rendering.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -13,7 +14,8 @@ const browser = await driver.launch({ executablePath: process.env.CHROMIUM_EXECU
   '--disable-features=PreloadMediaEngagementData,MediaEngagementBypassAutoplayPolicies',
 ] });
 const url = process.env.QA_URL || 'http://127.0.0.1:4760';
-const report = { date: new Date().toISOString(), browser: await browser.version(), results: {}, errors: [], limitations: ['Physical speakers, headphones, Chrome/Whale desktop builds, Android hardware and iOS Safari were not listened to.', 'Mobile layout/touch uses Chromium emulation; page lifecycle events are dispatched through the application event path.'] };
+const entryOnly = process.env.QA_ENTRY_ONLY === '1';
+const report = { date: new Date().toISOString(), browser: await browser.version(), results: {}, errors: [], limitations: ['Physical speakers, headphones, Chrome/Whale desktop builds, Android hardware and iOS Safari were not listened to.', entryOnly ? 'Entry checks used desktop Chromium in a 960×600 viewport with reduced motion and normal rendering.' : 'Mobile layout/touch uses Chromium emulation; page lifecycle events are dispatched through the application event path.'] };
 const engineHoldSeconds = Number(process.env.QA_ENGINE_SECONDS || 10);
 const out = process.env.QA_RESULT_PATH || '/tmp/audio-qa/results.json';
 const state = p => p.evaluate(() => window.__dbgState());
@@ -37,9 +39,10 @@ async function fresh({ storage, mobile = false, capture = '', controlled = true 
   await p.locator('#introGo.show').waitFor({ timeout: 90000 });
   return p;
 }
-async function enter(p, touch = false) {
+async function enter(p, touch = false, controlled = true) {
   if (touch) await p.locator('#introGo').tap(); else await p.locator('#introGo').click();
   await p.waitForFunction(() => !document.querySelector('#intro'));
+  if (!controlled) return;
   await p.evaluate(() => {
     window.qaOriginalRender = window.__renderer.render;
     window.__renderer.render = () => {};
@@ -74,25 +77,42 @@ async function cueAction(p, action, expected) {
   assert.equal(after[expected] - before[expected], 1, `${expected} cue`);
   assert.equal(total(after) - total(before), 1, 'one cue per action');
 }
-try {
-  if (!process.env.QA_REMAINING) {
-  const p = await fresh();
+async function run() {
+  if (entryOnly || !process.env.QA_REMAINING) {
+  const p = await fresh({ controlled: !entryOnly });
   assert.equal((await astate(p)).contextCount, 0);
-  await enter(p);
+  await enter(p, false, !entryOnly);
   let s = await state(p);
   assert.equal(s.viewMode, 1); assert.equal(s.targetId, 'moon'); assert.equal(s.audio.contextCount, 0);
+  assert.equal(s.audio.enabled, false); assert.equal(total(s.audio.cueCounts), 0);
   console.log('Passed S01');
-  report.results.S01 = 'Fresh visit enters moon cockpit muted with zero contexts.';
+  report.results.S01 = { target: s.targetId, view: s.viewMode, enabled: s.audio.enabled, audioContexts: s.audio.contextCount, totalCues: total(s.audio.cueCounts) };
+  await p.locator('#native-menu summary').click();
+  await p.getByRole('button', { name:'화면·소리 설정' }).click();
+  const volume = p.getByRole('slider', { name:'효과음 음량' });
+  assert.equal(await volume.inputValue(), '30');
+  await volume.press('ArrowRight');
+  const volumeFromSettings = Number(await volume.inputValue());
+  assert.equal(volumeFromSettings, 31);
+  await p.locator('#close-panel').click();
   await enable(p);
   assert.equal((await astate(p)).cueCounts['sound-on'], 1); assert.equal((await astate(p)).contextCount, 1);
   await p.reload(); await p.locator('#introGo.show').waitFor({ timeout: 90000 });
   assert.equal((await astate(p)).contextCount, 0);
-  await enter(p);
+  await enter(p, false, !entryOnly);
   s = await state(p);
   assert.equal(s.audio.contextCount, 1); assert.equal(s.audio.cueCounts.startup, 1); assert.equal(total(s.audio.cueCounts), 1);
+  assert.equal(s.audio.volume, volumeFromSettings);
   await p.locator('#audio-toggle').click(); await enable(p, true);
+  const reenabled = await astate(p);
+  assert.equal(reenabled.contextCount, 1);
+  assert.equal(reenabled.cueCounts['sound-on'], 1);
   console.log('Passed S02');
-  report.results.S02 = 'Trusted pointer and Enter enable; saved enabled intro creates one context and exactly one startup cue.';
+  report.results.S02 = { settingsVolume: volumeFromSettings, resumedVolume: s.audio.volume, startupCues: s.audio.cueCounts.startup, totalEntryCues: total(s.audio.cueCounts), trustedEnterSoundOnCues: reenabled.cueCounts['sound-on'], audioContexts: reenabled.contextCount };
+  if (entryOnly) {
+    await p.context().close();
+    return;
+  }
   await p.locator('#viewport').focus();
   for (const key of ['2', '3', '4', '1']) await cueAction(p, () => p.keyboard.press(key), 'switch');
   await cueAction(p, () => p.keyboard.press('Shift+4'), 'target');
@@ -338,6 +358,9 @@ try {
   console.log('Passed S15');
   report.results.S15 = { cycles: 20, rendering: 'Deferred canvas rendering; shared flight/model/UI frame callback at nominal16ms, fresh identical moon scene and held input for each condition.', measurements };
   await perf.close();
+}
+try {
+  await run();
   assert.deepEqual(report.errors, []);
 } finally {
   await browser.close();

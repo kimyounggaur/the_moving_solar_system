@@ -1,102 +1,423 @@
-// 网页开场：像素化抖动月面 + 加载进度显影 + 点击消散进入
-import { ditherDraw, ditherDrawWave, cellForProgress } from './dither.js';
+// The opener owns the renderer until both the chosen shot and its destination are ready.
+const COMMON_MS = 3600;
+const BRANCH_MS = 750;
+const HANDOFF_MS = 600;
+const TERMINAL_MS = 725;
+const SEEN_KEY = 'movingSolarSystem.intro.v1';
+const heldFlightKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+  'ShiftLeft', 'ShiftRight', 'Space', 'Enter', 'NumpadEnter', 'Digit1', 'Digit2', 'Digit3', 'Digit4']);
 
-/**
- * @param {object} api { onEnter: 进入主场景回调, getProgress: () => 0..1, reduceMotion: bool }
- */
-export function startIntro(api) {
-  const intro = document.getElementById('intro');
-  if (!intro) return { finish: () => {} };
-  const cv = document.getElementById('introBg');
-  const status = document.getElementById('introStatus');
-  const go = document.getElementById('introGo');
-  const survey = document.getElementById('intro-exploration');
-  const center = intro.querySelector('.intro-center');
+function hasVisited() {
+  try { return JSON.parse(localStorage.getItem(SEEN_KEY))?.seen === true; }
+  catch { return false; }
+}
 
-  const img = new Image();
-  img.src = './assets/system/tex/moon.webp';
-  let ready = false;
-  let finished = false;
-  let dissolving = false;
-  let progress = 0;
-  let raf = 0;
-  const t0 = performance.now();
+function rememberVisit() {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ seen: true })); }
+  catch { /* Storage may be disabled in a classroom browser. */ }
+}
 
-  const fit = () => {
-    // 以 0.66 倍分辨率绘制（CSS 放大）——抖动美学下无损观感，消散动画更流畅
-    cv.width = Math.floor(innerWidth * 0.66);
-    cv.height = Math.floor(innerHeight * 0.66);
-  };
-  fit();
-  addEventListener('resize', fit);
-
-  img.onload = () => {
-    ready = true;
-    const loop = (now) => {
-      if (finished || dissolving) return;   // 消散期间由 dloop 独占绘制
-      progress = api.getProgress();
-      const cell = api.reduceMotion ? 2 : cellForProgress(progress);
-      const dx = 0.5 + Math.sin((now - t0) / 9000) * 0.03;
-      const dy = 0.5 + Math.cos((now - t0) / 11000) * 0.03;
-      ditherDraw(cv, img, { cell, levels: 4, exposure: 0.82, dx, dy });
-      if (progress >= 1) {
-        status.textContent = '준비 완료 · 눌러서 입장하세요';
-        go.classList.add('show');
-        survey?.classList.add('show');
-      } else {
-        status.textContent = `장면 준비 ${Math.round(progress * 100)}퍼센트`;
-      }
-      if (progress < 1) raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-  };
-  img.onerror = () => {
-    status.textContent = '눌러서 입장하세요';
-    go.classList.add('show');
-    survey?.classList.add('show');
-    progress = 1;
-  };
-
-  let entered = false;
-  function enter(event, surveyRequested = false) {
-    if (entered || progress < 1 || dissolving) return;
-    entered = true;
-    // Audio activation must stay in the accepted trusted click stack, before
-    // the introduction's delayed dissolve. The debug finish hook stays silent.
-    if (event?.isTrusted) api.onGesture?.();
-    dissolving = true;
-    go.disabled = true;
-    if (survey) survey.disabled = true;
-    // 文字先淡出，随后画面按单元格消散
-    center.style.opacity = '0';
-    center.style.transform = 'translateY(-10px)';
-    center.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
-    status.style.opacity = '0';
-    status.style.transition = 'opacity 0.22s ease';
-    const d0 = performance.now();
-    const dur = api.reduceMotion ? 0 : 820;
-    const dloop = (now) => {
-      const k = dur === 0 ? 1 : Math.min(1, (now - d0) / dur);
-      if (ready) ditherDrawWave(cv, img, { cell: 4, levels: 4, exposure: 0.82, p: k });
-      if (k < 1) {
-        raf = requestAnimationFrame(dloop);
-      } else {
-        finished = true;
-        cancelAnimationFrame(raf);
-        api.onEnter(surveyRequested);
-        intro.remove();
-      }
-    };
-    setTimeout(() => { raf = requestAnimationFrame(dloop); }, 200);
+// Stop presses held across the handoff from becoming thrust or a second button click.
+// Keep native button activation and Tab behavior during the opening screen.
+function guardIntroKeys() {
+  const held = new Set();
+  let active = true;
+  const listeners = new AbortController();
+  const options = { capture: true, signal: listeners.signal };
+  function releaseIfDone() {
+    if (!active && !held.size) listeners.abort();
   }
-  go.onclick = enter;
-  if (survey) survey.onclick = event => enter(event, true);
+  function isolate(event) {
+    if (!active && !held.has(event.code)) return;
+    if (event.type === 'keydown' && active && heldFlightKeys.has(event.code)) held.add(event.code);
+    if (event.type === 'keyup') held.delete(event.code);
+    event.stopImmediatePropagation();
+    if (!active) event.preventDefault();
+    releaseIfDone();
+  }
+  window.addEventListener('keydown', isolate, options);
+  window.addEventListener('keyup', isolate, options);
+  window.addEventListener('blur', () => { held.clear(); releaseIfDone(); }, options);
+  return () => { active = false; releaseIfDone(); };
+}
 
-  // 测试钩子：直接绘制某一消散进度帧（慢渲染环境下用于验证视觉效果）
-  window.__dissolveTo = (k) => {
-    if (!ready || entered) return;   // 仅绘制调试帧，不占用消散状态
-    ditherDrawWave(cv, img, { cell: 4, levels: 4, exposure: 0.82, p: k });
-  };
+export function startIntro(api) {
+  const root = document.getElementById('intro');
+  if (!root) return { finish() {}, state: () => ({ phase: 'published' }) };
+  const center = root.querySelector('.intro-center');
+  const status = document.getElementById('introStatus');
+  const pilot = document.getElementById('introGo');
+  const survey = document.getElementById('intro-exploration');
+  const reticle = document.getElementById('intro-reticle');
+  const escape = document.getElementById('intro-to-pilot');
+  const retry = document.getElementById('intro-retry');
+  const overlay = document.getElementById('introBg');
+  const experience = document.getElementById('experience');
+  const ui = document.getElementById('ui');
+  const host = document.getElementById('exploration-host');
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  const releaseKeys = guardIntroKeys();
+  const events = {};
+  const revisiting = hasVisited();
+  let staticMode = revisiting || media.matches;
+  let phase = staticMode ? 'still' : 'common';
+  let commonMs = staticMode ? COMMON_MS : 0;
+  let branchMs = 0;
+  let ready = false;
+  let route = null;
+  let destinationReady = false;
+  let failedSurvey = false;
+  let destination = null;
+  let slowTimer = 0;
+  let motion = null;
+  let lastMotion = null;
+  let panelRect = null;
+  let raf = 0;
+  let lastTick = null;
+  let nativeDrawn = false;
+  let nativeWarmed = false;
+  let terminalShown = false;
+  let fromPoster = false;
+  let landing = null;
+  let handoff = null;
+  let drawCount = 0;
+  let selections = 0;
+  let publications = 0;
+  let decorationFailed = false;
+  let contextLost = false;
 
-  return { finish: enter };
+  document.body.classList.add('intro-running');
+  experience.inert = ui.inert = host.inert = true;
+  pilot.disabled = true;
+  survey.disabled = true;
+  root.dataset.phase = phase;
+
+  function mark(event) {
+    events[event] = performance.now();
+  }
+  function announce(message) {
+    if (status.textContent !== message) status.textContent = message;
+  }
+  function setPhase(next) {
+    phase = next;
+    root.dataset.phase = next;
+  }
+  function stopTick() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+  function requestTick() {
+    if (!raf && !document.hidden && phase !== 'published' && phase !== 'failed') raf = requestAnimationFrame(tick);
+  }
+  function discardMotion() {
+    if (motion) motion.dispose();
+    motion = null;
+  }
+  function usePoster() {
+    discardMotion();
+    decorationFailed = true;
+    lastMotion = null;
+    root.dataset.scene = 'poster';
+    if (!route) {
+      commonMs = COMMON_MS;
+      setPhase('still');
+    }
+  }
+
+  function paintMotion(at = branchMs) {
+    if (!motion) return false;
+    try {
+      lastMotion = motion.render({ commonMs, route, branchMs: at, landing, panelRect });
+      if (!lastMotion) { usePoster(); return false; }
+      drawCount++;
+      root.dataset.scene = 'live';
+      return true;
+    } catch (error) {
+      console.warn('달 인트로를 정지 화면으로 표시합니다.', error);
+      usePoster();
+      return false;
+    }
+  }
+
+  function setReticle() {
+    const t = Math.max(0, Math.min(1, (branchMs - 150) / 450));
+    const ease = t * t * (3 - 2 * t);
+    const short = Math.min(root.clientHeight, root.clientWidth);
+    const anchor = lastMotion?.anchor;
+    root.style.setProperty('--intro-anchor-x', anchor ? anchor.x + 'px' : '50%');
+    root.style.setProperty('--intro-anchor-y', anchor ? anchor.y + 'px' : '48%');
+    root.style.setProperty('--intro-frame-half', Math.round(short * (.35 - .13 * ease)) + 'px');
+    root.style.setProperty('--intro-frame-opacity', String(ease));
+  }
+
+  function copyDecoration() {
+    // The WebGL back buffer is readable only during the frame just painted.
+    if (!paintMotion(HANDOFF_MS)) return false;
+    try {
+      const source = api.rendererCanvas;
+      overlay.width = source.width;
+      overlay.height = source.height;
+      const ctx = overlay.getContext('2d');
+      if (!ctx) return false;
+      ctx.drawImage(source, 0, 0);
+      root.dataset.composite = 'true';
+      overlay.style.opacity = '1';
+      return true;
+    } catch { return false; }
+  }
+
+  function drawNative() {
+    api.renderPilotFrame();
+    landing = api.getLanding();
+    nativeDrawn = true;
+  }
+  function paintPilot() {
+    const canopy = Math.max(0, Math.min(1, (branchMs - 150) / 450));
+    document.body.style.setProperty('--intro-canopy', String(canopy));
+    if (branchMs < HANDOFF_MS) {
+      // Prime native materials under the moving Moon, after the click feedback has painted.
+      // Repainting the opener in this callback keeps the warm-up frame off screen.
+      if (!nativeWarmed && motion && destinationReady && !contextLost && branchMs >= 100) {
+        nativeWarmed = true;
+        api.renderPilotFrame();
+      }
+      paintMotion();
+      return;
+    }
+    if (!destinationReady || contextLost) return;
+    if (!nativeDrawn) {
+      fromPoster = !staticMode && !copyDecoration();
+      root.dataset.scene = fromPoster ? 'poster-fade' : 'live';
+      drawNative();
+    }
+    const opacity = Math.min(1, Math.max(0, (TERMINAL_MS - branchMs) / (TERMINAL_MS - HANDOFF_MS)));
+    overlay.style.opacity = String(opacity);
+    root.style.setProperty('--intro-poster-opacity', String(opacity));
+  }
+
+  function releaseDestination() {
+    if (phase === 'published' || document.hidden) return;
+    clearTimeout(slowTimer);
+    stopTick();
+    discardMotion();
+    listeners.abort();
+    releaseKeys();
+    if (window.__dissolveTo === seek) delete window.__dissolveTo;
+    root.remove();
+    document.body.classList.remove('intro-running', 'intro-pilot-handoff');
+    document.body.style.removeProperty('--intro-canopy');
+    experience.inert = ui.inert = route === 'survey';
+    host.inert = false; // The existing survey launcher manages the host after handoff.
+    overlay.width = overlay.height = 0;
+    api.publish(route, { failedSurvey });
+    rememberVisit();
+    publications++;
+    mark('interactive');
+    setPhase('published');
+  }
+
+  function tick(now) {
+    raf = 0;
+    if (document.hidden || phase === 'published' || phase === 'failed') return;
+    if (!Object.hasOwn(events, 'first-visible')) mark('first-visible');
+    const delta = lastTick === null ? 0 : Math.max(0, now - lastTick);
+    lastTick = now;
+    if (!route) {
+      if (!motion) return; // Still poster: readiness is a separate event.
+      commonMs = Math.min(COMMON_MS, commonMs + delta);
+      paintMotion();
+      if (commonMs >= COMMON_MS) setPhase('still');
+      if (phase === 'common') requestTick();
+      return;
+    }
+
+    branchMs = staticMode ? BRANCH_MS : Math.min(BRANCH_MS, branchMs + delta);
+    if (route === 'pilot') {
+      try { paintPilot(); }
+      catch (error) { console.warn('조종석을 그리지 못했습니다.', error); fatal(); return; }
+    } else if (phase === 'branch' && !staticMode) { paintMotion(); setReticle(); }
+    if (route === 'pilot' && nativeDrawn && branchMs >= TERMINAL_MS && !terminalShown) {
+      handoff = landing;
+      terminalShown = true;
+      document.dispatchEvent(new Event('solar:intro-terminal-frame'));
+      // The final 25ms holds the frozen cockpit inside the 750ms shot.
+      // If a frame was missed, still give the zero-opacity composite one paint.
+      if (!staticMode) { requestTick(); return; }
+    }
+    if (branchMs < BRANCH_MS) { requestTick(); return; }
+    if (!destinationReady || (route === 'pilot' && contextLost)) {
+      setPhase('waiting');
+      announce(route === 'survey' ? '관측 화면을 준비하는 중…' : '조종석을 준비하는 중…');
+      return;
+    }
+    releaseDestination();
+  }
+
+  function fatal() {
+    clearTimeout(slowTimer);
+    stopTick();
+    discardMotion();
+    setPhase('failed');
+    root.dataset.scene = 'poster';
+    document.body.classList.remove('intro-pilot-handoff');
+    pilot.disabled = survey.disabled = true;
+    escape.hidden = true;
+    retry.hidden = false;
+    retry.onclick = () => location.reload();
+    announce('3D 화면을 시작하지 못했어요.');
+    retry.focus({ preventScroll: true });
+  }
+
+  function startDestination() {
+    destination?.abort();
+    destination = new AbortController();
+    const { signal } = destination;
+    destinationReady = false;
+    try {
+      const result = api.prepare(route, { signal });
+      if (route === 'pilot') landing = api.getLanding();
+      Promise.resolve(result).then(onReady, onError);
+    } catch (error) { onError(error); }
+
+    function onReady() {
+      if (signal.aborted) return;
+      destinationReady = true;
+      mark('destination-ready');
+      clearTimeout(slowTimer);
+      escape.hidden = true;
+      requestTick();
+    }
+    function onError(error) {
+      if (signal.aborted) return;
+      if (route === 'survey') {
+        console.warn('달 관측 화면을 준비하지 못했습니다.', error);
+        returnToPilot(true);
+      } else fatal();
+    }
+  }
+
+  function returnToPilot(failed) {
+    if (route !== 'survey' || phase === 'published') return;
+    clearTimeout(slowTimer);
+    failedSurvey = failed;
+    route = 'pilot';
+    branchMs = BRANCH_MS;
+    root.dataset.route = route;
+    escape.hidden = reticle.hidden = true;
+    setPhase('branch');
+    document.body.classList.add('intro-pilot-handoff');
+    startDestination();
+    requestTick();
+  }
+
+  function select(next, event) {
+    if (!ready || route || phase === 'failed' || (next === 'survey' && survey.hidden)) return;
+    route = next;
+    selections++;
+    mark('entry-accepted');
+    if (event?.isTrusted) api.onGesture?.();
+    pilot.disabled = survey.disabled = true;
+    root.dataset.route = route;
+    setPhase('branch');
+    lastTick = performance.now();
+    if (route === 'pilot') {
+      document.body.classList.add('intro-pilot-handoff');
+      document.body.style.setProperty('--intro-canopy', '0');
+    } else {
+      reticle.hidden = staticMode;
+      setReticle();
+      slowTimer = setTimeout(() => {
+        if (route === 'survey' && !destinationReady) escape.hidden = false;
+      }, 8000);
+    }
+    startDestination();
+    requestTick();
+  }
+
+  function resize() {
+    panelRect = center.getBoundingClientRect();
+    if (document.hidden || phase === 'published' || phase === 'failed') return;
+    if (route === 'pilot' && destinationReady) {
+      landing = api.getLanding();
+      nativeDrawn = false;
+    }
+    if (route === 'survey' && phase === 'waiting' && !staticMode) {
+      paintMotion();
+      setReticle();
+    } else requestTick();
+  }
+  function visibility() {
+    lastTick = null;
+    if (document.hidden) stopTick();
+    else requestTick();
+  }
+  function simplify() {
+    if (phase === 'failed' || !media.matches || staticMode) return;
+    staticMode = true;
+    nativeDrawn = terminalShown = false;
+    commonMs = COMMON_MS;
+    discardMotion();
+    root.dataset.scene = 'poster';
+    if (!route) setPhase('still');
+    else reticle.hidden = true;
+    requestTick();
+  }
+  function seek(progress) {
+    if (!motion || route || staticMode || !Number.isFinite(progress)) return;
+    stopTick();
+    commonMs = Math.max(0, Math.min(1, progress)) * COMMON_MS;
+    setPhase('still');
+    lastTick = null;
+    paintMotion();
+  }
+
+  pilot.addEventListener('click', event => select('pilot', event), options);
+  survey.addEventListener('click', event => select('survey', event), options);
+  escape.addEventListener('click', () => returnToPilot(false), options);
+  window.addEventListener('resize', resize, options);
+  document.addEventListener('visibilitychange', visibility, options);
+  media.addEventListener('change', simplify, options);
+  api.rendererCanvas.addEventListener('webglcontextlost', () => {
+    contextLost = true;
+    nativeDrawn = terminalShown = false;
+    usePoster();
+  }, options);
+  api.rendererCanvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    requestTick();
+  }, options);
+  window.__dissolveTo = seek;
+
+  resize();
+  Promise.resolve(api.ready).then(() => {
+    if (phase === 'failed') return;
+    ready = true;
+    mark('boot-ready');
+    pilot.disabled = false;
+    pilot.classList.add('show');
+    if (!survey.hidden) { survey.disabled = false; survey.classList.add('show'); }
+    announce('준비 완료 · 눌러서 입장하세요');
+  }, fatal);
+  if (!staticMode) {
+    Promise.resolve().then(() => api.createMotion()).then(scene => {
+      if (decorationFailed || staticMode || route || phase === 'failed') {
+        scene?.dispose();
+        return;
+      }
+      if (!scene) { usePoster(); return; }
+      motion = scene;
+      lastTick = null;
+      requestTick();
+    }).catch(() => { if (!route && phase !== 'failed') usePoster(); });
+  }
+
+  function state() {
+    return { phase, route, ready, destinationReady, commonMs, branchMs, staticMode,
+      revisiting, failedSurvey, decorationFailed, lastMotion, handoff, events: { ...events },
+      rafPending: Boolean(raf), drawCount, selections, publications };
+  }
+  return { finish: (event, surveyRequested = false) => select(surveyRequested ? 'survey' : 'pilot', event),
+    state, getState: state };
 }

@@ -445,12 +445,14 @@ async function webgl({ page, models }) {
   await result(page).getByRole('checkbox', { name: '유로파 분출 가설 보기' }).check();
   await result(page).getByRole('button', { name: '가능한 분출 재현', exact: true }).click();
   const status = screen(page).locator('.exploration-hypothesis');
-  await visible(status);
+  const activeStatus = status.filter({ hasText: '가설 재현' });
+  await visible(activeStatus);
   const realStart = Date.now();
   await acquire(page);
   await hasAttr(result(page).locator('.inst-result-head .inst-evidence'), 'data-kind', 'hypothesis_reconstruction');
   await screenshot(page, 'webgl-europa-hypothesis');
-  await hidden(status);
+  await hidden(activeStatus);
+  await visible(status.filter({ hasText: '가설 보기 켜짐' }));
   const realDuration = Date.now() - realStart;
   assert.ok(realDuration >= 5000 && realDuration <= 8000, `Real hypothesis duration ${realDuration}`);
   const europaRecord = (await rows(page)).find(r => r.bodyId === 'europa');

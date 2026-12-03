@@ -158,31 +158,6 @@ details a { color: var(--ink); }
        text-shadow: 0 1px 2px #000; transform: translate(-50%, -160%); z-index: 4; padding: 4px; }
 .lbl:hover { color: var(--ink); }
 
-/* ---------- 开场 ---------- */
-#intro { position: fixed; inset: 0; z-index: 60; background: var(--bg);
-         display: grid; place-items: center; transition: opacity 0.45s ease; }
-#intro.bye { opacity: 0; pointer-events: none; }
-#introBg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.92; }
-.intro-center { position: relative; z-index: 2; text-align: center; padding: 48px 64px;
-                background: radial-gradient(ellipse at center, rgba(5,5,5,0.82) 0%, rgba(5,5,5,0.55) 55%, transparent 78%); }
-.intro-brand-en { font-family: var(--pixel); font-size: 13px; letter-spacing: 4px; color: var(--ink-2); margin-bottom: 18px; }
-.intro-title { margin: 0 0 10px; font-size: clamp(30px, 5vw, 52px); font-weight: 500; letter-spacing: 6px; }
-.intro-poem { color: var(--ink-2); font-size: 13px; letter-spacing: 3px; margin: 0 0 34px; }
-#introGo { background: var(--ink); color: var(--bg); font-family: var(--mono); font-size: 14px;
-           letter-spacing: 2px; padding: 10px 26px; opacity: 0; transform: translateY(8px);
-           transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; }
-#introGo.show { opacity: 1; transform: none; pointer-events: auto; }
-#introGo:hover { background: #fff; text-decoration: none; }
-#intro-exploration {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; margin: 8px; padding: 10px 22px;
-  border: 1px solid var(--line-2); color: var(--ink);
-  font-family: var(--mono); font-size: 14px;
-  opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity .4s ease, transform .4s ease;
-}
-#intro-exploration.show { opacity: 1; visibility: visible; transform: none; }
-#intro-exploration:hover { background: rgba(243,239,231,.1); text-decoration: none; }
 .survey-entry {
   min-height: 44px; padding: 0 10px; white-space: nowrap;
   border: 1px solid rgba(155,215,228,.45); border-radius: 6px;
@@ -204,9 +179,6 @@ details a { color: var(--ink); }
   .topbar:has(.survey-entry:not([hidden])) nav .navroll { font-size: 12px; white-space: nowrap; }
   .topbar:has(.survey-entry:not([hidden])) #audio-toggle > span { display: none; }
 }
-.intro-foot { position: absolute; left: 26px; bottom: 22px; z-index: 2;
-              font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: var(--ink-3); }
-
 /* ---------- 观测日志 ---------- */
 #obslog { position: fixed; right: 16px; bottom: 60px; z-index: 6; text-align: right;
           font-family: var(--mono); font-size: 10.5px; letter-spacing: 1px; color: var(--ink-3);
@@ -265,7 +237,6 @@ details a { color: var(--ink); }
   #minimap, #obslog { display: none; }
   #surf-readout { top: auto; bottom: 150px; right: 16px; }
   #hover-preview { display: none; }
-  .intro-title { letter-spacing: 3px; }
   .name-row h1 { font-size: 24px; }
   .toolbar { flex-wrap: wrap; justify-content: center; width: 94vw; bottom: calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
   .stepper { border-left: none; padding-left: 0; }
@@ -310,9 +281,6 @@ noscript { position: fixed; inset: 0; z-index: 70; display: grid; place-items: c
   .stepper { min-height: 44px; }
   #panel { max-height: 72dvh; padding-bottom: env(safe-area-inset-bottom); }
   #panel-body { padding: 12px 18px 24px; }
-  .intro-center { padding: 40px 20px; }
-  .intro-poem { letter-spacing: 1px; }
-  .intro-foot { left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
   #load-status { left: 16px; top: calc(108px + env(safe-area-inset-top)); }
   #load-error { left: 16px; top: calc(108px + env(safe-area-inset-top)); max-width: calc(100vw - 32px); }
   #kbd-help { left: 16px; right: 16px; width: auto; }
