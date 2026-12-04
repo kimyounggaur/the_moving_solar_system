@@ -254,6 +254,19 @@ describe('disabled browser storage',()=>{
     saved=(await listObservations()).filter(r=>r.id===record.id);
     expect(await saved[0].photo?.text()).toBe('abc');
   });
+  it('retains Arrokoth photographic evidence and its navigation source during storage retries',async()=>{
+    const record=pairs['arrokoth-shape'][0];
+    const row:Observation={...record, id:'native-flight-retry', measurement:{...record.measurement,
+      arrokoth:{...record.measurement.arrokoth!, navigationMode:'continuous-flight',navigationSessionId:'voyage-1'}}};
+    expect((await saveObservation(row)).persistent).toBe(false);
+    expect((await retryObservation(row.id,true)).persistent).toBe(false);
+    expect((await retryObservation(row.id)).persistent).toBe(false);
+    const saved=(await listObservations()).filter(r=>r.id===row.id);
+    expect(saved).toHaveLength(1);
+    expect(saved[0].photo?.size).toBeGreaterThan(0);
+    expect(saved[0].measurement.arrokoth?.navigationSessionId).toBe('voyage-1');
+    expect(isSessionObservation(row.id)).toBe(true);
+  });
   it('retains one Titan snapshot per deterministic channel ID and links its actual card when storage is unavailable',async()=>{
     const a=titanObservation('optical','titan-volatile');
     const b={...titanObservation('radar','titan-volatile'),evidenceIds:[]};

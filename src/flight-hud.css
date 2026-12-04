@@ -9,7 +9,7 @@
   line-height: 1.4;
   color: var(--ink);
 }
-#flight-course[hidden], #flight-observe[hidden], #flight-marker[hidden] { display: none; }
+#flight-course[hidden], #flight-observe[hidden], #flight-marker[hidden], #flight-waypoint-marker[hidden] { display: none; }
 .flight-course-readout { display: flex; gap: 7px; align-items: center; min-height: 32px; padding: 0 9px; }
 .flight-course-sight {
   width: 8px;
@@ -34,7 +34,7 @@
 }
 #ui:has(#selector:not(.hidden)) .flight-marker-lane { left: max(136px, 11vw); }
 #ui:has(#panel.open) .flight-marker-lane { right: calc(min(360px, 90vw) + 32px); }
-#flight-marker {
+#flight-marker, #flight-waypoint-marker {
   position: absolute;
   top: 0;
   left: 0;
@@ -65,8 +65,12 @@
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%);
 }
-#flight-marker:not([data-location="inside"]) .flight-bracket { display: none; }
-#flight-marker:not([data-location="inside"]) .flight-pointer { display: block; }
+#flight-marker:not([data-location="inside"]) .flight-bracket,
+#flight-waypoint-marker:not([data-location="inside"]) .flight-bracket { display: none; }
+#flight-marker:not([data-location="inside"]) .flight-pointer,
+#flight-waypoint-marker:not([data-location="inside"]) .flight-pointer { display: block; }
+#flight-waypoint-marker { color: #9ce6ff; }
+#flight-waypoint-marker .flight-bracket { transform: rotate(45deg); border-radius: 0; }
 .flight-label {
   position: absolute;
   top: 0;

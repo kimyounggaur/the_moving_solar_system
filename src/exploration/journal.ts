@@ -157,6 +157,9 @@ export async function retryObservation(id: string, withoutPhoto = false): Promis
   if (!pendingRecords.has(id)) return { persistent: recordsInSession.has(id) };
   // Retain the in-session photo until the metadata-only transaction actually succeeds.
   const original = recordsInSession.get(id);
+  // An Arrokoth direction record is photographic evidence. Keep its only
+  // in-session PNG intact even if a generic caller asks for metadata alone.
+  if (withoutPhoto && original?.bodyId === 'arrokoth' && original.instrument === 'optical') return { persistent: false };
   const status = await storeObservation(id, (r) => r && (withoutPhoto ? { ...r, photo: undefined } : r));
   if (!status.persistent && original) recordsInSession.set(id, original);
   return status;

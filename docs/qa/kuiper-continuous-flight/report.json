@@ -1,0 +1,583 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "viewport": [
+      840,
+      560
+    ],
+    "dpr": 1,
+    "renderer": "SwiftShader",
+    "clock": "60 Hz frame callback, intermediate GPU rendering suppressed; genuine Playwright keyboard and pointer events; final frames and optical capture use native GPU renderer",
+    "browser": "143.0.7499.0"
+  },
+  "checks": {
+    "initial": {
+      "position": [
+        5.4314155634849675,
+        0,
+        -0.046541428660251086
+      ],
+      "target": "moon",
+      "outerAssets": 0
+    },
+    "neptune": {
+      "position": [
+        19.728610031752954,
+        0.035375726565617736,
+        -0.055692506163233235
+      ],
+      "surfaceDistance": 0.42962121970391104,
+      "elapsedTicks": 2104
+    },
+    "mapPause": {
+      "position": [
+        19.728030363386722,
+        0.035375726565617736,
+        -0.05561619137504565
+      ],
+      "velocity": [
+        -0.019870480801288927,
+        0,
+        0.002615998425751961
+      ]
+    },
+    "firstApproach": {
+      "timeTicks": 3856,
+      "simulatedSeconds": 64.26666666666667,
+      "position": [
+        20.83623515573565,
+        1.624450619920413,
+        17.48798736996494
+      ],
+      "clearance": 0.02090356325976584,
+      "lod": "high",
+      "canObserve": true
+    },
+    "photos": [
+      {
+        "id": "a81843ef-4347-46b4-ab21-da4bbc5fec74",
+        "createdAt": "2026-12-04T12:22:29.781Z",
+        "bodyId": "arrokoth",
+        "featureId": "arrokoth_end",
+        "instrument": "optical",
+        "world": {
+          "bodyId": "arrokoth",
+          "featureId": "arrokoth_end",
+          "ship": [
+            20.83623515573565,
+            1.624450619920413,
+            17.48798736996494
+          ],
+          "camera": [
+            20.83623515573565,
+            1.624450619920413,
+            17.48798736996494
+          ],
+          "center": [
+            20.762457578419372,
+            1.62876404494382,
+            17.48797676816024
+          ],
+          "sun": [
+            0,
+            0,
+            0
+          ],
+          "surfaceDistance": 0.03390356325976584,
+          "radius": 0.04,
+          "time": 0.10000000000000024,
+          "aimed": true,
+          "visible": true,
+          "available": true,
+          "mode": 1,
+          "region": "end",
+          "viewKind": "flight"
+        },
+        "settings": {
+          "zoom": 1,
+          "exposure": 0,
+          "focus": "auto",
+          "hypothesis": false,
+          "globalField": false,
+          "height": 2
+        },
+        "measurement": {
+          "title": "끝에서 촬영",
+          "kind": "education_model",
+          "summary": "직접 비행 촬영 · 교육용 근접 확대 모형",
+          "unit": "",
+          "labels": [],
+          "values": [],
+          "sourceIds": [
+            "arrokoth-nh"
+          ],
+          "details": [
+            {
+              "label": "방향",
+              "value": "끝에서 촬영"
+            }
+          ],
+          "scenario": "arrokoth-shape-v1",
+          "quality": "valid",
+          "arrokoth": {
+            "view": "end",
+            "axisAlignment": 0.9982952656417268,
+            "centerSeparationOverWidth": 0.05583991032021569,
+            "frameValid": true,
+            "cameraPosition": [
+              20.83623515573565,
+              1.624450619920413,
+              17.48798736996494
+            ],
+            "frameRatio": 0.517938814203594,
+            "margins": [
+              0.25683980449156385,
+              0.197952822914171,
+              0.2590194218090088,
+              0.28410836288223507
+            ],
+            "modelVersion": "arrokoth-v1",
+            "captureMode": "webgl",
+            "navigationMode": "continuous-flight",
+            "navigationSessionId": "1f88cd30-ea05-401a-967b-4cdc92d76219",
+            "lod": "high",
+            "cameraQuaternion": [
+              0.02064563524798399,
+              0.7067545758286395,
+              -0.020642668692639986,
+              0.7068561434406105
+            ],
+            "projectionMatrix": [
+              1.4296712803397058,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              0.08,
+              0,
+              0,
+              0,
+              0,
+              0.08,
+              0,
+              0,
+              0,
+              0,
+              0.08,
+              0,
+              20.762457578419372,
+              1.62876404494382,
+              17.48797676816024,
+              1
+            ],
+            "captureSize": [
+              840,
+              560
+            ]
+          }
+        },
+        "evidenceIds": [],
+        "schemaVersion": 2,
+        "sourceCatalogVersion": "2026-12-03.v3",
+        "sourcesAtCapture": [
+          {
+            "id": "arrokoth-nh",
+            "title": "아로코스 · 실제 탐사 자료 · 색 강조 합성",
+            "provider": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko",
+            "url": "https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/",
+            "description": "뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.",
+            "kind": "public_observation",
+            "observedAt": "2019-01-01"
+          }
+        ],
+        "size": 102077,
+        "type": "image/png"
+      },
+      {
+        "id": "c239cc2b-179a-4480-bfad-aa5b9ad06004",
+        "createdAt": "2026-12-04T12:22:36.024Z",
+        "bodyId": "arrokoth",
+        "featureId": "arrokoth_side",
+        "instrument": "optical",
+        "world": {
+          "bodyId": "arrokoth",
+          "featureId": "arrokoth_side",
+          "ship": [
+            20.76461830019986,
+            1.624450619920413,
+            17.559602305035877
+          ],
+          "camera": [
+            20.76461830019986,
+            1.624450619920413,
+            17.559602305035877
+          ],
+          "center": [
+            20.762457578419372,
+            1.62876404494382,
+            17.48797676816024
+          ],
+          "sun": [
+            0,
+            0,
+            0
+          ],
+          "surfaceDistance": 0.0317878254773634,
+          "radius": 0.04,
+          "time": 0.10000000000000024,
+          "aimed": true,
+          "visible": true,
+          "available": true,
+          "mode": 1,
+          "region": "side",
+          "viewKind": "flight"
+        },
+        "settings": {
+          "zoom": 0.8352702114112721,
+          "exposure": 0,
+          "focus": "auto",
+          "hypothesis": false,
+          "globalField": false,
+          "height": 2
+        },
+        "measurement": {
+          "title": "옆에서 촬영",
+          "kind": "education_model",
+          "summary": "직접 비행 촬영 · 교육용 근접 확대 모형",
+          "unit": "",
+          "labels": [],
+          "values": [],
+          "sourceIds": [
+            "arrokoth-nh"
+          ],
+          "details": [
+            {
+              "label": "방향",
+              "value": "옆에서 촬영"
+            }
+          ],
+          "scenario": "arrokoth-shape-v1",
+          "quality": "valid",
+          "arrokoth": {
+            "view": "side",
+            "axisAlignment": 0.03009872169995029,
+            "centerSeparationOverWidth": 0.4505016405938284,
+            "frameValid": true,
+            "cameraPosition": [
+              20.76461830019986,
+              1.624450619920413,
+              17.559602305035877
+            ],
+            "frameRatio": 0.6980398270043787,
+            "margins": [
+              0.15059214856966907,
+              0.3500950762060665,
+              0.1513680244259522,
+              0.3603315287887273
+            ],
+            "modelVersion": "arrokoth-v1",
+            "captureMode": "webgl",
+            "navigationMode": "continuous-flight",
+            "navigationSessionId": "1f88cd30-ea05-401a-967b-4cdc92d76219",
+            "lod": "high",
+            "cameraQuaternion": [
+              0.030053035308231512,
+              0.015071502786923499,
+              -0.0004532006587039877,
+              0.9994345698852272
+            ],
+            "projectionMatrix": [
+              1.1579451082571566,
+              0,
+              0,
+              0,
+              0,
+              1.7369176623857345,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              0.08,
+              0,
+              0,
+              0,
+              0,
+              0.08,
+              0,
+              0,
+              0,
+              0,
+              0.08,
+              0,
+              20.762457578419372,
+              1.62876404494382,
+              17.48797676816024,
+              1
+            ],
+            "captureSize": [
+              840,
+              560
+            ]
+          }
+        },
+        "evidenceIds": [],
+        "schemaVersion": 2,
+        "sourceCatalogVersion": "2026-12-03.v3",
+        "sourcesAtCapture": [
+          {
+            "id": "arrokoth-nh",
+            "title": "아로코스 · 실제 탐사 자료 · 색 강조 합성",
+            "provider": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko",
+            "url": "https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/",
+            "description": "뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.",
+            "kind": "public_observation",
+            "observedAt": "2019-01-01"
+          }
+        ],
+        "size": 99418,
+        "type": "image/png"
+      }
+    ],
+    "completion": {
+      "conclusion": [
+        {
+          "id": "arrokoth-shape",
+          "recordIds": [
+            "a81843ef-4347-46b4-ab21-da4bbc5fec74",
+            "c239cc2b-179a-4480-bfad-aa5b9ad06004"
+          ],
+          "answer": 1,
+          "explanation": "",
+          "completed": true,
+          "updatedAt": "2026-12-04T12:22:36.643Z"
+        }
+      ],
+      "resume": [
+        20.76461830019986,
+        1.624450619920413,
+        17.559602305035877
+      ],
+      "redepart": [
+        20.765047103858834,
+        1.624450619920413,
+        17.573816671997353
+      ],
+      "nav": {
+        "active": true,
+        "id": "arrokoth",
+        "sessionId": "1f88cd30-ea05-401a-967b-4cdc92d76219",
+        "region": "belt",
+        "heliocentricAU": 44.78834933691513,
+        "waypoint": null,
+        "departure": {
+          "position": [
+            19.728610031752954,
+            0.035375726565617736,
+            -0.055692506163233235
+          ],
+          "radius": 19.728720355924153,
+          "time": 0.01666666666666424,
+          "shipId": "0585423f-0cca-4d1f-99a2-df0c2b6a2106"
+        },
+        "outward": true,
+        "identified": true,
+        "approached": true,
+        "events": [
+          {
+            "kind": "departure",
+            "label": "해왕성 부근 출발",
+            "time": 0.01666666666666424
+          },
+          {
+            "kind": "outward",
+            "label": "외향 진출",
+            "time": 8.583333333332023
+          },
+          {
+            "kind": "identified",
+            "label": "표적 식별",
+            "time": 14.983333333330977
+          },
+          {
+            "kind": "approached",
+            "label": "안전 접근",
+            "time": 49.90000000000517
+          },
+          {
+            "kind": "photo-end",
+            "label": "끝 사진 저장",
+            "time": 63.81666666667698
+          },
+          {
+            "kind": "photo-side",
+            "label": "옆 사진 저장",
+            "time": 120.54999999998357
+          },
+          {
+            "kind": "completed",
+            "label": "아로코스 연속 탐사 완료",
+            "time": 120.88333333331664
+          }
+        ],
+        "photos": {
+          "end": "a81843ef-4347-46b4-ab21-da4bbc5fec74",
+          "side": "c239cc2b-179a-4480-bfad-aa5b9ad06004"
+        },
+        "photoPersistent": {
+          "end": true,
+          "side": true
+        },
+        "voyageRecordIds": [
+          "a81843ef-4347-46b4-ab21-da4bbc5fec74",
+          "c239cc2b-179a-4480-bfad-aa5b9ad06004"
+        ],
+        "completed": true,
+        "persistent": true,
+        "lod": "high",
+        "model": {
+          "lod": "high",
+          "ready": true,
+          "loading": false,
+          "failed": false,
+          "failedLevels": [],
+          "active": true,
+          "near": true,
+          "points": 1200,
+          "rocks": 0
+        },
+        "paused": false,
+        "speedProfile": "precision",
+        "optical": {
+          "eligible": false,
+          "ready": false,
+          "view": null,
+          "reason": ""
+        }
+      }
+    },
+    "mobile": [
+      {
+        "overflow": false,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 70.09375,
+            "height": 44
+          },
+          {
+            "width": 70.09375,
+            "height": 44
+          }
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      },
+      {
+        "overflow": false,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 70.09375,
+            "height": 44
+          },
+          {
+            "width": 70.09375,
+            "height": 44
+          }
+        ],
+        "viewport": [
+          360,
+          640
+        ]
+      },
+      {
+        "overflow": false,
+        "controls": [
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 44,
+            "height": 44
+          },
+          {
+            "width": 70.09375,
+            "height": 44
+          },
+          {
+            "width": 70.09375,
+            "height": 44
+          }
+        ],
+        "viewport": [
+          844,
+          390
+        ]
+      }
+    ],
+    "reload": "two photos and conclusion persisted"
+  },
+  "errors": []
+}

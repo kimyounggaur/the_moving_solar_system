@@ -86,7 +86,7 @@ function ioVolcanoOf(record:Observation) {
   return record.bodyId==='io'&&record.instrument==='thermal'&&isIoVolcanoMeasurement(data)&&data.featureId===record.featureId?data:null;
 }
 function featureName(record: Observation) {
-  if(record.bodyId==='arrokoth'&&record.measurement.arrokoth)return (record.measurement.arrokoth.view==='end'?'끝에서 촬영':'옆에서 촬영')+' · '+(record.measurement.arrokoth.captureMode==='webgl'?'3D 모형 촬영':'고정 관측점 · 모형 이미지');
+  if(record.bodyId==='arrokoth'&&record.measurement.arrokoth)return (record.measurement.arrokoth.view==='end'?'끝에서 촬영':'옆에서 촬영')+' · '+(record.measurement.arrokoth.navigationMode==='continuous-flight'?'직접 비행 · 교육용 확대 모형':record.measurement.arrokoth.captureMode==='webgl'?'3D 모형 촬영':'고정 관측점 · 모형 이미지');
   const jupiter=jupiterMagneticOf(record);
   if(jupiter)return '북극 자외선 재현 · 위치 '+jupiter.phaseId;
   if(isJupiterClassroomRecord(record))return '북극 자외선 재현 · 저장된 장면';
@@ -333,8 +333,10 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
     {isSessionObservation(record.id) && <div className="journal-storage"><strong>{T.memory}</strong>
       <p>새로고침 전에 이 기기에 저장을 다시 시도하세요.</p>
       <button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id))}>{T.retry}</button>
-      {record.photo && <><button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id,true))}>{T.metadataOnly}</button>
-        {record.bodyId==='saturn'&&record.instrument==='optical'&&<small>토성 고리 미션에는 사진이 필요해요.</small>}</>}
+      {record.photo && (record.bodyId==='arrokoth'&&record.instrument==='optical'
+        ? <small>아로코스 모양 미션에는 사진이 필요해요.</small>
+        : <><button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id,true))}>{T.metadataOnly}</button>
+          {record.bodyId==='saturn'&&record.instrument==='optical'&&<small>토성 고리 미션에는 사진이 필요해요.</small>}</>)}
     </div>}
     <p role="status">{message}</p>
   </article>;

@@ -1,0 +1,22 @@
+{
+  "input": "normal wall-clock RAF, all GPU renders, actual 1.3s key hold",
+  "start": [
+    5.4315,
+    0,
+    0
+  ],
+  "move": [
+    5.440163262765653,
+    0,
+    -0.3166603210411135
+  ],
+  "end": [
+    5.4412065856389225,
+    0,
+    -0.4167226857632676
+  ],
+  "target": "moon",
+  "startSurface": 0.08475000000000005,
+  "endSurface": 0.05723898852896071,
+  "errors": []
+}
