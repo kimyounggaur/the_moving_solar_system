@@ -1,6 +1,6 @@
 import type { InstrumentId } from './types';
 
-export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
+export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -15,7 +15,7 @@ const activities: readonly Omit<ObservationActivity, 'id'>[] = [
   {bodyId:'mercury',label:'낮과 밤의 열 신호 비교하기',instrument:'thermal',featureId:'day'},
   {bodyId:'venus',label:'구름 아래 산악 단면 보기',instrument:'radar',featureId:'radar'},
   {bodyId:'earth',label:'지구 자기장 측정하기',instrument:'magnetometer',featureId:'mag_equator',lesson:'earth'},
-  {bodyId:'moon',label:'충돌구 촬영하기',instrument:'optical',featureId:'crater'},
+  {bodyId:'moon',label:'달의 모양이 바뀌는 까닭 보기',instrument:'optical',featureId:'day',lesson:'moonPhases'},
   {bodyId:'mars',label:'푸른 노을 보기',instrument:'optical',featureId:'spectral',lesson:'marsSunset'},
   {bodyId:'jupiter',label:'이오의 오로라 발자국 찾기',instrument:'magnetometer',featureId:'magnetic',lesson:'jupiterMagnetic'},
   {bodyId:'io',label:'화산 분출 보기',instrument:'optical',featureId:'hotspot',lesson:'ioVolcano'},

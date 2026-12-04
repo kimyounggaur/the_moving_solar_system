@@ -1,0 +1,65 @@
+{
+  "commit": "a16aba4e435333f06f4627003f276f7731168e9c",
+  "date": "2026-12-04T17:30:43.775Z",
+  "browser": "153.0.8010.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "check": {
+    "node": null,
+    "vitest": null,
+    "failed": null
+  },
+  "hashes": {
+    "home": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+    "moon": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatedHashes": {
+    "home": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+    "moon": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatable": true,
+  "limitations": [
+    "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
+    "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+  ],
+  "errors": [],
+  "compare": {
+    "path": "docs/qa/moon-phases/baseline/report.json",
+    "results": {
+      "home": {
+        "same": true,
+        "pass": true,
+        "expected": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+        "actual": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa"
+      },
+      "moon": {
+        "same": true,
+        "pass": true,
+        "expected": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+        "actual": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c"
+      },
+      "saturn": {
+        "same": true,
+        "pass": true,
+        "expected": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+        "actual": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f"
+      },
+      "sun": {
+        "same": true,
+        "pass": true,
+        "expected": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+        "actual": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+      }
+    }
+  },
+  "sourceCommitNote": "Candidate build compiled from a16aba4 source before that commit was created; old HEAD 3cdab1bd0234b7ce58a9c7e812825dfa38629b36."
+}

@@ -298,7 +298,10 @@ async function controls({ page }) {
   await contains(result(page), '고체 표면이 없어요');
   await aimAt(page, 'sun', 'particle', 'wind');
   await scanButton(page).click(); await hasText(live(page), '관측 진행 중');
-  await target(page).selectOption('moon'); await hasText(live(page), '측정 대기');
+  await target(page).selectOption('moon');
+  // Optical camera uses its own ready status after switching body; a pending
+  // particle scan must cancel, not leave the optical camera in a generic state.
+  await eventually(async () => ['촬영 준비', '광학 장비 활성 · 관측 조건 확인'].includes(await live(page).textContent()), 'Optical inactive/ready text missing after cancellation');
   assert.equal(await saveButton(page).isEnabled(), false);
   await page.waitForTimeout(3200);
   assert.equal((await rows(page)).length, 1);

@@ -9,6 +9,7 @@ import { TITAN_MODEL_VERSION, TITAN_SCENARIO, TITAN_TERRAIN_ID, TITAN_CAMERA_PRE
 import { orderedTitanRecords, suggestedTitanRecords, titanRainOf } from './titanRainComparison';
 import { jupiterFootprint, jupiterRecordId, makeJupiterMeasurement, type JupiterPhase } from './jupiterMagnetic';
 import { JOURNAL_LABELS as T } from './journal-texts';
+import { buildMoonPhasesMeasurement, measureMoonPhases } from './moonPhases';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
 function observation(bodyId: string, featureId: string, instrument: InstrumentId, settings: Settings = DEFAULT_SETTINGS): Observation {
@@ -52,6 +53,12 @@ function jupiterObservation(phase:JupiterPhase):Observation {
   return {...record,id:jupiterRecordId(comparisonId,phase),photo:undefined,measurement,evidenceIds:[]};
 }
 
+function moonObservation(day:number):Observation {
+  const record=observation('moon','day','optical');
+  const measurement=measureMoonPhases(buildMoonPhasesMeasurement(day)!)!;
+  return {...record,id:`moon-phases-${day}`,photo:undefined,measurement,evidenceIds:measurement.sourceIds};
+}
+
 function arrokothObservation(view:'end'|'side'):Observation {
   const r=observation('saturn','ring_overview','optical');
   return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
@@ -68,6 +75,7 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'earth-pressure':[magneticObservation('mag_pressure'),magneticObservation('mag_pressure','high')],
   'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
   'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
+  'moon-phases':[moonObservation(7.4),moonObservation(14.8)],
 };
 
 describe('evidence before interpretation',()=>{

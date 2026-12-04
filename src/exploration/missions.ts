@@ -5,6 +5,7 @@ import type { Mission, MissionId, Observation } from './types';
 import { inclinationEvidence, pressureEvidence } from './earthMagneticComparison';
 import { titanComparisonEvidence, titanHasCompositionSource } from './titanRainComparison';
 import { jupiterComparisonEvidence } from './jupiterMagneticComparison';
+import { moonPhasesEvidence } from './earthMoonComparison';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
 export type MissionVerdict = { ok: boolean; reason: string; recordIds: string[] };
@@ -72,6 +73,7 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   'arrokoth-shape': evidencePair, rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
   'jupiter-io-footprint': jupiterComparisonEvidence,
+  'moon-phases': moonPhasesEvidence,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
@@ -96,6 +98,11 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   if (id === 'jupiter-io-footprint' && !correct) {
     if (answer === 0) reason = T.jupiterReviewOval;
     if (answer === 2) reason = T.jupiterReviewConnection;
+  }
+  if (id === 'moon-phases') {
+    if (correct) reason = T.submitted + ' ' + T.moonPhasesExplain;
+    else if (answer === 0) reason = T.moonPhasesReviewShadow;
+    else if (answer === 2) reason = T.moonPhasesReviewGlow;
   }
   return { ...evidence, ok: correct, reason };
 }

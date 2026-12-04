@@ -1,3 +1,4 @@
+import type { MoonPhasesMeasurement } from './moonPhases';
 import type { MarsSunsetMeasurement } from './marsSunset';
 import type { IoVolcanoMeasurement } from './ioVolcano';
 import type { TitanRainMeasurement } from './titanRain';
@@ -45,6 +46,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   arrokoth?: {modelVersion:string;view:'end'|'side';captureMode:'webgl'|'preset-image';axisAlignment:number;centerSeparationOverWidth:number;frameValid:boolean;cameraPosition:number[];frameRatio:number;margins:number[];imageSha256?:string};
   earthMagnetic?: EarthMagneticMeasurement;
   marsSunset?: MarsSunsetMeasurement;
+  moonPhases?: MoonPhasesMeasurement;
   ioVolcano?: IoVolcanoMeasurement;
   titanRain?: TitanRainMeasurement;
   jupiterMagnetic?: JupiterMagneticMeasurement;
@@ -54,7 +56,7 @@ export type Observation = {
   settings: Settings; measurement: Measurement; photo?: Blob; note?: string; evidenceIds: readonly string[];
   schemaVersion?: number; sourceCatalogVersion?: string; sourcesAtCapture?: readonly SourceCard[];
 };
-export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint';
+export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;

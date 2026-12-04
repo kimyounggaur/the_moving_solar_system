@@ -1,0 +1,207 @@
+.exploration-screen .moon-phases-panel {
+  --moon-space:#05080d;
+  --moon-panel:#0c141c;
+  --moon-panel-raised:#121e2a;
+  --moon-line:#3a5265;
+  --moon-outline:#7fa3ba;
+  --moon-muted:#a8bac7;
+  --moon-sun:#ffd98a;
+  --moon-lit:#f1ecd9;
+  --moon-dark:#262c33;
+  --moon-earth-lit:#5aa7e8;
+  --moon-earth-dark:#14304c;
+  --moon-seen:#bde7ff;
+  --moon-flag:#ff9a76;
+  --moon-warn:#ffd08a;
+  --moon-orbit-size:302px;
+  --moon-aux-size:150px;
+  --moon-svg-font:11.5px;
+  --moon-caption-font:10.5px;
+  position:absolute;
+  inset:0;
+  z-index:40;
+  display:flex;
+  justify-content:center;
+  box-sizing:border-box;
+  min-width:0;
+  padding:max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background:var(--moon-space);
+  color:var(--exploration-text,#e2eef3);
+  font:inherit;
+  line-height:1.4;
+  outline:none;
+  overflow:hidden;
+  touch-action:auto;
+}
+.moon-phases-panel * {box-sizing:border-box;}
+.moon-phases-panel [hidden]{display:none!important;}
+.moon-phases-panel .moon-phases-shell {
+  width:100%;
+  max-width:960px;
+  min-width:0;
+  height:100%;
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr);
+  gap:8px;
+}
+.moon-phases-head {display:flex;align-items:center;gap:6px;min-width:0;min-height:48px;}
+.moon-phases-head h2 {margin:0;flex:1;min-width:0;font-size:clamp(15px,2.2vw,21px);line-height:1.23;letter-spacing:-.03em;font-weight:650;word-break:keep-all;overflow-wrap:anywhere;}
+.moon-phases-head small {display:block;font-size:11px;line-height:1.35;letter-spacing:0;color:var(--moon-muted);font-weight:400;margin-top:2px;}
+.exploration-screen .moon-phases-panel button {
+  min-height:44px;
+  min-width:44px;
+  box-sizing:border-box;
+  border:1px solid var(--moon-line);
+  color:inherit;
+  background:var(--moon-panel-raised);
+  font:inherit;
+  line-height:1.28;
+  font-size:13px;
+  padding:6px 9px;
+  border-radius:8px;
+}
+.exploration-screen .moon-phases-panel button[aria-pressed="true"] {
+  border-color:var(--moon-seen);
+  background:#1a3142;
+  color:#fff;
+  font-weight:600;
+}
+.exploration-screen .moon-phases-panel .moon-phases-primary {
+  color:#e4edf3;
+  background:#17303f;
+  border-color:var(--moon-outline);
+  font-weight:600;
+}
+.exploration-screen .moon-phases-panel button:disabled {opacity:.55;cursor:default;}
+.exploration-screen .moon-phases-panel button:focus-visible,.moon-phases-panel input:focus-visible {
+  outline:2px solid var(--exploration-accent,#9bd7e4);
+  outline-offset:1px;
+  box-shadow:inset 0 0 0 2px #344d5a;
+}
+.exploration-screen .moon-phases-panel .moon-phases-close {width:44px;padding:0;font-size:24px;}
+.moon-phases-views {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0;}
+.moon-phases-lesson {display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;min-width:0;min-height:0;overflow:hidden;}
+.moon-phases-body {display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;}
+.moon-phases-body>div {flex-shrink:0;min-width:0;}
+.moon-phases-intro {display:grid;gap:6px;}
+.moon-phases-explain {padding:10px 12px;border:1px solid var(--moon-line);border-radius:8px;background:var(--moon-panel);color:var(--moon-muted);font-size:13px;}
+.moon-phases-explain p {margin:0 0 6px;}
+.moon-phases-explain p:last-child {margin:0;}
+.moon-phases-explain strong {color:var(--exploration-text,#e2eef3);font-weight:600;}
+.moon-phases-guide {margin:0;font-size:13.5px;min-height:40px;word-break:keep-all;overflow-wrap:anywhere;}
+.moon-phases-orbit-area {display:flex;flex-direction:column;gap:4px;align-items:center;}
+.moon-phases-orbit-wrap {
+  width:min(100%,var(--moon-orbit-size));
+  border:1px solid var(--moon-line);
+  border-radius:10px;
+  background:radial-gradient(circle at 54% 50%,#0b1520,var(--moon-space) 78%);
+  overflow:hidden;
+}
+.moon-phases-orbit-svg {display:block;width:100%;height:auto;}
+.moon-phases-orbit-svg text {font-family:inherit;font-size:var(--moon-svg-font);}
+.moon-phases-orbit-svg .moon-phases-orbit-caption {font-size:var(--moon-caption-font);}
+.moon-phases-legend {display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;color:var(--moon-muted);font-size:11.5px;}
+.moon-phases-legend span {display:inline-flex;align-items:center;gap:4px;}
+.moon-phases-legend i {display:inline-block;width:14px;height:0;border-top:3px solid var(--moon-seen);border-radius:2px;}
+.moon-phases-legend .moon-phases-legend-sun {border-top-color:var(--moon-sun);}
+.moon-phases-legend .moon-phases-legend-flag {border-top-color:var(--moon-flag);}
+.moon-phases-legend .moon-phases-legend-observer {width:7px;height:7px;background:var(--moon-sun);border:0;border-radius:50%;}
+.moon-phases-legend .moon-phases-legend-shadow {border-top:6px solid #000;outline:1px solid var(--moon-outline);}
+.moon-phases-readout {display:grid;gap:6px;align-content:start;min-width:0;}
+.moon-phases-aux {display:grid;grid-template-columns:minmax(0,var(--moon-aux-size)) minmax(0,1fr);gap:10px;align-items:start;min-width:0;}
+.moon-phases-aux-wide {grid-template-columns:minmax(0,1fr);gap:5px;}
+.moon-phases-aux figure {margin:0;min-width:0;}
+.moon-phases-aux-svg {display:block;width:100%;height:auto;background:#070c12;border:1px solid var(--moon-line);border-radius:10px;}
+.moon-phases-aux-svg text {font-family:inherit;font-size:11.5px;}
+.moon-phases-aux figcaption {margin-top:3px;font-size:11.5px;text-align:center;color:var(--moon-muted);line-height:1.35;}
+.moon-phases-values {display:grid;gap:3px;margin:0;font-size:13px;font-variant-numeric:tabular-nums;min-width:0;}
+.moon-phases-values div {display:flex;justify-content:space-between;gap:6px;min-width:0;border-bottom:1px solid #304150;padding-bottom:2px;}
+.moon-phases-values dt {color:var(--moon-muted);min-width:0;overflow-wrap:anywhere;word-break:keep-all;}
+.moon-phases-values dd {margin:0;text-align:right;font-weight:550;min-width:0;overflow-wrap:anywhere;word-break:keep-all;}
+.exploration-screen .moon-phases-panel .moon-phases-shadow {width:100%;margin-top:6px;}
+.moon-phases-tip {color:var(--moon-muted);font-size:12px;margin:6px 0 0;word-break:keep-all;overflow-wrap:anywhere;}
+.moon-phases-status {margin:0;padding:6px 8px;border-radius:6px;background:var(--moon-panel);font-size:12.5px;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;}
+.moon-phases-dock {display:grid;gap:6px;border-top:1px solid var(--moon-line);padding:5px 0 0;background:var(--moon-space);min-width:0;}
+.moon-phases-time {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;}
+.moon-phases-time output {min-width:62px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;}
+.moon-phases-time input {width:100%;min-width:44px;min-height:44px;margin:0;accent-color:var(--moon-seen);}
+.moon-phases-steps {display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;padding:1px 2px 2px;min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain;}
+.exploration-screen .moon-phases-panel .moon-phases-steps button {min-width:58px;flex-shrink:0;padding:6px 8px;white-space:nowrap;}
+.moon-phases-actions-wrap {display:grid;gap:4px;min-width:0;}
+.moon-phases-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0;}
+.exploration-screen .moon-phases-panel .moon-phases-actions button {padding:4px;font-size:12px;word-break:keep-all;overflow-wrap:anywhere;}
+.moon-phases-notice {margin:0;color:var(--moon-warn);font-size:12px;word-break:keep-all;overflow-wrap:anywhere;min-width:0;}
+.moon-phases-notice:empty {display:none;}
+@media(max-width:349px) and (orientation:portrait) {
+  .exploration-screen .moon-phases-panel {
+    --moon-orbit-size:242px;
+    --moon-aux-size:120px;
+    --moon-svg-font:12.5px;
+    --moon-caption-font:12.5px;
+    padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+  }
+  .moon-phases-panel .moon-phases-shell,.moon-phases-body,.moon-phases-intro {gap:6px;}
+  .moon-phases-head {gap:4px;}
+  .moon-phases-head h2 {font-size:14px;}
+  .moon-phases-head small {font-size:10.5px;}
+  .exploration-screen .moon-phases-head button {padding:4px 6px;}
+  .moon-phases-guide {font-size:12px;min-height:0;line-height:1.35;}
+  .moon-phases-values {font-size:12px;}
+  .moon-phases-aux {gap:6px;}
+  .moon-phases-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .moon-phases-actions-wrap {padding:2px;}
+  .moon-phases-time {gap:5px;}
+  .moon-phases-time output {min-width:56px;font-size:13px;}
+  .moon-phases-aux-svg text {font-size:12px;}
+}
+@media(min-width:680px) and (orientation:landscape) {
+  .exploration-screen .moon-phases-panel {
+    --moon-orbit-size:422px;
+    --moon-aux-size:220px;
+  }
+  .moon-phases-panel .moon-phases-shell {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);}
+  .moon-phases-head {grid-column:1;gap:8px;}
+  .moon-phases-views {grid-column:2;align-self:center;}
+  .moon-phases-lesson {
+    grid-row:2;
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:minmax(0,var(--moon-orbit-size)) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    column-gap:12px;
+    row-gap:6px;
+    align-items:start;
+    border-top:1px solid #202f39;
+    padding-top:8px;
+  }
+  .moon-phases-body {display:contents;}
+  .moon-phases-orbit-area {grid-column:1;grid-row:1/4;min-width:0;min-height:0;align-self:center;}
+  .moon-phases-intro {grid-column:2;grid-row:1;min-width:0;max-height:40vh;overflow:auto;overscroll-behavior:contain;}
+  .moon-phases-guide {min-height:0;}
+  .moon-phases-readout {grid-column:2;grid-row:2;align-self:stretch;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;}
+  .moon-phases-dock {grid-column:2;grid-row:3;align-self:end;}
+}
+@media (min-width:680px) and (orientation:landscape) and (max-height:460px) {
+  .exploration-screen .moon-phases-panel {
+    --moon-orbit-size:252px;
+    --moon-aux-size:120px;
+    --moon-svg-font:12px;
+    --moon-caption-font:12px;
+    padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));
+  }
+  .moon-phases-panel .moon-phases-shell {gap:4px;}
+  .moon-phases-lesson {column-gap:9px;row-gap:4px;padding-top:3px;}
+  .moon-phases-head {min-height:44px;}
+  .moon-phases-head h2 {font-size:16px;}
+  .moon-phases-head small {font-size:10px;}
+  .moon-phases-guide {font-size:12px;}
+  .moon-phases-values {font-size:12px;}
+  .moon-phases-aux {gap:6px;}
+  .moon-phases-readout {gap:4px;}
+  .moon-phases-dock {gap:4px;padding-top:3px;}
+  .moon-phases-time {gap:5px;}
+  .moon-phases-tip {font-size:11.5px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .moon-phases-panel *, .moon-phases-panel *::before, .moon-phases-panel *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+}
