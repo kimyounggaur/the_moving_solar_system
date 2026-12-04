@@ -1,8 +1,18 @@
 import type { Observation } from './exploration/types';
+import type { Vector3 } from 'three';
 export const NEPTUNE:number;
 export const auToU:(au:number)=>number;
+export const uToAU:(u:number)=>number;
+export const KUIPER_INNER_U:number;
+export const KUIPER_OUTER_U:number;
+export const ARROKOTH_WORLD_SCALE:number;
+export const ARROKOTH_WORLD_RADIUS:number;
+export const ARROKOTH_LENGTH_U:number;
+export const ARROKOTH_RADIUS_U:number;
 export const distribution:(count?:number,seed?:number)=>number[][];
 export const plutoLine:()=>number[][];
 export const arrokothPoint:number[];
+export function createArrokothFlightBody(): { id:string; name:string; parentId:string; center:Vector3; velocity:Vector3; radius:number; orbitRadius:number; mesh:null; ringNormal:null; system:null; cfg:object };
 export const direction:(q:number,gap:number)=>'end'|'side'|null;
+export const validArrokothEvidence:(r:Observation)=>boolean;
 export const evidencePair:(a:Observation,b:Observation)=>string|null;

@@ -35,11 +35,18 @@ export function createFlightHUD({ onObserve }) {
     <span class="flight-bracket"></span>
     <span class="flight-pointer"></span>
     <span class="flight-label"></span>
+  </div><div id="flight-waypoint-marker" hidden>
+    <span class="flight-bracket"></span>
+    <span class="flight-pointer"></span>
+    <span class="flight-label"></span>
   </div>`;
   ui.appendChild(lane);
   const marker = lane.firstElementChild;
   const label = marker.querySelector('.flight-label');
   const pointer = marker.querySelector('.flight-pointer');
+  const waypointMarker = lane.querySelector('#flight-waypoint-marker');
+  const waypointLabel = waypointMarker.querySelector('.flight-label');
+  const waypointPointer = waypointMarker.querySelector('.flight-pointer');
   const message = document.createElement('div');
   message.className = 'flight-announcement';
   message.setAttribute('role', 'status');
@@ -57,8 +64,9 @@ export function createFlightHUD({ onObserve }) {
   let lastAnchor = null;
   let arrived = false;
   let turn = 1;
+  let waypointTurn = 1;
 
-  function trackMarker(camera, target) {
+  function trackMarker(camera, target, marker, label, pointer, turnDirection) {
     cameraPoint.copy(target.center).applyMatrix4(camera.matrixWorldInverse);
     const halfW = window.innerWidth * 0.5;
     const halfH = window.innerHeight * 0.5;
@@ -84,12 +92,12 @@ export function createFlightHUD({ onObserve }) {
       let dy = -cameraPoint.y * camera.projectionMatrix.elements[5] * halfH;
       if (behind) {
         const length = Math.max(cameraPoint.length(), 1e-9);
-        if (Math.abs(cameraPoint.x) > length * HALF_TURN_DEADBAND) turn = Math.sign(cameraPoint.x);
+        if (Math.abs(cameraPoint.x) > length * HALF_TURN_DEADBAND) turnDirection = Math.sign(cameraPoint.x);
         // A point directly aft projects to the middle. Guide the pilot around
         // the last chosen side until the target leaves that small deadband.
-        dx = turn * Math.max(Math.abs(dx), length * camera.projectionMatrix.elements[0] * halfW * 0.35);
+        dx = turnDirection * Math.max(Math.abs(dx), length * camera.projectionMatrix.elements[0] * halfW * 0.35);
       } else if (!dx && !dy) {
-        dx = turn;
+        dx = turnDirection;
       }
       // An opened panel can put the optical center outside the usable lane.
       const ox = Math.min(right, Math.max(left, halfW));
@@ -102,19 +110,21 @@ export function createFlightHUD({ onObserve }) {
       const location = behind ? 'behind' : 'edge';
       if (marker.dataset.location !== location) marker.dataset.location = location;
       pointer.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
-      const suffix = behind ? (turn < 0 ? ' · 뒤쪽 ↶' : ' · 뒤쪽 ↷') : '';
+      const suffix = behind ? (turnDirection < 0 ? ' · 뒤쪽 ↶' : ' · 뒤쪽 ↷') : '';
       writeText(label, target.name + suffix);
     }
     marker.classList.toggle('flight-label-left', x > (left + right) * 0.5);
     marker.style.transform = 'translate3d(' + (x - bounds.left).toFixed(1) + 'px, ' + (y - bounds.top).toFixed(1) + 'px, 0)';
+    return turnDirection;
   }
 
-  function update({ camera, position, target, canObserve, anchorId, mode, now = performance.now() }) {
+  function update({ camera, position, target, canObserve, anchorId, waypoint, mode, now = performance.now() }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
+      if (!waypointMarker.hidden) waypointMarker.hidden = true;
       lastTarget = null;
       lastAnchor = null;
       arrived = false;
@@ -146,7 +156,12 @@ export function createFlightHUD({ onObserve }) {
       writeText(distance, remaining.toFixed(remaining < 0.1 ? 3 : 2) + ' U');
       nextDistanceUpdate = now + DISTANCE_INTERVAL_MS;
     }
-    trackMarker(camera, target);
+    turn = trackMarker(camera, target, marker, label, pointer, turn);
+    waypointMarker.hidden = !waypoint;
+    if (waypoint) {
+      waypointTurn = trackMarker(camera, { center: waypoint, name: '경유 방향' },
+        waypointMarker, waypointLabel, waypointPointer, waypointTurn);
+    }
     arrived = canObserve;
     lastAnchor = anchorId;
     lastTarget = target.id;

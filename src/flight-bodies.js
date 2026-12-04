@@ -34,13 +34,13 @@ export function minorMoonConfig(moon) {
 
 // Entries and their vectors stay stable so the renderer, HUD and flight model
 // can share the same world sample without cloning the scene or its meshes.
-export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null) {
+export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null, extraBodies = []) {
   const ids = [...BODIES, ...MOONS_MINOR].map(cfg => cfg.id).filter(id => nodes[id]);
   const sharedSystem = plutoSystem ? {
     id: 'pluto-charon', center: plutoSystem.state.center, velocity: new Vector3(),
     innerRadius: 0.50, outerRadius: 0.65,
   } : null;
-  const list = ids.map(id => {
+  const nativeList = ids.map(id => {
     const node = nodes[id];
     const cfg = node.cfg;
     return {
@@ -54,15 +54,34 @@ export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null
       system: sharedSystem && ['pluto', 'charon'].includes(id) ? sharedSystem : null,
     };
   });
-  const byId = new Map(list.map(body => [body.id, body]));
-  const relativeRates = new Map(list.map(body => [body.id, orbitAngularSpeed(body.cfg)]));
+  const list = [...nativeList];
+  const byId = new Map(nativeList.map(body => [body.id, body]));
+  const external = new Set();
+  const relativeRates = new Map(nativeList.map(body => [body.id, orbitAngularSpeed(body.cfg)]));
   const saturn = byId.get('saturn');
   const ringPlane = nodes.saturn?.tiltG;
   const moonOffset = new Vector3();
   const moonTangent = new Vector3();
 
+  // A logical body exists independently of any asynchronously loaded mesh.
+  // Only native bodies participate in the scene-derived orbital sampling.
+  function register(body) {
+    if (byId.has(body.id)) return byId.get(body.id);
+    byId.set(body.id, body);
+    list.push(body);
+    external.add(body.id);
+    return body;
+  }
+  function unregister(id) {
+    if (!external.delete(id)) return false;
+    byId.delete(id);
+    list.splice(list.findIndex(body => body.id === id), 1);
+    return true;
+  }
+  extraBodies.forEach(register);
+
   function sample(orbitRate) {
-    for (const body of list) body.mesh.getWorldPosition(body.center);
+    for (const body of nativeList) body.mesh.getWorldPosition(body.center);
     if (sharedSystem) sharedSystem.velocity.copy(plutoSystem.state.baseVelocity).multiplyScalar(orbitRate);
     if (ringPlane && saturn?.ringNormal) {
       ringPlane.updateWorldMatrix(true, false);
@@ -71,7 +90,7 @@ export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null
 
     // Parents precede children in BODIES; the extra moons follow all planets.
     // A satellite's local orbit turns within the already rotating parent orbit.
-    for (const body of list) {
+    for (const body of nativeList) {
       if (body.id === 'comet') {
         // The rendered center and Kepler velocity must refer to the same time.
         // Older callers without a comet sampler still receive a stationary target.
@@ -108,5 +127,5 @@ export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null
     return list;
   }
 
-  return { list, byId, sample };
+  return { list, nativeList, byId, sample, register, unregister };
 }

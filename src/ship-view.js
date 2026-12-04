@@ -56,6 +56,7 @@ export function createShipView({
   const cockpitEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   let mode = 4;
   let cockpitFov = DEFAULT_FOV;
+  let maxFov = 65;
   let transition = null;
   let lastUpdate = null;
   let disposed = false;
@@ -147,8 +148,14 @@ export function createShipView({
   return {
     ship,
     get mode() { return mode; },
+    get transitioning() { return transition !== null; },
     get activeCamera() { return mode === 4 ? camera : observation; },
     get cockpitFov() { return cockpitFov; },
+    get maxFov() { return maxFov; },
+    setMaxFov(value) {
+      maxFov = THREE.MathUtils.clamp(value, 65, 120);
+      if (cockpitFov > maxFov) { cockpitFov = maxFov; renderPose(performance.now()); }
+    },
     get cockpitReady() { return Boolean(surveyor?.cockpitReady); },
     get materialQuality() { return surveyor?.materialQuality ?? null; },
     get decorationAnimating() { return Boolean(surveyor?.decorationAnimating); },
@@ -181,7 +188,7 @@ export function createShipView({
     },
     zoomBy(factor) {
       if (mode !== 1 || !Number.isFinite(factor) || factor <= 0) return;
-      cockpitFov = THREE.MathUtils.clamp(cockpitFov * factor, 22, 65);
+      cockpitFov = THREE.MathUtils.clamp(cockpitFov * factor, 22, maxFov);
       renderPose(performance.now());
     },
     resetZoom() {

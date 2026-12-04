@@ -1,0 +1,95 @@
+#kuiper-native-optics[hidden],
+#kuiper-native-optics button[hidden],
+#kuiper-native-optical-frame[hidden],
+.kuiper-native-preview [hidden] { display: none; }
+
+#kuiper-native-optics {
+  color: #dce8ee;
+  width: 100%;
+  max-width: 460px;
+  padding: 5px 0 0;
+}
+.kuiper-native-optical-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#kuiper-native-optics button,
+.kuiper-native-preview button {
+  color: #ebf6fb;
+  background: #182832;
+  border: 1px solid #627a8b;
+  border-radius: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 9px;
+  font: 600 12px/1.3 system-ui, sans-serif;
+  text-align: center;
+  word-break: keep-all;
+}
+#kuiper-native-optics button:disabled,
+.kuiper-native-preview button:disabled { opacity: .45; cursor: not-allowed; }
+#kuiper-native-optics #kuiper-native-shutter:not(:disabled),
+#kuiper-native-optics [aria-pressed="true"],
+.kuiper-native-preview .primary {
+  background: #244858;
+  border-color: #92d6df;
+}
+#kuiper-native-optical-message {
+  margin: 3px 0 0;
+  color: #d9e4e9;
+  font: 500 12px/1.4 system-ui, sans-serif;
+}
+#kuiper-native-optical-frame {
+  pointer-events: none;
+  position: fixed;
+  inset: 5%;
+  color: #b5c8d2a8;
+}
+#kuiper-native-optical-frame[data-ready="true"] { color: #a7e9de; }
+#kuiper-native-optical-frame span {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border: 0 solid currentColor;
+}
+#kuiper-native-optical-frame span:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+#kuiper-native-optical-frame span:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+#kuiper-native-optical-frame span:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+#kuiper-native-optical-frame span:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+#ui:has(#panel.open) #kuiper-native-optical-frame,
+#ui:has(#kbd-help.show) #kuiper-native-optical-frame,
+#ui:has(#selector:not(.hidden)) #kuiper-native-optical-frame { visibility: hidden; }
+
+.kuiper-native-preview {
+  width: min(92vw, 640px);
+  max-height: 92dvh;
+  overflow: auto;
+  border: 1px solid #506575;
+  border-radius: 12px;
+  padding: 16px;
+  background: #111c24;
+  color: #edf5f7;
+  overscroll-behavior: contain;
+}
+.kuiper-native-preview::backdrop { background: #080b10b8; }
+.kuiper-native-preview h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.kuiper-native-preview figure { margin: 0; }
+.kuiper-native-preview img {
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+  display: block;
+  background: #060a0f;
+  border-radius: 6px;
+}
+.kuiper-native-preview figcaption { margin-top: 6px; color: #c7d4db; font-size: 12px; }
+.kuiper-native-preview-actions,
+.kuiper-native-exit-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.kuiper-native-exit-options p { width: 100%; margin: 0; }
+.kuiper-native-preview .preview-status { min-height: 1.4em; }
+@media (max-width: 360px), (max-height: 500px) {
+  #kuiper-native-optics button { padding: 5px 6px; }
+  .kuiper-native-preview { padding: 10px; }
+}

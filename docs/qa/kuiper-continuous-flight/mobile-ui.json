@@ -1,0 +1,581 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "dpr": 1,
+    "renderer": "Chromium SwiftShader",
+    "input": "CDP touch + Playwright keyboard and pointer, frame callback clock stepped at 60 Hz",
+    "hardware": "emulated mobile devices, not physical device measurements",
+    "browser": "143.0.7499.0"
+  },
+  "viewports": [
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "errors": [],
+      "selected": "explore",
+      "ui": {
+        "viewport": [
+          320,
+          568
+        ],
+        "scrollWidth": 320,
+        "panel": {
+          "x": 8,
+          "y": 58,
+          "w": 220,
+          "h": 201.984375,
+          "right": 228,
+          "bottom": 259.984375
+        },
+        "controls": [
+          {
+            "id": "forward",
+            "x": 52,
+            "y": 424,
+            "w": 44,
+            "h": 44,
+            "right": 96,
+            "bottom": 468,
+            "clickable": true
+          },
+          {
+            "id": "left",
+            "x": 8,
+            "y": 468,
+            "w": 44,
+            "h": 44,
+            "right": 52,
+            "bottom": 512,
+            "clickable": true
+          },
+          {
+            "id": "right",
+            "x": 96,
+            "y": 468,
+            "w": 44,
+            "h": 44,
+            "right": 140,
+            "bottom": 512,
+            "clickable": true
+          },
+          {
+            "id": "reverse",
+            "x": 52,
+            "y": 512,
+            "w": 44,
+            "h": 44,
+            "right": 96,
+            "bottom": 556,
+            "clickable": true
+          },
+          {
+            "id": "1",
+            "x": 239.90625,
+            "y": 463,
+            "w": 70.09375,
+            "h": 44,
+            "right": 310,
+            "bottom": 507,
+            "clickable": true
+          },
+          {
+            "id": "-1",
+            "x": 239.90625,
+            "y": 512,
+            "w": 70.09375,
+            "h": 44,
+            "right": 310,
+            "bottom": 556,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-speed-profile",
+            "x": 14,
+            "y": 141.1875,
+            "w": 59,
+            "h": 44,
+            "right": 73,
+            "bottom": 185.1875,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-flight-brake",
+            "x": 76,
+            "y": 141.1875,
+            "w": 44,
+            "h": 44,
+            "right": 120,
+            "bottom": 185.1875,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-flight-map",
+            "x": 123,
+            "y": 141.1875,
+            "w": 44,
+            "h": 44,
+            "right": 167,
+            "bottom": 185.1875,
+            "clickable": true
+          },
+          {
+            "id": "미니맵",
+            "x": 170,
+            "y": 141.1875,
+            "w": 48.125,
+            "h": 44,
+            "right": 218.125,
+            "bottom": 185.1875,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-native-optical",
+            "x": 14,
+            "y": 190.1875,
+            "w": 61.125,
+            "h": 44,
+            "right": 75.125,
+            "bottom": 234.1875,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-native-journal",
+            "x": 79.125,
+            "y": 190.1875,
+            "w": 114.59375,
+            "h": 44,
+            "right": 193.71875,
+            "bottom": 234.1875,
+            "clickable": true
+          }
+        ]
+      },
+      "profileFocus": "viewport",
+      "brake": {
+        "before": 0.7269082169392015,
+        "during": 0.7224992834276271
+      },
+      "map": true,
+      "minimap": true,
+      "multiTouch": {
+        "two": {
+          "forward": 1,
+          "turn": 0,
+          "lift": 1
+        },
+        "one": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 1
+        },
+        "zero": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "other": {
+          "forward": 1,
+          "turn": 0,
+          "lift": 0
+        },
+        "cancelled": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        }
+      },
+      "mode4": true,
+      "pass": true
+    },
+    {
+      "viewport": [
+        360,
+        640
+      ],
+      "errors": [],
+      "selected": "explore",
+      "ui": {
+        "viewport": [
+          360,
+          640
+        ],
+        "scrollWidth": 360,
+        "panel": {
+          "x": 8,
+          "y": 58,
+          "w": 260,
+          "h": 185.1875,
+          "right": 268,
+          "bottom": 243.1875
+        },
+        "controls": [
+          {
+            "id": "forward",
+            "x": 52,
+            "y": 496,
+            "w": 44,
+            "h": 44,
+            "right": 96,
+            "bottom": 540,
+            "clickable": true
+          },
+          {
+            "id": "left",
+            "x": 8,
+            "y": 540,
+            "w": 44,
+            "h": 44,
+            "right": 52,
+            "bottom": 584,
+            "clickable": true
+          },
+          {
+            "id": "right",
+            "x": 96,
+            "y": 540,
+            "w": 44,
+            "h": 44,
+            "right": 140,
+            "bottom": 584,
+            "clickable": true
+          },
+          {
+            "id": "reverse",
+            "x": 52,
+            "y": 584,
+            "w": 44,
+            "h": 44,
+            "right": 96,
+            "bottom": 628,
+            "clickable": true
+          },
+          {
+            "id": "1",
+            "x": 279.90625,
+            "y": 535,
+            "w": 70.09375,
+            "h": 44,
+            "right": 350,
+            "bottom": 579,
+            "clickable": true
+          },
+          {
+            "id": "-1",
+            "x": 279.90625,
+            "y": 584,
+            "w": 70.09375,
+            "h": 44,
+            "right": 350,
+            "bottom": 628,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-speed-profile",
+            "x": 14,
+            "y": 124.390625,
+            "w": 59,
+            "h": 44,
+            "right": 73,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-flight-brake",
+            "x": 76,
+            "y": 124.390625,
+            "w": 44,
+            "h": 44,
+            "right": 120,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-flight-map",
+            "x": 123,
+            "y": 124.390625,
+            "w": 44,
+            "h": 44,
+            "right": 167,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "미니맵",
+            "x": 170,
+            "y": 124.390625,
+            "w": 48.125,
+            "h": 44,
+            "right": 218.125,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-native-optical",
+            "x": 14,
+            "y": 173.390625,
+            "w": 61.125,
+            "h": 44,
+            "right": 75.125,
+            "bottom": 217.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-native-journal",
+            "x": 79.125,
+            "y": 173.390625,
+            "w": 114.59375,
+            "h": 44,
+            "right": 193.71875,
+            "bottom": 217.390625,
+            "clickable": true
+          }
+        ]
+      },
+      "profileFocus": "viewport",
+      "brake": {
+        "before": 0.7269082169392168,
+        "during": 0.7224992834276212
+      },
+      "map": true,
+      "minimap": true,
+      "multiTouch": {
+        "two": {
+          "forward": 1,
+          "turn": 0,
+          "lift": 1
+        },
+        "one": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 1
+        },
+        "zero": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "other": {
+          "forward": 1,
+          "turn": 0,
+          "lift": 0
+        },
+        "cancelled": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        }
+      },
+      "mode4": true,
+      "pass": true
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "errors": [],
+      "selected": "explore",
+      "ui": {
+        "viewport": [
+          844,
+          390
+        ],
+        "scrollWidth": 844,
+        "panel": {
+          "x": 8,
+          "y": 58,
+          "w": 340,
+          "h": 185.1875,
+          "right": 348,
+          "bottom": 243.1875
+        },
+        "controls": [
+          {
+            "id": "forward",
+            "x": 52,
+            "y": 246,
+            "w": 44,
+            "h": 44,
+            "right": 96,
+            "bottom": 290,
+            "clickable": true
+          },
+          {
+            "id": "left",
+            "x": 8,
+            "y": 290,
+            "w": 44,
+            "h": 44,
+            "right": 52,
+            "bottom": 334,
+            "clickable": true
+          },
+          {
+            "id": "right",
+            "x": 96,
+            "y": 290,
+            "w": 44,
+            "h": 44,
+            "right": 140,
+            "bottom": 334,
+            "clickable": true
+          },
+          {
+            "id": "reverse",
+            "x": 52,
+            "y": 334,
+            "w": 44,
+            "h": 44,
+            "right": 96,
+            "bottom": 378,
+            "clickable": true
+          },
+          {
+            "id": "1",
+            "x": 763.90625,
+            "y": 285,
+            "w": 70.09375,
+            "h": 44,
+            "right": 834,
+            "bottom": 329,
+            "clickable": true
+          },
+          {
+            "id": "-1",
+            "x": 763.90625,
+            "y": 334,
+            "w": 70.09375,
+            "h": 44,
+            "right": 834,
+            "bottom": 378,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-speed-profile",
+            "x": 14,
+            "y": 124.390625,
+            "w": 59,
+            "h": 44,
+            "right": 73,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-flight-brake",
+            "x": 76,
+            "y": 124.390625,
+            "w": 44,
+            "h": 44,
+            "right": 120,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-flight-map",
+            "x": 123,
+            "y": 124.390625,
+            "w": 66.1875,
+            "h": 44,
+            "right": 189.1875,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "미니맵",
+            "x": 192.1875,
+            "y": 124.390625,
+            "w": 48.125,
+            "h": 44,
+            "right": 240.3125,
+            "bottom": 168.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-native-optical",
+            "x": 14,
+            "y": 173.390625,
+            "w": 61.125,
+            "h": 44,
+            "right": 75.125,
+            "bottom": 217.390625,
+            "clickable": true
+          },
+          {
+            "id": "kuiper-native-journal",
+            "x": 79.125,
+            "y": 173.390625,
+            "w": 114.59375,
+            "h": 44,
+            "right": 193.71875,
+            "bottom": 217.390625,
+            "clickable": true
+          }
+        ]
+      },
+      "profileFocus": "viewport",
+      "brake": {
+        "before": 0.7269082169392168,
+        "during": 0.7224992834276212
+      },
+      "map": true,
+      "minimap": true,
+      "multiTouch": {
+        "two": {
+          "forward": 1,
+          "turn": 0,
+          "lift": 1
+        },
+        "one": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 1
+        },
+        "zero": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        },
+        "other": {
+          "forward": 1,
+          "turn": 0,
+          "lift": 0
+        },
+        "cancelled": {
+          "forward": 0,
+          "turn": 0,
+          "lift": 0
+        }
+      },
+      "mode4": true,
+      "mapAndViewCycles": [
+        {
+          "cycle": 1,
+          "canvases": 3,
+          "maps": 1,
+          "navHUDs": 1,
+          "geometries": 43,
+          "textures": 19
+        },
+        {
+          "cycle": 10,
+          "canvases": 3,
+          "maps": 1,
+          "navHUDs": 1,
+          "geometries": 43,
+          "textures": 19
+        },
+        {
+          "cycle": 20,
+          "canvases": 3,
+          "maps": 1,
+          "navHUDs": 1,
+          "geometries": 43,
+          "textures": 19
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

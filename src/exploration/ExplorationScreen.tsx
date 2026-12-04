@@ -45,7 +45,7 @@ const controls = [
 const modeValues: CameraMode[] = [1,2,3,4];
 const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instruments[0] ?? 'optical';
 
-export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void }) {
+export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady, onKuiperFlightTarget }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void; onKuiperFlightTarget?:()=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
   const [kuiperOpen,setKuiperOpen]=useState(false);
   const [kuiperDirect,setKuiperDirect]=useState(false);
@@ -1079,5 +1079,5 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     </div>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
-  </main>{kuiperOpen&&<KuiperScreen initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
+  </main>{kuiperOpen&&<KuiperScreen onFlightTarget={onKuiperFlightTarget} initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
 }

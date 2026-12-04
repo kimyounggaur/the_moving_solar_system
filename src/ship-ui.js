@@ -7,7 +7,7 @@ const MIN_FOV = 22;
 const MAX_FOV = 65;
 const TAP_SLOP = 8;
 
-export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, onInputCleared = () => {} }) {
+export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getMaxFov = () => MAX_FOV, onInputCleared = () => {} }) {
   const views = document.getElementById('ship-views');
   const toggle = document.getElementById('ship-view-toggle');
   const choices = document.getElementById('ship-view-choices');
@@ -327,7 +327,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, onIn
     const magnification = Math.tan(BASE_FOV * rad) / Math.tan(fov * rad);
     zoomReset.textContent = magnification.toFixed(1) + '×';
     zoomIn.disabled = fov <= MIN_FOV;
-    zoomOut.disabled = fov >= MAX_FOV;
+    zoomOut.disabled = fov >= getMaxFov();
   }
   function setVisible(value) {
     visible = value;

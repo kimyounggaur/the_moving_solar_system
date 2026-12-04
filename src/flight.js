@@ -13,6 +13,35 @@ const smooth = (v) => MathUtils.smoothstep(v, 0, 1);
 const clampAxis = (v) => Number.isFinite(v) ? MathUtils.clamp(v, -1, 1) : 0;
 const moveTowards = (v, goal, limit) => v + MathUtils.clamp(goal - v, -limit, limit);
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+export const FLIGHT_SPEED_PROFILES = Object.freeze({
+  precision: Object.freeze({forward: 0.06, reverse: 0.04, lift: 0.04}),
+  explore: Object.freeze({forward: 1, reverse: 0.3, lift: 0.4}),
+  rapid: Object.freeze({forward: 2.4, reverse: 0.65, lift: 0.8}),
+});
+const cruiseAtGap = gap => smooth((Math.max(0, gap) - 0.06) / (1.2 - 0.06));
+const brakeAtCruise = cruise => MathUtils.lerp(0.30, 2.4, cruise);
+
+// Samples must come from the same physical frame as the target's body record.
+export function measureApproach(position, velocity, target, availableBrake, latency = .125) {
+  if (!finite(position) || !finite(velocity) || !finite(target?.center) ||
+      !finite(target.speed) || !(target.radius > 0) || !Number.isFinite(target.radius) ||
+      !(availableBrake > 0) || !Number.isFinite(availableBrake)) return null;
+  const offset = position.clone().sub(target.center);
+  const distance = offset.length();
+  if (!(distance > 0) || !Number.isFinite(distance)) return null;
+  const relative = velocity.clone().sub(target.speed);
+  const relativeSpeed = relative.length();
+  const signedClosing = -relative.dot(offset.multiplyScalar(1 / distance));
+  if (!Number.isFinite(relativeSpeed) || !Number.isFinite(signedClosing)) return null;
+  const clearance = distance - safetyRadius(target);
+  const closing = Math.max(0, signedClosing);
+  const brakeDistance = closing * closing / (2 * availableBrake);
+  const warning = clearance < 0 ? 'collision' :
+    closing > .01 && brakeDistance + closing * latency + .004 >= clearance ? 'brake' :
+    clearance <= Math.max(.03, .5 * target.radius) && relativeSpeed > .08 && closing < .08 ? 'lateral' : null;
+  return { surfaceDistance: Math.max(0, distance - target.radius), clearance, relativeSpeed,
+    signedClosing, brakeDistance, availableBrake, warning };
+}
 
 // Distance to the boundary of a sphere or a finite, tilted annular slab. The
 // radial/axial coordinates are in the ring frame; spin about its normal is immaterial.
@@ -99,6 +128,7 @@ export function createFlight({ reduceMotion = false } = {}) {
   let heading = 0, pitch = 0, yawRate = 0, targetId = null, anchorId = null;
   let parked = false, canObserve = false, dwell = 0, relativeSpeed = 0, clearance = Infinity;
   let stepRemaining = 0, systemId = null, resample = true, spawned = false;
+  let speedProfile = null;
   const lastPosition = new Vector3();
   let lastHeading = 0, lastPitch = 0;
 
@@ -318,15 +348,18 @@ export function createFlight({ reduceMotion = false } = {}) {
   }
 
   function steer(axes) {
-    const turn = clampAxis(axes.turn), forward = clampAxis(axes.forward), lift = clampAxis(axes.lift);
+    const turn = axes.brake ? 0 : clampAxis(axes.turn), forward = axes.brake ? 0 : clampAxis(axes.forward);
+    const lift = axes.brake ? 0 : clampAxis(axes.lift);
     yawRate = moveTowards(yawRate, -turn * Math.PI / 2, STEP * Math.PI / 2 / 0.15);
     const steeringHeading = heading + yawRate * STEP;
     const gap = Math.max(0, nearestGap(position));
-    const cruise = smooth((gap - 0.06) / (1.2 - 0.06));
+    const cruise = cruiseAtGap(gap);
     const nearSpeed = MathUtils.lerp(0.04, 0.12, smooth(gap / 0.06));
-    const thrust = MathUtils.lerp(0.18, 1.2, cruise), brake = MathUtils.lerp(0.30, 2.4, cruise);
-    const horizontal = forward * MathUtils.lerp(nearSpeed, forward < 0 ? 0.65 : 2.4, cruise);
-    const vertical = lift * MathUtils.lerp(nearSpeed, 0.8, cruise);
+    const thrust = MathUtils.lerp(0.18, 1.2, cruise), brake = brakeAtCruise(cruise);
+    const profile = FLIGHT_SPEED_PROFILES[speedProfile];
+    const horizontal = forward * Math.min(MathUtils.lerp(nearSpeed, forward < 0 ? 0.65 : 2.4, cruise),
+      profile ? (forward < 0 ? profile.reverse : profile.forward) : Infinity);
+    const vertical = lift * Math.min(MathUtils.lerp(nearSpeed, 0.8, cruise), profile?.lift ?? Infinity);
     const scale = 1 / Math.max(1, Math.hypot(forward, lift));
     headingVector.set(-Math.sin(steeringHeading), 0, -Math.cos(steeringHeading));
     referenceVelocity();
@@ -420,6 +453,13 @@ export function createFlight({ reduceMotion = false } = {}) {
     get targetId() { return targetId; }, get anchorId() { return anchorId; },
     get parked() { return parked; }, get canObserve() { return canObserve; },
     get relativeSpeed() { return relativeSpeed; }, get clearance() { return clearance; },
+    get speedProfile() { return speedProfile; },
+    get approachMetrics() {
+      return measureApproach(position, velocity, records.get(targetId), brakeAtCruise(cruiseAtGap(nearestGap(position))));
+    },
+    setSpeedProfile(profile) {
+      speedProfile = Object.hasOwn(FLIGHT_SPEED_PROFILES, profile) ? profile : null;
+    },
     spawn(bodies) {
       if (spawned) return;
       cacheBodies(bodies, 0);
@@ -486,7 +526,7 @@ export function createFlight({ reduceMotion = false } = {}) {
         releaseAnchor(); targetId = null; velocity.set(0, 0, 0); yawRate = 0;
         clearance = Infinity; relativeSpeed = 0; hasReference = false;
       }
-      if (!parked && anchorId && (axes.forward || axes.turn || axes.lift)) releaseAnchor();
+      if (!parked && anchorId && !axes.brake && (axes.forward || axes.turn || axes.lift)) releaseAnchor();
       // Recompute thrust and yaw rate at 120 Hz. Between those ticks, move the
       // ship and the celestial bodies through the same elapsed time.
       let remaining = dt;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { KuiperScreen } from './KuiperScreen';
+import { KuiperScreen, type KuiperFlightJournal } from './KuiperScreen';
 import { ExplorationScreen } from './ExplorationScreen';
 
 export interface MountExplorationOptions {
@@ -10,11 +10,13 @@ export interface MountExplorationOptions {
   initialActivityId?: string;
   onFirstViewReady?: (focusTarget: HTMLElement) => void;
   onFirstViewError?: (error: unknown) => void;
+  onKuiperFlightTarget?: () => void;
+  kuiperFlight?: KuiperFlightJournal;
 }
 
 /** Mount only while the original application's scene is suspended. The caller
  * owns the host and uses the returned cleanup before resuming its own scene. */
-export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, onFirstViewReady, onFirstViewError, canKuiperObserve=true }: MountExplorationOptions) {
+export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, onFirstViewReady, onFirstViewError, canKuiperObserve=true, onKuiperFlightTarget, kuiperFlight }: MountExplorationOptions) {
   let disposed = false;
   let awaitingFirstView = true;
   const root = createRoot(container, onFirstViewError ? {
@@ -38,7 +40,7 @@ export function mountExploration(container: HTMLElement, { onBack, initialTarget
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = typeof WebGL2RenderingContext !== 'undefined';
   container.classList.add('exploration-mount');
-  root.render(initialActivityId==='kuiper-map'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} onFirstViewReady={firstViewReady} />);
+  root.render(initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
   return () => {
     if(disposed)return;
     disposed=true;
