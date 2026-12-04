@@ -52,7 +52,13 @@ function jupiterObservation(phase:JupiterPhase):Observation {
   return {...record,id:jupiterRecordId(comparisonId,phase),photo:undefined,measurement,evidenceIds:[]};
 }
 
+function arrokothObservation(view:'end'|'side'):Observation {
+  const r=observation('saturn','ring_overview','optical');
+  return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
+    photo:new Blob(['photo']),measurement:{...r.measurement,kind:'education_model',scenario:'arrokoth-shape-v1',arrokoth:{view,modelVersion:'arrokoth-v1',captureMode:'webgl',axisAlignment:view==='end'?1:0,centerSeparationOverWidth:view==='end'?0:.5,frameValid:true,frameRatio:.5,margins:[.2,.2,.2,.2],cameraPosition:[3,0,0]}}};
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
+  'arrokoth-shape':[arrokothObservation('end'),arrokothObservation('side')],
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
   magnetosphere:[observation('earth','day','magnetometer',globalSettings),observation('earth','night','magnetometer',globalSettings)],
   io:[observation('io','hotspot','thermal'),observation('io','control','thermal')],

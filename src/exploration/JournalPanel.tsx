@@ -85,6 +85,7 @@ function ioVolcanoOf(record:Observation) {
   return record.bodyId==='io'&&record.instrument==='thermal'&&isIoVolcanoMeasurement(data)&&data.featureId===record.featureId?data:null;
 }
 function featureName(record: Observation) {
+  if(record.bodyId==='arrokoth'&&record.measurement.arrokoth)return (record.measurement.arrokoth.view==='end'?'끝에서 촬영':'옆에서 촬영')+' · '+(record.measurement.arrokoth.captureMode==='webgl'?'3D 모형 촬영':'고정 관측점 · 모형 이미지');
   const jupiter=jupiterMagneticOf(record);
   if(jupiter)return '북극 자외선 재현 · 위치 '+jupiter.phaseId;
   if(isJupiterClassroomRecord(record))return '북극 자외선 재현 · 저장된 장면';
@@ -95,7 +96,7 @@ function featureName(record: Observation) {
   return getFeature(record.bodyId, record.featureId)?.name ?? record.featureId ?? T.dataUnknown;
 }
 function place(record: Observation) {
-  return [BODY_BY_ID[record.bodyId]?.name ?? record.bodyId, featureName(record)].join(' · ');
+  return [BODY_BY_ID[record.bodyId]?.name ?? (record.bodyId==='arrokoth'?'아로코스':record.bodyId), featureName(record)].join(' · ');
 }
 function isJupiterClassroomRecord(record: Observation) {
   return record.bodyId==='jupiter'&&record.measurement?.jupiterMagnetic!==undefined;
@@ -369,7 +370,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   const selected = picked.map(key => records.find(r => r.id===key)).filter((r):r is Observation => Boolean(r));
   const evidence = missionEvidence(id,selected);
   const displayed = magnetic ? orderedMagneticRecords(selected) : titan ? orderedTitanRecords(selected) : jupiter ? orderedJupiterRecords(selected) : selected;
-  const candidates = magnetic ? records.filter(r => r.measurement?.earthMagnetic?.experiment===(id==='earth-inclination'?'inclination':'pressure')) : titan ? records.filter(r=>r.bodyId==='titan') : jupiter ? records.filter(r=>r.bodyId==='jupiter') : records;
+  const candidates = magnetic ? records.filter(r => r.measurement?.earthMagnetic?.experiment===(id==='earth-inclination'?'inclination':'pressure')) : titan ? records.filter(r=>r.bodyId==='titan') : jupiter ? records.filter(r=>r.bodyId==='jupiter') : id==='arrokoth-shape'?records.filter(r=>r.bodyId==='arrokoth'):records;
   const currentSessionRecords=magnetic&&id==='earth-pressure'
     ? selected.filter(r=>r.measurement.earthMagnetic?.experiment==='pressure'&&r.measurement.earthMagnetic.comparisonId===comparisonId)
     : selected;

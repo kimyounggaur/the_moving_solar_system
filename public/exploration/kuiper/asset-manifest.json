@@ -1,0 +1,569 @@
+{
+  "collection": "Kuiper Belt 3D Assets",
+  "version": "1.0",
+  "project": "움직이는 태양계",
+  "created": "2026-12-03",
+  "purpose": "교육용 근접 확대 3D 시각화",
+  "modelVersion": "arrokoth-v1",
+  "models": {
+    "models/arrokoth-high.glb": {
+      "bytes": 440428,
+      "sha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918",
+      "triangles": 10528,
+      "meshPrimitives": 1,
+      "embeddedTextures": [
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        },
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        }
+      ],
+      "nodeNames": [
+        "ArrokothSurface",
+        "LargeLobeCenter",
+        "NeckCenter",
+        "SmallLobeCenter",
+        "Arrokoth"
+      ],
+      "alphaModes": [
+        "OPAQUE"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.2857143133878708,
+        0.5714285671710968
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.13975273072719574,
+          -0.2953745424747467
+        ],
+        [
+          0.5,
+          0.14596158266067505,
+          0.2760540246963501
+        ]
+      ],
+      "drawCalls": 1,
+      "visiblePixels": 34857
+    },
+    "models/arrokoth-low.glb": {
+      "bytes": 262152,
+      "sha256": "0bf58ed5b46a051f5ac6942ca2e0cf19d57e00a79c5e0154eea0476fa8dcdf5d",
+      "triangles": 2576,
+      "meshPrimitives": 1,
+      "embeddedTextures": [
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        },
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        }
+      ],
+      "nodeNames": [
+        "ArrokothSurface",
+        "LargeLobeCenter",
+        "NeckCenter",
+        "SmallLobeCenter",
+        "Arrokoth"
+      ],
+      "alphaModes": [
+        "OPAQUE"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.2838982045650482,
+        0.5708602964878082
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.1381853073835373,
+          -0.29497015476226807
+        ],
+        [
+          0.5,
+          0.14571289718151093,
+          0.27589014172554016
+        ]
+      ],
+      "drawCalls": 1,
+      "visiblePixels": 34733
+    },
+    "models/dust-cloud.glb": {
+      "bytes": 75020,
+      "sha256": "74a61c2d77b56a97e8f4147bab8ba6ccf3036cc2f18330499262a6298931b176",
+      "triangles": 780,
+      "meshPrimitives": 2,
+      "embeddedTextures": [
+        {
+          "width": 512,
+          "height": 512,
+          "encoding": "image/png"
+        }
+      ],
+      "nodeNames": [
+        "DustCloud"
+      ],
+      "alphaModes": [
+        "OPAQUE",
+        "BLEND"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.5217206478118896,
+        0.6553547382354736
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.2608603239059448,
+          -0.3276773691177368
+        ],
+        [
+          0.5,
+          0.2608603239059448,
+          0.3276773691177368
+        ]
+      ],
+      "drawCalls": 3,
+      "visiblePixels": 3939
+    },
+    "models/dust-stream.glb": {
+      "bytes": 77836,
+      "sha256": "e10817ed808886d6a6ec6b4773a8c31c0efb1315970d148f84beca378b99e5ee",
+      "triangles": 832,
+      "meshPrimitives": 2,
+      "embeddedTextures": [
+        {
+          "width": 512,
+          "height": 512,
+          "encoding": "image/png"
+        }
+      ],
+      "nodeNames": [
+        "DustStream"
+      ],
+      "alphaModes": [
+        "OPAQUE",
+        "BLEND"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.26237407326698303,
+        0.3054879307746887
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.13118703663349152,
+          -0.15274396538734436
+        ],
+        [
+          0.5,
+          0.13118703663349152,
+          0.15274396538734436
+        ]
+      ],
+      "drawCalls": 3,
+      "visiblePixels": 2932
+    },
+    "models/rock-dark-rubble.glb": {
+      "bytes": 1343324,
+      "sha256": "8034a2900c243739a8330ea11e67138f1797b73c0492db263d273113abe61d1f",
+      "triangles": 5120,
+      "meshPrimitives": 1,
+      "embeddedTextures": [
+        {
+          "width": 1024,
+          "height": 512,
+          "encoding": "image/png"
+        },
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        }
+      ],
+      "nodeNames": [
+        "KUIPER_DARK_RUBBLE"
+      ],
+      "alphaModes": [
+        "OPAQUE"
+      ],
+      "dimensionsXYZ": [
+        0.9688462018966675,
+        1,
+        0.8787149786949158
+      ],
+      "boundingBox": [
+        [
+          -0.48442310094833374,
+          -0.5,
+          -0.4393574893474579
+        ],
+        [
+          0.48442310094833374,
+          0.5,
+          0.4393574893474579
+        ]
+      ],
+      "drawCalls": 1,
+      "visiblePixels": 90107
+    },
+    "models/rock-fractured-ice.glb": {
+      "bytes": 1286056,
+      "sha256": "e3fd8c99438c423068bee1c56be7ddae4fb49255255a3754739959b78dca5855",
+      "triangles": 5120,
+      "meshPrimitives": 1,
+      "embeddedTextures": [
+        {
+          "width": 1024,
+          "height": 512,
+          "encoding": "image/png"
+        },
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        }
+      ],
+      "nodeNames": [
+        "KUIPER_FRACTURED_ICE"
+      ],
+      "alphaModes": [
+        "OPAQUE"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.6004371643066406,
+        0.6966997385025024
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.3002185821533203,
+          -0.3483498692512512
+        ],
+        [
+          0.5,
+          0.3002185821533203,
+          0.3483498692512512
+        ]
+      ],
+      "drawCalls": 1,
+      "visiblePixels": 65235
+    },
+    "models/rock-layered-fragment.glb": {
+      "bytes": 1298120,
+      "sha256": "7ba3a3753034b4e196385cfa0f4061e50ca5ca101a10e29af722673f8c70408c",
+      "triangles": 5120,
+      "meshPrimitives": 1,
+      "embeddedTextures": [
+        {
+          "width": 1024,
+          "height": 512,
+          "encoding": "image/png"
+        },
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        }
+      ],
+      "nodeNames": [
+        "KUIPER_LAYERED_FRAGMENT"
+      ],
+      "alphaModes": [
+        "OPAQUE"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.42954498529434204,
+        0.8428741693496704
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.21477249264717102,
+          -0.4214370846748352
+        ],
+        [
+          0.5,
+          0.21477249264717102,
+          0.4214370846748352
+        ]
+      ],
+      "drawCalls": 1,
+      "visiblePixels": 54836
+    },
+    "models/rock-reddish-organic.glb": {
+      "bytes": 1390272,
+      "sha256": "e21db021d16c44fc6bd3b73fa4ff79db0ac0317edd3c7228fd4dc49e93f202dc",
+      "triangles": 5120,
+      "meshPrimitives": 1,
+      "embeddedTextures": [
+        {
+          "width": 1024,
+          "height": 512,
+          "encoding": "image/png"
+        },
+        {
+          "width": 1536,
+          "height": 768,
+          "encoding": "image/jpeg"
+        }
+      ],
+      "nodeNames": [
+        "KUIPER_REDDISH_ORGANIC"
+      ],
+      "alphaModes": [
+        "OPAQUE"
+      ],
+      "dimensionsXYZ": [
+        1,
+        0.730850100517273,
+        0.8742285966873169
+      ],
+      "boundingBox": [
+        [
+          -0.5,
+          -0.3654250502586365,
+          -0.43711429834365845
+        ],
+        [
+          0.5,
+          0.3654250502586365,
+          0.43711429834365845
+        ]
+      ],
+      "drawCalls": 1,
+      "visiblePixels": 81407
+    }
+  },
+  "previews": {
+    "previews/arrokoth-end.png": {
+      "bytes": 420610,
+      "sha256": "6a32d124fc39125d6ec74f9bf732f405acca4033f4362064f9ea7722f1f7f3e0",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        395,
+        230,
+        902,
+        484
+      ]
+    },
+    "previews/arrokoth-side.png": {
+      "bytes": 471471,
+      "sha256": "2ad81be4d52734b4b5495edbe6f0ea75064936c7edf33ec87eb47cfe9affb9a2",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        198,
+        230,
+        1082,
+        484
+      ]
+    },
+    "previews/arrokoth.png": {
+      "bytes": 1818568,
+      "sha256": "e32a3a912d3296d770ac46d016c9ca386b618a0a60882ae8eaaed836c67be52e",
+      "width": 1800,
+      "height": 1800,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        202,
+        419,
+        1587,
+        1334
+      ]
+    },
+    "previews/dust-cloud.png": {
+      "bytes": 277421,
+      "sha256": "8c0d0242f7a17f810656b62b6661cf14b9e66272cb9ce152984564f778912fd4",
+      "width": 1920,
+      "height": 1600,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        97,
+        358,
+        1814,
+        1250
+      ]
+    },
+    "previews/dust-stream.png": {
+      "bytes": 216651,
+      "sha256": "fd13431d162edcc47d78dae9a3ffb742e48f2b61f97259d40fdc7578a81ba277",
+      "width": 1920,
+      "height": 1600,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        108,
+        547,
+        1807,
+        1011
+      ]
+    },
+    "previews/rock-dark-rubble.png": {
+      "bytes": 2015199,
+      "sha256": "6420fb211a3986564dc7d86b34e9188617aa714eda89232b9a9e255f50c988e4",
+      "width": 1536,
+      "height": 1536,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        258,
+        280,
+        1269,
+        1330
+      ]
+    },
+    "previews/rock-fractured-ice.png": {
+      "bytes": 1788675,
+      "sha256": "ac85b91513db78f749d6c0dd23767675a887d5faf139ca7447e5e19b37de6686",
+      "width": 1536,
+      "height": 1536,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        289,
+        378,
+        1342,
+        1124
+      ]
+    },
+    "previews/rock-layered-fragment.png": {
+      "bytes": 1652689,
+      "sha256": "1c56d1f2d0b2bcf4afa7055d71566147833507ca792ee77b3d50738f4dba1fa1",
+      "width": 1536,
+      "height": 1536,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        287,
+        458,
+        1292,
+        1090
+      ]
+    },
+    "previews/rock-reddish-organic.png": {
+      "bytes": 2030794,
+      "sha256": "54b00216e40af0d52265df9d6165d3bc3bd79775b77971c9ecd782ed15f6922b",
+      "width": 1536,
+      "height": 1536,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "subjectBounds": [
+        231,
+        322,
+        1324,
+        1251
+      ]
+    }
+  },
+  "textures": {
+    "textures/dust-sprite.png": {
+      "bytes": 30367,
+      "sha256": "87aed360ce84084dee48bb44bfe316d023b959d059452ac33a25c2997c74d2b9",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        148
+      ],
+      "subjectBounds": [
+        85,
+        85,
+        435,
+        436
+      ]
+    }
+  },
+  "arrokothObservationGeometry": {
+    "arrokoth-high.glb": {
+      "end": {
+        "centerSeparationOverWidth": 0.0,
+        "q": 1
+      },
+      "neckVsSmallLobeThickness": [
+        33,
+        108
+      ],
+      "side": {
+        "centerSeparationOverWidth": 0.48374907086654656,
+        "q": 0
+      }
+    },
+    "arrokoth-low.glb": {
+      "end": {
+        "centerSeparationOverWidth": 2.631639762074445e-16,
+        "q": 1
+      },
+      "neckVsSmallLobeThickness": [
+        43,
+        108
+      ],
+      "side": {
+        "centerSeparationOverWidth": 0.48374907086654656,
+        "q": 0
+      }
+    }
+  },
+  "runtimeQA": "metadata/webgl-qa.json",
+  "metadata": [
+    "metadata/arrokoth.json",
+    "metadata/rocks.json",
+    "metadata/dust.json"
+  ],
+  "source": [
+    "https://science.nasa.gov/solar-system/kuiper-belt/facts/",
+    "https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/",
+    "https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/"
+  ]
+}

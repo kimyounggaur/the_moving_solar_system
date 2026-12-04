@@ -1,6 +1,7 @@
 import type { EvidenceKind, InstrumentId, Mission } from './types';
 
 export const MISSION_COPY = [
+  {id:'arrokoth-shape',title:'점 하나의 정체',prompt:'두 덩이가 좁은 목으로 이어져 있다는 근거는 어느 사진에 있나요?',options:['끝에서 찍은 사진. 하나로 겹쳐 보이는 윤곽이 근거예요.','옆에서 찍은 사진. 두 불룩한 부분 사이가 잘록하게 이어져 있어요.','두 덩이가 완전히 떨어져 있어요.'],answer:1},
   {
     id: 'rings', title: '토성 고리는 무엇으로 이루어졌을까?',
     prompt: '고리 전체와 근접 입자를 각각 촬영하세요. 두 사진에서 직접 본 것과 물얼음 구성 자료가 알려 준 것을 연결해 보세요.',

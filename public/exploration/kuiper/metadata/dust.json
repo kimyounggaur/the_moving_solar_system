@@ -1,0 +1,286 @@
+{
+  "title": "카이퍼 벨트 · 미세 먼지 게임 에셋",
+  "version": "1.0",
+  "format": "glTF 2.0 / PNG RGBA",
+  "usage": "국소 관측 연출. 전체 카이퍼 벨트 지도는 설계서의 드문드문 분포 모형과 분리한다.",
+  "geometry": "Actual irregular octahedral/icosahedral grains and one randomly oriented faint scattering card per grain; deterministic original artistic arrangements, two primitives. Normalized bounding box longest dimension 1.0; origin center.",
+  "renderer": "Three.js GLTFLoader, standard linear/sRGB color, preserve alpha blending; depthWrite false on transparent dust; can set material.forceSinglePass=true for distant layers. Opaque angular grains use normal depth-writing. Do not create a separate mesh per grain.",
+  "sprite": {
+    "path": "textures/dust-sprite.png",
+    "width": 512,
+    "height": 512,
+    "channels": "RGBA",
+    "bytes": 30367,
+    "sha256": "87aed360ce84084dee48bb44bfe316d023b959d059452ac33a25c2997c74d2b9"
+  },
+  "assets": [
+    {
+      "model": "models/dust-cloud.glb",
+      "preview": "previews/dust-cloud.png",
+      "bytes": 75020,
+      "sha256": "74a61c2d77b56a97e8f4147bab8ba6ccf3036cc2f18330499262a6298931b176",
+      "particles": 262,
+      "solidGrains": 20,
+      "scatteringOnlyGrains": 242,
+      "vertices": 1816,
+      "triangles": 780,
+      "dimensionsXYZ": [
+        1.0,
+        0.5217206,
+        0.6553547
+      ],
+      "centerXYZ": [
+        0,
+        0,
+        0
+      ],
+      "maxLength": 1.0,
+      "meshPrimitives": 2,
+      "materials": 2,
+      "alphaModes": [
+        "OPAQUE",
+        "BLEND"
+      ],
+      "doubleSidedScattering": true,
+      "texture": "textures/dust-sprite.png (embedded)",
+      "scienceNote": "교육용 근거리 시각화, 실제 입자군의 밀도·궤적·스케일을 관측해 복원한 자료가 아님.",
+      "previewMeta": {
+        "width": 1920,
+        "height": 1600,
+        "mode": "RGBA",
+        "bytes": 277421,
+        "sha256": "8c0d0242f7a17f810656b62b6661cf14b9e66272cb9ce152984564f778912fd4",
+        "nonzeroAlphaPixels": 66114,
+        "alphaMax": 255,
+        "bbox": [
+          95,
+          355,
+          1816,
+          1252
+        ]
+      },
+      "webgl": {
+        "environment": "Three.js r180 / Chromium SwiftShader",
+        "hero": {
+          "name": "dust-cloud",
+          "dimensions": [
+            1,
+            0.5217206478118896,
+            0.6553547382354736
+          ],
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 780,
+          "calls": 2,
+          "defaultCalls": 3,
+          "defaultTriangles": 1304,
+          "mat": [
+            {
+              "name": "Granular rocky and icy particles",
+              "transparent": false,
+              "depthWrite": true,
+              "side": 0,
+              "textureSize": null
+            },
+            {
+              "name": "Faint forward-scattering dust",
+              "transparent": true,
+              "depthWrite": false,
+              "side": 2,
+              "textureSize": 512
+            }
+          ],
+          "width": 1920,
+          "height": 1600,
+          "position": [
+            0.68,
+            0.43,
+            2.8
+          ],
+          "camera": "orthographic",
+          "verticalSpan": 0.94
+        },
+        "side": {
+          "name": "dust-cloud",
+          "dimensions": [
+            1,
+            0.5217206478118896,
+            0.6553547382354736
+          ],
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 780,
+          "calls": 2,
+          "defaultCalls": 3,
+          "defaultTriangles": 1304,
+          "mat": [
+            {
+              "name": "Granular rocky and icy particles",
+              "transparent": false,
+              "depthWrite": true,
+              "side": 0,
+              "textureSize": null
+            },
+            {
+              "name": "Faint forward-scattering dust",
+              "transparent": true,
+              "depthWrite": false,
+              "side": 2,
+              "textureSize": 512
+            }
+          ],
+          "width": 1920,
+          "height": 1600,
+          "position": [
+            1.6,
+            0,
+            0.2
+          ],
+          "camera": "orthographic",
+          "verticalSpan": 0.94
+        },
+        "errors": []
+      }
+    },
+    {
+      "model": "models/dust-stream.glb",
+      "preview": "previews/dust-stream.png",
+      "bytes": 77836,
+      "sha256": "e10817ed808886d6a6ec6b4773a8c31c0efb1315970d148f84beca378b99e5ee",
+      "particles": 288,
+      "solidGrains": 20,
+      "scatteringOnlyGrains": 268,
+      "vertices": 1920,
+      "triangles": 832,
+      "dimensionsXYZ": [
+        1.0,
+        0.2623741,
+        0.3054879
+      ],
+      "centerXYZ": [
+        0,
+        0,
+        0
+      ],
+      "maxLength": 1.0,
+      "meshPrimitives": 2,
+      "materials": 2,
+      "alphaModes": [
+        "OPAQUE",
+        "BLEND"
+      ],
+      "doubleSidedScattering": true,
+      "texture": "textures/dust-sprite.png (embedded)",
+      "scienceNote": "교육용 근거리 시각화, 실제 입자군의 밀도·궤적·스케일을 관측해 복원한 자료가 아님.",
+      "previewMeta": {
+        "width": 1920,
+        "height": 1600,
+        "mode": "RGBA",
+        "bytes": 216651,
+        "sha256": "fd13431d162edcc47d78dae9a3ffb742e48f2b61f97259d40fdc7578a81ba277",
+        "nonzeroAlphaPixels": 44222,
+        "alphaMax": 255,
+        "bbox": [
+          104,
+          544,
+          1811,
+          1013
+        ]
+      },
+      "webgl": {
+        "environment": "Three.js r180 / Chromium SwiftShader",
+        "hero": {
+          "name": "dust-stream",
+          "dimensions": [
+            1,
+            0.26237407326698303,
+            0.3054879307746887
+          ],
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 832,
+          "calls": 2,
+          "defaultCalls": 3,
+          "defaultTriangles": 1408,
+          "mat": [
+            {
+              "name": "Granular rocky and icy particles",
+              "transparent": false,
+              "depthWrite": true,
+              "side": 0,
+              "textureSize": null
+            },
+            {
+              "name": "Faint forward-scattering dust",
+              "transparent": true,
+              "depthWrite": false,
+              "side": 2,
+              "textureSize": 512
+            }
+          ],
+          "width": 1920,
+          "height": 1600,
+          "position": [
+            0.18,
+            0.55,
+            2.8
+          ],
+          "camera": "orthographic",
+          "verticalSpan": 0.94
+        },
+        "side": {
+          "name": "dust-stream",
+          "dimensions": [
+            1,
+            0.26237407326698303,
+            0.3054879307746887
+          ],
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 832,
+          "calls": 2,
+          "defaultCalls": 3,
+          "defaultTriangles": 1408,
+          "mat": [
+            {
+              "name": "Granular rocky and icy particles",
+              "transparent": false,
+              "depthWrite": true,
+              "side": 0,
+              "textureSize": null
+            },
+            {
+              "name": "Faint forward-scattering dust",
+              "transparent": true,
+              "depthWrite": false,
+              "side": 2,
+              "textureSize": 512
+            }
+          ],
+          "width": 1920,
+          "height": 1600,
+          "position": [
+            1.6,
+            0,
+            0.2
+          ],
+          "camera": "orthographic",
+          "verticalSpan": 0.94
+        },
+        "errors": []
+      }
+    }
+  ]
+}

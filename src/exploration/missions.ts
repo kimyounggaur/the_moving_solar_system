@@ -1,3 +1,4 @@
+import { evidencePair } from '../kuiper-data.js';
 import { getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
 import type { Mission, MissionId, Observation } from './types';
@@ -68,7 +69,7 @@ function titanEvidence(a: Observation,b: Observation): string | null {
 }
 
 const conditions: Record<MissionId,(a: Observation,b: Observation) => string | null> = {
-  rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
+  'arrokoth-shape': evidencePair, rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
   'jupiter-io-footprint': jupiterComparisonEvidence,
 };

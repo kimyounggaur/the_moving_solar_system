@@ -1,0 +1,557 @@
+{
+  "lobeCenters": {
+    "LargeLobeCenter": [
+      -0.18571428571428572,
+      0,
+      0
+    ],
+    "SmallLobeCenter": [
+      0.3,
+      0,
+      0
+    ],
+    "NeckCenter": [
+      0.10648296593186372,
+      0,
+      0
+    ]
+  },
+  "normalization": {
+    "physicalReferenceKm": [
+      35,
+      10,
+      20
+    ],
+    "length": 1,
+    "scaleKmPerUnit": 35,
+    "axis": [
+      "X",
+      "Y",
+      "Z"
+    ]
+  },
+  "source": {
+    "description": "Science-informed original educational reconstruction; no exact surface elevation model or observed crater locations claimed.",
+    "urls": [
+      "https://science.nasa.gov/solar-system/kuiper-belt/arrokoth-2014-mu69/facts/",
+      "https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/"
+    ]
+  },
+  "seed": 14,
+  "captures": {
+    "arrokoth-end": {
+      "file": "previews/arrokoth-end.png",
+      "size": [
+        1280,
+        720
+      ],
+      "cameraPosition": [
+        3.0,
+        0.0,
+        -0.0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "viewDirectionFromTarget": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "cameraProjection": "orthographic",
+      "orthoScale": 1.45,
+      "cameraDistance": 3,
+      "projectedCenterPixels": {
+        "LargeLobeCenter": [
+          640.0001525878906,
+          360.0001287460327
+        ],
+        "SmallLobeCenter": [
+          640.0000762939453,
+          360.0001072883606
+        ],
+        "NeckCenter": [
+          640.0000762939453,
+          360.0001072883606
+        ]
+      },
+      "lightPreset": "fixed-key-fill-rim-v1",
+      "alphaBoundsLTRB": [
+        396,
+        231,
+        901,
+        483
+      ],
+      "alphaCoverage": 0.09246961805555555,
+      "silhouetteSizeRatio": 0.39453125,
+      "silhouetteCenterPixels": [
+        648.5,
+        357.0
+      ],
+      "projectedCenterGapOverSilhouetteWidth": 1.5693862970366018e-07,
+      "q": 1.0,
+      "bytes": 420610,
+      "sha256": "6a32d124fc39125d6ec74f9bf732f405acca4033f4362064f9ea7722f1f7f3e0",
+      "mode": "RGBA",
+      "modelVersion": "arrokoth-v1",
+      "sourceModelSha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918",
+      "id": "arrokoth_end",
+      "view": "end",
+      "captureMode": "preset-image",
+      "frameValid": true,
+      "safetyMarginsPx": [
+        396,
+        231,
+        379,
+        237
+      ]
+    },
+    "arrokoth-side": {
+      "file": "previews/arrokoth-side.png",
+      "size": [
+        1280,
+        720
+      ],
+      "cameraPosition": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "viewDirectionFromTarget": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "cameraProjection": "orthographic",
+      "orthoScale": 1.45,
+      "cameraDistance": 3,
+      "projectedCenterPixels": {
+        "LargeLobeCenter": [
+          476.0591125488281,
+          360.0004291534424
+        ],
+        "SmallLobeCenter": [
+          904.8275756835938,
+          360.0004291534424
+        ],
+        "NeckCenter": [
+          733.9987182617188,
+          360.0004291534424
+        ]
+      },
+      "lightPreset": "fixed-key-fill-rim-v1",
+      "alphaBoundsLTRB": [
+        199,
+        231,
+        1081,
+        483
+      ],
+      "alphaCoverage": 0.158916015625,
+      "silhouetteSizeRatio": 0.6890625,
+      "silhouetteCenterPixels": [
+        640.0,
+        357.0
+      ],
+      "projectedCenterGapOverSilhouetteWidth": 0.4861320443704826,
+      "q": 0.0,
+      "bytes": 471471,
+      "sha256": "2ad81be4d52734b4b5495edbe6f0ea75064936c7edf33ec87eb47cfe9affb9a2",
+      "mode": "RGBA",
+      "modelVersion": "arrokoth-v1",
+      "sourceModelSha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918",
+      "id": "arrokoth_side",
+      "view": "side",
+      "captureMode": "preset-image",
+      "neckProjectedThicknessPx": 74,
+      "smallLobeMaxThicknessPx": 252,
+      "frameValid": true,
+      "safetyMarginsPx": [
+        199,
+        231,
+        199,
+        237
+      ]
+    },
+    "arrokoth": {
+      "file": "previews/arrokoth.png",
+      "size": [
+        1800,
+        1800
+      ],
+      "cameraPosition": [
+        0.8379495143890381,
+        2.4240682125091553,
+        1.5561919212341309
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "viewDirectionFromTarget": [
+        0.2793165147304535,
+        0.8080227375030518,
+        0.518730640411377
+      ],
+      "cameraProjection": "orthographic",
+      "orthoScale": 1.22,
+      "cameraDistance": 3,
+      "projectedCenterPixels": {
+        "LargeLobeCenter": [
+          658.7468862533569,
+          795.0337886810303
+        ],
+        "SmallLobeCenter": [
+          1289.7168159484863,
+          1069.5619583129883
+        ],
+        "NeckCenter": [
+          1038.327419757843,
+          960.1851224899292
+        ]
+      },
+      "lightPreset": "fixed-key-fill-rim-v1",
+      "alphaBoundsLTRB": [
+        203,
+        419,
+        1586,
+        1333
+      ],
+      "alphaCoverage": 0.23219783950617284,
+      "silhouetteSizeRatio": 0.7683333333333333,
+      "silhouetteCenterPixels": [
+        894.5,
+        876.0
+      ],
+      "projectedCenterGapOverSilhouetteWidth": 0.4975453371891391,
+      "q": 0.27931652352547587,
+      "bytes": 1818568,
+      "sha256": "e32a3a912d3296d770ac46d016c9ca386b618a0a60882ae8eaaed836c67be52e",
+      "mode": "RGBA",
+      "modelVersion": "arrokoth-v1",
+      "sourceModelSha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918"
+    }
+  },
+  "lighting": {
+    "preset": "fixed-key-fill-rim-v1",
+    "worldAmbientStrength": 0.12,
+    "key": {
+      "position": [
+        1.7,
+        2.8,
+        3.6
+      ],
+      "powerWatts": 520,
+      "size": 2.2
+    },
+    "fill": {
+      "position": [
+        1.6,
+        0.8,
+        -3.3
+      ],
+      "powerWatts": 65,
+      "size": 2.7
+    },
+    "rim": {
+      "position": [
+        -3,
+        1.9,
+        -1.2
+      ],
+      "powerWatts": 105,
+      "size": 2
+    },
+    "renderColorTransform": "AgX",
+    "note": "Observational reference presets render the same embedded GLB with fixed lighting and identical framing scale."
+  },
+  "modelVersion": "arrokoth-v1",
+  "bodyId": "arrokoth",
+  "evidenceType": "education_model",
+  "physicalReferenceKm": {
+    "length": 35,
+    "width": 20,
+    "thickness": 10,
+    "largerLobe": [
+      22,
+      20,
+      7
+    ],
+    "smallerLobe": [
+      14,
+      14,
+      10
+    ]
+  },
+  "models": {
+    "high": {
+      "file": "models/arrokoth-high.glb",
+      "bytes": 440428,
+      "sha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918",
+      "triangles": 10528,
+      "vertices": 5470,
+      "weldedVertices": 5266,
+      "bounds": [
+        [
+          -0.5,
+          -0.13975273072719574,
+          -0.2953745424747467
+        ],
+        [
+          0.5,
+          0.14596158266067505,
+          0.2760540246963501
+        ]
+      ],
+      "extentXYZ": [
+        1.0,
+        0.285714328289032,
+        0.5714285373687744
+      ],
+      "markerTranslations": {
+        "LargeLobeCenter": [
+          -0.18571428954601288,
+          0,
+          0
+        ],
+        "SmallLobeCenter": [
+          0.30000001192092896,
+          0,
+          0
+        ],
+        "NeckCenter": [
+          0.10648296773433685,
+          0,
+          0
+        ]
+      },
+      "embeddedImages": [
+        {
+          "mimeType": "image/jpeg",
+          "bytes": 114184,
+          "embedded": true
+        },
+        {
+          "mimeType": "image/jpeg",
+          "bytes": 85653,
+          "embedded": true
+        }
+      ],
+      "watertightConnected": true,
+      "eulerCharacteristic": 2,
+      "volumeUnits3": 0.06087985634803772,
+      "drawCalls": 1
+    },
+    "low": {
+      "file": "models/arrokoth-low.glb",
+      "bytes": 262152,
+      "sha256": "0bf58ed5b46a051f5ac6942ca2e0cf19d57e00a79c5e0154eea0476fa8dcdf5d",
+      "triangles": 2576,
+      "vertices": 1390,
+      "weldedVertices": 1290,
+      "bounds": [
+        [
+          -0.5,
+          -0.1381853073835373,
+          -0.29497015476226807
+        ],
+        [
+          0.5,
+          0.14571289718151093,
+          0.27589014172554016
+        ]
+      ],
+      "extentXYZ": [
+        1.0,
+        0.2838982045650482,
+        0.5708602666854858
+      ],
+      "markerTranslations": {
+        "LargeLobeCenter": [
+          -0.18571428954601288,
+          0,
+          0
+        ],
+        "SmallLobeCenter": [
+          0.30000001192092896,
+          0,
+          0
+        ],
+        "NeckCenter": [
+          0.10648296773433685,
+          0,
+          0
+        ]
+      },
+      "embeddedImages": [
+        {
+          "mimeType": "image/jpeg",
+          "bytes": 114184,
+          "embedded": true
+        },
+        {
+          "mimeType": "image/jpeg",
+          "bytes": 85653,
+          "embedded": true
+        }
+      ],
+      "watertightConnected": true,
+      "eulerCharacteristic": 2,
+      "volumeUnits3": 0.06038971617817879,
+      "drawCalls": 1
+    }
+  },
+  "staticObservations": {
+    "arrokoth_end": {
+      "file": "previews/arrokoth-end.png",
+      "size": [
+        1280,
+        720
+      ],
+      "cameraPosition": [
+        3.0,
+        0.0,
+        -0.0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "viewDirectionFromTarget": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "cameraProjection": "orthographic",
+      "orthoScale": 1.45,
+      "cameraDistance": 3,
+      "projectedCenterPixels": {
+        "LargeLobeCenter": [
+          640.0001525878906,
+          360.0001287460327
+        ],
+        "SmallLobeCenter": [
+          640.0000762939453,
+          360.0001072883606
+        ],
+        "NeckCenter": [
+          640.0000762939453,
+          360.0001072883606
+        ]
+      },
+      "lightPreset": "fixed-key-fill-rim-v1",
+      "alphaBoundsLTRB": [
+        396,
+        231,
+        901,
+        483
+      ],
+      "alphaCoverage": 0.09246961805555555,
+      "silhouetteSizeRatio": 0.39453125,
+      "silhouetteCenterPixels": [
+        648.5,
+        357.0
+      ],
+      "projectedCenterGapOverSilhouetteWidth": 1.5693862970366018e-07,
+      "q": 1.0,
+      "bytes": 420610,
+      "sha256": "6a32d124fc39125d6ec74f9bf732f405acca4033f4362064f9ea7722f1f7f3e0",
+      "mode": "RGBA",
+      "modelVersion": "arrokoth-v1",
+      "sourceModelSha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918",
+      "id": "arrokoth_end",
+      "view": "end",
+      "captureMode": "preset-image",
+      "frameValid": true,
+      "safetyMarginsPx": [
+        396,
+        231,
+        379,
+        237
+      ]
+    },
+    "arrokoth_side": {
+      "file": "previews/arrokoth-side.png",
+      "size": [
+        1280,
+        720
+      ],
+      "cameraPosition": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "viewDirectionFromTarget": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "cameraProjection": "orthographic",
+      "orthoScale": 1.45,
+      "cameraDistance": 3,
+      "projectedCenterPixels": {
+        "LargeLobeCenter": [
+          476.0591125488281,
+          360.0004291534424
+        ],
+        "SmallLobeCenter": [
+          904.8275756835938,
+          360.0004291534424
+        ],
+        "NeckCenter": [
+          733.9987182617188,
+          360.0004291534424
+        ]
+      },
+      "lightPreset": "fixed-key-fill-rim-v1",
+      "alphaBoundsLTRB": [
+        199,
+        231,
+        1081,
+        483
+      ],
+      "alphaCoverage": 0.158916015625,
+      "silhouetteSizeRatio": 0.6890625,
+      "silhouetteCenterPixels": [
+        640.0,
+        357.0
+      ],
+      "projectedCenterGapOverSilhouetteWidth": 0.4861320443704826,
+      "q": 0.0,
+      "bytes": 471471,
+      "sha256": "2ad81be4d52734b4b5495edbe6f0ea75064936c7edf33ec87eb47cfe9affb9a2",
+      "mode": "RGBA",
+      "modelVersion": "arrokoth-v1",
+      "sourceModelSha256": "b1f824a722589fd67ab6876dbc838593eec4df156f76a0c19c50f2e383905918",
+      "id": "arrokoth_side",
+      "view": "side",
+      "captureMode": "preset-image",
+      "neckProjectedThicknessPx": 74,
+      "smallLobeMaxThicknessPx": 252,
+      "frameValid": true,
+      "safetyMarginsPx": [
+        199,
+        231,
+        199,
+        237
+      ]
+    }
+  },
+  "assetQA": {
+    "modelValidation": "GLB binary read, embedded images, exact long axis, dimensions and reference markers, welded connected closed manifold, orientation/volume",
+    "renderValidation": "Actual imported high GLB rendered from fixed preset cameras in Blender 4.3.2 and validated via PNG alpha bounds. No NASA image duplication."
+  }
+}

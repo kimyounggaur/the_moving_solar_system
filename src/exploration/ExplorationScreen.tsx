@@ -1,3 +1,4 @@
+import { KuiperScreen } from './KuiperScreen';
 import React, { lazy, Suspense } from 'react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { FLIGHT_TEXT as T } from './flight-text';
@@ -44,6 +45,8 @@ const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instrument
 
 export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
+  const [kuiperOpen,setKuiperOpen]=useState(false);
+  const kuiperButton=useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const thrustHost = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
@@ -210,7 +213,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
+    next.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
     next.setSuspended?.(classroomOpen);
   });
 
@@ -248,8 +251,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
-  },[paused,journal,rulebookOpen,classroomOpen,fallback]);
+    controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
+  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen,fallback]);
   useLayoutEffect(()=>{
     if(classroomOpen||journal||panel||!restoreCardFocus.current)return;
     let frame=0,attempts=0;
@@ -291,7 +294,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||document.hidden);
+      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
     };
     const focusChanged=(event:FocusEvent)=>{
       if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="dialog"]'))releaseKeys();
@@ -302,7 +305,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focusChanged);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal,rulebookOpen,classroomOpen]);
+  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -870,6 +873,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     }
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
+    if(kuiperOpen)return;
     if(event.key==='Tab'||event.ctrlKey||event.metaKey||event.altKey){releaseKeys();return;}
     if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing) return;
     if (journal||rulebookOpen||classroomOpen) return;
@@ -948,7 +952,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       cancelAnimationFrame(frame);
     };
   },[onFirstViewReady,controllerReady,fallback,preview,failedPreview]);
-  return <main className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
+  return <><main inert={kuiperOpen} className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
     <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen} aria-hidden={classroomOpen||journal||rulebookOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
@@ -977,6 +981,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     <nav className="exploration-right-rail" aria-label="탐사 도구">
       <button ref={cameraButton} data-testid="exploration-camera-toggle" data-mode={world.mode} aria-controls="exploration-camera-chooser" aria-expanded={cameraOpen} disabled={!controllerReady||pressureLocked} onClick={()=>{releaseKeys();setCameraOpen(value=>!value);}}><span>시점</span><small>{T.cameraNames[world.mode-1]}</small></button>
       <button ref={toolsButton} data-testid="open-instruments" aria-expanded={panel} disabled={!controllerReady||busy||needsTargetChoice} onClick={()=>panel?closeTools():openTools()}>{T.tools} <kbd>I</kbd></button>
+      <button ref={kuiperButton} disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setKuiperOpen(true);}}>아로코스·카이퍼 벨트</button>
       <button ref={journalButton} data-testid="exploration-journal-open" disabled={busy} onClick={()=>openJournal()}>{T.journal}</button>
       {!fallback&&<div ref={thrustHost} data-testid="exploration-thruster-instrument" className="exploration-thruster-host" hidden={world.mode!==1||cameraOpen}/>}
     </nav>
@@ -1026,5 +1031,5 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     </div>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
-  </main>;
+  </main>{kuiperOpen&&<KuiperScreen onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
 }
