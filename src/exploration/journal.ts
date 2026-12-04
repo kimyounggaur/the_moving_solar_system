@@ -1,3 +1,4 @@
+import { validSunRotationRecord } from './sunRotationComparison';
 import { SOURCES } from './catalog';
 import type { MissionId, Observation } from './types';
 import { isTitanRainMeasurement, titanRecordId } from './titanRain';
@@ -106,7 +107,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
         // retain the first stored measurement and merge pending evidence/notes.
         const titan = stored?.measurement?.titanRain;
         if (stored && cached && pendingRecords.has(id)
-          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored))) {
+          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored) || validSunRotationRecord(stored))) {
           previous = {
             ...stored,
             ...(cached.note !== undefined && {note:cached.note}),
@@ -137,7 +138,7 @@ export function saveObservation(record: Observation): Promise<SaveStatus> {
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
     : { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-      sourceCatalogVersion: '2026-12-03.v3',
+      sourceCatalogVersion: '2026-12-04.v7',
       sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
     });
 }

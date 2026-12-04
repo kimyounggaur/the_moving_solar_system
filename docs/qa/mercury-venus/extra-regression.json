@@ -1,0 +1,48 @@
+{
+  "build": "Vite production preview (local)",
+  "browser": "158.0.8127.0",
+  "result": "passed",
+  "nativeBridge": {
+    "script": "scripts/panel-ux-browser-qa.mjs",
+    "section": "native-bridge",
+    "checks": {
+      "nativeTarget": "jupiter",
+      "nativeCamera": 2,
+      "nativeFocus": "native-primary-activity",
+      "unsupported": "charon",
+      "pageErrors": []
+    },
+    "initialRun": {
+      "status": "timeout",
+      "timeoutMs": 12000,
+      "location": "second exploration-back click (Charon)",
+      "observed": "The failure screenshot showed native flight restored with Charon selected. No page errors."
+    },
+    "retry": {
+      "status": "passed",
+      "timeoutMs": 60000,
+      "method": "Identical test actions and assertions; only Playwright timeout constants extended in a temporary script copy. WebGL enabled; no source changes."
+    }
+  },
+  "legacyNativeRoutes": {
+    "method": "Independent Playwright navigations using public native intro, body selector, other-activities menu, and return controls. Verified selected instrument, feature, target and restored native target.",
+    "mercury-thermal": {
+      "status": "passed",
+      "label": "낮과 밤의 열 신호 비교하기 탐사 장비로 관측하고 일지에 기록하세요.",
+      "instrument": "thermal",
+      "site": "day",
+      "returnBody": "mercury"
+    },
+    "venus-radar": {
+      "status": "passed",
+      "label": "구름 아래 산악 단면 보기 탐사 장비로 관측하고 일지에 기록하세요.",
+      "instrument": "radar",
+      "site": "radar",
+      "returnBody": "venus"
+    },
+    "pageErrors": []
+  },
+  "limitations": [
+    "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+  ]
+}

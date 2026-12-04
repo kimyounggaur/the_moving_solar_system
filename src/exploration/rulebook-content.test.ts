@@ -7,7 +7,7 @@ describe('in-game illustrated field guide', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining([
       'start','flight','sun-earth','rings-comet','icy-moons','optical-tools',
-      'field-tools','mars-io','jupiter-lesson','titan-lesson','journal','missions',
+      'field-tools','mars-io','sun-rotation-lesson','jupiter-lesson','titan-lesson','journal','missions',
     ]));
     const sections = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections);
     expect(sections.length).toBeGreaterThanOrEqual(30);

@@ -1,0 +1,1026 @@
+{
+  "date": "2026-12-04T08:47:57.968Z",
+  "url": "http://127.0.0.1:4188",
+  "baseline": "http://127.0.0.1:4187",
+  "browser": "158.0.8127.0",
+  "results": {
+    "SR-01": {
+      "status": "passed",
+      "evidence": {
+        "routes": [
+          "card",
+          "chip",
+          "__views.solarRotation()"
+        ],
+        "day": [
+          0,
+          0,
+          0
+        ],
+        "paused": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "SR-02": {
+      "status": "passed",
+      "evidence": {
+        "sun": false,
+        "sharedGeometry": true,
+        "camFov": 24,
+        "changed": [
+          {
+            "id": 13,
+            "name": "",
+            "type": "Mesh"
+          },
+          {
+            "id": 14,
+            "name": "",
+            "type": "Sprite"
+          },
+          {
+            "id": 23,
+            "name": "",
+            "type": "Group"
+          },
+          {
+            "id": 71,
+            "name": "comet-world-root",
+            "type": "Group"
+          },
+          {
+            "id": 89,
+            "name": "",
+            "type": "Mesh"
+          },
+          {
+            "id": 90,
+            "name": "",
+            "type": "Mesh"
+          },
+          {
+            "id": 91,
+            "name": "Pluto system visual guides",
+            "type": "Group"
+          }
+        ],
+        "comet": false
+      }
+    },
+    "SR-03": {
+      "status": "passed",
+      "evidence": {
+        "start": [
+          "0°",
+          "0° · 0° 뒤",
+          "0° · 0° 뒤"
+        ],
+        "equator": [
+          "1바퀴 +0°",
+          "346° · 14° 뒤",
+          "290° · 70° 뒤"
+        ],
+        "high": [
+          "1바퀴 +86°",
+          "1바퀴 +69° · 17° 뒤",
+          "1바퀴 +0° · 86° 뒤"
+        ]
+      }
+    },
+    "SR-04": {
+      "status": "passed",
+      "evidence": {
+        "equator": 24.935928517004918,
+        "end": 36,
+        "restarted": 0
+      }
+    },
+    "SR-05": {
+      "status": "passed",
+      "evidence": {
+        "30": 9.000599999997851,
+        "60": 9.000299999993066,
+        "120": 9.000000000000544
+      }
+    },
+    "SR-06": {
+      "status": "passed",
+      "evidence": {
+        "limits": [
+          0,
+          36
+        ],
+        "reversed": true
+      }
+    },
+    "SR-12": {
+      "status": "passed",
+      "evidence": {
+        "tab": [
+          "start",
+          "equator",
+          "high",
+          "solar-rotation-play",
+          "solar-rotation-minus",
+          "solar-rotation-day",
+          "solar-rotation-plus",
+          "SUMMARY",
+          "solar-rotation-reset",
+          "solar-rotation-exit"
+        ],
+        "announcements": [
+          "자전 비교. 세 표식이 기준선에 나란히 있습니다. 자전 재생을 누르세요.",
+          "적도 표식이 한 바퀴를 마쳤습니다. 30도 표식은 14도, 60도 표식은 70도 뒤에 있습니다.",
+          "30도 표식이 25.9일 만에 한 바퀴를 마쳤습니다.",
+          "60도 표식이 30.9일 만에 한 바퀴를 마쳤습니다.",
+          "36일째입니다. 위도가 높을수록 한 바퀴가 오래 걸렸습니다."
+        ]
+      }
+    },
+    "SR-13": {
+      "status": "passed",
+      "evidence": {
+        "pausedAt": 0.599999999999978,
+        "newEntryPaused": true
+      }
+    },
+    "SR-11": {
+      "status": "passed",
+      "evidence": [
+        {
+          "width": 360,
+          "height": 640,
+          "compact": {
+            "controls": [
+              {
+                "label": "처음",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 98.1875
+              },
+              {
+                "label": "적도 한 바퀴",
+                "width": 73.609375,
+                "height": 44,
+                "x": 65,
+                "y": 98.1875
+              },
+              {
+                "label": "60° 한 바퀴",
+                "width": 68.4375,
+                "height": 44,
+                "x": 142.609375,
+                "y": 98.1875
+              },
+              {
+                "label": "자전 재생",
+                "width": 57.984375,
+                "height": 44,
+                "x": 215.046875,
+                "y": 98.1875
+              },
+              {
+                "label": "−1일",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 146.1875
+              },
+              {
+                "label": "지난 날수",
+                "width": 230,
+                "height": 44,
+                "x": 65,
+                "y": 146.1875
+              },
+              {
+                "label": "+1일",
+                "width": 44,
+                "height": 44,
+                "x": 299,
+                "y": 146.1875
+              },
+              {
+                "label": "범례",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 281.53125
+              },
+              {
+                "label": "시점 복원",
+                "width": 57.984375,
+                "height": 44,
+                "x": 65,
+                "y": 281.53125
+              },
+              {
+                "label": "관측 종료",
+                "width": 57.984375,
+                "height": 44,
+                "x": 126.984375,
+                "y": 281.53125
+              }
+            ],
+            "panel": {
+              "x": 12,
+              "y": 65,
+              "w": 336,
+              "h": 306.3125,
+              "scrollHeight": 313,
+              "scrollWidth": 336,
+              "clientWidth": 336
+            },
+            "overflows": false,
+            "safeRect": {
+              "left": 12,
+              "top": 381.3125,
+              "right": 348,
+              "bottom": 628
+            },
+            "disc": {
+              "cx": 179.99999999999991,
+              "cy": 504.65625,
+              "rr": 108.54249999999999
+            }
+          },
+          "legend": {
+            "controls": [
+              {
+                "label": "처음",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 98.1875
+              },
+              {
+                "label": "적도 한 바퀴",
+                "width": 73.609375,
+                "height": 44,
+                "x": 65,
+                "y": 98.1875
+              },
+              {
+                "label": "60° 한 바퀴",
+                "width": 68.4375,
+                "height": 44,
+                "x": 142.609375,
+                "y": 98.1875
+              },
+              {
+                "label": "자전 재생",
+                "width": 57.984375,
+                "height": 44,
+                "x": 215.046875,
+                "y": 98.1875
+              },
+              {
+                "label": "−1일",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 146.1875
+              },
+              {
+                "label": "지난 날수",
+                "width": 230,
+                "height": 44,
+                "x": 65,
+                "y": 146.1875
+              },
+              {
+                "label": "+1일",
+                "width": 44,
+                "height": 44,
+                "x": 299,
+                "y": 146.1875
+              },
+              {
+                "label": "범례",
+                "width": 324,
+                "height": 44,
+                "x": 18,
+                "y": 282.53125
+              },
+              {
+                "label": "시점 복원",
+                "width": 57.984375,
+                "height": 44,
+                "x": 17,
+                "y": 526.828125
+              },
+              {
+                "label": "관측 종료",
+                "width": 57.984375,
+                "height": 44,
+                "x": 78.984375,
+                "y": 526.828125
+              }
+            ],
+            "panel": {
+              "x": 12,
+              "y": 65,
+              "w": 336,
+              "h": 416,
+              "scrollHeight": 559,
+              "scrollWidth": 336,
+              "clientWidth": 336
+            },
+            "overflows": false,
+            "safeRect": {
+              "left": 12,
+              "top": 491,
+              "right": 348,
+              "bottom": 628
+            },
+            "disc": {
+              "cx": 180.00000000000003,
+              "cy": 559.5,
+              "rr": 60.280000000000015
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "compact": {
+            "controls": [
+              {
+                "label": "처음",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 98.1875
+              },
+              {
+                "label": "적도 한 바퀴",
+                "width": 73.609375,
+                "height": 44,
+                "x": 65,
+                "y": 98.1875
+              },
+              {
+                "label": "60° 한 바퀴",
+                "width": 68.4375,
+                "height": 44,
+                "x": 142.609375,
+                "y": 98.1875
+              },
+              {
+                "label": "자전 재생",
+                "width": 57.984375,
+                "height": 44,
+                "x": 215.046875,
+                "y": 98.1875
+              },
+              {
+                "label": "−1일",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 146.1875
+              },
+              {
+                "label": "지난 날수",
+                "width": 260,
+                "height": 44,
+                "x": 65,
+                "y": 146.1875
+              },
+              {
+                "label": "+1일",
+                "width": 44,
+                "height": 44,
+                "x": 329,
+                "y": 146.1875
+              },
+              {
+                "label": "범례",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 281.53125
+              },
+              {
+                "label": "시점 복원",
+                "width": 57.984375,
+                "height": 44,
+                "x": 65,
+                "y": 281.53125
+              },
+              {
+                "label": "관측 종료",
+                "width": 57.984375,
+                "height": 44,
+                "x": 126.984375,
+                "y": 281.53125
+              }
+            ],
+            "panel": {
+              "x": 12,
+              "y": 65,
+              "w": 366,
+              "h": 306.3125,
+              "scrollHeight": 313,
+              "scrollWidth": 366,
+              "clientWidth": 366
+            },
+            "overflows": false,
+            "safeRect": {
+              "left": 12,
+              "top": 381.3125,
+              "right": 378,
+              "bottom": 832
+            },
+            "disc": {
+              "cx": 194.99999999999991,
+              "cy": 606.6562500000001,
+              "rr": 161.04000000000005
+            }
+          },
+          "legend": {
+            "controls": [
+              {
+                "label": "처음",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 98.1875
+              },
+              {
+                "label": "적도 한 바퀴",
+                "width": 73.609375,
+                "height": 44,
+                "x": 65,
+                "y": 98.1875
+              },
+              {
+                "label": "60° 한 바퀴",
+                "width": 68.4375,
+                "height": 44,
+                "x": 142.609375,
+                "y": 98.1875
+              },
+              {
+                "label": "자전 재생",
+                "width": 57.984375,
+                "height": 44,
+                "x": 215.046875,
+                "y": 98.1875
+              },
+              {
+                "label": "−1일",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 146.1875
+              },
+              {
+                "label": "지난 날수",
+                "width": 260,
+                "height": 44,
+                "x": 65,
+                "y": 146.1875
+              },
+              {
+                "label": "+1일",
+                "width": 44,
+                "height": 44,
+                "x": 329,
+                "y": 146.1875
+              },
+              {
+                "label": "범례",
+                "width": 354,
+                "height": 44,
+                "x": 18,
+                "y": 282.53125
+              },
+              {
+                "label": "시점 복원",
+                "width": 57.984375,
+                "height": 44,
+                "x": 17,
+                "y": 526.828125
+              },
+              {
+                "label": "관측 종료",
+                "width": 57.984375,
+                "height": 44,
+                "x": 78.984375,
+                "y": 526.828125
+              }
+            ],
+            "panel": {
+              "x": 12,
+              "y": 65,
+              "w": 366,
+              "h": 551.609375,
+              "scrollHeight": 559,
+              "scrollWidth": 366,
+              "clientWidth": 366
+            },
+            "overflows": false,
+            "safeRect": {
+              "left": 12,
+              "top": 626.609375,
+              "right": 378,
+              "bottom": 832
+            },
+            "disc": {
+              "cx": 194.99999999999986,
+              "cy": 729.3046875,
+              "rr": 90.37187500000005
+            }
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "compact": {
+            "controls": [
+              {
+                "label": "처음",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 98.1875
+              },
+              {
+                "label": "적도 한 바퀴",
+                "width": 79.609375,
+                "height": 44,
+                "x": 65,
+                "y": 98.1875
+              },
+              {
+                "label": "60° 한 바퀴",
+                "width": 74.4375,
+                "height": 44,
+                "x": 148.609375,
+                "y": 98.1875
+              },
+              {
+                "label": "자전 재생",
+                "width": 63.984375,
+                "height": 44,
+                "x": 227.046875,
+                "y": 98.1875
+              },
+              {
+                "label": "−1일",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 146.1875
+              },
+              {
+                "label": "지난 날수",
+                "width": 212,
+                "height": 44,
+                "x": 65,
+                "y": 146.1875
+              },
+              {
+                "label": "+1일",
+                "width": 44,
+                "height": 44,
+                "x": 281,
+                "y": 146.1875
+              },
+              {
+                "label": "범례",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 281.53125
+              },
+              {
+                "label": "시점 복원",
+                "width": 63.984375,
+                "height": 44,
+                "x": 65,
+                "y": 281.53125
+              },
+              {
+                "label": "관측 종료",
+                "width": 63.984375,
+                "height": 44,
+                "x": 132.984375,
+                "y": 281.53125
+              }
+            ],
+            "panel": {
+              "x": 12,
+              "y": 65,
+              "w": 318,
+              "h": 306.3125,
+              "scrollHeight": 313,
+              "scrollWidth": 318,
+              "clientWidth": 318
+            },
+            "overflows": false,
+            "safeRect": {
+              "left": 342,
+              "top": 65,
+              "right": 832,
+              "bottom": 378
+            },
+            "disc": {
+              "cx": 587.0000000000001,
+              "cy": 221.5,
+              "rr": 137.72
+            }
+          },
+          "legend": {
+            "controls": [
+              {
+                "label": "처음",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 98.1875
+              },
+              {
+                "label": "적도 한 바퀴",
+                "width": 79.609375,
+                "height": 44,
+                "x": 65,
+                "y": 98.1875
+              },
+              {
+                "label": "60° 한 바퀴",
+                "width": 74.4375,
+                "height": 44,
+                "x": 148.609375,
+                "y": 98.1875
+              },
+              {
+                "label": "자전 재생",
+                "width": 63.984375,
+                "height": 44,
+                "x": 227.046875,
+                "y": 98.1875
+              },
+              {
+                "label": "−1일",
+                "width": 44,
+                "height": 44,
+                "x": 17,
+                "y": 146.1875
+              },
+              {
+                "label": "지난 날수",
+                "width": 212,
+                "height": 44,
+                "x": 65,
+                "y": 146.1875
+              },
+              {
+                "label": "+1일",
+                "width": 44,
+                "height": 44,
+                "x": 281,
+                "y": 146.1875
+              },
+              {
+                "label": "범례",
+                "width": 306,
+                "height": 44,
+                "x": 18,
+                "y": 282.53125
+              },
+              {
+                "label": "시점 복원",
+                "width": 63.984375,
+                "height": 44,
+                "x": 17,
+                "y": 542.21875
+              },
+              {
+                "label": "관측 종료",
+                "width": 63.984375,
+                "height": 44,
+                "x": 84.984375,
+                "y": 542.21875
+              }
+            ],
+            "panel": {
+              "x": 12,
+              "y": 65,
+              "w": 318,
+              "h": 313,
+              "scrollHeight": 574,
+              "scrollWidth": 318,
+              "clientWidth": 318
+            },
+            "overflows": false,
+            "safeRect": {
+              "left": 342,
+              "top": 65,
+              "right": 832,
+              "bottom": 378
+            },
+            "disc": {
+              "cx": 587.0000000000001,
+              "cy": 221.5,
+              "rr": 137.72
+            }
+          }
+        }
+      ]
+    },
+    "SR-07": {
+      "status": "passed",
+      "evidence": {
+        "paths": [
+          "exit",
+          "escape",
+          "body",
+          "overview",
+          "ship-view",
+          "solar-wind"
+        ],
+        "windButton": "Programmatic DOM click when observation rail hidden by design",
+        "before": {
+          "currentId": "sun",
+          "currentHl": null,
+          "viewMode": 1,
+          "viewFov": 50,
+          "cam": [
+            0,
+            44.815,
+            93.076
+          ],
+          "tgt": [
+            0,
+            0,
+            0
+          ]
+        },
+        "after": {
+          "currentId": "sun",
+          "currentHl": null,
+          "viewMode": 2,
+          "viewFov": 50,
+          "cam": [
+            -9.781,
+            4.569,
+            13.968
+          ],
+          "tgt": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "SR-08": {
+      "status": "passed",
+      "evidence": [
+        "comet",
+        "enceladus",
+        "europa",
+        "magnetosphere"
+      ]
+    },
+    "SR-14-lifecycle": {
+      "status": "passed",
+      "evidence": {
+        "cycles": 20,
+        "before": {
+          "memory": {
+            "geometries": 40,
+            "textures": 25
+          },
+          "programs": 18,
+          "calls": 25,
+          "triangles": 101186,
+          "error": 0,
+          "lost": false
+        },
+        "after": {
+          "memory": {
+            "geometries": 40,
+            "textures": 25
+          },
+          "programs": 18,
+          "calls": 25,
+          "triangles": 101186,
+          "error": 0,
+          "lost": false
+        },
+        "restored": {
+          "memory": {
+            "geometries": 3,
+            "textures": 4
+          },
+          "programs": 3,
+          "calls": 5,
+          "triangles": 6022,
+          "error": 0,
+          "lost": false
+        }
+      }
+    },
+    "SR-09": {
+      "status": "passed",
+      "evidence": {
+        "first": {
+          "hash": "5967b33a050847132511a1c4c84977668e155ee7909ed1d67d7dfdf14e61dd3d",
+          "size": [
+            480,
+            300
+          ],
+          "calls": 5
+        },
+        "second": {
+          "hash": "5967b33a050847132511a1c4c84977668e155ee7909ed1d67d7dfdf14e61dd3d",
+          "size": [
+            480,
+            300
+          ],
+          "calls": 5
+        }
+      }
+    },
+    "SR-10": {
+      "status": "passed",
+      "evidence": {
+        "baseline": {
+          "home": {
+            "before": {
+              "hash": "3877345ae4a16f0f618aa49cf107a1c3ec1ebac6ba60e6d3e32f3432be963f95",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 35
+            }
+          },
+          "moon": {
+            "before": {
+              "hash": "6c7b44e756ef95a5488cb5f02c6f8c3685b95622b4ce6783a3280e8573647d77",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 2
+            }
+          },
+          "saturn": {
+            "before": {
+              "hash": "11646c78494c26740aa668433cf197d9e5131e17f81e28be878e962cd143c83b",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 10
+            }
+          },
+          "sun": {
+            "before": {
+              "hash": "0a233c750962086086ce5220581c8cf3e25e4d6a369c749fb8c307b0cbfe3627",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 5
+            }
+          }
+        },
+        "current": {
+          "home": {
+            "before": {
+              "hash": "3877345ae4a16f0f618aa49cf107a1c3ec1ebac6ba60e6d3e32f3432be963f95",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 35
+            },
+            "after": {
+              "hash": "3877345ae4a16f0f618aa49cf107a1c3ec1ebac6ba60e6d3e32f3432be963f95",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 35
+            }
+          },
+          "moon": {
+            "before": {
+              "hash": "6c7b44e756ef95a5488cb5f02c6f8c3685b95622b4ce6783a3280e8573647d77",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 2
+            },
+            "after": {
+              "hash": "6c7b44e756ef95a5488cb5f02c6f8c3685b95622b4ce6783a3280e8573647d77",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 2
+            }
+          },
+          "saturn": {
+            "before": {
+              "hash": "11646c78494c26740aa668433cf197d9e5131e17f81e28be878e962cd143c83b",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 10
+            },
+            "after": {
+              "hash": "11646c78494c26740aa668433cf197d9e5131e17f81e28be878e962cd143c83b",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 10
+            }
+          },
+          "sun": {
+            "before": {
+              "hash": "0a233c750962086086ce5220581c8cf3e25e4d6a369c749fb8c307b0cbfe3627",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 5
+            },
+            "after": {
+              "hash": "0a233c750962086086ce5220581c8cf3e25e4d6a369c749fb8c307b0cbfe3627",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 5
+            }
+          }
+        }
+      }
+    },
+    "SR-14-performance": {
+      "status": "passed",
+      "evidence": {
+        "before": {
+          "frames": 760,
+          "p50": 33.30000000000291,
+          "p95": 83.40000000000055,
+          "duration": 30,
+          "stats": {
+            "calls": 13,
+            "triangles": 57666
+          }
+        },
+        "after": {
+          "frames": 1544,
+          "p50": 16.699999999999818,
+          "p95": 33.399999999999636,
+          "duration": 30,
+          "stats": {
+            "calls": 2,
+            "triangles": 6016
+          }
+        },
+        "increase": -59.95203836930525
+      }
+    },
+    "SR-14": {
+      "status": "passed",
+      "parts": [
+        "SR-14-lifecycle",
+        "SR-14-performance"
+      ]
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Headless Chromium SwiftShader; mobile viewport, DPR and touch emulation, not physical device.",
+    "Trusted clicks, taps and keyboard; frame callbacks supplied controlled timestamps for clock tests while normal scene state is unchanged.",
+    "ARIA live text and focus order are observed, not a physical assistive-technology session.",
+    "Performance compares real RAF intervals (software GPU); does not represent physical GPU timing."
+  ],
+  "passed": true,
+  "runs": {
+    "functional": {
+      "date": "2026-12-04T08:47:57.968Z",
+      "source": "desktop,mobile,lifecycle,regression,performance"
+    },
+    "SR-07-retest": {
+      "date": "2026-12-04T08:48:54.249Z",
+      "source": "lifecycle",
+      "note": "Existing wind toggle handler exercised using DOM click because the scoped rail is hidden in observation mode. SR-08 passed in functional run; supplemental lifecycle retry encountered the closing-panel transition and the runner now waits for hidden panel state."
+    }
+  }
+}

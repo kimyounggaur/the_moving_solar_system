@@ -1,4 +1,5 @@
 import './solar-ui.css';
+import { SOLAR_ROTATION_COPY } from './solar-rotation.js';
 
 const TOGGLES = [
   ['enabled', '태양 활동 강조 보기'],
@@ -41,7 +42,8 @@ export function createSolarUI({ activity, onObserve, onChange }) {
     <div class="solar-grid solar-observe" role="group" aria-label="태양 관측 지점">
       <button type="button" class="chip" id="solar-observe-surface">표면 관찰</button>
       <button type="button" class="chip" id="solar-observe-prominence" aria-describedby="solar-prominence-hint">홍염 관찰</button>
-      <button type="button" class="chip solar-wide" id="solar-observe-activity">활동 영역 보기</button>
+      <button type="button" class="chip" id="solar-observe-activity">활동 영역 보기</button>
+      <button type="button" class="chip" id="solar-observe-rotation">${SOLAR_ROTATION_COPY.labels.highlightTitle}</button>
     </div>
     <div class="solar-grid solar-demos" role="group" aria-label="태양 활동 시범">
       <button type="button" class="chip" id="solar-flare">플레어 시범 재생</button>
@@ -88,7 +90,7 @@ export function createSolarUI({ activity, onObserve, onChange }) {
       changed(different);
     });
   }
-  for (const name of ['surface', 'prominence', 'activity']) {
+  for (const name of ['surface', 'prominence', 'activity', 'rotation']) {
     buttons['solar-observe-' + name].addEventListener('click', () => onObserve?.(name));
   }
   for (const type of ['flare', 'cme']) {

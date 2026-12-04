@@ -1,7 +1,12 @@
+import type { SunRotationMeasurement } from './sunRotation';
 import type { MarsSunsetMeasurement } from './marsSunset';
 import type { IoVolcanoMeasurement } from './ioVolcano';
 import type { TitanRainMeasurement } from './titanRain';
 import type { JupiterMagneticMeasurement } from './jupiterMagnetic';
+import type { VenusPhaseMeasurement, VenusPhasesMeasurement } from './venusPhases';
+import type { PlanetDayMeasurement } from './planetDay';
+import type { MercuryDayMeasurement } from './mercuryDay';
+import type { VenusDayMeasurement } from './venusDay';
 export type Vec3 = readonly [number, number, number];
 export type PressureLevel = 'normal' | 'high';
 export type BoundaryRegion = 'inside' | 'edge' | 'outside';
@@ -48,13 +53,18 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   ioVolcano?: IoVolcanoMeasurement;
   titanRain?: TitanRainMeasurement;
   jupiterMagnetic?: JupiterMagneticMeasurement;
+  sunRotation?: SunRotationMeasurement;
+  venusPhases?: VenusPhaseMeasurement | VenusPhasesMeasurement;
+  planetDay?: PlanetDayMeasurement;
+  mercuryDay?: MercuryDayMeasurement;
+  venusDay?: VenusDayMeasurement;
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;
   settings: Settings; measurement: Measurement; photo?: Blob; note?: string; evidenceIds: readonly string[];
   schemaVersion?: number; sourceCatalogVersion?: string; sourcesAtCapture?: readonly SourceCard[];
 };
-export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint';
+export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'sun-rotation' | 'venus-phases' | 'mercury-day' | 'venus-day' | 'inner-planet-thermal' | 'venus-heat';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;

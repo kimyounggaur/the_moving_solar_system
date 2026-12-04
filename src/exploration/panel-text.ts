@@ -52,6 +52,7 @@ export const EXPLORATION_PANEL_TEXT = {
   focus: '초점',
   exposure: '노출',
   fieldLegend: '금빛 흐름은 태양풍, 청색 곡선은 자기력선, 밝은 점은 우주선 계측 위치예요.',
+  thermalVenusNote: '금성의 열 신호는 구름 아래 표면의 모형값이에요. 궤도에서 실제로 재는 열은 구름 꼭대기에서 나오고, 행성 전체로는 약 −47 °C에 해당해요.',
   thermalLegend: '상대 열 신호 · 교육용 장면',
   cold: '낮은 신호',
   hot: '높은 신호',

@@ -1,0 +1,124 @@
+/* 지구에서 본 금성 */
+.exploration-screen .venus-phases-panel {
+  position:absolute; inset:0; z-index:40; overflow:auto; overscroll-behavior:contain;
+  box-sizing:border-box; color:#e9f0f7; background:#0a1420;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.venus-phases-content {max-width:960px; margin:0 auto; display:grid; gap:8px;}
+.venus-phases-header {display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.venus-phases-panel h2,.venus-phases-panel p,.venus-phases-panel figure {margin:0;line-height:1.35;}
+.venus-phases-panel h2 {font-size:clamp(19px,3vw,26px);color:#ffe1a8;font-weight:650;}
+.venus-phases-panel small {color:#b3c5d5;font-size:12px;}
+.venus-phases-guide,.venus-phases-status {font-size:14px;color:#e9e5d7;}
+.venus-phases-visuals {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start;}
+.venus-phases-orbit,.venus-phases-views figure {display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+.venus-phases-orbit svg {display:block; width:min(100%,420px); max-height:420px; background:#0e1c2a;border:1px solid #334b61;border-radius:8px;}
+.venus-phases-views {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0;}
+.venus-phases-views svg {display:block;width:min(100%,220px);max-height:220px;background:#0e1c2a;border:1px solid #334b61;border-radius:8px;}
+.venus-phases-panel figcaption {display:flex; flex-direction:column;gap:2px;text-align:center;min-width:0;}
+.venus-phases-panel figcaption strong {font-size:14px;font-weight:600;color:#f1d7ad;}
+.venus-phases-safety {grid-column:1/-1;border-left:2px solid #c99b5f;padding-inline-start:7px;color:#f3d9b5;font-size:12px;}
+.venus-phases-controls {display:grid;gap:8px;min-width:0;}
+.venus-phases-time,.venus-phases-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.venus-phases-time label {flex:1;min-width:60px;display:flex;}
+.venus-phases-time input {width:100%;height:44px;accent-color:#efc584;margin:0;}
+.venus-phases-steps {display:flex;overflow-x:auto;gap:6px;padding:2px 2px 5px;scroll-snap-type:x proximity;}
+.exploration-screen .venus-phases-panel button {min-width:44px;min-height:44px;padding:6px 9px;background:#1e3144;color:#e7edf4;border:1px solid #52708a;border-radius:7px;font:inherit;font-size:13px;cursor:pointer;}
+.exploration-screen .venus-phases-panel button:disabled {opacity:.55;cursor:default;}
+.exploration-screen .venus-phases-panel button[aria-pressed=true],.exploration-screen .venus-phases-panel button.venus-phases-primary {background:#f1c78f;color:#281a12;border-color:#ffe1b2;font-weight:650;}
+.venus-phases-steps button {display:flex; flex-direction:column; align-items:flex-start;justify-content:center;flex-shrink:0; scroll-snap-align:start;}
+.venus-phases-steps button[aria-pressed=true] small {color:#3a2818;}
+.venus-phases-panel :is(button,input,summary,a):focus-visible {outline:2px solid #ffd999;outline-offset:2px;}
+.venus-phases-panel summary {min-height:44px;display:flex;align-items:center;cursor:pointer;color:#c3dceb;}
+.venus-phases-panel ol {margin:4px 0 12px;padding-left:24px;line-height:1.6;}
+.venus-phases-controls>p,.venus-phases-record-result {font-size:13px;}
+.venus-phases-record-result {color:#dbc9b1;display:grid;gap:4px;}
+.venus-phases-record-result p:empty {display:none;}
+.venus-phases-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media (max-width:720px) and (orientation:portrait) {
+  .venus-phases-visuals {grid-template-columns:minmax(0,1fr);gap:6px;}
+  .venus-phases-orbit svg {width:300px;max-width:100%;}
+  .venus-phases-views svg {width:150px;max-width:100%;}
+}
+@media (max-width:350px), (max-width:720px) and (max-height:660px) {
+  .exploration-screen .venus-phases-panel {padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));}
+  .venus-phases-content {gap:6px;}
+  .venus-phases-orbit svg {width:160px;max-width:100%;}
+  .venus-phases-views svg {width:104px;max-width:100%;}
+  .venus-phases-panel figcaption strong {font-size:12px;}
+  .venus-phases-panel figcaption small,.venus-phases-safety {font-size:10px;}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .venus-phases-content {grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);}
+  .venus-phases-header,.venus-phases-guide {grid-column:1/-1;}
+  .venus-phases-visuals {display:contents;}
+  .venus-phases-orbit {grid-column:1;grid-row:3 / span 2;}
+  .venus-phases-views,.venus-phases-controls {grid-column:2;}
+  .venus-phases-orbit svg {width:250px;max-width:100%;}
+  .venus-phases-views svg {width:120px;max-width:100%;}
+  .venus-phases-views figcaption {font-size:12px;}
+}
+
+/* 수성과 금성의 하루 */
+.exploration-screen .planet-day-lesson {
+  position:absolute; inset:0; z-index:40; overflow:auto; overscroll-behavior:contain;
+  background:#101a26; color:#eef3f7; font-size:14px;line-height:1.5; padding:10px; box-sizing:border-box;
+}
+.planet-day-container { max-width:960px;margin:auto; display:grid;gap:8px; }
+.planet-day-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.planet-day-lesson h2 { margin:0; font-size:clamp(20px,2.5vw,26px); color:#ffe7af; }
+.planet-day-header small,.planet-day-note { color:#b8c9d8; }
+.planet-day-lesson p { margin:0; }
+.planet-day-guide,.planet-day-summary { color:#ffdd9a; background:#202c3a; padding:6px 9px; border-radius:6px; }
+.planet-day-stage { display:grid; grid-template-columns:1fr 1fr; gap:14px; min-width:0; align-items:start; }
+.planet-day-orbit-box,.planet-day-companion {min-width:0;display:grid;justify-items:center;gap:6px}
+.planet-day-companion {justify-items:stretch;}
+.planet-day-orbit-svg,.planet-day-sky-svg,.planet-day-passage-svg {display:block;width:100%;height:auto;max-width:100%;margin:auto}
+.planet-day-orbit-svg { max-width:420px; }
+.planet-day-sky-svg { max-width:480px; }
+.planet-day-passage-svg { max-width:480px; }
+.planet-day-gauge { font-variant-numeric:tabular-nums; font-weight:700; color:#e9d9b9 }
+.planet-day-status { color:#f1efd8 }
+.planet-day-buttons {display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.planet-day-lesson button,.planet-day-lesson summary,.planet-day-flags label {min-width:44px;min-height:44px;border:1px solid #586d83;background:#25374b;color:#f4f7fa;border-radius:7px;padding:6px 9px;white-space:normal;line-height:1.3;cursor:pointer;box-sizing:border-box;}
+.planet-day-lesson button[aria-pressed=true],.planet-day-lesson button.planet-day-primary {background:#f0ce91;color:#2c2317;border-color:#ffe4b4;font-weight:650;}
+.planet-day-lesson button:disabled {opacity:.55;cursor:default;}
+.planet-day-lesson button:focus-visible,.planet-day-lesson summary:focus-visible,.planet-day-lesson input:focus-visible {outline:3px solid #ffe7ad;outline-offset:2px;}
+.planet-day-clock {display:grid;gap:6px;}
+.planet-day-range {display:flex;align-items:center;gap:8px;min-width:0;}
+.planet-day-range input {min-height:44px;min-width:44px;flex:1;accent-color:#eec989}
+.planet-day-range output {min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.planet-day-flags {display:flex;flex-wrap:wrap;gap:5px;}
+.planet-day-flags label {display:flex;gap:6px;align-items:center;}
+.planet-day-flags input {width:18px;height:18px;accent-color:#eec989;}
+.planet-day-flag-details summary,.planet-day-science summary {display:flex;align-items:center;justify-content:space-between;}
+.planet-day-flag-details[open] summary { display:none; }
+@media (orientation:portrait) and (max-width:360px) { .planet-day-flag-details[open] summary { display:flex; } }
+.planet-day-flag-details summary::after,.planet-day-science summary::after {content:'▾'}
+.planet-day-flag-details[open] summary::after,.planet-day-science[open] summary::after {content:'▴'}
+.planet-day-flag-details[open] .planet-day-flags {padding-top:5px}
+.planet-day-science ol {margin:6px 0;padding-left:24px}
+.planet-day-science li {margin:0 0 5px;}
+.planet-day-sr {position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.planet-day-notice:empty {display:none}
+@media (orientation:portrait) and (max-width:760px) {
+  .planet-day-stage {grid-template-columns:1fr;gap:6px;}
+  .planet-day-orbit-svg {max-width:300px;}
+  .planet-day-sky-svg {max-width:300px;}
+  .planet-day-passage-svg {max-width:300px;}
+}
+@media (orientation:portrait) and (max-width:360px) {
+  .exploration-screen .planet-day-lesson {padding:6px;}
+  .planet-day-container {gap:5px;}
+  .planet-day-header {gap:6px;}
+  .planet-day-guide {font-size:12px;padding:4px 7px;}
+  .planet-day-orbit-svg {max-width:150px;}
+  .planet-day-orbit-svg text {font-size:18px;}
+  .planet-day-sky-svg text {font-size:13px;}
+  .planet-day-sky-svg,.planet-day-passage-svg {max-width:220px;}
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .planet-day-stage {grid-template-columns:minmax(0,250px) minmax(0,1fr);}
+  .planet-day-orbit-svg {max-width:250px;}
+  .planet-day-sky-svg,.planet-day-passage-svg {max-width:300px;}
+}

@@ -43,10 +43,15 @@ import { createCometNucleus } from './comet-nucleus.js';
 import { createCometVisuals } from './comet-visuals.js';
 import { createCometObservation } from './comet-observation.js';
 import './comet-observation.css';
+import { createSolarRotationObservation, SOLAR_ROTATION_VIEW } from './solar-rotation-observation.js';
+import { SOLAR_ROTATION_COPY } from './solar-rotation.js';
+import './solar-rotation-observation.css';
+import { createVenusDayObservation, VENUS_DAY_TEXT } from './venus-day-observation.js';
+import './venus-day-observation.css';
 import './native-panels.css';
 import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
-import { recommendedActivity } from './exploration/activity-routing.ts';
+import { recommendedActivity, innerLessonActivity, innerOtherActivities } from './exploration/activity-routing.ts';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -76,7 +81,9 @@ const VIEW_NAMES = {
   'enceladus-plume': '남극 분출 관측',
   'enceladus-e-ring': '토성 E 고리',
   'enceladus-interior': '엔셀라두스 내부 바다',
+  'venus-day': '금성의 하루',
   'comet-nucleus': '핵 가까이 보기', 'comet-tails': '혜성의 두 꼬리',
+  'solar-rotation': SOLAR_ROTATION_COPY.labels.highlightTitle,
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
@@ -230,7 +237,7 @@ try {
 }
 const solarUI = createSolarUI({
   activity: solarActivity,
-  onObserve: preset => select('sun', preset === 'surface' ? 'detail' : preset),
+  onObserve: preset => preset === 'rotation' ? enterSolarRotation() : select('sun', preset === 'surface' ? 'detail' : preset),
   onChange({ cue } = {}) {
     invalidateScene();
     solarUI.update(!playing || !timeScale);
@@ -263,9 +270,15 @@ const europaHiddenObjects = new Map();
 const europaFillMaterials = new Map();
 let europaBackdrop = null;
 
+let venusDayObservation = null;
+let venusDayReturn = null;
+const venusDayHiddenObjects = new Map();
 let cometObservation = null;
 let cometReturn = null;
 const cometHiddenObjects = new Map();
+let solarRotationObservation = null;
+let solarRotationReturn = null;
+const solarRotationHiddenObjects = new Map();
 let enceladusReturn = null;
 const enceladusHiddenObjects = new Map();
 let windError = null;
@@ -300,6 +313,7 @@ function windChanged() {
   if (captureMode) window.__render?.();
 }
 function setWindScan(on) {
+  if (on && venusDayObservation?.active) endVenusDayObservation(false);
   setWindEnabled(windState, on, { immediate: captureMode || windMotionQuery.matches });
   windChanged();
 }
@@ -324,7 +338,7 @@ function updateWindVisuals(view, deltaTime = 0) {
   if (windVisuals) {
     try {
       sunMesh.getWorldPosition(windSunPosition);
-      windVisuals.update(view, { ...windState, fade: magnetosphereState.active || enceladusObservation?.active || cometObservation?.active || europaObservation?.active ? 0 : windState.fade,
+      windVisuals.update(view, { ...windState, fade: magnetosphereState.active || enceladusObservation?.active || cometObservation?.active || europaObservation?.active || solarRotationObservation?.active || venusDayObservation?.active ? 0 : windState.fade,
         flightView: isFlightView(), viewMode: shipView?.mode ?? 4,
         mobile: windPointerQuery.matches || innerWidth <= 720,
         quality, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
@@ -341,6 +355,132 @@ function updateWindVisuals(view, deltaTime = 0) {
   syncWindUI();
 }
 
+// Venus day uses an independent clock and scene; normal Venus imagery and
+// flight time/rotation are never replaced by the teaching model.
+function fitVenusDayObservation(preserve = false) {
+  if (!venusDayObservation?.active) return;
+  const pose = venusDayObservation.fit(camera, { preserve });
+  focused = null; camAnim = null; followHold = false;
+  camera.position.copy(pose.position);
+  controls.target.copy(pose.target);
+  controls.minDistance = pose.minDistance;
+  controls.maxDistance = pose.maxDistance;
+  controls.update();
+  invalidateScene();
+}
+function enterVenusDayObservation({ day = 0 } = {}) {
+  if (solarRotationObservation?.active) endSolarRotation();
+  if (venusDayObservation?.active) { venusDayObservation.seek(day); return; }
+  if (europaObservation?.active) endEuropaObservation();
+  if (cometObservation?.active) endCometObservation();
+  if (enceladusObservation?.active) endEnceladusObservation();
+  if (magnetosphereState.active) endMagnetosphere();
+  const savedFocus = focused ? { ...focused } : null;
+  if (savedFocus) for (const key of ['prev', 'localTarget', 'localOffset', 'saturnEye']) {
+    if (savedFocus[key]?.clone) savedFocus[key] = savedFocus[key].clone();
+  }
+  venusDayReturn = { currentId, currentHl, observationKey, focused: savedFocus,
+    position: camera.position.clone(), target: controls.target.clone(), up: camera.up.clone(),
+    fov: camera.fov, zoom: camera.zoom,
+    view: camera.view ? { ...camera.view } : null, minDistance: controls.minDistance,
+    maxDistance: controls.maxDistance, mode: shipView?.mode ?? 4, panelMode,
+    focus: document.activeElement, focusHighlight: document.activeElement?.dataset?.hl,
+    overviewActive: windState.overviewActive,
+    labelDisplay: labLayer.style.display,
+    sunlight: sunLight.intensity, ambientLight: ambient.intensity,
+    shipVelocity: isFlightView() && !flight.anchorId ? flight.velocity.clone() : null };
+  try {
+    windState.overviewActive = false;
+    changeView(4, true, false, true);
+    closePanel();
+    venusDayObservation ??= createVenusDayObservation({
+      scene, loadTexture: id => get(id, 'standard'), reduceMotion,
+      onExit: () => endVenusDayObservation(), onError: failVenusDayObservation, onResize: (fit) => {
+        if (fit) fitVenusDayObservation(true);
+        invalidateScene();
+        if (captureMode) window.__render?.();
+      },
+    });
+    venusDayObservation.enter({ day });
+    document.body.classList.add('venus-day-view');
+    currentId = 'venus';
+    currentHl = 'venus-day';
+    observationKey = 'venus:venus-day';
+    for (const object of [sysGroup, cometRoot, sunGlow, nodes.pluto.body, nodes.charon.body]) {
+      venusDayHiddenObjects.set(object, object.visible); object.visible = false;
+    }
+    labLayer.style.display = 'none';
+    sunLight.intensity = 500; ambient.intensity = .16;
+    camera.fov = 24; camera.zoom = 1; camera.up.set(0, 1, 0);
+    camera.clearViewOffset(); camera.updateProjectionMatrix();
+    focused = null; camAnim = null; followHold = false;
+    clearStatus(); syncUI(nodes.venus.cfg); syncWindUI();
+    fitVenusDayObservation();
+    venusDayObservation.focus();
+    if (captureMode) window.__render?.();
+  } catch (error) {
+    failVenusDayObservation(error);
+  }
+}
+function endVenusDayObservation(restore = true) {
+  const saved = venusDayReturn;
+  if (!venusDayObservation?.active && !saved) return;
+  venusDayReturn = null;
+  venusDayObservation?.exit();
+  document.body.classList.remove('venus-day-view');
+  for (const [object, visible] of venusDayHiddenObjects) object.visible = visible;
+  venusDayHiddenObjects.clear();
+  focused = null; camAnim = null; followHold = false;
+  camera.clearViewOffset();
+  if (saved) {
+    camera.fov = saved.fov; camera.zoom = saved.zoom; camera.up.copy(saved.up); camera.updateProjectionMatrix();
+    sunLight.intensity = saved.sunlight; ambient.intensity = saved.ambientLight;
+  } else { camera.fov = 50; camera.updateProjectionMatrix(); }
+  controls.minDistance = .01; controls.maxDistance = 300;
+  if (restore && saved) {
+    ({ currentId, currentHl, observationKey, focused } = saved);
+    windState.overviewActive = saved.overviewActive;
+    camera.position.copy(saved.position); controls.target.copy(saved.target);
+    controls.minDistance = saved.minDistance; controls.maxDistance = saved.maxDistance;
+    if (focused) {
+      const target = focusPoint();
+      if (focused.localOffset) camera.position.copy(focused.node.body.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
+      else camera.position.add(target.clone().sub(focused.prev));
+      controls.target.copy(target); focused.prev.copy(target);
+    }
+    changeView(saved.mode, true, false, saved.overviewActive);
+    if (saved.shipVelocity && isFlightView() && !flight.anchorId) flight.velocity.copy(saved.shipVelocity);
+    setSolo(currentId);
+    labLayer.style.display = saved.labelDisplay;
+    if (saved.view?.enabled && saved.view.fullWidth === innerWidth && saved.view.fullHeight === innerHeight) {
+      camera.setViewOffset(innerWidth, innerHeight, saved.view.offsetX, saved.view.offsetY, saved.view.width, saved.view.height);
+    }
+    if (saved.overviewActive) fitWindOverview(true);
+    controls.update(); syncUI(currentId ? nodes[currentId].cfg : null);
+    if (saved.panelMode) openPanel(saved.panelMode);
+    const trigger = saved.focus?.isConnected ? saved.focus
+      : [...panelBody.querySelectorAll('[data-hl]')].find(button => button.dataset.hl === saved.focusHighlight);
+    (trigger ?? document.getElementById('viewport')).focus({ preventScroll: true });
+  } else {
+    currentHl = null; observationKey = null; setSolo(currentId);
+  }
+  invalidateScene(); syncWindUI(); setNavStates();
+  if (captureMode && restore) window.__render?.();
+}
+function failVenusDayObservation(error) {
+  endVenusDayObservation();
+  venusDayObservation?.dispose(); venusDayObservation = null;
+  showStatus(VENUS_DAY_TEXT.textureFailed);
+  console.warn('금성 관측 초기화 실패', error);
+}
+function updateVenusDayObservation(view, dt = 0) {
+  if (!venusDayObservation?.active) return;
+  try {
+    venusDayObservation.update(view, { dt, width: innerWidth, height: innerHeight });
+    for (const object of venusDayHiddenObjects.keys()) object.visible = false;
+  } catch (error) { failVenusDayObservation(error); }
+}
+
 function fitCometObservation(preserve = false) {
   if (!cometObservation?.active) return;
   const pose = cometObservation.fit(camera, { preserve });
@@ -355,6 +495,8 @@ function fitCometObservation(preserve = false) {
   invalidateScene();
 }
 function enterCometObservation() {
+  if (solarRotationObservation?.active) endSolarRotation();
+  if (venusDayObservation?.active) endVenusDayObservation(false);
   if (europaObservation?.active) endEuropaObservation();
   if (cometObservation?.active) return;
   if (enceladusObservation?.active) endEnceladusObservation();
@@ -469,6 +611,150 @@ function updateCometObservation(view, dt = 0) {
   } catch (error) { failCometObservation(error); }
 }
 
+function fitSolarRotation(preserve = false) {
+  if (!solarRotationObservation?.active) return;
+  const pose = solarRotationObservation.fit(camera, { preserve });
+  focused = null;
+  camAnim = null;
+  followHold = false;
+  controls.minDistance = pose.minDistance;
+  controls.maxDistance = pose.maxDistance;
+  camera.position.copy(pose.position);
+  controls.target.copy(pose.target);
+  controls.update();
+  invalidateScene();
+}
+function enterSolarRotation({ day = 0 } = {}) {
+  if (venusDayObservation?.active) endVenusDayObservation(false);
+  if (solarRotationObservation?.active) {
+    solarRotationObservation.seek(day);
+    return;
+  }
+  if (europaObservation?.active) endEuropaObservation();
+  if (cometObservation?.active) endCometObservation();
+  if (enceladusObservation?.active) endEnceladusObservation();
+  if (magnetosphereState.active) endMagnetosphere();
+  const savedFocus = focused ? { ...focused } : null;
+  if (savedFocus) for (const key of ['prev', 'localTarget', 'localOffset', 'saturnEye']) {
+    if (savedFocus[key]?.clone) savedFocus[key] = savedFocus[key].clone();
+  }
+  solarRotationReturn = { currentId, currentHl, observationKey, focused: savedFocus,
+    position: camera.position.clone(), target: controls.target.clone(), up: camera.up.clone(),
+    view: camera.view ? { ...camera.view } : null, fov: camera.fov, minDistance: controls.minDistance,
+    maxDistance: controls.maxDistance, mode: shipView?.mode ?? 4, panelMode,
+    focus: document.activeElement, focusHighlight: document.activeElement?.dataset?.hl,
+    overviewActive: windState.overviewActive,
+    shipVelocity: isFlightView() && !flight.anchorId ? flight.velocity.clone() : null };
+  try {
+    windState.overviewActive = false;
+    changeView(4, true, false, true);
+    closePanel();
+    solarRotationObservation ??= createSolarRotationObservation({
+      scene, sunMesh, reduceMotion,
+      onExit: () => endSolarRotation(),
+      onResize: (preserve, options) => {
+        if (options?.fit !== false) fitSolarRotation(Boolean(preserve));
+        invalidateScene();
+        if (captureMode) window.__render?.();
+      },
+    });
+    solarRotationObservation.enter({ day });
+    document.body.classList.add('solar-rotation-view');
+    currentId = 'sun';
+    currentHl = 'solar-rotation';
+    observationKey = 'sun:solar-rotation';
+    const hidden = [sysGroup, cometRoot, sunGlow, sunMesh, nodes.pluto.body, nodes.charon.body];
+    for (const object of hidden) {
+      solarRotationHiddenObjects.set(object, object.visible);
+      object.visible = false;
+    }
+    focused = null;
+    clearStatus();
+    syncUI(nodes.sun.cfg);
+    syncWindUI();
+    camera.up.set(0, 1, 0);
+    camera.fov = SOLAR_ROTATION_VIEW.fovDeg;
+    camera.updateProjectionMatrix();
+    fitSolarRotation();
+    solarRotationObservation.focus();
+    if (captureMode) renderStill(simOrbit);
+  } catch (error) {
+    failSolarRotation(error);
+  }
+}
+function endSolarRotation(restore = true) {
+  const saved = solarRotationReturn;
+  if (!solarRotationObservation?.active && !saved) return;
+  solarRotationReturn = null;
+  solarRotationObservation?.exit();
+  document.body.classList.remove('solar-rotation-view');
+  for (const [object, visible] of solarRotationHiddenObjects) object.visible = visible;
+  solarRotationHiddenObjects.clear();
+  focused = null;
+  camAnim = null;
+  followHold = false;
+  camera.clearViewOffset();
+  if (saved) {
+    camera.fov = saved.fov;
+    camera.up.copy(saved.up);
+    camera.updateProjectionMatrix();
+  }
+  controls.minDistance = saved?.minDistance ?? .01;
+  controls.maxDistance = saved?.maxDistance ?? 300;
+  if (restore && saved) {
+    ({ currentId, currentHl, observationKey, focused } = saved);
+    windState.overviewActive = saved.overviewActive;
+    camera.up.copy(saved.up);
+    camera.position.copy(saved.position);
+    controls.target.copy(saved.target);
+    controls.minDistance = saved.minDistance;
+    controls.maxDistance = saved.maxDistance;
+    if (focused) {
+      const target = focusPoint();
+      if (focused.localOffset) camera.position.copy(focused.node.body.localToWorld(
+        focused.localTarget.clone().add(focused.localOffset)));
+      else camera.position.add(target.clone().sub(focused.prev));
+      controls.target.copy(target);
+      focused.prev.copy(target);
+    }
+    changeView(saved.mode, true, false, saved.overviewActive);
+    if (saved.shipVelocity && isFlightView() && !flight.anchorId) flight.velocity.copy(saved.shipVelocity);
+    setSolo(currentId);
+    if (saved.view?.enabled && saved.view.fullWidth === innerWidth && saved.view.fullHeight === innerHeight) {
+      camera.setViewOffset(saved.view.fullWidth, saved.view.fullHeight, saved.view.offsetX, saved.view.offsetY, saved.view.width, saved.view.height);
+    }
+    if (saved.overviewActive) fitWindOverview(true);
+    controls.update();
+    syncUI(currentId ? nodes[currentId].cfg : null);
+    if (saved.panelMode) openPanel(saved.panelMode);
+    const trigger = saved.focus?.isConnected ? saved.focus
+      : [...panelBody.querySelectorAll('[data-hl]')].find(button => button.dataset.hl === saved.focusHighlight);
+    (trigger ?? document.getElementById('viewport')).focus({ preventScroll: true });
+  } else {
+    currentHl = null;
+    observationKey = null;
+    setSolo(currentId);
+  }
+  invalidateScene();
+  syncWindUI();
+  setNavStates();
+}
+function failSolarRotation(error) {
+  endSolarRotation();
+  solarRotationObservation?.dispose();
+  solarRotationObservation = null;
+  showStatus(SOLAR_ROTATION_COPY.announce.failed);
+  console.warn(SOLAR_ROTATION_COPY.announce.failed, error);
+}
+function updateSolarRotation(view, dt = 0) {
+  if (!solarRotationObservation?.active) return;
+  try {
+    solarRotationObservation.update(view, { dt, quality, mobile: innerWidth <= 720 || windPointerQuery.matches,
+      width: innerWidth, height: innerHeight, pixelRatio: renderer.getPixelRatio() });
+    for (const object of solarRotationHiddenObjects.keys()) object.visible = false;
+  } catch (error) { failSolarRotation(error); }
+}
+
 function fitEnceladusObservation(preserve = false) {
   if (!enceladusObservation?.active) return;
   const pose = enceladusObservation.fit({ camera,
@@ -516,6 +802,8 @@ function setEnceladusVisibility(mode) {
 }
 
 function enterEnceladusObservation(mode) {
+  if (solarRotationObservation?.active) endSolarRotation();
+  if (venusDayObservation?.active) endVenusDayObservation(false);
   if (europaObservation?.active) endEuropaObservation();
   if (cometObservation?.active) endCometObservation();
   if (!enceladusObservation || enceladusObservation.mode === mode) return;
@@ -699,6 +987,8 @@ function restoreEuropaVisuals() {
   europaFillMaterials.clear();
 }
 function enterEuropaObservation(preset = 'europa-fissures') {
+  if (solarRotationObservation?.active) endSolarRotation();
+  if (venusDayObservation?.active) endVenusDayObservation(false);
   if (!europaObservation || europaObservation.active) return;
   if (cometObservation?.active) endCometObservation();
   if (enceladusObservation?.active) endEnceladusObservation();
@@ -876,6 +1166,8 @@ function fitMagnetosphere(preserve = false) {
 }
 
 function enterMagnetosphere() {
+  if (solarRotationObservation?.active) endSolarRotation();
+  if (venusDayObservation?.active) endVenusDayObservation(false);
   if (europaObservation?.active) endEuropaObservation();
   if (cometObservation?.active) endCometObservation();
   if (magnetosphereState.active) return;
@@ -1011,6 +1303,7 @@ const orbitLines = [];
 const hitMeshes = [];
 const labelEls = [];
 const labLayer = document.createElement('div');
+labLayer.className = 'celestial-label-layer';
 labLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;';
 document.body.appendChild(labLayer);
 
@@ -1131,7 +1424,7 @@ let cometVisuals = null;
 let cometVisualError = false;
 function updateCometVisuals(view) {
   const active = isInView(nodes.comet.body) && !cometObservation?.active
-    && !magnetosphereState.active && !enceladusObservation?.active && !europaObservation?.active;
+    && !magnetosphereState.active && !enceladusObservation?.active && !europaObservation?.active && !solarRotationObservation?.active && !venusDayObservation?.active;
   try {
     if (!cometVisuals && active && cometSystem.state.activity > .001 && !cometVisualError) {
       cometVisuals = createCometVisuals({ parent: scene, radius: COMET_CONFIG.radius, system: cometSystem });
@@ -1629,6 +1922,8 @@ function guardSaturnCamera() {
   else focused.localOffset.copy(pose.localOffset);
 }
 function refitObservationViews() {
+  if (solarRotationObservation?.active) { fitSolarRotation(true); return; }
+  if (venusDayObservation?.active) { fitVenusDayObservation(true); return; }
   if (europaObservation?.active) { europaObservation.fit(true); return; }
   if (cometObservation?.active) { fitCometObservation(true); return; }
   if (enceladusObservation?.active) fitEnceladusObservation(true);
@@ -1722,6 +2017,8 @@ function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, pr
 
 function setSolo(id) {
   invalidateScene();
+  if (solarRotationObservation?.active) return;
+  if (venusDayObservation?.active) return;
   void requestEuropaQuality();
   cometRoot.visible = !cometObservation?.active && (!id || id === 'comet' || isFlightView() || windState.overviewActive);
   if (cometObservation?.active) return;
@@ -1756,6 +2053,14 @@ function setSolo(id) {
 }
 
 function changeView(mode, immediate = false, alignFree = true, keepWindOverview = false) {
+  if (solarRotationObservation?.active) {
+    endSolarRotation(false);
+    if (mode === 4 && currentId && !isFlightView()) observeBody(nodes[currentId]);
+  }
+  if (venusDayObservation?.active) {
+    endVenusDayObservation(false);
+    if (mode === 4 && currentId && !isFlightView()) observeBody(nodes[currentId]);
+  }
   let europaSaved = null;
   if (europaObservation?.active) {
     europaSaved = endEuropaObservation(false);
@@ -1931,12 +2236,16 @@ function select(id, preset, { deferDetail = false } = {}) {
   delete statusEl.dataset.introNotice;
   const n = nodes[id];
   if (!n) return;
+  if (id === 'sun' && preset === 'solar-rotation') return enterSolarRotation();
+  if (id === 'venus' && preset === 'venus-day') return enterVenusDayObservation();
   if (id === 'europa' && EUROPA_PRESETS.includes(preset)) return enterEuropaObservation(preset);
   if (id === 'comet' && preset === 'comet-tails') return enterCometObservation();
-  if (cometObservation?.active) endCometObservation(false);
   if (id === 'enceladus' && Object.hasOwn(ENCELADUS_PRESETS, preset)) {
     return enterEnceladusObservation(ENCELADUS_PRESETS[preset]);
   }
+  if (venusDayObservation?.active) endVenusDayObservation(false);
+  if (cometObservation?.active) endCometObservation(false);
+  if (solarRotationObservation?.active) endSolarRotation(false);
   if (enceladusObservation?.active) endEnceladusObservation(false);
   if (europaObservation?.active) endEuropaObservation(false);
   if (magnetosphereState.active) endMagnetosphere(false);
@@ -2009,6 +2318,7 @@ function fitWindOverview(preserve = false) {
   invalidateScene();
 }
 function enterWindOverview() {
+  if (venusDayObservation?.active) endVenusDayObservation(false);
   return audioAction(() => {
     windState.overviewActive = true;
     if (isFlightView()) changeView(4, false, false, true);
@@ -2022,6 +2332,8 @@ function enterWindOverview() {
   }, { preferredCue: 'switch', changed: !windState.overviewActive });
 }
 function overview() {
+  if (solarRotationObservation?.active) endSolarRotation(false);
+  if (venusDayObservation?.active) endVenusDayObservation(false);
   if (europaObservation?.active) endEuropaObservation(false);
   if (cometObservation?.active) endCometObservation(false);
   if (enceladusObservation?.active) endEnceladusObservation(false);
@@ -2418,6 +2730,18 @@ function renderDetailsPanel(cfg) {
     b.onclick = () => runHighlight(cfg, h);
     hl.appendChild(b);
   }
+  if (explorationEnabled && !captureMode) {
+    for (const activity of [innerLessonActivity(cfg.id), ...innerOtherActivities.filter(item=>item.bodyId===cfg.id)].filter(Boolean)) {
+      const b = document.createElement('button');
+      b.className = 'hlbtn'; b.type = 'button'; b.dataset.innerLesson = activity.id;
+      const title = document.createElement('b'); title.textContent = activity.label;
+      const description = document.createElement('span');
+      description.textContent = activity.lesson ? '교육용 모형에서 두 기록을 비교하세요.' : '탐사 장비로 관측하고 일지에 기록하세요.';
+      b.append(title,description);
+      b.onclick = event => void openExploration({bodyId:cfg.id,activityId:activity.id},event.currentTarget);
+      hl.appendChild(b);
+    }
+  }
   if (cfg.id === 'enceladus') {
     const retry = document.createElement('button');
     retry.className = 'chip';
@@ -2465,8 +2789,10 @@ elDetails.onclick = () => {
 
 /* 观察重点 */
 function runHighlight(cfg, h) {
+  if (cfg.id === 'venus' && h.id === 'venus-day') { enterVenusDayObservation(); return; }
   if (cfg.id === 'europa' && EUROPA_PRESETS.includes(h.id)) { enterEuropaObservation(h.id); return; }
   if (h.id === 'comet-tails') { enterCometObservation(); return; }
+  if (cfg.id === 'sun' && h.id === 'solar-rotation') { enterSolarRotation(); return; }
   if (cfg.id === 'enceladus' && Object.hasOwn(ENCELADUS_PRESETS, h.id)) {
     enterEnceladusObservation(ENCELADUS_PRESETS[h.id]);
     return;
@@ -2617,6 +2943,14 @@ addEventListener('keydown', event => {
       return;
     }
   }
+  const rotationLegend = document.querySelector('#solar-rotation-observation:not([hidden]) details[open]');
+  if (rotationLegend) {
+    rotationLegend.open = false;
+    rotationLegend.querySelector('summary')?.focus();
+    return;
+  }
+  const venusLegend = document.querySelector('#venus-day-observation:not([hidden]) details[open]');
+  if (venusLegend) { venusLegend.open = false; venusLegend.querySelector('summary')?.focus(); return; }
   const cometLegend = document.querySelector('#comet-observation:not([hidden]) details[open]');
   if (cometLegend) {
     cometLegend.open = false;
@@ -2630,8 +2964,14 @@ addEventListener('keydown', event => {
   else if (europaObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
     endEuropaObservation();
   }
+  else if (venusDayObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
+    endVenusDayObservation();
+  }
   else if (cometObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
     endCometObservation();
+  }
+  else if (solarRotationObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
+    endSolarRotation();
   }
   else if (enceladusObservation?.active && !document.getElementById('kbd-help').classList.contains('show')) {
     endEnceladusObservation();
@@ -2690,8 +3030,10 @@ document.getElementById('orbitT').onclick = () => {
   switchCue();
 };
 document.getElementById('resetV').onclick = () => {
+  if (venusDayObservation?.active) { fitVenusDayObservation(); return; }
   if (europaObservation?.active) { europaObservation.fit(false); return; }
   if (cometObservation?.active) { fitCometObservation(); return; }
+  if (solarRotationObservation?.active) { fitSolarRotation(); return; }
   if (enceladusObservation?.active) { fitEnceladusObservation(); return; }
   if (windState.overviewActive) { fitWindOverview(); return; }
   if (isFlightView()) {
@@ -2882,6 +3224,7 @@ function updateCaptureLabels(view) {
 }
 
 function updateLabels(view = activeCamera()) {
+  if (venusDayObservation?.active) return;
   if (captureMode) return updateCaptureLabels(view);
   if (!shipView) flightBodies.sample(0);
   const flying = isFlightView();
@@ -2928,7 +3271,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   if (playing && spinPlaying) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
   const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
-  advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active && !cometObservation?.active && !europaObservation?.active });
+  advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active && !cometObservation?.active && !europaObservation?.active && !solarRotationObservation?.active && !venusDayObservation?.active });
   if (magnetosphereState.active && !magnetosphereState.paused) magnetosphereState.localTime += dt;
   if (windWasFading) invalidateScene();
   applySceneTime();
@@ -2978,7 +3321,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
       if (recovery === 'recovered') { shipUI.clearInput(); input = {}; }
-      if (previousTarget && !flight.targetId && !enceladusObservation?.active && !cometObservation?.active && !europaObservation?.active) {
+      if (previousTarget && !flight.targetId && !enceladusObservation?.active && !cometObservation?.active && !europaObservation?.active && !solarRotationObservation?.active && !venusDayObservation?.active) {
         currentId = null;
         currentHl = null;
         focused = null;
@@ -3010,6 +3353,8 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   updateWindVisuals(view, dt);
   updateCometVisuals(view);
   updateCometObservation(view, dt);
+  updateSolarRotation(view, dt);
+  updateVenusDayObservation(view, dt);
   updateEnceladusObservation(view, dt);
   updateEuropaObservation(view, dt);
   solarUI.update(!playing || !timeScale);
@@ -3024,7 +3369,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
     !(playing && timeScale && (orbitPlaying || spinPlaying ||
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
-  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || cometVisuals?.needsAnimation || cometObservation?.needsAnimation || europaObservation?.needsAnimation || sceneNeedsRender ||
+  if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || cometVisuals?.needsAnimation || cometObservation?.needsAnimation || solarRotationObservation?.needsAnimation || venusDayObservation?.needsAnimation || europaObservation?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
     renderFlightScene(view);
     sceneNeedsRender = !staticFreeView;
@@ -3107,6 +3452,8 @@ window.__render = () => {
   updateWindVisuals(view);
   updateCometVisuals(view);
   updateCometObservation(view);
+  updateSolarRotation(view);
+  updateVenusDayObservation(view);
   updateEnceladusObservation(view);
   updateEuropaObservation(view);
   renderFlightScene(view);
@@ -3129,6 +3476,8 @@ window.__views = {
   comet: () => select('comet'),
   cometNucleus: () => select('comet', 'comet-nucleus'),
   cometTails: () => enterCometObservation(),
+  solarRotation: (day = 0) => enterSolarRotation({ day }),
+  venusDay: (day = 0) => enterVenusDayObservation({ day }),
   enceladus: () => select('enceladus'),
   enceladusPlume: () => select('enceladus', 'enceladus-plume'),
   enceladusERing: () => select('enceladus', 'enceladus-e-ring'),
@@ -3137,7 +3486,7 @@ window.__views = {
   europaFissures: () => select('europa','europa-fissures'),
   europaHypothesis: () => select('europa','europa-hypothesis'),
   jupiter: () => select('jupiter'),
-  top: () => { if (europaObservation?.active) endEuropaObservation(false); if (cometObservation?.active) endCometObservation(false); focused = null; setSolo(null); camera.position.set(0, 30, 0.01); controls.target.set(0, 0, 0); },
+  top: () => { if (solarRotationObservation?.active) endSolarRotation(false); if (venusDayObservation?.active) endVenusDayObservation(false); if (europaObservation?.active) endEuropaObservation(false); if (cometObservation?.active) endCometObservation(false); focused = null; setSolo(null); camera.position.set(0, 30, 0.01); controls.target.set(0, 0, 0); },
 };
 for (const key of Object.keys(window.__views)) {
   const view = window.__views[key];
@@ -3160,6 +3509,7 @@ window.__dbgState = () => ({
     texture: { standard: !!enceladusTexture.standard, detail: !!enceladusTexture.detail,
       pending: enceladusTexture.pending, error: enceladusTexture.error } },
   currentId,
+  venusDay: venusDayObservation?.getState() ?? { active: false },
   europa: { ...europaObservation?.getState(), surface: europaSurface?.getState() },
   comet: { normal: { time: cometSystem.state.time, center: cometSystem.state.center.toArray(),
       velocity: cometSystem.state.velocity.toArray(), baseVelocity: cometSystem.state.baseVelocity.toArray(),
@@ -3200,7 +3550,7 @@ window.__dbgState = () => ({
   canObserve: flight?.canObserve ?? false, relativeSpeed: flight?.relativeSpeed ?? null,
   surfaceDistance: flight?.targetId ? Math.max(0, flight.position.distanceTo(flightBodies.byId.get(flight.targetId).center) - flightBodies.byId.get(flight.targetId).radius) : null,
   targets: flightBodies.list.map(body => ({ id: body.id, parentId: body.parentId, center: body.center.toArray(), radius: body.radius, velocity: body.velocity.toArray() })),
-  solar: { time: solarActivity.time, options: { ...solarActivity.options },
+  solar: { rotation: solarRotationObservation?.getState() ?? { active: false }, time: solarActivity.time, options: { ...solarActivity.options },
     regionCount: solarActivity.sample().regionCount,
     demo: solarActivity.demo ? { ...solarActivity.demo } : null,
     projectedDiameter: solarVisuals?.projectedDiameter ?? 0,
@@ -3242,6 +3592,8 @@ function renderStill(t = simOrbit) {
   updateWindVisuals(camera);
   updateCometVisuals(camera);
   updateCometObservation(camera);
+  updateSolarRotation(camera);
+  updateVenusDayObservation(camera);
   updateEnceladusObservation(camera);
   updateEuropaObservation(camera);
   solarUI.update(!playing || !timeScale);
@@ -3411,6 +3763,8 @@ if (captureMode) {
 
 windUI = createSolarWindUI({
   onToggle: () => {
+    if (solarRotationObservation?.active) endSolarRotation();
+    if (venusDayObservation?.active) endVenusDayObservation(false);
     if (europaObservation?.active) endEuropaObservation();
     if (enceladusObservation?.active) endEnceladusObservation();
     if (cometObservation?.active) endCometObservation();

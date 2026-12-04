@@ -1,0 +1,87 @@
+{
+  "url": "http://127.0.0.1:4189/",
+  "browser": "158.0.8127.0",
+  "results": {
+    "routes": {
+      "lessons": [
+        {
+          "body": "mercury",
+          "name": "수성의 하루 보기"
+        },
+        {
+          "body": "venus",
+          "name": "지구에서 본 금성의 모양 보기"
+        },
+        {
+          "body": "jupiter",
+          "name": "이오의 오로라 발자국 찾기"
+        },
+        {
+          "body": "mars",
+          "name": "푸른 노을 보기"
+        },
+        {
+          "body": "io",
+          "name": "화산 분출 보기"
+        },
+        {
+          "body": "titan",
+          "name": "메테인 빗물길 따라가기"
+        },
+        {
+          "body": "earth",
+          "name": "지구 자기장 측정하기"
+        }
+      ],
+      "ordinary": [
+        [
+          "sun",
+          "particle",
+          "wind"
+        ],
+        [
+          "moon",
+          "optical",
+          "crater"
+        ],
+        [
+          "europa",
+          "optical",
+          "fissure"
+        ],
+        [
+          "saturn",
+          "optical",
+          "ring_overview"
+        ],
+        [
+          "enceladus",
+          "optical",
+          "plume"
+        ],
+        [
+          "uranus",
+          "spectrometer",
+          "spectral"
+        ],
+        [
+          "neptune",
+          "optical",
+          "ring_overview"
+        ]
+      ],
+      "verifiedBodies": 14,
+      "emptyRecords": true,
+      "pageErrors": []
+    }
+  },
+  "failures": {
+    "native-bridge": {
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('exploration-screen').locator('.exploration-back')\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"exploration-back\" aria-label=\"일반 비행으로 돌아가기\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\n    at Object.nativeBridge (/workspace/scratch/116415fb50fd/repo/scripts/panel-ux-browser-qa.mjs:299:52)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/panel-ux-browser-qa.mjs:368:20",
+      "pageErrors": []
+    }
+  },
+  "limitations": [
+    "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+  ]
+}

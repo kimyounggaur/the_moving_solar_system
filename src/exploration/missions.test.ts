@@ -1,3 +1,4 @@
+import { makeSunRotationMeasurement,sunRotationRecordId } from './sunRotation';
 import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
 import { measure, measureIoVolcano, measureTitanRain } from './instruments';
@@ -8,6 +9,8 @@ import { isSessionObservation, listConclusions, listObservations, linkObservatio
 import { TITAN_MODEL_VERSION, TITAN_SCENARIO, TITAN_TERRAIN_ID, TITAN_CAMERA_PRESET, TITAN_COMPARE_TIME, titanRadarSamples, titanRecordId, type TitanRainMeasurement } from './titanRain';
 import { orderedTitanRecords, suggestedTitanRecords, titanRainOf } from './titanRainComparison';
 import { jupiterFootprint, jupiterRecordId, makeJupiterMeasurement, type JupiterPhase } from './jupiterMagnetic';
+import { buildVenusPhasesMeasurement, measureVenusPhases } from './venusPhases';
+import { buildPlanetDayMeasurement, measurePlanetDay, type PlanetDayFlag } from './planetDay';
 import { JOURNAL_LABELS as T } from './journal-texts';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
@@ -52,10 +55,23 @@ function jupiterObservation(phase:JupiterPhase):Observation {
   return {...record,id:jupiterRecordId(comparisonId,phase),photo:undefined,measurement,evidenceIds:[]};
 }
 
+function solarObservation(day:number):Observation {
+  const record=observation('sun','rotation','optical');
+  const measurement=makeSunRotationMeasurement('same-solar',day,'keyboard','2d')!;
+  return {...record,id:sunRotationRecordId('same-solar',measurement.sunRotation.phaseId),photo:undefined,measurement,evidenceIds:[]};
+}
 function arrokothObservation(view:'end'|'side'):Observation {
   const r=observation('saturn','ring_overview','optical');
   return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
     photo:new Blob(['photo']),measurement:{...r.measurement,kind:'education_model',scenario:'arrokoth-shape-v1',arrokoth:{view,modelVersion:'arrokoth-v1',captureMode:'webgl',axisAlignment:view==='end'?1:0,centerSeparationOverWidth:view==='end'?0:.5,frameValid:true,frameRatio:.5,margins:[.2,.2,.2,.2],cameraPosition:[3,0,0]}}};
+}
+function phaseObservation(day:number):Observation {
+  const measurement=measureVenusPhases(buildVenusPhasesMeasurement(day)!)!;
+  return {...observation('venus','day','optical'),id:'phase-'+day,measurement,photo:undefined,evidenceIds:measurement.sourceIds};
+}
+function dayObservation(body:'mercury'|'venus',day:number,flag:PlanetDayFlag='A'):Observation {
+  const measurement=measurePlanetDay(buildPlanetDayMeasurement(body,day,flag)!)!;
+  return {...observation(body,'day','optical'),id:body+'-'+flag+'-'+day,measurement,photo:undefined,evidenceIds:measurement.sourceIds};
 }
 const pairs:Record<MissionId,[Observation,Observation]>={
   'arrokoth-shape':[arrokothObservation('end'),arrokothObservation('side')],
@@ -68,6 +84,12 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'earth-pressure':[magneticObservation('mag_pressure'),magneticObservation('mag_pressure','high')],
   'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
   'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
+  'sun-rotation':[solarObservation(0),solarObservation(24.9)],
+  'venus-phases':[phaseObservation(221),phaseObservation(271)],
+  'mercury-day':[dayObservation('mercury',0),dayObservation('mercury',88)],
+  'venus-day':[dayObservation('venus',0),dayObservation('venus',117)],
+  'inner-planet-thermal':[observation('mercury','day','thermal'),observation('venus','night','thermal')],
+  'venus-heat':[observation('mercury','day','thermal'),observation('venus','night','thermal')],
 };
 
 describe('evidence before interpretation',()=>{
@@ -80,11 +102,30 @@ describe('evidence before interpretation',()=>{
       expect(validateMission(mission.id,[a,b],(mission.answer+1)%mission.options.length).ok).toBe(false);
     });
   }
+  it('validates successive Venus sunrises and rejects altered data',()=>{
+    const [a,b]=pairs['venus-day'];
+    expect(buildPlanetDayMeasurement('venus',29,'A')?.localTime).toBe('noon');
+    expect(missionEvidence('venus-day',[a,dayObservation('venus',58)]).ok).toBe(false);
+    expect(missionEvidence('venus-day',[a,{...b,measurement:{...b.measurement,planetDay:{...b.measurement.planetDay!,hourAngleDeg:243}}}]).ok).toBe(false);
+    expect(missionEvidence('venus-day',[a,{...b,measurement:{...b.measurement,planetDay:{...b.measurement.planetDay!,day:50}}}]).ok).toBe(false);
+  });
   it('requires actual ring pictures and a separately attached composition source',()=>{
     const [a,b]=pairs.rings;
     expect(missionEvidence('rings',[{...a,photo:undefined},b]).ok).toBe(false);
     expect(missionEvidence('rings',[{...a,evidenceIds:[]},{...b,evidenceIds:[]}]).ok).toBe(false);
     expect(missionEvidence('rings',[a,observation('neptune','ring_overview','optical')]).ok).toBe(false);
+  });
+  it('accepts alternative valid days and flags, and rejects mismatched or insufficient evidence',()=>{
+    expect(missionEvidence('venus-phases',[phaseObservation(221),phaseObservation(256)]).ok).toBe(true);
+    expect(missionEvidence('venus-phases',[phaseObservation(221),phaseObservation(222)]).reason).toBe(T.venusPhasesRatio);
+    expect(missionEvidence('mercury-day',[dayObservation('mercury',44,'B'),dayObservation('mercury',132,'B')]).ok).toBe(true);
+    expect(missionEvidence('mercury-day',[dayObservation('mercury',0),dayObservation('mercury',88,'B')]).reason).toBe(T.planetDayFlag);
+    for(const [id,insight,reviews] of [
+      ['venus-phases',T.venusPhasesInsight,[T.venusPhasesReviewRound,undefined,T.venusPhasesReviewSize]],
+      ['mercury-day',T.mercuryDayInsight,[T.mercuryDayReviewNoon,T.mercuryDayReviewSunset,undefined]],
+      ['venus-day',T.venusDayInsight,[undefined,T.venusDayReviewEast,T.venusDayReview243]],
+      ['venus-heat',T.venusHeatInsight,[T.venusHeatReviewDistance,undefined,T.venusHeatReviewAbsorb]],
+    ] as const){const mission=MISSIONS.find(m=>m.id===id)!;const records=pairs[id];expect(validateMission(id,records,mission.answer)).toMatchObject({ok:true,reason:T.submitted+' '+insight});reviews.forEach((review,n)=>{if(review)expect(validateMission(id,records,n)).toMatchObject({ok:false,reason:review});});}
   });
   it('compares boundary direction and identical scale in the same global field scenario',()=>{
     const [a,b]=pairs.magnetosphere;

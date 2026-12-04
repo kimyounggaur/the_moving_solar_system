@@ -1,0 +1,289 @@
+{
+  "stage": "stage3",
+  "date": "2026-12-04T14:07:50.251Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "MV-C-01": {
+      "status": "passed",
+      "evidence": {
+        "viewFov": 24
+      }
+    },
+    "MV-C-02": {
+      "status": "passed",
+      "evidence": {
+        "0": "18df8d21b51f46a8f09b719e43d425b70bf94d3fd8dfc816c4947fd707de8826",
+        "29": "73ebf6f42ba673be18dee48552cd45fdd9022bcc3e2ebf293b6e6250099d7ae7",
+        "58": "c017fa1db439d5f531bf37040dc293c41404ec3b9f88c751807d22485ce5c89b",
+        "88": "441776e10091ed615a2cb1f5c483308ca35e380aef7b5204578bbebfbd55933f",
+        "117": "5d2a85bf90d18058353acd9374ceb014c02b57c6f82f1a8aadb7798832e40669"
+      }
+    },
+    "MV-C-03": {
+      "status": "passed",
+      "evidence": {
+        "h0": 90,
+        "h1": 86.9165418671347,
+        "x0": 630.1254352083051,
+        "x1": 615.8371574538594
+      }
+    },
+    "MV-C-04": {
+      "status": "passed",
+      "evidence": [
+        "0일째 · 해돋이 · 해가 서쪽 지평선에 있습니다",
+        "29일째 · 한낮 · 해가 가장 높이 떠 있습니다",
+        "58일째 · 해넘이 · 해가 동쪽 지평선에 있습니다",
+        "88일째 · 한밤 · 해는 땅 아래에 있습니다",
+        "117일째 · 다음 해돋이 · 구름은 그동안 29바퀴를 돌았습니다"
+      ]
+    },
+    "MV-C-07": {
+      "status": "passed",
+      "evidence": [
+        {
+          "clouds": "translucent",
+          "opacity": 0.55
+        },
+        {
+          "clouds": "clear",
+          "opacity": 0
+        },
+        {
+          "clouds": "real",
+          "opacity": 1
+        }
+      ]
+    },
+    "MV-C-08": {
+      "status": "passed",
+      "evidence": {
+        "day4": 1,
+        "day117": 29.25
+      }
+    },
+    "MV-C-10": {
+      "status": "passed",
+      "evidence": {
+        "cam": [
+          0,
+          42.822,
+          88.938
+        ],
+        "tgt": [
+          0,
+          0,
+          0
+        ],
+        "hash": "f597d88a535306857f429f9a9dc33301054c1347fa679979ebc22da3777f3c57"
+      }
+    },
+    "MV-C-05": {
+      "status": "passed",
+      "evidence": {
+        "daySpeed": 12,
+        "cloudSpeed": 3.000000000000063,
+        "controlledFrameClock": true
+      }
+    },
+    "MV-C-06": {
+      "status": "passed",
+      "evidence": {
+        "end": 117,
+        "reset": 0
+      }
+    },
+    "MV-C-11": {
+      "status": "passed",
+      "evidence": [
+        {
+          "width": 1440,
+          "height": 900,
+          "diameter": 504.774375201575,
+          "x": 506.0000000000001,
+          "y": 478.00000000000045,
+          "safeRect": {
+            "left": 12,
+            "top": 68,
+            "right": 1000,
+            "bottom": 888
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "diameter": 208.03389991842005,
+          "x": 210.00000000000037,
+          "y": 302.8515624999998,
+          "safeRect": {
+            "left": 42,
+            "top": 61,
+            "right": 378,
+            "bottom": 544.703125
+          }
+        },
+        {
+          "width": 320,
+          "height": 568,
+          "diameter": 153.78564455859316,
+          "x": 174.99999999999974,
+          "y": 185.2265625,
+          "safeRect": {
+            "left": 42,
+            "top": 61,
+            "right": 308,
+            "bottom": 309.453125
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "diameter": 195.42205219068006,
+          "x": 258.00000000000034,
+          "y": 219.49999999999983,
+          "safeRect": {
+            "left": 12,
+            "top": 61,
+            "right": 504,
+            "bottom": 378
+          }
+        }
+      ]
+    },
+    "MV-C-09": {
+      "status": "passed",
+      "evidence": {
+        "button": {
+          "active": false,
+          "fov": 50
+        },
+        "Escape": {
+          "active": false,
+          "fov": 50
+        },
+        "target": {
+          "active": false,
+          "fov": 50
+        },
+        "overview": {
+          "active": false,
+          "fov": 50
+        },
+        "mode": {
+          "active": false,
+          "fov": 50
+        },
+        "other-observation": {
+          "active": false,
+          "fov": 50
+        }
+      }
+    },
+    "MV-C-15": {
+      "status": "passed",
+      "evidence": {
+        "reducedMotion": true,
+        "controls": 8,
+        "focused": "<button class=\"hlbtn\" data-hl=\"venus-day\" aria-pressed=\"false\"><b>금성의 하루</b><span>거꾸로 도는 금성에서 해가 뜨고 지는 모습과 빠르게 도는 구름을 봅니다.</span></button>"
+      }
+    },
+    "MV-C-lifecycle-20": {
+      "status": "passed",
+      "evidence": [
+        {
+          "geometries": 48,
+          "textures": 23
+        },
+        {
+          "geometries": 48,
+          "textures": 23
+        },
+        {
+          "geometries": 48,
+          "textures": 23
+        }
+      ]
+    },
+    "MV-C-12": {
+      "status": "passed",
+      "evidence": {
+        "hashes": {
+          "home": "f597d88a535306857f429f9a9dc33301054c1347fa679979ebc22da3777f3c57",
+          "moon": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+          "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+          "sun": "01d6163b571ebe6585e44dc98e50c99e03ce867e8bbd1ea84964a9697e82b1b0"
+        },
+        "comparison": {
+          "home": true,
+          "moon": true,
+          "saturn": true,
+          "sun": true
+        },
+        "repeatable": true,
+        "baseline": "stage5/baseline.json; W50 changed only Mercury/Venus surfaces in documented frames."
+      }
+    },
+    "MV-C-14": {
+      "status": "passed",
+      "evidence": {
+        "surface": {
+          "active": true,
+          "day": 0,
+          "playing": false,
+          "speed": "day",
+          "clouds": "real",
+          "hourAngleDeg": 90,
+          "localTime": "sunrise",
+          "cloudLaps": 0,
+          "opacity": 1,
+          "textures": {
+            "surface": "failed",
+            "clouds": "ready"
+          },
+          "safeRect": {
+            "left": 12,
+            "top": 68,
+            "right": 476,
+            "bottom": 588
+          }
+        },
+        "both": {
+          "active": false
+        }
+      }
+    },
+    "MV-C-13": {
+      "status": "passed",
+      "evidence": {
+        "p95": 166.6999999999989,
+        "baseline": 816.6000000000004,
+        "ratio": 0.20413911339701057,
+        "frames": 357
+      }
+    },
+    "MV-C-16": {
+      "status": "passed",
+      "evidence": {
+        "recordIds": [
+          "ffecd8a4-d503-4448-9c3b-b058f718f60b",
+          "ed7ca1ee-ec57-40e4-a658-c0cdaf2fff2e"
+        ],
+        "completed": true
+      }
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader; viewport, keyboard, and CDP touch tests do not substitute for physical mobile GPU or assistive technology."
+  ],
+  "performance": {
+    "p95": 166.6999999999989,
+    "baseline": 816.6000000000004,
+    "ratio": 0.20413911339701057,
+    "frames": 357
+  },
+  "executionNotes": [
+    "C11 isolated four viewport rerun after a concurrent software-renderer startup timeout; C12 repeated RGBA with texture stabilization.",
+    "C05/C06 use the real native animation callback with fixed browser timestamps. C13 30s wall-clock RAF on SwiftShader, concurrent host workload means indicative only."
+  ]
+}

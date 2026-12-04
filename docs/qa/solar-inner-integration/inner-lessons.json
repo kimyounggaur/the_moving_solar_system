@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "lesson": "venus-phases",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "status": "pass"
+    },
+    {
+      "lesson": "venus-phases",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "status": "pass"
+    },
+    {
+      "lesson": "mercury-day",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "status": "pass"
+    },
+    {
+      "lesson": "mercury-day",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "status": "pass"
+    },
+    {
+      "lesson": "mercury-day",
+      "entry": "native other observations",
+      "status": "pass"
+    }
+  ],
+  "errors": []
+}

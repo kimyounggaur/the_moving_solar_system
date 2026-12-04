@@ -316,8 +316,8 @@ export function createLayers(scene: Scene, onChanged?: () => void, onHypothesis?
     heatUniforms.uCenter.value.copy(center);
     heatUniforms.uSun.value.copy(outward).negate();
     const localized = body.id === 'io' || body.id === 'enceladus';
-    const base = body.id === 'io' ? .22 : body.id === 'enceladus' ? .16 : body.id === 'moon' ? .18 : .10;
-    const peak = body.id === 'io' ? .78 : body.id === 'enceladus' ? .62 : body.id === 'moon' ? .72 : .92;
+    const base = body.id === 'venus' ? .95 : body.id === 'io' ? .22 : body.id === 'enceladus' ? .16 : body.id === 'moon' ? .18 : .10;
+    const peak = body.id === 'venus' ? .95 : body.id === 'io' ? .78 : body.id === 'enceladus' ? .62 : body.id === 'moon' ? .72 : .92;
     const hotFeature = body.features.find(feature => feature.id === 'hotspot' || feature.id === 'fissure');
     const second = body.features.find(feature => feature.id === 'plume') ?? hotFeature;
     heatUniforms.uLocalized.value = localized ? 1 : 0;

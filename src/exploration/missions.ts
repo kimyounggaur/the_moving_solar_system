@@ -1,10 +1,13 @@
+import { sunRotationComparisonEvidence } from './sunRotationComparison';
 import { evidencePair } from '../kuiper-data.js';
 import { getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
 import type { Mission, MissionId, Observation } from './types';
 import { inclinationEvidence, pressureEvidence } from './earthMagneticComparison';
 import { titanComparisonEvidence, titanHasCompositionSource } from './titanRainComparison';
+import { venusPhasesEvidence, mercuryDayEvidence, venusDayEvidence, venusHeatEvidence } from './innerComparison';
 import { jupiterComparisonEvidence } from './jupiterMagneticComparison';
+import { innerPlanetThermalEvidence } from './innerPlanetThermal';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
 export type MissionVerdict = { ok: boolean; reason: string; recordIds: string[] };
@@ -72,6 +75,12 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   'arrokoth-shape': evidencePair, rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
   'jupiter-io-footprint': jupiterComparisonEvidence,
+  'sun-rotation': sunRotationComparisonEvidence,
+  'venus-phases': venusPhasesEvidence,
+  'mercury-day': mercuryDayEvidence,
+  'venus-day': venusDayEvidence,
+  'venus-heat': venusHeatEvidence,
+  'inner-planet-thermal': (a,b)=>innerPlanetThermalEvidence(a,b)?null:T.innerThermalPair,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
@@ -83,6 +92,16 @@ export function missionEvidence(id: MissionId, records: readonly Observation[]):
   else reason = conditions[id] ? conditions[id](a,b) : T.unknownMission;
   return { ok: !reason, reason: reason ?? T.valid, recordIds: reason ? [] : [a.id,b.id] };
 }
+
+const INSIGHT:Partial<Record<MissionId,string>>={
+  'venus-phases':T.venusPhasesInsight,'mercury-day':T.mercuryDayInsight,'venus-day':T.venusDayInsight,'venus-heat':T.venusHeatInsight,
+};
+const REVIEW:Partial<Record<MissionId,readonly (string|undefined)[]>>={
+  'venus-phases':[T.venusPhasesReviewRound,undefined,T.venusPhasesReviewSize],
+  'mercury-day':[T.mercuryDayReviewNoon,T.mercuryDayReviewSunset,undefined],
+  'venus-day':[undefined,T.venusDayReviewEast,T.venusDayReview243],
+  'venus-heat':[T.venusHeatReviewDistance,undefined,T.venusHeatReviewAbsorb],
+};
 
 export function validateMission(id: MissionId, records: readonly Observation[], answer: number): MissionVerdict {
   const evidence = missionEvidence(id,records);
@@ -97,5 +116,11 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
     if (answer === 0) reason = T.jupiterReviewOval;
     if (answer === 2) reason = T.jupiterReviewConnection;
   }
+  if (id === 'sun-rotation' && !correct) {
+    if(answer===0) reason=T.sunRotationReviewTogether;
+    if(answer===2) reason=T.sunRotationReviewAhead;
+  }
+  if(correct&&INSIGHT[id])reason=`${T.submitted} ${INSIGHT[id]}`;
+  if(!correct)reason=REVIEW[id]?.[answer]??reason;
   return { ...evidence, ok: correct, reason };
 }

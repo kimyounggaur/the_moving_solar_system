@@ -1,0 +1,227 @@
+{
+  "stage": "planet-day-mobile",
+  "date": "2026-12-04T14:09:57.672Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "mercury-390x844": {
+      "status": "passed",
+      "evidence": {
+        "measurements": {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "views": [
+          {
+            "id": "planet-day-orbit",
+            "rect": {
+              "x": 45,
+              "y": 110,
+              "width": 300,
+              "height": 300
+            }
+          },
+          {
+            "id": "planet-day-sky",
+            "rect": {
+              "x": 45,
+              "y": 416,
+              "width": 300,
+              "height": 110
+            }
+          }
+        ],
+        "flagKeyboardAndEscape": true,
+        "reducedMotion": true
+      }
+    },
+    "mercury-320x568": {
+      "status": "passed",
+      "evidence": {
+        "measurements": {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            320,
+            568
+          ]
+        },
+        "views": [
+          {
+            "id": "planet-day-orbit",
+            "rect": {
+              "x": 85,
+              "y": 93,
+              "width": 150,
+              "height": 150
+            }
+          },
+          {
+            "id": "planet-day-sky",
+            "rect": {
+              "x": 50,
+              "y": 249,
+              "width": 220,
+              "height": 80.65625
+            }
+          }
+        ],
+        "flagKeyboardAndEscape": true,
+        "reducedMotion": true
+      }
+    },
+    "mercury-844x390": {
+      "status": "passed",
+      "evidence": {
+        "measurements": {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        "views": [
+          {
+            "id": "planet-day-orbit",
+            "rect": {
+              "x": 10,
+              "y": 111.640625,
+              "width": 250,
+              "height": 250
+            }
+          },
+          {
+            "id": "planet-day-sky",
+            "rect": {
+              "x": 404,
+              "y": 111.640625,
+              "width": 300,
+              "height": 110
+            }
+          }
+        ],
+        "flagKeyboardAndEscape": true,
+        "reducedMotion": true
+      }
+    },
+    "venus-390x844": {
+      "status": "passed",
+      "evidence": {
+        "measurements": {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "views": [
+          {
+            "id": "planet-day-orbit",
+            "rect": {
+              "x": 45,
+              "y": 131,
+              "width": 300,
+              "height": 300
+            }
+          },
+          {
+            "id": "planet-day-sky",
+            "rect": {
+              "x": 45,
+              "y": 437,
+              "width": 300,
+              "height": 110
+            }
+          }
+        ],
+        "flagKeyboardAndEscape": true,
+        "reducedMotion": true
+      }
+    },
+    "venus-320x568": {
+      "status": "passed",
+      "evidence": {
+        "measurements": {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            320,
+            568
+          ]
+        },
+        "views": [
+          {
+            "id": "planet-day-orbit",
+            "rect": {
+              "x": 85,
+              "y": 111,
+              "width": 150,
+              "height": 150
+            }
+          },
+          {
+            "id": "planet-day-sky",
+            "rect": {
+              "x": 50,
+              "y": 267,
+              "width": 220,
+              "height": 80.65625
+            }
+          }
+        ],
+        "flagKeyboardAndEscape": true,
+        "reducedMotion": true
+      }
+    },
+    "venus-844x390": {
+      "status": "passed",
+      "evidence": {
+        "measurements": {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        "views": [
+          {
+            "id": "planet-day-orbit",
+            "rect": {
+              "x": 10,
+              "y": 111.640625,
+              "width": 250,
+              "height": 250
+            }
+          },
+          {
+            "id": "planet-day-sky",
+            "rect": {
+              "x": 404,
+              "y": 111.640625,
+              "width": 300,
+              "height": 110
+            }
+          }
+        ],
+        "flagKeyboardAndEscape": true,
+        "reducedMotion": true
+      }
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader; viewport, keyboard, and CDP touch tests do not substitute for physical mobile GPU or assistive technology."
+  ]
+}

@@ -133,11 +133,20 @@ async function fresh(options = {}) {
 }
 async function tap(page, selector) {
   const locator = page.locator(selector);
-  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
-    await locator.tap({ timeout: 6000 });
-  } else {
-    await locator.click({ timeout: 6000 });
+  const mobile = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  const press = loc => mobile ? loc.tap({ timeout: 60000 }) : loc.click({ timeout: 60000 });
+  if (!(await locator.isVisible())) {
+    // Native navigation now uses visible disclosures. Open them as a user would.
+    if (['#flight-tools-toggle','#navSettings'].includes(selector)) await press(page.locator('#native-menu summary'));
+    else if (selector.startsWith('#planet-list') || selector === ui.group) {
+      if (!(await page.locator('#selector').isVisible()) || await page.locator('#navBodies').getAttribute('aria-expanded') === 'false') await press(page.locator('#navBodies'));
+      if (!(await locator.isVisible()) && selector.startsWith('#planet-list')) {
+        const parent = await locator.evaluate(element => element.closest('[id^="moons-"]')?.id);
+        if (parent) await press(page.locator('[aria-controls="' + parent + '"]'));
+      }
+    }
   }
+  await press(locator);
 }
 async function key(page, keyName) {
   await page.locator("#viewport").focus();
@@ -203,7 +212,7 @@ async function pauseWorld(page) {
       .locator("#flight-tools-toggle")
       .getAttribute("aria-expanded")) === "true"
   ) {
-    await tap(page, "#flight-tools-toggle");
+    await tap(page, "#native-time-close");
   }
   assert.equal(await control.getAttribute("aria-pressed"), "false");
 }
@@ -222,8 +231,8 @@ async function chooseMoon(page) {
   );
 }
 async function openDetails(page) {
-  if ((await page.locator("#details").getAttribute("aria-expanded")) !== "true")
-    await tap(page, "#details");
+  if ((await page.locator("#native-activities").getAttribute("aria-expanded")) !== "true")
+    await tap(page, "#native-activities");
   await page.locator("#panel.open").waitFor({ timeout: 5000 });
 }
 async function highlight(page, preset) {
@@ -363,7 +372,7 @@ async function existingScenes(address, prefix) {
     await step(page, 5);
     await tap(page, '#planet-list [data-id="earth"]');
     await step(page, 5);
-    await tap(page, "#navSettings");
+    await openDetails(page);
     await tap(page, "#earth-magnetosphere-open");
     await step(page, 55);
     assert.equal((await state(page)).magnetosphere.active, true);

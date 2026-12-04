@@ -19,9 +19,9 @@ describe('representative observation entry', () => {
     }
     expect(ids.size).toBe(14);
   });
-  it('only recommends classroom entry for the five supported lesson targets', () => {
+  it('only recommends classroom entry for the seven supported lesson targets', () => {
     const lessons=BODIES.filter(body=>recommendedActivity(body.id)?.lesson).map(body=>body.id);
-    expect(lessons).toEqual(['earth','mars','jupiter','io','titan']);
+    expect(lessons).toEqual(['mercury','venus','earth','mars','jupiter','io','titan']);
   });
   it('keeps native-only bodies in their original viewing mode', () => {
     for(const id of ['pluto','charon','comet','unknown'])expect(recommendedActivity(id)).toBeNull();

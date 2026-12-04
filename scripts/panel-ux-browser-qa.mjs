@@ -135,6 +135,8 @@ async function routes(page) {
   await start(page);
   const names=[];
   const lessons=[
+    ['mercury','planet-day-panel','planet-day-exit'],
+    ['venus','venus-phases-panel','venus-phases-exit'],
     ['jupiter','jupiter-magnetic-panel','jupiter-exit'],
     ['mars','mars-sunset-panel','mars-sunset-exit'],
     ['io','io-volcano-panel','io-volcano-exit'],
@@ -151,7 +153,7 @@ async function routes(page) {
     names.push({body,name});
   }
   const ordinary=[
-    ['sun','particle','wind'], ['mercury','thermal','day'], ['venus','radar','radar'],
+    ['sun','particle','wind'],
     ['moon','optical','crater'], ['europa','optical','fissure'], ['saturn','optical','ring_overview'],
     ['enceladus','optical','plume'], ['uranus','spectrometer','spectral'], ['neptune','optical','ring_overview'],
   ];

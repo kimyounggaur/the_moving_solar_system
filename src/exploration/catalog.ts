@@ -6,6 +6,13 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('nssdc-earth','지구 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html','햇빛 세기(1361.0 W/m²), 반사율(0.294), 흑체 온도(254.0 K), 평균 온도(288 K). 온도 비교 카드의 지구 줄에 쓴 값이다.','physical_calculation'),
+  source('venus-nightside-glow','구름 너머로 찍힌 금성의 밤 쪽 표면','NASA / Parker Solar Probe WISPR','https://svs.gsfc.nasa.gov/14095','파커 태양 탐사선이 금성 곁을 지나며, 밤 쪽 표면이 뜨거워서 내는 희미한 빛을 구름 너머로 찍었다. 수업의 열 신호는 측정값이 아니라 모형값이다.','public_observation','2020-07-11 · 2021-02-20'),
+  source('venus-superrotation','금성 구름 꼭대기의 빠른 바람','ESA / Venus Express','https://sci.esa.int/web/venus-express/-/54065-4-super-rotation-is-speeding-up','구름 꼭대기의 대기는 약 4일 만에 금성을 한 바퀴 돈다. 화면의 구름 무늬는 그림이고, 도는 빠르기만 이 비율을 따른다.'),
+  source('nssdc-mercury','수성 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html','궤도 반지름과 이심률, 공전 주기, 자전 주기(1407.6시간), 하루의 길이(4222.6시간), 햇빛 세기, 반사율, 흑체 온도. 수업의 계산에 쓴 상수다. 모형은 자전 주기를 공전 주기의 2/3로 둔다.','physical_calculation'),
+  source('mercury-hot-poles','수성의 뜨거운 경도','NASA','https://science.nasa.gov/photojournal/cruel-summer','수성의 경도 0°와 180°는 근일점에서 번갈아 해를 정면으로 받아, 경도 90°·270°보다 햇빛을 약 2.5배 받는다. 수업의 깃발 A가 이 자리에 해당한다.'),
+  source('mercury-rotation','수성의 하루와 근일점의 해','NASA','https://science.nasa.gov/mercury/facts/','수성은 59일에 한 번 자전하고 88일에 한 번 공전하며, 해가 같은 자리로 돌아오기까지 176일이 걸린다. 낮은 430 °C, 밤은 −180 °C다. 수업의 깃발과 날짜별 값은 교육용 모형으로 계산했다.'),
+  source('nssdc-venus','금성 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html','궤도 반지름, 공전·자전 주기, 반지름, 지구에서 본 겉보기 지름(9.7~66.1″), 평균 온도(737 K), 흑체 온도(226.6 K), 표면 압력(92 bar). 수업의 계산에 쓴 상수다.','physical_calculation'),
   source('arrokoth-nh','아로코스 · 실제 탐사 자료 · 색 강조 합성','NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko','https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/','뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.','public_observation','2019-01-01'),
   source('saturn-rings','토성의 고리를 구성하는 입자','NASA / Cassini','https://science.nasa.gov/resource/translucent-rings/','분광 관측으로 고리의 주성분이 물얼음임을 확인했다. 화면의 입자 크기와 간격은 모형이다.'),
   source('earth-magnetosphere','태양풍과 지구 자기권','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양풍에 의해 태양 쪽 자기권이 압축되고 반대쪽 꼬리가 길어진다는 설명 자료. 경계 위치와 세기는 시간에 따라 변한다.'),
@@ -25,6 +32,12 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('jpl-satellites','위성의 중력상수와 평균 반지름','NASA / JPL SSD','https://ssd.jpl.nasa.gov/sats/phys_par/','달 등 위성의 GM과 평균 반지름 자료.','physical_calculation'),
   source('jpl-gm','행성의 중력상수 GM','NASA / JPL SSD','https://ssd.jpl.nasa.gov/astro_par.html','GM을 SI 단위로 환산하여 중력가속도 계산에 사용한다.','physical_calculation'),
   source('nasa-fall','진공에서의 자유낙하','NASA / Glenn','https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/motion-of-free-falling-object/','초기속도가 0인 짧은 진공 낙하의 교육 실험 조건.','physical_calculation'),
+  source('venus-day-facts','금성의 역방향 자전','NASA','https://science.nasa.gov/venus/venus-facts/','금성에서는 해가 서쪽에서 떠 동쪽으로 진다.','education_model'),
+  source('venus-day-nssdc','금성 물리 자료','NASA NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html','별 기준 역방향 자전 약 243일, 공전 약 224.7일, 태양일 116.75일.','physical_calculation'),
+  source('venus-day-clouds','금성 상층 구름 초회전','ESA Venus Express','https://sci.esa.int/web/venus-express/-/54065-4-super-rotation-is-speeding-up','상층 구름 꼭대기는 약 4일에 한 번 돈다.','public_observation'),
+  source('venus-facts','금성의 자전·공전과 모양 변화','NASA','https://science.nasa.gov/venus/venus-facts/','금성은 243일에 한 번 다른 행성과 반대 방향으로 자전하고 225일에 한 번 공전한다. 해가 서쪽에서 떠서 동쪽으로 진다. 지구에서 보면 달처럼 모양이 바뀌고 한 주기는 584일이다. 수업의 날짜별 값은 교육용 모형으로 계산했다.'),
+  source('mercury-temperature-facts','수성의 대표 평균 온도와 열 복사','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html','대표 평균 표면 온도 440 K와 거리·반사율 자료. 낮과 밤의 큰 온도차에 주의한다.','public_observation'),
+  source('earth-temperature-facts','지구의 온도와 반사율','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html','유효 복사 온도 254 K, 대표 표면 평균 288 K. 금성·수성의 평균과 비교하기 위한 자료.','public_observation'),
   source('venus-magellan','금성 표면과 레이더 조사','NASA / Magellan','https://science.nasa.gov/resource/hemispheric-view-of-venus/','금성 표면 지도 제작에 레이더가 쓰였다. 게임 단면은 실제 지도에서 얻은 고도가 아니다.','public_observation','1990–1994'),
   source('sdo-channels','태양 관측 채널','NASA / SDO','https://sdo.gsfc.nasa.gov/data/','가시광과 극자외선은 서로 다른 파장·관측 기기를 사용한다. 화면은 비교 원리를 설명하는 모형이다.'),
   source('ice-giants','천왕성·해왕성 대기와 메탄','NASA','https://science.nasa.gov/solar-system/why-uranus-and-neptune-are-different-colors/','대기의 메탄과 에어로졸이 반사 스펙트럼과 색에 영향을 준다.'),
@@ -35,6 +48,10 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('juno-uvs-lead-angle','위성 오로라 발자국과 전달 시간 연구','Hue et al. (2023) · Juno UVS','https://doi.org/10.1029/2023JA031363','주노 자외선 분광기 관측을 활용하여 이오·유로파·가니메데의 오로라 발자국 위치와 자기장 교란 전달의 선행각을 분석했다. 수업의 연결선과 교점에는 선행각을 따로 더하지 않는다.','public_observation','2023년 연구 발표'),
   source('jupiter-storm','목성 대적점과 구름띠','NASA','https://science.nasa.gov/jupiter/jupiter-facts/','대적점은 목성 대기의 거대한 폭풍이다.'),
   source('moon-facts','달 표면과 충돌구','NASA','https://science.nasa.gov/moon/','달의 충돌 지형을 설명하는 자료. 근접 에셋은 가상의 크레이터 단면이다.'),
+  source('venus-phases-facts','금성의 위상과 갈릴레이의 관측','NASA','https://science.nasa.gov/venus/venus-facts/','금성은 지구에서 초승달처럼 가늘거나 둥글게 보입니다. 관측 수치는 원 궤도 모형과 구별합니다.'),
+  source('venus-orbit-facts','금성의 물리량과 실제 겉보기 지름','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html','금성의 평균 궤도 반지름과 공전 주기, 실제 겉보기 지름 9.7–66.1초각.','physical_calculation'),
+  source('mercury-day-facts','수성의 태양일과 공전 주기','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html','공전은 약 88일, 자전 약 59일, 태양일 약 176일이며 이심률은 약 0.2056입니다.','physical_calculation'),
+  source('mercury-resonance','수성의 3:2 자전과 공전 공명','Ohio State University','https://www.astronomy.ohio-state.edu/pogge.1/Ast161/Unit6/mercury.html','수성은 두 공전 동안 세 번 자전합니다. 근일점 부근에서 태양이 잠시 역행할 수 있습니다.'),
   source('mercury-facts','수성의 낮과 밤','NASA','https://science.nasa.gov/mercury/','수성은 낮과 밤의 온도 차가 크다. 교육용 열화상은 상대 신호만 표시한다.'),
   source('neptune-facts','해왕성의 고리','NASA','https://science.nasa.gov/neptune/','해왕성의 희미한 고리와 고리 아크를 설명하는 자료.'),
   source('mars-sunset-curiosity','큐리오시티가 촬영한 게일 분화구 일몰','NASA / JPL-Caltech / MSSS','https://science.nasa.gov/resource/sunset-sequence-in-mars-gale-crater/','실제 관측 사진 · 해 가까운 하늘의 푸른빛과 일몰 연속 장면.','public_observation','2015-04-15'),
@@ -50,6 +67,8 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('titan-rain-wetting','폭풍 뒤 타이탄의 지표 젖음','NASA / JPL / Cassini','https://www.jpl.nasa.gov/images/pia12818-titanic-deluge/','적도 벨렛 지역에 폭풍이 지나간 뒤 나타난 지표 밝기의 변화를 메테인 비에 젖은 흔적으로 해석했다. 게임에서 재생되는 강수 기간과 빈도는 수업용이다.','public_observation','2010-09–2010-10'),
   source('titan-ontario-vims','온타리오 호수에서 검출한 에테인','NASA / Cassini VIMS','https://science.nasa.gov/missions/cassini/cassini-significant-events-072908-080508/','카시니의 가시광·적외선 분광기(VIMS)가 타이탄 남극 주변 온타리오 호수에서 에테인을 검출했다. 이 호수의 액체에는 메테인 등의 물질도 섞여 있다. 게임에서 관측한 합성 유역의 성분을 직접 측정한 자료는 아니다.','public_observation','2008년 검출 결과 보고'),
   source('earth-water-cycle','지구의 물 순환','NASA Earth Observatory','https://science.nasa.gov/earth/earth-observatory/the-water-cycle/','지구의 물은 증발, 응결과 구름 형성, 강수, 지표 유출 등을 거쳐 순환한다.','education_model'),
+  source('nasa-solar-rotation','위도에 따라 다른 태양 자전','NASA','https://www.nasa.gov/image-article/solar-rotation-varies-by-latitude/','적도가 더 빠르게 돌며 흑점 움직임을 추적해 이 차이를 알아냈다. 가상 표식은 교육용이다.','education_model'),
+  source('hathaway-rightmire-rotation','태양 자기 요소의 이동 1996~2010','Hathaway & Rightmire','https://arxiv.org/pdf/1010.1242','관측 평균 맞춤식 ω = 14.437 − 1.48 sin²φ − 2.99 sin⁴φ (도/일), 관측 범위 위도 약 75°까지.','public_observation','1996–2010'),
   source('solar-wind','태양풍과 하전 입자의 흐름','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양에서 방출된 플라스마의 흐름. 앱의 상대 밀도와 상대 에너지 지수는 학습 모형이다.'),
 ].map(card=>[card.id,card]));
 
@@ -81,15 +100,21 @@ export const BODIES:readonly Body[] = [
   {id:'sun',name:'태양',radius:1.5,orbit:0,period:40,color:0xffa82f,texture:'sun.webp',instruments:['optical','thermal','particle'],features:[
     f('visible','가시광 원반',[1,.1,.8],['solar_channel','visible'],['sdo-channels'],'solar_channel_comparison'),
     f('euv','극자외선 예시',[1,.1,.8],['solar_channel','euv'],['sdo-channels'],'solar_channel_comparison'),
+    f('rotation','태양 자전 비교',[0,0,1],['rotation'],['nasa-solar-rotation','hathaway-rightmire-rotation']),
     f('wind','태양풍 표본',[0,.2,1],['particle','wind'],['solar-wind'],'solar_wind_flow'),
   ]},
   {id:'mercury',name:'수성',radius:.063,orbit:3,period:24,color:0xada7a0,texture:'mercury.webp',instruments:['optical','thermal'],features:[
-    f('day','태양을 향한 면',[1,0,0],['day'],['mercury-facts']),
-    f('night','태양 반대 면',[-1,0,0],['night'],['mercury-facts']),
+    f('day','태양을 향한 면',[1,0,0],['day'],['mercury-facts','mercury-temperature-facts']),
+    f('night','태양 반대 면',[-1,0,0],['night'],['mercury-facts','mercury-temperature-facts']),
+    f('solar-day','수성의 하루',[0,0,1],['solar_day'],['mercury-day-facts','mercury-resonance']),
   ]},
-  {id:'venus',name:'금성',radius:.118,orbit:4,period:41,color:0xe0cda3,texture:'venus_atmo.webp',instruments:['optical','radar'],features:[
+  {id:'venus',name:'금성',radius:.118,orbit:4,period:41,color:0xe0cda3,texture:'venus_atmo.webp',instruments:['optical','radar','thermal'],features:[
     f('radar','구름 아래 산악 단면 A → B',[.8,.2,.6],['radar'],['venus-magellan'],'venus_radar_terrain'),
     f('radar_reverse','산악 단면 B → A',[.8,.2,.6],['radar','reverse'],['venus-magellan'],'venus_radar_terrain'),
+    f('phases','지구에서 본 금성',[0,0,1],['phases'],['venus-phases-facts','venus-orbit-facts']),
+    f('venus_day','금성의 하루',[0,0,1],['optical'],['venus-day-facts','venus-day-nssdc','venus-day-clouds']),
+    f('day','태양을 향한 면',[1,0,0],['day'],['venus-facts','nssdc-venus']),
+    f('night','태양 반대 면',[-1,0,0],['night'],['venus-facts','venus-nightside-glow','nssdc-venus']),
   ]},
   {id:'earth',name:'지구',radius:.125,orbit:5.25,period:64,color:0x3978b7,texture:'earth_day.webp',instruments:['optical','magnetometer','particle','gravity'],gm:3.98600436e14,physicalRadius:6371000,features:[
     f('day','자기권 낮 쪽',[1,0,0],['day','magnetosphere'],['earth-magnetosphere'],'earth_magnetosphere'),
