@@ -1,0 +1,677 @@
+{
+  "url": "http://127.0.0.1:4196",
+  "browser": "153.0.8010.0",
+  "timestamp": "2026-12-04T17:44:19.708Z",
+  "results": {
+    "A01": {
+      "duration": 3600,
+      "events": {
+        "first-visible": 474.30000000074506,
+        "boot-ready": 866
+      },
+      "frameBytes": [
+        256574,
+        282587,
+        275360,
+        263341
+      ],
+      "autoAudio": false
+    },
+    "A02": [
+      {
+        "delay": 800,
+        "before": 816.6999999999999,
+        "atReady": 949.9999999999999
+      },
+      {
+        "delay": 5000,
+        "before": 3600,
+        "atReady": 3600
+      },
+      {
+        "decorationFailureBeforeGameReady": true
+      }
+    ],
+    "A03": [
+      {
+        "route": "pilot",
+        "clicked": 1466.474,
+        "held": 1466.474,
+        "events": {
+          "first-visible": 204.20000000018626,
+          "boot-ready": 276.40000000037253,
+          "entry-accepted": 1746.9000000003725,
+          "destination-ready": 1781.2000000001863,
+          "interactive": 2525.9000000003725
+        }
+      },
+      {
+        "route": "survey",
+        "clicked": 1316.6080000000002,
+        "held": 1316.6080000000002,
+        "events": {
+          "first-visible": 172.1000000005588,
+          "boot-ready": 221,
+          "entry-accepted": 1542.5,
+          "destination-ready": 2075,
+          "interactive": 2302.300000000745
+        }
+      }
+    ],
+    "A04": {
+      "branchMs": 750,
+      "clock": {
+        "first-visible": 165,
+        "boot-ready": 229.80000000074506,
+        "entry-accepted": 3954.7000000001863,
+        "destination-ready": 4247.5,
+        "interactive": 4719.4000000003725
+      },
+      "elapsed": 764.7000000001863,
+      "frameGapsMs": [
+        16.699999999999818,
+        16.59999999999991,
+        16.700000000000273,
+        16.59999999999991,
+        300.0999999999999,
+        266.60000000000036,
+        16.699999999999818,
+        16.599999999999454,
+        16.700000000000728,
+        16.699999999999818,
+        16.599999999999454,
+        16.800000000000182,
+        16.600000000000364,
+        16.599999999999454,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364
+      ],
+      "targetAt60HzMs": 783.3333333333334,
+      "meets60HzWallClockTarget": true,
+      "device": "Chromium with software WebGL"
+    },
+    "A05": [
+      {
+        "width": 640,
+        "height": 360,
+        "dpr": 1,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936802,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936813,
+          "fov": 50,
+          "anchor": {
+            "x": 288.3534664312168,
+            "y": 143.83253306424774
+          },
+          "quality": "full"
+        },
+        "error": {
+          "center": 0,
+          "diameter": 1.1368683772161603e-13,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 48185,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            41560,
+            41560
+          ],
+          "radius": 123.86510802685874
+        }
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "dpr": 2,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385584,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385585,
+          "fov": 50,
+          "anchor": {
+            "x": 110.0688025914755,
+            "y": 226.9357743902575
+          },
+          "quality": "full"
+        },
+        "error": {
+          "center": 0,
+          "diameter": 1.1368683772161603e-13,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 109182,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            98248,
+            98248
+          ],
+          "radius": 195.43161488682154
+        }
+      }
+    ],
+    "A06": {
+      "target": "달",
+      "records": 0,
+      "focus": "exploration-open"
+    },
+    "A07": [
+      {
+        "cancel": false,
+        "events": {
+          "first-visible": 172.3999999994412,
+          "boot-ready": 232.59999999962747,
+          "entry-accepted": 476.09999999962747,
+          "destination-ready": 4502.299999999814,
+          "interactive": 4515
+        }
+      },
+      {
+        "cancel": true,
+        "events": {
+          "first-visible": 147.09999999962747,
+          "boot-ready": 305.09999999962747,
+          "entry-accepted": 465.79999999981374,
+          "destination-ready": 8542.199999999255,
+          "interactive": 8869.299999999814
+        }
+      }
+    ],
+    "A09": {
+      "selections": 1,
+      "publications": 1,
+      "input": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 0
+      }
+    },
+    "A10": {
+      "abandonRetainsFirstVisit": true,
+      "seenAfterEntry": true,
+      "staticDraws": 0,
+      "corruptAndDenied": true
+    },
+    "A11": {
+      "modeBefore": true,
+      "draws": 0,
+      "midplay": true,
+      "surveyFirstView": true
+    },
+    "A12": [
+      {
+        "enabled": false,
+        "volume": 30,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "enabled": true,
+        "volume": 0,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 1
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": false,
+        "dest": "#intro-exploration",
+        "cues": 1
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": true,
+        "dest": "#introGo",
+        "cues": 0
+      }
+    ],
+    "A13": [
+      {
+        "width": 320,
+        "height": 568,
+        "scale": 1,
+        "widths": [
+          320,
+          320,
+          320
+        ],
+        "boxes": [
+          [
+            19.1875,
+            285.984375,
+            300.8125,
+            388.75
+          ],
+          [
+            19.1875,
+            399.625,
+            300.8125,
+            502.390625
+          ],
+          [
+            19.1875,
+            522.390625,
+            201.453125,
+            544
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "scale": 2,
+        "widths": [
+          320,
+          320,
+          320
+        ],
+        "boxes": [
+          [
+            19.1875,
+            331.4375,
+            300.8125,
+            568.65625
+          ],
+          [
+            19.1875,
+            590.40625,
+            300.8125,
+            827.625
+          ],
+          [
+            19.1875,
+            867.625,
+            300.8125,
+            954
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scale": 1,
+        "widths": [
+          390,
+          390,
+          390
+        ],
+        "boxes": [
+          [
+            23.390625,
+            605.609375,
+            366.609375,
+            686.5625
+          ],
+          [
+            23.390625,
+            697.4375,
+            366.609375,
+            778.390625
+          ],
+          [
+            23.390625,
+            798.390625,
+            205.65625,
+            820
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scale": 2,
+        "widths": [
+          390,
+          390,
+          390
+        ],
+        "boxes": [
+          [
+            23.390625,
+            331.4375,
+            366.609375,
+            517.6875
+          ],
+          [
+            23.390625,
+            539.4375,
+            366.609375,
+            725.6875
+          ],
+          [
+            23.390625,
+            765.6875,
+            366.609375,
+            852.0625
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "scale": 1,
+        "widths": [
+          844,
+          844,
+          844
+        ],
+        "boxes": [
+          [
+            37.96875,
+            147.296875,
+            405.96875,
+            218
+          ],
+          [
+            37.96875,
+            225.1875,
+            405.96875,
+            295.890625
+          ],
+          [
+            37.96875,
+            306.28125,
+            220.234375,
+            327.890625
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "scale": 2,
+        "widths": [
+          844,
+          844,
+          844
+        ],
+        "boxes": [
+          [
+            37.96875,
+            269.265625,
+            417.765625,
+            452.296875
+          ],
+          [
+            37.96875,
+            466.6875,
+            417.765625,
+            649.71875
+          ],
+          [
+            37.96875,
+            670.515625,
+            402.6875,
+            713.703125
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scale": 1,
+        "widths": [
+          1280,
+          1280,
+          1280
+        ],
+        "boxes": [
+          [
+            71.671875,
+            323.3125,
+            439.671875,
+            404.265625
+          ],
+          [
+            71.671875,
+            415.140625,
+            439.671875,
+            496.09375
+          ],
+          [
+            71.671875,
+            516.09375,
+            253.9375,
+            537.703125
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scale": 2,
+        "widths": [
+          1280,
+          1280,
+          1280
+        ],
+        "boxes": [
+          [
+            71.671875,
+            347.6875,
+            532.46875,
+            551.21875
+          ],
+          [
+            71.671875,
+            572.96875,
+            532.46875,
+            776.5
+          ],
+          [
+            71.671875,
+            816.5,
+            436.390625,
+            859.6875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      }
+    ],
+    "A14": {
+      "rotation": [
+        640,
+        360,
+        360,
+        640
+      ],
+      "publication": 1,
+      "emulatedHiddenMs": 10000,
+      "commonBefore": 749.9739999999999,
+      "after": 749.9739999999999
+    },
+    "A15": {
+      "captures": [
+        "?capture",
+        "?t=12"
+      ],
+      "disabled": "not run; set QA_DISABLED_URL to a separately built disabled-feature app"
+    },
+    "A16": [
+      "texture+poster",
+      "shader",
+      "renderer"
+    ],
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 286360,
+      "notePreserved": true
+    },
+    "A18": {
+      "stationarySamples": [
+        117,
+        117
+      ],
+      "idleMs": 2200,
+      "assets": [
+        {
+          "file": "/assets/intro/lunar-horizon.webp",
+          "transfer": 47898,
+          "body": 47598
+        },
+        {
+          "file": "/assets/system/tex/moon.webp",
+          "transfer": 654726,
+          "body": 654426
+        }
+      ]
+    }
+  },
+  "failures": {
+    "A08": "locator.waitFor: Timeout 35000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"exploration-screen\"][data-ready=\"true\"]') to be visible\u001b[22m\n\n    at screenReady (/workspace/scratch/116415fb50fd/repo/scripts/intro-browser-qa.mjs:36:93)\n    at cases.A08 (/workspace/scratch/116415fb50fd/repo/scripts/intro-browser-qa.mjs:319:13)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/intro-browser-qa.mjs:519:20"
+  },
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ],
+  "runs": {
+    "handoff": {
+      "sections": [
+        "A05"
+      ],
+      "timestamp": "2026-12-04T17:41:04.794Z",
+      "exitCode": 0
+    },
+    "remaining": {
+      "sections": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+      ],
+      "timestamp": "2026-12-04T17:44:19.708Z",
+      "exitCode": 1
+    }
+  },
+  "summary": {
+    "passed": 17,
+    "failed": 1,
+    "total": 18,
+    "disabledBuildSubcase": "not run (the standard script treats QA_DISABLED_URL as optional)"
+  },
+  "A08Diagnostic": {
+    "note": "Original A08 remains failed. This diagnostic ran the identical simulated first import/mount/static cases; only the import retry inspection was shortened to 2s to record request count, warnings and actual state. It does not override original 35s timeout.",
+    "timestamp": "2026-12-04T17:49:02.374Z",
+    "browser": "153.0.8010.0",
+    "subcases": [
+      {
+        "problem": "import",
+        "attempts": 1,
+        "records": 0,
+        "retrySucceeded": false,
+        "diagnostic": {
+          "hostHidden": true,
+          "buttonDisabled": false,
+          "status": "탐사 장비를 준비하지 못했습니다. 다시 시도해 주세요.",
+          "ready": false
+        },
+        "warnings": [
+          "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+          "Failed to load resource: net::ERR_FAILED",
+          "달 관측 화면을 준비하지 못했습니다. TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:4196/assets/mount-DLQBLTNZ.js",
+          "탐사 장비 준비 실패 TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:4196/assets/mount-DLQBLTNZ.js"
+        ]
+      },
+      {
+        "problem": "mount",
+        "attempts": 1,
+        "records": 0,
+        "retrySucceeded": true,
+        "warnings": [
+          "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+          "달 관측 화면을 준비하지 못했습니다. Error: QA simulated mount failure\n    at Xj (http://127.0.0.1:4196/assets/mount-DLQBLTNZ.js:47:76768)\n    at ma (http://127.0.0.1:4196/assets/app-QsOzOC-y.js:4882:40794)"
+        ]
+      },
+      {
+        "problem": "static",
+        "attempts": 0,
+        "records": 0,
+        "retrySucceeded": true,
+        "warnings": [
+          "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+        ]
+      }
+    ],
+    "originalBaselineComparison": "Same A08 screenReady timeout also reproduced on untouched W00 main (8c50527). See ../baseline/intro-a08-report.json.",
+    "conclusion": "First module fetch was aborted; retry still failed with same dynamic-import URL and no new route attempt (attempts=1). Simulated module mount exception and WebGL fallback both completed recovery. This predates W20; no unrelated integration/product change made."
+  }
+}

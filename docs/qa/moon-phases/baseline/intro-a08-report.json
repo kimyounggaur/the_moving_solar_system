@@ -1,0 +1,22 @@
+{
+  "revision": "8c50527d81a5cb1f3317c91704cfdf692df3a948",
+  "build": "Original unmodified main production build in detached immutable worktree /tmp/moon-baseline",
+  "script": "scripts/intro-browser-qa.mjs",
+  "scriptGitBlob": "6fe3ff16ba6517b5d411b74828a9b6d54f64d4f8",
+  "sha256Unmodified": "5da14effb87d134cdd4ecb996967abf35311c500ca8a8328b77be4c1785c275c",
+  "sections": "A08",
+  "exitCode": 1,
+  "report": {
+    "url": "http://127.0.0.1:4221",
+    "browser": "153.0.8010.0",
+    "timestamp": "2026-12-04T17:47:37.760Z",
+    "results": {},
+    "failures": {
+      "A08": "locator.waitFor: Timeout 35000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"exploration-screen\"][data-ready=\"true\"]') to be visible\u001b[22m\n\n    at screenReady (/tmp/moon-baseline/scripts/intro-browser-qa.mjs:36:93)\n    at cases.A08 (/tmp/moon-baseline/scripts/intro-browser-qa.mjs:319:13)\n    at async file:///tmp/moon-baseline/scripts/intro-browser-qa.mjs:519:20"
+    },
+    "limitations": [
+      "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+    ]
+  },
+  "assessment": "The baseline failed on the simulated import failure's second entry (screenReady, line 319), exactly as stage2. A08-import.png and A08-failure.png are the only generated images; mount and static subcases were not reached. Both runs timed out after the original 35000ms threshold. Baseline app uses the same unmodified dynamic import path; failure caching may be involved but is not established by the test. This failure predates Moon phases and native Moon rotation changes."
+}
