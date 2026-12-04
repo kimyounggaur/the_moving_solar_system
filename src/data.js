@@ -269,5 +269,5 @@ export const MOONS_MINOR = [
 ];
 
 export const TILTS = { venus: 3, earth: 23.4, mars: 25, jupiter: 3, saturn: 27, uranus: 82, neptune: 28 };
-export const SPIN_T = { mercury: 24, venus: -30, earth: 10, mars: 10.5, jupiter: 4, saturn: 4.4, uranus: -6, neptune: 5.6, moon: 9, sun: 60 };
+export const SPIN_T = { mercury: 24, venus: -30, earth: 10, mars: 10.5, jupiter: 4, saturn: 4.4, uranus: -6, neptune: 5.6, sun: 60 };
 export const ORBIT_T = { mercury: 10, venus: 15, earth: 20, mars: 25, jupiter: 60, saturn: 80, uranus: 96, neptune: 110, moon: 9 };
