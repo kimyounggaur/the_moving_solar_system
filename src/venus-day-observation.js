@@ -1,284 +1,423 @@
 import * as THREE from 'three';
 import { applyNeptuneViewOffset } from './neptune-camera.js';
-import { get } from './textures.js';
-import { VENUS_DAY, VENUS_DAY_PRESETS, advanceVenusDay, clampVenusDay, sampleVenusDay } from './planetary-day.js';
+import { solarDayDays, planetDaySample, VENUS_CLOUD_LAP_DAYS } from './inner-planets.js';
 
-const RADIUS = 1.35;
-const LIGHT = new THREE.Vector3(1, 0, 0);
-const DEFAULT_DIRECTION = new THREE.Vector3(.34, .14, -1).normalize();
-const ORIGIN = new THREE.Vector3();
-const markerPoint = new THREE.Vector3();
-const vertexShader = `
-  varying vec2 vUv;
-  varying vec3 vWorldNormal;
-  void main() {
-    vUv = uv;
-    vWorldNormal = normalize(mat3(modelMatrix) * normal);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-  }
-`;
-const fragmentShader = `
-  uniform sampler2D map;
-  uniform bool hasMap;
-  uniform bool clouds;
-  uniform vec3 lightDir;
-  uniform float cloudOpacity;
-  varying vec2 vUv;
-  varying vec3 vWorldNormal;
-  void main() {
-    vec3 normal = normalize(vWorldNormal);
-    float day = smoothstep(-.08, .24, dot(normal, lightDir));
-    float diffuse = max(.0, dot(normal, lightDir));
-    vec3 col = hasMap ? texture2D(map, vUv).rgb : vec3(.62, .37, .16);
-    float alpha = clouds ? cloudOpacity * (.38 + .62 * clamp(dot(col, vec3(.2126,.7152,.0722)), 0., 1.)) : 1.;
-    if (clouds) col = mix(col, vec3(.91,.72,.45), .28);
-    col *= .13 + day * (.38 + .5 * diffuse);
-    gl_FragColor = vec4(col, alpha);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
-function makeMaterial(clouds = false) {
-  return new THREE.ShaderMaterial({
-    uniforms: { map: { value: null }, hasMap: { value: false }, clouds: { value: clouds },
-      lightDir: { value: LIGHT }, cloudOpacity: { value: .62 } },
-    vertexShader, fragmentShader, transparent: clouds, depthWrite: !clouds,
-  });
+export const VENUS_DAY = Object.freeze({
+  model: 'venus-day-observation-v1',
+  endDay: 117, steps: Object.freeze([0, 29, 58, 88, 117]),
+  speeds: Object.freeze({ day: 4, clouds: 1 }),
+  flagLatitudeDeg: 30, flagLongitudeDeg: 90,
+  orbitRadius: 4, cloudScale: 1.02,
+  cloudOpacity: Object.freeze({ translucent: 0.55, clear: 0, real: 1 }),
+  camera: Object.freeze({ fovDeg: 24, elevationDeg: 50, azimuthDeg: 25, discFraction: 0.62 }),
+});
+
+export const VENUS_DAY_TEXT = Object.freeze({
+  title: '금성의 하루',
+  steps: Object.freeze(['해돋이', '한낮', '해넘이', '한밤', '다음 해돋이']),
+  stepsLabel: '하루의 장면',
+  play: '하루 재생', pause: '일시정지', replay: '처음부터 재생',
+  exit: '관측 종료', exitLabel: '금성 관측 종료',
+  time: '날짜', timeLabel: '금성의 날짜',
+  speedButton: '구름 보기', speedDay: '1초 = 4일', speedClouds: '1초 = 1일',
+  clouds: Object.freeze({ translucent: '구름: 반투명', clear: '구름: 걷기', real: '구름: 실제처럼' }),
+  countDay: day => '날짜 ' + Math.round(day) + '일',
+  countClouds: laps => '구름 ' + laps.toFixed(1) + '바퀴',
+  sunArrow: '해 쪽',
+  stripLabel: '깃발에서 본 해의 자리', stripEast: '동', stripWest: '서',
+  legend: '범례', legendLabel: '금성 관측 범례와 설명',
+  legendLines: Object.freeze([
+    '흰 깃발은 북위 30°의 한 지점입니다.',
+    '금색 화살표는 해가 있는 쪽입니다.',
+    '고리는 구름에 붙인 표식입니다. 표면보다 훨씬 빨리 돕니다.',
+    '금성은 다른 행성과 반대 방향으로 243일에 한 번 자전합니다. 그래서 해가 서쪽에서 떠서 동쪽으로 집니다.',
+    '해돋이에서 다음 해돋이까지는 약 117일입니다.',
+    '구름 꼭대기의 대기는 약 4일 만에 한 바퀴 돕니다. 화면의 구름 무늬는 그림이고, 도는 빠르기만 이 비율을 따릅니다.',
+    "기록과 미션은 탐사 수업의 '금성의 하루 보기'에서 합니다.",
+  ]),
+  modelNote: '학습용 모형 · 구름을 반투명하게 그렸습니다. 실제 금성은 구름에 완전히 덮여 있습니다.',
+  textureSurfaceFailed: '표면 지도를 불러오지 못했습니다. 구름만 보여 줍니다.',
+  textureFailed: '금성 관측을 준비하지 못했습니다. 다시 열어 주세요.',
+  entered: '금성의 하루 관측을 시작합니다. 0일째 해돋이입니다.',
+  ended: '117일째. 다음 해돋이입니다. 해가 다시 서쪽에서 뜹니다. 구름은 그동안 29바퀴를 돌았습니다.',
+  speedAnnouncement: Object.freeze({ clouds: '구름 보기. 1초에 1일씩 흐릅니다.', day: '하루 보기. 1초에 4일씩 흐릅니다.' }),
+  cloudAnnouncement: Object.freeze({
+    translucent: '구름을 반투명하게 했습니다.',
+    clear: '구름을 걷었습니다. 표면 지도가 보입니다.',
+    real: '구름을 실제처럼 덮었습니다. 표면이 보이지 않습니다.',
+  }),
+});
+
+const RADIUS = .11875;
+const CENTER = new THREE.Vector3(VENUS_DAY.orbitRadius, 0, 0);
+const LIGHT = new THREE.Vector3(-1, 0, 0);
+const elevation = THREE.MathUtils.degToRad(VENUS_DAY.camera.elevationDeg);
+const azimuth = THREE.MathUtils.degToRad(VENUS_DAY.camera.azimuthDeg);
+const DEFAULT_DIRECTION = new THREE.Vector3(-Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation),
+  Math.cos(azimuth) * Math.cos(elevation));
+const TAU = Math.PI * 2;
+const CLAMP_DAY = day => THREE.MathUtils.clamp(Number.isFinite(day) ? day : 0, 0, VENUS_DAY.endDay);
+
+export function venusDayAngles(day) {
+  const surface = -TAU * day / solarDayDays('venus');
+  return { surface, clouds: surface - TAU * day / VENUS_CLOUD_LAP_DAYS };
 }
 
-/** Perspective fit for one sphere in the available area, independent of flight scale. */
-export function fitVenusDayView({ camera, safeRect, width, height, radius = RADIUS, direction = DEFAULT_DIRECTION }) {
+export function venusDayStatus(day) {
+  const sample = planetDaySample('venus', day, VENUS_DAY.flagLongitudeDeg);
+  const rounded = Math.round(day);
+  const description = {
+    sunrise: '해가 서쪽 지평선에 있습니다',
+    noon: '해가 가장 높이 떠 있습니다',
+    sunset: '해가 동쪽 지평선에 있습니다',
+    midnight: '해는 땅 아래에 있습니다',
+    night: '해는 땅 아래에 있습니다',
+    day: sample.sunSide === 'west' ? '해가 서쪽 하늘에서 올라갑니다' : '해가 동쪽 하늘로 내려갑니다',
+  }[sample.localTime];
+  const names = { sunrise: '해돋이', noon: '한낮', sunset: '해넘이', midnight: '한밤', night: '밤', day: '낮' };
+  const ended = day >= VENUS_DAY.endDay;
+  const text = ended
+    ? '117일째 · 다음 해돋이 · 구름은 그동안 29바퀴를 돌았습니다'
+    : rounded + '일째 · ' + names[sample.localTime] + ' · ' + description;
+  return { text, spoken: ended ? VENUS_DAY_TEXT.ended : text,
+    localTime: sample.localTime, sunSide: sample.sunSide, cloudLaps: sample.cloudLaps };
+}
+
+export function advanceVenusDay(state, dt) {
+  if (!state.playing || !Number.isFinite(dt) || dt <= 0) return { ...state, ended: false };
+  const next = state.day + dt * VENUS_DAY.speeds[state.speed];
+  const ended = next >= VENUS_DAY.endDay - 1e-9;
+  return { ...state, day: ended ? VENUS_DAY.endDay : next, playing: !ended, ended };
+}
+
+export function nextVenusDayClouds(mode) {
+  return ({ translucent: 'clear', clear: 'real', real: 'translucent' })[mode] ?? 'translucent';
+}
+
+/** Fit the observation globe in the available CSS-pixel rectangle. */
+export function fitVenusDayView({ camera, center = CENTER, radius = RADIUS, safeRect,
+  width, height, preservePosition = false, previousTarget = center }) {
+  if (!(width > 0) || !(height > 0) || !(radius > 0)) throw new Error('Invalid Venus view dimensions');
   const rect = applyNeptuneViewOffset(camera, safeRect, width, height);
-  const tangent = Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV() / 2));
-  const screenAngle = Math.atan(.87 * tangent * Math.min(camera.aspect * (rect.right - rect.left) / width,
-    (rect.bottom - rect.top) / height));
-  const distance = radius * 1.13 / Math.sin(screenAngle);
-  return { position: direction.clone().normalize().multiplyScalar(distance), target: ORIGIN.clone(),
-    minDistance: radius * 1.3, maxDistance: Math.max(distance * 2.5, radius * 8), safeRect: rect };
+  const shortSide = Math.min(rect.right - rect.left, rect.bottom - rect.top);
+  const tanA = VENUS_DAY.camera.discFraction * Math.tan(THREE.MathUtils.degToRad(VENUS_DAY.camera.fovDeg / 2))
+    * shortSide / height;
+  const distance = radius * VENUS_DAY.cloudScale / Math.sin(Math.atan(tanA));
+  const direction = preservePosition
+    ? (preservePosition.isVector3 ? preservePosition : camera.position).clone().sub(previousTarget) : DEFAULT_DIRECTION.clone();
+  if (direction.lengthSq() < 1e-12) direction.copy(DEFAULT_DIRECTION);
+  return { position: direction.normalize().multiplyScalar(distance).add(center), target: center.clone(),
+    minDistance: radius * 1.6, maxDistance: radius * 40, safeRect: rect };
 }
-const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
-const visibleRect = (selector) => {
+
+const visibleRect = selector => {
   const el = document.querySelector(selector);
   if (!el || el.hidden || getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden') return null;
   const rect = el.getBoundingClientRect();
   return rect.width && rect.height ? rect : null;
 };
-export function createVenusDayObservation({ scene, onExit, onChange = () => {} }) {
+const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
+
+function makeSprite(kind, pixelSize) {
+  const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Cannot create Venus marker');
+  if (kind === 'flag') {
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#665d55'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(27, 90); ctx.lineTo(27, 18); ctx.lineTo(108, 39);
+    ctx.lineTo(27, 64); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (kind === 'cloud') {
+    ctx.strokeStyle = '#fff2ba'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.arc(64, 64, 40, 0, TAU); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#ffe29d'; ctx.font = '600 47px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(VENUS_DAY_TEXT.sunArrow, 64, 64);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false,
+    depthWrite: false, toneMapped: false }));
+  sprite.renderOrder = 10;
+  sprite.userData.pixelSize = pixelSize;
+  return sprite;
+}
+
+function makeObservationScene() {
   const group = new THREE.Group();
   group.name = 'venus-day-observation-scene';
-  group.visible = false;
-  scene.add(group);
-  const surfaceMaterial = makeMaterial();
-  const cloudsMaterial = makeMaterial(true);
-  const geometry = new THREE.SphereGeometry(RADIUS, 64, 48);
-  const surface = new THREE.Mesh(geometry, surfaceMaterial);
-  const clouds = new THREE.Mesh(geometry, cloudsMaterial);
-  clouds.scale.setScalar(1.035);
+  group.position.copy(CENTER);
+  const surface = new THREE.Mesh(new THREE.SphereGeometry(RADIUS, 64, 48),
+    new THREE.MeshStandardMaterial({ color: 0xb8793a, roughness: .92, metalness: 0 }));
+  surface.name = 'venus-day-surface';
+  const clouds = new THREE.Mesh(new THREE.SphereGeometry(RADIUS * VENUS_DAY.cloudScale, 64, 48),
+    new THREE.MeshStandardMaterial({ color: 0xd9bd84, transparent: true, opacity: .55, depthWrite: false, roughness: .9 }));
+  clouds.name = 'venus-day-clouds';
   clouds.renderOrder = 2;
-  const surfaceGroup = new THREE.Group();
-  surfaceGroup.add(surface);
-  const marker = new THREE.Group();
-  marker.position.set(0, 0, -RADIUS * 1.035);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .16, 8),
-    new THREE.MeshBasicMaterial({ color: '#fff1a3', toneMapped: false }));
-  pole.rotation.x = Math.PI / 2;
-  pole.position.z = -.08;
-  marker.add(pole);
-  const flagGeo = new THREE.BufferGeometry();
-  flagGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.14, 0, 0, -.045, .16, .015, -.14], 3));
-  const flag = new THREE.Mesh(flagGeo, new THREE.MeshBasicMaterial({ color: '#ffee75', side: THREE.DoubleSide, toneMapped: false }));
-  marker.add(flag);
-  surfaceGroup.add(marker);
-  group.add(surfaceGroup, clouds);
+  const latitude = THREE.MathUtils.degToRad(VENUS_DAY.flagLatitudeDeg);
+  const normal = new THREE.Vector3(0, Math.sin(latitude), Math.cos(latitude));
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(RADIUS * .012, RADIUS * .012, RADIUS * .18, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  pole.name = 'venus-day-flag-pole';
+  pole.position.copy(normal).multiplyScalar(RADIUS * 1.09);
+  pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+  const flag = makeSprite('flag', 22);
+  flag.name = 'venus-day-flag-head';
+  flag.position.copy(normal).multiplyScalar(RADIUS * 1.2);
+  surface.add(pole, flag);
+  const cloudMarker = makeSprite('cloud', 14);
+  cloudMarker.name = 'venus-day-cloud-marker';
+  cloudMarker.position.set(0, 0, RADIUS * VENUS_DAY.cloudScale);
+  clouds.add(cloudMarker);
+  const arrow = new THREE.ArrowHelper(LIGHT, LIGHT.clone().multiplyScalar(RADIUS * 1.5),
+    RADIUS * .5, 0xf4c86c, RADIUS * .16, RADIUS * .09);
+  arrow.name = 'venus-day-sun-arrow';
+  arrow.line.geometry = arrow.line.geometry.clone();
+  arrow.cone.geometry = arrow.cone.geometry.clone();
+  const label = makeSprite('sun', 44);
+  label.position.copy(LIGHT).multiplyScalar(RADIUS * 1.9);
+  label.position.y += RADIUS * .2;
+  group.add(surface, clouds, arrow, label);
+  return { group, surface, clouds, flag, cloudMarker, arrow, label };
+}
 
-  let active = false, paused = true, day = 0, cloudMode = false, disposed = false;
-  let safeRect = null, loaded = false, loadState = 'idle';
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const ui = document.createElement('section');
-  ui.id = 'venus-day-observation';
-  ui.hidden = true;
-  ui.setAttribute('aria-labelledby', 'venus-day-title');
-  ui.innerHTML = `<div class="venus-day-head"><strong id="venus-day-title">금성의 하루</strong><button id="venus-day-exit" aria-label="금성의 하루 관측 종료">관측 종료</button></div>
-    <div class="venus-day-stats"><div><small>지난 날수</small><output id="venus-day-date"></output></div><div><small>구름 회전 수</small><output id="venus-day-cloud-laps"></output></div><div><small>재생 속도</small><output id="venus-day-speed"></output></div></div>
-    <div class="venus-day-horizon" aria-label="깃발에서 본 하늘"><svg viewBox="0 0 260 62" role="img" aria-labelledby="venus-day-sky-title">
-      <title id="venus-day-sky-title">깃발에서 본 하늘: 서쪽에서 동쪽으로 이동하는 태양</title>
-      <rect width="260" height="47" fill="#25233b"/><path d="M20 46 Q130 -26 240 46" stroke="#d9a87a" stroke-dasharray="4 4" fill="none" opacity=".65"/>
-      <rect y="47" width="260" height="15" fill="#40372d"/><path d="M0 47H260" stroke="#eccd9f" stroke-width="1"/>
-      <circle id="venus-day-horizon-sun" cx="20" cy="46" r="6" fill="#ffd16e" stroke="#fff3bb"/>
-      <text x="6" y="58" fill="#faead1" font-size="10">서쪽</text><text x="254" y="58" text-anchor="end" fill="#faead1" font-size="10">동쪽</text>
-      <text id="venus-day-horizon-label" x="130" y="57" text-anchor="middle" fill="#fff2ce" font-size="10"></text>
-    </svg></div>
-    <div class="venus-day-presets" role="group" aria-label="하루 시점">${VENUS_DAY_PRESETS.map(p => `<button data-venus-preset="${p.id}" type="button">${p.label}</button>`).join('')}</div>
-    <div class="venus-day-controls"><button type="button" id="venus-day-play">하루 재생</button><button type="button" id="venus-day-cloud" aria-pressed="false">구름 보기</button>
-      <button type="button" id="venus-day-minus" aria-label="하루 전으로">−1일</button><button type="button" id="venus-day-plus" aria-label="하루 뒤로">+1일</button></div>
-    <label class="venus-day-slider"><span>0일</span><input id="venus-day-slider" type="range" min="0" max="${VENUS_DAY.solarDays}" step=".05" aria-label="지난 날수"><span>116.75일</span></label>
-    <p class="venus-day-summary">해는 서쪽에서 뜨고 동쪽으로 집니다. 낮·밤은 각각 약 58일입니다.</p>
-    <details><summary>모형 범례와 출처</summary><p>별 기준 자전은 역방향으로 약 243일, 공전은 약 225일입니다. 하루(해 기준)는 116.75일입니다. 구름 꼭대기는 약 4일 만에 한 바퀴 돌며 표면보다 빠릅니다. 실제 구름은 표면을 가리지만 여기서는 설명을 위해 반투명합니다. 크기와 시간은 학습용으로 조정했습니다.</p>
-      <p class="venus-day-attribution">표면·구름 지도: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> · CC BY 4.0(저장소 출처 표기). <a href="https://science.nasa.gov/venus/venus-facts/" target="_blank" rel="noopener noreferrer">NASA 금성 자료</a> · <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html" target="_blank" rel="noopener noreferrer">NSSDC</a> · <a href="https://sci.esa.int/web/venus-express/-/54065-4-super-rotation-is-speeding-up" target="_blank" rel="noopener noreferrer">ESA 구름 관측</a></p></details>
-    <p id="venus-day-status" role="status" aria-live="polite"></p>`;
-  document.getElementById('ui').appendChild(ui);
-  const q = selector => ui.querySelector(selector);
-  const slider = q('#venus-day-slider');
-  const play = q('#venus-day-play');
-  const cloudButton = q('#venus-day-cloud');
-  const horizonSun = q('#venus-day-horizon-sun');
-  const horizonLabel = q('#venus-day-horizon-label');
-  const status = q('#venus-day-status');
-  const presets = [...ui.querySelectorAll('[data-venus-preset]')];
-  const pin = document.createElement('span');
-  pin.className = 'venus-day-pin';
-  pin.textContent = '적도 깃발';
-  pin.hidden = true;
-  document.getElementById('ui').append(pin);
-  const lightPin = document.createElement('span');
-  lightPin.className = 'venus-day-light';
-  lightPin.textContent = '☀ 태양 방향';
-  lightPin.hidden = true;
-  document.getElementById('ui').append(lightPin);
+function disposeObservationScene(objects) {
+  const geometries = new Set(), materials = new Set(), spriteMaps = new Set();
+  objects.group.traverse(object => {
+    if (object.geometry) geometries.add(object.geometry);
+    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+      if (!material) continue;
+      materials.add(material);
+      if (object.isSprite && material.map) spriteMaps.add(material.map);
+    }
+  });
+  objects.group.removeFromParent();
+  // Sprite geometry is shared by three.js; dispose only the geometry we own.
+  geometries.delete(objects.flag.geometry);
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+  for (const map of spriteMaps) map.dispose();
+}
 
-  function loadTextures() {
-    if (loaded || loadState === 'loading') return;
-    loadState = 'loading';
-    Promise.all([get('venus', 'standard'), get('venus_atmo', 'standard')]).then(([surfaceMap, cloudMap]) => {
-      if (disposed) return;
-      surfaceMaterial.uniforms.map.value = surfaceMap;
-      surfaceMaterial.uniforms.hasMap.value = true;
-      cloudsMaterial.uniforms.map.value = cloudMap;
-      cloudsMaterial.uniforms.hasMap.value = true;
-      loaded = true; loadState = 'ready';
-      if (active) onChange(false);
-    }).catch(() => {
-      if (disposed) return;
-      loadState = 'fallback';
-      if (active) setText(status, '표면 지도를 불러오지 못했습니다. 기본 색 모형으로 표시합니다.');
-      if (active) onChange(false);
-    });
+export function createVenusDayObservation({ scene, loadTexture, reduceMotion = false, onExit, onResize = () => {}, onError = () => {} }) {
+  let objects = null, ui = null, safeRect = null, active = false, disposed = false, generation = 0;
+  let state = { day: 0, playing: false, speed: 'day', ended: false };
+  let cloudMode = 'translucent';
+  let surfaceFailed = false;
+  let textureState = { surface: 'idle', clouds: 'idle' };
+  let textureMaps = {};
+  let motion = null;
+  const t = VENUS_DAY_TEXT;
+  const previousTarget = CENTER.clone();
+  const worldPoint = new THREE.Vector3(), radial = new THREE.Vector3(), toCamera = new THREE.Vector3();
+
+  function announce(value) {
+    if (ui) setText(ui.querySelector('.venus-day-announcement'), value);
+  }
+  function requestTextures() {
+    const request = ++generation;
+    for (const [key, id, mesh] of [['surface', 'venus', objects.surface], ['clouds', 'venus_atmo', objects.clouds]]) {
+      if (textureMaps[key]) { mesh.material.map = textureMaps[key]; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true; continue; }
+      textureState[key] = 'loading';
+      Promise.resolve().then(() => loadTexture(id)).then(map => {
+        if (disposed || !active || generation !== request) return;
+        textureMaps[key] = map;
+        textureState[key] = 'ready';
+        mesh.material.map = map;
+        mesh.material.color.set(0xffffff);
+        mesh.material.needsUpdate = true;
+        onResize(false);
+      }).catch(error => {
+        if (disposed || !active || generation !== request) return;
+        textureState[key] = 'failed';
+        if (key === 'clouds') { exit(); onError(error); return; }
+        surfaceFailed = true; cloudMode = 'real'; sync();
+        announce(t.textureSurfaceFailed); onResize(false);
+      });
+    }
   }
   function sync() {
-    const sample = sampleVenusDay(day);
-    surfaceGroup.rotation.y = sample.surfaceRotation;
-    clouds.rotation.y = sample.cloudRotation;
-    cloudsMaterial.uniforms.cloudOpacity.value = cloudMode ? .88 : .62;
-    slider.value = String(day);
-    slider.setAttribute('aria-valuetext', `${day.toFixed(2)}일째`);
-    setText(q('#venus-day-date'), `${day.toFixed(2)}일`);
-    setText(q('#venus-day-cloud-laps'), `${sample.cloudLaps.toFixed(1)}바퀴`);
-    setText(q('#venus-day-speed'), cloudMode ? '1초 = 1일' : '1초 = 4일');
-    setText(play, paused ? '하루 재생' : '일시정지');
-    play.setAttribute('aria-pressed', String(!paused));
-    cloudButton.setAttribute('aria-pressed', String(cloudMode));
-    for (const button of presets) {
-      const preset = VENUS_DAY_PRESETS.find(p => p.id === button.dataset.venusPreset);
-      button.setAttribute('aria-pressed', String(Math.abs(day - preset.day) < .025));
+    if (!objects) return;
+    const angles = venusDayAngles(state.day);
+    objects.surface.rotation.y = angles.surface;
+    objects.clouds.rotation.y = angles.clouds;
+    objects.clouds.material.opacity = VENUS_DAY.cloudOpacity[cloudMode];
+    objects.clouds.visible = cloudMode !== 'clear';
+    if (!ui) return;
+    const q = selector => ui.querySelector(selector);
+    const status = venusDayStatus(state.day);
+    setText(q('#venus-day-status'), surfaceFailed ? t.textureSurfaceFailed : status.text);
+    const slider = q('#venus-day-time');
+    slider.value = String(state.day); slider.setAttribute('aria-valuetext', status.text);
+    setText(q('#venus-day-count-day'), t.countDay(state.day));
+    setText(q('#venus-day-count-clouds'), t.countClouds(status.cloudLaps));
+    setText(q('#venus-day-count-speed'), state.speed === 'day' ? t.speedDay : t.speedClouds);
+    const play = q('#venus-day-play');
+    setText(play, state.playing ? t.pause : state.day === VENUS_DAY.endDay ? t.replay : t.play);
+    play.setAttribute('aria-pressed', String(state.playing));
+    play.hidden = !!(motion?.matches ?? reduceMotion);
+    q('#venus-day-speed').setAttribute('aria-pressed', String(state.speed === 'clouds'));
+    const cloudButton = q('#venus-day-clouds');
+    cloudButton.disabled = surfaceFailed; setText(cloudButton, t.clouds[cloudMode]);
+    for (const button of ui.querySelectorAll('[data-venus-day-step]')) {
+      button.setAttribute('aria-pressed', String(Math.abs(state.day - Number(button.dataset.venusDayStep)) < 1e-9));
     }
-    horizonSun.setAttribute('visibility', sample.sunlight || sample.fraction === 1 ? 'visible' : 'hidden');
-    const progress = sample.fraction === 1 ? 0 : sample.fraction * 2;
-    horizonSun.setAttribute('cx', String(20 + 220 * progress));
-    horizonSun.setAttribute('cy', String(46 - Math.max(0, sample.sunElevation) / 90 * 36));
-    setText(horizonLabel, sample.fraction === 0 || sample.fraction === 1 ? '해돋이'
-      : Math.abs(sample.fraction - .5) < 1e-6 ? '해넘이'
-      : sample.sunlight ? '낮' : '밤');
+    const sample = planetDaySample('venus', state.day, VENUS_DAY.flagLongitudeDeg);
+    const H = THREE.MathUtils.degToRad(sample.hourAngleDeg);
+    const night = sample.localTime === 'night' || sample.localTime === 'midnight';
+    const sun = q('#venus-day-strip-sun');
+    sun.setAttribute('cx', String(150 + 120 * Math.sin(H)));
+    sun.setAttribute('cy', String(58 - (night ? 8 : 44) * Math.cos(H)));
+    sun.setAttribute('opacity', night ? '.35' : '1');
+    sun.setAttribute('r', night ? '3' : '6');
+    if (night) sun.removeAttribute('clip-path');
+    else sun.setAttribute('clip-path', 'url(#venus-day-sky-clip)');
+    q('.venus-day-strip').setAttribute('aria-label', t.stripLabel + ' · ' + status.text);
   }
-  function seek(nextDay, announce = true) {
-    day = clampVenusDay(nextDay);
-    paused = true;
+  function seek(nextDay, shouldAnnounce = true) {
+    state = { ...state, day: CLAMP_DAY(nextDay), playing: false, ended: false };
     sync();
-    if (announce) setText(status, `${day.toFixed(1)}일째 · 구름 ${sampleVenusDay(day).cloudLaps.toFixed(1)}바퀴`);
-    onChange(false);
+    if (shouldAnnounce) announce(venusDayStatus(state.day).text);
+    onResize(false);
   }
-  for (const button of presets) button.onclick = () => seek(VENUS_DAY_PRESETS.find(p => p.id === button.dataset.venusPreset).day);
-  slider.oninput = () => seek(Number(slider.value), false);
-  q('#venus-day-minus').onclick = () => seek(day - 1);
-  q('#venus-day-plus').onclick = () => seek(day + 1);
-  q('#venus-day-exit').onclick = onExit;
-  play.onclick = () => {
-    if (paused && day >= VENUS_DAY.solarDays) day = 0;
-    paused = !paused;
-    sync(); onChange(false);
-  };
-  cloudButton.onclick = () => {
-    cloudMode = !cloudMode;
-    sync(); onChange(false);
-  };
-  ui.querySelector('details').addEventListener('toggle', () => onChange(true));
   function motionChanged(event) {
-    if (active && event.matches) { paused = true; sync(); onChange(false); }
+    if (!active) return;
+    if (event.matches) state.playing = false;
+    sync(); onResize(true);
   }
-  motion.addEventListener('change', motionChanged);
+
+  function createUI() {
+    ui = document.createElement('section');
+    ui.id = 'venus-day-observation'; ui.hidden = true;
+    ui.setAttribute('aria-labelledby', 'venus-day-title');
+    ui.innerHTML = `<div class="venus-day-title-row">
+      <strong id="venus-day-title">${t.title}</strong><span id="venus-day-status"></span></div>
+      <div class="venus-day-steps" role="group" aria-label="${t.stepsLabel}">
+        ${VENUS_DAY.steps.map((day, i) => `<button type="button" data-venus-day-step="${day}">${t.steps[i]}</button>`).join('')}
+        <button type="button" id="venus-day-play" aria-pressed="false" data-testid="venus-day-play">${t.play}</button>
+        <button type="button" id="venus-day-exit" aria-label="${t.exitLabel}">${t.exit}</button></div>
+      <div class="venus-day-time-row"><label for="venus-day-time">${t.time}</label>
+        <input id="venus-day-time" type="range" min="0" max="117" step=".25" aria-label="${t.timeLabel}"/>
+        <button type="button" id="venus-day-speed" aria-pressed="false">${t.speedButton}</button>
+        <button type="button" id="venus-day-clouds">${t.clouds.translucent}</button>
+        <details class="venus-day-explanation"><summary aria-label="${t.legendLabel}">${t.legend}</summary><ol>${t.legendLines.map(line => '<li>' + line + '</li>').join('')}</ol>
+          <p class="venus-day-attribution"><a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> · CC BY 4.0 · 크기 조정 및 WebP 변환. <a href="https://science.nasa.gov/venus/venus-facts/" target="_blank" rel="noopener noreferrer">NASA 금성</a>, <a href="https://sci.esa.int/web/venus-express/-/54065-4-super-rotation-is-speeding-up" target="_blank" rel="noopener noreferrer">ESA 구름 관측</a></p>
+        </details></div>
+      <svg class="venus-day-strip" viewBox="0 0 300 70" role="img" aria-label="${t.stripLabel}">
+        <defs><clipPath id="venus-day-sky-clip"><rect width="300" height="58"/></clipPath></defs><rect width="300" height="58" fill="#242738"/><path d="M30 58 Q150 -30 270 58" stroke="#b99b70" stroke-dasharray="4 4" fill="none"/>
+        <rect y="58" width="300" height="12" fill="#4b3b32"/><path d="M30 58H270" stroke="#f2ddad"/>
+        <circle id="venus-day-strip-sun" r="6" fill="#ffda7d" stroke="#fff2b8"/>
+        <text x="18" y="68" text-anchor="middle" fill="#f4e9d8" font-size="10">${t.stripEast}</text><text x="282" y="68" text-anchor="middle" fill="#f4e9d8" font-size="10">${t.stripWest}</text>
+      </svg>
+      <p class="venus-day-counts"><span id="venus-day-count-day"></span> · <span id="venus-day-count-clouds"></span> · <span id="venus-day-count-speed"></span></p>
+      <p class="venus-day-model-note">${t.modelNote}</p>
+      <p class="venus-day-announcement" role="status" aria-live="polite"></p>`;
+    document.getElementById('ui').append(ui);
+    const q = selector => ui.querySelector(selector);
+    for (const button of ui.querySelectorAll('[data-venus-day-step]')) button.onclick = () => seek(Number(button.dataset.venusDayStep));
+    q('#venus-day-time').oninput = event => seek(Number(event.target.value), false);
+    q('#venus-day-exit').onclick = onExit;
+    q('#venus-day-play').onclick = () => {
+      if (motion?.matches ?? reduceMotion) return;
+      if (!state.playing && state.day === VENUS_DAY.endDay) state.day = 0;
+      state.playing = !state.playing; state.ended = false;
+      sync(); onResize(false);
+    };
+    q('#venus-day-speed').onclick = () => {
+      state.speed = state.speed === 'day' ? 'clouds' : 'day';
+      sync(); announce(t.speedAnnouncement[state.speed]); onResize(false);
+    };
+    q('#venus-day-clouds').onclick = () => {
+      if (surfaceFailed) return;
+      cloudMode = nextVenusDayClouds(cloudMode);
+      sync(); announce(t.cloudAnnouncement[cloudMode]); onResize(false);
+    };
+    q('details').addEventListener('toggle', () => { if (active) onResize(true); });
+    motion = matchMedia('(prefers-reduced-motion: reduce)');
+    motion.addEventListener('change', motionChanged);
+  }
 
   function layout(width, height) {
-    const top = Math.max(12, (visibleRect('.topbar')?.bottom ?? 0) + 8);
     const margin = 12;
-    if (width <= 720 && height > 460) {
-      ui.style.left = `${margin}px`; ui.style.right = `${margin}px`; ui.style.top = 'auto'; ui.style.bottom = `${margin}px`;
-      ui.style.width = 'auto'; ui.style.maxHeight = `${height * .55}px`;
-      return { left: margin, right: width - margin, top, bottom: Math.max(top + 45, ui.getBoundingClientRect().top - 8) };
+    const top = Math.max(margin, (visibleRect('.topbar')?.bottom ?? 0) + 8,
+      (visibleRect('#selector:not(.hidden)')?.bottom ?? 0) + 8);
+    if (width <= 720) {
+      ui.style.cssText = 'left:12px;right:12px;bottom:12px;top:auto;width:auto;max-height:' + height * .42 + 'px';
+      ui.classList.remove('compact-legend', 'compact-note', 'compact-strip');
+      const maxHeight = height * .42;
+      if (ui.scrollHeight > maxHeight) ui.classList.add('compact-legend');
+      if (ui.scrollHeight > maxHeight) ui.classList.add('compact-note');
+      if (ui.scrollHeight > maxHeight) ui.classList.add('compact-strip');
+      // Reserve room for the world-space Sun arrow at the left of the fitted sphere.
+      return { left: margin + 30, right: width - margin, top, bottom: Math.max(top + 45, ui.getBoundingClientRect().top - 8) };
     }
-    // Compact landscape and desktop reserve a column beside the globe.
     const rail = visibleRect('#native-rail');
     const right = Math.min(width - margin, rail?.left > width / 2 ? rail.left - 8 : width - margin);
-    const panelWidth = Math.min(width <= 900 ? 320 : 370, Math.max(210, width * .38));
-    ui.style.right = `${width - right}px`; ui.style.left = 'auto'; ui.style.top = `${top}px`; ui.style.bottom = 'auto';
-    ui.style.width = `${panelWidth}px`; ui.style.maxHeight = `${Math.max(120, height - top - margin)}px`;
+    ui.classList.remove('compact-legend', 'compact-note', 'compact-strip');
+    const panelWidth = Math.min(width <= 900 ? 320 : 420, Math.max(250, width * .38));
+    ui.style.cssText = 'left:auto;bottom:auto;right:' + (width - right) + 'px;top:' + top
+      + 'px;width:' + panelWidth + 'px;max-height:' + Math.max(100, height - top - margin) + 'px';
     return { left: margin, right: Math.max(margin + 44, ui.getBoundingClientRect().left - 8),
       top, bottom: height - margin };
   }
   function fit(camera, { width = innerWidth, height = innerHeight, preserve = false } = {}) {
     const rect = layout(width, height);
-    const direction = preserve && camera.position.lengthSq() > 0 ? camera.position : DEFAULT_DIRECTION;
-    const pose = fitVenusDayView({ camera, safeRect: rect, width, height, direction });
-    safeRect = pose.safeRect;
+    const pose = fitVenusDayView({ camera, center: CENTER, radius: RADIUS, safeRect: rect, width, height,
+      preservePosition: preserve, previousTarget });
+    safeRect = pose.safeRect; previousTarget.copy(pose.target);
     return pose;
   }
-  function update(camera, { dt = 0, width = innerWidth, height = innerHeight } = {}) {
-    if (!active || disposed) return;
-    if (!paused) {
-      day = advanceVenusDay(day, dt, cloudMode);
-      if (day >= VENUS_DAY.solarDays) {
-        paused = true;
-        setText(status, '다음 해돋이 · 116.75일, 구름 약 29바퀴를 돌았습니다.');
-      }
+  function update(view, { dt = 0, height = innerHeight } = {}) {
+    if (!active || disposed || !objects) return;
+    if (state.playing) {
+      state = advanceVenusDay(state, dt);
+      if (state.ended) announce(t.ended);
       sync();
     }
-    group.updateMatrixWorld(true);
-    marker.getWorldPosition(markerPoint);
-    const visible = markerPoint.dot(camera.position.clone().sub(markerPoint)) >= 0;
-    markerPoint.project(camera);
-    const x = (markerPoint.x + 1) * width / 2, y = (1 - markerPoint.y) * height / 2;
-    pin.hidden = !visible || !safeRect || x < safeRect.left + 25 || x > safeRect.right - 25 ||
-      y < safeRect.top + 12 || y > safeRect.bottom - 12 || markerPoint.z < -1 || markerPoint.z > 1;
-    if (!pin.hidden) { pin.style.left = `${x}px`; pin.style.top = `${y}px`; }
-    if (safeRect) {
-      lightPin.hidden = false;
-      const lightScreen = LIGHT.clone().multiplyScalar(RADIUS * 1.25).project(camera);
-      const originScreen = ORIGIN.clone().project(camera);
-      const left = lightScreen.x <= originScreen.x;
-      lightPin.style.left = `${left ? safeRect.left + 4 : safeRect.right - 4}px`;
-      lightPin.style.top = `${safeRect.top + (width <= 720 && !left ? 48 : 4)}px`;
-      lightPin.style.transform = left ? 'none' : 'translateX(-100%)';
-      setText(lightPin, left ? '← ☀ 태양 방향' : '태양 방향 ☀ →');
+    objects.group.updateMatrixWorld(true);
+    for (const sprite of [objects.flag, objects.cloudMarker, objects.label]) {
+      sprite.getWorldPosition(worldPoint);
+      const distance = worldPoint.distanceTo(view.position);
+      const worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(view.getEffectiveFOV() / 2)) * distance;
+      sprite.scale.setScalar(sprite.userData.pixelSize * worldHeight / height);
+      if (sprite !== objects.label) {
+        radial.copy(worldPoint).sub(CENTER).normalize();
+        toCamera.copy(view.position).sub(worldPoint).normalize();
+        sprite.material.opacity = .35 + .65 * THREE.MathUtils.smoothstep(radial.dot(toCamera), -.1, .1);
+      }
     }
   }
-  function enter({ day: nextDay = 0 } = {}) {
+  function enter({ day = 0 } = {}) {
     if (disposed) throw new Error('Venus day observation disposed');
-    active = true; paused = true; cloudMode = false;
-    day = clampVenusDay(nextDay); group.visible = true; ui.hidden = false;
-    sync(); loadTextures();
-    setText(status, '금성의 해돋이에서 출발합니다. 해는 서쪽에서 뜹니다.');
+    if (!objects) { objects = makeObservationScene(); scene.add(objects.group); }
+    if (!ui) createUI();
+    active = true; objects.group.visible = true; ui.hidden = false;
+    state = { day: CLAMP_DAY(day), playing: false, speed: 'day', ended: false };
+    surfaceFailed = false; cloudMode = 'translucent'; sync();
+    announce(day === 0 ? t.entered : venusDayStatus(state.day).spoken);
+    requestTextures();
   }
   function exit() {
-    active = false; paused = true; ui.hidden = true; pin.hidden = true; lightPin.hidden = true;
-    group.visible = false; safeRect = null;
+    active = false; state.playing = false; generation++;
+    if (objects) objects.group.visible = false;
+    if (ui) { ui.hidden = true; ui.querySelector('details').open = false; }
+    safeRect = null;
   }
   function dispose() {
     if (disposed) return;
     exit(); disposed = true;
-    geometry.dispose(); surfaceMaterial.dispose(); cloudsMaterial.dispose(); pole.geometry.dispose(); pole.material.dispose();
-    flagGeo.dispose(); flag.material.dispose();
-    group.removeFromParent(); ui.remove(); pin.remove(); lightPin.remove();
-    motion.removeEventListener('change', motionChanged);
+    if (objects) disposeObservationScene(objects);
+    if (ui) ui.remove();
+    motion?.removeEventListener('change', motionChanged);
   }
-  return { group, enter, exit, dispose, fit, update, seek, focus: () => q('#venus-day-exit').focus({ preventScroll: true }),
-    get active() { return active; }, get needsAnimation() { return active && !paused; },
-    getState: () => ({ ...sampleVenusDay(day), active, paused, cloudMode, safeRect, loadState }) };
+  return { enter, exit, fit, update, seek, dispose,
+    focus: () => ui?.querySelector((motion?.matches ?? reduceMotion) ? '[data-venus-day-step="0"]' : '#venus-day-play')?.focus({ preventScroll: true }),
+    get group() { return objects?.group; },
+    get active() { return active; }, get needsAnimation() { return active && state.playing; },
+    getState: () => {
+      const sample = planetDaySample('venus', state.day, VENUS_DAY.flagLongitudeDeg);
+      return { active, day: state.day, playing: state.playing, speed: state.speed, clouds: cloudMode,
+        hourAngleDeg: sample.hourAngleDeg, localTime: sample.localTime, cloudLaps: sample.cloudLaps,
+        opacity: VENUS_DAY.cloudOpacity[cloudMode], textures: { ...textureState }, safeRect };
+    },
+  };
 }

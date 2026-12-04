@@ -1,6 +1,6 @@
 import type { InstrumentId } from './types';
 
-export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic' | 'sunRotation' | 'venusPhases' | 'mercuryDay' | 'venusDay';
+export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic' | 'sunRotation' | 'venusPhases' | 'planetDay';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -10,12 +10,12 @@ export interface ObservationActivity {
   lesson?: ClassroomId;
 }
 
-export const VENUS_DAY_ACTIVITY:ObservationActivity={id:'venus-day',bodyId:'venus',label:'금성의 하루 관측',instrument:'optical',featureId:'venus_day',lesson:'venusDay'};
+export const VENUS_DAY_ACTIVITY:ObservationActivity={id:'venus-day',bodyId:'venus',label:'금성의 하루 보기',instrument:'optical',featureId:'day',lesson:'planetDay'};
 
 const activities: readonly Omit<ObservationActivity, 'id'>[] = [
   {bodyId:'sun',label:'태양풍 입자 측정하기',instrument:'particle',featureId:'wind'},
-  {bodyId:'mercury',label:'낮과 밤의 열 신호 비교하기',instrument:'thermal',featureId:'day'},
-  {bodyId:'venus',label:'구름 아래 산악 단면 보기',instrument:'radar',featureId:'radar'},
+  {bodyId:'mercury',label:'수성의 하루 보기',instrument:'optical',featureId:'day',lesson:'planetDay'},
+  {bodyId:'venus',label:'지구에서 본 금성의 모양 보기',instrument:'optical',featureId:'day',lesson:'venusPhases'},
   {bodyId:'earth',label:'지구 자기장 측정하기',instrument:'magnetometer',featureId:'mag_equator',lesson:'earth'},
   {bodyId:'moon',label:'충돌구 촬영하기',instrument:'optical',featureId:'crater'},
   {bodyId:'mars',label:'푸른 노을 보기',instrument:'optical',featureId:'spectral',lesson:'marsSunset'},
@@ -37,12 +37,17 @@ export function recommendedActivity(bodyId: string): ObservationActivity | null 
 
 export const SUN_ROTATION_ACTIVITY: ObservationActivity = {id:'sun-rotation',bodyId:'sun',label:'태양 자전 관측',instrument:'optical',featureId:'rotation',lesson:'sunRotation'};
 export const innerLessonActivities: readonly ObservationActivity[] = [
-  {id:'venus-phases',bodyId:'venus',label:'지구에서 본 금성',instrument:'optical',featureId:'phases',lesson:'venusPhases'},
-  {id:'mercury-day',bodyId:'mercury',label:'수성의 하루',instrument:'optical',featureId:'solar-day',lesson:'mercuryDay'},
+  {id:'venus-phases',bodyId:'venus',label:'지구에서 본 금성의 모양 보기',instrument:'optical',featureId:'day',lesson:'venusPhases'},
+  {id:'mercury-day',bodyId:'mercury',label:'수성의 하루 보기',instrument:'optical',featureId:'day',lesson:'planetDay'},
 ];
 export function innerLessonActivity(bodyId:string) {
   return innerLessonActivities.find(item=>item.bodyId===bodyId)??null;
 }
+export const innerOtherActivities:readonly ObservationActivity[]=[
+  VENUS_DAY_ACTIVITY,
+  {id:'mercury-thermal',bodyId:'mercury',label:'낮과 밤의 열 신호 비교하기',instrument:'thermal',featureId:'day'},
+  {id:'venus-radar',bodyId:'venus',label:'구름 아래 산악 단면 보기',instrument:'radar',featureId:'radar'},
+];
 export function findInnerLessonActivity(bodyId:string,id?:string) {
-  return innerLessonActivities.find(item=>item.bodyId===bodyId&&item.id===id)??null;
+  return [...innerLessonActivities,...innerOtherActivities].find(item=>item.bodyId===bodyId&&item.id===id)??null;
 }

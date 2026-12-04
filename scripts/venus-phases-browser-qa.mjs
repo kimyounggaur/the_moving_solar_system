@@ -1,0 +1,29 @@
+// MV-A-01–12 browser acceptance; the date slider and journal use public controls.
+import {earthViewSample} from '../src/inner-planets.js';
+import {openQA,sizes,assert,get,attr,num,near,within,ready,waitUntil,enterNative,enterExploration,rangeValue,layout,tabTrap,record,pickPair,submitPair,timedReplay} from './mercury-venus-qa-helpers.mjs';
+const qa=await openQA('stage1'),{check}=qa;
+const id=part=>'venus-phases-'+part;
+const day=(p,n)=>get(p,id('step-'+n)).click();
+const panelOf=p=>get(p,id('panel'));
+const waitDay=(panel,n)=>waitUntil(async()=>Number(await attr(panel,'day'))===n&&(await attr(panel,'playing'))!=='true',35000);
+try{
+ if(process.env.QA_LAYOUT_ONLY!=='1'){
+ let ctx;
+ await check('MV-A-01',async()=>{ctx=await qa.page({reducedMotion:'no-preference'});const panel=await enterNative(ctx.p,'venus',id('panel'));await within(panel,'day',0);return {date:0};});
+ if(ctx){const {p}=ctx,panel=panelOf(p);
+  await check('MV-A-02',async()=>{await day(p,0);return await timedReplay(p,get(p,id('play')),panel,221,22100);});
+  await check('MV-A-03',async()=>{await day(p,221);near(await num(panel,'diameter'),24.1,.051);near(await num(panel,'lit'),.50,.008);near(Math.abs(await num(panel,'elongation')),46.3,.051);await within(panel,'apparition','evening');return {diameter:await num(panel,'diameter'),lit:await num(panel,'lit'),elongation:await num(panel,'elongation')};});
+  await check('MV-A-04',async()=>{const slider=get(p,id('day'));await slider.press('End');await within(panel,'day',584);await slider.press('ArrowLeft');await within(panel,'day',583);await slider.press('PageDown');await within(panel,'day',573);return {sequence:[584,583,573]};});
+  await check('MV-A-05',async()=>{await day(p,256);near(await num(panel,'diameter'),39,.051);await day(p,292);await within(panel,'apparition','hidden');assert.match(await panel.innerText(),/해에 가까워 보이지 않아요/);assert.equal(await get(p,id('record')).isDisabled(),true);return {phase256:39,hidden292:true};});
+  await check('MV-A-06',async()=>{await day(p,256);const s=earthViewSample('venus',256),r=s.diameterArcsec,angle=s.phaseAngleDeg;const rx=r*Math.abs(Math.cos(angle*Math.PI/180)),sweep=angle<90?1:0;const expected=`M 0 ${-r} A ${r} ${r} 0 0 1 0 ${r} A ${rx} ${r} 0 0 ${sweep} 0 ${-r} Z`;const path=get(p,id('lit'));const actual=await path.getAttribute('d');assert.equal(actual,expected);return {path:actual,radius:r};});
+  await check('MV-A-07',async()=>{await day(p,363);await within(panel,'apparition','morning');const transforms=await get(p,id('lit')).evaluate(el=>{const a=[];for(let n=el;n&&n.tagName!=='svg';n=n.parentElement)a.push(n.getAttribute('transform'));return a;});assert.ok(transforms.some(t=>t?.includes('scale(-1')),'Morning disk did not flip');return {transforms};});
+  let rec221,rec271,rec230;
+  await check('MV-A-08',async()=>{await day(p,221);rec221=await record(p,get(p,id('record')),r=>r.measurement?.venusPhases?.day===221);assert.ok(await get(p,id('record')).isDisabled());assert.equal(rec221.measurement.kind,'education_model');assert.equal(rec221.measurement.venusPhases.modelVersion,'inner-planets-v1');return {id:rec221.id,data:rec221.measurement.venusPhases};});
+  await check('MV-A-09',async()=>{assert.ok(rec221);await rangeValue(get(p,id('day')),230);rec230=await record(p,get(p,id('record')),r=>r.measurement?.venusPhases?.day===230);await rangeValue(get(p,id('day')),271);rec271=await record(p,get(p,id('record')),r=>r.measurement?.venusPhases?.day===271);await qa.shot(p,'phase-271');await get(p,id('mission')).click();const journal=get(p,'journal-dialog');await ready(journal);await pickPair(journal,rec221,rec230);assert.match(await journal.locator('.journal-verdict').innerText(),/1\.5|크기|가까운/);assert.ok(await get(journal,'mission-submit').isDisabled());await pickPair(journal,rec221,rec271);const cards=journal.getByTestId('venus-phase-card');assert.equal(await cards.count(),2);const result=await submitPair(p,journal,'venus-phases');await qa.shot(p,'mission');return {recordIds:result.recordIds,completed:result.completed};});
+  await ctx.context.close();ctx=null;
+ }
+ await check('MV-A-10',async()=>{const {p,context}=await qa.page();try{const panel=await enterExploration(p,'venus',id('panel'));await get(p,id('planet')).click();await day(p,36);await within(panel,'planet','mercury');near(Math.abs(await num(panel,'elongation')),22.8,.051);assert.ok(await get(p,id('record')).isDisabled());return {planet:'mercury',day:36};}finally{await context.close();}});
+ await check('MV-A-11',async()=>{const {p,context}=await qa.page({width:390,height:844});try{const panel=await enterExploration(p,'venus',id('panel'));assert.equal(await get(p,id('play')).count(),0);await get(p,id('next')).click();await within(panel,'day',221);return {reduced:true};}finally{await context.close();}});
+ }
+ await check('MV-A-12',async()=>{const results=[];for(const group of [[[1440,900]],[[390,844],[320,568],[844,390]]]){const [width,height]=group[0],{p,context}=await qa.page({width,height});try{let panel=await enterExploration(p,'venus',id('panel'));for(const [w,h] of group){if(w!==width||h!==height){await p.setViewportSize({width:w,height:h});await get(p,'recommend-observation').click();panel=panelOf(p);await ready(panel);}await panel.evaluate(el=>{el.scrollTop=0;for(const node of el.querySelectorAll('*'))if(node.scrollTop)node.scrollTop=0;});results.push(await layout(p,panel,[id('orbit'),id('telescope')]));await tabTrap(p,panel);await panel.evaluate(el=>{el.scrollTop=0;for(const node of el.querySelectorAll('*'))if(node.scrollTop)node.scrollTop=0;});await qa.shot(p,`phase-${w}x${h}`);await p.keyboard.press('Escape');await panel.waitFor({state:'hidden'});await waitUntil(()=>get(p,'recommend-observation').evaluate(e=>e===document.activeElement),5000);}}finally{await context.close();}}return results;});
+}finally{await qa.finish();}

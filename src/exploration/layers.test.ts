@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AnimationClip, ArrowHelper, Group, Line, LineDashedMaterial, Mesh, MeshBasicMaterial, Points, Scene, SphereGeometry, Vector3, VectorKeyframeTrack } from 'three';
+import { AnimationClip, ArrowHelper, Group, Line, LineDashedMaterial, Mesh, MeshBasicMaterial, Points, Scene, SphereGeometry, ShaderMaterial, Texture, TextureLoader, Vector3, VectorKeyframeTrack } from 'three';
 import { BODY_BY_ID } from './catalog';
 import { dipoleField, dropTime } from './instruments';
 import { earthBoundary, earthMagneticSite } from './earthMagnetic';
@@ -31,6 +31,23 @@ function model(name: string) {
 async function flush() { await Promise.resolve(); await Promise.resolve(); }
 
 describe('3D observation layer ownership', () => {
+  it('applies identical Venus temperature uniforms on both sides while retaining Mercury contrast', () => {
+    const original = vi.spyOn(TextureLoader.prototype,'load').mockReturnValue(new Texture());
+    const scene=new Scene();
+    const layers=createLayers(scene);
+    try{
+      const shell=scene.getObjectByName('thermal_relative_signal_model') as Mesh<SphereGeometry,ShaderMaterial>;
+      for(const site of ['day','night']){
+        layers.update(BODY_BY_ID.venus,sample('venus',site),'thermal',defaults);
+        expect(shell.visible).toBe(true);
+        expect(shell.material.uniforms.uCold.value).toBe(.95);
+        expect(shell.material.uniforms.uWarm.value).toBe(.95);
+      }
+      layers.update(BODY_BY_ID.mercury,sample('mercury','day'),'thermal',defaults);
+      expect(shell.material.uniforms.uCold.value).toBe(.10);
+      expect(shell.material.uniforms.uWarm.value).toBe(.92);
+    }finally{layers.dispose();original.mockRestore();}
+  });
   it('retains the measured ship location and vector in the global magnetic diagram', () => {
     requests.length=0;
     const scene=new Scene();

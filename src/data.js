@@ -28,7 +28,7 @@ export const BODIES = [
     texStd: 'mercury', tiers: ['standard'], bump: 0.009,
     brief: '태양에서 가장 가깝고 가장 작은 행성입니다.',
     intro: '수성은 태양계에서 가장 작고 태양에 가장 가까운 행성입니다. 진정한 대기층이 없어 표면에는 충돌구가 빽빽하며, 낮과 밤의 온도 차가 섭씨 600도를 넘습니다. 햇볕을 받는 면은 납을 녹일 만큼 뜨겁고 그늘진 밤면은 심우주처럼 차갑습니다.',
-    facts: ['반지름: 2,440 킬로미터(지구의 약 0.38배)', '자전 주기: 약 58.6 지구일', '공전 주기: 약 88 지구일', '특징: 대기 부재, 수많은 충돌구, 커다란 철 핵'],
+    facts: ['반지름: 2,440 킬로미터(지구의 약 0.38배)', '자전 주기: 약 58.6 지구일', '공전 주기: 약 88 지구일', '하루(해가 같은 자리로 돌아오기까지): 약 176 지구일', '특징: 대기 부재, 수많은 충돌구, 커다란 철 핵'],
     highlights: [
       { id: 'craters', title: '충돌구와 주야 경계', desc: '빛과 어둠이 만나는 곳에서 구멍과 긴 그림자를 관찰합니다.', camDir: 'terminator' },
     ],
@@ -40,10 +40,10 @@ export const BODIES = [
     texStd: 'venus_atmo', tiers: ['standard'],
     brief: '짙은 구름에 덮인 뜨거운 행성입니다.',
     intro: '금성은 두꺼운 이산화탄소 대기와 황산 구름에 완전히 둘러싸여 있으며, 표면 온도가 섭씨 약 465도로 태양계 행성 중 가장 높습니다. 구름 꼭대기의 대기는 약 4 지구일 만에 행성을 한 바퀴 돌아, 243일에 걸리는 느린 자전보다 훨씬 빠릅니다.',
-    facts: ['반지름: 6,052 킬로미터(지구의 약 0.95배)', '자전 주기: 약 243 지구일(역방향)', '공전 주기: 약 225 지구일', '특징: 극심한 온실 효과, 황산 구름, 빠른 상층 대기 순환'],
+    facts: ['반지름: 6,052 킬로미터(지구의 약 0.95배)', '자전 주기: 약 243 지구일(역방향)', '공전 주기: 약 225 지구일', '하루(해가 같은 자리로 돌아오기까지): 약 117 지구일', '특징: 극심한 온실 효과, 황산 구름, 빠른 상층 대기 순환'],
     highlights: [
       { id: 'clouds', title: '구름의 겉모습', desc: '햇볕을 받는 면에서 뿌연 구름 꼭대기를 살펴봅니다.', camDir: 'lit' },
-      { id: 'venus-day', title: '금성의 하루', desc: '서쪽에서 뜨는 해와 4일마다 도는 구름 꼭대기를 비교합니다.', camDir: 'venus-day' },
+      { id: 'venus-day', title: '금성의 하루', desc: '거꾸로 도는 금성에서 해가 뜨고 지는 모습과 빠르게 도는 구름을 봅니다.', camDir: 'lit' },
     ],
     sources: ['미국 항공우주국 금성 자료', '솔라시스템스코프 표면 그림'],
     more: [{ t: '미국 항공우주국 · 금성', u: 'https://science.nasa.gov/venus/' }],
@@ -272,5 +272,5 @@ export const MOONS_MINOR = [
 ];
 
 export const TILTS = { venus: 3, earth: 23.4, mars: 25, jupiter: 3, saturn: 27, uranus: 82, neptune: 28 };
-export const SPIN_T = { mercury: 24, venus: -30, earth: 10, mars: 10.5, jupiter: 4, saturn: 4.4, uranus: -6, neptune: 5.6, moon: 9, sun: 60 };
+export const SPIN_T = { mercury: 50 / 3, venus: -6.5, earth: 10, mars: 10.5, jupiter: 4, saturn: 4.4, uranus: -6, neptune: 5.6, moon: 9, sun: 60 };
 export const ORBIT_T = { mercury: 10, venus: 15, earth: 20, mars: 25, jupiter: 60, saturn: 80, uranus: 96, neptune: 110, moon: 9 };

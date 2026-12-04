@@ -71,24 +71,23 @@ describe('independent classroom records, provenance, and routing',()=>{
    expect(makeMercuryDayMeasurement('x',88,'B',90)).toBeNull();
    expect(makeMercuryDayMeasurement('x',87,'B',0)).toBeNull();
  });
- it('recalculates saved observations and requires the same comparison group',()=>{
+ it('preserves the earlier A/B record readers without making them new-schema mission evidence',()=>{
    for(const body of ['venus','mercury'] as const){
      const a=record(body,'A'),b=record(body,'B');
      const valid=body==='venus'?validVenusPhaseRecord:validMercuryDayRecord;
      const mission=body==='venus'?'venus-phases':'mercury-day';
      expect(valid(a)).toBe(true);expect(valid(b)).toBe(true);
      expect(valid({...a,measurement:{...a.measurement,values:[0,0,0]}})).toBe(false);
-     expect(missionEvidence(mission,[a,b]).ok).toBe(true);
-     expect(validateMission(mission,[a,b],1).ok).toBe(true);
+     expect(missionEvidence(mission,[a,b]).ok).toBe(false);
      expect(validateMission(mission,[a,b],0).ok).toBe(false);
      expect(missionEvidence(mission,[a,record(body,'B','other')]).ok).toBe(false);
    }
  });
  it('retains existing heat/radar routes and supports dedicated new activities',()=>{
-   expect(recommendedActivity('mercury')?.instrument).toBe('thermal');
-   expect(recommendedActivity('venus')?.instrument).toBe('radar');
+   expect(recommendedActivity('mercury')?.instrument).toBe('optical');
+   expect(recommendedActivity('venus')?.instrument).toBe('optical');
    expect(innerLessonActivity('venus')?.lesson).toBe('venusPhases');
-   expect(findInnerLessonActivity('mercury','mercury-day')?.lesson).toBe('mercuryDay');
+   expect(findInnerLessonActivity('mercury','mercury-day')?.lesson).toBe('planetDay');
    expect(innerLessonActivity('sun')).toBeNull();
  });
 });

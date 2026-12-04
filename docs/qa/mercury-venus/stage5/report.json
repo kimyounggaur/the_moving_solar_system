@@ -1,0 +1,336 @@
+{
+  "date": "2026-12-04T14:03:23.651Z",
+  "browser": "158.0.8127.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "before": {
+    "home": {
+      "hash": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            740.9866899374521,
+            441.4504426304609,
+            0.9999615561379329
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            740.1590903348538,
+            440.55652319885985,
+            741.8144365070261,
+            442.34525892646303
+          ]
+        },
+        "venus": {
+          "projected": [
+            753.676191975503,
+            441.96849241655786,
+            0.9999615109573652
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            752.1918018368194,
+            440.2864898914338,
+            755.1612081751774,
+            443.6530941505709
+          ]
+        }
+      }
+    },
+    "moon": {
+      "hash": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            -11660.449181053122,
+            321.94112651633657,
+            0.9819169870467427
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            -21649.721861848928,
+            -111.05478025534745,
+            -7860.4470905426,
+            779.0376755111083
+          ]
+        },
+        "venus": {
+          "projected": [
+            57471.50462836734,
+            -542.0168826267096,
+            1.152973779906878
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            -41168.50731991881,
+            -2116.1400505004644,
+            15471.180864332691,
+            1763.9878259500451
+          ]
+        }
+      }
+    },
+    "saturn": {
+      "hash": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            8523.36158259177,
+            -1358.3614663474555,
+            1.0035926886097672
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            7981.18948816031,
+            -1542.4942446556543,
+            9142.741405330471,
+            -1200.7070903357162
+          ]
+        },
+        "venus": {
+          "projected": [
+            17602.89861297326,
+            -3484.8060088679968,
+            1.0088739371626525
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            12393.927258294485,
+            -6771.478508504706,
+            31054.29333387458,
+            -2212.0619360012583
+          ]
+        }
+      }
+    },
+    "sun": {
+      "hash": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            1075.4386860640066,
+            660.10397522605,
+            0.9992754554988235
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            1059.2363500222764,
+            641.3720610233572,
+            1091.745937756864,
+            679.0994475922296
+          ]
+        },
+        "venus": {
+          "projected": [
+            1133.7724701169705,
+            869.5251070020245,
+            0.9990932374885461
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            1090.9282992785463,
+            824.919511400237,
+            1179.2353359086103,
+            915.5169016066538
+          ]
+        }
+      }
+    },
+    "venusOrientation": {
+      "headings": {
+        "0": 0,
+        "3": 0.2932153143350473
+      },
+      "displacement": 0.2932153143350473
+    }
+  },
+  "after": {
+    "home": {
+      "hash": "f597d88a535306857f429f9a9dc33301054c1347fa679979ebc22da3777f3c57",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            740.9866899374521,
+            441.4504426304609,
+            0.9999615561379329
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            740.1885878450169,
+            440.56830503510236,
+            741.7847942052882,
+            442.3334195388354
+          ]
+        },
+        "venus": {
+          "projected": [
+            753.676191975503,
+            441.96849241655786,
+            0.9999615109573652
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            752.1234634260666,
+            440.3297410413535,
+            755.2260137226081,
+            443.61042025299054
+          ]
+        }
+      }
+    },
+    "moon": {
+      "hash": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            -11660.449181053122,
+            321.94112651633657,
+            0.9819169870467427
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            -21231.386754717805,
+            -105.85501730651156,
+            -7941.453716393347,
+            772.2176155294367
+          ]
+        },
+        "venus": {
+          "projected": [
+            57471.50462836734,
+            -542.0168826267096,
+            1.152973779906878
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            -40468.11512436815,
+            -3527.7679012295043,
+            95407.17480086569,
+            7578.933864002465
+          ]
+        }
+      }
+    },
+    "saturn": {
+      "hash": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            8523.36158259177,
+            -1358.3614663474555,
+            1.0035926886097672
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            7966.810248413126,
+            -1551.3598022564036,
+            9179.948874395264,
+            -1194.7678624424168
+          ]
+        },
+        "venus": {
+          "projected": [
+            17602.89861297326,
+            -3484.8060088679968,
+            1.0088739371626525
+          ],
+          "visible": true,
+          "onScreen": false,
+          "bounds": [
+            13108.492246241089,
+            -6088.264140844957,
+            27605.31846146309,
+            -2314.989206422487
+          ]
+        }
+      }
+    },
+    "sun": {
+      "hash": "01d6163b571ebe6585e44dc98e50c99e03ce867e8bbd1ea84964a9697e82b1b0",
+      "planetProjection": {
+        "mercury": {
+          "projected": [
+            1075.4386860640066,
+            660.10397522605,
+            0.9992754554988235
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            1060.2280339015144,
+            641.7156957898655,
+            1090.7022344535576,
+            678.7351660486477
+          ]
+        },
+        "venus": {
+          "projected": [
+            1133.7724701169705,
+            869.5251070020245,
+            0.9990932374885461
+          ],
+          "visible": true,
+          "onScreen": true,
+          "bounds": [
+            1096.9841936682749,
+            822.60864116835,
+            1170.7856373134375,
+            918.1279211545875
+          ]
+        }
+      }
+    },
+    "venusOrientation": {
+      "headings": {
+        "0": 0,
+        "3": -0.46398906883787716
+      },
+      "displacement": -0.4639890688378771
+    }
+  },
+  "error": null,
+  "comparisons": {
+    "home": {
+      "changed": true,
+      "innerPlanetVisible": true,
+      "changedPixels": 6,
+      "changedOutsideInnerBounds": 0
+    },
+    "moon": {
+      "changed": false,
+      "innerPlanetVisible": false,
+      "changedPixels": 0,
+      "changedOutsideInnerBounds": 0
+    },
+    "saturn": {
+      "changed": false,
+      "innerPlanetVisible": false,
+      "changedPixels": 0,
+      "changedOutsideInnerBounds": 0
+    },
+    "sun": {
+      "changed": true,
+      "innerPlanetVisible": true,
+      "changedPixels": 2619,
+      "changedOutsideInnerBounds": 0
+    }
+  },
+  "passed": true
+}

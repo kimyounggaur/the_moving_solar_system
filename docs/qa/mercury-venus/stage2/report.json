@@ -1,0 +1,194 @@
+{
+  "stage": "stage2",
+  "date": "2026-12-04T14:12:13.226Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "MV-B-01": {
+      "status": "passed",
+      "evidence": {
+        "date": 0,
+        "localTime": "noon"
+      }
+    },
+    "MV-B-02": {
+      "status": "passed",
+      "evidence": {
+        "durations": [
+          {
+            "target": 44,
+            "controlledMs": 11500,
+            "toleranceMs": 500
+          },
+          {
+            "target": 88,
+            "controlledMs": 11500,
+            "toleranceMs": 500
+          }
+        ]
+      }
+    },
+    "MV-B-03": {
+      "status": "passed",
+      "evidence": {
+        "record88": "rotation 1.50 and orbit 1.00",
+        "record176": "rotation 3.00 and orbit 2.00"
+      }
+    },
+    "MV-B-04": {
+      "status": "passed",
+      "evidence": {
+        "positions": [
+          [
+            262,
+            150
+          ],
+          [
+            38,
+            150
+          ]
+        ]
+      }
+    },
+    "MV-B-05": {
+      "status": "passed",
+      "evidence": {
+        "positions": [
+          [
+            150,
+            22,
+            9.1
+          ],
+          [
+            270,
+            92,
+            6
+          ]
+        ],
+        "midnight": true
+      }
+    },
+    "MV-B-06": {
+      "status": "passed",
+      "evidence": {
+        "B": [
+          "0일 해넘이",
+          "44일 한밤",
+          "88일 해돋이",
+          "132일 한낮",
+          "176일 해넘이"
+        ],
+        "C": [
+          "0일 해돋이",
+          "44일 한낮",
+          "88일 해넘이",
+          "132일 한밤",
+          "176일 해돋이"
+        ]
+      }
+    },
+    "MV-B-07": {
+      "status": "passed",
+      "evidence": {
+        "replay": {
+          "target": 8,
+          "controlledMs": 16500,
+          "toleranceMs": 500
+        },
+        "sunRadius": 26
+      }
+    },
+    "MV-B-08": {
+      "status": "passed",
+      "evidence": {
+        "points": 65,
+        "min": 103.342,
+        "max": 136.658
+      }
+    },
+    "MV-B-09": {
+      "status": "passed",
+      "evidence": {
+        "recordIds": [
+          "f6426584-dc16-45fc-b3c2-53e06ec9b059",
+          "a9cc83e7-c770-49cd-8712-94063ba1b0ca"
+        ],
+        "completed": true
+      }
+    },
+    "MV-B-10": {
+      "status": "passed",
+      "evidence": {
+        "day": 88,
+        "localTime": "midnight",
+        "flagHeadX": 103.99999972218194,
+        "recordId": "a9cc83e7-c770-49cd-8712-94063ba1b0ca"
+      }
+    },
+    "MV-B-11": {
+      "status": "passed",
+      "evidence": {
+        "reduced": true,
+        "steps": 5
+      }
+    },
+    "MV-B-12": {
+      "status": "passed",
+      "evidence": [
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            1440,
+            900
+          ]
+        },
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            320,
+            568
+          ]
+        },
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            844,
+            390
+          ]
+        }
+      ]
+    },
+    "MV-C-16": {
+      "status": "passed",
+      "evidence": {
+        "recordIds": [
+          "ffecd8a4-d503-4448-9c3b-b058f718f60b",
+          "ed7ca1ee-ec57-40e4-a658-c0cdaf2fff2e"
+        ],
+        "completed": true
+      }
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader; viewport, keyboard, and CDP touch tests do not substitute for physical mobile GPU or assistive technology."
+  ],
+  "executionNotes": [
+    "B01 used native recommendation; B09/10 rerun used real exploration recommendation, then actual record/check/submit. C16 used native Venus lesson route.",
+    "Playwright controlled browser clock verified B02 and B07 timing."
+  ]
+}

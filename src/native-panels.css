@@ -125,7 +125,7 @@ body.flight-tools-open #ui #time-toolbar {
 #ui #load-status {top:var(--native-top); max-width:calc(100vw - var(--native-tool-width) - 52px)}
 #ui:has(#selector:not(.hidden),#panel.open,#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #flight-controls {display:none}
 #ui:has(#selector:not(.hidden),#kbd-help.show,#native-menu[open]) .caption {visibility:hidden}
-body:is(.europa-view,.comet-view,.solar-rotation-view,.enceladus-view,.wind-magnetosphere) #ui #native-rail {display:none}
+body:is(.europa-view,.comet-view,.solar-rotation-view,.venus-day-view,.enceladus-view,.wind-magnetosphere) #ui #native-rail {display:none}
 #ui #wind-controls {max-height:calc(100dvh - var(--native-top) - 12px); overflow:auto; overscroll-behavior:contain; pointer-events:auto}
 #ui #wind-controls .wind-button {font-size:14px}
 body.survey-active #ui {visibility:hidden}

@@ -5,10 +5,8 @@ import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
 import type { Mission, MissionId, Observation } from './types';
 import { inclinationEvidence, pressureEvidence } from './earthMagneticComparison';
 import { titanComparisonEvidence, titanHasCompositionSource } from './titanRainComparison';
-import { venusPhaseEvidence } from './venusPhases';
-import { mercuryDayEvidence } from './mercuryDay';
+import { venusPhasesEvidence, mercuryDayEvidence, venusDayEvidence, venusHeatEvidence } from './innerComparison';
 import { jupiterComparisonEvidence } from './jupiterMagneticComparison';
-import { venusDayComparisonEvidence } from './venusDay';
 import { innerPlanetThermalEvidence } from './innerPlanetThermal';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
@@ -78,9 +76,10 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
   'jupiter-io-footprint': jupiterComparisonEvidence,
   'sun-rotation': sunRotationComparisonEvidence,
-  'venus-phases': venusPhaseEvidence,
+  'venus-phases': venusPhasesEvidence,
   'mercury-day': mercuryDayEvidence,
-  'venus-day': venusDayComparisonEvidence,
+  'venus-day': venusDayEvidence,
+  'venus-heat': venusHeatEvidence,
   'inner-planet-thermal': (a,b)=>innerPlanetThermalEvidence(a,b)?null:T.innerThermalPair,
 };
 
@@ -93,6 +92,16 @@ export function missionEvidence(id: MissionId, records: readonly Observation[]):
   else reason = conditions[id] ? conditions[id](a,b) : T.unknownMission;
   return { ok: !reason, reason: reason ?? T.valid, recordIds: reason ? [] : [a.id,b.id] };
 }
+
+const INSIGHT:Partial<Record<MissionId,string>>={
+  'venus-phases':T.venusPhasesInsight,'mercury-day':T.mercuryDayInsight,'venus-day':T.venusDayInsight,'venus-heat':T.venusHeatInsight,
+};
+const REVIEW:Partial<Record<MissionId,readonly (string|undefined)[]>>={
+  'venus-phases':[T.venusPhasesReviewRound,undefined,T.venusPhasesReviewSize],
+  'mercury-day':[T.mercuryDayReviewNoon,T.mercuryDayReviewSunset,undefined],
+  'venus-day':[undefined,T.venusDayReviewEast,T.venusDayReview243],
+  'venus-heat':[T.venusHeatReviewDistance,undefined,T.venusHeatReviewAbsorb],
+};
 
 export function validateMission(id: MissionId, records: readonly Observation[], answer: number): MissionVerdict {
   const evidence = missionEvidence(id,records);
@@ -111,12 +120,7 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
     if(answer===0) reason=T.sunRotationReviewTogether;
     if(answer===2) reason=T.sunRotationReviewAhead;
   }
-  if(id==='venus-phases')reason=correct?'갈릴레이는 금성의 위상과 크기 변화를 관측해 금성이 태양 둘레를 돈다는 근거를 얻었습니다. '+T.submitted:'두 기록의 겉보기 지름과 밝은 부분의 비율을 다시 비교하세요.';
-  if(id==='mercury-day')reason=correct?'자전 세 번과 공전 두 번이 지나야 같은 깃발에서 다시 한낮이 됩니다. '+T.submitted:'0일과 88일에 같은 깃발의 태양 고도를 다시 보세요.';
-  if(id==='venus-day'&&!correct)reason=answer===1?'금성의 해돋이는 서쪽에서 시작합니다.':'243일은 별 기준 자전 주기입니다. 같은 해돋이 사이의 시간을 다시 확인하세요.';
-  if(id==='inner-planet-thermal'&&!correct) {
-    if(answer===0)reason=T.innerThermalReviewDistance;
-    if(answer===2)reason=T.innerThermalReviewAlbedo;
-  }
+  if(correct&&INSIGHT[id])reason=`${T.submitted} ${INSIGHT[id]}`;
+  if(!correct)reason=REVIEW[id]?.[answer]??reason;
   return { ...evidence, ok: correct, reason };
 }

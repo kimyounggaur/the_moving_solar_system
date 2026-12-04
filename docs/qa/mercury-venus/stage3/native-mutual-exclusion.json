@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-04T14:07:28.814Z",
+  "browser": "158.0.8127.0",
+  "results": [
+    {
+      "viewport": [
+        1200,
+        800
+      ],
+      "status": "passed",
+      "controls": 8,
+      "cloudLaps": 29.25
+    },
+    {
+      "viewport": [
+        360,
+        640
+      ],
+      "status": "passed",
+      "controls": 8,
+      "cloudLaps": 29.25
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "status": "passed",
+      "controls": 8,
+      "cloudLaps": 29.25
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "status": "passed",
+      "controls": 8,
+      "cloudLaps": 29.25
+    }
+  ],
+  "errors": []
+}

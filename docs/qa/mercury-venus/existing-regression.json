@@ -1,0 +1,1621 @@
+{
+  "exploration": {
+    "exitCode": 1,
+    "report": {
+      "date": "2026-12-04T14:15:42.844Z",
+      "url": "http://127.0.0.1:4330",
+      "browser": "158.0.8127.0",
+      "results": {
+        "assets": {
+          "durationMs": 2629,
+          "outcome": {
+            "models": 31,
+            "previews": 31,
+            "files": [
+              {
+                "id": "optical_camera",
+                "bytes": 962740,
+                "previewBytes": 40114
+              },
+              {
+                "id": "thermal_imager",
+                "bytes": 770772,
+                "previewBytes": 55360
+              },
+              {
+                "id": "radar_altimeter",
+                "bytes": 1246904,
+                "previewBytes": 62374
+              },
+              {
+                "id": "spectrometer",
+                "bytes": 1214528,
+                "previewBytes": 47416
+              },
+              {
+                "id": "magnetometer",
+                "bytes": 975036,
+                "previewBytes": 28672
+              },
+              {
+                "id": "particle_detector",
+                "bytes": 1526012,
+                "previewBytes": 48852
+              },
+              {
+                "id": "gravity_explorer",
+                "bytes": 805924,
+                "previewBytes": 51428
+              },
+              {
+                "id": "gravity_drop_rig",
+                "bytes": 814156,
+                "previewBytes": 43780
+              },
+              {
+                "id": "gravity_test_mass",
+                "bytes": 186756,
+                "previewBytes": 22436
+              },
+              {
+                "id": "observation_reticle",
+                "bytes": 80332,
+                "previewBytes": 22670
+              },
+              {
+                "id": "radar_echo_visual",
+                "bytes": 428172,
+                "previewBytes": 42090
+              },
+              {
+                "id": "lunar_crater",
+                "bytes": 2117520,
+                "previewBytes": 23818
+              },
+              {
+                "id": "venus_radar_terrain",
+                "bytes": 817420,
+                "previewBytes": 28554
+              },
+              {
+                "id": "io_hotspot_terrain",
+                "bytes": 1535180,
+                "previewBytes": 24426
+              },
+              {
+                "id": "europa_ice_cutaway",
+                "bytes": 1269664,
+                "previewBytes": 24578
+              },
+              {
+                "id": "enceladus_south_pole",
+                "bytes": 2206760,
+                "previewBytes": 20926
+              },
+              {
+                "id": "earth_magnetosphere",
+                "bytes": 932596,
+                "previewBytes": 78542
+              },
+              {
+                "id": "jupiter_magnetic_environment",
+                "bytes": 1201132,
+                "previewBytes": 72090
+              },
+              {
+                "id": "solar_wind_flow",
+                "bytes": 339172,
+                "previewBytes": 60382
+              },
+              {
+                "id": "europa_hypothesis_plume",
+                "bytes": 114296,
+                "previewBytes": 45816
+              },
+              {
+                "id": "enceladus_plume",
+                "bytes": 525464,
+                "previewBytes": 76306
+              },
+              {
+                "id": "solar_channel_comparison",
+                "bytes": 1971252,
+                "previewBytes": 52432
+              },
+              {
+                "id": "jupiter_optical_globe",
+                "bytes": 826800,
+                "previewBytes": 24788
+              },
+              {
+                "id": "io_globe",
+                "bytes": 1045324,
+                "previewBytes": 41472
+              },
+              {
+                "id": "europa_globe",
+                "bytes": 1018704,
+                "previewBytes": 19226
+              },
+              {
+                "id": "enceladus_globe",
+                "bytes": 1084428,
+                "previewBytes": 27540
+              },
+              {
+                "id": "saturn_ring_scene",
+                "bytes": 932280,
+                "previewBytes": 54230
+              },
+              {
+                "id": "neptune_ring_scene",
+                "bytes": 738960,
+                "previewBytes": 41138
+              },
+              {
+                "id": "water_ice_chunk",
+                "bytes": 38584,
+                "previewBytes": 15160
+              },
+              {
+                "id": "rocky_fragment",
+                "bytes": 37716,
+                "previewBytes": 17748
+              },
+              {
+                "id": "fine_dust_cluster",
+                "bytes": 267480,
+                "previewBytes": 41846
+              }
+            ]
+          }
+        },
+        "mission": {
+          "durationMs": 32354,
+          "outcome": {
+            "instruments": 7,
+            "records": 13,
+            "conclusions": [
+              "gravity",
+              "ice",
+              "io",
+              "magnetosphere",
+              "rings"
+            ],
+            "sourcesAtCapture": true,
+            "spectrumInterpretation": true,
+            "particleSamples": 30,
+            "persistenceAfterReload": true
+          }
+        },
+        "hypothesis": {
+          "durationMs": 8989,
+          "outcome": {
+            "durationMs": 6086,
+            "recordedPhotoMatchesHypothesis": true,
+            "noAutomaticRepeat": true,
+            "toggleOffCancels": true
+          }
+        },
+        "mobile": {
+          "durationMs": 12240,
+          "outcome": [
+            {
+              "width": 320,
+              "height": 568,
+              "actionsVisible": true,
+              "cameraButtonsVisible": true,
+              "noHorizontalOverflow": true
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "actionsVisible": true,
+              "cameraButtonsVisible": true,
+              "noHorizontalOverflow": true
+            },
+            {
+              "width": 844,
+              "height": 390,
+              "actionsVisible": true,
+              "cameraButtonsVisible": true,
+              "noHorizontalOverflow": true
+            }
+          ]
+        },
+        "storage": {
+          "durationMs": 7389,
+          "outcome": {
+            "sessionFallback": true,
+            "retryAction": true,
+            "metadataOnlyAction": true
+          }
+        }
+      },
+      "failures": {
+        "controls": "AssertionError [ERR_ASSERTION]: Missing text 측정 대기\n    at eventually (file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:41:10)\n    at async Object.controls (file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:301:44)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:645:21",
+        "webgl": "AssertionError [ERR_ASSERTION]: Real hypothesis duration 9902\n    at Object.webgl (file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:457:10)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:645:21"
+      },
+      "errors": [
+        {
+          "section": "controls",
+          "pageErrors": [],
+          "failedResponses": []
+        },
+        {
+          "section": "webgl",
+          "pageErrors": [],
+          "failedResponses": []
+        }
+      ],
+      "limitations": [
+        "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+        "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+        "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+      ]
+    },
+    "retries": {
+      "controls": {
+        "date": "2026-12-04T14:18:14.974Z",
+        "url": "http://127.0.0.1:4332",
+        "browser": "158.0.8127.0",
+        "results": {
+          "controls": {
+            "durationMs": 20768,
+            "outcome": {
+              "directIntroEntry": true,
+              "keyboard": "1–4 / I / R / P / Escape / Shift+4",
+              "cancellation": true,
+              "duplicateSavePrevented": true,
+              "gasGiantRadarRestricted": true,
+              "originalBefore": [
+                "earth",
+                2
+              ],
+              "originalAfter": [
+                "earth",
+                2
+              ],
+              "originalInputRestored": true
+            }
+          }
+        },
+        "failures": {},
+        "errors": [],
+        "limitations": [
+          "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+          "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+          "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+        ]
+      },
+      "webgl": {
+        "date": "2026-12-04T14:19:59.709Z",
+        "url": "http://127.0.0.1:4333",
+        "browser": "158.0.8127.0",
+        "results": {},
+        "failures": {
+          "webgl": "AssertionError [ERR_ASSERTION]: Real hypothesis duration 8347\n    at Object.webgl (file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:460:10)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/exploration-browser-qa.mjs:648:21"
+        },
+        "errors": [
+          {
+            "section": "webgl",
+            "pageErrors": [],
+            "failedResponses": []
+          }
+        ],
+        "limitations": [
+          "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+          "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+          "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+        ]
+      }
+    },
+    "successfulSections": [
+      "assets",
+      "mission",
+      "hypothesis",
+      "mobile",
+      "storage",
+      "controls"
+    ],
+    "knownFailures": {
+      "controls": "기존 광학 장비의 준비 상태 문구를 반영하지 않은 이전 검사. 정확한 기존 문구로 검사만 수정하고 재실행 통과.",
+      "webgl": "Actual WebGL optical hypotheses image/record and evidence were acquired; wall-clock 9902ms first attempt and 8347ms isolated repeat exceed the original 5000–8000ms bound. No page/asset errors. Remaining assertions in this section not executed; no product timing change made."
+    }
+  },
+  "comet": {
+    "exitCode": 1,
+    "report": {
+      "date": "2026-12-04T14:18:28.089Z",
+      "url": "http://127.0.0.1:4330",
+      "baseline": "http://127.0.0.1:4331",
+      "browser": "158.0.8127.0",
+      "results": {},
+      "failures": {
+        "desktop": "locator.click: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#flight-tools-toggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" id=\"flight-tools-toggle\" aria-controls=\"time-toolbar\">시간 조절</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at tap (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:139:19)\n    at async pauseWorld (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:199:37)\n    at async Object.desktop (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:414:5)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:1044:7",
+        "mobile": "locator.tap: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#flight-tools-toggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" id=\"flight-tools-toggle\" aria-controls=\"time-toolbar\">시간 조절</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying tap action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at tap (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:137:19)\n    at async pauseWorld (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:199:37)\n    at async Object.mobile (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:524:7)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:1044:7",
+        "lifecycle": "locator.click: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#flight-tools-toggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" id=\"flight-tools-toggle\" aria-controls=\"time-toolbar\">시간 조절</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at tap (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:139:19)\n    at async pauseWorld (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:199:37)\n    at async Object.lifecycle (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:558:5)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:1044:7",
+        "regression": "locator.click: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#flight-tools-toggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" id=\"flight-tools-toggle\" aria-controls=\"time-toolbar\">시간 조절</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at tap (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:139:19)\n    at async pauseWorld (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:199:37)\n    at async existingScenes (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:322:5)\n    at async Object.regression (/workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:396:31)\n    at async file:///workspace/scratch/116415fb50fd/repo/scripts/comet-observation-qa.mjs:1044:7"
+      },
+      "errors": [],
+      "limitations": [
+        "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+        "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+        "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+        "No physical GPU completion time, Safari, or physical touch device benchmark."
+      ]
+    },
+    "knownFailures": "All original default sections timed out before observation because the existing #flight-tools-toggle is under the collapsed native menu. Test source was adjusted to use visible menu/selector/activity disclosures and current controls. On rerun desktop, mobile, lifecycle, and corrected W50 baseline regression all passed with no page errors.",
+    "retry": {
+      "exitCode": 0,
+      "report": {
+        "date": "2026-12-04T14:21:20.167Z",
+        "url": "http://127.0.0.1:4333",
+        "baseline": "http://127.0.0.1:4334",
+        "browser": "158.0.8127.0",
+        "results": {
+          "desktop": {
+            "nucleus": {
+              "calls": 2,
+              "triangles": 4992,
+              "memory": {
+                "geometries": 29,
+                "textures": 14
+              },
+              "programs": 13,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "layout": [
+              {
+                "label": "먼 곳",
+                "w": 48.09375,
+                "h": 44
+              },
+              {
+                "label": "접근",
+                "w": 44,
+                "h": 44
+              },
+              {
+                "label": "근일점",
+                "w": 53.125,
+                "h": 44
+              },
+              {
+                "label": "멀어짐",
+                "w": 53.125,
+                "h": 44
+              },
+              {
+                "label": "혜성 궤도 재생",
+                "w": 98.25,
+                "h": 44
+              },
+              {
+                "label": "관측 종료",
+                "w": 70.171875,
+                "h": 44
+              },
+              {
+                "label": "태양풍 방향",
+                "w": 81.203125,
+                "h": 44
+              }
+            ],
+            "presets": [
+              {
+                "preset": "far",
+                "active": true,
+                "mode": "tails",
+                "time": 2.842170943040401e-14,
+                "localOrbitTime": 2.842170943040401e-14,
+                "paused": true,
+                "directionAngleDeg": 90.00000000000003,
+                "activity": 0,
+                "center": [
+                  -6.661338147750939e-15,
+                  -15.175882152218902,
+                  16.8545246418273
+                ],
+                "safeRect": {
+                  "left": 12,
+                  "top": 229.34375,
+                  "right": 1428,
+                  "bottom": 888
+                },
+                "showWind": false,
+                "visuals": {
+                  "active": true,
+                  "visible": false,
+                  "time": 2.842170943040401e-14,
+                  "activity": 0,
+                  "lod": "hidden",
+                  "needsAnimation": false,
+                  "ionLength": 0,
+                  "comaRadius": 0.0225,
+                  "envelopeRadius": 3.5,
+                  "projectedEnvelope": 358.2703920725307,
+                  "pointCount": 0,
+                  "ionSegments": 32,
+                  "ribbonCount": 6,
+                  "drawCalls": 0,
+                  "geometryIds": [
+                    110,
+                    109,
+                    111,
+                    108
+                  ],
+                  "materialIds": [
+                    119,
+                    118,
+                    120,
+                    117
+                  ],
+                  "ionStart": [
+                    -6.661338147750939e-15,
+                    -15.175882152218902,
+                    16.8545246418273
+                  ],
+                  "ionEnd": [
+                    -6.661338147750939e-15,
+                    -15.175882152218902,
+                    16.8545246418273
+                  ]
+                },
+                "stats": {
+                  "calls": 7,
+                  "triangles": 14474,
+                  "memory": {
+                    "geometries": 35,
+                    "textures": 15
+                  },
+                  "programs": 17,
+                  "pixelRatio": 1,
+                  "glError": 0,
+                  "lost": false
+                }
+              },
+              {
+                "preset": "inbound",
+                "active": true,
+                "mode": "tails",
+                "time": 85.31603826021775,
+                "localOrbitTime": 85.31603826021775,
+                "paused": true,
+                "directionAngleDeg": 128.65980825409008,
+                "activity": 0.7407407407407427,
+                "center": [
+                  4.5359999999999925,
+                  3.204335827815899e-15,
+                  -2.6645352591003757e-15
+                ],
+                "safeRect": {
+                  "left": 12,
+                  "top": 229.34375,
+                  "right": 1428,
+                  "bottom": 888
+                },
+                "showWind": false,
+                "visuals": {
+                  "active": true,
+                  "visible": true,
+                  "time": 85.31603826021775,
+                  "activity": 0.7407407407407427,
+                  "lod": "detail",
+                  "needsAnimation": false,
+                  "ionLength": 2.0037925925925957,
+                  "comaRadius": 0.07250000000000013,
+                  "envelopeRadius": 3.5,
+                  "projectedEnvelope": 400.02736087440394,
+                  "pointCount": 192,
+                  "ionSegments": 32,
+                  "ribbonCount": 6,
+                  "drawCalls": 4,
+                  "geometryIds": [
+                    110,
+                    109,
+                    111,
+                    108
+                  ],
+                  "materialIds": [
+                    119,
+                    118,
+                    120,
+                    117
+                  ],
+                  "ionStart": [
+                    4.5359999999999925,
+                    3.204335827815899e-15,
+                    -2.6645352591003757e-15
+                  ],
+                  "ionEnd": [
+                    6.539792592592589,
+                    4.619861488300152e-15,
+                    -3.841602281782724e-15
+                  ]
+                },
+                "stats": {
+                  "calls": 11,
+                  "triangles": 15004,
+                  "memory": {
+                    "geometries": 39,
+                    "textures": 15
+                  },
+                  "programs": 21,
+                  "pixelRatio": 1,
+                  "glError": 0,
+                  "lost": false
+                }
+              },
+              {
+                "preset": "perihelion",
+                "active": true,
+                "mode": "tails",
+                "time": 90,
+                "localOrbitTime": 90,
+                "paused": true,
+                "directionAngleDeg": 90,
+                "activity": 1,
+                "center": [
+                  8.881784197001252e-16,
+                  1.686209128024322,
+                  -1.872724960203033
+                ],
+                "safeRect": {
+                  "left": 12,
+                  "top": 229.34375,
+                  "right": 1428,
+                  "bottom": 888
+                },
+                "showWind": false,
+                "visuals": {
+                  "active": true,
+                  "visible": true,
+                  "time": 90,
+                  "activity": 1,
+                  "lod": "detail",
+                  "needsAnimation": false,
+                  "ionLength": 1.8583999999999996,
+                  "comaRadius": 0.09,
+                  "envelopeRadius": 3.5,
+                  "projectedEnvelope": 281.48947394602914,
+                  "pointCount": 192,
+                  "ionSegments": 32,
+                  "ribbonCount": 6,
+                  "drawCalls": 4,
+                  "geometryIds": [
+                    110,
+                    109,
+                    111,
+                    108
+                  ],
+                  "materialIds": [
+                    119,
+                    118,
+                    120,
+                    117
+                  ],
+                  "ionStart": [
+                    8.881784197001252e-16,
+                    1.686209128024322,
+                    -1.872724960203033
+                  ],
+                  "ionEnd": [
+                    1.5431747590535828e-15,
+                    2.929721446881624,
+                    -3.253785303870222
+                  ]
+                },
+                "stats": {
+                  "calls": 11,
+                  "triangles": 15004,
+                  "memory": {
+                    "geometries": 39,
+                    "textures": 15
+                  },
+                  "programs": 21,
+                  "pixelRatio": 1,
+                  "glError": 0,
+                  "lost": false
+                }
+              },
+              {
+                "preset": "outbound",
+                "active": true,
+                "mode": "tails",
+                "time": 93.34327474361463,
+                "localOrbitTime": 93.34327474361463,
+                "paused": true,
+                "directionAngleDeg": 57.373170399509014,
+                "activity": 0.9088079315348793,
+                "center": [
+                  -3.629858366936858,
+                  0.6508082165278268,
+                  -0.7227957500294715
+                ],
+                "safeRect": {
+                  "left": 12,
+                  "top": 229.34375,
+                  "right": 1428,
+                  "bottom": 888
+                },
+                "showWind": false,
+                "visuals": {
+                  "active": true,
+                  "visible": true,
+                  "time": 93.34327474361463,
+                  "activity": 0.9088079315348793,
+                  "lod": "detail",
+                  "needsAnimation": false,
+                  "ionLength": 2.161436516257405,
+                  "comaRadius": 0.08384453537860434,
+                  "envelopeRadius": 3.5,
+                  "projectedEnvelope": 358.2703920725307,
+                  "pointCount": 192,
+                  "ionSegments": 32,
+                  "ribbonCount": 6,
+                  "drawCalls": 4,
+                  "geometryIds": [
+                    110,
+                    109,
+                    111,
+                    108
+                  ],
+                  "materialIds": [
+                    119,
+                    118,
+                    120,
+                    117
+                  ],
+                  "ionStart": [
+                    -3.629858366936858,
+                    0.6508082165278268,
+                    -0.7227957500294715
+                  ],
+                  "ionEnd": [
+                    -5.717645719874163,
+                    1.025133886099638,
+                    -1.138526523277742
+                  ]
+                },
+                "stats": {
+                  "calls": 11,
+                  "triangles": 15004,
+                  "memory": {
+                    "geometries": 39,
+                    "textures": 15
+                  },
+                  "programs": 21,
+                  "pixelRatio": 1,
+                  "glError": 0,
+                  "lost": false
+                }
+              }
+            ],
+            "localPause": true,
+            "worldPreserved": true,
+            "returnsPreserved": true,
+            "directViewAndBodySelection": true
+          },
+          "mobile": [
+            {
+              "viewport": [
+                320,
+                568
+              ],
+              "dpr": 1,
+              "reduced": false,
+              "layouts": [
+                {
+                  "preset": "far",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "inbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "perihelion",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "outbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "viewport": [
+                390,
+                844
+              ],
+              "dpr": 2,
+              "reduced": false,
+              "layouts": [
+                {
+                  "preset": "far",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "inbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "perihelion",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "outbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "viewport": [
+                390,
+                844
+              ],
+              "dpr": 3,
+              "reduced": true,
+              "layouts": [
+                {
+                  "preset": "far",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "inbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "perihelion",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "outbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 77.203125,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 53.8125,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 63,
+                      "h": 44
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "viewport": [
+                844,
+                390
+              ],
+              "dpr": 2,
+              "reduced": false,
+              "layouts": [
+                {
+                  "preset": "far",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 48.09375,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 98.25,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 70.171875,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 81.203125,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "inbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 48.09375,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 98.25,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 70.171875,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 81.203125,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "perihelion",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 48.09375,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 98.25,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 70.171875,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 81.203125,
+                      "h": 44
+                    }
+                  ]
+                },
+                {
+                  "preset": "outbound",
+                  "buttons": [
+                    {
+                      "label": "먼 곳",
+                      "w": 48.09375,
+                      "h": 44
+                    },
+                    {
+                      "label": "접근",
+                      "w": 44,
+                      "h": 44
+                    },
+                    {
+                      "label": "근일점",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "멀어짐",
+                      "w": 53.125,
+                      "h": 44
+                    },
+                    {
+                      "label": "혜성 궤도 재생",
+                      "w": 98.25,
+                      "h": 44
+                    },
+                    {
+                      "label": "관측 종료",
+                      "w": 70.171875,
+                      "h": 44
+                    },
+                    {
+                      "label": "태양풍 방향",
+                      "w": 81.203125,
+                      "h": 44
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "lifecycle": {
+            "cycles": 20,
+            "warmup": 3,
+            "memoryBefore": {
+              "calls": 12,
+              "triangles": 6018,
+              "memory": {
+                "geometries": 42,
+                "textures": 16
+              },
+              "programs": 22,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "memoryAfter": {
+              "calls": 12,
+              "triangles": 6018,
+              "memory": {
+                "geometries": 42,
+                "textures": 16
+              },
+              "programs": 22,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "restored": {
+              "calls": 11,
+              "triangles": 15004,
+              "memory": {
+                "geometries": 11,
+                "textures": 1
+              },
+              "programs": 10,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "continuousLocalClock": true,
+            "escaped": true
+          },
+          "regression": {
+            "cockpit": {
+              "calls": 12,
+              "triangles": 6018,
+              "memory": {
+                "geometries": 33,
+                "textures": 16
+              },
+              "programs": 14,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false,
+              "mode": 1
+            },
+            "saturnClose": {
+              "calls": 7,
+              "triangles": 16140,
+              "memory": {
+                "geometries": 36,
+                "textures": 17
+              },
+              "programs": 16,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false,
+              "cameraLocal": [
+                -1.1670749747262583,
+                0.08499999999999375,
+                -0.902648916172716
+              ]
+            },
+            "titan": {
+              "calls": 4,
+              "triangles": 7552,
+              "memory": {
+                "geometries": 36,
+                "textures": 17
+              },
+              "programs": 16,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "enceladus": {
+              "calls": 4,
+              "triangles": 7296,
+              "memory": {
+                "geometries": 38,
+                "textures": 18
+              },
+              "programs": 19,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "earth": {
+              "calls": 6,
+              "triangles": 18154,
+              "memory": {
+                "geometries": 43,
+                "textures": 21
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "wind": {
+              "calls": 14,
+              "triangles": 6286,
+              "memory": {
+                "geometries": 45,
+                "textures": 22
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false,
+              "drawCalls": 2,
+              "pointCount": 127
+            }
+          },
+          "baseline": {
+            "cockpit": {
+              "calls": 12,
+              "triangles": 6018,
+              "memory": {
+                "geometries": 33,
+                "textures": 16
+              },
+              "programs": 14,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false,
+              "mode": 1
+            },
+            "saturnClose": {
+              "calls": 7,
+              "triangles": 16140,
+              "memory": {
+                "geometries": 36,
+                "textures": 17
+              },
+              "programs": 16,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false,
+              "cameraLocal": [
+                -1.1670749747262583,
+                0.08499999999999375,
+                -0.902648916172716
+              ]
+            },
+            "titan": {
+              "calls": 4,
+              "triangles": 3008,
+              "memory": {
+                "geometries": 36,
+                "textures": 17
+              },
+              "programs": 16,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "enceladus": {
+              "calls": 4,
+              "triangles": 7296,
+              "memory": {
+                "geometries": 38,
+                "textures": 18
+              },
+              "programs": 19,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "earth": {
+              "calls": 6,
+              "triangles": 18154,
+              "memory": {
+                "geometries": 43,
+                "textures": 21
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false
+            },
+            "wind": {
+              "calls": 14,
+              "triangles": 6286,
+              "memory": {
+                "geometries": 45,
+                "textures": 22
+              },
+              "programs": 20,
+              "pixelRatio": 1,
+              "glError": 0,
+              "lost": false,
+              "drawCalls": 2,
+              "pointCount": 127
+            }
+          }
+        },
+        "failures": {},
+        "errors": [],
+        "limitations": [
+          "SwiftShader WebGL in headless Chromium; mobile viewport, DPR and touch are emulated.",
+          "The browser supplies trusted interactions. A controlled callback clock drives the existing animation loop.",
+          "Orbit positions and hidden-tab state are fixtures. Graphics loss uses WEBGL_lose_context.",
+          "No physical GPU completion time, Safari, or physical touch device benchmark."
+        ]
+      }
+    }
+  },
+  "finalSummary": {
+    "exploration": {
+      "passedSections": 6,
+      "timingFailureSections": [
+        "webgl"
+      ],
+      "rerunWebGLDurationMs": 8347,
+      "originalLimitMs": [
+        5000,
+        8000
+      ]
+    },
+    "comet": {
+      "passedSections": 4,
+      "failedSections": 0,
+      "comparisonBaseline": "77bdd4c with W50 spin-only correction"
+    },
+    "limitations": "Software WebGL and emulated devices. Real hardware wall-clock bound was not established. No application behavior changed during reruns."
+  }
+}

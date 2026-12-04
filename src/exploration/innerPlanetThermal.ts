@@ -1,38 +1,41 @@
+import { heatSteps, INNER_PLANETS, type PlanetId } from '../inner-planets.js';
+import { getFeature } from './catalog';
+import { JOURNAL_LABELS as T } from './journal-texts';
 import type { Observation } from './types';
 
-/** Three steps separate an idealized radiative calculation from empirical fact-sheet values. */
-export type ThermalPlanetId = 'mercury' | 'venus' | 'earth';
-export type TemperatureStage = 0 | 1 | 2;
-export const TEMPERATURE_STAGES = [
-  { title: '① 거리만', description: '태양까지 거리만 고려한 모형입니다. 반사율은 0, 열은 행성 전체에 고르게 퍼진다고 가정합니다.' },
-  { title: '② 햇빛 반사 포함', description: '반사율을 고려한 흑체(유효 복사) 온도입니다. 금성은 햇빛을 약 77% 반사해 가장 차갑게 계산됩니다.' },
-  { title: '③ 실제 평균', description: '실제 대표 평균 온도입니다. 금성은 두꺼운 이산화탄소 대기의 온실 효과로 가장 뜨겁고, 대기는 밤 쪽으로 열을 나릅니다.' },
-] as const;
-export const INNER_PLANET_FACTS = [
-  {id:'mercury',label:'수성',distanceAU:.387,bondAlbedo:.068,blackbodyK:440,meanK:440,surfaceRangeK:[93,703] as const},
-  {id:'venus',label:'금성',distanceAU:.723,bondAlbedo:.77,blackbodyK:227,meanK:737,surfaceRangeK:null},
-  {id:'earth',label:'지구',distanceAU:1,bondAlbedo:.294,blackbodyK:254,meanK:288,surfaceRangeK:null},
-] as const;
+export type HeatCardStep = 1 | 2 | 3;
 
-/** Uniform reradiation, zero greenhouse effect: T = 278.6K × (1−A)^¼/√r. */
-export function equilibriumTemperatureK(distanceAU:number, bondAlbedo=0):number|null {
-  if (!Number.isFinite(distanceAU)||distanceAU<=0||!Number.isFinite(bondAlbedo)||bondAlbedo<0||bondAlbedo>1)return null;
-  return 278.6*Math.pow(1-bondAlbedo,.25)/Math.sqrt(distanceAU);
-}
-export const kelvinToCelsius=(value:number)=>Math.round(value-273.15);
-export function temperatureComparison(stage:TemperatureStage) {
-  return INNER_PLANET_FACTS.map(fact=>{
-    const distanceOnlyK=Math.round(equilibriumTemperatureK(fact.distanceAU)!);
-    const withReflectionK=equilibriumTemperatureK(fact.distanceAU,fact.bondAlbedo)!;
-    const greenhouseK=fact.meanK-fact.blackbodyK;
-    // Stages 1–2 display the reference fact-sheet rounded values. The simplified formula
-    // agrees within 2 K, so the reference is not represented as a sensor reading.
-    const temperatureK=[distanceOnlyK,fact.blackbodyK,fact.meanK][stage];
-    return {...fact,distanceOnlyK,withReflectionK,greenhouseK,temperatureK,celsius:kelvinToCelsius(temperatureK)};
+export const INNER_HEAT_TEXT = {
+  title:'온도 비교',
+  steps:['① 거리만','② 햇빛 반사까지','③ 실제 온도'],
+  stepNames:['거리만 따진 온도','햇빛 반사까지 넣은 온도','실제 평균 온도'],
+  planets:['수성','금성','지구'],
+  range:['밤 −180 °C','낮 430 °C'],
+  captions:[
+    '태양까지의 거리만 따지면 수성이 가장 뜨겁고, 금성은 54 °C쯤이에요.',
+    '금성의 구름은 햇빛의 77%를 되돌려 보내요. 그래서 셋 중 가장 차가워야 해요(−47 °C). 궤도에서 열로 본 금성이 바로 이 온도예요.',
+    '실제 금성 표면은 464 °C예요. ②와의 차이 510 °C가 두꺼운 이산화탄소 대기의 온실 효과예요. 지구의 온실 효과는 34 °C예요.',
+  ],
+  footer:'NSSDC 자료와 식으로 계산한 값 · 교육용 비교',
+} as const;
+
+export const kelvinToCelsius = (kelvin:number) => Math.round(kelvin-273.15);
+
+export function heatCardRows(step:HeatCardStep) {
+  const planets:PlanetId[]=['mercury','venus','earth'];
+  return planets.map(planetId=>{
+    const heat=heatSteps(planetId);
+    const actualKelvin=step===1?heat.distanceOnlyK:step===2?heat.blackBodyK:heat.meanK;
+    const kelvin=Math.round(actualKelvin);
+    const nightK=heat.nightK,dayK=heat.dayK;
+    return {
+      planetId, name:INNER_PLANETS[planetId].name, kelvin, celsius:kelvinToCelsius(actualKelvin), barLength:kelvin/800,
+      ...(step===3&&nightK!==null&&dayK!==null?{range:{nightK,dayK,nightC:kelvinToCelsius(nightK),dayC:kelvinToCelsius(dayK)}}:{}),
+    };
   });
 }
 
-export const INNER_HEAT_MISSION = 'inner-planet-thermal' as const;
+export const INNER_HEAT_MISSION = 'venus-heat' as const;
 export const INNER_HEAT_SITES = [
   {siteId:'mercury-day',bodyId:'mercury',featureId:'day',label:'수성 낮면',expectedSignal:.92},
   {siteId:'mercury-night',bodyId:'mercury',featureId:'night',label:'수성 밤면',expectedSignal:.10},
@@ -40,17 +43,34 @@ export const INNER_HEAT_SITES = [
   {siteId:'venus-night',bodyId:'venus',featureId:'night',label:'금성 밤면',expectedSignal:.95},
 ] as const;
 
-/** Existing flight thermal records and new Venus records deliberately share the same measurement method and scale. */
-export function innerPlanetThermalRecord(record:Observation) {
-  const target=INNER_HEAT_SITES.find(site=>record.bodyId===site.bodyId&&record.featureId===site.featureId);
+function validSignal(record:Observation):number|null {
   const m=record.measurement;
-  if(!target||record.instrument!=='thermal'||m?.scenario!=='thermal-relative-v1'||m.kind!=='education_model'||m.quality!=='valid'||m.unit!=='상대 열 신호'
-    ||m.range?.length!==2||m.range[0]!==0||m.range[1]!==1||m.values?.length!==1)return null;
-  const value=m.values[0];
-  if(typeof value!=='number'||!Number.isFinite(value)||Math.abs(value-target.expectedSignal)>1e-4)return null;
-  return target;
+  const v=m?.values?.[0],range=m?.range;
+  if(m?.scenario!=='thermal-relative-v1'||m.kind!=='education_model'||m.quality!=='valid'||!range||range.length!==2||!range.every(Number.isFinite)||range[0]>=range[1]
+    || m.values?.length!==1 || typeof v!=='number'||!Number.isFinite(v)||v<range[0]||v>range[1])return null;
+  return v;
 }
-export function innerPlanetThermalEvidence(a:Observation,b:Observation):boolean {
-  const sites=[innerPlanetThermalRecord(a)?.siteId,innerPlanetThermalRecord(b)?.siteId];
-  return sites.includes('mercury-day')&&sites.includes('venus-night');
+
+export function innerPlanetThermalRecord(record:Observation) {
+  if(record.instrument!=='thermal'||validSignal(record)===null)return null;
+  const feature=getFeature(record.bodyId,record.featureId);
+  return INNER_HEAT_SITES.find(site=>record.bodyId===site.bodyId&&feature?.tags.includes(site.featureId))??null;
+}
+
+/** Both records need the same relative thermal method, legend, and units. */
+export function venusHeatEvidence(a:Observation,b:Observation):string|null {
+  const mercury=a.bodyId==='mercury'?a:b,venus=mercury===a?b:a;
+  if(mercury.bodyId!=='mercury'||venus.bodyId!=='venus'||mercury.instrument!=='thermal'||venus.instrument!=='thermal'
+    ||!getFeature('mercury',mercury.featureId)?.tags.includes('day')||!getFeature('venus',venus.featureId)?.tags.includes('night'))return T.heatPair;
+  const m=mercury.measurement,v=venus.measurement;
+  const range=m?.range, other=v?.range;
+  if(!range||!other||range.length!==2||other.length!==2||!range.every(Number.isFinite)||range[0]>=range[1]
+    ||range[0]!==other[0]||range[1]!==other[1]||m.unit!==v.unit)return T.ioRange;
+  const low=validSignal(mercury),high=validSignal(venus);
+  if(low===null||high===null||high<=low)return T.heatSignal;
+  return null;
+}
+
+export function innerPlanetThermalEvidence(a:Observation,b:Observation) {
+  return venusHeatEvidence(a,b)===null;
 }

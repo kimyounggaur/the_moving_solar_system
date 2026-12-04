@@ -1,0 +1,130 @@
+{
+  "stage": "stage4",
+  "date": "2026-12-04T14:14:45.373Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "MV-D-07": {
+      "status": "passed",
+      "evidence": {
+        "body": "mercury",
+        "instrument": "thermal"
+      }
+    },
+    "MV-D-01": {
+      "status": "passed",
+      "evidence": {
+        "mercuryDay": 0.92,
+        "venusThermal": true
+      }
+    },
+    "MV-D-02": {
+      "status": "passed",
+      "evidence": {
+        "signals": [
+          0.92,
+          0.1,
+          0.95,
+          0.95
+        ],
+        "unit": "상대 열 신호",
+        "range": [
+          0,
+          1
+        ]
+      }
+    },
+    "MV-D-03": {
+      "status": "passed",
+      "evidence": {
+        "summary": "구름 아래 표면의 상대 열 신호 모형입니다. 궤도에서 실제로 재는 열은 구름 꼭대기에서 나옵니다."
+      }
+    },
+    "MV-D-04": {
+      "status": "passed",
+      "evidence": {
+        "dayColor": {
+          "color": [
+            253,
+            234,
+            161,
+            255
+          ],
+          "count": 77159
+        },
+        "nightColor": {
+          "color": [
+            253,
+            234,
+            161,
+            255
+          ],
+          "count": 77159
+        }
+      }
+    },
+    "MV-D-05": {
+      "status": "passed",
+      "evidence": {
+        "id": "venus-heat",
+        "recordIds": [
+          "6a8c680e-0fef-4e6c-84e0-ac67d44d4df6",
+          "87829301-7920-4311-9d10-beb9a603c27a"
+        ],
+        "completed": true
+      }
+    },
+    "MV-D-06": {
+      "status": "passed",
+      "evidence": {
+        "lengths": [
+          [
+            55.875,
+            40.875,
+            34.75
+          ],
+          [
+            55,
+            28.375,
+            31.75
+          ],
+          [
+            55,
+            92.125,
+            36
+          ]
+        ]
+      }
+    },
+    "MV-D-08": {
+      "status": "passed",
+      "evidence": {
+        "keyboard": true,
+        "layouts": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 320,
+            "height": 568
+          },
+          {
+            "width": 844,
+            "height": 390
+          }
+        ]
+      }
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader; viewport, keyboard, and CDP touch tests do not substitute for physical mobile GPU or assistive technology."
+  ],
+  "executionNotes": [
+    "Actual WebGL shader palette from canvas screenshot (dominant opaque warm cluster), instrument scans and IndexedDB, selected valid/invalid record pairs."
+  ]
+}

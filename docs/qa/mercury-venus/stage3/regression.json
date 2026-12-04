@@ -1,0 +1,34 @@
+{
+  "commit": "77bdd4ca8a75603421140df20504322088d7f479",
+  "date": "2026-12-04T14:11:07.302Z",
+  "browser": "158.0.8127.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "check": {
+    "node": null,
+    "vitest": null,
+    "failed": null
+  },
+  "hashes": {
+    "home": "f597d88a535306857f429f9a9dc33301054c1347fa679979ebc22da3777f3c57",
+    "moon": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "01d6163b571ebe6585e44dc98e50c99e03ce867e8bbd1ea84964a9697e82b1b0"
+  },
+  "repeatable": true,
+  "venusFrameP95Ms": null,
+  "limitations": [
+    "Headless Chromium SwiftShader, not physical GPU or mobile hardware.",
+    "Hashes comparable only under the same browser, graphics and viewport settings."
+  ],
+  "errors": [],
+  "comparison": {
+    "home": true,
+    "moon": true,
+    "saturn": true,
+    "sun": true
+  }
+}

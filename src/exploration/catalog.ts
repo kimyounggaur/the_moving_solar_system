@@ -6,6 +6,13 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('nssdc-earth','지구 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html','햇빛 세기(1361.0 W/m²), 반사율(0.294), 흑체 온도(254.0 K), 평균 온도(288 K). 온도 비교 카드의 지구 줄에 쓴 값이다.','physical_calculation'),
+  source('venus-nightside-glow','구름 너머로 찍힌 금성의 밤 쪽 표면','NASA / Parker Solar Probe WISPR','https://svs.gsfc.nasa.gov/14095','파커 태양 탐사선이 금성 곁을 지나며, 밤 쪽 표면이 뜨거워서 내는 희미한 빛을 구름 너머로 찍었다. 수업의 열 신호는 측정값이 아니라 모형값이다.','public_observation','2020-07-11 · 2021-02-20'),
+  source('venus-superrotation','금성 구름 꼭대기의 빠른 바람','ESA / Venus Express','https://sci.esa.int/web/venus-express/-/54065-4-super-rotation-is-speeding-up','구름 꼭대기의 대기는 약 4일 만에 금성을 한 바퀴 돈다. 화면의 구름 무늬는 그림이고, 도는 빠르기만 이 비율을 따른다.'),
+  source('nssdc-mercury','수성 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html','궤도 반지름과 이심률, 공전 주기, 자전 주기(1407.6시간), 하루의 길이(4222.6시간), 햇빛 세기, 반사율, 흑체 온도. 수업의 계산에 쓴 상수다. 모형은 자전 주기를 공전 주기의 2/3로 둔다.','physical_calculation'),
+  source('mercury-hot-poles','수성의 뜨거운 경도','NASA','https://science.nasa.gov/photojournal/cruel-summer','수성의 경도 0°와 180°는 근일점에서 번갈아 해를 정면으로 받아, 경도 90°·270°보다 햇빛을 약 2.5배 받는다. 수업의 깃발 A가 이 자리에 해당한다.'),
+  source('mercury-rotation','수성의 하루와 근일점의 해','NASA','https://science.nasa.gov/mercury/facts/','수성은 59일에 한 번 자전하고 88일에 한 번 공전하며, 해가 같은 자리로 돌아오기까지 176일이 걸린다. 낮은 430 °C, 밤은 −180 °C다. 수업의 깃발과 날짜별 값은 교육용 모형으로 계산했다.'),
+  source('nssdc-venus','금성 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html','궤도 반지름, 공전·자전 주기, 반지름, 지구에서 본 겉보기 지름(9.7~66.1″), 평균 온도(737 K), 흑체 온도(226.6 K), 표면 압력(92 bar). 수업의 계산에 쓴 상수다.','physical_calculation'),
   source('arrokoth-nh','아로코스 · 실제 탐사 자료 · 색 강조 합성','NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko','https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/','뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.','public_observation','2019-01-01'),
   source('saturn-rings','토성의 고리를 구성하는 입자','NASA / Cassini','https://science.nasa.gov/resource/translucent-rings/','분광 관측으로 고리의 주성분이 물얼음임을 확인했다. 화면의 입자 크기와 간격은 모형이다.'),
   source('earth-magnetosphere','태양풍과 지구 자기권','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양풍에 의해 태양 쪽 자기권이 압축되고 반대쪽 꼬리가 길어진다는 설명 자료. 경계 위치와 세기는 시간에 따라 변한다.'),
@@ -28,7 +35,7 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('venus-day-facts','금성의 역방향 자전','NASA','https://science.nasa.gov/venus/venus-facts/','금성에서는 해가 서쪽에서 떠 동쪽으로 진다.','education_model'),
   source('venus-day-nssdc','금성 물리 자료','NASA NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html','별 기준 역방향 자전 약 243일, 공전 약 224.7일, 태양일 116.75일.','physical_calculation'),
   source('venus-day-clouds','금성 상층 구름 초회전','ESA Venus Express','https://sci.esa.int/web/venus-express/-/54065-4-super-rotation-is-speeding-up','상층 구름 꼭대기는 약 4일에 한 번 돈다.','public_observation'),
-  source('venus-facts','금성 평균 온도와 대기','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html','대표 평균 표면 온도 737 K(약 464 °C), 반사율 77%, 대기의 이산화탄소 96.5%, 표면 압력 약 92 bar. 열화상은 상대 신호 모형이다.','public_observation'),
+  source('venus-facts','금성의 자전·공전과 모양 변화','NASA','https://science.nasa.gov/venus/venus-facts/','금성은 243일에 한 번 다른 행성과 반대 방향으로 자전하고 225일에 한 번 공전한다. 해가 서쪽에서 떠서 동쪽으로 진다. 지구에서 보면 달처럼 모양이 바뀌고 한 주기는 584일이다. 수업의 날짜별 값은 교육용 모형으로 계산했다.'),
   source('mercury-temperature-facts','수성의 대표 평균 온도와 열 복사','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html','대표 평균 표면 온도 440 K와 거리·반사율 자료. 낮과 밤의 큰 온도차에 주의한다.','public_observation'),
   source('earth-temperature-facts','지구의 온도와 반사율','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html','유효 복사 온도 254 K, 대표 표면 평균 288 K. 금성·수성의 평균과 비교하기 위한 자료.','public_observation'),
   source('venus-magellan','금성 표면과 레이더 조사','NASA / Magellan','https://science.nasa.gov/resource/hemispheric-view-of-venus/','금성 표면 지도 제작에 레이더가 쓰였다. 게임 단면은 실제 지도에서 얻은 고도가 아니다.','public_observation','1990–1994'),
@@ -106,8 +113,8 @@ export const BODIES:readonly Body[] = [
     f('radar_reverse','산악 단면 B → A',[.8,.2,.6],['radar','reverse'],['venus-magellan'],'venus_radar_terrain'),
     f('phases','지구에서 본 금성',[0,0,1],['phases'],['venus-phases-facts','venus-orbit-facts']),
     f('venus_day','금성의 하루',[0,0,1],['optical'],['venus-day-facts','venus-day-nssdc','venus-day-clouds']),
-    f('day','태양을 향한 면',[1,0,0],['day'],['venus-facts']),
-    f('night','태양 반대 면',[-1,0,0],['night'],['venus-facts']),
+    f('day','태양을 향한 면',[1,0,0],['day'],['venus-facts','nssdc-venus']),
+    f('night','태양 반대 면',[-1,0,0],['night'],['venus-facts','venus-nightside-glow','nssdc-venus']),
   ]},
   {id:'earth',name:'지구',radius:.125,orbit:5.25,period:64,color:0x3978b7,texture:'earth_day.webp',instruments:['optical','magnetometer','particle','gravity'],gm:3.98600436e14,physicalRadius:6371000,features:[
     f('day','자기권 낮 쪽',[1,0,0],['day','magnetosphere'],['earth-magnetosphere'],'earth_magnetosphere'),

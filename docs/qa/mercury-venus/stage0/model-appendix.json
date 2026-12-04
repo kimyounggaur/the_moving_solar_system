@@ -1,0 +1,33 @@
+{
+  "stage": "W01",
+  "designVersion": "v1.0",
+  "designSha256": "7dbfff02cfa5de304881065cc3a5da840a787e65f41cd009b1cacd2b0975b33c",
+  "files": {
+    "src/inner-planets.js": {
+      "matchesAppendix": true,
+      "sha256": "47a8e6eedf3528f9ba392c9ac4a451d7061b1f8608531062df39bed9c18e22db",
+      "bytes": 7687
+    },
+    "src/inner-planets.d.ts": {
+      "matchesAppendix": true,
+      "sha256": "404d205912b3dec2b14fd958b4d559c3f32aa9c95d9be53ce4582c3f8f0dfc42",
+      "bytes": 3164
+    },
+    "tests/inner-planets.test.js": {
+      "matchesAppendix": true,
+      "sha256": "658bbe9e09eb3b0945624441945e1365388ba3424c8c0b927b26f22b9b4c7541",
+      "bytes": 8833
+    }
+  },
+  "test": {
+    "command": "node --test tests/inner-planets.test.js",
+    "pass": 9,
+    "fail": 0
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "isolatedCommit": "77bdd4ca8a75603421140df20504322088d7f479",
+    "status": "pass",
+    "consumer": "Temporary TypeScript consumer imported model version, earthViewSample, planetDaySample, heatSteps; removed after test."
+  }
+}

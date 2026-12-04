@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {BODIES,BODY_BY_ID,DEFAULT_SETTINGS,getFeature,INSTRUMENTS,SOURCES} from './catalog';
-import {availability,dipoleField,dropTime,gravitationalAcceleration,magnetopauseRadius,measure,measureTitanRain,measureParticleAcquisition,moonProfile,particleRegion,particleSamples,radarIncidenceValid,radarProfile,radarRangeKm,spectralCandidate,spectrumValues,thermalSignal,wavelengthMicrometers} from './instruments';
+import {availability,dipoleField,dropTime,gravitationalAcceleration,magnetopauseRadius,measure,measureTitanRain,measureParticleAcquisition,moonProfile,particleRegion,particleSamples,radarIncidenceValid,radarProfile,radarRangeKm,spectralCandidate,spectrumValues,supportsSite,thermalSignal,wavelengthMicrometers} from './instruments';
 import type {Vec3,WorldSample} from './types';
 import {staticImage} from './staticController';
 import {titanRadarSamples,type TitanRainMeasurement} from './titanRain';
@@ -80,6 +80,29 @@ describe('optical and relative thermal channels',()=>{
       expect(day.unit).toBe(night.unit);
     }
     expect(thermalSignal('moon','day',NaN)).toBeNull();
+  });
+  it('uses the same legend for both Venus surface sides as for Mercury and distinguishes cloud-top emission',()=>{
+    const mercuryDay=measure('thermal',sample('mercury','day')),mercuryNight=measure('thermal',sample('mercury','night'));
+    const venusDay=measure('thermal',sample('venus','day')),venusNight=measure('thermal',sample('venus','night'));
+    expect(mercuryDay.values).toEqual([.92]);
+    expect(mercuryNight.values).toEqual([.10]);
+    for(const v of [venusDay,venusNight]){
+      expect(v.values).toEqual([.95]);
+      expect(v.values[0]).toBeGreaterThan(mercuryDay.values[0]!);
+      expect(v.range).toEqual(mercuryDay.range);
+      expect(v.unit).toBe(mercuryDay.unit);
+      expect(v.scenario).toBe(mercuryDay.scenario);
+      expect(v.summary).toEqual('구름 아래 표면의 상대 열 신호 모형입니다. 궤도에서 실제로 재는 열은 구름 꼭대기에서 나옵니다.');
+      expect(v.details).toEqual(expect.arrayContaining([
+        {label:'대상',value:'구름 아래 표면(모형)'},
+        {label:'궤도에서 본 열복사',value:'구름 꼭대기 · 약 −47 °C'},
+      ]));
+    }
+    expect(thermalSignal('venus','day',1)).toBe(.95);
+    expect(thermalSignal('venus','night',-1)).toBe(.95);
+    expect(thermalSignal('venus','day',NaN)).toBeNull();
+    for(const id of ['day','night'])expect(supportsSite('thermal','venus',getFeature('venus',id))).toBe(true);
+    expect(supportsSite('thermal','venus',getFeature('venus','radar'))).toBe(false);
   });
   it('presents solar channels without an invented absolute temperature',()=>{
     const m=measure('thermal',sample('sun','euv'));

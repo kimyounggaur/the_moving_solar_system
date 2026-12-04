@@ -101,8 +101,8 @@ export function thermalSignal(bodyId:string,featureId:string|null,solarCosine:nu
   if (bodyId==='enceladus')return featureId==='control' ? .16 : ['plume','fissure'].includes(featureId??'') ? .62 : null;
   if(!Number.isFinite(solarCosine))return null;
   if (bodyId==='mercury')return round(.10+.82*clamp(solarCosine));
-  // Atmosphere redistributes and retains heat in the model; Venus is hot on both sides.
-  if (bodyId==='venus')return (featureId==='day'||featureId==='night') ? .95 : null;
+  // 구름 아래 표면의 모형값. 낮과 밤이 같다.
+  if (bodyId==='venus')return .95;
   if (bodyId==='moon')return round(.18+.54*clamp(solarCosine));
   return null;
 }
@@ -160,7 +160,10 @@ function thermal(world:WorldSample,body:Body,feature:Feature|undefined):Measurem
   const cos=dot(unit(world.targetNormal??sub(world.ship,world.center)),sunDir);
   const value=thermalSignal(body.id,feature?.id??null,cos);
   const result=makeRelativeThermalMeasurement(feature,value);
-  if(body.id==='venus'&&value!==null)return {...result,details:[...result.details,detail('모형 조건','두꺼운 대기 · 낮과 밤 모두 높은 상대 열 신호')]};
+  if(body.id==='venus')return {
+    ...result, summary:'구름 아래 표면의 상대 열 신호 모형입니다. 궤도에서 실제로 재는 열은 구름 꼭대기에서 나옵니다.',
+    details:[...result.details,detail('대상','구름 아래 표면(모형)'),detail('궤도에서 본 열복사','구름 꼭대기 · 약 −47 °C')],
+  };
   return result;
 }
 

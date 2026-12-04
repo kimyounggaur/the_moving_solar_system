@@ -1,0 +1,151 @@
+{
+  "stage": "stage1",
+  "date": "2026-12-04T14:11:26.843Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "MV-A-01": {
+      "status": "passed",
+      "evidence": {
+        "date": 0
+      }
+    },
+    "MV-A-02": {
+      "status": "passed",
+      "evidence": {
+        "target": 221,
+        "controlledMs": 22600,
+        "toleranceMs": 500
+      }
+    },
+    "MV-A-03": {
+      "status": "passed",
+      "evidence": {
+        "diameter": 24.13342404081891,
+        "lit": 0.5006939222190687,
+        "elongation": 46.33020755980522
+      }
+    },
+    "MV-A-04": {
+      "status": "passed",
+      "evidence": {
+        "sequence": [
+          584,
+          583,
+          573
+        ]
+      }
+    },
+    "MV-A-05": {
+      "status": "passed",
+      "evidence": {
+        "phase256": 39,
+        "hidden292": true
+      }
+    },
+    "MV-A-06": {
+      "status": "passed",
+      "evidence": {
+        "path": "M 0 -38.95685475201193 A 38.95685475201193 38.95685475201193 0 0 1 0 38.95685475201193 A 18.43609085633879 38.95685475201193 0 0 0 0 -38.95685475201193 Z",
+        "radius": 38.95685475201193
+      }
+    },
+    "MV-A-07": {
+      "status": "passed",
+      "evidence": {
+        "transforms": [
+          "scale(-1,1)",
+          "translate(75 75)"
+        ]
+      }
+    },
+    "MV-A-08": {
+      "status": "passed",
+      "evidence": {
+        "id": "95c051a8-1d2c-4dad-9865-07748f3551aa",
+        "data": {
+          "version": 1,
+          "modelVersion": "inner-planets-v1",
+          "planet": "venus",
+          "day": 221,
+          "distanceAU": 0.6915050236194855,
+          "elongationDeg": 46.33020755980522,
+          "litFraction": 0.5006939222190687,
+          "diameterArcsec": 24.13342404081891,
+          "apparition": "evening"
+        }
+      }
+    },
+    "MV-A-09": {
+      "status": "passed",
+      "evidence": {
+        "recordIds": [
+          "95c051a8-1d2c-4dad-9865-07748f3551aa",
+          "62ab2438-a3cd-4f4b-9c45-478f66071c28"
+        ],
+        "completed": true
+      }
+    },
+    "MV-A-10": {
+      "status": "passed",
+      "evidence": {
+        "planet": "mercury",
+        "day": 36
+      }
+    },
+    "MV-A-11": {
+      "status": "passed",
+      "evidence": {
+        "reduced": true
+      }
+    },
+    "MV-A-12": {
+      "status": "passed",
+      "evidence": [
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            1440,
+            900
+          ]
+        },
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            320,
+            568
+          ]
+        },
+        {
+          "overflow": 0,
+          "dialogOverflow": 0,
+          "small": [],
+          "viewport": [
+            844,
+            390
+          ]
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader; viewport, keyboard, and CDP touch tests do not substitute for physical mobile GPU or assistive technology."
+  ],
+  "executionNotes": [
+    "Actual keyboard/date controls, explicit record and mission selections. Replay timing validated via Playwright controlled browser clock (not wall-clock performance).",
+    "Layout screenshot compression is for documentation only."
+  ]
+}

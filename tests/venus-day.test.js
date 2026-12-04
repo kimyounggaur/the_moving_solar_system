@@ -39,11 +39,12 @@ test('the Venus disc fits safe viewport areas at mobile portrait, landscape and 
     [844,390,{left:12,right:494,top:65,bottom:378}],
     [1200,800,{left:12,right:650,top:68,bottom:788}],
   ]) {
-    const camera=new PerspectiveCamera(32,width/height,.01,1000);
-    const pose=fitVenusDayView({camera,safeRect:rect,width,height});
+    const camera=new PerspectiveCamera(24,width/height,.002,3000);
+    const center=new Vector3(4,0,0), radius=.11875;
+    const pose=fitVenusDayView({camera,center,radius,safeRect:rect,width,height});
     camera.position.copy(pose.position);camera.lookAt(pose.target);camera.updateMatrixWorld(true);
     for(let az=0;az<=Math.PI*2;az+=.1)for(let el=-Math.PI/2;el<=Math.PI/2;el+=.12){
-      const p=new Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(1.35*1.15).project(camera);
+      const p=new Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(radius*1.02).add(center).project(camera);
       const x=(p.x+1)*width/2,y=(1-p.y)*height/2;
       assert.ok(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom,
         `projected sphere exceeds safe area ${width}×${height} at ${x}, ${y}`);
