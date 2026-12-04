@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { selectExplorationTool } from './panel-qa-controls.mjs';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -289,9 +290,12 @@ async function exploration(page) {
   const screen=by(page,'exploration-screen');
   const select=screen.getByRole('combobox',{name:'천체 선택'});
   await select.selectOption('moon');
-  await by(page,'recommend-observation').click();
+  // Moon now recommends the phases classroom; keep this regression focused
+  // on the original optical crater instrument instead of the new lesson.
+  await selectExplorationTool(page,'optical');
   await visible(by(page,'instrument-panel'));
   const feature=by(page,'observation-feature');
+  await feature.selectOption('crater');
   const featureBefore=await feature.inputValue();
   const camera=by(page,'exploration-camera-toggle');
   const modeBefore=await camera.getAttribute('data-mode');
