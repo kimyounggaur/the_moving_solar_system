@@ -81,6 +81,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const [otherActivities,setOtherActivities] = useState(false);
   const recommendationButton=useRef<HTMLButtonElement>(null);
   const restoreCardFocus=useRef(false);
+  const restoreInnerCardFocus=useRef(false);
   const cameraButton=useRef<HTMLButtonElement>(null);
   const [pendingActivity,setPendingActivity]=useState<{activity:ObservationActivity; comparisonId?:string; reference?:Observation; enterLesson:boolean; fromCard:boolean; trigger?:HTMLButtonElement}|null>(()=>{
     const activity=initialTarget?(findInnerLessonActivity(initialTarget,initialActivityId)??recommendedActivity(initialTarget)):null;
@@ -282,13 +283,13 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(classroomOpen||journal||panel||!restoreCardFocus.current)return;
     let frame=0,attempts=0;
     const restore=()=>{
-      const button=recommendationButton.current;
+      const button=restoreInnerCardFocus.current?root.current?.querySelector<HTMLButtonElement>('[data-testid=inner-planet-lesson-card]')??recommendationButton.current:recommendationButton.current;
       if(button?.isConnected&&!button.disabled&&button.getClientRects().length){
         button.focus({preventScroll:true});
-        if(document.activeElement===button){restoreCardFocus.current=false;return;}
+        if(document.activeElement===button){restoreCardFocus.current=false;restoreInnerCardFocus.current=false;return;}
       }
       if(++attempts<10)frame=requestAnimationFrame(restore);
-      else restoreCardFocus.current=false;
+      else {restoreCardFocus.current=false;restoreInnerCardFocus.current=false;}
     };
     frame=requestAnimationFrame(restore);
     return()=>cancelAnimationFrame(frame);
@@ -592,11 +593,12 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const sample=flight.sample();
     if(sample.bodyId!=='venus')return;
     releaseKeys(); flight.setPaused(true); flight.setSuspended?.(true);
-    const entry={world:{...sample,viewKind:'fixed' as const},settings:{...settings}};
+    const entry={world:{...sample,featureId:'venus_day',viewKind:'fixed' as const},settings:{...settings}};
     venusDayEntry.current=entry;venusDayTrigger.current=trigger;
+    setVenusDayComparison(undefined);setClassroom('venusDay');
     const stored=await listObservations();
     if(!mounted.current||venusDayEntry.current!==entry)return;
-    setRecords(stored);setVenusDayComparison(comparisonId??incompleteVenusDayComparison(stored)??newComparisonId());setClassroom('venusDay');
+    setRecords(stored);setVenusDayComparison(comparisonId??incompleteVenusDayComparison(stored)??newComparisonId());
   }
   function endVenusDay() {
     if(saving.current)return;
@@ -725,6 +727,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
   function endInnerPlanetLesson() {
     if(saving.current)return;
+    restoreInnerCardFocus.current=directActivity.current;
     innerEntry.current=null;setInnerRecordsReady(false);setInnerResumePhase(undefined);setClassroom(null);
     controller.current?.setPaused(paused||document.hidden);controller.current?.setSuspended?.(false);
     restoreAfterLesson(innerTrigger.current);
@@ -764,7 +767,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     flight.setInstrument(activity.instrument,next);
     flight.approach(activity.featureId);
     if(options.phase&&(activity.lesson==='venusPhases'||activity.lesson==='mercuryDay'))setInnerResumePhase({phase:options.phase,key:++requestSequence.current});
-    if(options.phase)setJupiterResumePhase({phase:options.phase,key:++requestSequence.current});
+    if(options.phase&&activity.lesson==='jupiterMagnetic')setJupiterResumePhase({phase:options.phase,key:++requestSequence.current});
     if(options.channel)setTitanResumeChannel({channel:options.channel,key:++requestSequence.current});
     setPendingActivity({activity,comparisonId:options.comparisonId,reference:options.reference,enterLesson:options.enterLesson??Boolean(activity.lesson),fromCard:options.fromCard??false,trigger:options.trigger});
   }
@@ -840,6 +843,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   function closeJournal() {
     setJournal(false);
     if(classroomOpen){requestAnimationFrame(()=>journalTrigger.current?.isConnected&&journalTrigger.current.focus({preventScroll:true}));return;}
+    if(journalTrigger.current===innerTrigger.current&&innerTrigger.current){restoreClassroomFocus.current=innerTrigger.current;return;}
+    if(journalTrigger.current===venusDayTrigger.current&&venusDayTrigger.current){restoreClassroomFocus.current=venusDayTrigger.current;return;}
     if(journalTrigger.current===sunRotationTrigger.current&&sunRotationTrigger.current){restoreClassroomFocus.current=sunRotationTrigger.current;return;}
     if(journalTrigger.current===jupiterTrigger.current&&jupiterTrigger.current){restoreClassroomFocus.current=jupiterTrigger.current;return;}
     if(journalTrigger.current===titanTrigger.current&&titanTrigger.current){restoreClassroomFocus.current=titanTrigger.current;return;}
@@ -921,7 +926,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
   function canPilot() {
     return !fallback&&controllerReady&&!paused&&!journal&&!rulebookOpen&&!needsTargetChoice&&!cameraOpen&&!pressureLocked&&
-      !innerEntry.current&&!sunsetEntry.current&&!ioEntry.current&&!titanEntry.current&&!jupiterEntry.current&&!sunRotationEntry.current&&world.mode!==4;
+      !venusDayEntry.current&&!innerEntry.current&&!sunsetEntry.current&&!ioEntry.current&&!titanEntry.current&&!jupiterEntry.current&&!sunRotationEntry.current&&world.mode!==4;
   }
   // Pointer/focused control input remains independent from physical keys.
   function setInput(code:string,down:boolean) {
@@ -1183,6 +1188,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     {sunRotation&&sunRotationReady&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>태양 자전 모형을 준비하고 있어요.</p><button onClick={()=>endSunRotation()}>{returnLabel}</button></div>}>
       <SunRotationPanel onOpenRulebook={trigger=>void openGuide(trigger,'sun-rotation-lesson')} onExit={endSunRotation} onJournal={id=>openJournal('sun-rotation',id,{bodyId:'sun',comparisonId:id})} onSave={saveSunRotation} onRetry={retrySunRotationRecord} records={records} initialComparisonId={sunRotationInitialComparison} journalOpen={journal||rulebookOpen} forceFallback={fallback} reducedMotion={reduced} returnLabel={returnLabel}/>
     </Suspense>}
+    {venusDay&&!venusDayComparison&&<div className="mars-sunset-loading" role="status"><p>금성 관측일지를 확인하고 있어요.</p><button onClick={endVenusDay}>{returnLabel}</button></div>}
     {venusDay&&venusDayComparison&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>금성의 하루 관측을 준비하고 있어요.</p><button onClick={()=>endVenusDay()}>{returnLabel}</button></div>}>
       <VenusDayPanel onExit={()=>endVenusDay()} onJournal={id=>openJournal('venus-day',id,{bodyId:'venus',comparisonId:id})} onSave={saveVenusDay} records={records} initialComparisonId={venusDayComparison} reducedMotion={reduced} journalOpen={journal||rulebookOpen} returnLabel={returnLabel}/>
     </Suspense>}

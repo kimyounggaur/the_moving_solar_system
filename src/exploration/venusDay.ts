@@ -14,7 +14,7 @@ export const VENUS_DAY_SOURCES=['venus-day-facts','venus-day-nssdc','venus-day-c
 const MAX_DAY=VENUS_DAY.solarDays;
 export const venusDayRecordId=(data: VenusDayMeasurement)=>`venus-day:${data.comparisonId}:${data.phaseId}`;
 export function makeVenusDayMeasurement(comparisonId:string, day:number): VenusDayMeasurement|null {
-  if(!comparisonId?.trim()||!Number.isFinite(day)||day<0||day>MAX_DAY)return null;
+  if(typeof comparisonId!=='string'||!comparisonId.trim()||!Number.isFinite(day)||day<0||day>MAX_DAY)return null;
   const phaseId=day===0?'A':Math.abs(day-MAX_DAY)<=1e-7?'B':undefined;
   return phaseId?{modelVersion:VENUS_DAY.modelVersion,comparisonId,phaseId,day,renderMode:'2d'}:null;
 }

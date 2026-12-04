@@ -9,10 +9,11 @@ const output=process.env.QA_OUTPUT_DIR||'/tmp/inner-planet-thermal-qa';
 const address=process.env.QA_URL||'http://127.0.0.1:4188';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--num-raster-threads=2']});
 await mkdir(output,{recursive:true});
+const webgl=process.env.QA_EXPLORATION_WEBGL==='1';
 const context=await browser.newContext({viewport:{width:360,height:640},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.addInitScript(()=>{
+if(!webgl)await page.addInitScript(()=>{
   const original=HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext=function(kind,...args){if(this.classList.contains('exploration-canvas')&&/webgl/.test(kind))return null;return original.call(this,kind,...args);};
 });
@@ -20,7 +21,7 @@ const visible=l=>l.waitFor({state:'visible',timeout:60000});
 const hidden=l=>l.waitFor({state:'hidden',timeout:30000});
 const journal=page.getByTestId('journal-dialog');
 async function eventually(fn){const deadline=Date.now()+30000;while(Date.now()<deadline){if(await fn())return;await new Promise(r=>setTimeout(r,100));}throw new Error('condition timeout');}
-async function enter(){await page.locator('#introGo.show').waitFor({timeout:60000});await page.locator('#introGo').click();await hidden(page.locator('#intro'));await page.locator('#exploration-open').click();await visible(page.getByTestId('exploration-screen'));await eventually(async()=>await page.getByTestId('exploration-screen').getAttribute('data-ready')==='true'&&await page.getByTestId('exploration-screen').getAttribute('data-static')==='true');}
+async function enter(){await page.locator('#introGo.show').waitFor({timeout:60000});await page.locator('#introGo').click();await hidden(page.locator('#intro'));await page.locator('#exploration-open').click();await visible(page.getByTestId('exploration-screen'));await eventually(async()=>await page.getByTestId('exploration-screen').getAttribute('data-ready')==='true'&&await page.getByTestId('exploration-screen').getAttribute('data-static')===String(!webgl));}
 async function openMission(){await page.getByTestId('exploration-journal-open').click();await visible(journal);await journal.getByRole('button',{name:'관측 미션',exact:true}).click();await journal.getByTestId('mission-inner-planet-thermal').click();await visible(journal.getByTestId('inner-thermal-card'));}
 async function loadRows(store='observations'){return page.evaluate(store=>new Promise((resolve,reject)=>{const open=indexedDB.open('solar-exploration',2);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction(store,'readonly').objectStore(store).getAll();read.onsuccess=()=>{db.close();resolve(read.result.map(({photo,...r})=>r));};read.onerror=()=>reject(read.error);};}),store);}
 async function acquire(site){await journal.getByTestId('inner-thermal-observe-'+site).click();await hidden(journal);const scan=page.getByTestId('instrument-scan'),save=page.getByTestId('instrument-save');await visible(scan);await eventually(()=>scan.isEnabled());await scan.click();await eventually(()=>save.isEnabled());await save.click();await eventually(async()=>await page.getByTestId('instrument-panel').locator('.inst-live').textContent()==='일지 저장 완료');}
@@ -51,6 +52,6 @@ try {
   await journal.getByTestId('mission-answer-1').check();await journal.getByTestId('mission-submit').click();
   await eventually(async()=>(await loadRows('conclusions')).some(r=>r.id==='inner-planet-thermal'&&r.completed));
   assert.deepEqual(errors,[]);
-  report={success:true,signals,viewportWidths:[360,390,844],persisted:true,errors};
+  report={success:true,renderMode:webgl?'webgl':'fixed',signals,viewportWidths:[360,390,844],persisted:true,errors};
 } finally {await writeFile(`${output}/report.json`,JSON.stringify(report,null,2)); await browser.close();}
 console.log(report);

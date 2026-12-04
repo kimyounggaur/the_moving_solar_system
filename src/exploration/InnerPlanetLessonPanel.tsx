@@ -46,7 +46,7 @@ function VenusHorizon({elongation,name,color}:{elongation:number;name:string;col
   </svg>
 }
 function MercuryHorizon({day,longitude}:{day:number;longitude:MercuryLongitude}){
-  const s=sampleMercuryDay(day,longitude),x=170+Math.sin(s.solarHourAngle*Math.PI/180)*142;
+  const s=sampleMercuryDay(day,longitude),x=170+Math.max(-1,Math.min(1,s.solarHourAngle/90))*142;
   const y=s.altitude>=0?108-s.altitude*.87:108+Math.min(35,-s.altitude*.4);
   return <svg viewBox="0 0 340 166" role="img" aria-label={`깃발에서 본 태양 고도 ${s.altitude.toFixed(1)}도, ${s.retrograde?'태양이 일시적으로 거꾸로 이동':'일반 이동'}`}>
     <rect width="340" height="108" rx="10" fill={s.altitude>=-3?'#37445e':'#111b2c'}/>
@@ -55,6 +55,7 @@ function MercuryHorizon({day,longitude}:{day:number;longitude:MercuryLongitude})
     <path d="M28 108Q170 -62 312 108" fill="none" stroke="#aeb9cf" strokeDasharray="4 5"/>
     <circle cx={x} cy={y} r={5+s.sunDiameter*4.5} fill={s.altitude>=0?'#ffdf8d':'#897950'} stroke="#fff1ce" strokeDasharray={s.altitude<0?'3 3':undefined}/>
     <text x="12" y="20" fill="#fff">{s.retrograde?'근일점 · 태양이 역행 중':'깃발에서 본 하늘'}</text>
+    {s.retrograde&&<text x="328" y="20" textAnchor="end" fill="#ffc989">↶ {s.reverseRate.toFixed(2)}°/일</text>}
     <text x="12" y="130" fill="#e9dbc7">동쪽</text><text x="328" y="130" textAnchor="end" fill="#e9dbc7">서쪽</text>
     <text x="170" y="152" textAnchor="middle" fill="#fff">{s.altitude<0?'지평선 아래':s.altitude>85?'한낮':'태양 고도'} · {s.altitude.toFixed(1)}°</text>
   </svg>;
@@ -128,6 +129,7 @@ export function InnerPlanetLessonPanel({lesson,records,initialComparisonId,resum
         {isVenus?<div className="inner-optics"><PhaseDisk illuminated={venus.illuminated} diameter={venus.angularDiameter} elongation={venus.elongation} color={p.color}/><VenusHorizon elongation={venus.elongation} color={p.color} name={p.name}/></div>:<MercuryHorizon day={day} longitude={longitude}/>}
         <div className="inner-readouts">{(isVenus?[['거리', (venus.distanceKm/1e6).toFixed(2)+'백만 km'],['겉보기 지름',venus.angularDiameter.toFixed(1)+'″'],['밝은 부분',(venus.illuminated*100).toFixed(1)+'%'],['이각',Math.abs(venus.elongation).toFixed(1)+'°']]:
           [['자전',mercury.spins.toFixed(2)+'바퀴'],['공전',mercury.orbits.toFixed(2)+'바퀴'],['태양 지름',mercury.sunDiameter.toFixed(2)+'°'],['태양 고도',mercury.altitude.toFixed(1)+'°']]).map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+        {isVenus&&<p>실제 관측 범위 · {p.observed}</p>}
         <p>{isVenus?`${venus.sky} · 원 궤도 모형 최대 이각 ${maxElongation(planet).toFixed(1)}°`:`별 기준 자전 ${MERCURY_SPIN.toFixed(2)}일 · 공전 ${MERCURY_YEAR.toFixed(2)}일 · 태양일 ${MERCURY_SOLAR_DAY.toFixed(2)}일`}</p>
       </article>
     </div>
@@ -144,6 +146,7 @@ export function InnerPlanetLessonPanel({lesson,records,initialComparisonId,resum
       <div className="inner-lesson-row"><button disabled={busy} onClick={fresh}>새 비교 시작</button><button className="inner-record" disabled={busy} onClick={()=>{setPlaying(false);onJournal(comparisonId);}}>일지에서 미션 비교 {group.length}/2</button></div>
       <p role="status" aria-live="polite">{notice}</p>
     </section>
+    {isVenus&&<p className="inner-safety">안전 안내 · 해 근처를 망원경이나 쌍안경으로 직접 관측하지 마세요.</p>}
     <details className="inner-lesson-sources"><summary>모형의 한계와 자료</summary>
       {isVenus?<><p>원 궤도 모형입니다. 실제 {p.name}의 {p.observed}. 지평선 그림은 황도가 지평선에 수직이라고 가정합니다. 가장 밝은 날은 밝은 면적/거리²로 계산합니다.</p><p>안전: 해 근처를 망원경이나 쌍안경으로 관측하지 마세요. 화면은 교육용 모형이며 실제 관측 사진이 아닙니다.</p><a href="https://science.nasa.gov/venus/venus-facts/" target="_blank" rel="noreferrer">NASA 금성 자료</a><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html" target="_blank" rel="noreferrer">NSSDC 금성 물리값</a></>:<><p>수성의 이심률은 0.2056입니다. 근일점에서는 공전 각속도가 자전보다 커지므로 해가 잠시 거꾸로 이동합니다. 근일점 기준 약 8일 동안 1초=1일로 느려집니다. 깃발 경도 90°와 270°의 지평선 변화를 확인하세요.</p><a href="https://science.nasa.gov/mercury/facts/" target="_blank" rel="noreferrer">NASA 수성 자료</a><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html" target="_blank" rel="noreferrer">NSSDC 수성 물리값</a></>}
     </details>

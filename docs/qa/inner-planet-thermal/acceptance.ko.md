@@ -10,4 +10,6 @@
 
 검수 명령: `npm run check` → Node 195개 + Vitest 132개 통과(실패 0), TS 및 Vite production build 통과.
 
-브라우저 검수: `CHROMIUM_EXECUTABLE=/tmp/chromium QA_URL=http://127.0.0.1:4197 node scripts/inner-planet-thermal-browser-qa.mjs` → 일지에서 네 위치로 이동·열 센서로 각각 측정·저장, 새로고침 후 네 기록 유지, 세 온도 단계 조작, 44px 이상 단계 버튼 확인, 360×640 / 390×844 / 844×390 화면 가로 넘침 없음, 오답 안내와 정답 미션 저장, pageerror 0. `browser.json` 참조. 테스트는 탐사 캔버스의 WebGL 실패를 모의한 고정 관측점 경로를 사용했다. 실제 휴대기기 및 3D 비행 경로의 시각 품질은 이 검사에 포함하지 않았다.
+브라우저 검수: `CHROMIUM_EXECUTABLE=/tmp/chromium QA_URL=http://127.0.0.1:4197 node scripts/inner-planet-thermal-browser-qa.mjs` → 일지에서 네 위치로 이동·열 센서로 각각 측정·저장, 새로고침 후 네 기록 유지, 세 온도 단계 조작, 44px 이상 단계 버튼 확인, 360×640 / 390×844 / 844×390 화면 가로 넘침 없음, 오답 안내와 정답 미션 저장, pageerror 0. `browser.json` 참조. 테스트는 탐사 캔버스의 WebGL 실패를 모의한 고정 관측점 경로를 사용했다. 실제 휴대기기의 시각 품질은 이 검사에 포함하지 않았다.
+
+추가 WebGL 검사(Chromium 소프트웨어 렌더러): 실제 탐사 비행으로 같은 네 관측·결론 검수 통과. `browser-webgl.json` 참조. 재실행 시 `QA_EXPLORATION_WEBGL=1`을 지정한다. 실제 물리 GPU의 성능 검수와는 구별한다.

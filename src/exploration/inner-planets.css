@@ -31,3 +31,5 @@
 .inner-lesson-sources p {margin:4px 0;}
 @media (max-width:720px){.inner-lesson-grid {grid-template-columns:minmax(0,1fr);} .inner-lesson-view svg {max-height:250px;} .inner-lesson-clock,.inner-lesson-view,.inner-lesson-records,.inner-lesson-sources{padding:9px;}}
 @media (max-width:380px){.inner-optics{grid-template-columns:minmax(0,1fr);} .inner-optics svg:first-child{max-height:100px;} }
+
+.inner-lesson p.inner-safety {border-left:3px solid #ce9b63;padding:8px 10px;color:#f7d6ad;background:#343023;border-radius:5px;}

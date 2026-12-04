@@ -308,6 +308,23 @@ function JupiterCard({record,detail=false}:{record:Observation;detail?:boolean})
   </section>;
 }
 
+function VenusDayCard({record}:{record:Observation}) {
+  if(!validVenusDayRecord(record))return null;
+  const data=record.measurement.venusDay!;
+  return <section className="magnetic-card-data" aria-label="금성의 해돋이 관측" data-testid={'journal-venus-day-'+data.phaseId}>
+    <strong>{data.phaseId==='A'?'처음 해돋이':'다음 해돋이'}</strong>
+    <svg viewBox="0 0 160 90" role="img" aria-label="금성의 해가 서쪽 지평선 위로 떠오름">
+      <rect width="160" height="90" rx="8" fill="#2c2935"/>
+      <path d="M16 58 Q80 -30 144 58" stroke="#e6c6a4" strokeDasharray="4 4" fill="none"/>
+      <circle cx="16" cy="58" r="8" fill="#ffcc69" stroke="#fff2b4"/>
+      <path d="M0 58H160" stroke="#f4d1a4"/>
+      <text x="6" y="80" fill="#f7d9ab">서쪽</text><text x="154" y="80" textAnchor="end" fill="#f7d9ab">동쪽</text>
+    </svg>
+    <dl className="journal-values"><dt>지난 날수</dt><dd>{data.day.toFixed(2)}일</dd><dt>해돋이 방향</dt><dd>서쪽</dd><dt>구름 회전 수</dt><dd>{(data.day/4).toFixed(2)}바퀴</dd></dl>
+    <small>교육용 모형 · 탐구 묶음 {data.comparisonId.slice(-8)}</small>
+  </section>;
+}
+
 function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick<Props,'records'|'onReload'|'onSaveNote'|'onObserve'> & {record: Observation}) {
   const [note, setNote] = useState(()=>noteDrafts.get(record.id) ?? record.note ?? '');
   const [message, setMessage] = useState('');
@@ -324,11 +341,13 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   const remainingChannel=missingTitanChannel(record,records);
   const inner=innerRecordData(record);
   const innerMission=innerMissionOf(record);
+  const venus=validVenusDayRecord(record)?record.measurement.venusDay:undefined;
   const jupiterClassroomRecord=isJupiterClassroomRecord(record);
   const titanClassroomRecord=record.bodyId==='titan'&&m?.titanRain!==undefined;
   const ioClassroomRecord=record.bodyId==='io'&&record.instrument==='thermal'&&m?.ioVolcano!==undefined;
   let viewLabel=record.world?.viewKind==='fixed'?T.fixedView:record.world?.viewKind==='flight'?T.flightView:T.dataUnknown;
   if(inner)viewLabel='SVG 궤도 교육용 모형';
+  if(venus)viewLabel='금성 하루 · SVG 교육용 모형';
   if(sunset)viewLabel=record.world?.viewKind==='fixed'?'착륙지 비교 · 간소화 보기':'착륙지 3D 비교 관측';
   if(ioClassroomRecord)viewLabel=ioVolcano?(ioVolcano.renderMode==='2d'?'화산 재현 · 간소화 보기':'화산 재현 · 3D 관측'):T.dataUnknown;
   if(titanClassroomRecord)viewLabel=titan?(titan.renderMode==='webgl'?'타이탄 유역 · 3D 관측':titan.renderMode==='2d'?'타이탄 유역 · 간소화 보기':'타이탄 유역 · 텍스트 관측'):T.dataUnknown;
@@ -353,13 +372,15 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   return <article className="journal-detail">
     <h3>{place(record)}</h3>
     <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown} · {isSessionObservation(record.id)?T.memory:T.saved}</p>
-    {!inner&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    {!venus&&!inner&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
     {titanClassroomRecord && (titan?<TitanCard record={record} detail/>:<p>{T.titanConditions}</p>)}
     {jupiterClassroomRecord && (jupiter?<JupiterCard record={record} detail/>:<p>{T.jupiterConditions}</p>)}
     {sunClassroomRecord&&<SunRotationCard record={record}/>}
     {solar&&onObserve&&<button type="button" data-testid="sun-rotation-record-observe"
       onClick={()=>onObserve('sun-rotation','rotation',undefined,solar.comparisonId,record,nextSunPhase)}>
       {nextSunPhase==='B'?'적도 한 바퀴 뒤 관측 이어하기':nextSunPhase==='A'?'처음 관측 이어하기':'이 묶음의 태양 자전 보기'}</button>}
+    {venus&&<VenusDayCard record={record}/>}
+    {venus&&onObserve&&<button type="button" data-testid="venus-day-record-observe" onClick={()=>onObserve('venus-day','venus_day',undefined,venus.comparisonId,record)}>이 탐구 묶음 보기</button>}
     {inner&&<InnerPlanetCard record={record}/>}
     {inner&&innerMission&&onObserve&&<button data-testid="inner-record-observe" onClick={()=>onObserve(innerMission,record.featureId??'',undefined,inner.comparisonId,record,innerNextPhase(record,records))}>{innerNextPhase(record,records)?'다음 날짜 관측 이어하기':'이 탐구 묶음 보기'}</button>}
     {jupiter&&onObserve&&<button type="button" className={remainingPhase?'journal-next':undefined} data-testid="jupiter-record-observe"
@@ -383,7 +404,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
     <dl className="journal-values">
       <dt>{T.viewKind}</dt><dd>{viewLabel}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      {!inner&&!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!venus&&!inner&&!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
       <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
       {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}
@@ -487,7 +508,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     setSaving(true);
     try {
       const result = validateMission(id,selected,answer);
-      if((jupiter||solar||inner)&&!result.ok) {
+      if((jupiter||solar||inner||venusDay)&&!result.ok) {
         setStatus(result.reason);
         return;
       }
@@ -546,6 +567,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       {jupiter && <JupiterCard record={r}/>}
       {solar&&<SunRotationCard record={r}/>}
       {inner && <InnerPlanetCard record={r}/>}
+      {venusDay&&<VenusDayCard record={r}/>}
       {r.photo?.size&&!isJupiterClassroomRecord(r) ? <Photo record={r}/> : null}
       {!magnetic && <><p>{r.measurement?.summary ?? T.dataUnknown}</p>
         {!titanRainOf(r)&&!jupiterMagneticOf(r)&&Array.isArray(r.measurement?.details)&&r.measurement.details.map((part,i)=>typeof part?.label==='string'&&typeof part?.value==='string'?<small key={i}>{part.label} · {part.value}</small>:null)}</>}
