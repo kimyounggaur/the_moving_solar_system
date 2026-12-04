@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-04T08:54:25.585Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "SR-15": "PASS: rejected nonzero A and out-of-range B; recorded A=0 and B=24.9",
+    "SR-17": "PASS: same-pair mission; two specific hints and correct answer",
+    "SR-18": "PASS: same group reopened from journal, two records persisted through reload",
+    "SR-16": "Unit tests in sunRotation.test.ts recompute and reject corrupted data; no browser mutation of saved records",
+    "webgl": "PASS",
+    "text": "PASS"
+  },
+  "limitations": [
+    "Software-rendered Chromium; physical device and screen reader review remains separate."
+  ]
+}
