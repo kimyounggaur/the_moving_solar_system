@@ -1,0 +1,48 @@
+#solar-rotation-observation {
+  position: fixed; z-index: 7; font: 12px/1.4 var(--mono); color: #e1eaf1;
+  pointer-events: auto; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums; background: rgba(8, 14, 20, .94);
+  box-sizing: border-box; padding: 5px; border-radius: 8px;
+}
+#solar-rotation-observation[hidden], .solar-rotation-pin[hidden] { display: none; }
+.solar-rotation-title-row { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; padding: 3px 8px; color: #d5efff; }
+.solar-rotation-title-row strong { font-size: 13px; }
+#solar-rotation-day-text { color: #bde7ff; white-space: nowrap; }
+.solar-rotation-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+#solar-rotation-observation button, #solar-rotation-observation summary {
+  min-width: 44px; min-height: 44px; box-sizing: border-box; padding: 0 8px;
+  border: 1px solid var(--line-2, #3d5567); border-radius: 6px;
+  background: rgba(8, 14, 20, .96); color: inherit; font: inherit; white-space: nowrap; cursor: pointer;
+}
+#solar-rotation-observation button:hover, #solar-rotation-observation button[aria-pressed="true"],
+#solar-rotation-exit { border-color: #83a8c0; }
+#solar-rotation-observation :is(button,input,summary):focus-visible { outline: 2px solid #c7e7ff; outline-offset: 1px; }
+#solar-rotation-day { min-width: 44px; min-height: 44px; flex: 1 1 84px; accent-color: #bde7ff; margin: 0; }
+#solar-rotation-tracks { display: grid; gap: 3px; margin-top: 4px; padding: 6px 8px; border-radius: 5px; background: #101c25; }
+.solar-rotation-lane { display: grid; grid-template-columns: 46px minmax(0, 1fr) 104px; gap: 6px; align-items: center; }
+.solar-rotation-track { position: relative; height: 14px; border-inline: 1px solid #6f8798; background: linear-gradient(#33485a, #33485a) center / 100% 1px no-repeat; }
+.solar-rotation-track i { position: absolute; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%); }
+.solar-rotation-track svg { display: block; width: 12px; height: 12px; }
+.solar-rotation-value { text-align: right; white-space: nowrap; color: #c9d7e1; }
+#solar-rotation-laps { margin: 2px 0 0; color: #a9bac6; font-size: .92em; }
+#solar-rotation-legend summary { display: flex; align-items: center; justify-content: center; list-style: none; }
+#solar-rotation-legend summary::-webkit-details-marker { display: none; }
+#solar-rotation-legend[open] { flex: 1 1 100%; border: 1px solid #476276; border-radius: 6px; }
+#solar-rotation-legend[open] summary { justify-content: flex-start; border: none; }
+#solar-rotation-legend ul { margin: 0; padding: 0 12px 8px 24px; color: #cfdae2; }
+#solar-rotation-legend li { margin-top: 3px; }
+#solar-rotation-summary { margin: 4px 0 0; padding: 3px 8px; min-height: calc(2 * 1.4em); border-radius: 5px; background: #101c25; color: #cfe6f5; }
+#solar-rotation-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.solar-rotation-pin { position: fixed; z-index: 6; padding: 1px 4px; transform: translateX(-50%); border-radius: 3px; white-space: nowrap;
+  color: #dbe6ed; background: rgba(6, 12, 16, .84); font: 10px/1.35 var(--mono); pointer-events: none; }
+body.solar-rotation-view :is(.caption,#obslog,#wind-controls,.celestial-label-layer) { visibility: hidden; }
+body.solar-rotation-view #flight-controls { display: none; }
+#ui:has(#panel.open,#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) :is(#solar-rotation-observation,.solar-rotation-pins) { visibility: hidden; }
+@media (max-width: 720px) {
+  #solar-rotation-observation { font-size: 11px; }
+  #solar-rotation-observation :is(button,summary) { padding-inline: 5px; }
+  body.solar-rotation-view #time-toolbar { display: none; }
+}
+@media (max-height: 460px) {
+  #solar-rotation-observation { font-size: 11px; }
+}

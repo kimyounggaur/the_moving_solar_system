@@ -1,3 +1,4 @@
+import { SOLAR_ROTATION_COPY } from './solar-rotation.js';
 // 열 개 천체의 자료, 관측 지점과 출처를 정의합니다.
 // 크기와 궤도 거리는 실제 비율이 아니라 화면 표시에 맞춰 조정한 값입니다.
 
@@ -17,6 +18,7 @@ export const BODIES = [
       { id: 'surface', title: '표면 관찰', desc: '광구와 쌀알 조직의 무늬를 가까이에서 살펴봅니다.', camDir: 'detail' },
       { id: 'prominence', title: '홍염 관찰', desc: '표면에 두 발점이 닿은 플라즈마 아치를 옆에서 살펴봅니다.', camDir: 'prominence' },
       { id: 'activity', title: '활동 영역 보기', desc: '흑점 주변과 플레어가 밝아지는 영역을 관찰합니다.', camDir: 'activity' },
+      { id: 'solar-rotation', title: SOLAR_ROTATION_COPY.labels.highlightTitle, desc: SOLAR_ROTATION_COPY.labels.highlightDesc, camDir: 'solar-rotation' },
     ],
     sources: ['미국 항공우주국 태양 자료', '솔라시스템스코프 고해상도 표면 그림'],
     more: [{ t: '미국 항공우주국 · 태양', u: 'https://science.nasa.gov/sun/' }],
