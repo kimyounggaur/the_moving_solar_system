@@ -1,0 +1,98 @@
+{
+  "commit": "ca583d7988627b7b0ca3a785c0ac6cd3c65bc9d1+W20-candidate",
+  "date": "2026-12-04T17:39:16.405Z",
+  "browser": "153.0.8010.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "check": {
+    "node": 207,
+    "vitest": 148,
+    "failed": 0
+  },
+  "hashes": {
+    "home": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+    "moon": "9f81d6299fd650399276fd158152dd08bc30770993694c6365572db259b6142e",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatedHashes": {
+    "home": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+    "moon": "9f81d6299fd650399276fd158152dd08bc30770993694c6365572db259b6142e",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatable": true,
+  "moonScreenPositions": {
+    "home": {
+      "position": [
+        768.1514038389382,
+        440.8671966957608,
+        0.9999616070044383
+      ],
+      "onScreen": true
+    },
+    "moon": {
+      "position": [
+        719.9999999999907,
+        450.0000000000006,
+        0.9565623517941276
+      ],
+      "onScreen": true
+    },
+    "saturn": {
+      "position": [
+        -9942.326437617037,
+        2684.5134253823576,
+        0.9935517838297456
+      ],
+      "onScreen": false
+    },
+    "sun": {
+      "position": [
+        1380.8913826458981,
+        1295.9509026650885,
+        0.9987222030119499
+      ],
+      "onScreen": false
+    }
+  },
+  "limitations": [
+    "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
+    "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+  ],
+  "errors": [],
+  "compare": {
+    "path": "docs/qa/moon-phases/baseline/report.json",
+    "results": {
+      "home": {
+        "same": true,
+        "pass": true,
+        "expected": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+        "actual": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa"
+      },
+      "moon": {
+        "same": false,
+        "pass": true,
+        "expected": "e73f734746b3fec57fe7d2a18657f99cd5b1e74d1f0479f858dbae655aae5a4c",
+        "actual": "9f81d6299fd650399276fd158152dd08bc30770993694c6365572db259b6142e"
+      },
+      "saturn": {
+        "same": true,
+        "pass": true,
+        "expected": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+        "actual": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f"
+      },
+      "sun": {
+        "same": true,
+        "pass": true,
+        "expected": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+        "actual": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+      }
+    }
+  }
+}

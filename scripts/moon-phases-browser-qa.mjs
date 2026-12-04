@@ -3,13 +3,14 @@
 // QA_URL=http://127.0.0.1:4196 QA_OUTPUT_DIR=/tmp/moon-phases-qa \
 // PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_EXECUTABLE=/path/to/chromium \
 // node scripts/moon-phases-browser-qa.mjs
-// Optional QA_SECTIONS=EM-A-04,EM-A-16 runs selected cases. Each case has private storage.
+// Optional QA_SECTIONS=EM-A-04,EM-F-02,EM-F-03 runs selected lesson/native cases. Each case has private storage.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chooseNativeBody, selectExplorationTool } from './panel-qa-controls.mjs';
+import { runMoonNativeCase } from './moon-phases-native-qa.mjs';
 
 const require=createRequire(import.meta.url);
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -116,8 +117,13 @@ async function runOne(id,size,fn=cases[id],options={}){
 try{
   for(const id of ids){
     try{
-      assert.ok(cases[id],'Unknown QA case '+id);let detail,viewport;
-      if(id==='EM-A-04'||id==='EM-A-16'){
+      let detail,viewport;
+      if(id==='EM-F-02'||id==='EM-F-03'){
+        const errors=[];
+        viewport=[1100,740];
+        detail=await runMoonNativeCase({browser,url,id,out:output,errors});
+        assert.deepEqual(errors,[],'Browser page errors');
+      }else if(id==='EM-A-04'||id==='EM-A-16'){
         detail=[];viewport=sizes;
         for(const size of sizes)detail.push({viewport:size,result:await runOne(id,size)});
         if(id==='EM-A-16'){
@@ -125,7 +131,7 @@ try{
           const fallback=await runOne(id,[390,844],async({p})=>{await lesson(p);await attr(screen(p),'data-static','true');return {lit:(await data(p)).lit,disc:await moon(p,'disc').getAttribute('d')};},{fallback:true});
           assert.equal(fallback.lit,detail[0].result.lit);assert.equal(fallback.disc,detail[0].result.disc);detail.push({reduced,fallback});
         }
-      }else{viewport=[1440,900];detail=await runOne(id,viewport);}
+      }else{assert.ok(cases[id],'Unknown QA case '+id);viewport=[1440,900];detail=await runOne(id,viewport);}
       report.results[id]={pass:true,viewport,detail};console.log('PASS',id,JSON.stringify(detail).slice(0,160));
     }catch(err){report.results[id]={pass:false,detail:err.message};report.failures[id]={message:err.message,stack:err.stack};console.log('FAIL',id,err.message);process.exitCode=1;}
     await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');

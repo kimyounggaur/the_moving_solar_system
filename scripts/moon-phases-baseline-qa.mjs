@@ -3,7 +3,7 @@
 // QA_URL=http://127.0.0.1:4196 QA_OUTPUT_DIR=/tmp/moon-phases-baseline \
 // PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_EXECUTABLE=/path/to/chromium \
 // QA_NODE_TESTS=195 QA_VITEST_TESTS=126 QA_FAILED_TESTS=0 node scripts/moon-phases-baseline-qa.mjs
-// Compare: node scripts/moon-phases-baseline-qa.mjs --compare docs/qa/moon-phases/baseline/report.json [--allow moon,home]
+// Compare: node scripts/moon-phases-baseline-qa.mjs --compare docs/qa/moon-phases/baseline/report.json [--allow moon,home] [--shots /tmp/moon-before]
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -17,6 +17,8 @@ const output = process.env.QA_OUTPUT_DIR || '/tmp/moon-phases-baseline';
 const args = process.argv.slice(2);
 const arg = flag => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined;
 const compare = arg('--compare');
+const shots = arg('--shots') || (process.env.QA_CAPTURE_IMAGES==='1' ? output : null);
+if (args.includes('--shots')) assert.ok(arg('--shots'), 'Missing --shots folder');
 const views = ['home', 'moon', 'saturn', 'sun'];
 const allowed = new Set((arg('--allow') || '').split(',').filter(Boolean));
 for (const view of allowed) assert.ok(views.includes(view), 'Unknown allowed scene ' + view);
@@ -25,12 +27,13 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-watchdog', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--num-raster-threads=2'],
 });
 await mkdir(output, {recursive:true});
+if (shots) await mkdir(shots, {recursive:true});
 const numericEnv = key => process.env[key] === undefined ? null : Number(process.env[key]);
 const report = {
   commit: process.env.QA_COMMIT || execFileSync('git', ['rev-parse','HEAD'], {encoding:'utf8'}).trim(),
   date: new Date().toISOString(), browser: browser.version(), viewport: {width:1440,height:900,dpr:1},
   capture:'?capture&t=3&solar=off', check:{node:numericEnv('QA_NODE_TESTS'),vitest:numericEnv('QA_VITEST_TESTS'),failed:numericEnv('QA_FAILED_TESTS')},
-  hashes:{}, repeatedHashes:{}, repeatable:false, limitations:[
+  hashes:{}, repeatedHashes:{}, repeatable:false, moonScreenPositions:{}, limitations:[
     'Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.',
     'Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.',
     'Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables.'
@@ -68,7 +71,12 @@ try {
   for(const destination of [report.hashes,report.repeatedHashes]) for(const view of views){
     await page.evaluate(view=>{window.__views[view]();window.__seek(3);},view);
     destination[view]=await stableHash();
-    if (process.env.QA_CAPTURE_IMAGES==='1' && destination===report.hashes) await page.screenshot({path:join(output,view+'.png'),animations:'disabled'});
+    if (destination===report.hashes) {
+      const position=await page.evaluate(()=>window.__screenPosOf('moon'));
+      const onScreen=position!==null && position[0]>=0 && position[0]<=report.viewport?.width && position[1]>=0 && position[1]<=report.viewport?.height && position[2]>=-1 && position[2]<=1;
+      report.moonScreenPositions[view]={position,onScreen};
+      if(shots) await page.screenshot({path:join(shots,view+'.png'),animations:'disabled'});
+    }
   }
   assert.deepEqual(report.hashes,report.repeatedHashes,'Repeat capture mismatch');
   report.repeatable=true;
