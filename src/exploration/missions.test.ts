@@ -9,6 +9,10 @@ import { isSessionObservation, listConclusions, listObservations, linkObservatio
 import { TITAN_MODEL_VERSION, TITAN_SCENARIO, TITAN_TERRAIN_ID, TITAN_CAMERA_PRESET, TITAN_COMPARE_TIME, titanRadarSamples, titanRecordId, type TitanRainMeasurement } from './titanRain';
 import { orderedTitanRecords, suggestedTitanRecords, titanRainOf } from './titanRainComparison';
 import { jupiterFootprint, jupiterRecordId, makeJupiterMeasurement, type JupiterPhase } from './jupiterMagnetic';
+import { makeVenusPhaseMeasurement, venusPhaseRecordId } from './venusPhases';
+import { makeMercuryDayMeasurement, mercuryDayRecordId } from './mercuryDay';
+import { makeVenusDayMeasurement, measureVenusDay, venusDayRecordId } from './venusDay';
+import { VENUS_DAY } from '../planetary-day.js';
 import { JOURNAL_LABELS as T } from './journal-texts';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
@@ -63,6 +67,17 @@ function arrokothObservation(view:'end'|'side'):Observation {
   return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
     photo:new Blob(['photo']),measurement:{...r.measurement,kind:'education_model',scenario:'arrokoth-shape-v1',arrokoth:{view,modelVersion:'arrokoth-v1',captureMode:'webgl',axisAlignment:view==='end'?1:0,centerSeparationOverWidth:view==='end'?0:.5,frameValid:true,frameRatio:.5,margins:[.2,.2,.2,.2],cameraPosition:[3,0,0]}}};
 }
+function innerObservation(body:'venus'|'mercury',phase:'A'|'B'):Observation{
+  const feature=body==='venus'?'phases':'solar-day',group='inner-current';
+  const measurement=body==='venus'?makeVenusPhaseMeasurement(group,phase==='A'?221:271,phase,'venus')!:makeMercuryDayMeasurement(group,phase==='A'?0:88,phase,0)!;
+  return {...observation(body,feature,'optical'),id:body==='venus'?venusPhaseRecordId(group,phase):mercuryDayRecordId(group,phase),measurement,photo:undefined,evidenceIds:measurement.sourceIds};
+}
+function venusDayObservation(day:number,comparisonId='venus-day-test'):Observation {
+  const record=observation('venus','venus_day','optical');
+  const data=makeVenusDayMeasurement(comparisonId,day)!;
+  const measurement=measureVenusDay(data)!;
+  return {...record,id:venusDayRecordId(data),measurement,photo:undefined,evidenceIds:measurement.sourceIds};
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
   'arrokoth-shape':[arrokothObservation('end'),arrokothObservation('side')],
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
@@ -75,6 +90,10 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
   'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
   'sun-rotation':[solarObservation(0),solarObservation(24.9)],
+  'venus-phases':[innerObservation('venus','A'),innerObservation('venus','B')],
+  'mercury-day':[innerObservation('mercury','A'),innerObservation('mercury','B')],
+  'venus-day':[venusDayObservation(0),venusDayObservation(VENUS_DAY.solarDays)],
+  'inner-planet-thermal':[observation('mercury','day','thermal'),observation('venus','night','thermal')],
 };
 
 describe('evidence before interpretation',()=>{
@@ -87,6 +106,13 @@ describe('evidence before interpretation',()=>{
       expect(validateMission(mission.id,[a,b],(mission.answer+1)%mission.options.length).ok).toBe(false);
     });
   }
+  it('validates Venus sunrise records from the same comparison and rejects altered data',()=>{
+    const [a,b]=pairs['venus-day'];
+    expect(makeVenusDayMeasurement('session',VENUS_DAY.solarDays/4)).toBeNull();
+    expect(missionEvidence('venus-day',[a,venusDayObservation(VENUS_DAY.solarDays,'other')]).ok).toBe(false);
+    expect(missionEvidence('venus-day',[a,{...b,measurement:{...b.measurement,values:[243]}}]).ok).toBe(false);
+    expect(missionEvidence('venus-day',[a,{...b,measurement:{...b.measurement,venusDay:{...b.measurement.venusDay!,day:50}}}]).ok).toBe(false);
+  });
   it('requires actual ring pictures and a separately attached composition source',()=>{
     const [a,b]=pairs.rings;
     expect(missionEvidence('rings',[{...a,photo:undefined},b]).ok).toBe(false);

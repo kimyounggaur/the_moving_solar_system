@@ -39,17 +39,17 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await context.addInitScript(()=>{
    const get=HTMLCanvasElement.prototype.getContext;
-   Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{value:function(type,...args){if(/webgl/.test(type))return null;return get.call(this,type,...args);}});
+   Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{value:function(type,...args){if((this.classList.contains('exploration-canvas')||this.classList.contains('sr-visual-webgl'))&&/webgl/.test(type))return null;return get.call(this,type,...args);}});
  });
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await openFlight(page);await enter(page);
+ console.log('open flight mobile');await openFlight(page);console.log('enter mobile');await enter(page);console.log('mobile loaded');
  await wait(async()=>await panel(page).getAttribute('data-render-mode')==='2d','2d fallback');
  assert.equal(await panel(page).getAttribute('data-day'),'0.000');
- await seek(page,6);await id(page,'record').click();assert.match(await id(page,'notice').textContent(),/0일째/);
+ console.log('date invalid A');await seek(page,6);await id(page,'record').click();assert.match(await id(page,'notice').textContent(),/0일째/);
  assert.equal((await rows(page)).length,0);
- await seek(page,0);await id(page,'record').click();await wait(async()=>(await rows(page)).length===1,'A saved');
- await seek(page,20);await id(page,'record').click();assert.match(await id(page,'notice').textContent(),/적도 표식이 흰 점선에 닿았을 때 기록하세요/);
- await seek(page,24.9);await id(page,'record').click();await wait(async()=>(await rows(page)).length===2,'B saved');
+ console.log('save A');await seek(page,0);await id(page,'record').click();await wait(async()=>(await rows(page)).length===1,'A saved');
+ console.log('date invalid B');await seek(page,20);await id(page,'record').click();assert.match(await id(page,'notice').textContent(),/적도 표식이 흰 점선에 닿았을 때 기록하세요/);
+ console.log('save B');await seek(page,24.9);await id(page,'record').click();await wait(async()=>(await rows(page)).length===2,'B saved');
  const pair=await rows(page);assert.deepEqual(pair.map(r=>r.measurement.sunRotation.phaseId).sort(),['A','B']);assert.equal(pair[0].measurement.sunRotation.comparisonId,pair[1].measurement.sunRotation.comparisonId);
  assert.equal(await panel(page).evaluate(el=>el.scrollWidth<=el.clientWidth),true);
  await page.screenshot({path:out+'/lesson-mobile.png',type:'png'});
@@ -75,7 +75,7 @@ try{
  // Test webgl scene and text fallback independently.
  for(const mode of ['webgl','text']){
    const cx=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'});
-   if(mode==='text')await cx.addInitScript(()=>{const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){if(kind==='2d'||/webgl/.test(kind))return null;return orig.call(this,kind,...args);}});
+   if(mode==='text')await cx.addInitScript(()=>{const orig=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){if(document.querySelector('.sr-classroom')&&!this.classList.contains('exploration-canvas')&&(kind==='2d'||/webgl/.test(kind)))return null;return orig.call(this,kind,...args);}});
    const p=await cx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/shader/i.test(m.text()))errs.push(m.text());});
    await openFlight(p);await enter(p);
    await wait(async()=>await panel(p).getAttribute('data-render-mode')===mode,'renderer '+mode);

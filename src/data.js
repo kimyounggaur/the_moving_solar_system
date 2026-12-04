@@ -43,6 +43,7 @@ export const BODIES = [
     facts: ['반지름: 6,052 킬로미터(지구의 약 0.95배)', '자전 주기: 약 243 지구일(역방향)', '공전 주기: 약 225 지구일', '특징: 극심한 온실 효과, 황산 구름, 빠른 상층 대기 순환'],
     highlights: [
       { id: 'clouds', title: '구름의 겉모습', desc: '햇볕을 받는 면에서 뿌연 구름 꼭대기를 살펴봅니다.', camDir: 'lit' },
+      { id: 'venus-day', title: '금성의 하루', desc: '서쪽에서 뜨는 해와 4일마다 도는 구름 꼭대기를 비교합니다.', camDir: 'venus-day' },
     ],
     sources: ['미국 항공우주국 금성 자료', '솔라시스템스코프 표면 그림'],
     more: [{ t: '미국 항공우주국 · 금성', u: 'https://science.nasa.gov/venus/' }],

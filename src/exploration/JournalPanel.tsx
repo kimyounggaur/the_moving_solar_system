@@ -15,7 +15,13 @@ import { TITAN_POINTS } from './titanRain';
 import { orderedTitanRecords, suggestedTitanRecords, titanRainOf, titanHasCompositionSource, validTitanRecord } from './titanRainComparison';
 import { jupiterLonLatToVector, jupiterOval, projectJupiterNorth, JUPITER_HUBBLE_SOURCE_ID, type JupiterUV } from './jupiterMagnetic';
 import { jupiterMagneticOf, jupiterHasHubbleSource, orderedJupiterRecords, suggestedJupiterRecords } from './jupiterMagneticComparison';
+import { validVenusPhaseRecord, sampleVenusPhases } from './venusPhases';
+import { validMercuryDayRecord, sampleMercuryDay } from './mercuryDay';
+import { PhaseDisk } from './InnerPlanetLessonPanel';
+import { InnerPlanetThermalCard } from './InnerPlanetThermalCard';
+import { innerPlanetThermalRecord } from './innerPlanetThermal';
 import './journal.css';
+import { venusDayRecordPair, validVenusDayRecord } from './venusDay';
 
 type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel, comparisonId?: string, reference?: Observation, phase?: 'A'|'B') => void;
 type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: string, note: string) => void | Promise<void>; onReload: () => void | Promise<void>;
@@ -27,6 +33,44 @@ type MissionDraft = { picked:string[]; answer:number|null; explanation:string };
 // Text not yet submitted stays in this tab when a student briefly returns to the scene.
 const missionDrafts = new Map<string, MissionDraft>();
 const noteDrafts = new Map<string, string>();
+
+
+function innerMissionOf(record:Observation):'venus-phases'|'mercury-day'|undefined {
+  return validVenusPhaseRecord(record)?'venus-phases':validMercuryDayRecord(record)?'mercury-day':undefined;
+}
+function innerRecordData(record:Observation){
+  return validVenusPhaseRecord(record)?record.measurement.venusPhases:validMercuryDayRecord(record)?record.measurement.mercuryDay:undefined;
+}
+function innerNextPhase(record:Observation,records:Observation[]){
+  const data=innerRecordData(record);
+  if(!data)return undefined;
+  const other=data.phaseId==='A'?'B':'A';
+  return records.some(r=>innerMissionOf(r)===innerMissionOf(record)&&innerRecordData(r)?.comparisonId===data.comparisonId&&innerRecordData(r)?.phaseId===other)?undefined:other;
+}
+function suggestedInnerRecords(records:Observation[],id:MissionId,group?:string):string[] {
+  const matching=records.filter(r=>innerMissionOf(r)===id&&(!group||innerRecordData(r)?.comparisonId===group));
+  if(!matching.length)return [];
+  const comparison=group??innerRecordData(matching[0])?.comparisonId;
+  return matching.filter(r=>innerRecordData(r)?.comparisonId===comparison).slice(0,2).map(r=>r.id);
+}
+function InnerPlanetCard({record}:{record:Observation}) {
+  const data=innerRecordData(record);
+  if(!data)return null;
+  if(innerMissionOf(record)==='venus-phases'){
+    const s=sampleVenusPhases(data.day);
+    return <section className="magnetic-card-data" aria-label="금성 위상 관측" data-testid={'journal-venus-phases-'+data.phaseId}>
+      <strong>금성 · {data.day.toFixed(1)}일 · 위치 {data.phaseId}</strong>
+      <div style={{maxWidth:120}}><PhaseDisk illuminated={s.illuminated} diameter={s.angularDiameter} elongation={s.elongation}/></div>
+      <small>겉보기 지름 {s.angularDiameter.toFixed(1)}″ · 밝은 부분 {(s.illuminated*100).toFixed(1)}%</small>
+      <small>교육용 원 궤도 모형 · 묶음 {data.comparisonId.slice(-8)}</small>
+    </section>;
+  }
+  const s=sampleMercuryDay(data.day,0);
+  return <section className="magnetic-card-data" aria-label="수성 깃발 관측" data-testid={'journal-mercury-day-'+data.phaseId}>
+    <strong>수성 · {data.day.toFixed(1)}일 · 위치 {data.phaseId}</strong><small>경도 0° · 태양 고도 {s.altitude.toFixed(1)}° ({s.altitude>0?'한낮':'한밤'})</small>
+    <small>자전 {s.spins.toFixed(2)}바퀴 · 공전 {s.orbits.toFixed(2)}바퀴</small><small>교육용 타원 궤도 모형 · 묶음 {data.comparisonId.slice(-8)}</small>
+  </section>;
+}
 
 function missingPhase(record:Observation, records:Observation[]) {
   const jupiter=jupiterMagneticOf(record);
@@ -58,6 +102,7 @@ function nextMissionObservation(id:MissionId, selected:Observation[], reason:str
   const sourceAction = (record:Observation|undefined, sourceId:string, label:string) => record?.measurement?.sourceIds?.includes(sourceId)
     && !record.evidenceIds?.includes(sourceId) ? {label,siteId:record.featureId??'',detailId:record.id} : undefined;
   switch(id) {
+    case 'venus-day': return {siteId:'venus_day',label:'금성의 하루 관측 이어하기',reference:selected.find(validVenusDayRecord)};
     case 'arrokoth-shape': return selected.some(r=>r.measurement.arrokoth?.view==='end')?{siteId:'arrokoth_side',label:'아로코스 옆에서 촬영'}:{siteId:'arrokoth_end',label:'아로코스 끝에서 촬영'};
     case 'rings': {
       const photos=selected.filter(r=>r.bodyId==='saturn' && r.instrument==='optical' && r.photo?.size);
@@ -94,6 +139,9 @@ function ioVolcanoOf(record:Observation) {
   return record.bodyId==='io'&&record.instrument==='thermal'&&isIoVolcanoMeasurement(data)&&data.featureId===record.featureId?data:null;
 }
 function featureName(record: Observation) {
+  const inner=innerRecordData(record);
+  if(inner)return (innerMissionOf(record)==='venus-phases'?'금성 위상':'수성의 하루')+' · '+inner.day.toFixed(1)+'일 · '+inner.phaseId;
+  if(validVenusDayRecord(record))return '하루 비교 · '+(record.measurement.venusDay?.phaseId==='A'?'해돋이':'다음 해돋이');
   if(record.bodyId==='arrokoth'&&record.measurement.arrokoth)return (record.measurement.arrokoth.view==='end'?'끝에서 촬영':'옆에서 촬영')+' · '+(record.measurement.arrokoth.captureMode==='webgl'?'3D 모형 촬영':'고정 관측점 · 모형 이미지');
   const solar=sunRotationOf(record);
   if(solar)return '자전 관측 · '+(solar.phaseId==='A'?'처음':'적도 한 바퀴 뒤');
@@ -274,10 +322,13 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   const nextSunPhase=missingSunPhase(record,records);
   const remainingPhase=missingPhase(record, records);
   const remainingChannel=missingTitanChannel(record,records);
+  const inner=innerRecordData(record);
+  const innerMission=innerMissionOf(record);
   const jupiterClassroomRecord=isJupiterClassroomRecord(record);
   const titanClassroomRecord=record.bodyId==='titan'&&m?.titanRain!==undefined;
   const ioClassroomRecord=record.bodyId==='io'&&record.instrument==='thermal'&&m?.ioVolcano!==undefined;
   let viewLabel=record.world?.viewKind==='fixed'?T.fixedView:record.world?.viewKind==='flight'?T.flightView:T.dataUnknown;
+  if(inner)viewLabel='SVG 궤도 교육용 모형';
   if(sunset)viewLabel=record.world?.viewKind==='fixed'?'착륙지 비교 · 간소화 보기':'착륙지 3D 비교 관측';
   if(ioClassroomRecord)viewLabel=ioVolcano?(ioVolcano.renderMode==='2d'?'화산 재현 · 간소화 보기':'화산 재현 · 3D 관측'):T.dataUnknown;
   if(titanClassroomRecord)viewLabel=titan?(titan.renderMode==='webgl'?'타이탄 유역 · 3D 관측':titan.renderMode==='2d'?'타이탄 유역 · 간소화 보기':'타이탄 유역 · 텍스트 관측'):T.dataUnknown;
@@ -302,13 +353,15 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   return <article className="journal-detail">
     <h3>{place(record)}</h3>
     <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown} · {isSessionObservation(record.id)?T.memory:T.saved}</p>
-    {!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    {!inner&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
     {titanClassroomRecord && (titan?<TitanCard record={record} detail/>:<p>{T.titanConditions}</p>)}
     {jupiterClassroomRecord && (jupiter?<JupiterCard record={record} detail/>:<p>{T.jupiterConditions}</p>)}
     {sunClassroomRecord&&<SunRotationCard record={record}/>}
     {solar&&onObserve&&<button type="button" data-testid="sun-rotation-record-observe"
       onClick={()=>onObserve('sun-rotation','rotation',undefined,solar.comparisonId,record,nextSunPhase)}>
       {nextSunPhase==='B'?'적도 한 바퀴 뒤 관측 이어하기':nextSunPhase==='A'?'처음 관측 이어하기':'이 묶음의 태양 자전 보기'}</button>}
+    {inner&&<InnerPlanetCard record={record}/>}
+    {inner&&innerMission&&onObserve&&<button data-testid="inner-record-observe" onClick={()=>onObserve(innerMission,record.featureId??'',undefined,inner.comparisonId,record,innerNextPhase(record,records))}>{innerNextPhase(record,records)?'다음 날짜 관측 이어하기':'이 탐구 묶음 보기'}</button>}
     {jupiter&&onObserve&&<button type="button" className={remainingPhase?'journal-next':undefined} data-testid="jupiter-record-observe"
       onClick={()=>onObserve('jupiter-io-footprint','magnetic',undefined,jupiter.comparisonId,record,remainingPhase)}>
       {remainingPhase?'위치 '+remainingPhase+' 관측 이어하기':'이 묶음의 북극 지도 보기'}</button>}
@@ -330,7 +383,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
     <dl className="journal-values">
       <dt>{T.viewKind}</dt><dd>{viewLabel}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      {!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!inner&&!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!sunClassroomRecord&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
       <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
       {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}
@@ -379,8 +432,11 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   const magnetic = isMagneticMission(id);
   const titan = id==='titan-cycle';
   const jupiter=id==='jupiter-io-footprint';
+  const innerThermal=id==='inner-planet-thermal';
+  const venusDay=id==='venus-day';
+  const inner=id==='venus-phases'||id==='mercury-day';
   const solar=id==='sun-rotation';
-  const previousPair = previous && (!direct || (!magnetic && id!=='io' && !titan && !jupiter && !solar));
+  const previousPair = previous && (!direct || (!magnetic && id!=='io' && !titan && !jupiter && !solar && !inner && !venusDay));
   const priorRecordIds=Array.isArray(previous?.recordIds)?previous.recordIds.filter(key=>typeof key==='string'):[];
   const draftKey = id+'/'+(direct?comparisonId??'activity':'journal');
   const [draft,setDraft] = useState<MissionDraft>(()=>missionDrafts.get(draftKey)??{
@@ -395,13 +451,13 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   useEffect(()=>{
     if(previousPair || edited.current)return;
     const suggested=magnetic?suggestedMagneticRecords(id,records,comparisonId):
-      titan&&direct?suggestedTitanRecords(records,comparisonId):jupiter&&direct?suggestedJupiterRecords(records,comparisonId):solar&&direct?suggestedSunRotationRecords(records,comparisonId):null;
+      titan&&direct?suggestedTitanRecords(records,comparisonId):jupiter&&direct?suggestedJupiterRecords(records,comparisonId):solar&&direct?suggestedSunRotationRecords(records,comparisonId):inner&&direct?suggestedInnerRecords(records,id,comparisonId):venusDay&&direct?venusDayRecordPair(records,comparisonId).map(r=>r.id):null;
     if(suggested)setDraft(current=>({...current,picked:suggested}));
-  },[id,magnetic,titan,jupiter,solar,direct,previousPair,records,comparisonId]);
+  },[id,magnetic,titan,jupiter,solar,inner,venusDay,direct,previousPair,records,comparisonId]);
   const selected = picked.map(key => records.find(r => r.id===key)).filter((r):r is Observation => Boolean(r));
   const evidence = missionEvidence(id,selected);
-  const displayed = magnetic ? orderedMagneticRecords(selected) : titan ? orderedTitanRecords(selected) : jupiter ? orderedJupiterRecords(selected) : solar?orderedSunRotationRecords(selected):selected;
-  const candidates = magnetic ? records.filter(r => r.measurement?.earthMagnetic?.experiment===(id==='earth-inclination'?'inclination':'pressure')) : titan ? records.filter(r=>r.bodyId==='titan') : jupiter ? records.filter(r=>r.bodyId==='jupiter') : solar?records.filter(r=>r.bodyId==='sun'&&r.featureId==='rotation'): id==='arrokoth-shape'?records.filter(r=>r.bodyId==='arrokoth'):records;
+  const displayed = venusDay ? [...selected].sort((a,b)=>(a.measurement.venusDay?.phaseId??'').localeCompare(b.measurement.venusDay?.phaseId??'')) : inner ? [...selected].sort((a,b)=>(innerRecordData(a)?.phaseId??'').localeCompare(innerRecordData(b)?.phaseId??'')) : magnetic ? orderedMagneticRecords(selected) : titan ? orderedTitanRecords(selected) : jupiter ? orderedJupiterRecords(selected) : solar?orderedSunRotationRecords(selected):selected;
+  const candidates = innerThermal ? records.filter(r=>Boolean(innerPlanetThermalRecord(r))) : venusDay?records.filter(validVenusDayRecord):inner?records.filter(r=>innerMissionOf(r)===id):magnetic ? records.filter(r => r.measurement?.earthMagnetic?.experiment===(id==='earth-inclination'?'inclination':'pressure')) : titan ? records.filter(r=>r.bodyId==='titan') : jupiter ? records.filter(r=>r.bodyId==='jupiter') : solar?records.filter(r=>r.bodyId==='sun'&&r.featureId==='rotation'): id==='arrokoth-shape'?records.filter(r=>r.bodyId==='arrokoth'):records;
   const currentSessionRecords=magnetic&&id==='earth-pressure'
     ? selected.filter(r=>r.measurement.earthMagnetic?.experiment==='pressure'&&r.measurement.earthMagnetic.comparisonId===comparisonId)
     : selected;
@@ -431,7 +487,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     setSaving(true);
     try {
       const result = validateMission(id,selected,answer);
-      if((jupiter||solar)&&!result.ok) {
+      if((jupiter||solar||inner)&&!result.ok) {
         setStatus(result.reason);
         return;
       }
@@ -489,11 +545,13 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       {titan && <TitanCard record={r}/>}
       {jupiter && <JupiterCard record={r}/>}
       {solar&&<SunRotationCard record={r}/>}
+      {inner && <InnerPlanetCard record={r}/>}
       {r.photo?.size&&!isJupiterClassroomRecord(r) ? <Photo record={r}/> : null}
       {!magnetic && <><p>{r.measurement?.summary ?? T.dataUnknown}</p>
         {!titanRainOf(r)&&!jupiterMagneticOf(r)&&Array.isArray(r.measurement?.details)&&r.measurement.details.map((part,i)=>typeof part?.label==='string'&&typeof part?.value==='string'?<small key={i}>{part.label} · {part.value}</small>:null)}</>}
       <button type="button" onClick={()=>onDetail(r.id)}>{T.view}</button>
     </div>)}</div>}
+    {innerThermal&&<InnerPlanetThermalCard records={records} onObserve={onObserve?(siteId)=>onObserve(id,siteId):undefined}/>}
     <p className="journal-verdict" aria-live="polite">{evidence.reason}</p>
     {next&&(onObserve||next.detailId)&&<button className="journal-next" type="button" data-testid="journal-mission-observe"
       onClick={()=>next.detailId?onDetail(next.detailId):onObserve?.(id,next.siteId,undefined,undefined,next.reference)}>{next.label}</button>}
@@ -504,6 +562,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     {titan && !evidence.ok && evidence.reason!==T.titanSource && onObserve && <button type="button" data-testid="titan-mission-observe"
       onClick={()=>onObserve(id,titanNext??'watershed',undefined,(titanReference && titanRainOf(titanReference)?.comparisonId)??comparisonId,titanReference)}>
       {titanNext==='radar'?'레이더 비교 이어하기':titanNext==='optical'?'광학 경로 관측 이어하기':'타이탄 유역으로 돌아가기'}</button>}
+    {inner&&onObserve&&<button type="button" data-testid="inner-mission-observe" onClick={()=>{const ref=selected.find(r=>innerMissionOf(r)===id);onObserve(id,id==='venus-phases'?'phases':'solar-day',undefined,(ref&&innerRecordData(ref)?.comparisonId)??comparisonId,ref,ref?innerNextPhase(ref,records):undefined);}}>수업에서 관측 이어하기</button>}
     {jupiter&&onObserve&&<button type="button" data-testid="jupiter-mission-observe"
       onClick={()=>onObserve(id,'magnetic',undefined,jupiterGroup,jupiterReference,jupiterNext)}>
       {jupiterNext?'위치 '+jupiterNext+' 관측 이어하기':jupiterGroup?'이 묶음의 북극 지도 보기':'목성 자기장 수업 열기'}</button>}

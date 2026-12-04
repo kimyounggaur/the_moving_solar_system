@@ -33,11 +33,13 @@ export type InstrumentPanelProps = {
   onReplay: () => void;
   onJournal: () => void;
   onEarthEnter:()=>void;
+  onInnerPlanetLesson:(lesson:'venusPhases'|'mercuryDay',trigger:HTMLButtonElement)=>void;
   onMarsSunset:()=>void;
   onIoVolcano:(trigger:HTMLButtonElement)=>void;
   onTitanRain:(trigger:HTMLButtonElement)=>void;
   onJupiterMagnetic:(trigger:HTMLButtonElement)=>void;
   onSunRotation:(trigger:HTMLButtonElement)=>void;
+  onVenusDay:(trigger:HTMLButtonElement)=>void;
   onEarthExit:()=>void;
   onEarthTrace:()=>void;
   onEarthPressure:()=>void;
@@ -390,7 +392,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
 export function InstrumentPanel(props: InstrumentPanelProps) {
   const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
     onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
-    onMarsSunset,onIoVolcano,onTitanRain,onJupiterMagnetic,onSunRotation,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
+    onInnerPlanetLesson,onMarsSunset,onIoVolcano,onTitanRain,onJupiterMagnetic,onSunRotation,onVenusDay,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
   const [tall, setTall] = useState(false);
   const [mobileToolList, setMobileToolList] = useState(false);
@@ -502,10 +504,14 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
           <p>{availability.reason}</p>
         </div>}
         {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={onEarthEnter}>지구 자기장 관측</button>}
+        {body.id==='venus'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="venus-phases-enter" disabled={busy||status==='scanning'} onClick={event=>onInnerPlanetLesson('venusPhases',event.currentTarget)}>지구에서 본 금성</button>}
+        {body.id==='mercury'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mercury-day-enter" disabled={busy||status==='scanning'} onClick={event=>onInnerPlanetLesson('mercuryDay',event.currentTarget)}>수성의 하루</button>}
+        {body.id==='mercury'&&instrument==='thermal'&&status==='result'&&<p className="inst-note">수성의 낮과 밤은 각각 약 88일 이어집니다. 광학 카메라의 수성의 하루 수업에서 그 이유를 확인해 보세요.</p>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-sunset-enter" disabled={busy||status==='scanning'} onClick={onMarsSunset}>착륙지에서 노을 보기</button>}
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
         {body.id==='sun'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="sun-rotation-enter" disabled={busy||status==='scanning'} onClick={event=>onSunRotation(event.currentTarget)}>태양 자전 관측</button>}
         {body.id==='jupiter'&&instrument==='magnetometer'&&<button className="inst-earth-enter" data-testid="jupiter-magnetic-enter" disabled={busy||status==='scanning'} onClick={event=>onJupiterMagnetic(event.currentTarget)}>목성의 자전 관측</button>}
+        {body.id==='venus'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="venus-day-enter" disabled={busy||status==='scanning'} onClick={event=>onVenusDay(event.currentTarget)}>금성의 하루 관측</button>}
         {body.id==='titan'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="titan-rain-enter" disabled={busy||status==='scanning'} onClick={event=>onTitanRain(event.currentTarget)}>안개 아래로 내려가기</button>}
         {!lesson&&<section className="inst-point-section" aria-label={t.field}>
           <p>{local ? t.localSample : instrument === 'gravity' ? t.gravitySample : t.aimSample}</p>

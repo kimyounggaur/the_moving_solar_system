@@ -1,6 +1,6 @@
 import type { InstrumentId } from './types';
 
-export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic' | 'sunRotation';
+export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic' | 'sunRotation' | 'venusPhases' | 'mercuryDay' | 'venusDay';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -9,6 +9,8 @@ export interface ObservationActivity {
   featureId: string;
   lesson?: ClassroomId;
 }
+
+export const VENUS_DAY_ACTIVITY:ObservationActivity={id:'venus-day',bodyId:'venus',label:'금성의 하루 관측',instrument:'optical',featureId:'venus_day',lesson:'venusDay'};
 
 const activities: readonly Omit<ObservationActivity, 'id'>[] = [
   {bodyId:'sun',label:'태양풍 입자 측정하기',instrument:'particle',featureId:'wind'},
@@ -34,3 +36,13 @@ export function recommendedActivity(bodyId: string): ObservationActivity | null 
 }
 
 export const SUN_ROTATION_ACTIVITY: ObservationActivity = {id:'sun-rotation',bodyId:'sun',label:'태양 자전 관측',instrument:'optical',featureId:'rotation',lesson:'sunRotation'};
+export const innerLessonActivities: readonly ObservationActivity[] = [
+  {id:'venus-phases',bodyId:'venus',label:'지구에서 본 금성',instrument:'optical',featureId:'phases',lesson:'venusPhases'},
+  {id:'mercury-day',bodyId:'mercury',label:'수성의 하루',instrument:'optical',featureId:'solar-day',lesson:'mercuryDay'},
+];
+export function innerLessonActivity(bodyId:string) {
+  return innerLessonActivities.find(item=>item.bodyId===bodyId)??null;
+}
+export function findInnerLessonActivity(bodyId:string,id?:string) {
+  return innerLessonActivities.find(item=>item.bodyId===bodyId&&item.id===id)??null;
+}

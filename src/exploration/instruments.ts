@@ -101,6 +101,8 @@ export function thermalSignal(bodyId:string,featureId:string|null,solarCosine:nu
   if (bodyId==='enceladus')return featureId==='control' ? .16 : ['plume','fissure'].includes(featureId??'') ? .62 : null;
   if(!Number.isFinite(solarCosine))return null;
   if (bodyId==='mercury')return round(.10+.82*clamp(solarCosine));
+  // Atmosphere redistributes and retains heat in the model; Venus is hot on both sides.
+  if (bodyId==='venus')return (featureId==='day'||featureId==='night') ? .95 : null;
   if (bodyId==='moon')return round(.18+.54*clamp(solarCosine));
   return null;
 }
@@ -157,7 +159,9 @@ function thermal(world:WorldSample,body:Body,feature:Feature|undefined):Measurem
   const sunDir=unit(sub(world.sun,world.center));
   const cos=dot(unit(world.targetNormal??sub(world.ship,world.center)),sunDir);
   const value=thermalSignal(body.id,feature?.id??null,cos);
-  return makeRelativeThermalMeasurement(feature,value);
+  const result=makeRelativeThermalMeasurement(feature,value);
+  if(body.id==='venus'&&value!==null)return {...result,details:[...result.details,detail('모형 조건','두꺼운 대기 · 낮과 밤 모두 높은 상대 열 신호')]};
+  return result;
 }
 
 const SPEED_OF_LIGHT=299792458;

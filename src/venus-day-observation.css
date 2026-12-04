@@ -1,0 +1,59 @@
+#venus-day-observation {
+  position: fixed; z-index: 8; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(20, 23, 33, .96); color: #f8ead7; border: 1px solid #917650; border-radius: 12px;
+  padding: 10px; font-size: 13px; line-height: 1.35; pointer-events: auto;
+}
+#venus-day-observation[hidden], .venus-day-pin[hidden], .venus-day-light[hidden] { display: none; }
+#venus-day-observation .venus-day-head {
+  display:flex; justify-content:space-between; gap:6px; align-items:center; margin-bottom:6px;
+}
+#venus-day-title { color:#ffdf9c; font-size:17px; }
+#venus-day-observation button, #venus-day-observation summary {
+  box-sizing: border-box; min-width:44px; min-height:44px; padding:4px 7px;
+  background:#242633; border:1px solid #6c6b7b; border-radius:7px; color:inherit;
+  font: inherit; cursor:pointer; text-align:center; line-height:1.2;
+}
+#venus-day-observation button:hover, #venus-day-observation button[aria-pressed="true"] { border-color:#eec078; background:#544534; }
+#venus-day-observation button:focus-visible, #venus-day-observation input:focus-visible, #venus-day-observation summary:focus-visible {
+  outline:2px solid #ffe9b0; outline-offset:2px;
+}
+#venus-day-observation .venus-day-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+.venus-day-stats div { background:#2b2933; padding:5px; text-align:center; border-radius:5px; }
+.venus-day-stats small { display:block; color:#cbbda8; font-size:10px; }
+.venus-day-stats output { color:#ffdd95; font-size:14px; display:block; }
+.venus-day-horizon { border-radius:5px; overflow:hidden; margin:6px 0; }
+.venus-day-horizon svg { display:block; width:100%; max-height:78px; }
+.venus-day-presets { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; margin:4px 0; }
+.venus-day-controls { display:grid; grid-template-columns:1.2fr 1.2fr 1fr 1fr; gap:4px; }
+.venus-day-slider { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:center; font-size:11px; }
+#venus-day-slider { min-height:44px; width:100%; min-width:0; accent-color:#efc786; }
+#venus-day-observation .venus-day-summary { font-size:12px; margin:0 0 5px; }
+#venus-day-observation details { font-size:11px; color:#e9d7bd; }
+#venus-day-observation summary { display:flex; justify-content:center; align-items:center; }
+#venus-day-observation details p { margin:6px 0; }
+#venus-day-observation a { color:#ffdf98; }
+#venus-day-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.venus-day-pin, .venus-day-light {
+  position:fixed; z-index:7; background:#242633ee; color:#ffe9b0; padding:4px 6px;
+  font-size:12px; border-radius:4px; pointer-events:none; white-space:nowrap;
+}
+.venus-day-pin { transform:translate(-50%, 8px); }
+.venus-day-light { transform:translateX(-100%); }
+body.venus-day-view .caption, body.venus-day-view #obslog, body.venus-day-view #flight-course,
+body.venus-day-view #wind-controls { visibility:hidden; }
+#ui:has(#panel.open, #kbd-help.show, #native-menu[open], #selector:not(.hidden)) #venus-day-observation,
+#ui:has(#panel.open, #kbd-help.show, #native-menu[open], #selector:not(.hidden)) .venus-day-pin,
+#ui:has(#panel.open, #kbd-help.show, #native-menu[open], #selector:not(.hidden)) .venus-day-light,
+body.flight-tools-open #venus-day-observation { visibility:hidden; }
+@media(max-width:720px) and (min-height:461px) {
+  #venus-day-observation { padding:7px; font-size:11px; }
+  .venus-day-horizon svg { max-height:60px; }
+  #venus-day-title { font-size:15px; }
+  .venus-day-stats output { font-size:12px; }
+  #venus-day-observation summary { margin-top:2px; }
+}
+@media(max-height:460px) {
+  #venus-day-observation { padding:6px; font-size:11px; }
+  .venus-day-horizon svg { max-height:55px; }
+  #venus-day-observation .venus-day-summary { font-size:10px; }
+}

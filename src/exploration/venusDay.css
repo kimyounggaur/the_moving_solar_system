@@ -1,0 +1,20 @@
+.exploration-screen .venus-day-classroom{position:absolute;inset:0;z-index:40;overflow:auto;background:#0b1119;color:#f7e6c9;padding:12px;display:flex;flex-direction:column;gap:12px}
+.venus-day-classroom header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.venus-day-classroom header h2{margin:0;color:#ffe7a6;font-size:clamp(17px,2.4vw,25px)}
+.venus-day-classroom-columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,1fr);gap:12px;align-items:start}
+.venus-day-classroom-art,.venus-day-classroom-controls{min-width:0;border:1px solid #5b5145;border-radius:10px;padding:10px;background:#1d2530}
+.venus-day-classroom-art{display:grid;justify-items:center;gap:8px}
+.venus-day-classroom-art svg{width:100%;max-width:620px;max-height:49vh}
+.venus-day-classroom-art .venus-day-sky{max-height:140px}
+.venus-day-classroom-controls{display:grid;gap:8px}
+.venus-day-classroom-controls p {margin:0;line-height:1.5}
+.venus-day-classroom button{min-height:44px;min-width:44px;padding:7px 10px;border-radius:7px;border:1px solid #a09581;background:#343c48;color:#fff0d5;font:inherit}
+.venus-day-classroom button[aria-pressed=true]{background:#735b34;border-color:#f8d883}
+.venus-day-classroom-controls label{display:grid;gap:4px}
+.venus-day-classroom-controls input{height:44px;width:100%;accent-color:#efca85}
+.venus-day-classroom-buttons,.venus-day-classroom-metrics{display:flex;flex-wrap:wrap;gap:6px}
+.venus-day-classroom-metrics>div{flex:1;background:#101a26;padding:8px;border-radius:8px}
+.venus-day-classroom-metrics span,.venus-day-classroom-metrics strong{display:block}
+.venus-day-classroom-metrics strong{font-size:20px;color:#ffda86}
+.venus-day-classroom-controls small{font-size:12px;color:#dbcfb8}
+@media(max-width:720px){.venus-day-classroom-columns{grid-template-columns:1fr}.venus-day-classroom-art svg{max-height:34vh}}

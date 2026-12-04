@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-04T08:51:47.617Z",
+  "url": "http://127.0.0.1:4190",
+  "baseline": "http://127.0.0.1:4187",
+  "browser": "158.0.8127.0",
+  "results": {
+    "SR-09": {
+      "status": "passed",
+      "evidence": {
+        "first": {
+          "hash": "5967b33a050847132511a1c4c84977668e155ee7909ed1d67d7dfdf14e61dd3d",
+          "size": [
+            480,
+            300
+          ],
+          "calls": 5
+        },
+        "second": {
+          "hash": "5967b33a050847132511a1c4c84977668e155ee7909ed1d67d7dfdf14e61dd3d",
+          "size": [
+            480,
+            300
+          ],
+          "calls": 5
+        }
+      }
+    },
+    "SR-10": {
+      "status": "passed",
+      "evidence": {
+        "baseline": {
+          "home": {
+            "before": {
+              "hash": "3877345ae4a16f0f618aa49cf107a1c3ec1ebac6ba60e6d3e32f3432be963f95",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 35
+            }
+          },
+          "moon": {
+            "before": {
+              "hash": "6c7b44e756ef95a5488cb5f02c6f8c3685b95622b4ce6783a3280e8573647d77",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 2
+            }
+          },
+          "saturn": {
+            "before": {
+              "hash": "11646c78494c26740aa668433cf197d9e5131e17f81e28be878e962cd143c83b",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 10
+            }
+          },
+          "sun": {
+            "before": {
+              "hash": "0a233c750962086086ce5220581c8cf3e25e4d6a369c749fb8c307b0cbfe3627",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 5
+            }
+          }
+        },
+        "current": {
+          "home": {
+            "before": {
+              "hash": "3877345ae4a16f0f618aa49cf107a1c3ec1ebac6ba60e6d3e32f3432be963f95",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 35
+            },
+            "after": {
+              "hash": "3877345ae4a16f0f618aa49cf107a1c3ec1ebac6ba60e6d3e32f3432be963f95",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 35
+            }
+          },
+          "moon": {
+            "before": {
+              "hash": "6c7b44e756ef95a5488cb5f02c6f8c3685b95622b4ce6783a3280e8573647d77",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 2
+            },
+            "after": {
+              "hash": "6c7b44e756ef95a5488cb5f02c6f8c3685b95622b4ce6783a3280e8573647d77",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 2
+            }
+          },
+          "saturn": {
+            "before": {
+              "hash": "11646c78494c26740aa668433cf197d9e5131e17f81e28be878e962cd143c83b",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 10
+            },
+            "after": {
+              "hash": "11646c78494c26740aa668433cf197d9e5131e17f81e28be878e962cd143c83b",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 10
+            }
+          },
+          "sun": {
+            "before": {
+              "hash": "0a233c750962086086ce5220581c8cf3e25e4d6a369c749fb8c307b0cbfe3627",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 5
+            },
+            "after": {
+              "hash": "0a233c750962086086ce5220581c8cf3e25e4d6a369c749fb8c307b0cbfe3627",
+              "size": [
+                480,
+                300
+              ],
+              "calls": 5
+            }
+          }
+        }
+      }
+    },
+    "SR-01": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-02": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-03": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-04": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-05": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-06": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-07": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-08": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-11": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-12": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-13": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    },
+    "SR-14": {
+      "status": "not-run",
+      "reason": "section not selected or terminated before this requirement"
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Headless Chromium SwiftShader; mobile viewport, DPR and touch emulation, not physical device.",
+    "Trusted clicks, taps and keyboard; frame callbacks supplied controlled timestamps for clock tests while normal scene state is unchanged.",
+    "ARIA live text and focus order are observed, not a physical assistive-technology session.",
+    "Performance compares real RAF intervals (software GPU); does not represent physical GPU timing."
+  ],
+  "scope": "Integrated build: SR-09 and SR-10 regression subset",
+  "subsetPassed": false
+}
