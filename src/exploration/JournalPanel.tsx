@@ -50,6 +50,7 @@ function nextMissionObservation(id:MissionId, selected:Observation[], reason:str
   const sourceAction = (record:Observation|undefined, sourceId:string, label:string) => record?.measurement?.sourceIds?.includes(sourceId)
     && !record.evidenceIds?.includes(sourceId) ? {label,siteId:record.featureId??'',detailId:record.id} : undefined;
   switch(id) {
+    case 'arrokoth-shape': return selected.some(r=>r.measurement.arrokoth?.view==='end')?{siteId:'arrokoth_side',label:'아로코스 옆에서 촬영'}:{siteId:'arrokoth_end',label:'아로코스 끝에서 촬영'};
     case 'rings': {
       const photos=selected.filter(r=>r.bodyId==='saturn' && r.instrument==='optical' && r.photo?.size);
       if (reason===T.ringSource) return sourceAction(photos[0],'saturn-rings','물얼음 구성 자료 연결하기');

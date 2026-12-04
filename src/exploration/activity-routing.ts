@@ -23,6 +23,7 @@ const activities: readonly Omit<ObservationActivity, 'id'>[] = [
   {bodyId:'saturn',label:'고리를 가까이에서 보기',instrument:'optical',featureId:'ring_overview'},
   {bodyId:'enceladus',label:'남극 분출 관측하기',instrument:'optical',featureId:'plume'},
   {bodyId:'uranus',label:'대기의 흡수 무늬 찾기',instrument:'spectrometer',featureId:'spectral'},
+  {bodyId:'arrokoth',label:'아로코스 두 방향 촬영하기',instrument:'optical',featureId:'arrokoth_end'},
   {bodyId:'neptune',label:'희미한 고리 촬영하기',instrument:'optical',featureId:'ring_overview'},
   {bodyId:'titan',label:'메테인 빗물길 따라가기',instrument:'optical',featureId:'watershed',lesson:'titanRain'},
 ];

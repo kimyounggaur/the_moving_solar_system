@@ -46,6 +46,8 @@ const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instrument
 export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
   const [kuiperOpen,setKuiperOpen]=useState(false);
+  const [kuiperDirect,setKuiperDirect]=useState(false);
+  const [kuiperView,setKuiperView]=useState<'end'|'side'>('end');
   const kuiperButton=useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const thrustHost = useRef<HTMLDivElement>(null);
@@ -719,6 +721,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
   function observeFromJournal(mission:MissionId,siteId?:string,pressure?:'normal'|'high',comparisonId?:string,reference?:Observation,nextPhase?:'A'|'B') {
     if(saving.current)return;
+    if(mission==='arrokoth-shape'){closeJournal();releaseKeys();controller.current?.setSuspended?.(true);setKuiperView(siteId==='arrokoth_side'?'side':'end');setKuiperDirect(true);setKuiperOpen(true);return;}
     const flight=controller.current;
     if(!flight)return;
     if(jupiterMagnetic&&mission==='jupiter-io-footprint'&&comparisonId&&journalActivity?.comparisonId===comparisonId){
@@ -972,7 +975,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         <span data-testid="flight-distance" title={T.labelDistance}>{T.range} {world.surfaceDistance.toFixed(3)} U · {controllerReady?(world.available?T.ready:T.far):T.loading}</span>
       </div>
       <div className="exploration-header-items">
-        <label className="exploration-target-picker"><span className="sr-only">{T.target}</span><select aria-label={T.target} disabled={!controllerReady} value={needsTargetChoice?'':body.id} onChange={e=>chooseTarget(e.target.value)}>{needsTargetChoice&&<option value="">탐사할 천체 선택</option>}{BODIES.map(item=><option key={item.id} value={item.id}>{item.parentId?'위성 · ':''}{item.name}</option>)}</select></label>
+        <label className="exploration-target-picker"><span className="sr-only">{T.target}</span><select aria-label={T.target} disabled={!controllerReady} value={needsTargetChoice?'':body.id} onChange={e=>{if(e.target.value==='arrokoth'){releaseKeys();controller.current?.setSuspended?.(true);setKuiperView('end');setKuiperDirect(true);setKuiperOpen(true);}else chooseTarget(e.target.value);}}>{needsTargetChoice&&<option value="">탐사할 천체 선택</option>}<option value='arrokoth'>아로코스 · 카이퍼 벨트</option>{BODIES.map(item=><option key={item.id} value={item.id}>{item.parentId?'위성 · ':''}{item.name}</option>)}</select></label>
         <button aria-pressed={paused} disabled={!controllerReady} onClick={()=>{releaseKeys();setPaused(value=>!value)}}>{paused?T.resume:T.pause}</button>
         <button type="button" data-testid="exploration-rulebook-open" aria-haspopup="dialog" disabled={busy||status==='scanning'} onClick={event=>void openGuide(event.currentTarget)}>롤북</button>
       </div>
@@ -981,7 +984,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     <nav className="exploration-right-rail" aria-label="탐사 도구">
       <button ref={cameraButton} data-testid="exploration-camera-toggle" data-mode={world.mode} aria-controls="exploration-camera-chooser" aria-expanded={cameraOpen} disabled={!controllerReady||pressureLocked} onClick={()=>{releaseKeys();setCameraOpen(value=>!value);}}><span>시점</span><small>{T.cameraNames[world.mode-1]}</small></button>
       <button ref={toolsButton} data-testid="open-instruments" aria-expanded={panel} disabled={!controllerReady||busy||needsTargetChoice} onClick={()=>panel?closeTools():openTools()}>{T.tools} <kbd>I</kbd></button>
-      <button ref={kuiperButton} disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setKuiperOpen(true);}}>아로코스·카이퍼 벨트</button>
+      <button ref={kuiperButton} disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setKuiperDirect(false);setKuiperOpen(true);}}>아로코스·카이퍼 벨트</button>
       <button ref={journalButton} data-testid="exploration-journal-open" disabled={busy} onClick={()=>openJournal()}>{T.journal}</button>
       {!fallback&&<div ref={thrustHost} data-testid="exploration-thruster-instrument" className="exploration-thruster-host" hidden={world.mode!==1||cameraOpen}/>}
     </nav>
@@ -1031,5 +1034,5 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     </div>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
-  </main>{kuiperOpen&&<KuiperScreen onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
+  </main>{kuiperOpen&&<KuiperScreen initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
 }

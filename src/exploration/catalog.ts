@@ -151,8 +151,15 @@ export const BODIES:readonly Body[] = [
   ]},
 ];
 
+// Arrokoth is a dedicated local observation scene, not an extra native orbit body.
+export const ARROKOTH_BODY:Body={id:'arrokoth',name:'아로코스',radius:.5,orbit:44.6,period:0,color:0x956555,instruments:['optical'],features:[
+  f('arrokoth_end','끝에서 촬영',[1,0,0],['arrokoth_end'],['arrokoth-nh']),
+  f('arrokoth_side','옆에서 촬영',[0,0,1],['arrokoth_side'],['arrokoth-nh']),
+]};
 export const BODY_BY_ID:Record<string,Body> = Object.fromEntries(BODIES.map(body=>[body.id,body]));
+// Shared journal metadata also resolves a dedicated local scene.
+export const OBSERVATION_BODY_BY_ID:Record<string,Body>={...BODY_BY_ID,arrokoth:ARROKOTH_BODY};
 
 export function getFeature(bodyId:string,featureId:string|null|undefined):Feature|undefined {
-  return BODY_BY_ID[bodyId]?.features.find(feature=>feature.id===featureId);
+  return OBSERVATION_BODY_BY_ID[bodyId]?.features.find(feature=>feature.id===featureId);
 }
