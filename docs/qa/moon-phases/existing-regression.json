@@ -1,0 +1,1740 @@
+{
+  "collectedAt": "2026-12-04T17:36:15.845542+00:00",
+  "environment": {
+    "browser": "Chromium 153.0.8010.0",
+    "renderer": "SwiftShader software WebGL",
+    "playwright": "/opt/codex/cua_node/lib/node_modules/playwright",
+    "actualMobileDevices": false
+  },
+  "testAdaptations": [
+    {
+      "script": "scripts/panel-ux-browser-qa.mjs",
+      "why": "Intentional Moon recommendation is now the Moon phases classroom; test its entry and return focus rather than former crater recommendation."
+    },
+    {
+      "script": "scripts/rulebook-browser-qa.mjs",
+      "why": "Preserve rulebook inertness/focus/camera/feature checks for original optical crater observation by explicitly opening optical tool and crater site rather than new recommended classroom."
+    },
+    {
+      "script": "scripts/exploration-browser-qa.mjs",
+      "why": "Baseline controls failed expecting generic '측정 대기'. The existing optical camera status is '촬영 준비' or '광학 장비 활성 · 관측 조건 확인'. Preserve cancellation, disabled save, no added record assertions; only stale status text adjusted."
+    }
+  ],
+  "runs": {
+    "stage1-panel-fallback": {
+      "revision": "stage1 before W20",
+      "script": "scripts/panel-ux-browser-qa.mjs",
+      "sections": "layouts,routes,one-record,race,equipment",
+      "exitCode": 0,
+      "report": {
+        "url": "http://127.0.0.1:4218",
+        "browser": "153.0.8010.0",
+        "results": {
+          "layouts": {
+            "layouts": [
+              {
+                "width": 320,
+                "height": 568,
+                "rects": [
+                  [
+                    240,
+                    118,
+                    72,
+                    53
+                  ],
+                  [
+                    240,
+                    179,
+                    72,
+                    44
+                  ],
+                  [
+                    240,
+                    314,
+                    72,
+                    44
+                  ]
+                ]
+              },
+              {
+                "width": 390,
+                "height": 844,
+                "rects": [
+                  [
+                    310,
+                    118,
+                    72,
+                    53
+                  ],
+                  [
+                    310,
+                    179,
+                    72,
+                    44
+                  ],
+                  [
+                    310,
+                    314,
+                    72,
+                    44
+                  ]
+                ]
+              },
+              {
+                "width": 844,
+                "height": 390,
+                "rects": [
+                  [
+                    756,
+                    60,
+                    80,
+                    53
+                  ],
+                  [
+                    756,
+                    121,
+                    80,
+                    44
+                  ],
+                  [
+                    756,
+                    256,
+                    80,
+                    44
+                  ]
+                ]
+              },
+              {
+                "width": 1280,
+                "height": 720,
+                "rects": [
+                  [
+                    1160,
+                    80,
+                    104,
+                    53
+                  ],
+                  [
+                    1160,
+                    141,
+                    104,
+                    44
+                  ],
+                  [
+                    1160,
+                    257,
+                    104,
+                    44
+                  ]
+                ]
+              }
+            ],
+            "pageErrors": []
+          },
+          "routes": {
+            "lessons": [
+              {
+                "body": "moon",
+                "name": "달의 모양이 바뀌는 까닭 보기"
+              },
+              {
+                "body": "jupiter",
+                "name": "이오의 오로라 발자국 찾기"
+              },
+              {
+                "body": "mars",
+                "name": "푸른 노을 보기"
+              },
+              {
+                "body": "io",
+                "name": "화산 분출 보기"
+              },
+              {
+                "body": "titan",
+                "name": "메테인 빗물길 따라가기"
+              },
+              {
+                "body": "earth",
+                "name": "지구 자기장 측정하기"
+              }
+            ],
+            "ordinary": [
+              [
+                "sun",
+                "particle",
+                "wind"
+              ],
+              [
+                "mercury",
+                "thermal",
+                "day"
+              ],
+              [
+                "venus",
+                "radar",
+                "radar"
+              ],
+              [
+                "europa",
+                "optical",
+                "fissure"
+              ],
+              [
+                "saturn",
+                "optical",
+                "ring_overview"
+              ],
+              [
+                "enceladus",
+                "optical",
+                "plume"
+              ],
+              [
+                "uranus",
+                "spectrometer",
+                "spectral"
+              ],
+              [
+                "neptune",
+                "optical",
+                "ring_overview"
+              ]
+            ],
+            "verifiedBodies": 14,
+            "emptyRecords": true,
+            "pageErrors": []
+          },
+          "one-record": {
+            "sameGroup": true,
+            "directlyRestoredPhase": "A",
+            "explicitResume": "B",
+            "uniqueObservations": 2,
+            "metadata": [
+              {
+                "body": "jupiter",
+                "phase": "A"
+              },
+              {
+                "body": "jupiter",
+                "phase": "B"
+              }
+            ],
+            "keyboardDraft": true,
+            "pageErrors": []
+          },
+          "race": {
+            "cancelledJupiter": true,
+            "newTarget": "mars",
+            "spuriousRecords": 0,
+            "pageErrors": []
+          },
+          "equipment": {
+            "body": "moon",
+            "instrument": "gravity",
+            "uniqueObservations": 1,
+            "pageErrors": []
+          }
+        },
+        "failures": {},
+        "limitations": [
+          "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+        ]
+      },
+      "passed": [
+        "layouts",
+        "routes",
+        "one-record",
+        "race",
+        "equipment"
+      ],
+      "failed": [],
+      "pending": false
+    },
+    "stage1-panel-native": {
+      "revision": "stage1 before W20",
+      "script": "scripts/panel-ux-browser-qa.mjs",
+      "sections": "native,native-bridge",
+      "exitCode": 0,
+      "report": {
+        "url": "http://127.0.0.1:4218",
+        "browser": "153.0.8010.0",
+        "results": {
+          "native": {
+            "defaultMode": 1,
+            "keyboardEarth": true,
+            "pairViewAndOverlayIndependent": true,
+            "pageErrors": []
+          },
+          "native-bridge": {
+            "nativeTarget": "jupiter",
+            "nativeCamera": 2,
+            "nativeFocus": "native-primary-activity",
+            "unsupported": "charon",
+            "pageErrors": []
+          }
+        },
+        "failures": {},
+        "limitations": [
+          "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+        ]
+      },
+      "passed": [
+        "native",
+        "native-bridge"
+      ],
+      "failed": [],
+      "pending": false
+    },
+    "stage1-exploration-fallback": {
+      "revision": "stage1 before W20",
+      "script": "scripts/exploration-browser-qa.mjs",
+      "sections": "assets,mission,controls,hypothesis,mobile,storage",
+      "exitCode": 0,
+      "report": {
+        "date": "2026-12-04T17:30:59.747Z",
+        "url": "http://127.0.0.1:4218",
+        "browser": "153.0.8010.0",
+        "results": {
+          "assets": {
+            "durationMs": 1873,
+            "outcome": {
+              "models": 31,
+              "previews": 31,
+              "files": [
+                {
+                  "id": "optical_camera",
+                  "bytes": 962740,
+                  "previewBytes": 40114
+                },
+                {
+                  "id": "thermal_imager",
+                  "bytes": 770772,
+                  "previewBytes": 55360
+                },
+                {
+                  "id": "radar_altimeter",
+                  "bytes": 1246904,
+                  "previewBytes": 62374
+                },
+                {
+                  "id": "spectrometer",
+                  "bytes": 1214528,
+                  "previewBytes": 47416
+                },
+                {
+                  "id": "magnetometer",
+                  "bytes": 975036,
+                  "previewBytes": 28672
+                },
+                {
+                  "id": "particle_detector",
+                  "bytes": 1526012,
+                  "previewBytes": 48852
+                },
+                {
+                  "id": "gravity_explorer",
+                  "bytes": 805924,
+                  "previewBytes": 51428
+                },
+                {
+                  "id": "gravity_drop_rig",
+                  "bytes": 814156,
+                  "previewBytes": 43780
+                },
+                {
+                  "id": "gravity_test_mass",
+                  "bytes": 186756,
+                  "previewBytes": 22436
+                },
+                {
+                  "id": "observation_reticle",
+                  "bytes": 80332,
+                  "previewBytes": 22670
+                },
+                {
+                  "id": "radar_echo_visual",
+                  "bytes": 428172,
+                  "previewBytes": 42090
+                },
+                {
+                  "id": "lunar_crater",
+                  "bytes": 2117520,
+                  "previewBytes": 23818
+                },
+                {
+                  "id": "venus_radar_terrain",
+                  "bytes": 817420,
+                  "previewBytes": 28554
+                },
+                {
+                  "id": "io_hotspot_terrain",
+                  "bytes": 1535180,
+                  "previewBytes": 24426
+                },
+                {
+                  "id": "europa_ice_cutaway",
+                  "bytes": 1269664,
+                  "previewBytes": 24578
+                },
+                {
+                  "id": "enceladus_south_pole",
+                  "bytes": 2206760,
+                  "previewBytes": 20926
+                },
+                {
+                  "id": "earth_magnetosphere",
+                  "bytes": 932596,
+                  "previewBytes": 78542
+                },
+                {
+                  "id": "jupiter_magnetic_environment",
+                  "bytes": 1201132,
+                  "previewBytes": 72090
+                },
+                {
+                  "id": "solar_wind_flow",
+                  "bytes": 339172,
+                  "previewBytes": 60382
+                },
+                {
+                  "id": "europa_hypothesis_plume",
+                  "bytes": 114296,
+                  "previewBytes": 45816
+                },
+                {
+                  "id": "enceladus_plume",
+                  "bytes": 525464,
+                  "previewBytes": 76306
+                },
+                {
+                  "id": "solar_channel_comparison",
+                  "bytes": 1971252,
+                  "previewBytes": 52432
+                },
+                {
+                  "id": "jupiter_optical_globe",
+                  "bytes": 826800,
+                  "previewBytes": 24788
+                },
+                {
+                  "id": "io_globe",
+                  "bytes": 1045324,
+                  "previewBytes": 41472
+                },
+                {
+                  "id": "europa_globe",
+                  "bytes": 1018704,
+                  "previewBytes": 19226
+                },
+                {
+                  "id": "enceladus_globe",
+                  "bytes": 1084428,
+                  "previewBytes": 27540
+                },
+                {
+                  "id": "saturn_ring_scene",
+                  "bytes": 932280,
+                  "previewBytes": 54230
+                },
+                {
+                  "id": "neptune_ring_scene",
+                  "bytes": 738960,
+                  "previewBytes": 41138
+                },
+                {
+                  "id": "water_ice_chunk",
+                  "bytes": 38584,
+                  "previewBytes": 15160
+                },
+                {
+                  "id": "rocky_fragment",
+                  "bytes": 37716,
+                  "previewBytes": 17748
+                },
+                {
+                  "id": "fine_dust_cluster",
+                  "bytes": 267480,
+                  "previewBytes": 41846
+                }
+              ]
+            }
+          },
+          "mission": {
+            "durationMs": 27677,
+            "outcome": {
+              "instruments": 7,
+              "records": 13,
+              "conclusions": [
+                "gravity",
+                "ice",
+                "io",
+                "magnetosphere",
+                "rings"
+              ],
+              "sourcesAtCapture": true,
+              "spectrumInterpretation": true,
+              "particleSamples": 30,
+              "persistenceAfterReload": true
+            }
+          },
+          "controls": {
+            "durationMs": 17387,
+            "outcome": {
+              "directIntroEntry": true,
+              "keyboard": "1–4 / I / R / P / Escape / Shift+4",
+              "cancellation": true,
+              "duplicateSavePrevented": true,
+              "gasGiantRadarRestricted": true,
+              "originalBefore": [
+                "earth",
+                2
+              ],
+              "originalAfter": [
+                "earth",
+                2
+              ],
+              "originalInputRestored": true
+            }
+          },
+          "hypothesis": {
+            "durationMs": 10170,
+            "outcome": {
+              "durationMs": 6150,
+              "recordedPhotoMatchesHypothesis": true,
+              "noAutomaticRepeat": true,
+              "toggleOffCancels": true
+            }
+          },
+          "mobile": {
+            "durationMs": 11737,
+            "outcome": [
+              {
+                "width": 320,
+                "height": 568,
+                "actionsVisible": true,
+                "cameraButtonsVisible": true,
+                "noHorizontalOverflow": true
+              },
+              {
+                "width": 390,
+                "height": 844,
+                "actionsVisible": true,
+                "cameraButtonsVisible": true,
+                "noHorizontalOverflow": true
+              },
+              {
+                "width": 844,
+                "height": 390,
+                "actionsVisible": true,
+                "cameraButtonsVisible": true,
+                "noHorizontalOverflow": true
+              }
+            ]
+          },
+          "storage": {
+            "durationMs": 2644,
+            "outcome": {
+              "sessionFallback": true,
+              "retryAction": true,
+              "metadataOnlyAction": true
+            }
+          }
+        },
+        "failures": {},
+        "errors": [],
+        "limitations": [
+          "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+          "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+          "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+        ]
+      },
+      "passed": [
+        "assets",
+        "mission",
+        "controls",
+        "hypothesis",
+        "mobile",
+        "storage"
+      ],
+      "failed": [],
+      "pending": false
+    },
+    "stage1-exploration-webgl": {
+      "revision": "stage1 before W20",
+      "script": "scripts/exploration-browser-qa.mjs",
+      "sections": "webgl",
+      "exitCode": 0,
+      "report": {
+        "date": "2026-12-04T17:33:46.761Z",
+        "url": "http://127.0.0.1:4218",
+        "browser": "153.0.8010.0",
+        "results": {
+          "webgl": {
+            "durationMs": 47649,
+            "outcome": {
+              "photoSize": 981895,
+              "realWebGL": true,
+              "instrumentModels": 7,
+              "globalAndLocalField": true,
+              "realHypothesisDurationMs": 6329,
+              "realHypothesisPhotoSize": 563638,
+              "fetchedModels": [
+                "saturn_ring_scene.glb",
+                "optical_camera.glb",
+                "thermal_imager.glb",
+                "radar_altimeter.glb",
+                "spectrometer.glb",
+                "magnetometer.glb",
+                "particle_detector.glb",
+                "gravity_explorer.glb",
+                "earth_magnetosphere.glb",
+                "europa_globe.glb",
+                "jupiter_optical_globe.glb",
+                "europa_hypothesis_plume.glb"
+              ]
+            }
+          }
+        },
+        "failures": {},
+        "errors": [],
+        "limitations": [
+          "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+          "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+          "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+        ]
+      },
+      "passed": [
+        "webgl"
+      ],
+      "failed": [],
+      "pending": false
+    },
+    "stage1-rulebook": {
+      "revision": "stage1 before W20",
+      "script": "scripts/rulebook-browser-qa.mjs",
+      "sections": "default",
+      "exitCode": 0,
+      "report": {
+        "url": "http://127.0.0.1:4218",
+        "browser": "153.0.8010.0",
+        "results": {
+          "native": {
+            "target": "earth",
+            "mode": 2,
+            "frozen": true,
+            "escapeAndFocusRestored": true,
+            "neutralInput": true,
+            "pageErrors": []
+          },
+          "chapters": {
+            "chapters": 13,
+            "sections": 39,
+            "figures": 77,
+            "uniqueImages": 59,
+            "lazyFigures": 64,
+            "chapterList": [
+              {
+                "title": "태양계 탐사 시작",
+                "sections": 2,
+                "figures": 5
+              },
+              {
+                "title": "우주선 조종과 시점",
+                "sections": 3,
+                "figures": 4
+              },
+              {
+                "title": "태양 활동과 지구 자기권",
+                "sections": 4,
+                "figures": 8
+              },
+              {
+                "title": "고리·왜행성·혜성 관측",
+                "sections": 4,
+                "figures": 7
+              },
+              {
+                "title": "얼음 위성 탐사",
+                "sections": 2,
+                "figures": 6
+              },
+              {
+                "title": "탐사 장비 · 빛과 지형",
+                "sections": 4,
+                "figures": 9
+              },
+              {
+                "title": "탐사 장비 · 자기장·입자·중력",
+                "sections": 3,
+                "figures": 7
+              },
+              {
+                "title": "화성과 이오 탐구 수업",
+                "sections": 3,
+                "figures": 6
+              },
+              {
+                "title": "목성의 자전과 오로라 탐구",
+                "sections": 2,
+                "figures": 4
+              },
+              {
+                "title": "타이탄의 비와 호수 탐구",
+                "sections": 2,
+                "figures": 3
+              },
+              {
+                "title": "관측일지와 기록 읽기",
+                "sections": 3,
+                "figures": 4
+              },
+              {
+                "title": "아홉 관측 미션 완성하기",
+                "sections": 4,
+                "figures": 10
+              },
+              {
+                "title": "수업 활용과 문제 해결",
+                "sections": 3,
+                "figures": 4
+              }
+            ],
+            "assets": [
+              {
+                "path": "/rulebook/cover-exploration.webp",
+                "bytes": 80654,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/cover-laboratory.webp",
+                "bytes": 105558,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/instrument-workflow.webp",
+                "bytes": 58570,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/lunar_crater.webp",
+                "bytes": 23818,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/jupiter_optical_globe.webp",
+                "bytes": 24788,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/flight-steering.webp",
+                "bytes": 41446,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/cover-cockpit.webp",
+                "bytes": 89574,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/flight-views.webp",
+                "bytes": 57014,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/solar-activity.webp",
+                "bytes": 71290,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/solar_channel_comparison.webp",
+                "bytes": 52432,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/solar-wind.webp",
+                "bytes": 49944,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/solar_wind_flow.webp",
+                "bytes": 60382,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/earth-magnetosphere.webp",
+                "bytes": 54726,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/earth_magnetosphere.webp",
+                "bytes": 78542,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/earth-inclination.webp",
+                "bytes": 43312,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/earth-pressure.webp",
+                "bytes": 48766,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/saturn-rings.webp",
+                "bytes": 54246,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/saturn_ring_scene.webp",
+                "bytes": 54230,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/water_ice_chunk.webp",
+                "bytes": 15160,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/neptune-arcs.webp",
+                "bytes": 45754,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/neptune_ring_scene.webp",
+                "bytes": 41138,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/pluto-charon.webp",
+                "bytes": 42182,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/comet-tails.webp",
+                "bytes": 37072,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/enceladus-plume.webp",
+                "bytes": 72606,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/enceladus_plume.webp",
+                "bytes": 76306,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/enceladus_south_pole.webp",
+                "bytes": 20926,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/europa-plume.webp",
+                "bytes": 53198,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/europa_globe.webp",
+                "bytes": 19226,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/europa_ice_cutaway.webp",
+                "bytes": 24578,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/optical_camera.webp",
+                "bytes": 40114,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/optical-focus.webp",
+                "bytes": 87436,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/thermal_imager.webp",
+                "bytes": 55360,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/io-thermal.webp",
+                "bytes": 39336,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/radar_altimeter.webp",
+                "bytes": 62374,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/radar-echo.webp",
+                "bytes": 47158,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/venus_radar_terrain.webp",
+                "bytes": 28554,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/spectrometer.webp",
+                "bytes": 47416,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/spectrum.webp",
+                "bytes": 47658,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/magnetometer.webp",
+                "bytes": 28672,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/jupiter_magnetic_environment.webp",
+                "bytes": 72090,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/particle_detector.webp",
+                "bytes": 48852,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/particle-sampling.webp",
+                "bytes": 44702,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/gravity_explorer.webp",
+                "bytes": 51428,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/gravity_drop_rig.webp",
+                "bytes": 43780,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/gravity-drop.webp",
+                "bytes": 47458,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/mars-sunset.webp",
+                "bytes": 35326,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/io-volcano.webp",
+                "bytes": 63350,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/io_hotspot_terrain.webp",
+                "bytes": 24426,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/io-tide.webp",
+                "bytes": 48238,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/io_globe.webp",
+                "bytes": 41472,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/jupiter-rotation.webp",
+                "bytes": 55992,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/jupiter-footprints.webp",
+                "bytes": 44682,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/sources/hubble-io-footprint-1998.webp",
+                "bytes": 69656,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/titan_globe.webp",
+                "bytes": 15724,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/titan-rain.webp",
+                "bytes": 45460,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/titan-radar.webp",
+                "bytes": 43330,
+                "type": "image/webp"
+              },
+              {
+                "path": "/rulebook/cover-field-journal.webp",
+                "bytes": 99160,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/observation_reticle.webp",
+                "bytes": 22670,
+                "type": "image/webp"
+              },
+              {
+                "path": "/exploration/previews/radar_echo_visual.webp",
+                "bytes": 42090,
+                "type": "image/webp"
+              }
+            ],
+            "pageErrors": []
+          },
+          "search": {
+            "searchTerm": "토성",
+            "found": 7,
+            "multiTerm": 4,
+            "keyboardTyping": true,
+            "keyboardNavigation": true,
+            "focusTrap": true,
+            "emptyResult": true,
+            "pageErrors": []
+          },
+          "layouts": {
+            "viewports": [
+              {
+                "width": 320,
+                "height": 568,
+                "launcher": [
+                  221,
+                  4,
+                  44,
+                  44
+                ],
+                "layout": {
+                  "viewport": [
+                    320,
+                    568
+                  ],
+                  "modal": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 320,
+                    "height": 568
+                  },
+                  "header": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 320,
+                    "height": 115
+                  },
+                  "article": {
+                    "x": 0,
+                    "y": 115,
+                    "width": 320,
+                    "height": 392
+                  },
+                  "footer": {
+                    "x": 0,
+                    "y": 507,
+                    "width": 320,
+                    "height": 61
+                  },
+                  "widths": [
+                    320,
+                    320,
+                    320,
+                    320
+                  ],
+                  "headerWidths": [
+                    320,
+                    320
+                  ],
+                  "renderedFont": "16.002px"
+                }
+              },
+              {
+                "width": 390,
+                "height": 844,
+                "launcher": [
+                  291,
+                  4,
+                  44,
+                  44
+                ],
+                "layout": {
+                  "viewport": [
+                    390,
+                    844
+                  ],
+                  "modal": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 390,
+                    "height": 844
+                  },
+                  "header": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 390,
+                    "height": 115
+                  },
+                  "article": {
+                    "x": 0,
+                    "y": 115,
+                    "width": 390,
+                    "height": 668
+                  },
+                  "footer": {
+                    "x": 0,
+                    "y": 783,
+                    "width": 390,
+                    "height": 61
+                  },
+                  "widths": [
+                    390,
+                    390,
+                    390,
+                    390
+                  ],
+                  "headerWidths": [
+                    390,
+                    390
+                  ],
+                  "renderedFont": "16.002px"
+                }
+              },
+              {
+                "width": 844,
+                "height": 390,
+                "launcher": [
+                  745,
+                  4,
+                  44,
+                  44
+                ],
+                "layout": {
+                  "viewport": [
+                    844,
+                    390
+                  ],
+                  "modal": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 844,
+                    "height": 390
+                  },
+                  "header": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 844,
+                    "height": 59
+                  },
+                  "article": {
+                    "x": 255,
+                    "y": 59,
+                    "width": 589,
+                    "height": 276
+                  },
+                  "footer": {
+                    "x": 0,
+                    "y": 335,
+                    "width": 844,
+                    "height": 55
+                  },
+                  "widths": [
+                    844,
+                    844,
+                    589,
+                    589
+                  ],
+                  "headerWidths": [
+                    844,
+                    844
+                  ],
+                  "renderedFont": "16.002px"
+                }
+              },
+              {
+                "width": 1280,
+                "height": 720,
+                "launcher": [
+                  1109,
+                  8,
+                  51,
+                  44
+                ],
+                "layout": {
+                  "viewport": [
+                    1280,
+                    720
+                  ],
+                  "modal": {
+                    "x": 20,
+                    "y": 16,
+                    "width": 1240,
+                    "height": 688
+                  },
+                  "header": {
+                    "x": 21,
+                    "y": 17,
+                    "width": 1238,
+                    "height": 78
+                  },
+                  "article": {
+                    "x": 276,
+                    "y": 95,
+                    "width": 983,
+                    "height": 543
+                  },
+                  "footer": {
+                    "x": 21,
+                    "y": 638,
+                    "width": 1238,
+                    "height": 65
+                  },
+                  "widths": [
+                    1238,
+                    1238,
+                    983,
+                    983
+                  ],
+                  "headerWidths": [
+                    1238,
+                    1238
+                  ],
+                  "renderedFont": "16.002px"
+                }
+              }
+            ],
+            "enlargedText": {
+              "viewport": [
+                390,
+                844
+              ],
+              "modal": {
+                "x": 0,
+                "y": 0,
+                "width": 390,
+                "height": 844
+              },
+              "header": {
+                "x": 0,
+                "y": 0,
+                "width": 390,
+                "height": 187.84375
+              },
+              "article": {
+                "x": 0,
+                "y": 187.84375,
+                "width": 390,
+                "height": 573.96875
+              },
+              "footer": {
+                "x": 0,
+                "y": 761.8125,
+                "width": 390,
+                "height": 82.1875
+              },
+              "widths": [
+                390,
+                390,
+                390,
+                390
+              ],
+              "headerWidths": [
+                390,
+                390
+              ],
+              "renderedFont": "32.004px"
+            },
+            "pageErrors": []
+          },
+          "zoom": {
+            "viewports": [
+              {
+                "width": 320,
+                "height": 568,
+                "fit": {
+                  "x": 0,
+                  "y": 89.59375,
+                  "width": 320,
+                  "height": 416.21875,
+                  "scrollWidth": 320,
+                  "scrollHeight": 416,
+                  "clientWidth": 320,
+                  "clientHeight": 416,
+                  "img": [
+                    12,
+                    208.90625,
+                    295.984375,
+                    177.59375
+                  ],
+                  "natural": [
+                    1200,
+                    720
+                  ]
+                },
+                "actual": {
+                  "x": 0,
+                  "y": 89.59375,
+                  "width": 320,
+                  "height": 416.21875,
+                  "scrollWidth": 1224,
+                  "scrollHeight": 744,
+                  "clientWidth": 320,
+                  "clientHeight": 416,
+                  "img": [
+                    12,
+                    101.59375,
+                    1200,
+                    720
+                  ],
+                  "natural": [
+                    1200,
+                    720
+                  ]
+                },
+                "escapeKeepsGuide": true,
+                "imageFocusRestored": true
+              },
+              {
+                "width": 844,
+                "height": 390,
+                "fit": {
+                  "x": 0,
+                  "y": 57,
+                  "width": 844,
+                  "height": 297.40625,
+                  "scrollWidth": 844,
+                  "scrollHeight": 297,
+                  "clientWidth": 844,
+                  "clientHeight": 297,
+                  "img": [
+                    194.15625,
+                    69,
+                    455.671875,
+                    273.40625
+                  ],
+                  "natural": [
+                    1200,
+                    720
+                  ]
+                },
+                "actual": {
+                  "x": 0,
+                  "y": 57,
+                  "width": 844,
+                  "height": 297.40625,
+                  "scrollWidth": 1224,
+                  "scrollHeight": 744,
+                  "clientWidth": 844,
+                  "clientHeight": 297,
+                  "img": [
+                    12,
+                    69,
+                    1200,
+                    720
+                  ],
+                  "natural": [
+                    1200,
+                    720
+                  ]
+                },
+                "escapeKeepsGuide": true,
+                "imageFocusRestored": true
+              },
+              {
+                "width": 1280,
+                "height": 720,
+                "fit": {
+                  "x": 21,
+                  "y": 86,
+                  "width": 1238,
+                  "height": 569.40625,
+                  "scrollWidth": 1238,
+                  "scrollHeight": 569,
+                  "clientWidth": 1238,
+                  "clientHeight": 569,
+                  "img": [
+                    185.5,
+                    98,
+                    909,
+                    545.40625
+                  ],
+                  "natural": [
+                    1200,
+                    720
+                  ]
+                },
+                "actual": {
+                  "x": 21,
+                  "y": 86,
+                  "width": 1238,
+                  "height": 569.40625,
+                  "scrollWidth": 1238,
+                  "scrollHeight": 744,
+                  "clientWidth": 1238,
+                  "clientHeight": 569,
+                  "img": [
+                    33,
+                    98,
+                    1200,
+                    720
+                  ],
+                  "natural": [
+                    1200,
+                    720
+                  ]
+                },
+                "escapeKeepsGuide": true,
+                "imageFocusRestored": true
+              }
+            ],
+            "pageErrors": []
+          },
+          "exploration": {
+            "target": "moon",
+            "feature": "crater",
+            "mode": "1",
+            "inert": true,
+            "focusRestored": true,
+            "recordsUnchanged": true,
+            "viewports": [
+              {
+                "width": 320,
+                "height": 568,
+                "launcher": [
+                  260,
+                  58,
+                  52,
+                  44
+                ]
+              },
+              {
+                "width": 390,
+                "height": 844,
+                "launcher": [
+                  330,
+                  58,
+                  52,
+                  44
+                ]
+              },
+              {
+                "width": 844,
+                "height": 390,
+                "launcher": [
+                  784,
+                  4,
+                  52,
+                  44
+                ]
+              },
+              {
+                "width": 1280,
+                "height": 720,
+                "launcher": [
+                  1212,
+                  14,
+                  52,
+                  44
+                ]
+              }
+            ],
+            "pageErrors": []
+          },
+          "classroom": {
+            "chapter": "jupiter",
+            "group": "2e79d8a5-a256-4489-875a-724a038e5030",
+            "phase": "A",
+            "view": "uv",
+            "records": [
+              {
+                "id": "jupiter:2e79d8a5-a256-4489-875a-724a038e5030:A",
+                "bodyId": "jupiter",
+                "phase": "A",
+                "group": "2e79d8a5-a256-4489-875a-724a038e5030"
+              }
+            ],
+            "escapeAndFocusRestored": true,
+            "viewports": [
+              {
+                "width": 320,
+                "height": 568,
+                "launcher": [
+                  95,
+                  57,
+                  79,
+                  44
+                ]
+              },
+              {
+                "width": 390,
+                "height": 844,
+                "launcher": [
+                  114,
+                  57,
+                  98,
+                  44
+                ]
+              },
+              {
+                "width": 844,
+                "height": 390,
+                "launcher": [
+                  601,
+                  5,
+                  50,
+                  44
+                ]
+              },
+              {
+                "width": 1280,
+                "height": 720,
+                "launcher": [
+                  1033,
+                  14,
+                  50,
+                  44
+                ]
+              }
+            ],
+            "pageErrors": []
+          },
+          "lesson-entries": {
+            "lessons": [
+              {
+                "body": "mars",
+                "chapter": "mars-io",
+                "focusRestored": true,
+                "viewports": [
+                  {
+                    "width": 320,
+                    "height": 568,
+                    "launchRect": [
+                      262,
+                      6,
+                      52,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 390,
+                    "height": 844,
+                    "launchRect": [
+                      332,
+                      6,
+                      52,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 844,
+                    "height": 390,
+                    "launchRect": [
+                      611,
+                      13,
+                      52,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 1280,
+                    "height": 720,
+                    "launchRect": [
+                      1042,
+                      20,
+                      52,
+                      44
+                    ]
+                  }
+                ]
+              },
+              {
+                "body": "io",
+                "chapter": "mars-io",
+                "focusRestored": true,
+                "viewports": [
+                  {
+                    "width": 320,
+                    "height": 568,
+                    "launchRect": [
+                      261,
+                      7,
+                      52,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 390,
+                    "height": 844,
+                    "launchRect": [
+                      331,
+                      7,
+                      52,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 844,
+                    "height": 390,
+                    "launchRect": [
+                      544,
+                      14,
+                      52,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 1280,
+                    "height": 720,
+                    "launchRect": [
+                      976,
+                      20,
+                      52,
+                      44
+                    ]
+                  }
+                ]
+              },
+              {
+                "body": "titan",
+                "chapter": "titan-lesson",
+                "focusRestored": true,
+                "viewports": [
+                  {
+                    "width": 320,
+                    "height": 568,
+                    "launchRect": [
+                      95,
+                      76,
+                      79,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 390,
+                    "height": 844,
+                    "launchRect": [
+                      114,
+                      76,
+                      98,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 844,
+                    "height": 390,
+                    "launchRect": [
+                      596,
+                      5,
+                      46,
+                      44
+                    ]
+                  },
+                  {
+                    "width": 1280,
+                    "height": 720,
+                    "launchRect": [
+                      1028,
+                      15,
+                      46,
+                      44
+                    ]
+                  }
+                ]
+              }
+            ],
+            "recordsUnchanged": true,
+            "pageErrors": []
+          }
+        },
+        "failures": {},
+        "limitations": [
+          "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+        ]
+      },
+      "passed": [
+        "native",
+        "chapters",
+        "search",
+        "layouts",
+        "zoom",
+        "exploration",
+        "classroom",
+        "lesson-entries"
+      ],
+      "failed": [],
+      "pending": false
+    },
+    "baseline-exploration": {
+      "revision": "8c50527d81a5cb1f3317c91704cfdf692df3a948",
+      "script": "scripts/exploration-browser-qa.mjs",
+      "sections": "controls,webgl",
+      "exitCode": 1,
+      "passed": [
+        "webgl"
+      ],
+      "failed": [
+        "controls"
+      ],
+      "report": {
+        "date": "2026-12-04T17:26:48.949Z",
+        "url": "http://127.0.0.1:4217",
+        "browser": "153.0.8010.0",
+        "results": {
+          "webgl": {
+            "durationMs": 106190,
+            "outcome": {
+              "photoSize": 981895,
+              "realWebGL": true,
+              "instrumentModels": 7,
+              "globalAndLocalField": true,
+              "realHypothesisDurationMs": 6897,
+              "realHypothesisPhotoSize": 563991,
+              "fetchedModels": [
+                "saturn_ring_scene.glb",
+                "optical_camera.glb",
+                "thermal_imager.glb",
+                "radar_altimeter.glb",
+                "spectrometer.glb",
+                "magnetometer.glb",
+                "particle_detector.glb",
+                "gravity_explorer.glb",
+                "earth_magnetosphere.glb",
+                "europa_globe.glb",
+                "jupiter_optical_globe.glb",
+                "europa_hypothesis_plume.glb"
+              ]
+            }
+          }
+        },
+        "failures": {
+          "controls": "AssertionError [ERR_ASSERTION]: Missing text 측정 대기\n    at eventually (file:///tmp/moon-baseline/scripts/exploration-browser-qa.mjs:41:10)\n    at async Object.controls (file:///tmp/moon-baseline/scripts/exploration-browser-qa.mjs:301:44)\n    at async file:///tmp/moon-baseline/scripts/exploration-browser-qa.mjs:645:21"
+        },
+        "errors": [
+          {
+            "section": "controls",
+            "pageErrors": [],
+            "failedResponses": []
+          }
+        ],
+        "limitations": [
+          "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+          "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+          "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+        ]
+      },
+      "pending": false
+    }
+  }
+}
