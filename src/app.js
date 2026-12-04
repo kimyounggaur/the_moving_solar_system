@@ -1,3 +1,4 @@
+import explorationModuleUrl from 'virtual:exploration-entry-url';
 // SOLAR SYSTEM · UI 薄适配层（场景/算法全部复用现有实现）
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1414,6 +1415,28 @@ const isFlightView = () => !!shipView && shipView.mode !== 4;
 const activeCamera = () => shipView?.activeCamera ?? camera;
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
+let explorationModule;
+let failedExplorationLoads = 0;
+
+function loadExploration() {
+  if (!explorationModule) {
+    let request;
+    if (failedExplorationLoads === 0) {
+      request = import('./exploration/mount.tsx');
+    } else {
+      const url = new URL(explorationModuleUrl, document.baseURI);
+      url.searchParams.set('retry', String(failedExplorationLoads));
+      request = import(/* @vite-ignore */ url.href);
+    }
+    explorationModule = request.catch(error => {
+      failedExplorationLoads++;
+      explorationModule = undefined;
+      throw error;
+    });
+  }
+  return explorationModule;
+}
+
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
@@ -1426,7 +1449,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
   try {
-    const { mountExploration } = await import('./exploration/mount.tsx');
+    const { mountExploration } = await loadExploration();
     if (stage?.signal.aborted) return;
     explorationReturnFocus = launcher;
     explorationStart = performance.now();
