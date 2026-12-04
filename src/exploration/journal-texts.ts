@@ -47,6 +47,10 @@ export const MISSION_COPY = [
     prompt: '같은 북극 지도에서 이오의 위치 A와 B에 대해 직접 찍은 발자국 두 개를 비교하세요. 두 표식에서 무엇이 달라졌나요?',
     options: ['두 위치에서 주 오로라 띠 전체가 사라졌다.', '두 위치에서 띠 곁의 발자국 위치가 달라졌다.', '이오 화산재가 목성 극에 쌓인 자리를 찍었다.'], answer: 1,
   },
+  { id: 'moon-phases', title: '달의 모양은 왜 날마다 달라질까?',
+    prompt: '달의 모양이 뚜렷이 다른 두 날을 기록하세요. 두 날 모두 달의 절반은 햇빛을 받고 있었어요. 지구에서 보이는 모양이 달라진 까닭은 무엇인가요?',
+    options: ['지구 그림자가 달을 가리는 넓이가 날마다 달라졌다.', '달의 밝은 절반 가운데 지구에서 보이는 넓이가 날마다 달라졌다.', '달이 스스로 내는 빛의 양이 날마다 달라졌다.'],
+    answer: 1 },
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
@@ -90,6 +94,16 @@ export const JOURNAL_LABELS = {
   jupiterReviewOval: '띠와 작은 빛점을 따로 보세요. 두 지도에서 같은 모양과 움직인 점은 무엇인가요?',
   jupiterReviewConnection: '연결 보기에서 전달되는 것이 무엇인지 확인하세요.',
   jupiterPrompts: '같은 북극 지도에서 두 표식의 위치를 비교해 보세요. 두 표식에서 무엇이 달라졌나요?',
+  moonPhasesConditions: '달의 모양 수업의 기록이 필요해요. 수업에서 달을 기록해 주세요.',
+  moonPhasesPair: '서로 다른 날의 기록 두 개를 고르세요.',
+  moonPhasesContrast: '모양 차이가 잘 보이도록, 밝게 보이는 부분이 많이 다른 날을 하나 더 기록하세요.',
+  moonPhasesReviewShadow: '두 기록의 "지구 그림자 방향과 벌어진 각"을 견줘 보세요. 그림자 쪽에 더 가까운 날에 달이 오히려 더 많이 보였어요.',
+  moonPhasesReviewGlow: '궤도 그림에서 달은 언제나 해 쪽 절반만 밝았어요. 밝은 절반의 크기는 두 날이 같았어요.',
+  moonPhasesExplain: '달의 밝은 절반은 그대로이고, 달이 지구 둘레를 돌아서 우리가 보는 방향이 달라졌어요.',
+  moonPhasesObserve: '달의 모양 기록하기',
+  moonPhasesRecord: '달의 모양',
+  moonPhasesCardFooter: '교육용 원 궤도 모형 · 햇빛을 받는 부분은 언제나 절반',
+  moonPhasesHidden: '보이지 않음',
   teacherPrompts: '어디를 겨눴나요? 무엇을 같게 두었나요? 실제 관측 자료는 어느 부분인가요?',
   magneticPrompts: '무엇을 같게 두었나요? 관측 카드의 거리와 방향을 근거로 설명해 보세요.',
   selected: '선택한 근거', stillNeed: '근거가 더 필요해요.', pickElse: '먼저 한 기록의 선택을 해제하세요.',
