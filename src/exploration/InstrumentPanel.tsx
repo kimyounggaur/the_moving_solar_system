@@ -37,6 +37,7 @@ export type InstrumentPanelProps = {
   onIoVolcano:(trigger:HTMLButtonElement)=>void;
   onTitanRain:(trigger:HTMLButtonElement)=>void;
   onJupiterMagnetic:(trigger:HTMLButtonElement)=>void;
+  onSunRotation:(trigger:HTMLButtonElement)=>void;
   onEarthExit:()=>void;
   onEarthTrace:()=>void;
   onEarthPressure:()=>void;
@@ -389,7 +390,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
 export function InstrumentPanel(props: InstrumentPanelProps) {
   const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
     onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
-    onMarsSunset,onIoVolcano,onTitanRain,onJupiterMagnetic,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
+    onMarsSunset,onIoVolcano,onTitanRain,onJupiterMagnetic,onSunRotation,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
   const [tall, setTall] = useState(false);
   const [mobileToolList, setMobileToolList] = useState(false);
@@ -503,6 +504,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={onEarthEnter}>지구 자기장 관측</button>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-sunset-enter" disabled={busy||status==='scanning'} onClick={onMarsSunset}>착륙지에서 노을 보기</button>}
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
+        {body.id==='sun'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="sun-rotation-enter" disabled={busy||status==='scanning'} onClick={event=>onSunRotation(event.currentTarget)}>태양 자전 관측</button>}
         {body.id==='jupiter'&&instrument==='magnetometer'&&<button className="inst-earth-enter" data-testid="jupiter-magnetic-enter" disabled={busy||status==='scanning'} onClick={event=>onJupiterMagnetic(event.currentTarget)}>목성의 자전 관측</button>}
         {body.id==='titan'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="titan-rain-enter" disabled={busy||status==='scanning'} onClick={event=>onTitanRain(event.currentTarget)}>안개 아래로 내려가기</button>}
         {!lesson&&<section className="inst-point-section" aria-label={t.field}>
