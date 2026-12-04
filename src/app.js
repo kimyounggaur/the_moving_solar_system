@@ -1416,7 +1416,7 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
-  if (!explorationEnabled || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
+  if ((!explorationEnabled && intent?.activityId !== 'kuiper-map') || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
   if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
   const host = document.getElementById('exploration-host');
@@ -1444,6 +1444,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
     explorationCleanup = mountExploration(host, {
       initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
       initialActivityId: intent?.activityId,
+      canKuiperObserve: explorationEnabled,
       onBack: closeExploration,
       onFirstViewReady: stage?.ready,
       onFirstViewError: stage?.fail,
@@ -2204,6 +2205,9 @@ function syncUI(cfg) {
       runHighlight(cfg, nativeHighlight);
     }
   };
+  const kuiperEntry = document.getElementById('kuiper-open');
+  kuiperEntry.hidden = cfg?.id !== 'neptune' || captureMode;
+  kuiperEntry.onclick = () => void openExploration({bodyId:'neptune',activityId:'kuiper-map'}, kuiperEntry);
   extra.hidden = !cfg;
   moonDisclosures.get(currentId)?.();
   for (const button of planetList.querySelectorAll('button[data-id]')) {
@@ -2430,8 +2434,9 @@ function renderDetailsPanel(cfg) {
     section.innerHTML = `<p>해왕성에는 희미한 먼지 고리가 있습니다. 애덤스 고리의 일부에는 물질이 모여 짧고 밝은 호가 보입니다.</p>
       <button type="button" class="chip" id="neptune-emphasis" aria-pressed="${neptuneEmphasis}">고리 강조 · ${neptuneEmphasis ? '켜짐' : '꺼짐'}</button>
       <p class="kv">구조를 구분하기 쉽도록 고리의 폭과 밝기를 조정했습니다.</p>
-      <p class="kv">대표적인 관측 구조를 바탕으로 재구성한 배치입니다.</p>`;
+      <p class="kv">대표적인 관측 구조를 바탕으로 재구성한 배치입니다.</p><button type="button" class="chip" data-kuiper-entry>카이퍼 벨트 보기</button>`;
     hl.after(section);
+    section.querySelector('[data-kuiper-entry]').onclick = event => void openExploration({bodyId:'neptune',activityId:'kuiper-map'},event.currentTarget);
     section.querySelector('button').onclick = (event) => {
       neptuneEmphasis = !neptuneEmphasis;
       neptuneRings.setEmphasis(neptuneEmphasis);

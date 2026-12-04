@@ -1,9 +1,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { KuiperScreen } from './KuiperScreen';
 import { ExplorationScreen } from './ExplorationScreen';
 
 export interface MountExplorationOptions {
   onBack: () => void;
+  canKuiperObserve?: boolean;
   initialTarget?: string;
   initialActivityId?: string;
   onFirstViewReady?: (focusTarget: HTMLElement) => void;
@@ -12,7 +14,7 @@ export interface MountExplorationOptions {
 
 /** Mount only while the original application's scene is suspended. The caller
  * owns the host and uses the returned cleanup before resuming its own scene. */
-export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, onFirstViewReady, onFirstViewError }: MountExplorationOptions) {
+export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, onFirstViewReady, onFirstViewError, canKuiperObserve=true }: MountExplorationOptions) {
   let disposed = false;
   let awaitingFirstView = true;
   const root = createRoot(container, onFirstViewError ? {
@@ -36,7 +38,7 @@ export function mountExploration(container: HTMLElement, { onBack, initialTarget
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = typeof WebGL2RenderingContext !== 'undefined';
   container.classList.add('exploration-mount');
-  root.render(<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} onFirstViewReady={firstViewReady} />);
+  root.render(initialActivityId==='kuiper-map'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} onFirstViewReady={firstViewReady} />);
   return () => {
     if(disposed)return;
     disposed=true;

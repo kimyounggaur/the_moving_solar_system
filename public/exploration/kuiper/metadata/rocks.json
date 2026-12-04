@@ -1,0 +1,164 @@
+{
+  "version": "rock-atlas-v1",
+  "kind": "procedurally reconstructed educational mesh, no claim of observed individual body",
+  "coordinate_system": "glTF right-handed, +Y up, local center bbox origin, max extent 1",
+  "source": "NASA Kuiper Belt Facts (https://science.nasa.gov/solar-system/kuiper-belt/facts/) contextual reference. Texture colours/geometry original artistic educational interpretation.",
+  "models": [
+    {
+      "triangles": 5120,
+      "primitives": 1,
+      "embedded_images": 2,
+      "bytes": 1343324,
+      "sha256": "8034a2900c243739a8330ea11e67138f1797b73c0492db263d273113abe61d1f",
+      "bounds_min": [
+        -0.48442310094833374,
+        -0.5,
+        -0.4393574893474579
+      ],
+      "bounds_max": [
+        0.48442310094833374,
+        0.5,
+        0.4393574893474579
+      ],
+      "file": "models/rock-dark-rubble.glb",
+      "preview": "previews/rock-dark-rubble.png",
+      "name_ko": "어두운 탄소질 암석 모형",
+      "roughness": 0.86,
+      "normal_map": "baked original tangent-space, 1024x512",
+      "albedo": "baked original RGB 1536x768",
+      "model_scale": "normalized",
+      "lodHint": "representative only; instanced low-detail mesh or point renderer for distance map",
+      "preview_bytes": 2015199,
+      "preview_sha256": "6420fb211a3986564dc7d86b34e9188617aa714eda89232b9a9e255f50c988e4",
+      "preview_dimensions": [
+        1536,
+        1536
+      ],
+      "preview_alpha_verified": true,
+      "preview_alpha_bbox": [
+        258,
+        280,
+        1269,
+        1330
+      ],
+      "preview_source": "Blender 4.3.2 GLB re-import, Cycles orthographic 1536×1536, film transparent."
+    },
+    {
+      "triangles": 5120,
+      "primitives": 1,
+      "embedded_images": 2,
+      "bytes": 1286056,
+      "sha256": "e3fd8c99438c423068bee1c56be7ddae4fb49255255a3754739959b78dca5855",
+      "bounds_min": [
+        -0.5,
+        -0.3002185821533203,
+        -0.3483498692512512
+      ],
+      "bounds_max": [
+        0.5,
+        0.3002185821533203,
+        0.3483498692512512
+      ],
+      "file": "models/rock-fractured-ice.glb",
+      "preview": "previews/rock-fractured-ice.png",
+      "name_ko": "균열과 불투명 얼음이 드러난 암석 모형",
+      "roughness": 0.79,
+      "normal_map": "baked original tangent-space, 1024x512",
+      "albedo": "baked original RGB 1536x768",
+      "model_scale": "normalized",
+      "lodHint": "representative only; instanced low-detail mesh or point renderer for distance map",
+      "preview_bytes": 1788675,
+      "preview_sha256": "ac85b91513db78f749d6c0dd23767675a887d5faf139ca7447e5e19b37de6686",
+      "preview_dimensions": [
+        1536,
+        1536
+      ],
+      "preview_alpha_verified": true,
+      "preview_alpha_bbox": [
+        289,
+        378,
+        1342,
+        1124
+      ],
+      "preview_source": "Blender 4.3.2 GLB re-import, Cycles orthographic 1536×1536, film transparent."
+    },
+    {
+      "triangles": 5120,
+      "primitives": 1,
+      "embedded_images": 2,
+      "bytes": 1298120,
+      "sha256": "7ba3a3753034b4e196385cfa0f4061e50ca5ca101a10e29af722673f8c70408c",
+      "bounds_min": [
+        -0.5,
+        -0.21477249264717102,
+        -0.4214370846748352
+      ],
+      "bounds_max": [
+        0.5,
+        0.21477249264717102,
+        0.4214370846748352
+      ],
+      "file": "models/rock-layered-fragment.glb",
+      "preview": "previews/rock-layered-fragment.png",
+      "name_ko": "층리가 드러난 얼음·암석 파편 모형",
+      "roughness": 0.87,
+      "normal_map": "baked original tangent-space, 1024x512",
+      "albedo": "baked original RGB 1536x768",
+      "model_scale": "normalized",
+      "lodHint": "representative only; instanced low-detail mesh or point renderer for distance map",
+      "preview_bytes": 1652689,
+      "preview_sha256": "1c56d1f2d0b2bcf4afa7055d71566147833507ca792ee77b3d50738f4dba1fa1",
+      "preview_dimensions": [
+        1536,
+        1536
+      ],
+      "preview_alpha_verified": true,
+      "preview_alpha_bbox": [
+        286,
+        458,
+        1293,
+        1090
+      ],
+      "preview_source": "Blender 4.3.2 GLB re-import, Cycles orthographic 1536×1536, film transparent."
+    },
+    {
+      "triangles": 5120,
+      "primitives": 1,
+      "embedded_images": 2,
+      "bytes": 1390272,
+      "sha256": "e21db021d16c44fc6bd3b73fa4ff79db0ac0317edd3c7228fd4dc49e93f202dc",
+      "bounds_min": [
+        -0.5,
+        -0.3654250502586365,
+        -0.43711429834365845
+      ],
+      "bounds_max": [
+        0.5,
+        0.3654250502586365,
+        0.43711429834365845
+      ],
+      "file": "models/rock-reddish-organic.glb",
+      "preview": "previews/rock-reddish-organic.png",
+      "name_ko": "적갈색 유기물 풍화 표면 모형",
+      "roughness": 0.83,
+      "normal_map": "baked original tangent-space, 1024x512",
+      "albedo": "baked original RGB 1536x768",
+      "model_scale": "normalized",
+      "lodHint": "representative only; instanced low-detail mesh or point renderer for distance map",
+      "preview_bytes": 2030794,
+      "preview_sha256": "54b00216e40af0d52265df9d6165d3bc3bd79775b77971c9ecd782ed15f6922b",
+      "preview_dimensions": [
+        1536,
+        1536
+      ],
+      "preview_alpha_verified": true,
+      "preview_alpha_bbox": [
+        231,
+        322,
+        1324,
+        1251
+      ],
+      "preview_source": "Blender 4.3.2 GLB re-import, Cycles orthographic 1536×1536, film transparent."
+    }
+  ]
+}

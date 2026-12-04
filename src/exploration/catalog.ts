@@ -6,6 +6,7 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('arrokoth-nh','아로코스 · 실제 탐사 자료 · 색 강조 합성','NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko','https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/','뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.','public_observation','2019-01-01'),
   source('saturn-rings','토성의 고리를 구성하는 입자','NASA / Cassini','https://science.nasa.gov/resource/translucent-rings/','분광 관측으로 고리의 주성분이 물얼음임을 확인했다. 화면의 입자 크기와 간격은 모형이다.'),
   source('earth-magnetosphere','태양풍과 지구 자기권','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양풍에 의해 태양 쪽 자기권이 압축되고 반대쪽 꼬리가 길어진다는 설명 자료. 경계 위치와 세기는 시간에 따라 변한다.'),
   source('earth-magnetic-inclination','자기 적도와 자기극에서의 복각','NOAA NCEI','https://www.ncei.noaa.gov/products/geomagnetism-frequently-asked-questions','자기 적도에서 복각은 0°이며 북쪽 자기극에서는 바늘이 아래를 향한다. 화면의 수치는 중심 쌍극자 교육 모형이다.','education_model'),
@@ -150,8 +151,15 @@ export const BODIES:readonly Body[] = [
   ]},
 ];
 
+// Arrokoth is a dedicated local observation scene, not an extra native orbit body.
+export const ARROKOTH_BODY:Body={id:'arrokoth',name:'아로코스',radius:.5,orbit:44.6,period:0,color:0x956555,instruments:['optical'],features:[
+  f('arrokoth_end','끝에서 촬영',[1,0,0],['arrokoth_end'],['arrokoth-nh']),
+  f('arrokoth_side','옆에서 촬영',[0,0,1],['arrokoth_side'],['arrokoth-nh']),
+]};
 export const BODY_BY_ID:Record<string,Body> = Object.fromEntries(BODIES.map(body=>[body.id,body]));
+// Shared journal metadata also resolves a dedicated local scene.
+export const OBSERVATION_BODY_BY_ID:Record<string,Body>={...BODY_BY_ID,arrokoth:ARROKOTH_BODY};
 
 export function getFeature(bodyId:string,featureId:string|null|undefined):Feature|undefined {
-  return BODY_BY_ID[bodyId]?.features.find(feature=>feature.id===featureId);
+  return OBSERVATION_BODY_BY_ID[bodyId]?.features.find(feature=>feature.id===featureId);
 }

@@ -42,6 +42,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   quality?: 'valid' | 'missing' | 'saturated';
   experiment?: { initialSpeed: number; vacuum: boolean; dropTime: number; height: number };
   boundarySide?: 'day' | 'night';
+  arrokoth?: {modelVersion:string;view:'end'|'side';captureMode:'webgl'|'preset-image';axisAlignment:number;centerSeparationOverWidth:number;frameValid:boolean;cameraPosition:number[];frameRatio:number;margins:number[];imageSha256?:string};
   earthMagnetic?: EarthMagneticMeasurement;
   marsSunset?: MarsSunsetMeasurement;
   ioVolcano?: IoVolcanoMeasurement;
@@ -53,7 +54,7 @@ export type Observation = {
   settings: Settings; measurement: Measurement; photo?: Blob; note?: string; evidenceIds: readonly string[];
   schemaVersion?: number; sourceCatalogVersion?: string; sourcesAtCapture?: readonly SourceCard[];
 };
-export type MissionId = 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint';
+export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;
