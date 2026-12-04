@@ -1,0 +1,15 @@
+export type SolarRotationMarker = {id:'equator'|'mid'|'high';label:string;spoken:string;latitude:number;shape:'circle'|'triangle'|'square';color:string};
+export type SolarRotationSample = SolarRotationMarker & {rate:number;period:number;degrees:number;laps:number;within:number;lag:number;lapDay:number|null};
+export const SOLAR_ROTATION:Readonly<{version:'solar-rotation-mdi9610-v1';A:number;B:number;C:number;maxDay:number;daysPerSecond:number;sliderStep:number;measuredLatitude:number;markers:readonly Readonly<SolarRotationMarker>[]}>;
+export function solarRotationRate(latitudeDeg:number):number;
+export function solarRotationPeriod(latitudeDeg:number):number;
+export function solarRotationLag(latitudeDeg:number,day:number):number;
+export function solarRotationProgress(latitudeDeg:number,day:number):{degrees:number;laps:number;within:number};
+export function clampSolarRotationDay(value:unknown):number;
+export function sampleSolarRotation(day:number):SolarRotationSample[];
+export function formatSolarRotation(sample:SolarRotationSample):string;
+export function formatSolarRotationSpoken(sample:SolarRotationSample):string;
+export function formatSolarRotationDay(day:number):string;
+export function formatSolarRotationLaps(day:number):string;
+export function formatSolarRotationSummary(day:number):string;
+export const SOLAR_ROTATION_COPY:Readonly<{announce:Readonly<Record<string,string>>;legend:readonly string[];labels:Readonly<Record<string,string>>}>;

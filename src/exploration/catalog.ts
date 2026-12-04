@@ -50,6 +50,8 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('titan-rain-wetting','폭풍 뒤 타이탄의 지표 젖음','NASA / JPL / Cassini','https://www.jpl.nasa.gov/images/pia12818-titanic-deluge/','적도 벨렛 지역에 폭풍이 지나간 뒤 나타난 지표 밝기의 변화를 메테인 비에 젖은 흔적으로 해석했다. 게임에서 재생되는 강수 기간과 빈도는 수업용이다.','public_observation','2010-09–2010-10'),
   source('titan-ontario-vims','온타리오 호수에서 검출한 에테인','NASA / Cassini VIMS','https://science.nasa.gov/missions/cassini/cassini-significant-events-072908-080508/','카시니의 가시광·적외선 분광기(VIMS)가 타이탄 남극 주변 온타리오 호수에서 에테인을 검출했다. 이 호수의 액체에는 메테인 등의 물질도 섞여 있다. 게임에서 관측한 합성 유역의 성분을 직접 측정한 자료는 아니다.','public_observation','2008년 검출 결과 보고'),
   source('earth-water-cycle','지구의 물 순환','NASA Earth Observatory','https://science.nasa.gov/earth/earth-observatory/the-water-cycle/','지구의 물은 증발, 응결과 구름 형성, 강수, 지표 유출 등을 거쳐 순환한다.','education_model'),
+  source('nasa-solar-rotation','위도에 따라 다른 태양 자전','NASA','https://www.nasa.gov/image-article/solar-rotation-varies-by-latitude/','적도가 더 빠르게 돌며 흑점 움직임을 추적해 이 차이를 알아냈다. 가상 표식은 교육용이다.','education_model'),
+  source('hathaway-rightmire-rotation','태양 자기 요소의 이동 1996~2010','Hathaway & Rightmire','https://arxiv.org/pdf/1010.1242','관측 평균 맞춤식 ω = 14.437 − 1.48 sin²φ − 2.99 sin⁴φ (도/일), 관측 범위 위도 약 75°까지.','public_observation','1996–2010'),
   source('solar-wind','태양풍과 하전 입자의 흐름','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양에서 방출된 플라스마의 흐름. 앱의 상대 밀도와 상대 에너지 지수는 학습 모형이다.'),
 ].map(card=>[card.id,card]));
 
@@ -81,6 +83,7 @@ export const BODIES:readonly Body[] = [
   {id:'sun',name:'태양',radius:1.5,orbit:0,period:40,color:0xffa82f,texture:'sun.webp',instruments:['optical','thermal','particle'],features:[
     f('visible','가시광 원반',[1,.1,.8],['solar_channel','visible'],['sdo-channels'],'solar_channel_comparison'),
     f('euv','극자외선 예시',[1,.1,.8],['solar_channel','euv'],['sdo-channels'],'solar_channel_comparison'),
+    f('rotation','태양 자전 비교',[0,0,1],['rotation'],['nasa-solar-rotation','hathaway-rightmire-rotation']),
     f('wind','태양풍 표본',[0,.2,1],['particle','wind'],['solar-wind'],'solar_wind_flow'),
   ]},
   {id:'mercury',name:'수성',radius:.063,orbit:3,period:24,color:0xada7a0,texture:'mercury.webp',instruments:['optical','thermal'],features:[

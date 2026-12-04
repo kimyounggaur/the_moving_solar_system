@@ -1,3 +1,4 @@
+import { makeSunRotationMeasurement,sunRotationRecordId } from './sunRotation';
 import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
 import { measure, measureIoVolcano, measureTitanRain } from './instruments';
@@ -52,6 +53,11 @@ function jupiterObservation(phase:JupiterPhase):Observation {
   return {...record,id:jupiterRecordId(comparisonId,phase),photo:undefined,measurement,evidenceIds:[]};
 }
 
+function solarObservation(day:number):Observation {
+  const record=observation('sun','rotation','optical');
+  const measurement=makeSunRotationMeasurement('same-solar',day,'keyboard','2d')!;
+  return {...record,id:sunRotationRecordId('same-solar',measurement.sunRotation.phaseId),photo:undefined,measurement,evidenceIds:[]};
+}
 function arrokothObservation(view:'end'|'side'):Observation {
   const r=observation('saturn','ring_overview','optical');
   return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
@@ -68,6 +74,7 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'earth-pressure':[magneticObservation('mag_pressure'),magneticObservation('mag_pressure','high')],
   'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
   'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
+  'sun-rotation':[solarObservation(0),solarObservation(24.9)],
 };
 
 describe('evidence before interpretation',()=>{

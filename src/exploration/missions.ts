@@ -1,3 +1,4 @@
+import { sunRotationComparisonEvidence } from './sunRotationComparison';
 import { evidencePair } from '../kuiper-data.js';
 import { getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
@@ -72,6 +73,7 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   'arrokoth-shape': evidencePair, rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
   'jupiter-io-footprint': jupiterComparisonEvidence,
+  'sun-rotation': sunRotationComparisonEvidence,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
@@ -96,6 +98,10 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   if (id === 'jupiter-io-footprint' && !correct) {
     if (answer === 0) reason = T.jupiterReviewOval;
     if (answer === 2) reason = T.jupiterReviewConnection;
+  }
+  if (id === 'sun-rotation' && !correct) {
+    if(answer===0) reason=T.sunRotationReviewTogether;
+    if(answer===2) reason=T.sunRotationReviewAhead;
   }
   return { ...evidence, ok: correct, reason };
 }

@@ -47,6 +47,11 @@ export const MISSION_COPY = [
     prompt: '같은 북극 지도에서 이오의 위치 A와 B에 대해 직접 찍은 발자국 두 개를 비교하세요. 두 표식에서 무엇이 달라졌나요?',
     options: ['두 위치에서 주 오로라 띠 전체가 사라졌다.', '두 위치에서 띠 곁의 발자국 위치가 달라졌다.', '이오 화산재가 목성 극에 쌓인 자리를 찍었다.'], answer: 1,
   },
+  {
+    id:'sun-rotation',title:'태양은 한 덩어리로 돌까?',
+    prompt:'같은 기준선에서 출발한 세 표식의 "처음" 기록과 "적도 한 바퀴 뒤" 기록을 비교하세요. 세 표식의 간격은 어떻게 달라졌나요?',
+    options:['세 표식이 나란히 함께 한 바퀴를 돌았다.','위도가 높은 표식일수록 더 뒤처졌다.','위도가 높은 표식일수록 더 앞서 갔다.'],answer:1,
+  },
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
@@ -90,6 +95,11 @@ export const JOURNAL_LABELS = {
   jupiterReviewOval: '띠와 작은 빛점을 따로 보세요. 두 지도에서 같은 모양과 움직인 점은 무엇인가요?',
   jupiterReviewConnection: '연결 보기에서 전달되는 것이 무엇인지 확인하세요.',
   jupiterPrompts: '같은 북극 지도에서 두 표식의 위치를 비교해 보세요. 두 표식에서 무엇이 달라졌나요?',
+  sunRotationPair:'처음과 적도 한 바퀴 뒤의 기록을 하나씩 선택하세요.',
+  sunRotationSession:'같은 탐구 묶음의 기록을 선택하세요.',
+  sunRotationConditions:'유효한 태양 자전 관측 기록이 필요합니다. 관측 날짜와 모형 버전을 확인하세요.',
+  sunRotationReviewTogether:'두 번째 기록에서 30°와 60° 표식의 값을 다시 보세요. 적도 표식과 같은 자리에 있나요?',
+  sunRotationReviewAhead:'기준선에 먼저 돌아온 표식이 어느 것인지 확인하세요.',
   teacherPrompts: '어디를 겨눴나요? 무엇을 같게 두었나요? 실제 관측 자료는 어느 부분인가요?',
   magneticPrompts: '무엇을 같게 두었나요? 관측 카드의 거리와 방향을 근거로 설명해 보세요.',
   selected: '선택한 근거', stillNeed: '근거가 더 필요해요.', pickElse: '먼저 한 기록의 선택을 해제하세요.',

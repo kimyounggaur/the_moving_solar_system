@@ -1,6 +1,6 @@
 import type { InstrumentId } from './types';
 
-export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
+export type ClassroomId = 'earth' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic' | 'sunRotation';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -32,3 +32,5 @@ export function recommendedActivity(bodyId: string): ObservationActivity | null 
   const activity = activities.find(item => item.bodyId === bodyId);
   return activity ? {...activity, id: bodyId + '-recommended'} : null;
 }
+
+export const SUN_ROTATION_ACTIVITY: ObservationActivity = {id:'sun-rotation',bodyId:'sun',label:'태양 자전 관측',instrument:'optical',featureId:'rotation',lesson:'sunRotation'};
