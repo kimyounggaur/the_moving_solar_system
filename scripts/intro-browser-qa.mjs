@@ -278,6 +278,7 @@ cases.A08 = async () => {
   const results=[];
   for(const problem of ['import','mount','static']){
     let attempts=0, allowRetry=false;
+    const requests = [];
     const p=await tab({
       init: kind => {
         if(kind!=='static')return;
@@ -290,12 +291,14 @@ cases.A08 = async () => {
       route: async p => {if(problem==='static')return;
         await p.route(mountChunk,async route=>{
           attempts++;
+          requests.push(route.request().url());
           if(problem==='import'&&!allowRetry)return route.abort();
           if(problem==='mount') {
             const original=await route.fetch();
             const code=await original.text();
             const match=code.match(/mountExploration:([a-zA-Z_$][\w$]*)/);
-            const name=match?.[1] ?? 'mountExploration';
+            const exported=code.match(/([a-zA-Z_$][\w$]*)\s+as\s+mountExploration\b/);
+            const name=match?.[1] ?? exported?.[1] ?? 'mountExploration';
             const at=code.indexOf('function '+name+'(');
             const argsEnd=code.indexOf('){',at);
             assert.ok(at>=0&&argsEnd>=0,'Cannot locate the actual mount factory in this build');
@@ -306,6 +309,7 @@ cases.A08 = async () => {
         });
       }
     });
+    const documentStart = await p.evaluate(() => performance.timeOrigin);
     await clickEntry(p,survey);
     if(problem==='static'){
       await screenReady(p);
@@ -318,6 +322,16 @@ cases.A08 = async () => {
       await p.locator('#exploration-open').click();
       await screenReady(p);
       assert.equal(await p.getByTestId('flight-target').textContent(),'달');
+      assert.equal(await p.evaluate(() => performance.timeOrigin), documentStart);
+      assert.equal(await p.getByTestId('exploration-screen').count(), 1);
+      if (problem === 'import') {
+        assert.equal(attempts, 2);
+        assert.notEqual(requests[0], requests[1]);
+        await p.getByTestId('recommend-observation').click();
+        await p.getByTestId('moon-phases-panel').waitFor({state:'visible',timeout:35000});
+      } else {
+        assert.equal(attempts, 1);
+      }
     }
     assert.deepEqual(await recordIds(p),[]);results.push({problem,attempts,records:0});
     await p.context().close();

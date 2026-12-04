@@ -1,7 +1,9 @@
+import explorationModuleUrl from 'virtual:exploration-entry-url';
 // SOLAR SYSTEM · UI 薄适配层（场景/算法全部复用现有实现）
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BODIES, MOONS_MINOR, TILTS, SPIN_T, ORBIT_T, K, PLUTO_BODIES, SHORTCUT_ORDER } from './data.js';
+import { MOON_NEAR_SIDE_YAW } from './earth-moon.js';
 import { initTextureStore, get, loadSelected, releaseEuropaDetail } from './textures.js';
 import { earthNight, makeAtmosphere, makeClouds, makeSaturnRing } from './materials.js';
 import { startIntro } from './intro.js';
@@ -1550,6 +1552,28 @@ const isFlightView = () => !!shipView && shipView.mode !== 4;
 const activeCamera = () => shipView?.activeCamera ?? camera;
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
+let explorationModule;
+let failedExplorationLoads = 0;
+
+function loadExploration() {
+  if (!explorationModule) {
+    let request;
+    if (failedExplorationLoads === 0) {
+      request = import('./exploration/mount.tsx');
+    } else {
+      const url = new URL(explorationModuleUrl, document.baseURI);
+      url.searchParams.set('retry', String(failedExplorationLoads));
+      request = import(/* @vite-ignore */ url.href);
+    }
+    explorationModule = request.catch(error => {
+      failedExplorationLoads++;
+      explorationModule = undefined;
+      throw error;
+    });
+  }
+  return explorationModule;
+}
+
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
@@ -1563,7 +1587,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
   try {
-    const { mountExploration } = await import('./exploration/mount.tsx');
+    const { mountExploration } = await loadExploration();
     if (stage?.signal.aborted) return;
     explorationReturnFocus = launcher;
     explorationStart = performance.now();
@@ -3037,7 +3061,7 @@ function applySceneTime() {
   for (const [k, n] of Object.entries(nodes)) {
     if (!n.orbit) continue;
     n.orbit.rotation.y = k === 'moon' ? simOrbit * TWO_PI / (ORBIT_T[k] * 2.5) : simOrbit * orbitAngularSpeed(n.cfg);
-    n.body.rotation.y = simSpin * TWO_PI / (SPIN_T[k] * 3);
+    n.body.rotation.y = k === 'moon' ? MOON_NEAR_SIDE_YAW : simSpin * TWO_PI / (SPIN_T[k] * 3);
   }
   if (nodes.earth?.moonDrive) nodes.earth.moonDrive.rotation.y = simOrbit * orbitAngularSpeed(nodes.moon.cfg);
   if (nodes.earth?.clouds) nodes.earth.clouds.rotation.y = simSpin * TWO_PI / 22;
@@ -3358,6 +3382,13 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  moonFacingDeg: nodes.moon?.body && nodes.earth?.body ? (() => {
+    const moon = nodes.moon.body;
+    const direction = nodes.earth.body.getWorldPosition(new THREE.Vector3())
+      .sub(moon.getWorldPosition(new THREE.Vector3())).normalize();
+    const front = new THREE.Vector3(1, 0, 0).transformDirection(moon.matrixWorld);
+    return THREE.MathUtils.radToDeg(front.angleTo(direction));
+  })() : null,
   introLanding: introLanding(),
   magnetosphere: { ...magnetosphereState, ...(magnetosphereVisuals?.getState({ samples: captureMode }) ?? {}),
     active: magnetosphereState.active, safeRect: magnetosphereSafeRect },

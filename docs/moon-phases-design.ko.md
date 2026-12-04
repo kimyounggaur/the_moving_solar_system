@@ -1121,3 +1121,11 @@ n.body.rotation.y = k === 'moon' ? MOON_NEAR_SIDE_YAW : simSpin * TWO_PI / (SPIN
 - [움직이는 태양계 · 지구·달 보강안](https://claude.ai/artifact/1Lqy9iCoqBbYpoexrUuzs4): 이 설계의 출발점인 후보 A와 뒤에 올 후보 B\~E
 - [달의 모양 수업 화면 시안](https://claude.ai/artifact/Hw9VJ4K7adyLqPcaKa69Lc): 이 문서의 화면을 만져 볼 수 있는 독립 쪽
 - 수성·금성 보강 상세 설계서 v1.1(마크다운 파일): 기록 계약, 등록 절차, 검수 번호의 규약을 같게 맞춘 문서
+
+
+## 판 기록
+
+| 판 | 날짜 | 변경·구현 기록 |
+| --- | --- | --- |
+| v1.0 | 2026-12-05 | 원 설계 (위 본문 그대로) |
+| v1.0 구현 기록 | 2026-12-05 | W00~W14 구현·자동 검수 완료, PR #32 main 병합 및 Vercel 자동 운영 배포. 선택 W20 구현 및 브라우저 달 방향·회귀·탐사 검수 완료, 단 기존 인트로 A08 오류(수정 전 기준도 동일 실패)로 F05 미통과. W30 부분 인수, PR #33 미병합. 설계 고정 수치·측정 계약은 변경 없음. 기존 상태 문자열·진입 경로 QA만 보정한 내용과 제한 사항은 [인수 기록](moon-phases-acceptance.ko.md) 참조. |

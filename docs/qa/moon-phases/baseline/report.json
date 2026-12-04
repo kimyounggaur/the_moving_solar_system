@@ -29,7 +29,9 @@
   "limitations": [
     "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
     "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
-    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables.",
+    "Original baseline panel UX script: all seven default sections pass without modifications; see panel-ux-report.json.",
+    "Original baseline exploration script: six of seven default sections pass (assets, mission, hypothesis, mobile, webgl, storage); original controls fails stale status-text assertion (expected 측정 대기 although the original optical camera has its own ready status). See exploration-report.json and ../existing-regression.json for separate baseline/candidate outcome evidence. No original source edits."
   ],
   "errors": []
 }

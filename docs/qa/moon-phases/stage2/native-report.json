@@ -1,0 +1,150 @@
+{
+  "commit": "ca583d7988627b7b0ca3a785c0ac6cd3c65bc9d1+W20-candidate",
+  "date": "2026-12-04T17:39:41.582Z",
+  "browser": "153.0.8010.0",
+  "url": "http://127.0.0.1:4196",
+  "results": {
+    "EM-F-02": {
+      "pass": true,
+      "viewport": [
+        1100,
+        740
+      ],
+      "detail": {
+        "states": [
+          {
+            "step": "seek 0s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "orbitButton": "true",
+            "spinButton": "true"
+          },
+          {
+            "step": "seek 3s",
+            "moonFacingDeg": 0,
+            "simOrbit": 3,
+            "simSpin": 3,
+            "orbitButton": "true",
+            "spinButton": "true"
+          },
+          {
+            "step": "seek 10s",
+            "moonFacingDeg": 0,
+            "simOrbit": 10,
+            "simSpin": 10,
+            "orbitButton": "true",
+            "spinButton": "true"
+          },
+          {
+            "step": "seek 20s",
+            "moonFacingDeg": 0,
+            "simOrbit": 20,
+            "simSpin": 20,
+            "orbitButton": "true",
+            "spinButton": "true"
+          }
+        ],
+        "maxFacingDeg": 0
+      }
+    },
+    "EM-F-03": {
+      "pass": true,
+      "viewport": [
+        1100,
+        740
+      ],
+      "detail": {
+        "states": [
+          {
+            "step": "orbit stopped, 0s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.033400000000000096,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 0.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.23330000000000023,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 1s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.3333000000000002,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 1.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.4333000000000002,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 2s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.5333000000000002,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "spin stopped, 0s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.5333000000000002,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 0.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01669999999999982,
+            "simSpin": 0.5333000000000002,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 1s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.06669999999999981,
+            "simSpin": 0.5333000000000002,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 1.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.16669999999999982,
+            "simSpin": 0.5333000000000002,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 2s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.16669999999999982,
+            "simSpin": 0.5333000000000002,
+            "orbitButton": "true",
+            "spinButton": "false"
+          }
+        ],
+        "maxFacingDeg": 0
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "SwiftShader software WebGL; viewport and touch input emulated. Actual phones, Safari, hardware GPU, screen reader and students are not measured.",
+    "Replay is measured using performance.now() in page on the real click and passive transition observer, not accelerated clocks.",
+    "IndexedDB reads are private test-context read-only; all writes go through actual UI."
+  ]
+}
