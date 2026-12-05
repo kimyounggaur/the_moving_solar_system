@@ -5,7 +5,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const out = process.env.QA_OUTPUT || "docs/qa/kuiper-continuous-flight";
+// Run with KUIPER_WARP_QA=1 to exercise the same real flight and photo
+// workflow after interrupting a manual Neptune voyage with a warp.
+const warpQA = process.env.KUIPER_WARP_QA === "1";
+const out = process.env.QA_OUTPUT ||
+  (warpQA ? "docs/qa/kuiper-warp-flight" : "docs/qa/kuiper-continuous-flight");
 const url = process.env.QA_URL || "http://127.0.0.1:4173/";
 const report = {
   environment: {
@@ -13,6 +17,7 @@ const report = {
     viewport: [840, 560],
     dpr: 1,
     renderer: "SwiftShader",
+    voyage: warpQA ? "warp" : "direct",
     clock:
       "60 Hz frame callback, intermediate GPU rendering suppressed; genuine Playwright keyboard and pointer events; final frames and optical capture use native GPU renderer",
   },
@@ -291,6 +296,51 @@ async function main() {
     await settle(0.3);
     return s;
   };
+  const enterWarp = async (screenshotName) => {
+    const before = await state();
+    await click("#kuiper-warp-open");
+    await click("#kuiper-warp-destination");
+    const inPreview = await state();
+    assert.deepEqual(inPreview.shipPosition, before.shipPosition);
+    assert.equal(inPreview.kuiper.sessionId, before.kuiper.sessionId);
+    assert.equal(inPreview.kuiper.outward, before.kuiper.outward);
+    if (screenshotName) {
+      await page.screenshot({ path: path.join(out, screenshotName) });
+    }
+    await page.locator("#kuiper-warp-start").click();
+    let after;
+    for (let i = 0; i < 100; i++) {
+      await page.waitForTimeout(20);
+      after = await step(2, true);
+      if (after.kuiper.travelMode === "warp" &&
+          after.kuiper.sessionId !== before.kuiper.sessionId) break;
+    }
+    assert.equal(after.kuiper.travelMode, "warp");
+    assert.notEqual(after.kuiper.sessionId, before.kuiper.sessionId);
+    await page.locator("#kuiper-warp-arrival").waitFor({ state: "visible" });
+    assert.equal(after.kuiper.departure, null);
+    assert.equal(after.kuiper.outward, false);
+    assert.equal(after.kuiper.approached, false);
+    assert.equal(after.kuiper.completed, false);
+    assert.deepEqual(after.kuiper.voyageRecordIds, []);
+    assert.equal(after.targetId, before.targetId);
+    const solarRadius = distance(after.shipPosition, body(after, "sun").center);
+    assert.ok(Math.abs(solarRadius - 21.75280899) < 0.0056, "arrival must be at 35 AU");
+    // The first committed frame must read the new pose even though the
+    // existing target is unchanged and its HUD normally throttles updates.
+    const target = body(after, after.targetId);
+    const remaining = Math.max(0, distance(after.shipPosition, target.center) - target.radius);
+    const displayedDistance = await page.locator("#flight-distance").textContent();
+    const displayedAU = await page.locator("#kuiper-flight-au").textContent();
+    assert.equal(displayedDistance, remaining.toFixed(remaining < 0.1 ? 3 : 2) + " U");
+    assert.match(displayedAU, /35\.0 AU/);
+    report.checks.arrivalReadouts ??= [];
+    report.checks.arrivalReadouts.push({ solarRadius, displayedDistance, displayedAU });
+    assert.equal(after.kuiper.events.filter(e => e.kind === "warp").length, 1);
+    assert.deepEqual(after.shipVelocity, [0, 0, 0]);
+    return { before, after, solarRadius };
+  };
+  let warpSession;
   try {
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.locator("#introGo").click({ timeout: 60000 });
@@ -369,6 +419,40 @@ async function main() {
     await focus();
     s = await state();
     assert.equal(s.kuiper.speedProfile, "rapid");
+    if (warpQA) {
+      assert.ok(s.kuiper.departure, "manual Neptune departure must exist before warp");
+      const originalSession = s.kuiper.sessionId;
+      const originalShip = s.kuiper.departure.shipId;
+      const sun = body(s, "sun");
+      const radial = s.shipPosition.map((v, i) => v - sun.center[i]);
+      const radius = Math.hypot(...radial);
+      const outwardGoal = radial.map((v, i) => sun.center[i] + v * (radius + 0.45) / radius);
+      await flyXZ(outwardGoal, 0.04);
+      await settle(0.5);
+      const outward = await state();
+      assert.ok(outward.kuiper.outward, "real outward stage must exist before warp");
+      assert.equal(outward.kuiper.departure.shipId, originalShip);
+      assert.equal(outward.kuiper.sessionId, originalSession);
+      const { before, after, solarRadius } = await enterWarp("warp-preview.png");
+      assert.ok(after.kuiper.history.some(e => e.kind === "outward"));
+      warpSession = after.kuiper.sessionId;
+      report.checks.warpNeptune = {
+        originalSession,
+        beforeWarp: { position: before.shipPosition, nav: before.kuiper },
+        afterWarp: { solarRadius, position: after.shipPosition, nav: after.kuiper },
+      };
+      await page.screenshot({ path: path.join(out, "warp-arrived.png") });
+      await page.locator("#kuiper-warp-target").click();
+      await step(2, true);
+      await focus();
+      await page.keyboard.down("ArrowUp");
+      const frameAfterWarp = await step(1);
+      await page.keyboard.up("ArrowUp");
+      assert.equal(frameAfterWarp.kuiper.outward, false);
+      assert.equal(frameAfterWarp.kuiper.approached, false);
+      assert.equal(frameAfterWarp.kuiper.completed, false);
+      report.checks.oneFrameAfterWarp = frameAfterWarp.kuiper;
+    }
     await page.keyboard.down("ArrowUp");
     await step(3);
     await page.locator("#kuiper-flight-map").click();
@@ -492,8 +576,29 @@ async function main() {
       ),
     );
     assert.ok(distance(first.shipPosition, second.shipPosition) > 0.04);
+    if (warpQA) {
+      for (const [view, frame] of [["end", first], ["side", second]]) {
+        const photoRecord = db.records.find(r => r.measurement.arrokoth.view === view);
+        assert.equal(photoRecord.measurement.arrokoth.travelMode, "warp");
+        assert.equal(photoRecord.measurement.arrokoth.navigationSessionId, warpSession);
+        assert.ok(distance(photoRecord.world.ship, frame.shipPosition) < 1e-6,
+          "stored ship must be actual shutter pose");
+        assert.ok(distance(photoRecord.world.camera, frame.viewPosition) < 1e-6,
+          "stored camera must be actual shutter pose");
+      }
+      assert.deepEqual((await state()).kuiper.voyageRecordIds, []);
+      assert.equal((await state()).kuiper.observationRecordIds.length, 2);
+    }
     report.checks.photos = db.records;
     await page.locator("#kuiper-native-journal").click();
+    if (warpQA) {
+      const photoChoices = page.locator(".kuiper-gallery .kuiper-record > button[aria-pressed]");
+      await photoChoices.first().waitFor({ state: "visible" });
+      assert.equal(await photoChoices.count(), 2);
+      for (const choice of await photoChoices.all()) {
+        if ((await choice.getAttribute("aria-pressed")) !== "true") await choice.click();
+      }
+    }
     await page
       .getByRole("button", {
         name: "옆에서 찍은 사진. 두 불룩한 부분 사이가 잘록하게 이어져 있어요.",
@@ -513,7 +618,16 @@ async function main() {
     await settle(0.3);
     const resume = await state();
     assert.ok(distance(resume.shipPosition, second.shipPosition) < 0.002);
-    assert.ok(resume.kuiper.completed);
+    if (warpQA) {
+      assert.equal(resume.kuiper.completed, false);
+      assert.equal(resume.kuiper.outward, false);
+      assert.equal(resume.kuiper.departure, null);
+      assert.deepEqual(resume.kuiper.voyageRecordIds, []);
+      assert.equal(resume.kuiper.observationRecordIds.length, 2);
+      assert.equal(resume.kuiper.travelMode, "warp");
+    } else {
+      assert.ok(resume.kuiper.completed);
+    }
     await hold("ArrowDown", 0.4);
     await settle(0.3);
     const moved = await state();
@@ -550,6 +664,26 @@ async function main() {
       report.checks.mobile.push(layout);
     }
     await page.setViewportSize({ width: 840, height: 560 });
+    if (warpQA) {
+      await step(2, true);
+      const recordsBeforeRepeat = await journalRecords(page);
+      const old = (await state()).kuiper;
+      const oldRequests = [...old.history, ...old.events].filter(e => e.kind === "warp").map(e => e.requestId);
+      assert.equal(oldRequests.length, 1);
+      const { after: repeated } = await enterWarp();
+      const newRequests = [...repeated.kuiper.history, ...repeated.kuiper.events]
+        .filter(e => e.kind === "warp").map(e => e.requestId);
+      assert.equal(new Set(newRequests).size, 2);
+      assert.ok(newRequests.includes(oldRequests[0]));
+      const recordsAfterRepeat = await journalRecords(page);
+      assert.deepEqual(recordsAfterRepeat, recordsBeforeRepeat);
+      report.checks.existingJournalPreserved = {
+        oldWarpSession: old.sessionId, newWarpSession: repeated.kuiper.sessionId,
+        warpRequestIds: newRequests,
+        photoIds: recordsAfterRepeat.records.map(row => row.id),
+        conclusions: recordsAfterRepeat.conclusions,
+      };
+    }
     await page.reload({ waitUntil: "domcontentloaded" });
     const reload = await journalRecords(page);
     assert.equal(reload.records.length, 2);
@@ -557,7 +691,17 @@ async function main() {
       reload.conclusions.some((r) => r.id === "arrokoth-shape" && r.completed),
     );
     report.checks.reload = "two photos and conclusion persisted";
-    console.log("CONTINUOUS FLIGHT PASS");
+    if (warpQA) {
+      await page.locator("#introGo").click({ timeout: 60000 });
+      await page.waitForFunction(() => !document.querySelector("#intro"), {}, { timeout: 60000 });
+      await page.evaluate(() => { window.qaTime = performance.now(); });
+      const reloaded = await step(2, true);
+      assert.notEqual(reloaded.kuiper.travelMode, "warp");
+      assert.equal(reloaded.kuiper.events.filter(e => e.kind === "warp").length, 0);
+      assert.ok(distance(reloaded.shipPosition, body(reloaded, "sun").center) < 20);
+      report.checks.reloadState = { position: reloaded.shipPosition, nav: reloaded.kuiper };
+    }
+    console.log(warpQA ? "WARP TO ARROKOTH FLIGHT PASS" : "CONTINUOUS FLIGHT PASS");
     assert.deepEqual(report.errors, []);
   } catch (error) {
     report.failure = String(error.stack || error);

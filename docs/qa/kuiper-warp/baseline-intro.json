@@ -1,0 +1,24 @@
+{
+  "url": "http://127.0.0.1:4247",
+  "browser": "153.0.8010.0",
+  "timestamp": "2026-12-05T01:04:48.168Z",
+  "results": {
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 267175,
+      "notePreserved": true
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

@@ -155,6 +155,7 @@ body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #ui #kuipe
 #kuiper-navigation-map header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 #kuiper-navigation-map h2 { margin: 0; font-size: clamp(17px, 4vw, 23px); }
 #kuiper-navigation-map p { margin: 4px 0; }
+#kuiper-navigation-map #kuiper-map-location { color: #f5dfab; overflow-wrap: anywhere; }
 #kuiper-navigation-map h3 { margin: 12px 0 4px; font-size: 15px; }
-#kuiper-navigation-map .kuiper-map-views { display: flex; gap: 6px; margin: 8px 0; }
+#kuiper-navigation-map .kuiper-map-views { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 #kuiper-navigation-map canvas { display: block; width: 100%; height: clamp(200px, 47dvh, 460px); border: 1px solid #455968; border-radius: 8px; }
