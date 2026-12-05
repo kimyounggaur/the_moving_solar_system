@@ -1,0 +1,814 @@
+{
+  "url": "http://127.0.0.1:4230",
+  "build": null,
+  "timestamp": "2026-12-05T01:13:22.343Z",
+  "browser": "153.0.8010.0",
+  "environment": {
+    "renderer": "Chromium SwiftShader software WebGL",
+    "dpr": 1,
+    "timing": "KW02 uses the real browser animation loop; other cases drive the existing frame callback where stated"
+  },
+  "results": {
+    "KW01": {
+      "previewPosition": [
+        5.4314155634849675,
+        0,
+        -0.046541428660251086
+      ],
+      "candidate": [
+        16.607599184008365,
+        1.3028255601045486,
+        13.988387820078364
+      ],
+      "restored": true,
+      "records": 0
+    },
+    "KW02": {
+      "pre": [
+        5.430238242327593,
+        0,
+        -0.13673729400687173
+      ],
+      "arrived": [
+        16.607599184008365,
+        1.3028255601045486,
+        13.988387820078364
+      ],
+      "target": "moon",
+      "durationMs": 3092.4000000003725,
+      "totalMs": 10485.099999999627,
+      "elapsedMs": 3000,
+      "events": [
+        {
+          "kind": "warp",
+          "label": "워프 · 카이퍼 벨트 입구",
+          "time": 0,
+          "requestId": 1
+        }
+      ],
+      "records": 0,
+      "buttonFeedback": [
+        {
+          "id": "kuiper-warp-open",
+          "elapsedMs": 6.199999999720603,
+          "phase": "list",
+          "viewport": [
+            840,
+            560
+          ],
+          "dpr": 1
+        },
+        {
+          "id": "kuiper-warp-destination",
+          "elapsedMs": 6.600000000093132,
+          "phase": "preview",
+          "viewport": [
+            840,
+            560
+          ],
+          "dpr": 1
+        },
+        {
+          "id": "kuiper-warp-start",
+          "elapsedMs": 3.1999999997206032,
+          "phase": "preparing",
+          "viewport": [
+            840,
+            560
+          ],
+          "dpr": 1
+        }
+      ],
+      "note": "Earth spawn; Neptune start is covered by separate actual native flight scenario."
+    },
+    "KW05": {
+      "requestId": 1,
+      "destination": [
+        16.607599184008365,
+        1.3028255601045486,
+        13.988387820078364
+      ],
+      "warpEvents": 1
+    },
+    "KW06": [
+      {
+        "stage": "preparing",
+        "before": [
+          5.4314155634849675,
+          0,
+          -0.04654142866025106
+        ],
+        "after": [
+          5.4314155634849675,
+          0,
+          -0.04654142866025106
+        ],
+        "events": 0
+      },
+      {
+        "stage": "transit",
+        "before": [
+          5.4314155634849675,
+          0,
+          -0.04654142866025106
+        ],
+        "after": [
+          5.4314155634849675,
+          0,
+          -0.04654142866025106
+        ],
+        "events": 0
+      }
+    ],
+    "KW07": {
+      "visibility": "interrupted",
+      "contextLoss": "interrupted",
+      "events": 0,
+      "note": "Preparation timeout and stale asynchronous completion are independently covered by state-machine tests."
+    },
+    "KW08": [
+      {
+        "mode": 1,
+        "fov": 37.040911034085894,
+        "before": [
+          5.431617978212607,
+          0,
+          -0.10852844702582772
+        ],
+        "arrival": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "speed": 0,
+        "resumed": [
+          16.81047612365947,
+          1.3028255601045486,
+          14.1592687090104
+        ]
+      },
+      {
+        "mode": 2,
+        "fov": 50,
+        "before": [
+          5.43161797821552,
+          0,
+          -0.10852844668058578
+        ],
+        "arrival": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "speed": 0,
+        "resumed": [
+          16.814106574575174,
+          1.3028255601045486,
+          14.162326595632543
+        ]
+      },
+      {
+        "mode": 3,
+        "fov": 50,
+        "before": [
+          5.43161797821552,
+          0,
+          -0.10852844668058573
+        ],
+        "arrival": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "speed": 0,
+        "resumed": [
+          16.814106574575174,
+          1.3028255601045486,
+          14.162326595632543
+        ]
+      }
+    ],
+    "KW09": {
+      "mode": 4,
+      "parked": true,
+      "center": [
+        16.608,
+        1.303,
+        13.988
+      ],
+      "resumedMode": 3
+    },
+    "KW10": {
+      "positions": [
+        {
+          "entry": [
+            441.63314063112966,
+            179.8860130636582
+          ],
+          "ship": [
+            441.63314063112966,
+            179.8860130636582
+          ],
+          "target": [
+            456.30187112268123,
+            192.24131431283655
+          ],
+          "side": "false"
+        },
+        {
+          "entry": [
+            441.63314063112966,
+            125.90037344127406
+          ],
+          "ship": [
+            441.63314063112966,
+            125.90037344127406
+          ],
+          "target": [
+            456.30187112268123,
+            124.74964739069111
+          ],
+          "side": "true"
+        }
+      ],
+      "after": {
+        "entry": [
+          441.63314063112966,
+          125.90037344127406
+        ],
+        "ship": [
+          452.67726898682844,
+          125.90037344127406
+        ],
+        "target": [
+          456.30187112268123,
+          124.74964739069111
+        ],
+        "side": "true"
+      },
+      "worldEntry": [
+        16.607599184008365,
+        1.3028255601045486,
+        13.988387820078364
+      ],
+      "moved": [
+        19.735803730002047,
+        1.3028255601045486,
+        16.623238160880454
+      ]
+    },
+    "KW11": {
+      "nearbyBlocked": true,
+      "movedAwayAllowed": true,
+      "note": "Equal-radius opposite-side case is covered by coordinate unit tests."
+    },
+    "KW12": [
+      {
+        "fps": 30,
+        "committed": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextFrame": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextSpeed": 0,
+        "clearance": 17.892273316726467,
+        "events": 1
+      },
+      {
+        "fps": 60,
+        "committed": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextFrame": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextSpeed": 0,
+        "clearance": 17.892273316726467,
+        "events": 1
+      },
+      {
+        "fps": 120,
+        "committed": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextFrame": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextSpeed": 0,
+        "clearance": 17.892273316726467,
+        "events": 1
+      }
+    ],
+    "KW16": {
+      "reducedMotion": true,
+      "soundEnabled": false,
+      "focus": "viewport",
+      "live": {
+        "role": "status",
+        "live": "polite",
+        "text": "카이퍼 벨트 입구 도착 · 태양 거리 약 35 AU"
+      },
+      "announcements": 1
+    },
+    "KW17": [
+      {
+        "normal": {
+          "viewport": [
+            320,
+            568
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 282,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 282,
+              "height": 44
+            }
+          ]
+        },
+        "rotated": {
+          "viewport": [
+            568,
+            320
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 254.640625,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 254.640625,
+              "height": 44
+            }
+          ]
+        },
+        "large": {
+          "viewport": [
+            568,
+            320
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 254.640625,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 254.640625,
+              "height": 44
+            }
+          ]
+        },
+        "buttonFeedback": [
+          {
+            "id": "kuiper-warp-open",
+            "elapsedMs": 11.899999999906868,
+            "phase": "list",
+            "viewport": [
+              320,
+              568
+            ],
+            "dpr": 1
+          },
+          {
+            "id": "kuiper-warp-destination",
+            "elapsedMs": 31,
+            "phase": "preview",
+            "viewport": [
+              320,
+              568
+            ],
+            "dpr": 1
+          },
+          {
+            "id": "kuiper-warp-start",
+            "elapsedMs": 4.600000000093132,
+            "phase": "preparing",
+            "viewport": [
+              568,
+              320
+            ],
+            "dpr": 1
+          }
+        ]
+      },
+      {
+        "normal": {
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 352,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 352,
+              "height": 44
+            }
+          ]
+        },
+        "rotated": {
+          "viewport": [
+            844,
+            390
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 341.125,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 341.125,
+              "height": 44
+            }
+          ]
+        },
+        "large": {
+          "viewport": [
+            844,
+            390
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 341.125,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 341.125,
+              "height": 44
+            }
+          ]
+        },
+        "buttonFeedback": [
+          {
+            "id": "kuiper-warp-open",
+            "elapsedMs": 16.90000000037253,
+            "phase": "list",
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 1
+          },
+          {
+            "id": "kuiper-warp-destination",
+            "elapsedMs": 11.5,
+            "phase": "preview",
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 1
+          },
+          {
+            "id": "kuiper-warp-start",
+            "elapsedMs": 6,
+            "phase": "preparing",
+            "viewport": [
+              844,
+              390
+            ],
+            "dpr": 1
+          }
+        ]
+      },
+      {
+        "normal": {
+          "viewport": [
+            844,
+            390
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 341.125,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 341.125,
+              "height": 44
+            }
+          ]
+        },
+        "rotated": {
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 352,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 352,
+              "height": 44
+            }
+          ]
+        },
+        "large": {
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": false,
+          "controls": [
+            {
+              "id": "kuiper-warp-close",
+              "width": 44.46875,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-destination",
+              "width": 352,
+              "height": 45.75
+            },
+            {
+              "id": "kuiper-warp-above",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-side",
+              "width": 56.703125,
+              "height": 44
+            },
+            {
+              "id": "kuiper-warp-start",
+              "width": 352,
+              "height": 44
+            }
+          ]
+        },
+        "buttonFeedback": [
+          {
+            "id": "kuiper-warp-open",
+            "elapsedMs": 8.399999999906868,
+            "phase": "list",
+            "viewport": [
+              844,
+              390
+            ],
+            "dpr": 1
+          },
+          {
+            "id": "kuiper-warp-destination",
+            "elapsedMs": 8.600000000093132,
+            "phase": "preview",
+            "viewport": [
+              844,
+              390
+            ],
+            "dpr": 1
+          },
+          {
+            "id": "kuiper-warp-start",
+            "elapsedMs": 4.199999999720603,
+            "phase": "preparing",
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 1
+          }
+        ]
+      }
+    ],
+    "KW18": {
+      "blockedHighModelRequests": 0,
+      "mapWorks": true,
+      "disabled": "arrival, map and manual target work; optical controls absent",
+      "note": "high model outside load range; no request occurred"
+    },
+    "KW19": {
+      "first": {
+        "canvases": 3,
+        "dialogs": 1,
+        "overlays": 1,
+        "pendingRaf": 0,
+        "listeners": [
+          28,
+          26,
+          2
+        ]
+      },
+      "samples": [
+        {
+          "cycle": 1,
+          "canvases": 3,
+          "dialogs": 1,
+          "overlays": 1,
+          "pendingRaf": 0,
+          "listeners": [
+            28,
+            26,
+            2
+          ]
+        },
+        {
+          "cycle": 10,
+          "canvases": 3,
+          "dialogs": 1,
+          "overlays": 1,
+          "pendingRaf": 0,
+          "listeners": [
+            28,
+            26,
+            2
+          ]
+        },
+        {
+          "cycle": 20,
+          "canvases": 3,
+          "dialogs": 1,
+          "overlays": 1,
+          "pendingRaf": 0,
+          "listeners": [
+            28,
+            26,
+            2
+          ]
+        }
+      ],
+      "cycles": 20,
+      "streakCycles": 5
+    }
+  },
+  "failures": {},
+  "pending": {
+    "KW03": "destination collision candidates: separate deterministic unit tests",
+    "KW04": "invalid coordinates/all candidates blocked/final safety failure: separate deterministic unit tests",
+    "KW13": "Neptune departure interrupted by warp: separate native flight run",
+    "KW14": "post-warp physical approach, two optical captures, conclusion: separate native flight run",
+    "KW15": "original direct flight scenario: separate native flight run",
+    "KW20": "existing real photo and conclusion persistence: separate native flight run"
+  },
+  "limitations": [
+    "Mobile is viewport/touch emulation; actual device performance, OS screen reader and classroom usability require physical checks.",
+    "Visibility interruption dispatches the normal visibilitychange event with document.hidden overridden in the fixture; graphics-context interruption requests WEBGL_lose_context."
+  ],
+  "assets": [
+    "/assets/app-DVGI7zvd.js",
+    "/assets/app-B_qTfVwk.css",
+    "/assets/app-CPUZNRqh.js"
+  ]
+}

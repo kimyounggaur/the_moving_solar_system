@@ -1486,7 +1486,7 @@ function publishWarpArrival() {
   invalidateScene();
   syncWindUI(); setNavStates();
   resetMotionSamples = true;
-  updateKuiper(activeCamera(), performance.now());
+  updateKuiper(activeCamera(), performance.now(), true);
 }
 function createWarpControls() {
   warpController = createKuiperWarp({
@@ -1602,7 +1602,7 @@ async function takeKuiperPhoto() {
   if (result.observation) shipView?.shutter(performance.now());
   return result;
 }
-function updateKuiper(view, now) {
+function updateKuiper(view, now, force = false) {
   if (!kuiperWorld || !flight) return;
   const nav = kuiperNavigation.state;
   if (flight.position.length() >= KUIPER_INNER_U) ensureArrokothRecord();
@@ -1613,7 +1613,7 @@ function updateKuiper(view, now) {
   kuiperUI?.update({active: nav.active, flight, target: flightBodies.byId.get('arrokoth'),
     neptune: flightBodies.byId.get('neptune'), sun: flightBodies.byId.get('sun').center, waypoint: nav.waypoint, region: nav.region, events: nav.events,
     entryPosition: nav.entryPosition ?? (warpAtEntry ? warpPreviewEntry : null), history: nav.history, travelMode: nav.travelMode,
-    camera: view, mode: shipView.mode, now, opticsAvailable: explorationEnabled, modelStatus: kuiperWorld.status,
+    camera: view, mode: shipView.mode, now, force, opticsAvailable: explorationEnabled, modelStatus: kuiperWorld.status,
     opticalControlsReady: !!kuiperOptics, opticalOpen: !!kuiperOptics?.opticalOpen, opticalEligible: kuiperOpticalEligible, departure: nav.departure});
   if (!nav.active || !explorationEnabled) {
     kuiperAssessment = null; kuiperOpticalEligible = false;
@@ -3290,12 +3290,12 @@ function renderFlightScene(view) {
   shipUI?.setCockpitRendered(!!foreground);
 }
 
-function updateFlightHUD(view, now) {
+function updateFlightHUD(view, now, force = false) {
   if (!flightHUD || !flight) return;
   const nav = kuiperNavigation.state;
   flightHUD.update({
     camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
-    canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now,
+    canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now, force,
     waypoint: nav.active ? nav.waypoint : null,
     direction: nav.entryPosition && flight.targetId !== 'arrokoth' ? warpTarget : null,
   });
@@ -3310,7 +3310,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       const view = activeCamera();
       view.updateMatrixWorld();
       updateLabels(view);
-      updateFlightHUD(view, now);
+      updateFlightHUD(view, now, true);
       renderFlightScene(view);
     }
     return;

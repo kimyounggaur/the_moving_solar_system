@@ -298,7 +298,7 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
     journal.hidden = !onJournal || data.opticsAvailable === false || data.opticalControlsReady;
     retry.hidden = !onRetryModel || !data.modelStatus?.failed;
     const now = data.now ?? performance.now();
-    if (!first && now < nextUpdate) return;
+    if (!first && !data.force && now < nextUpdate) return;
     nextUpdate = now + UPDATE_MS;
     const metrics = data.flight.approachMetrics;
     const heliocentric = data.flight.position.length();

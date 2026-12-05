@@ -5,11 +5,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const out = process.env.QA_OUTPUT || "docs/qa/kuiper-continuous-flight";
-const url = process.env.QA_URL || "http://127.0.0.1:4173/";
 // Run with KUIPER_WARP_QA=1 to exercise the same real flight and photo
 // workflow after interrupting a manual Neptune voyage with a warp.
 const warpQA = process.env.KUIPER_WARP_QA === "1";
+const out = process.env.QA_OUTPUT ||
+  (warpQA ? "docs/qa/kuiper-warp-flight" : "docs/qa/kuiper-continuous-flight");
+const url = process.env.QA_URL || "http://127.0.0.1:4173/";
 const report = {
   environment: {
     node: process.version,
@@ -325,6 +326,16 @@ async function main() {
     assert.equal(after.targetId, before.targetId);
     const solarRadius = distance(after.shipPosition, body(after, "sun").center);
     assert.ok(Math.abs(solarRadius - 21.75280899) < 0.0056, "arrival must be at 35 AU");
+    // The first committed frame must read the new pose even though the
+    // existing target is unchanged and its HUD normally throttles updates.
+    const target = body(after, after.targetId);
+    const remaining = Math.max(0, distance(after.shipPosition, target.center) - target.radius);
+    const displayedDistance = await page.locator("#flight-distance").textContent();
+    const displayedAU = await page.locator("#kuiper-flight-au").textContent();
+    assert.equal(displayedDistance, remaining.toFixed(remaining < 0.1 ? 3 : 2) + " U");
+    assert.match(displayedAU, /35\.0 AU/);
+    report.checks.arrivalReadouts ??= [];
+    report.checks.arrivalReadouts.push({ solarRadius, displayedDistance, displayedAU });
     assert.equal(after.kuiper.events.filter(e => e.kind === "warp").length, 1);
     assert.deepEqual(after.shipVelocity, [0, 0, 0]);
     return { before, after, solarRadius };
