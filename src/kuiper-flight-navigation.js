@@ -59,7 +59,9 @@ function makeState() {
   return {
     active: false, id: 'arrokoth', sessionId: null, region: null, heliocentricAU: null,
     waypoint: null, departure: null, outward: false, identified: false, approached: false,
+    travelMode: 'direct', entryPosition: null, history: [],
     events: [], photos: { end: null, side: null }, photoPersistent: { end: false, side: false },
+    observationRecordIds: [],
     voyageRecordIds: [], completed: false, persistent: false,
   };
 }
@@ -68,6 +70,7 @@ function makeState() {
 export function createKuiperNavigation() {
   const state = makeState();
   const photos = new Map();
+  const warpRequests = new Set();
   const lastPosition = new Vector3();
   let lastRadius = null, inputMoved = false, approachQualified = false, lastTime = 0;
   let conclusion = null;
@@ -76,8 +79,33 @@ export function createKuiperNavigation() {
     if (!state.events.some(item => item.kind === kind)) state.events.push({ kind, label, time });
   }
   function clearMotionSample() { lastRadius = null; }
-  function select() {
-    if (!state.sessionId) state.sessionId = globalThis.crypto?.randomUUID?.() ?? `kuiper-flight-${Date.now()}-${++sessionSequence}`;
+  const newSession = () => globalThis.crypto?.randomUUID?.() ?? `kuiper-flight-${Date.now()}-${++sessionSequence}`;
+  function resetSegment({ history = [], entryPosition = null } = {}) {
+    Object.assign(state, makeState(), { history, entryPosition });
+    photos.clear();
+    lastPosition.set(0, 0, 0);
+    lastTime = 0;
+    inputMoved = false;
+    approachQualified = false;
+    conclusion = null;
+    clearMotionSample();
+  }
+  function archiveSegment() {
+    return [...state.history, ...state.events.map(item => ({
+      ...item, sessionId: state.sessionId, travelMode: state.travelMode,
+    }))];
+  }
+  function nearNeptune(position, neptune) {
+    return Boolean(position && neptune?.center &&
+      position.distanceTo(neptune.center) - neptune.radius <= departureDistance);
+  }
+  function select({ position, neptune } = {}) {
+    // An explicit new departure near Neptune is the only way to recover
+    // continuous-voyage eligibility after using a warp.
+    if (state.travelMode === 'warp' && nearNeptune(position, neptune)) {
+      resetSegment({ history: archiveSegment(), entryPosition: state.entryPosition });
+    }
+    if (!state.sessionId) state.sessionId = newSession();
     if (!state.active) clearMotionSample();
     state.active = true;
     return state;
@@ -89,14 +117,24 @@ export function createKuiperNavigation() {
     return state;
   }
   function cancel() {
-    Object.assign(state, makeState());
-    photos.clear();
-    lastTime = 0;
-    inputMoved = false;
-    approachQualified = false;
-    conclusion = null;
-    clearMotionSample();
+    resetSegment();
+    warpRequests.clear();
     return state;
+  }
+  function warpArrival({ requestId, position, sun = sunOrigin, time = 0, active = false }) {
+    if (requestId == null || warpRequests.has(requestId) || !position ||
+        !Number.isFinite(position.distanceTo(sun))) return false;
+    const radius = position.distanceTo(sun);
+    const history = archiveSegment();
+    resetSegment({ history, entryPosition: position.clone() });
+    Object.assign(state, {
+      active, sessionId: newSession(), travelMode: 'warp', region: initialRegion(radius),
+      heliocentricAU: radius >= KUIPER_INNER_U - boundaryMargin ? uToAU(radius) : null,
+    });
+    lastTime = Number.isFinite(time) ? time : 0;
+    warpRequests.add(requestId);
+    state.events.push({ kind: 'warp', label: '워프 · 카이퍼 벨트 입구', time: lastTime, requestId });
+    return true;
   }
   function update({ position, input, neptune, target, sun = sunOrigin, canObserve = false, anchorId = null, mode = 1, time = 0, shipId = null }) {
     if (!state.active || !position || !target || target.id !== 'arrokoth') return state;
@@ -106,7 +144,7 @@ export function createKuiperNavigation() {
     state.region = state.region ? nextRegion(radius, state.region) : initialRegion(radius);
     state.heliocentricAU = radius >= KUIPER_INNER_U - boundaryMargin ? uToAU(radius) : null;
     state.waypoint = calculateWaypoint(position, target.center, sun);
-    if (neptune?.center && position.distanceTo(neptune.center) - neptune.radius <= departureDistance && !state.departure) {
+    if (state.travelMode === 'direct' && nearNeptune(position, neptune) && !state.departure) {
       state.departure = { position: position.toArray(), radius, time: lastTime, shipId };
       event('departure', '해왕성 부근 출발');
     }
@@ -145,6 +183,7 @@ export function createKuiperNavigation() {
     const measurement = observation?.measurement?.arrokoth;
     if (!state.sessionId || measurement?.navigationSessionId !== state.sessionId || (!state.active && !photos.has(observation?.id)) ||
         !observation?.id || measurement.navigationMode !== 'continuous-flight' ||
+        (measurement.travelMode && measurement.travelMode !== state.travelMode) ||
         measurement.captureMode !== 'webgl' || !validArrokothEvidence(observation)) return false;
     const id = observation.id;
     const view = measurement.view;
@@ -153,20 +192,22 @@ export function createKuiperNavigation() {
     // cannot gain eligibility after a later successful approach.
     if (previous && previous.view !== view) return false;
     const eligible = previous ? previous.eligible : approachQualified;
-    photos.set(id, { view, eligible, persistent: Boolean(persistent || previous?.persistent) });
+    const observed = previous ? previous.observed : state.approached;
+    photos.set(id, { view, eligible, observed, persistent: Boolean(persistent || previous?.persistent) });
     // A retry for an older record must not replace the most recently captured
     // photo (which may be the qualifying photo for this flight).
     if (!previous || state.photos[view] === id) {
       state.photos[view] = id;
       state.photoPersistent[view] = photos.get(id).persistent;
     }
+    if (observed && !state.observationRecordIds.includes(id)) state.observationRecordIds.push(id);
     if (eligible && !state.voyageRecordIds.includes(id)) state.voyageRecordIds.push(id);
     event(`photo-${view}`, view === 'end' ? '끝 사진 저장' : '옆 사진 저장');
     refreshPersistence();
     return true;
   }
   function complete(recordIds, persistent = false) {
-    if (!state.sessionId || !Array.isArray(recordIds) || recordIds.length !== 2 || recordIds[0] === recordIds[1]) return false;
+    if (state.travelMode !== 'direct' || !state.sessionId || !Array.isArray(recordIds) || recordIds.length !== 2 || recordIds[0] === recordIds[1]) return false;
     const pair = recordIds.map(id => photos.get(id));
     if (!pair.every(photo => photo?.eligible) || pair[0].view === pair[1].view) return false;
     const prior = conclusion && recordIds.every(id => conclusion.ids.includes(id)) && conclusion.persistent;
@@ -176,5 +217,5 @@ export function createKuiperNavigation() {
     refreshPersistence();
     return true;
   }
-  return { state, select, pause, cancel, update, recordPhoto, complete };
+  return { state, select, pause, cancel, warpArrival, update, recordPhoto, complete };
 }

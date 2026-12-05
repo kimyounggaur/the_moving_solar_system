@@ -1,10 +1,11 @@
 import { Vector3 } from 'three';
-import { auToU, distribution, plutoLine, NEPTUNE, uToAU } from './kuiper-data.js';
+import { auToU, distribution, plutoLine, NEPTUNE, uToAU, arrokothPoint } from './kuiper-data.js';
 import './kuiper-flight-ui.css';
 
 const PROFILE_LABEL = { precision: '정밀', explore: '탐사', rapid: '신속' };
 const REGION_LABEL = { inner: '해왕성 궤도 안쪽', belt: '주 카이퍼 벨트', outer: '주 카이퍼 벨트 바깥' };
 const UPDATE_MS = 125;
+const SUN_ORIGIN = new Vector3();
 const write = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 
 // Draw the exact representative coordinates already used by the model map.
@@ -25,7 +26,7 @@ function mapRenderer() {
 
   return function draw(canvas, data, side, full = false) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
-    if (!width || !height || !data?.flight?.position || !data.target?.center) return;
+    if (!width || !height || !data?.flight?.position) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(width * dpr), h = Math.round(height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -46,11 +47,14 @@ function mapRenderer() {
       const [x, y] = uv(point); ctx.fillRect(x, y, full ? 1.6 : 1.1, full ? 1.6 : 1.1);
     }
     orbits.forEach((vertices, i) => path(vertices, ['#607b8a', '#79cbe3', '#607b8a', '#af946d'][i], i !== 1));
-    const target = data.target.center;
+    const target = data.target?.center ?? arrokothPoint;
     const ship = data.flight.position;
-    if (data.waypoint) path([ship, data.waypoint], '#e4c98f99', true);
-    else path([ship, target], '#e4c98f77', true);
+    if (data.active) {
+      if (data.waypoint) path([ship, data.waypoint], '#e4c98f99', true);
+      else path([ship, target], '#e4c98f77', true);
+    }
     const labelSlots = [];
+    const backgroundLabels = [];
     function labelAt(label, x, y, color) {
       if (!full || !label) return;
       ctx.font = '13px system-ui, sans-serif';
@@ -66,31 +70,51 @@ function mapRenderer() {
         break;
       }
     }
-    function mark(p, color, radius, square = false, label = '') {
+    function mark(p, color, radius, shape = 'circle', label = '') {
       if (!p) return;
       const [x, y] = uv(p);
       ctx.fillStyle = color;
-      if (square) ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
-      else { ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill(); }
-      labelAt(label, x, y, color);
+      ctx.beginPath();
+      if (shape === 'triangle') {
+        ctx.moveTo(x, y - radius); ctx.lineTo(x + radius, y + radius); ctx.lineTo(x - radius, y + radius); ctx.closePath();
+      } else ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      backgroundLabels.push([label, x, y, color]);
     }
-    mark([0, 0, 0], '#ffd783', 3, false, '태양');
-    mark(data.neptune?.center, '#79cbe3', 3, false, '해왕성 (현재)');
+    mark(data.sun ?? [0, 0, 0], '#ffd783', 3, 'circle', '태양');
+    mark(data.neptune?.center, '#79cbe3', 3, 'circle', '해왕성 (현재)');
     if (data.waypoint) {
       const [wx, wy] = uv(data.waypoint);
-      ctx.save(); ctx.translate(wx, wy); ctx.rotate(Math.PI / 4); ctx.strokeStyle = '#e4c98f'; ctx.strokeRect(-3, -3, 6, 6); ctx.restore();
-      labelAt('경유 방향', wx, wy, '#e4c98f');
+      ctx.strokeStyle = '#e4c98f'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(wx - 4, wy); ctx.lineTo(wx + 4, wy);
+      ctx.moveTo(wx, wy - 4); ctx.lineTo(wx, wy + 4); ctx.stroke();
+      backgroundLabels.push(['경유 방향', wx, wy, '#e4c98f']);
     }
-    mark(target, '#ffb8aa', 4, true, '아로코스');
+    mark(target, '#ffb8aa', 4, 'triangle', '아로코스');
+    if (data.entryPosition) {
+      const [ex, ey] = uv(data.entryPosition);
+      ctx.save();
+      ctx.translate(ex, ey); ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = '#ffdf99'; ctx.lineWidth = 2;
+      ctx.strokeRect(-6, -6, 12, 12);
+      ctx.restore();
+      labelAt('워프 지점', ex, ey, '#ffdf99');
+      canvas.dataset.entryPoint = JSON.stringify([ex, ey]);
+    } else delete canvas.dataset.entryPoint;
     const [x, y] = uv(ship);
     direction.set(0, 0, -1).applyQuaternion(data.flight.quaternion);
     const [dx, dy] = mapProjection(direction, side);
     const angle = Math.atan2(dy, dx);
     ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#071119'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -4); ctx.lineTo(-4, 0); ctx.lineTo(-5, 4); ctx.closePath();
-    ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(8, 0); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#071119';
+    ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
     labelAt('내 우주선', x, y, '#fff');
+    backgroundLabels.forEach(args => labelAt(...args));
+    canvas.dataset.shipPoint = JSON.stringify([x, y]);
+    canvas.dataset.targetPoint = JSON.stringify(uv(target));
+    canvas.dataset.side = String(side);
   };
 }
 
@@ -112,7 +136,7 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
       <button type="button" id="kuiper-flight-map" aria-haspopup="dialog" aria-label="항법 지도"><span class="kuiper-map-label">항법 </span>지도</button>
       <button type="button" id="kuiper-flight-journal" hidden>일지</button>
       <button type="button" id="kuiper-model-retry" hidden>모형 다시 불러오기</button>
-      <details class="kuiper-flight-mini" id="kuiper-mini-map"><summary aria-label="미니맵·항법 이력">미니맵</summary><div class="kuiper-mini-body"><canvas aria-label="태양, 내 기체, 해왕성, 아로코스 위치를 위에서 본 지도" role="img"></canvas><p class="kuiper-flight-legend">△ 기체 · ● 해왕성 · ■ 아로코스</p><ol></ol></div></details>
+      <details class="kuiper-flight-mini" id="kuiper-mini-map"><summary aria-label="미니맵·항법 이력">미니맵</summary><div class="kuiper-mini-body"><canvas aria-label="태양, 내 기체, 해왕성, 아로코스 위치를 위에서 본 지도" role="img"></canvas><p class="kuiper-flight-legend">● 내 우주선 · ◇ 워프 지점 · △ 아로코스</p><ol></ol></div></details>
     </div>
     <div id="kuiper-optics-slot"></div>`;
   ui.append(panel);
@@ -133,13 +157,15 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
   modal.setAttribute('aria-labelledby', 'kuiper-navigation-title');
   modal.setAttribute('aria-modal', 'true');
   modal.innerHTML = `<header><h2 id="kuiper-navigation-title">카이퍼 벨트 항법 지도</h2><button type="button" id="kuiper-map-close" autofocus>비행으로 돌아가기</button></header>
-    <p>비행 일시정지 · 교육용 대표 위치 · 태양 거리 모형</p>
+    <p>비행 일시정지 · 교육용 대표 위치 · 주 카이퍼 벨트 약 30~50 AU</p>
     <div class="kuiper-map-views" role="group" aria-label="지도 방향"><button type="button" data-side="false" aria-pressed="true">위에서 보기</button><button type="button" data-side="true" aria-pressed="false">옆에서 보기</button></div>
-    <canvas role="img" aria-label="태양, 해왕성, 아로코스, 내 우주선, 경유 방향"></canvas>
-    <p class="kuiper-flight-legend">△ 내 우주선 · ● 해왕성 (현재) · ■ 아로코스 · ◇ 경유 방향 · 점선 모형 궤도/항로</p>
-    <h3>이번 항해 이력</h3><ol></ol>`;
+    <canvas role="img" aria-label="태양, 해왕성, 아로코스, 내 우주선, 워프 지점, 경유 방향"></canvas>
+    <p class="kuiper-flight-legend">● 내 우주선 · ◇ 워프 지점 · △ 아로코스 · ＋ 경유 방향 · 하늘색 점 해왕성 · 점선 모형 궤도/항로</p>
+    <p id="kuiper-map-location"></p>
+    <h3>이 탭의 항해 이력</h3><ol></ol>`;
   document.body.append(modal);
   const fullCanvas = modal.querySelector('canvas');
+  const fullLocation = modal.querySelector('#kuiper-map-location');
   const fullEvents = modal.querySelector('ol');
   const viewButtons = [...modal.querySelectorAll('[data-side]')];
   const abort = new AbortController();
@@ -186,12 +212,12 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
 
   function appendEvents(node, events, key, full) {
     const rows = events ?? [];
-    const next = rows.map(e => e.kind + ':' + e.time + ':' + e.label).join('|');
+    const next = rows.map(e => e.kind + ':' + e.time + ':' + e.label + ':' + (e.requestId ?? '')).join('|');
     if (key === next) return key;
     const children = (full ? rows : rows.slice(-3)).map(event => {
       const el = document.createElement('li');
       const seconds = Number.isFinite(event.time) ? Math.max(0, Math.floor(event.time)) : null;
-      el.textContent = event.label + (seconds == null ? '' : ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
+      el.textContent = (event.sessionId ? '이전 구간 · ' : '') + event.label + (seconds == null ? '' : ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
       return el;
     });
     if (!children.length) { const el = document.createElement('li'); el.textContent = '항해 이력이 아직 없습니다.'; children.push(el); }
@@ -208,11 +234,16 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
     }
     if (modal.open) {
       draw(fullCanvas, last, side, true);
-      fullEventKey = appendEvents(fullEvents, last.events, fullEventKey, true);
+      const radius = last.flight.position.distanceTo(last.sun ?? SUN_ORIGIN);
+      const currentLocation = radius >= auToU(29.9)
+        ? '내 우주선 · 태양 거리 약 ' + uToAU(radius).toFixed(2) + ' AU'
+        : '내 우주선 · 해왕성 궤도 안쪽';
+      write(fullLocation, currentLocation + (last.entryPosition ? ' · ◇ 수업용 워프 지점 35 AU' : ''));
+      fullEventKey = appendEvents(fullEvents, [...(last.history ?? []), ...(last.events ?? [])], fullEventKey, true);
     }
   }
   function openMap() {
-    if (modal.open || panel.hidden) return;
+    if (modal.open || !last?.flight?.position) return;
     clearInput();
     modal.showModal(); mapPaused = true; onPauseChange?.(true);
     drawMap();
@@ -240,13 +271,17 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
   observer.observe(miniCanvas); observer.observe(fullCanvas); observer.observe(panel);
 
   function update(data) {
+    last = data;
     const visible = data.active && data.target?.id === 'arrokoth' && data.mode >= 1 && data.mode <= 4;
     if (!visible) {
       if (!panel.hidden) { panel.hidden = true; if (course) courseAnchor.after(course); clearInput(); }
-      if (modal.open) closeMap();
+      const now = data.now ?? performance.now();
+      if (modal.open && now >= nextUpdate) {
+        nextUpdate = now + UPDATE_MS;
+        drawMap();
+      }
       return;
     }
-    last = data;
     const first = panel.hidden;
     if (first) { panel.hidden = false; if (course) panel.prepend(course); }
     const parked = data.mode === 4;
@@ -276,13 +311,13 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
       metrics?.warning === 'brake' ? '제동 권장 · 전진 입력을 놓고 감속하세요.' :
       metrics?.warning === 'lateral' ? '옆으로 움직이는 속도를 줄이세요.' :
       data.modelStatus?.failed ? '모형 불러오기 실패 · 항법을 계속할 수 있습니다.' :
-      !data.departure ? '해왕성 근처에서 항해를 시작하세요.' :
+      !data.departure && data.travelMode !== 'warp' ? '해왕성 근처에서 항해를 시작하세요.' :
       data.waypoint ? '경유 방향 · 바깥쪽으로 비행하세요.' :
       data.flight.anchorId === 'arrokoth' ? '아로코스 따라가는 중' : data.flight.canObserve ? '안전 접근 · 광학 관측 준비' :
       metrics && metrics.surfaceDistance <= 2 ? '정밀 속도로 표적에 접근하세요.' :
       (REGION_LABEL[data.region] || '외곽 항법') + ' · 목표 방향표를 따르세요.';
     write(note, guidance);
-    if (mini.open) drawMap();
+    if (mini.open || modal.open) drawMap();
   }
 
   function dispose() {
@@ -290,5 +325,5 @@ export function createKuiperFlightUI({ onProfileChange, onBrakeChange, onPauseCh
     if (course && courseAnchor.parentNode) courseAnchor.after(course);
     courseAnchor.remove(); panel.remove(); modal.remove(); ui.style.removeProperty('--kuiper-panel-bottom'); last = null; draw = null;
   }
-  return { update, clearInput, closeMap, dispose };
+  return { update, clearInput, openMap, closeMap, dispose };
 }

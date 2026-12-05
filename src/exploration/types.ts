@@ -44,7 +44,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   experiment?: { initialSpeed: number; vacuum: boolean; dropTime: number; height: number };
   boundarySide?: 'day' | 'night';
   arrokoth?: {modelVersion:string;view:'end'|'side';captureMode:'webgl'|'preset-image';axisAlignment:number;centerSeparationOverWidth:number;frameValid:boolean;cameraPosition:number[];frameRatio:number;margins:number[];imageSha256?:string;
-    navigationMode?:'continuous-flight'; navigationSessionId?:string; lod?:'low'|'high';
+    navigationMode?:'continuous-flight'; navigationSessionId?:string; travelMode?:'direct'|'warp'; lod?:'low'|'high';
     cameraQuaternion?:readonly number[]; projectionMatrix?:readonly number[];
     modelMatrix?:readonly number[]; captureSize?:readonly [number,number];
   };

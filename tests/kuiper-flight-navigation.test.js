@@ -29,7 +29,7 @@ function fixture(radius) {
   function frame(p, { moving = 1, mode = 1, anchorId = null, canObserve = false, brake = false } = {}) {
     return nav.update({ position: p, target, neptune, input: { forward: moving, brake }, mode, anchorId, canObserve, time: ++time });
   }
-  return { nav, frame, target, position };
+  return { nav, frame, target, position, neptune };
 }
 
 test('common outer scale round trips and the seeded low-detail map is a prefix', () => {
@@ -179,4 +179,92 @@ test('suspended route retains session, and only its own post-approach opposite p
   const malformed = record('bad', 'end');
   delete malformed.measurement;
   assert.equal(Boolean(validArrokothEvidence(malformed)), false);
+});
+
+test('warp closes the direct segment, archives its history and cannot grant continuous voyage completion', () => {
+  const { nav, frame, position, target, neptune } = fixture(19);
+  const approach = target.center.clone().add(new Vector3(.065, 0, 0));
+  const entry = target.center.clone().normalize().multiplyScalar(auToU(35));
+  nav.select();
+  const previousSession = nav.state.sessionId;
+  frame(position);
+  frame(position.clone().add(new Vector3(.2, 0, 0)));
+  frame(approach, { canObserve: true });
+  const previousEnd = record('previous-end', 'end', previousSession);
+  const previousSide = record('previous-side', 'side', previousSession);
+  nav.recordPhoto(previousEnd, true);
+  nav.recordPhoto(previousSide, true);
+  assert.ok(nav.complete([previousEnd.id, previousSide.id], true));
+
+  assert.equal(nav.warpArrival({ requestId: 'warp-1', position: entry, active: true }), true);
+  const warpSession = nav.state.sessionId;
+  assert.notEqual(warpSession, previousSession);
+  assert.equal(nav.state.travelMode, 'warp');
+  assert.ok(near(nav.state.heliocentricAU, 35));
+  assert.equal(nav.state.completed, false);
+  assert.ok(nav.state.history.some(event => event.kind === 'completed' && event.travelMode === 'direct'));
+  assert.deepEqual(nav.state.events.map(event => event.kind), ['warp']);
+  assert.equal(nav.state.departure, null);
+  assert.equal(nav.state.outward, false);
+  assert.equal(nav.state.approached, false);
+  assert.equal(nav.warpArrival({ requestId: 'warp-1', position: entry, active: true }), false);
+  assert.equal(nav.state.sessionId, warpSession);
+  frame(entry);
+  frame(entry.clone().add(new Vector3(.2, 0, 0)));
+  assert.equal(nav.state.outward, false);
+  assert.equal(nav.state.approached, false);
+  assert.equal(nav.recordPhoto(previousEnd, true), false);
+
+  frame(approach, { canObserve: true });
+  const end = record('warp-end', 'end', warpSession);
+  const side = record('warp-side', 'side', warpSession);
+  for (const photo of [end, side]) photo.measurement.arrokoth.travelMode = 'warp';
+  assert.ok(validArrokothEvidence(end) && validArrokothEvidence(side));
+  assert.equal(nav.recordPhoto(end, true), true);
+  assert.equal(nav.recordPhoto(side, true), true);
+  assert.deepEqual(nav.state.observationRecordIds, [end.id, side.id]);
+  assert.deepEqual(nav.state.voyageRecordIds, []);
+  assert.equal(nav.complete([end.id, side.id], true), false);
+  assert.equal(nav.state.completed, false);
+
+  // Pausing and choosing the same target outside Neptune is still a warp segment.
+  nav.pause();
+  nav.select({ position: entry, neptune });
+  assert.equal(nav.state.sessionId, warpSession);
+  // A new physical departure near Neptune can earn a fresh continuous voyage.
+  nav.pause();
+  nav.select({ position, neptune });
+  assert.notEqual(nav.state.sessionId, warpSession);
+  assert.equal(nav.state.travelMode, 'direct');
+  assert.equal(nav.state.history.filter(event => event.kind === 'warp').length, 1);
+  assert.deepEqual(nav.state.entryPosition.toArray(), entry.toArray());
+  frame(position);
+  frame(position.clone().add(new Vector3(.2, 0, 0)));
+  frame(approach, { canObserve: true });
+  const freshEnd = record('fresh-end', 'end', nav.state.sessionId);
+  const freshSide = record('fresh-side', 'side', nav.state.sessionId);
+  nav.recordPhoto(freshEnd, true);
+  nav.recordPhoto(freshSide, true);
+  assert.ok(nav.complete([freshEnd.id, freshSide.id], true));
+});
+
+test('warp can arrive before selecting Arrokoth and keeps an independent entry marker', () => {
+  const { nav, frame, target, neptune } = fixture(19);
+  const position = target.center.clone().normalize().multiplyScalar(auToU(35));
+  const entry = position.toArray();
+  assert.ok(nav.warpArrival({ requestId: 1, position }));
+  assert.equal(nav.state.active, false);
+  const id = nav.state.sessionId;
+  position.addScalar(.2);
+  assert.deepEqual(nav.state.entryPosition.toArray(), entry);
+  nav.select({ position, neptune });
+  assert.equal(nav.state.sessionId, id);
+  frame(position);
+  assert.equal(nav.state.departure, null);
+  assert.equal(nav.state.outward, false);
+  assert.equal(nav.state.history.length, 0);
+  assert.equal(nav.state.events.length, 1);
+  assert.ok(nav.warpArrival({ requestId: 2, position: new Vector3(...entry) }));
+  assert.equal(nav.state.history.filter(event => event.kind === 'warp').length, 1);
+  assert.equal(nav.state.events.filter(event => event.kind === 'warp').length, 1);
 });

@@ -161,6 +161,12 @@ export function createShipView({
     get decorationAnimating() { return Boolean(surveyor?.decorationAnimating); },
     get thrusterOutput() { return thrusters.output; },
     setMode, update, clearThrust,
+    snapPose(now, pose) {
+      transition = null;
+      lastUpdate = now;
+      attitude.rotation.set(0, 0, 0);
+      update(now, pose);
+    },
     renderCockpit(renderer) {
       return !disposed && mode === 1 && Boolean(surveyor?.renderCockpit(renderer));
     },

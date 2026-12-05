@@ -150,7 +150,7 @@ async function captureFixture(fail = false) {
 }
 
 describe('native capture commits one measured frame', () => {
-  it('copies pixels and metadata before asynchronous PNG encoding, and restores borrowed rendering state', async () => {
+  it.each(['direct', 'warp'] as const)('copies %s-flight pixels and metadata before asynchronous PNG encoding, and restores borrowed rendering state', async (travelMode) => {
     const { options, renderer, original, decoration } = await captureFixture();
     let finish: ((blob: Blob) => void) | undefined;
     try {
@@ -159,7 +159,7 @@ describe('native capture commits one measured frame', () => {
         toBlob: (receive: (blob: Blob) => void) => { finish = receive; },
       }) });
       expect(arrokothCaptureSize(options.renderer)).toEqual([160, 90]);
-      const promise = captureArrokothFlight(options);
+      const promise = captureArrokothFlight({ ...options, travelMode });
       expect(renderer.render).toHaveBeenCalledTimes(1);
       expect(renderer.getRenderTarget()).toBe(original);
       expect(renderer.setRenderTarget).toHaveBeenLastCalledWith(original, 3, 2);
@@ -172,7 +172,7 @@ describe('native capture commits one measured frame', () => {
       const { observation } = await promise;
       expect(observation!.world.ship).toEqual(oldShip);
       expect(observation!.world.time).toBe(7.5);
-      expect(observation!.measurement.arrokoth).toMatchObject({ view: 'side', navigationMode: 'continuous-flight', navigationSessionId: 's1', lod: 'low', captureSize: [160, 90] });
+      expect(observation!.measurement.arrokoth).toMatchObject({ view: 'side', navigationMode: 'continuous-flight', navigationSessionId: 's1', travelMode, lod: 'low', captureSize: [160, 90] });
       expect(observation!.photo!.size).toBeGreaterThan(0);
       expect(evidencePair(observation!, observation!)).not.toBeNull();
     } finally { vi.unstubAllGlobals(); disposeObject(options.scene); original.dispose(); }

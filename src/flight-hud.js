@@ -118,13 +118,15 @@ export function createFlightHUD({ onObserve }) {
     return turnDirection;
   }
 
-  function update({ camera, position, target, canObserve, anchorId, waypoint, mode, now = performance.now() }) {
+  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, now = performance.now() }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
-      if (!waypointMarker.hidden) waypointMarker.hidden = true;
+      waypointMarker.hidden = !(direction && mode >= 1 && mode <= 3 && camera);
+      if (!waypointMarker.hidden) waypointTurn = trackMarker(camera, { center: direction, name: '아로코스 방향' },
+        waypointMarker, waypointLabel, waypointPointer, waypointTurn);
       lastTarget = null;
       lastAnchor = null;
       arrived = false;
@@ -157,9 +159,9 @@ export function createFlightHUD({ onObserve }) {
       nextDistanceUpdate = now + DISTANCE_INTERVAL_MS;
     }
     turn = trackMarker(camera, target, marker, label, pointer, turn);
-    waypointMarker.hidden = !waypoint;
-    if (waypoint) {
-      waypointTurn = trackMarker(camera, { center: waypoint, name: '경유 방향' },
+    waypointMarker.hidden = !waypoint && !direction;
+    if (waypoint || direction) {
+      waypointTurn = trackMarker(camera, { center: waypoint ?? direction, name: waypoint ? '경유 방향' : '아로코스 방향' },
         waypointMarker, waypointLabel, waypointPointer, waypointTurn);
     }
     arrived = canObserve;

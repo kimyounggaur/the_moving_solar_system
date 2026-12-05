@@ -77,6 +77,26 @@ function surface(relative, body, isRing, margin, normal) {
   return Math.max(radial, axial);
 }
 
+// Warp candidates and the actual arrival use the same hull/ring clearance as
+// normal flight, plus a two-ship-length buffer and one fixed step of motion.
+export function isFlightWaypointSafe(position, bodies) {
+  if (!finite(position) || !Array.isArray(bodies)) return false;
+  const offset = new Vector3(), normal = new Vector3(), ringAxis = new Vector3();
+  for (const body of bodies) {
+    if (!finite(body?.center) || !(body.radius > 0) || !Number.isFinite(body.radius) ||
+        (body.velocity != null && !finite(body.velocity))) return false;
+    const speed = body.velocity ? Math.hypot(body.velocity.x, body.velocity.y, body.velocity.z) : 0;
+    const margin = HULL + padding(body) + SHIP_LENGTH * 2 + speed * STEP;
+    offset.subVectors(position, body.center);
+    if (!Number.isFinite(margin) || surface(offset, body, false, margin, normal) <= 0) return false;
+    if (body.ringNormal != null) {
+      if (!finite(body.ringNormal) || ringAxis.copy(body.ringNormal).lengthSq() <= 0.5) return false;
+      if (surface(offset, { radius: body.radius, normal: ringAxis.normalize() }, true, margin, normal) <= 0) return false;
+    }
+  }
+  return true;
+}
+
 function firstContact(start, delta, body, margin) {
   const a = delta.lengthSq();
   if (a < 1e-20) return Infinity;
@@ -459,6 +479,30 @@ export function createFlight({ reduceMotion = false } = {}) {
     },
     setSpeedProfile(profile) {
       speedProfile = Object.hasOwn(FLIGHT_SPEED_PROFILES, profile) ? profile : null;
+    },
+    arriveAtWaypoint(pose) {
+      if (!spawned || !finite(pose?.position) || !finite(pose.forward) ||
+          !isFlightWaypointSafe(pose.position, pose.bodies)) return false;
+      const length = Math.hypot(pose.forward.x, pose.forward.y, pose.forward.z);
+      if (!(length > 0) || !Number.isFinite(length)) return false;
+      // All validation precedes the mutation. Do not release the old anchor
+      // through its usual path: that would inherit the departure body's speed.
+      heading = Math.atan2(-pose.forward.x, -pose.forward.z);
+      pitch = Math.atan2(pose.forward.y, Math.hypot(pose.forward.x, pose.forward.z));
+      position.copy(pose.position);
+      velocity.set(0, 0, 0);
+      quaternion.setFromEuler(euler.set(pitch, heading, 0, 'YXZ'));
+      anchorId = null; anchorOffset.set(0, 0, 0);
+      yawRate = 0; clearArrival();
+      systemId = null; hasReference = false;
+      previousReference.set(0, 0, 0);
+      reference.set(0, 0, 0);
+      stepRemaining = 0; resample = true;
+      cacheBodies(pose.bodies, 0);
+      // Recompute the HUD metrics from the new pose and the same fresh sample.
+      arrival(0);
+      lastPosition.copy(position); lastHeading = heading; lastPitch = pitch;
+      return true;
     },
     spawn(bodies) {
       if (spawned) return;
