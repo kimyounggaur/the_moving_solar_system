@@ -1,0 +1,63 @@
+{
+  "url": "http://127.0.0.1:4239",
+  "browser": "153.0.8010.0",
+  "timestamp": "2026-12-05T01:11:20.510Z",
+  "results": {
+    "A07": [
+      {
+        "cancel": false,
+        "events": {
+          "first-visible": 327.60000000009313,
+          "boot-ready": 707.1999999997206,
+          "entry-accepted": 899.3999999999069,
+          "destination-ready": 4825.5,
+          "interactive": 4831.799999999814
+        }
+      },
+      {
+        "cancel": true,
+        "events": {
+          "first-visible": 225.8000000002794,
+          "boot-ready": 313.3000000002794,
+          "entry-accepted": 562.3000000002794,
+          "destination-ready": 8627.399999999907,
+          "interactive": 9033.700000000186
+        }
+      }
+    ],
+    "A08": [
+      {
+        "problem": "import",
+        "attempts": 2,
+        "records": 0
+      },
+      {
+        "problem": "mount",
+        "attempts": 1,
+        "records": 0
+      },
+      {
+        "problem": "static",
+        "attempts": 0,
+        "records": 0
+      }
+    ],
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 286349,
+      "notePreserved": true
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

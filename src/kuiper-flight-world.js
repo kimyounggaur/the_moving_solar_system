@@ -317,6 +317,14 @@ export function createKuiperFlightWorld({ scene, invalidate = () => {}, captureM
       failed: failures.size > 0, failedLevels: [...failures], active, near, points: points?.geometry.drawRange.count ?? 0,
       rocks: rocks?.count ?? 0 }; },
     update,
+    prepareForWarp(position) {
+      if (dead || captureMode || !finitePosition(position)) return false;
+      // Allocate only the existing low-cost, hidden belt geometry. No asset
+      // download or world relocation is needed to reach the entry.
+      if (!points) { points = makePoints(); decorations.add(points); }
+      if (!rocks) { rocks = makeRocks(); rocks.count = 0; decorations.add(rocks); }
+      return true;
+    },
     retry() { if (dead) return; failures.clear(); if (lastUpdate) update(lastUpdate); invalidate(); },
     dispose() {
       if (dead) return;

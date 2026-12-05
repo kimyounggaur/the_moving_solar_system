@@ -306,6 +306,7 @@
 }
 .rulebook-dialog .rb-result-context { color: var(--rb-accent); font-size: .85rem; }
 .rulebook-dialog .rb-search-result strong { font-size: 1.08rem; color: var(--rb-ink); }
+.rulebook-dialog .rb-result-features { color: var(--rb-accent); font-size: .91rem; font-weight: 600; overflow-wrap: anywhere; }
 .rulebook-dialog .rb-result-excerpt { font-size: .94rem; color: var(--rb-muted); }
 .rulebook-dialog .rb-empty-search { color: var(--rb-muted); }
 

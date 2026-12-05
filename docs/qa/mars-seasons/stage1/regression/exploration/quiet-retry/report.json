@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-05T07:41:01.460Z",
+  "url": "http://127.0.0.1:4199",
+  "browser": "153.0.8010.0",
+  "results": {
+    "webgl": {
+      "durationMs": 59424,
+      "outcome": {
+        "photoSize": 981895,
+        "realWebGL": true,
+        "instrumentModels": 7,
+        "globalAndLocalField": true,
+        "realHypothesisDurationMs": 5748.89999999851,
+        "realHypothesisPhotoSize": 563713,
+        "fetchedModels": [
+          "saturn_ring_scene.glb",
+          "optical_camera.glb",
+          "thermal_imager.glb",
+          "radar_altimeter.glb",
+          "spectrometer.glb",
+          "magnetometer.glb",
+          "particle_detector.glb",
+          "gravity_explorer.glb",
+          "earth_magnetosphere.glb",
+          "europa_globe.glb",
+          "jupiter_optical_globe.glb",
+          "europa_hypothesis_plume.glb"
+        ]
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

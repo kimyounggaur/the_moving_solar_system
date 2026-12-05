@@ -1,0 +1,45 @@
+{
+  "candidate": "ea21eab2b87badd68f0d8f1d5f0385665c382c58",
+  "baseStage1": "efd70a5",
+  "suites": {
+    "mars-seasons": {
+      "report": "mars-seasons/report.json",
+      "errors": [],
+      "failures": {},
+      "completed": [
+        "MS-A-04"
+      ],
+      "pass": true
+    },
+    "panel-ux": {
+      "report": "panel-ux/report.json",
+      "errors": [],
+      "failures": {},
+      "completed": [
+        "native",
+        "layouts",
+        "routes",
+        "one-record",
+        "race",
+        "equipment",
+        "native-bridge"
+      ],
+      "pass": true
+    },
+    "exploration": {
+      "report": "exploration/report.json",
+      "errors": [],
+      "failures": {},
+      "completed": [
+        "assets",
+        "mission",
+        "controls",
+        "hypothesis",
+        "mobile",
+        "webgl",
+        "storage"
+      ],
+      "pass": true
+    }
+  }
+}

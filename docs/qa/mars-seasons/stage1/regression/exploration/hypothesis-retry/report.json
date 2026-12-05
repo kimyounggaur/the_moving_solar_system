@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-05T07:37:47.353Z",
+  "url": "http://127.0.0.1:4198",
+  "browser": "153.0.8010.0",
+  "results": {
+    "hypothesis": {
+      "durationMs": 12937,
+      "outcome": {
+        "durationMs": 5999.800000000745,
+        "recordedPhotoMatchesHypothesis": true,
+        "noAutomaticRepeat": true,
+        "toggleOffCancels": true
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

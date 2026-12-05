@@ -25,6 +25,7 @@ export type ArrokothFlightCaptureOptions = {
   obstacles?: readonly THREE.Object3D[];
   lod: 'low' | 'high' | null;
   sessionId: string;
+  travelMode?: 'direct' | 'warp';
   zoom?: number;
 };
 type CaptureResult = { observation: Observation | null; reason: string };
@@ -101,7 +102,7 @@ async function encodePng(pixels: Uint8Array, width: number, height: number): Pro
 
 export async function captureArrokothFlight(options: ArrokothFlightCaptureOptions): Promise<CaptureResult> {
   const { renderer, scene, camera, model, center, radius, ship, sun, time, mode, targetId,
-    canObserve, anchorId, transitioning = false, obstacles = [], exclude = [], lod, sessionId, zoom = 1 } = options;
+    canObserve, anchorId, transitioning = false, obstacles = [], exclude = [], lod, sessionId, travelMode = 'direct', zoom = 1 } = options;
   if (mode !== 1 || transitioning) return failure('조종석 광학 시야에서 다시 촬영하세요.');
   if (targetId !== 'arrokoth' || (!canObserve && anchorId !== 'arrokoth')) return failure('아로코스 안전 접근 후 촬영하세요.');
   if (!model || !lod || !sessionId || modelInExclusions(model, exclude)) return failure('아로코스 모형을 준비하고 있어요.');
@@ -130,10 +131,10 @@ export async function captureArrokothFlight(options: ArrokothFlightCaptureOption
       },
       settings: { ...DEFAULT_SETTINGS, zoom },
       measurement: {
-        title: name, kind: 'education_model', summary: '직접 비행 촬영 · 교육용 근접 확대 모형', unit: '', labels: [], values: [],
+        title: name, kind: 'education_model', summary: (travelMode === 'warp' ? '워프 후 직접 비행 촬영' : '직접 비행 촬영') + ' · 교육용 근접 확대 모형', unit: '', labels: [], values: [],
         sourceIds: ['arrokoth-nh'], details: [{ label: '방향', value: name }], scenario: 'arrokoth-shape-v1', quality: 'valid',
         arrokoth: {
-          ...evidence, modelVersion: 'arrokoth-v1', captureMode: 'webgl', navigationMode: 'continuous-flight', navigationSessionId: sessionId, lod,
+          ...evidence, modelVersion: 'arrokoth-v1', captureMode: 'webgl', navigationMode: 'continuous-flight', navigationSessionId: sessionId, travelMode, lod,
           cameraQuaternion: camera.getWorldQuaternion(new THREE.Quaternion()).toArray(), projectionMatrix: camera.projectionMatrix.toArray(),
           modelMatrix: model.matrixWorld.toArray(), captureSize: [width, height],
         },

@@ -1,0 +1,320 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> three-scene@0.0.0 check
+> npm test && npm run typecheck && npm run build
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> three-scene@0.0.0 test
+> node --test tests/*.test.js && vitest run src/exploration
+
+✔ initialization and quiet tracking discard past changes instead of replaying them (22.43394ms)
+✔ selection and mode cues require an actual change and copy mutable snapshots (0.380515ms)
+✔ one arrival survives readiness jitter, free observation, and returning to flight (0.397001ms)
+✔ only finite physical departure rearms arrival, with a 1.2 second minimum interval (0.421328ms)
+✔ arrival uses the actual target radius and changing target starts a new approach (0.436571ms)
+✔ anchor success and release compare IDs, while failed engage produces no sound (0.318802ms)
+✔ compound presets and display toggles emit one preferred cue and suppress no-ops (19.915351ms)
+✔ quiet recovery consumes a near target before the dwell completes (0.428137ms)
+✔ muted readiness is consumed and does not replay when sound becomes available (0.513497ms)
+✔ dust starts at the sampled nucleus and uses its historical velocity with radiation pressure (16.237619ms)
+✔ twenty-step dust integration converges against the higher resolution model (16.518374ms)
+✔ dust is periodic across history boundaries and independent of live display rate (1.309842ms)
+✔ dust grid reuses arrays, retains shared mobile IDs and fades to zero in the far orbit (15.744121ms)
+✔ comet is a procedural educational target with a nucleus-only physical radius (4.477132ms)
+✔ comet registry velocity matches actual Kepler center motion and orbit rate (6.67835ms)
+✔ older registry callers without a comet sampler receive a finite stationary comet (0.404983ms)
+✔ paused comet can be approached and observed near perihelion and in distant phases (22.095008ms)
+✔ the real comet and Pluto/Charon paths retain protective clearance across ten comet periods (296.876987ms)
+✔ contextual comet camera contains sun, tail envelope and nucleus across all presets and mobile bounds (41.7072ms)
+✔ default view preserves inbound, perihelion and outbound angle categories in projection (0.702112ms)
+✔ resize retains observer direction and distant zoom while reframing the bound (0.388878ms)
+✔ named phases match the prescribed far, incoming, perihelion and outgoing positions (0.272512ms)
+✔ comet follows a Sun-focused tilted ellipse with exact distance and Kepler residual (82.85533ms)
+✔ comet analytic velocity agrees with independent time differences and display rate (0.931529ms)
+✔ true-anomaly presets expose inbound, perpendicular perihelion and outbound directions (0.509921ms)
+✔ history samples, repeated seeks and long or negative time do not change live state (0.532816ms)
+✔ activity is bounded and continuous and invalid updates retain a usable live sample (0.887693ms)
+✔ procedural nucleus is deterministic and physically contained (91.019522ms)
+✔ comet ion axis, dust origins, and sample history repeat independently of core spin (66.976399ms)
+✔ effect budgets, static update caching, bounds and disposal (1.977742ms)
+✔ Earth frame follows the anti-solar direction at four orbital phases and keeps a continuous orthonormal basis (2.763439ms)
+✔ magnetopause profile remains bounded and fades into an open anti-solar tail (10.465349ms)
+✔ fixed arc-length paths and the complete moving tail segments stay outside Earth and magnetopause (90.305043ms)
+✔ quality tiers share deterministic path IDs, phases and positions with bounded cardinality (8.375587ms)
+✔ magnetosphere resources are lazy, bounded to two draws, shared across repeated toggles and disposed once (36.231238ms)
+✔ invalid frames retain the last good Earth transform and the first invalid update allocates no batches (8.285662ms)
+✔ 1. 구 무늬의 한가운데(u = 0.5, v = 0.5)는 몸체의 +x를 향한다 (36.339541ms)
+✔ 2. 고정 회전을 주면 앞면 한가운데가 언제나 지구를 향한다 (31.918776ms)
+✔ 3. 고치기 전의 식은 한 달 동안 모든 면을 지구로 돌린다 (19.108741ms)
+✔ 1. 주기: 삭망월은 항성월과 항성년에서 나온다 (1.2037ms)
+✔ 2. 벌어진 각: 네 위상과 접기 (0.452274ms)
+✔ 3. 밝은 부분: 달과 지구의 값은 더해서 1 (9.982617ms)
+✔ 4. 뜨고 지는 시각: 표와 하루 차이 (0.541419ms)
+✔ 5. 밤에 볼 수 있는 시간: 식과 직접 센 값이 같다 (11.639215ms)
+✔ 6. 모양 이름표: 경계와 장면 날짜 (0.721581ms)
+✔ 7. 방향: 삭은 해 쪽, 상현은 아래, 시계 반대 방향 (0.471162ms)
+✔ 8. 그림자 방향과 앞면의 시각 (0.334826ms)
+✔ 9. 겉보기 지름과 한 묶음 값 (0.314135ms)
+✔ E ring is one depth-tested band, fixed to Saturn’s tilted frame outside the main rings (63.390095ms)
+✔ E ring demo keeps its paused sample and uses a stable mobile subset (37.025309ms)
+✔ hidden and reopened E ring reuses both batches and discards demo on explicit stop (37.209547ms)
+✔ interior follows the globe as a sibling and defines ordered layer and south anchors (60.969073ms)
+✔ the tilted Enceladus orbit agrees with actual center motion and holds the Saturn-facing meridian (16.533837ms)
+✔ a normal-side approach has room to park at Enceladus even when Titan is nearby (30.120356ms)
+✔ Enceladus has dedicated maps and a late texture request cannot replace the current selection (3.923133ms)
+✔ plume UV directions match three sphere vertices and land south of the equator (50.096148ms)
+✔ plume samples stay anchored and repeat after orbit motion and time seek (58.689796ms)
+✔ plume draw budget, distance LOD, and static buffer reuse (18.448723ms)
+✔ surface map UV, cardinal axes, poles, repeat seam and route registration (13.137501ms)
+✔ route curves across a UV seam without jumping through the moon (0.686038ms)
+✔ camera fit frames the actual Jupiter sphere and ice, including the finite example plume bounds (17.804068ms)
+✔ camera guard projects zero/inside/nonfinite/far eye to a safe exterior (0.417662ms)
+✔ actual minor-moon motion helper maintains the Europa map facing Jupiter at all phases (3.490079ms)
+✔ other unlocked moons retain their original additional spin (0.36336ms)
+✔ a fresh hypothesis is OFF and ON alone does not create a replay (1.949369ms)
+✔ finite replay lasts six seconds and never restarts without input (0.444923ms)
+✔ pause, resume, and freeze preserve the exact phase (0.220023ms)
+✔ the finite seeded particles are stable, bounded, and have no renewed birth after 3s (125.684056ms)
+✔ the single body-local plume uses two bounded depth-tested batches and reuses geometry (13.600359ms)
+✔ Europa has real registered WebP tiers (6.716949ms)
+✔ late detail map does not replace the standard; only current detail is retained (15.207049ms)
+✔ map failure retains fallback, retries explicitly, and reports actual quality (2.072665ms)
+✔ standard and detail failure exposes no map; retry can recover (16.862974ms)
+✔ registry shares the planet and moon scene objects and exposes physical dimensions (13.094125ms)
+✔ Pluto registry shares the rendered centers and independently scales three-axis velocities (8.082555ms)
+✔ nested world velocities match observed mesh motion at spawn, pause and 4× speed (6.794055ms)
+✔ simultaneous thrust axes and opposing commands are independent of key repeats (15.175602ms)
+✔ both Shift keys share one hold and a shortcut suppresses descent through the last release (0.37688ms)
+✔ short Shift tap or early shortcut never descends, Num Lock determines keypad shortcuts (0.355087ms)
+✔ spawn is idempotent and zero propulsion inherits the moving Earth (10.705451ms)
+✔ the cockpit keeps pace with its orbital frame between fixed control steps (37.473448ms)
+✔ fixed-step held input is refresh independent and ignored during parking (50.323422ms)
+✔ retargeting, engagement near the Moon, orbital co-observation and manual release (30.48704ms)
+✔ camera and hull respect the tilted annular slab, its hole and sphere (1.63974ms)
+✔ an anchor uses frame-end centers through jitter and frames shorter than one physics step (38.51417ms)
+✔ moving obstacles protect the rendered hull even without an earned thrust step (1.587441ms)
+✔ parking accounts for a fast moving obstacle whose endpoints both miss the hull (0.426745ms)
+✔ invalid samples or pose do not inject stale deltas or propagate NaN (2.49876ms)
+✔ 30, 60 and 120 Hz agree over five seconds of flight near 1× and 4× moving bodies (85.718255ms)
+✔ round trip from the normal Earth spawn to the orbiting Moon and back using only thrust and yaw (11.235813ms)
+✔ a pilot near Jupiter or Saturn can match and observe their moving moons (38.776027ms)
+✔ a missing decorative texture never unlocks either route before the real boot signal (24.404831ms)
+✔ a late survey cannot replace the pilot selected during the wait (10.082169ms)
+✔ a revisit skips the shot and waits for a visible committed survey before remembering entry (3.590681ms)
+✔ the frozen cockpit is paintable before the 750ms shot ends (7.660456ms)
+✔ image-space crater, independent clock and portrait anchors survive resizing and large type (11.587446ms)
+✔ horizontal limb extent agrees with sampled tangents even with an off-axis center and shifted frustum (23.767697ms)
+✔ branch starts at the frozen pose, preserves shared texture and matches a live off-center lunar disc (33.497925ms)
+✔ slow-frame resolution and failed shaders restore the main render target and debug handler (18.58586ms)
+✔ seeded map, scale anchors, bilateral thickness and Pluto closure (33.662553ms)
+✔ actual shutter direction, not preset (0.241415ms)
+✔ asset checksums and original two-view fallback (67.546532ms)
+✔ common outer scale round trips and the seeded low-detail map is a prefix (11.434955ms)
+✔ logical outer body is registered independently of GLB and native loops (1.909709ms)
+✔ outer advice uses safe sun clearance for same-side, right-angle and opposing phases (1.026282ms)
+✔ inside departure really crosses boundary; already outside requires positive controlled advance (2.325528ms)
+✔ suspended route retains session, and only its own post-approach opposite photos complete it (1.648994ms)
+✔ outer speed selection limits commanded velocity but does not mutate position or velocity (87.898497ms)
+✔ brake overrides held input via the same bounded step and releases back to manual control (21.331012ms)
+✔ outer speed profile is stable across 30, 60 and 120 Hz render loops (78.209117ms)
+✔ signed closing speed, target-frame speed, stopping distance and warnings are finite (3.93414ms)
+✔ the highest profile still uses the existing swept protection of the target (0.562781ms)
+✔ Actual GLB mesh extents and markers match the stable educational world radius (34.221919ms)
+✔ Normal and capture paths stay asset-free and inactive world allocates no points (9.419827ms)
+✔ One world transform and radius throughout low/high loading, hysteresis and optical lock (26.205594ms)
+✔ Low asset failure activates high fallback and late obsolete results are disposed (7.29934ms)
+✔ First low-detail failure and high failure can be retried without duplicate requests (2.966567ms)
+✔ Repeated belt activation releases owned geometry, points and pooled instance buffers (49.371943ms)
+✔ the shared normalized port output preserves the signed axis mix and clamps malformed input (5.60684ms)
+✔ native: cockpit port values and the eight exterior plumes follow the same effective input (74.578237ms)
+✔ survey: cockpit port values and the eight exterior plumes follow the same effective input (15.88091ms)
+✔ asset requests follow publication and mode; the loaded equivalent replaces hull and nozzles atomically (115.430123ms)
+✔ late assets for another mode or disposed view never attach and late resources are released (9.367437ms)
+✔ an old pending near model cannot replace a newer selected far model (16.492745ms)
+✔ pod failure releases its completed exterior and preserves the old visual (12.32479ms)
+✔ optical animation follows successful shutter events, interruption and reduced motion (33.721202ms)
+✔ foreground has a fixed safe window and restores render settings on success and failure (10.399708ms)
+✔ sustained frame pressure downgrades near and pod materials once and disposes only obsolete data (14.420621ms)
+✔ 1. 계절의 길이: 화성은 봄이 가장 길고 가을이 가장 짧다 (21.189308ms)
+✔ 2. LMD 표의 열두 구간과 0.1솔 안에서 같다 (0.434717ms)
+✔ 3. 솔과 공전 각도는 서로 되돌아간다 (2.0166ms)
+✔ 4. 거리, 햇빛, 빠르기: NSSDC 값과 맞는다 (10.439588ms)
+✔ 5. 해가 수직으로 비추는 위도와 극야 (0.39046ms)
+✔ 6. 극관 모형: 늦겨울 55°, 여름에는 남는 극관 (0.301316ms)
+✔ 7. 극관 모형은 관측 사진의 가장자리와 2° 안에서 맞는다 (0.460947ms)
+✔ 8. Mars24 알고리즘: 계산 예와 ALPO 표 (0.220974ms)
+✔ 9. 오늘의 화성: 2026년 12월 5일 0시(한국 시각) (23.217235ms)
+✔ 10. 비행 장면의 기하: 북극이 −X로 기울면 +X에서 북반구 하지 (0.539155ms)
+✔ 11. 표본은 솔 하나로 정해지고 JSON을 거쳐도 같다 (0.718296ms)
+✔ overview and Adams presets fit their samples inside asymmetric desktop and mobile bounds (23.759525ms)
+✔ layout changes retain the dragged orbit direction and a sufficiently distant user zoom (10.42742ms)
+✔ a user overview zoom inside the conservative initial distance stays unchanged when its samples fit (2.663238ms)
+✔ the zoom bound keeps the eye outside Neptune throughout an orbit around an offset arc target (1.247317ms)
+✔ Neptune visual bands leave registry radii and sphere-only collision trajectories unchanged (120.2813ms)
+✔ Neptune body protection still stops sustained inward lift with its visual rings attached (76.410308ms)
+✔ PDS ring distances share one equatorial radius and Lassell meets Arago (21.536062ms)
+✔ equatorial world direction and ring longitude remain fixed through orbit and surface spin (89.234483ms)
+✔ one annular mesh closes its angular seam and uses one transparent depth-tested pass (27.82198ms)
+✔ distance coverage, back-face viewing and hidden states reuse the same resources (30.191593ms)
+✔ disposing the visual layer releases its resources once and restores the surface parent (41.907564ms)
+✔ shared-system reference stays independent of selecting Pluto or Charon at 1× and 4× (234.742152ms)
+✔ Charon observation follows tilted barycentric motion through pause, 4× and short frames (51.528725ms)
+✔ shared-center influence eases at its outer boundary and leaves the gap between bodies flyable (11.488135ms)
+✔ binary preserves separation, mass-weighted position and velocity at fixed and seeded times (19.807718ms)
+✔ all three velocity axes are true derivatives and are scaled exactly once (15.530058ms)
+✔ tidally locked +Z faces the companion and +Y follows the shared orbit normal (17.562383ms)
+✔ absolute samples retain buffers, seek deterministically and ignore invalid inputs (17.722574ms)
+✔ orbit helpers match sampled ellipses and accept reusable result vectors (1.039562ms)
+✔ 825-second sweep clears Neptune and every existing planet with physical protection margins (239.361734ms)
+✔ Pluto haze LOD, visibility and guide toggles leave physical state intact (53.146481ms)
+✔ Pluto solar orbit reuses the analytic tilted ellipse without duplicating its endpoint (12.622792ms)
+✔ New texture maps retain companion-facing orientation and material hooks restore on dispose (5.095056ms)
+✔ entry chooses the sun-relative ring point and places it in each unobstructed viewport (9.991851ms)
+✔ safe eye guard keeps dragging and zooming above the slab and outside the protected body (23.580986ms)
+✔ layout changes and orbital movement retain the chosen band angle and observer offset (7.801308ms)
+✔ distance follows the nearest ring band in three dimensions and orbit speed decreases outwards (1.427428ms)
+✔ nearby batches remain bounded, thin, opaque for solid depth and repeatable at a fixed scene time (228.255566ms)
+✔ camera moves and quality selection preserve shared particle identities and positions (215.865768ms)
+✔ actual alpha gaps reject particles and texture failure removes the shared base-ring mask (36.104107ms)
+✔ far zoom stays inactive, hidden views release mask, and reduced motion freezes own rotation (84.668206ms)
+✔ visible ring particles leave Saturn registry, hull protection and chase-camera contacts unchanged (342.270383ms)
+✔ the original Saturn body shell stops inward flight with the close-up layer attached (328.920923ms)
+✔ spatial coverage is continuous at the angular seam and zero outside its ring band (1.348139ms)
+✔ the actual alpha profile preserves empty texture bins and fails closed on unavailable pixels (21.733561ms)
+✔ ring shader keeps the original alpha cutoff before local attenuation and shares stable uniforms (19.700657ms)
+✔ settings validate strictly and muted/capture boot never creates a context (17.083357ms)
+✔ volume zero preserves enabled intent and explicit enabling restores only a zero volume (7.439963ms)
+✔ late unlock cannot undo mute, context is single, and notifications describe actual state (0.688621ms)
+✔ restore waits for an outstanding suspend before confirming a running context (7.0477ms)
+✔ a fresh gesture retries a pending browser resume and stale attempts cannot clear current sounds (1.467719ms)
+✔ cue slots stay at three, enforce cooldown/action identity, and reserve higher priority only after fading (0.986241ms)
+✔ effective thrust is input-driven, missing axes zero, holds one loop and reuses it through camera changes (32.04083ms)
+✔ solar reuses a running demo, follows copied intensity/progress and stops before a new run (1.145162ms)
+✔ reset/dispose stop all sources and queued cues without replay after restoration (0.953151ms)
+✔ controls pitch and bank toward their movement and release returns to neutral (110.015012ms)
+✔ hull and plasma lean together while the flight pose and chase horizon stay stable (20.838168ms)
+✔ attitude response is consistent at 30, 60 and 120 frames per second (36.238018ms)
+✔ view changes preserve the tilt and observation releases it without changing the target pose (4.217689ms)
+✔ manual and parked views never drag the hull along a moving target or free camera (49.074483ms)
+✔ explicit accompaniment is reflected once, including a pitched observation attitude (6.262882ms)
+✔ portrait chase views frame the craft and Saturn at distinct scales (4.464583ms)
+✔ cockpit zoom clamps field of view without translating eye, hull, or model (3.434986ms)
+✔ rapid view changes blend from the rendered hull-relative pose while cruising (3.875271ms)
+✔ an obstruction trims the camera arm without moving the ship (2.858022ms)
+✔ plasma follows effective control input and extinguishes on release and parking (3.562968ms)
+✔ sustained plasma reuses its meshes and reduced motion keeps the glow steady (11.06822ms)
+✔ seeded regions retain their local anchors and exact endpoints over time (6.688876ms)
+✔ solar time respects pause and animation while hidden effects keep their phase (1.548693ms)
+✔ flare runs a smooth four-second sequence and can restart, replace, stop and seek (1.594192ms)
+✔ equal simulated times produce the same demo state across frame rates (3.09396ms)
+✔ accepted demo restarts have distinct IDs even while scene time is paused (0.356709ms)
+✔ solar layers follow visibility and options without reallocating scene objects (72.618793ms)
+✔ an ended demo and a hidden solar disk do not keep an otherwise static observer rendering (15.347222ms)
+✔ the rendered prominence curves use the shared solar-local footpoints (14.659511ms)
+✔ one instanced marker draw carries independent world endpoints and CSS sizing (5.547371ms)
+✔ atlas stays lazy and concurrent loads share one request and one mask owner (2.53208ms)
+✔ failed masks preserve fallback and late callbacks cannot revive disposed scan resources (0.802544ms)
+✔ RGBA atlas has transparent padded tiles with core, trail and edge alpha masks (36.898978ms)
+✔ scan starts disabled and its clock advances independently of application playback flags (1.981687ms)
+✔ fade reverses continuously and disabled scans preserve phase (0.493306ms)
+✔ reduced motion and fixed captures complete transitions without starting motion automatically (0.314606ms)
+✔ cell addressing uses floor and equal descriptors survive cell rebuilds and time seeks (1.15709ms)
+✔ visible samples move only outward between resets and fade at both reset endpoints (0.240303ms)
+✔ same total scan time produces matching samples at supported frame rates (0.554429ms)
+✔ Parker model has fixed planar radius, trailing handedness and increasing tangent angle (0.265272ms)
+✔ batched Parker segments are reproducible and respect both quality budgets (8.122656ms)
+✔ overview arrows are radial at staggered radii with no link to field-line tangents (0.439155ms)
+✔ density remains bounded and carries the same angular pattern outwards through time (1.666481ms)
+✔ tail style clips history at the current lifetime and the inner Sun boundary (0.395489ms)
+✔ distance and fixed seeds control tail visibility continuously inside the mobile size budget (1.808114ms)
+✔ overview particle descriptors share stable IDs, coordinates and groups between quality tiers (2.1356ms)
+✔ overview samples seek deterministically, move outward within a lifetime and hide at wrap boundaries (3.997246ms)
+✔ new appearance channels preserve the existing golden world sample and choose stable colors (4.986642ms)
+✔ rare long streaks retain world history while wide zoom and distant chase reduce their appearance (0.245482ms)
+✔ scan lazily allocates bounded depth-tested batches and disappears without draw calls (30.431496ms)
+✔ portrait view finds radial arrows toward and away from the Sun at both quality budgets (19.356446ms)
+✔ fixed-phase particle identities stay in world coordinates across rotation, cells and tiers (14.695517ms)
+✔ lower quality applies its arrow limit immediately and reuses resources through repeated modes (31.154829ms)
+✔ reduced motion updates visible slots immediately and disposal releases each resource once (5.085492ms)
+✔ standard-quality moving-camera fades never borrow inactive desktop arrow slots (90.095726ms)
+✔ overview particles move radially with the shared clock and keep phase through field toggles (3.826717ms)
+✔ motion transitions keep flight and overview mutually exclusive within the two-draw budget (44.515597ms)
+✔ flight streak cohorts stay inside instance budgets and retain seeded palettes across zoom (6.478429ms)
+✔ filled flight arrows honor CSS spacing, projected size and blocked HUD regions (6.496635ms)
+ℹ tests 234
+ℹ suites 0
+ℹ pass 234
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3657.322407
+
+ RUN  v5.1.2 /workspace/scratch/116415fb50fd/mars-work
+
+
+ Test Files  19 passed (19)
+      Tests  170 passed (170)
+   Start at  07:31:51
+   Duration  1.33s (tests 35%, import 35%, transform 26%, worker 5%)
+
+    Isolate  19 workers spawned · ~279ms startup each (spawn + environment, per file)
+             at least ~383ms faster with isolate: false — reuses workers across files instead of one per file
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> three-scene@0.0.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> three-scene@0.0.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 185 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/silkscreen-latin-700-normal-CSE2nhgM.woff2    7.52 kB
+dist/assets/silkscreen-latin-400-normal-CtPo2yA5.woff2    8.40 kB
+dist/index.html                                          11.44 kB │ gzip:   3.50 kB
+dist/assets/ui-extras-DXzi6rJK.css                        1.72 kB │ gzip:   0.73 kB
+dist/assets/kuiper-native-ui-yuTzs87g.css                 2.69 kB │ gzip:   0.94 kB
+dist/assets/MarsSunsetPanel-B2e9T5Lu.css                  7.78 kB │ gzip:   2.17 kB
+dist/assets/IoVolcanoPanel-D36NsWSQ.css                   9.57 kB │ gzip:   2.46 kB
+dist/assets/MoonPhasesPanel-Bp5yXBez.css                 10.26 kB │ gzip:   2.45 kB
+dist/assets/TitanRainPanel-BYt1G6Fg.css                  10.48 kB │ gzip:   2.72 kB
+dist/assets/MarsSeasonsPanel-BQjhCOcB.css                11.08 kB │ gzip:   2.59 kB
+dist/assets/dialog-Dp5rPOXz.css                          11.49 kB │ gzip:   2.85 kB
+dist/assets/JupiterMagneticPanel-CWh2D5ss.css            11.54 kB │ gzip:   2.99 kB
+dist/assets/index-CFGZE07D.css                           21.67 kB │ gzip:   5.82 kB
+dist/assets/ExplorationScreen-DC6pfkHR.css               47.26 kB │ gzip:  10.22 kB
+dist/assets/app-DbdbrNIB.css                             55.06 kB │ gzip:  10.88 kB
+dist/assets/mount-RUDbGc4d.js                             1.11 kB │ gzip:   0.60 kB
+dist/assets/preload-helper-PPVm8Dsz.js                    1.23 kB │ gzip:   0.71 kB
+dist/assets/index-SVlVX-1V.js                             1.61 kB │ gzip:   0.88 kB
+dist/assets/kuiper-native-capture-CWv9U8W5.js             3.94 kB │ gzip:   2.15 kB
+dist/assets/kuiper-render-B00erEUP.js                     5.72 kB │ gzip:   2.71 kB
+dist/assets/kuiper-native-ui-DaiZ2bso.js                  6.07 kB │ gzip:   2.56 kB
+dist/assets/lunar-surveyor-CNkMxN8F.js                   13.05 kB │ gzip:   5.53 kB
+dist/assets/MarsSeasonsPanel-BUWuJH0m.js                 15.14 kB │ gzip:   5.60 kB
+dist/assets/MoonPhasesPanel-DfeIXY9N.js                  15.36 kB │ gzip:   5.15 kB
+dist/assets/catalog-mHMwkZR0.js                          27.57 kB │ gzip:  10.78 kB
+dist/assets/MarsSunsetPanel-Ds0sAomf.js                  30.28 kB │ gzip:  12.28 kB
+dist/assets/journal-Gqc0n_KO.js                          31.81 kB │ gzip:  13.05 kB
+dist/assets/IoVolcanoPanel-DGMpN6h5.js                   38.50 kB │ gzip:  15.22 kB
+dist/assets/JupiterMagneticPanel-470rt8tl.js             44.07 kB │ gzip:  16.21 kB
+dist/assets/dialog-DP_NAoat.js                           55.63 kB │ gzip:  18.58 kB
+dist/assets/TitanRainPanel-DAl81QWR.js                   55.90 kB │ gzip:  20.87 kB
+dist/assets/flightAdapter-BObgyd1h.js                    83.26 kB │ gzip:  30.07 kB
+dist/assets/app-CxiWf_ed.js                             372.48 kB │ gzip: 129.98 kB
+dist/assets/ExplorationScreen-DZ02JHSA.js               430.17 kB │ gzip: 137.41 kB
+dist/assets/ui-extras-DFys8Rhl.js                       674.85 kB │ gzip: 180.95 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.83s

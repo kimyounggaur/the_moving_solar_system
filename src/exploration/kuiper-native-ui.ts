@@ -13,6 +13,7 @@ type Snapshot = {
   completed: boolean;
   persistent?: boolean;
   sessionId: string | null;
+  travelMode?: 'direct' | 'warp';
 };
 type CaptureResult = { observation: Observation | null; reason: string };
 type Callbacks = {
@@ -115,7 +116,7 @@ export function createKuiperNativeUI(callbacks: Callbacks) {
     shutter.hidden = !opened || !cockpit;
     shutter.disabled = busy || !snapshot?.eligible || !evidence;
     journal.disabled = busy;
-    write(journal, '일지 · 이번 비행 ' + (snapshot?.progress ?? 0) + '/2');
+    write(journal, (snapshot?.travelMode === 'warp' ? '일지 · 워프 후 관측 ' : '일지 · 이번 비행 ') + (snapshot?.progress ?? 0) + '/2');
     const status = notice || (snapshot?.completed
       ? snapshot.persistent === false ? '이번 탭에서 완료 · 저장 재시도' : '이번 비행 완료'
       : opened && cockpit
@@ -195,7 +196,7 @@ export function createKuiperNativeUI(callbacks: Callbacks) {
       photoUrl = URL.createObjectURL(pending.photo!);
       image.src = photoUrl;
       image.alt = '아로코스 ' + viewName(pending);
-      caption.textContent = viewName(pending) + ' · 직접 비행 · 교육용 근접 확대 모형';
+      caption.textContent = viewName(pending) + (pending.measurement.arrokoth?.travelMode === 'warp' ? ' · 워프 후 직접 비행 · 교육용 근접 확대 모형' : ' · 직접 비행 · 교육용 근접 확대 모형');
       previewStatus.textContent = '사진을 확인한 후 일지에 저장하세요.';
       notice = '';
       busy = false;

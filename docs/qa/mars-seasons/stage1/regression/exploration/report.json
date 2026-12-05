@@ -1,0 +1,263 @@
+{
+  "date": "2026-12-05T07:35:05.324Z",
+  "url": "http://127.0.0.1:4195",
+  "browser": "153.0.8010.0",
+  "results": {
+    "assets": {
+      "durationMs": 1786,
+      "outcome": {
+        "models": 31,
+        "previews": 31,
+        "files": [
+          {
+            "id": "optical_camera",
+            "bytes": 962740,
+            "previewBytes": 40114
+          },
+          {
+            "id": "thermal_imager",
+            "bytes": 770772,
+            "previewBytes": 55360
+          },
+          {
+            "id": "radar_altimeter",
+            "bytes": 1246904,
+            "previewBytes": 62374
+          },
+          {
+            "id": "spectrometer",
+            "bytes": 1214528,
+            "previewBytes": 47416
+          },
+          {
+            "id": "magnetometer",
+            "bytes": 975036,
+            "previewBytes": 28672
+          },
+          {
+            "id": "particle_detector",
+            "bytes": 1526012,
+            "previewBytes": 48852
+          },
+          {
+            "id": "gravity_explorer",
+            "bytes": 805924,
+            "previewBytes": 51428
+          },
+          {
+            "id": "gravity_drop_rig",
+            "bytes": 814156,
+            "previewBytes": 43780
+          },
+          {
+            "id": "gravity_test_mass",
+            "bytes": 186756,
+            "previewBytes": 22436
+          },
+          {
+            "id": "observation_reticle",
+            "bytes": 80332,
+            "previewBytes": 22670
+          },
+          {
+            "id": "radar_echo_visual",
+            "bytes": 428172,
+            "previewBytes": 42090
+          },
+          {
+            "id": "lunar_crater",
+            "bytes": 2117520,
+            "previewBytes": 23818
+          },
+          {
+            "id": "venus_radar_terrain",
+            "bytes": 817420,
+            "previewBytes": 28554
+          },
+          {
+            "id": "io_hotspot_terrain",
+            "bytes": 1535180,
+            "previewBytes": 24426
+          },
+          {
+            "id": "europa_ice_cutaway",
+            "bytes": 1269664,
+            "previewBytes": 24578
+          },
+          {
+            "id": "enceladus_south_pole",
+            "bytes": 2206760,
+            "previewBytes": 20926
+          },
+          {
+            "id": "earth_magnetosphere",
+            "bytes": 932596,
+            "previewBytes": 78542
+          },
+          {
+            "id": "jupiter_magnetic_environment",
+            "bytes": 1201132,
+            "previewBytes": 72090
+          },
+          {
+            "id": "solar_wind_flow",
+            "bytes": 339172,
+            "previewBytes": 60382
+          },
+          {
+            "id": "europa_hypothesis_plume",
+            "bytes": 114296,
+            "previewBytes": 45816
+          },
+          {
+            "id": "enceladus_plume",
+            "bytes": 525464,
+            "previewBytes": 76306
+          },
+          {
+            "id": "solar_channel_comparison",
+            "bytes": 1971252,
+            "previewBytes": 52432
+          },
+          {
+            "id": "jupiter_optical_globe",
+            "bytes": 826800,
+            "previewBytes": 24788
+          },
+          {
+            "id": "io_globe",
+            "bytes": 1045324,
+            "previewBytes": 41472
+          },
+          {
+            "id": "europa_globe",
+            "bytes": 1018704,
+            "previewBytes": 19226
+          },
+          {
+            "id": "enceladus_globe",
+            "bytes": 1084428,
+            "previewBytes": 27540
+          },
+          {
+            "id": "saturn_ring_scene",
+            "bytes": 932280,
+            "previewBytes": 54230
+          },
+          {
+            "id": "neptune_ring_scene",
+            "bytes": 738960,
+            "previewBytes": 41138
+          },
+          {
+            "id": "water_ice_chunk",
+            "bytes": 38584,
+            "previewBytes": 15160
+          },
+          {
+            "id": "rocky_fragment",
+            "bytes": 37716,
+            "previewBytes": 17748
+          },
+          {
+            "id": "fine_dust_cluster",
+            "bytes": 267480,
+            "previewBytes": 41846
+          }
+        ]
+      }
+    },
+    "mission": {
+      "durationMs": 28058,
+      "outcome": {
+        "instruments": 7,
+        "records": 13,
+        "conclusions": [
+          "gravity",
+          "ice",
+          "io",
+          "magnetosphere",
+          "rings"
+        ],
+        "sourcesAtCapture": true,
+        "spectrumInterpretation": true,
+        "particleSamples": 30,
+        "persistenceAfterReload": true
+      }
+    },
+    "controls": {
+      "durationMs": 26920,
+      "outcome": {
+        "directIntroEntry": true,
+        "keyboard": "1–4 / I / R / P / Escape / Shift+4",
+        "cancellation": true,
+        "duplicateSavePrevented": true,
+        "gasGiantRadarRestricted": true,
+        "originalBefore": [
+          "earth",
+          2
+        ],
+        "originalAfter": [
+          "earth",
+          2
+        ],
+        "originalInputRestored": true
+      }
+    },
+    "mobile": {
+      "durationMs": 28141,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "actionsVisible": true,
+          "cameraButtonsVisible": true,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "actionsVisible": true,
+          "cameraButtonsVisible": true,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "actionsVisible": true,
+          "cameraButtonsVisible": true,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    "storage": {
+      "durationMs": 6218,
+      "outcome": {
+        "sessionFallback": true,
+        "retryAction": true,
+        "metadataOnlyAction": true
+      }
+    }
+  },
+  "failures": {
+    "hypothesis": "AssertionError [ERR_ASSERTION]: Replay duration 10930\n    at Object.hypothesis (file:///workspace/scratch/116415fb50fd/mars-work/scripts/exploration-browser-qa.mjs:361:10)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/exploration-browser-qa.mjs:648:21",
+    "webgl": "AssertionError [ERR_ASSERTION]: Real hypothesis duration 11019\n    at Object.webgl (file:///workspace/scratch/116415fb50fd/mars-work/scripts/exploration-browser-qa.mjs:460:10)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/exploration-browser-qa.mjs:648:21"
+  },
+  "errors": [
+    {
+      "section": "hypothesis",
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    {
+      "section": "webgl",
+      "pageErrors": [],
+      "failedResponses": []
+    }
+  ],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

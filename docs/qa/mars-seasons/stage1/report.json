@@ -1,0 +1,2989 @@
+{
+  "commit": "851acccb578292fce40798fe8322e4e3f3a67205",
+  "date": "2026-12-05T07:31:21.332Z",
+  "browser": "153.0.8010.0",
+  "url": "http://127.0.0.1:4194",
+  "timezone": "Asia/Seoul",
+  "fixedDate": "2026-12-05T00:00:00+09:00",
+  "deviceScaleFactor": 1,
+  "results": {
+    "MS-A-01": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "entry": "Native Mars → exploration → lesson-mars-seasons"
+          }
+        }
+      ]
+    },
+    "MS-A-02": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "focus": "lesson-mars-seasons",
+            "drawsBefore": 1466,
+            "drawsAfter": 1504,
+            "recommendation": "mars-sunset-panel"
+          }
+        }
+      ]
+    },
+    "MS-A-03": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "entry": "mars-seasons-enter",
+            "focus": "mars-seasons-enter",
+            "sunsetAvailable": true
+          }
+        }
+      ]
+    },
+    "MS-A-04": {
+      "pass": true,
+      "viewport": [
+        [
+          390,
+          844
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "MS-A-05": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "firstMs": 7556,
+            "secondMs": 2129,
+            "ariaLiveDuringReplay": "off",
+            "stops": [
+              151.1,
+              193.4
+            ]
+          }
+        }
+      ]
+    },
+    "MS-A-06": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "pausedSol": 12.6,
+            "stableAfterPause": true
+          }
+        }
+      ]
+    },
+    "MS-A-07": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "end": 668.6,
+            "toEndMs": 7696,
+            "restartSol": 151.1,
+            "restartMs": 7569
+          }
+        }
+      ]
+    },
+    "MS-A-08": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "sequence": [
+              {
+                "key": "ArrowRight",
+                "sol": 64.6
+              },
+              {
+                "key": "PageUp",
+                "sol": 94.6
+              },
+              {
+                "key": "End",
+                "sol": 668.6
+              },
+              {
+                "key": "Home",
+                "sol": 0
+              }
+            ],
+            "flightDrawsBefore": 741,
+            "flightInputIsolated": true
+          }
+        }
+      ]
+    },
+    "MS-A-09": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "before": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "after": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "193.4",
+              "ls": "90.0398",
+              "season": "north-summer",
+              "north": "80.0000",
+              "south": "55.0000",
+              "subsolar": "25.1900",
+              "distance": "247871198.1615",
+              "today": "193.4",
+              "playing": "false",
+              "records": "0"
+            },
+            "today": "오늘 화성은 북반구의 여름이에요. 2027년 10월 17일에 가을이 시작돼요."
+          }
+        }
+      ]
+    },
+    "MS-A-10": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": [
+            {
+              "scene": "spring-equinox",
+              "north": 1,
+              "south": 0,
+              "delta": 0,
+              "measured": 0
+            },
+            {
+              "scene": "aphelion",
+              "north": 1,
+              "south": 1,
+              "delta": 23.731,
+              "measured": 23.73099675937435
+            },
+            {
+              "scene": "summer-solstice",
+              "north": 0,
+              "south": 1,
+              "delta": 25.19,
+              "measured": 25.189993486338064
+            },
+            {
+              "scene": "autumn-equinox",
+              "north": 0,
+              "south": 1,
+              "delta": -0.0005,
+              "measured": -0.00054729816166239
+            },
+            {
+              "scene": "perihelion",
+              "north": 1,
+              "south": 1,
+              "delta": -23.7313,
+              "measured": -23.731286764323134
+            },
+            {
+              "scene": "winter-solstice",
+              "north": 1,
+              "south": 0,
+              "delta": -25.19,
+              "measured": -25.189984967774897
+            }
+          ]
+        }
+      ]
+    },
+    "MS-A-11": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "dots": 23,
+            "preservedSol": 63.6,
+            "replay": {
+              "startSol": 0.2,
+              "endSol": 3.4
+            }
+          }
+        }
+      ]
+    },
+    "MS-A-12": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "r": 73.50497622796206,
+            "sol": "63.6"
+          }
+        }
+      ]
+    },
+    "MS-A-13": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "records": 1,
+            "duplicateRejected": true,
+            "title": "화성의 계절 · 193.4솔째 북반구 여름"
+          }
+        }
+      ]
+    },
+    "MS-A-14": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "insufficientPairRejected": true,
+            "recordCount": 3,
+            "picked": [
+              "화성 · 화성의 계절 · 193.4솔째 북반구 여름광학 카메라 · 2026. 12. 5. 오전 12:00:00",
+              "화성 · 화성의 계절 · 514.7솔째 북반구 겨울광학 카메라 · 2026. 12. 5. 오전 12:00:00"
+            ],
+            "cards": [
+              "솔북반구 춘분에서 193.4솔째계절북반구 여름 · 남반구 겨울해가 수직으로 비추는 곳북위 25.2°북극관 끝북위 80.0° · 남는 극관남극관 끝남위 55.0°태양까지2억 4,787만 km교육용 타원 궤도 모형 · 극관 끝은 학습용 근사",
+              "솔북반구 춘분에서 514.7솔째계절북반구 겨울 · 남반구 여름해가 수직으로 비추는 곳남위 25.2°북극관 끝북위 55.0°남극관 끝남위 85.0° · 남는 극관태양까지2억 762만 km교육용 타원 궤도 모형 · 극관 끝은 학습용 근사"
+            ]
+          }
+        }
+      ]
+    },
+    "MS-A-15": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "outcomes": [
+              {
+                "answer": 0,
+                "completed": false
+              },
+              {
+                "answer": 2,
+                "completed": false
+              },
+              {
+                "answer": 1,
+                "completed": true
+              }
+            ],
+            "completedAfterReload": true
+          }
+        }
+      ]
+    },
+    "MS-A-16": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "fromOutside": true,
+            "fromInside": {
+              "beforeSol": "193.4",
+              "afterSol": "193.4",
+              "beforeView": "earth",
+              "afterView": "earth"
+            }
+          }
+        }
+      ]
+    },
+    "MS-A-17": {
+      "pass": true,
+      "viewport": [
+        [
+          390,
+          844
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                390,
+                844
+              ],
+              "pageWidth": 390,
+              "panelWidth": 390,
+              "panelClientWidth": 390,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 258.515625,
+                  "y": 10,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 330
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 336,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 380
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 10,
+                  "y": 64,
+                  "width": 119.328125,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 129.328125
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 135.328125,
+                  "y": 64,
+                  "width": 119.328125,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 254.65625
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 260.65625,
+                  "y": 64,
+                  "width": 119.34375,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 380
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 318.109375,
+                  "y": 120,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 164,
+                  "right": 374
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 80,
+                  "y": 676.921875,
+                  "width": 248,
+                  "height": 44,
+                  "bottom": 720.921875,
+                  "right": 328
+                },
+                {
+                  "id": "mars-seasons-play",
+                  "x": 336,
+                  "y": 676.921875,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 720.921875,
+                  "right": 380
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 12,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 70
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 76,
+                  "y": 727.921875,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 149.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 155.125,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 213.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 219.125,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 277.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 283.125,
+                  "y": 727.921875,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 380.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 386.171875,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 444.171875
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 10,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 98.75
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 103.75,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 192.5
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 197.5,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 286.25
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 291.25,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 380
+                }
+              ],
+              "orbit": {
+                "x": 46,
+                "y": 221,
+                "width": 298,
+                "height": 298,
+                "bottom": 519,
+                "right": 344
+              },
+              "slider": {
+                "x": 80,
+                "y": 676.921875,
+                "width": 248,
+                "height": 44,
+                "bottom": 720.921875,
+                "right": 328
+              }
+            },
+            "shots": [
+              "390x844-caps.png",
+              "390x844-length.png",
+              "390x844-earth.png"
+            ],
+            "reduced": false
+          }
+        },
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "reduced": true,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                390,
+                844
+              ],
+              "pageWidth": 390,
+              "panelWidth": 390,
+              "panelClientWidth": 390,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 258.515625,
+                  "y": 10,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 330
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 336,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 380
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 10,
+                  "y": 64,
+                  "width": 119.328125,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 129.328125
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 135.328125,
+                  "y": 64,
+                  "width": 119.328125,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 254.65625
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 260.65625,
+                  "y": 64,
+                  "width": 119.34375,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 380
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 318.109375,
+                  "y": 120,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 164,
+                  "right": 374
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 80,
+                  "y": 676.921875,
+                  "width": 220.515625,
+                  "height": 44,
+                  "bottom": 720.921875,
+                  "right": 300.515625
+                },
+                {
+                  "id": "mars-seasons-next",
+                  "x": 308.515625,
+                  "y": 676.921875,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 720.921875,
+                  "right": 380
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 12,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 70
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 76,
+                  "y": 727.921875,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 149.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 155.125,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 213.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 219.125,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 277.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 283.125,
+                  "y": 727.921875,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 380.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 386.171875,
+                  "y": 727.921875,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 771.921875,
+                  "right": 444.171875
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 10,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 98.75
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 103.75,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 192.5
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 197.5,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 286.25
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 291.25,
+                  "y": 779.921875,
+                  "width": 88.75,
+                  "height": 56.078125,
+                  "bottom": 836,
+                  "right": 380
+                }
+              ],
+              "orbit": {
+                "x": 46,
+                "y": 221,
+                "width": 298,
+                "height": 298,
+                "bottom": 519,
+                "right": 344
+              },
+              "slider": {
+                "x": 80,
+                "y": 676.921875,
+                "width": 220.515625,
+                "height": 44,
+                "bottom": 720.921875,
+                "right": 300.515625
+              }
+            },
+            "shots": [
+              "390x844-caps-reduced.png",
+              "390x844-length-reduced.png",
+              "390x844-earth-reduced.png"
+            ],
+            "reduced": true,
+            "nextSequence": [
+              514.7,
+              668.6,
+              0
+            ]
+          }
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                320,
+                568
+              ],
+              "pageWidth": 320,
+              "panelWidth": 320,
+              "panelClientWidth": 320,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 200.515625,
+                  "y": 8,
+                  "width": 65.484375,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 266
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 270,
+                  "y": 8,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 314
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 6,
+                  "y": 60,
+                  "width": 98.65625,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 104.65625
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 110.65625,
+                  "y": 60,
+                  "width": 98.671875,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 209.328125
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 215.328125,
+                  "y": 60,
+                  "width": 98.65625,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 313.984375
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 254.109375,
+                  "y": 111,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 155,
+                  "right": 310
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 8,
+                  "y": 716.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 760.28125,
+                  "right": 157.5
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 162.5,
+                  "y": 716.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 760.28125,
+                  "right": 312
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 8,
+                  "y": 765.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 809.28125,
+                  "right": 157.5
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 162.5,
+                  "y": 765.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 809.28125,
+                  "right": 312
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 67,
+                  "y": 465,
+                  "width": 198,
+                  "height": 44,
+                  "bottom": 509,
+                  "right": 265
+                },
+                {
+                  "id": "mars-seasons-play",
+                  "x": 270,
+                  "y": 465,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 509,
+                  "right": 314
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 8,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 66
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 72,
+                  "y": 516,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 145.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 151.125,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 209.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 215.125,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 273.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 279.125,
+                  "y": 516,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 376.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 382.171875,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 440.171875
+                }
+              ],
+              "orbit": {
+                "x": 41,
+                "y": 199.46875,
+                "width": 238,
+                "height": 238,
+                "bottom": 437.46875,
+                "right": 279
+              },
+              "slider": {
+                "x": 67,
+                "y": 465,
+                "width": 198,
+                "height": 44,
+                "bottom": 509,
+                "right": 265
+              }
+            },
+            "shots": [
+              "320x568-caps.png",
+              "320x568-length.png",
+              "320x568-earth.png"
+            ],
+            "reduced": false
+          }
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "reduced": true,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                320,
+                568
+              ],
+              "pageWidth": 320,
+              "panelWidth": 320,
+              "panelClientWidth": 320,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 200.515625,
+                  "y": 8,
+                  "width": 65.484375,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 266
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 270,
+                  "y": 8,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 314
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 6,
+                  "y": 60,
+                  "width": 98.65625,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 104.65625
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 110.65625,
+                  "y": 60,
+                  "width": 98.671875,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 209.328125
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 215.328125,
+                  "y": 60,
+                  "width": 98.65625,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 313.984375
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 254.109375,
+                  "y": 111,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 155,
+                  "right": 310
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 8,
+                  "y": 716.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 760.28125,
+                  "right": 157.5
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 162.5,
+                  "y": 716.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 760.28125,
+                  "right": 312
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 8,
+                  "y": 765.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 809.28125,
+                  "right": 157.5
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 162.5,
+                  "y": 765.28125,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 809.28125,
+                  "right": 312
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 67,
+                  "y": 465,
+                  "width": 170.515625,
+                  "height": 44,
+                  "bottom": 509,
+                  "right": 237.515625
+                },
+                {
+                  "id": "mars-seasons-next",
+                  "x": 242.515625,
+                  "y": 465,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 509,
+                  "right": 314
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 8,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 66
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 72,
+                  "y": 516,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 145.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 151.125,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 209.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 215.125,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 273.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 279.125,
+                  "y": 516,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 376.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 382.171875,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 440.171875
+                }
+              ],
+              "orbit": {
+                "x": 41,
+                "y": 199.46875,
+                "width": 238,
+                "height": 238,
+                "bottom": 437.46875,
+                "right": 279
+              },
+              "slider": {
+                "x": 67,
+                "y": 465,
+                "width": 170.515625,
+                "height": 44,
+                "bottom": 509,
+                "right": 237.515625
+              }
+            },
+            "shots": [
+              "320x568-caps-reduced.png",
+              "320x568-length-reduced.png",
+              "320x568-earth-reduced.png"
+            ],
+            "reduced": true,
+            "nextSequence": [
+              514.7,
+              668.6,
+              0
+            ]
+          }
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                844,
+                390
+              ],
+              "pageWidth": 844,
+              "panelWidth": 844,
+              "panelClientWidth": 844,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 296.515625,
+                  "y": 5,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 368
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 376,
+                  "y": 5,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 420
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 424,
+                  "y": 5,
+                  "width": 133.65625,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 557.65625
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 563.65625,
+                  "y": 5,
+                  "width": 133.671875,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 697.328125
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 703.328125,
+                  "y": 5,
+                  "width": 133.671875,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 837
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 775.109375,
+                  "y": 61,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 105,
+                  "right": 831
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 333,
+                  "y": 242,
+                  "width": 455,
+                  "height": 44,
+                  "bottom": 286,
+                  "right": 788
+                },
+                {
+                  "id": "mars-seasons-play",
+                  "x": 793,
+                  "y": 242,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 286,
+                  "right": 837
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 268,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 326
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 332,
+                  "y": 291,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 405.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 411.125,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 469.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 475.125,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 533.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 539.125,
+                  "y": 291,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 636.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 642.171875,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 700.171875
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 266,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 405
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 410,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 549
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 554,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 693
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 698,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 837
+                }
+              ],
+              "orbit": {
+                "x": 8,
+                "y": 80.3125,
+                "width": 248,
+                "height": 248,
+                "bottom": 328.3125,
+                "right": 256
+              },
+              "slider": {
+                "x": 333,
+                "y": 242,
+                "width": 455,
+                "height": 44,
+                "bottom": 286,
+                "right": 788
+              }
+            },
+            "shots": [
+              "844x390-caps.png",
+              "844x390-length.png",
+              "844x390-earth.png"
+            ],
+            "reduced": false
+          }
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "reduced": true,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                844,
+                390
+              ],
+              "pageWidth": 844,
+              "panelWidth": 844,
+              "panelClientWidth": 844,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 296.515625,
+                  "y": 5,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 368
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 376,
+                  "y": 5,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 420
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 424,
+                  "y": 5,
+                  "width": 133.65625,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 557.65625
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 563.65625,
+                  "y": 5,
+                  "width": 133.671875,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 697.328125
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 703.328125,
+                  "y": 5,
+                  "width": 133.671875,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 837
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 775.109375,
+                  "y": 61,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 105,
+                  "right": 831
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 333,
+                  "y": 242,
+                  "width": 427.515625,
+                  "height": 44,
+                  "bottom": 286,
+                  "right": 760.515625
+                },
+                {
+                  "id": "mars-seasons-next",
+                  "x": 765.515625,
+                  "y": 242,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 286,
+                  "right": 837
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 268,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 326
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 332,
+                  "y": 291,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 405.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 411.125,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 469.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 475.125,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 533.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 539.125,
+                  "y": 291,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 636.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 642.171875,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 700.171875
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 266,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 405
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 410,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 549
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 554,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 693
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 698,
+                  "y": 341,
+                  "width": 139,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 837
+                }
+              ],
+              "orbit": {
+                "x": 8,
+                "y": 80.3125,
+                "width": 248,
+                "height": 248,
+                "bottom": 328.3125,
+                "right": 256
+              },
+              "slider": {
+                "x": 333,
+                "y": 242,
+                "width": 427.515625,
+                "height": 44,
+                "bottom": 286,
+                "right": 760.515625
+              }
+            },
+            "shots": [
+              "844x390-caps-reduced.png",
+              "844x390-length-reduced.png",
+              "844x390-earth-reduced.png"
+            ],
+            "reduced": true,
+            "nextSequence": [
+              514.7,
+              668.6,
+              0
+            ]
+          }
+        },
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                1440,
+                900
+              ],
+              "pageWidth": 1440,
+              "panelWidth": 1440,
+              "panelClientWidth": 1440,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 592.515625,
+                  "y": 10,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 664
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 672,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 716
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 724,
+                  "y": 10,
+                  "width": 154.65625,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 878.65625
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 884.65625,
+                  "y": 10,
+                  "width": 154.671875,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 1039.328125
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 1045.328125,
+                  "y": 10,
+                  "width": 154.671875,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 1200
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 1138.109375,
+                  "y": 77,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 121,
+                  "right": 1194
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 742,
+                  "y": 745,
+                  "width": 406,
+                  "height": 44,
+                  "bottom": 789,
+                  "right": 1148
+                },
+                {
+                  "id": "mars-seasons-play",
+                  "x": 1156,
+                  "y": 745,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 789,
+                  "right": 1200
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 674,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 732
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 738,
+                  "y": 796,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 811.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 817.125,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 875.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 881.125,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 939.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 945.125,
+                  "y": 796,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 1042.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 1048.171875,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 1106.171875
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 672,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 800.25
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 805.25,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 933.5
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 938.5,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 1066.75
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 1071.75,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 1200
+                }
+              ],
+              "orbit": {
+                "x": 241,
+                "y": 264.15625,
+                "width": 418,
+                "height": 418,
+                "bottom": 682.15625,
+                "right": 659
+              },
+              "slider": {
+                "x": 742,
+                "y": 745,
+                "width": 406,
+                "height": 44,
+                "bottom": 789,
+                "right": 1148
+              }
+            },
+            "shots": [
+              "1440x900-caps.png",
+              "1440x900-length.png",
+              "1440x900-earth.png"
+            ],
+            "reduced": false
+          }
+        },
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": true,
+          "pass": true,
+          "detail": {
+            "layout": {
+              "viewport": [
+                1440,
+                900
+              ],
+              "pageWidth": 1440,
+              "panelWidth": 1440,
+              "panelClientWidth": 1440,
+              "controls": [
+                {
+                  "id": "mars-seasons-explain",
+                  "x": 592.515625,
+                  "y": 10,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 664
+                },
+                {
+                  "id": "mars-seasons-close",
+                  "x": 672,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 716
+                },
+                {
+                  "id": "mars-seasons-view-caps",
+                  "x": 724,
+                  "y": 10,
+                  "width": 154.65625,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 878.65625
+                },
+                {
+                  "id": "mars-seasons-view-length",
+                  "x": 884.65625,
+                  "y": 10,
+                  "width": 154.671875,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 1039.328125
+                },
+                {
+                  "id": "mars-seasons-view-earth",
+                  "x": 1045.328125,
+                  "y": 10,
+                  "width": 154.671875,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 1200
+                },
+                {
+                  "id": "mars-seasons-today-go",
+                  "x": 1138.109375,
+                  "y": 77,
+                  "width": 55.890625,
+                  "height": 44,
+                  "bottom": 121,
+                  "right": 1194
+                },
+                {
+                  "id": "mars-seasons-sol",
+                  "x": 742,
+                  "y": 745,
+                  "width": 378.515625,
+                  "height": 44,
+                  "bottom": 789,
+                  "right": 1120.515625
+                },
+                {
+                  "id": "mars-seasons-next",
+                  "x": 1128.515625,
+                  "y": 745,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 789,
+                  "right": 1200
+                },
+                {
+                  "id": "mars-seasons-step-spring-equinox",
+                  "x": 674,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 732
+                },
+                {
+                  "id": "mars-seasons-step-aphelion",
+                  "x": 738,
+                  "y": 796,
+                  "width": 73.125,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 811.125
+                },
+                {
+                  "id": "mars-seasons-step-summer-solstice",
+                  "x": 817.125,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 875.125
+                },
+                {
+                  "id": "mars-seasons-step-autumn-equinox",
+                  "x": 881.125,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 939.125
+                },
+                {
+                  "id": "mars-seasons-step-perihelion",
+                  "x": 945.125,
+                  "y": 796,
+                  "width": 97.046875,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 1042.171875
+                },
+                {
+                  "id": "mars-seasons-step-winter-solstice",
+                  "x": 1048.171875,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 1106.171875
+                },
+                {
+                  "id": "mars-seasons-record",
+                  "x": 672,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 800.25
+                },
+                {
+                  "id": "mars-seasons-mission",
+                  "x": 805.25,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 933.5
+                },
+                {
+                  "id": "mars-seasons-open-journal",
+                  "x": 938.5,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 1066.75
+                },
+                {
+                  "id": "mars-seasons-exit",
+                  "x": 1071.75,
+                  "y": 848,
+                  "width": 128.25,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 1200
+                }
+              ],
+              "orbit": {
+                "x": 241,
+                "y": 264.15625,
+                "width": 418,
+                "height": 418,
+                "bottom": 682.15625,
+                "right": 659
+              },
+              "slider": {
+                "x": 742,
+                "y": 745,
+                "width": 378.515625,
+                "height": 44,
+                "bottom": 789,
+                "right": 1120.515625
+              }
+            },
+            "shots": [
+              "1440x900-caps-reduced.png",
+              "1440x900-length-reduced.png",
+              "1440x900-earth-reduced.png"
+            ],
+            "reduced": true,
+            "nextSequence": [
+              514.7,
+              668.6,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL (Chromium SwiftShader); physical devices, Safari and real screen-reader speech are not confirmed.",
+    "Replay uses true elapsed performance.now() and production animation frames; fixed Date is for the today calculation only.",
+    "The status live-region attribute is observed during replay. The test does not synthesize actual screen-reader output.",
+    "The IndexedDB test reads private contexts. Writes and all application state changes go through the actual UI."
+  ],
+  "workingTreeDirty": true,
+  "sourceBuildNote": "The report started from W01 HEAD with W10–W13 changes in the working tree. A later panel-only live announcement improvement was committed after the first build; the initial report preserves this initial run and is not attributed to a later commit.",
+  "exitCode": 0,
+  "casesPassed": 17,
+  "viewportExecutions": 27
+}

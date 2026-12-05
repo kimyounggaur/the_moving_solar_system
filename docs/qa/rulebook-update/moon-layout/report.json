@@ -1,0 +1,871 @@
+{
+  "commit": "663c00fccc275a6cfba1f3026e62dc208ced964b",
+  "date": "2026-12-05T09:42:54.304Z",
+  "browser": "153.0.8010.0",
+  "url": "http://127.0.0.1:4204",
+  "results": {
+    "EM-A-16": {
+      "pass": true,
+      "viewport": [
+        [
+          390,
+          844
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "result": {
+            "layout": {
+              "viewport": [
+                390,
+                844
+              ],
+              "pageWidth": 390,
+              "controls": [
+                {
+                  "id": "moon-phases-explain",
+                  "x": 208.515625,
+                  "y": 10,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 280
+                },
+                {
+                  "id": "moon-phases-rulebook-open",
+                  "x": 286,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 330
+                },
+                {
+                  "id": "moon-phases-close",
+                  "x": 336,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 380
+                },
+                {
+                  "id": "moon-phases-view-shape",
+                  "x": 10,
+                  "y": 64,
+                  "width": 119.328125,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 129.328125
+                },
+                {
+                  "id": "moon-phases-view-sky",
+                  "x": 135.328125,
+                  "y": 64,
+                  "width": 119.328125,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 254.65625
+                },
+                {
+                  "id": "moon-phases-view-face",
+                  "x": 260.65625,
+                  "y": 64,
+                  "width": 119.34375,
+                  "height": 44,
+                  "bottom": 108,
+                  "right": 380
+                },
+                {
+                  "id": "moon-phases-shadow",
+                  "x": 170,
+                  "y": 589.84375,
+                  "width": 210,
+                  "height": 44,
+                  "bottom": 633.84375,
+                  "right": 380
+                },
+                {
+                  "id": "moon-phases-day",
+                  "x": 80,
+                  "y": 689,
+                  "width": 248,
+                  "height": 44,
+                  "bottom": 733,
+                  "right": 328
+                },
+                {
+                  "id": "moon-phases-play",
+                  "x": 336,
+                  "y": 689,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 733,
+                  "right": 380
+                },
+                {
+                  "id": "moon-phases-step-new",
+                  "x": 12,
+                  "y": 740,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 784,
+                  "right": 70
+                },
+                {
+                  "id": "moon-phases-step-waxing-crescent",
+                  "x": 76,
+                  "y": 740,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 784,
+                  "right": 134
+                },
+                {
+                  "id": "moon-phases-step-first-quarter",
+                  "x": 140,
+                  "y": 740,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 784,
+                  "right": 198
+                },
+                {
+                  "id": "moon-phases-step-full",
+                  "x": 204,
+                  "y": 740,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 784,
+                  "right": 262
+                },
+                {
+                  "id": "moon-phases-step-last-quarter",
+                  "x": 268,
+                  "y": 740,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 784,
+                  "right": 326
+                },
+                {
+                  "id": "moon-phases-step-waning-crescent",
+                  "x": 332,
+                  "y": 740,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 784,
+                  "right": 390
+                },
+                {
+                  "id": "moon-phases-record",
+                  "x": 10,
+                  "y": 792,
+                  "width": 88.75,
+                  "height": 44,
+                  "bottom": 836,
+                  "right": 98.75
+                },
+                {
+                  "id": "moon-phases-mission",
+                  "x": 103.75,
+                  "y": 792,
+                  "width": 88.75,
+                  "height": 44,
+                  "bottom": 836,
+                  "right": 192.5
+                },
+                {
+                  "id": "moon-phases-open-journal",
+                  "x": 197.5,
+                  "y": 792,
+                  "width": 88.75,
+                  "height": 44,
+                  "bottom": 836,
+                  "right": 286.25
+                },
+                {
+                  "id": "moon-phases-exit",
+                  "x": 291.25,
+                  "y": 792,
+                  "width": 88.75,
+                  "height": 44,
+                  "bottom": 836,
+                  "right": 380
+                }
+              ],
+              "orbit": {
+                "x": 45,
+                "y": 163,
+                "width": 300,
+                "height": 300,
+                "bottom": 463,
+                "right": 345
+              },
+              "slider": {
+                "x": 80,
+                "y": 689,
+                "width": 248,
+                "height": 44,
+                "bottom": 733,
+                "right": 328
+              }
+            },
+            "lit": "0.5018",
+            "disc": "M 0 -48 A 48 48 0 0 1 0 48 A 0.1771008028119761 48 0 0 1 0 -48 Z"
+          }
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "result": {
+            "layout": {
+              "viewport": [
+                320,
+                568
+              ],
+              "pageWidth": 320,
+              "controls": [
+                {
+                  "id": "moon-phases-explain",
+                  "x": 152.515625,
+                  "y": 8,
+                  "width": 65.484375,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 218
+                },
+                {
+                  "id": "moon-phases-rulebook-open",
+                  "x": 222,
+                  "y": 8,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 266
+                },
+                {
+                  "id": "moon-phases-close",
+                  "x": 270,
+                  "y": 8,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 52,
+                  "right": 314
+                },
+                {
+                  "id": "moon-phases-view-shape",
+                  "x": 6,
+                  "y": 60,
+                  "width": 98.65625,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 104.65625
+                },
+                {
+                  "id": "moon-phases-view-sky",
+                  "x": 110.65625,
+                  "y": 60,
+                  "width": 98.671875,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 209.328125
+                },
+                {
+                  "id": "moon-phases-view-face",
+                  "x": 215.328125,
+                  "y": 60,
+                  "width": 98.65625,
+                  "height": 44,
+                  "bottom": 104,
+                  "right": 313.984375
+                },
+                {
+                  "id": "moon-phases-shadow",
+                  "x": 132,
+                  "y": 510.65625,
+                  "width": 182,
+                  "height": 44,
+                  "bottom": 554.65625,
+                  "right": 314
+                },
+                {
+                  "id": "moon-phases-record",
+                  "x": 8,
+                  "y": 598.484375,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 642.484375,
+                  "right": 157.5
+                },
+                {
+                  "id": "moon-phases-mission",
+                  "x": 162.5,
+                  "y": 598.484375,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 642.484375,
+                  "right": 312
+                },
+                {
+                  "id": "moon-phases-open-journal",
+                  "x": 8,
+                  "y": 647.484375,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 691.484375,
+                  "right": 157.5
+                },
+                {
+                  "id": "moon-phases-exit",
+                  "x": 162.5,
+                  "y": 647.484375,
+                  "width": 149.5,
+                  "height": 44,
+                  "bottom": 691.484375,
+                  "right": 312
+                },
+                {
+                  "id": "moon-phases-day",
+                  "x": 67,
+                  "y": 465,
+                  "width": 198,
+                  "height": 44,
+                  "bottom": 509,
+                  "right": 265
+                },
+                {
+                  "id": "moon-phases-play",
+                  "x": 270,
+                  "y": 465,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 509,
+                  "right": 314
+                },
+                {
+                  "id": "moon-phases-step-new",
+                  "x": 8,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 66
+                },
+                {
+                  "id": "moon-phases-step-waxing-crescent",
+                  "x": 72,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 130
+                },
+                {
+                  "id": "moon-phases-step-first-quarter",
+                  "x": 136,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 194
+                },
+                {
+                  "id": "moon-phases-step-full",
+                  "x": 200,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 258
+                },
+                {
+                  "id": "moon-phases-step-last-quarter",
+                  "x": 264,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 322
+                },
+                {
+                  "id": "moon-phases-step-waning-crescent",
+                  "x": 328,
+                  "y": 516,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 560,
+                  "right": 386
+                }
+              ],
+              "orbit": {
+                "x": 40,
+                "y": 149.375,
+                "width": 240,
+                "height": 240,
+                "bottom": 389.375,
+                "right": 280
+              },
+              "slider": {
+                "x": 67,
+                "y": 465,
+                "width": 198,
+                "height": 44,
+                "bottom": 509,
+                "right": 265
+              }
+            },
+            "lit": "0.5018",
+            "disc": "M 0 -48 A 48 48 0 0 1 0 48 A 0.1771008028119761 48 0 0 1 0 -48 Z"
+          }
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "result": {
+            "layout": {
+              "viewport": [
+                844,
+                390
+              ],
+              "pageWidth": 844,
+              "controls": [
+                {
+                  "id": "moon-phases-explain",
+                  "x": 244.515625,
+                  "y": 5,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 316
+                },
+                {
+                  "id": "moon-phases-rulebook-open",
+                  "x": 324,
+                  "y": 5,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 368
+                },
+                {
+                  "id": "moon-phases-close",
+                  "x": 376,
+                  "y": 5,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 420
+                },
+                {
+                  "id": "moon-phases-view-shape",
+                  "x": 424,
+                  "y": 5,
+                  "width": 133.65625,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 557.65625
+                },
+                {
+                  "id": "moon-phases-view-sky",
+                  "x": 563.65625,
+                  "y": 5,
+                  "width": 133.671875,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 697.328125
+                },
+                {
+                  "id": "moon-phases-view-face",
+                  "x": 703.328125,
+                  "y": 5,
+                  "width": 133.671875,
+                  "height": 44,
+                  "bottom": 49,
+                  "right": 837
+                },
+                {
+                  "id": "moon-phases-shadow",
+                  "x": 394,
+                  "y": 171.984375,
+                  "width": 443,
+                  "height": 44,
+                  "bottom": 215.984375,
+                  "right": 837
+                },
+                {
+                  "id": "moon-phases-day",
+                  "x": 335,
+                  "y": 242,
+                  "width": 453,
+                  "height": 44,
+                  "bottom": 286,
+                  "right": 788
+                },
+                {
+                  "id": "moon-phases-play",
+                  "x": 793,
+                  "y": 242,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 286,
+                  "right": 837
+                },
+                {
+                  "id": "moon-phases-step-new",
+                  "x": 270,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 328
+                },
+                {
+                  "id": "moon-phases-step-waxing-crescent",
+                  "x": 334,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 392
+                },
+                {
+                  "id": "moon-phases-step-first-quarter",
+                  "x": 398,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 456
+                },
+                {
+                  "id": "moon-phases-step-full",
+                  "x": 462,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 520
+                },
+                {
+                  "id": "moon-phases-step-last-quarter",
+                  "x": 526,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 584
+                },
+                {
+                  "id": "moon-phases-step-waning-crescent",
+                  "x": 590,
+                  "y": 291,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 335,
+                  "right": 648
+                },
+                {
+                  "id": "moon-phases-record",
+                  "x": 268,
+                  "y": 341,
+                  "width": 138.5,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 406.5
+                },
+                {
+                  "id": "moon-phases-mission",
+                  "x": 411.5,
+                  "y": 341,
+                  "width": 138.5,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 550
+                },
+                {
+                  "id": "moon-phases-open-journal",
+                  "x": 555,
+                  "y": 341,
+                  "width": 138.5,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 693.5
+                },
+                {
+                  "id": "moon-phases-exit",
+                  "x": 698.5,
+                  "y": 341,
+                  "width": 138.5,
+                  "height": 44,
+                  "bottom": 385,
+                  "right": 837
+                }
+              ],
+              "orbit": {
+                "x": 8,
+                "y": 85.953125,
+                "width": 250,
+                "height": 250,
+                "bottom": 335.953125,
+                "right": 258
+              },
+              "slider": {
+                "x": 335,
+                "y": 242,
+                "width": 453,
+                "height": 44,
+                "bottom": 286,
+                "right": 788
+              }
+            },
+            "lit": "0.5018",
+            "disc": "M 0 -48 A 48 48 0 0 1 0 48 A 0.1771008028119761 48 0 0 1 0 -48 Z"
+          }
+        },
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "result": {
+            "layout": {
+              "viewport": [
+                1440,
+                900
+              ],
+              "pageWidth": 1440,
+              "controls": [
+                {
+                  "id": "moon-phases-explain",
+                  "x": 540.515625,
+                  "y": 10,
+                  "width": 71.484375,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 612
+                },
+                {
+                  "id": "moon-phases-rulebook-open",
+                  "x": 620,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 664
+                },
+                {
+                  "id": "moon-phases-close",
+                  "x": 672,
+                  "y": 10,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 716
+                },
+                {
+                  "id": "moon-phases-view-shape",
+                  "x": 724,
+                  "y": 10,
+                  "width": 154.65625,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 878.65625
+                },
+                {
+                  "id": "moon-phases-view-sky",
+                  "x": 884.65625,
+                  "y": 10,
+                  "width": 154.671875,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 1039.328125
+                },
+                {
+                  "id": "moon-phases-view-face",
+                  "x": 1045.328125,
+                  "y": 10,
+                  "width": 154.671875,
+                  "height": 44,
+                  "bottom": 54,
+                  "right": 1200
+                },
+                {
+                  "id": "moon-phases-shadow",
+                  "x": 904,
+                  "y": 216.53125,
+                  "width": 296,
+                  "height": 44,
+                  "bottom": 260.53125,
+                  "right": 1200
+                },
+                {
+                  "id": "moon-phases-day",
+                  "x": 744,
+                  "y": 745,
+                  "width": 404,
+                  "height": 44,
+                  "bottom": 789,
+                  "right": 1148
+                },
+                {
+                  "id": "moon-phases-play",
+                  "x": 1156,
+                  "y": 745,
+                  "width": 44,
+                  "height": 44,
+                  "bottom": 789,
+                  "right": 1200
+                },
+                {
+                  "id": "moon-phases-step-new",
+                  "x": 676,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 734
+                },
+                {
+                  "id": "moon-phases-step-waxing-crescent",
+                  "x": 740,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 798
+                },
+                {
+                  "id": "moon-phases-step-first-quarter",
+                  "x": 804,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 862
+                },
+                {
+                  "id": "moon-phases-step-full",
+                  "x": 868,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 926
+                },
+                {
+                  "id": "moon-phases-step-last-quarter",
+                  "x": 932,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 990
+                },
+                {
+                  "id": "moon-phases-step-waning-crescent",
+                  "x": 996,
+                  "y": 796,
+                  "width": 58,
+                  "height": 44,
+                  "bottom": 840,
+                  "right": 1054
+                },
+                {
+                  "id": "moon-phases-record",
+                  "x": 674,
+                  "y": 848,
+                  "width": 127.75,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 801.75
+                },
+                {
+                  "id": "moon-phases-mission",
+                  "x": 806.75,
+                  "y": 848,
+                  "width": 127.75,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 934.5
+                },
+                {
+                  "id": "moon-phases-open-journal",
+                  "x": 939.5,
+                  "y": 848,
+                  "width": 127.75,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 1067.25
+                },
+                {
+                  "id": "moon-phases-exit",
+                  "x": 1072.25,
+                  "y": 848,
+                  "width": 127.75,
+                  "height": 44,
+                  "bottom": 892,
+                  "right": 1200
+                }
+              ],
+              "orbit": {
+                "x": 241,
+                "y": 262.453125,
+                "width": 420,
+                "height": 420,
+                "bottom": 682.453125,
+                "right": 661
+              },
+              "slider": {
+                "x": 744,
+                "y": 745,
+                "width": 404,
+                "height": 44,
+                "bottom": 789,
+                "right": 1148
+              }
+            },
+            "lit": "0.5018",
+            "disc": "M 0 -48 A 48 48 0 0 1 0 48 A 0.1771008028119761 48 0 0 1 0 -48 Z"
+          }
+        },
+        {
+          "reduced": {
+            "nextVisible": true,
+            "day": 14.8
+          },
+          "fallback": {
+            "lit": "0.5018",
+            "disc": "M 0 -48 A 48 48 0 0 1 0 48 A 0.1771008028119761 48 0 0 1 0 -48 Z"
+          }
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "SwiftShader software WebGL; viewport and touch input emulated. Actual phones, Safari, hardware GPU, screen reader and students are not measured.",
+    "Replay is measured using performance.now() in page on the real click and passive transition observer, not accelerated clocks.",
+    "IndexedDB reads are private test-context read-only; all writes go through actual UI."
+  ]
+}

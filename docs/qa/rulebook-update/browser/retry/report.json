@@ -1,0 +1,168 @@
+{
+  "url": "http://127.0.0.1:4203",
+  "browser": "153.0.8010.0",
+  "results": {
+    "zoom": {
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "fit": {
+            "x": 0,
+            "y": 89.59375,
+            "width": 320,
+            "height": 416.21875,
+            "scrollWidth": 320,
+            "scrollHeight": 416,
+            "clientWidth": 320,
+            "clientHeight": 416,
+            "img": [
+              12,
+              208.90625,
+              295.984375,
+              177.59375
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 0,
+            "y": 89.59375,
+            "width": 320,
+            "height": 416.21875,
+            "scrollWidth": 1224,
+            "scrollHeight": 744,
+            "clientWidth": 320,
+            "clientHeight": 416,
+            "img": [
+              12,
+              101.59375,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "fit": {
+            "x": 0,
+            "y": 57,
+            "width": 844,
+            "height": 297.40625,
+            "scrollWidth": 844,
+            "scrollHeight": 297,
+            "clientWidth": 844,
+            "clientHeight": 297,
+            "img": [
+              194.15625,
+              69,
+              455.671875,
+              273.40625
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 0,
+            "y": 57,
+            "width": 844,
+            "height": 297.40625,
+            "scrollWidth": 1224,
+            "scrollHeight": 744,
+            "clientWidth": 844,
+            "clientHeight": 297,
+            "img": [
+              12,
+              69,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "fit": {
+            "x": 21,
+            "y": 86,
+            "width": 1238,
+            "height": 569.40625,
+            "scrollWidth": 1238,
+            "scrollHeight": 569,
+            "clientWidth": 1238,
+            "clientHeight": 569,
+            "img": [
+              185.5,
+              98,
+              909,
+              545.40625
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 21,
+            "y": 86,
+            "width": 1238,
+            "height": 569.40625,
+            "scrollWidth": 1238,
+            "scrollHeight": 744,
+            "clientWidth": 1238,
+            "clientHeight": 569,
+            "img": [
+              33,
+              98,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        }
+      ],
+      "pageErrors": []
+    },
+    "kuiper-native-entry": {
+      "chapter": "kuiper-navigation",
+      "sessionId": "71748fe1-4f62-4e6c-a6b2-258d1e4c99e1",
+      "warpArrived": true,
+      "historyUnchanged": true,
+      "focusRestored": true,
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "sourceCommit": "663c00fccc275a6cfba1f3026e62dc208ced964b",
+  "workingTreeDirty": true,
+  "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c",
+  "casesPassed": 2,
+  "casesFailed": 0,
+  "exitCode": 0,
+  "sourceBuildNote": "Combined Mars/Kuiper/manual-flight source plus uncommitted rulebook update; initial build before native arrival deep-link improvement."
+}

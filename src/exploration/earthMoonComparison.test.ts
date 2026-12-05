@@ -81,7 +81,7 @@ describe('Moon phases classroom evidence',()=>{
     const saved=(await listObservations()).filter(r=>pair.some(x=>r.id===x.id));
     expect(saved).toHaveLength(2);
     expect(saved[0].photo).toBeUndefined();
-    expect(saved[0].sourceCatalogVersion).toBe('2026-12-05.v4');
+    expect(saved[0].sourceCatalogVersion).toBe('2026-12-05.v5');
     expect(saved[0].sourcesAtCapture?.map(card=>card.id)).toEqual([...MOON_PHASES_SOURCE_IDS]);
     expect(missionEvidence('moon-phases',saved).ok).toBe(true);
     const conclusion={id:'moon-phases' as const,recordIds:saved.map(r=>r.id),answer:1,explanation:'달은 언제나 해 쪽 절반이 밝다.',completed:true,updatedAt:'2026-12-05T00:00:00Z'};

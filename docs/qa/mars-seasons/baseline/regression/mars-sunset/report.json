@@ -1,0 +1,591 @@
+{
+  "date": "2026-12-05T07:28:23.549Z",
+  "url": "http://127.0.0.1:4196",
+  "browser": "153.0.8010.0",
+  "results": {
+    "mobile": {
+      "durationMs": 23546,
+      "outcome": [
+        {
+          "width": 320,
+          "height": 568,
+          "layout": {
+            "stacked": true,
+            "vw": 201,
+            "vh": 134
+          },
+          "photoSize": 476271,
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "rects": {
+            "panelWidth": 320,
+            "panelScrollWidth": 320,
+            "scene": {
+              "x": 6,
+              "y": 181.125,
+              "width": 203,
+              "height": 244.59375,
+              "top": 181.125,
+              "right": 209,
+              "bottom": 425.71875,
+              "left": 6
+            },
+            "rail": {
+              "x": 214,
+              "y": 181.125,
+              "width": 100,
+              "height": 380.875,
+              "top": 181.125,
+              "right": 314,
+              "bottom": 562,
+              "left": 214
+            },
+            "points": [
+              {
+                "x": 65.765625,
+                "y": 227.0625,
+                "width": 44,
+                "height": 44,
+                "top": 227.0625,
+                "right": 109.765625,
+                "bottom": 271.0625,
+                "left": 65.765625
+              },
+              {
+                "x": 119.640625,
+                "y": 226.953125,
+                "width": 44,
+                "height": 44,
+                "top": 226.953125,
+                "right": 163.640625,
+                "bottom": 270.953125,
+                "left": 119.640625
+              },
+              {
+                "x": 65.765625,
+                "y": 363.0625,
+                "width": 44,
+                "height": 44,
+                "top": 363.0625,
+                "right": 109.765625,
+                "bottom": 407.0625,
+                "left": 65.765625
+              },
+              {
+                "x": 119.640625,
+                "y": 362.953125,
+                "width": 44,
+                "height": 44,
+                "top": 362.953125,
+                "right": 163.640625,
+                "bottom": 406.953125,
+                "left": 119.640625
+              }
+            ],
+            "windowWidth": 320,
+            "documentScrollWidth": 320
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "layout": {
+            "stacked": true,
+            "vw": 258,
+            "vh": 288
+          },
+          "photoSize": 476271,
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "rects": {
+            "panelWidth": 390,
+            "panelScrollWidth": 390,
+            "scene": {
+              "x": 6,
+              "y": 181.125,
+              "width": 259.609375,
+              "height": 565.640625,
+              "top": 181.125,
+              "right": 265.609375,
+              "bottom": 746.765625,
+              "left": 6
+            },
+            "rail": {
+              "x": 270.609375,
+              "y": 181.125,
+              "width": 113.390625,
+              "height": 656.875,
+              "top": 181.125,
+              "right": 384,
+              "bottom": 838,
+              "left": 270.609375
+            },
+            "points": [
+              {
+                "x": 88.671875,
+                "y": 304.046875,
+                "width": 44,
+                "height": 44,
+                "top": 304.046875,
+                "right": 132.671875,
+                "bottom": 348.046875,
+                "left": 88.671875
+              },
+              {
+                "x": 157.828125,
+                "y": 303.921875,
+                "width": 44,
+                "height": 44,
+                "top": 303.921875,
+                "right": 201.828125,
+                "bottom": 347.921875,
+                "left": 157.828125
+              },
+              {
+                "x": 88.671875,
+                "y": 594.046875,
+                "width": 44,
+                "height": 44,
+                "top": 594.046875,
+                "right": 132.671875,
+                "bottom": 638.046875,
+                "left": 88.671875
+              },
+              {
+                "x": 157.828125,
+                "y": 593.921875,
+                "width": 44,
+                "height": 44,
+                "top": 593.921875,
+                "right": 201.828125,
+                "bottom": 637.921875,
+                "left": 157.828125
+              }
+            ],
+            "windowWidth": 390,
+            "documentScrollWidth": 390
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "layout": {
+            "stacked": false,
+            "vw": 344,
+            "vh": 189
+          },
+          "photoSize": 476271,
+          "samples": {
+            "near": {
+              "azimuthOffsetDeg": 3,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  151,
+                  177,
+                  194
+                ],
+                "colorName": "옅은 청회색"
+              },
+              "earth": {
+                "srgb8": [
+                  231,
+                  162,
+                  96
+                ],
+                "colorName": "주황색"
+              }
+            },
+            "far": {
+              "azimuthOffsetDeg": 22,
+              "altitudeDeg": 2.5,
+              "mars": {
+                "srgb8": [
+                  190,
+                  154,
+                  116
+                ],
+                "colorName": "황갈색"
+              },
+              "earth": {
+                "srgb8": [
+                  196,
+                  162,
+                  131
+                ],
+                "colorName": "황갈색"
+              }
+            }
+          },
+          "rects": {
+            "panelWidth": 844,
+            "panelScrollWidth": 844,
+            "scene": {
+              "x": 7,
+              "y": 115.9375,
+              "width": 693,
+              "height": 176.484375,
+              "top": 115.9375,
+              "right": 700,
+              "bottom": 292.421875,
+              "left": 7
+            },
+            "rail": {
+              "x": 705,
+              "y": 115.9375,
+              "width": 132,
+              "height": 269.0625,
+              "top": 115.9375,
+              "right": 837,
+              "bottom": 385,
+              "left": 705
+            },
+            "points": [
+              {
+                "x": 124.234375,
+                "y": 189.34375,
+                "width": 44,
+                "height": 44,
+                "top": 189.34375,
+                "right": 168.234375,
+                "bottom": 233.34375,
+                "left": 124.234375
+              },
+              {
+                "x": 216.4375,
+                "y": 189.15625,
+                "width": 44,
+                "height": 44,
+                "top": 189.15625,
+                "right": 260.4375,
+                "bottom": 233.15625,
+                "left": 216.4375
+              },
+              {
+                "x": 470.234375,
+                "y": 189.34375,
+                "width": 44,
+                "height": 44,
+                "top": 189.34375,
+                "right": 514.234375,
+                "bottom": 233.34375,
+                "left": 470.234375
+              },
+              {
+                "x": 562.4375,
+                "y": 189.15625,
+                "width": 44,
+                "height": 44,
+                "top": 189.15625,
+                "right": 606.4375,
+                "bottom": 233.15625,
+                "left": 562.4375
+              }
+            ],
+            "windowWidth": 844,
+            "documentScrollWidth": 844
+          }
+        }
+      ]
+    },
+    "keyboard": {
+      "durationMs": 5794,
+      "outcome": {
+        "keyboardComplete": true,
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.499999999999993,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.499999999999993,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        }
+      }
+    },
+    "context-loss": {
+      "durationMs": 19776,
+      "outcome": {
+        "photoSize": 431129,
+        "viewKind": "fixed",
+        "samples": {
+          "near": {
+            "azimuthOffsetDeg": 3,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                151,
+                177,
+                194
+              ],
+              "colorName": "옅은 청회색"
+            },
+            "earth": {
+              "srgb8": [
+                231,
+                162,
+                96
+              ],
+              "colorName": "주황색"
+            }
+          },
+          "far": {
+            "azimuthOffsetDeg": 22,
+            "altitudeDeg": 2.5,
+            "mars": {
+              "srgb8": [
+                190,
+                154,
+                116
+              ],
+              "colorName": "황갈색"
+            },
+            "earth": {
+              "srgb8": [
+                196,
+                162,
+                131
+              ],
+              "colorName": "황갈색"
+            }
+          }
+        },
+        "retained": true
+      }
+    },
+    "lifecycle": {
+      "durationMs": 43074,
+      "outcome": {
+        "cycles": 20,
+        "connectedBefore": [
+          {
+            "className": "",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 23,
+              "Framebuffer": 5,
+              "Program": 15,
+              "Buffer": 132,
+              "VertexArray": 36
+            }
+          },
+          {
+            "className": "exploration-canvas",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 12,
+              "Framebuffer": 5,
+              "Buffer": 107,
+              "Program": 9,
+              "VertexArray": 45
+            }
+          }
+        ],
+        "connectedAfter": [
+          {
+            "className": "",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 23,
+              "Framebuffer": 5,
+              "Program": 15,
+              "Buffer": 132,
+              "VertexArray": 36
+            }
+          },
+          {
+            "className": "exploration-canvas",
+            "connected": true,
+            "lost": false,
+            "resources": {
+              "Texture": 12,
+              "Framebuffer": 5,
+              "Buffer": 107,
+              "Program": 9,
+              "VertexArray": 45
+            }
+          }
+        ],
+        "detachedContexts": 20,
+        "restored": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "earthLesson": true
+      }
+    },
+    "motion": {
+      "durationMs": 21047,
+      "outcome": {
+        "manualPause": true,
+        "comparePause": true,
+        "replay": true,
+        "autoStop": true,
+        "visibilityPause": true,
+        "pausedTime": 0.02083116666666663,
+        "stationaryRatio": 1,
+        "playbackRatio": 0.6492248062015504,
+        "restoredRatio": 1
+      }
+    }
+  },
+  "failures": {
+    "webgl": {
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('journal-dialog').getByTestId('journal-record-088c7e3f-af77-42c3-a90b-a33616f88c32')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-testid=\"journal-record-088c7e3f-af77-42c3-a90b-a33616f88c32\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at showRecord (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:344:61)\n    at async Object.webgl (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:445:3)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:707:21",
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    "fallback": {
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('journal-dialog').getByTestId('journal-record-0393047c-abe7-4572-98a5-168a0a6b8ea4')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-testid=\"journal-record-0393047c-abe7-4572-98a5-168a0a6b8ea4\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at showRecord (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:344:61)\n    at async Object.fallback (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:482:3)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:707:21",
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    "storage": {
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('journal-dialog').locator('[data-testid^=journal-record-]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-testid=\"journal-record-06e61ef3-8bff-49b2-89dd-ddd9326e4975\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at Object.storage (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:550:23)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:707:21",
+      "pageErrors": [],
+      "failedResponses": []
+    },
+    "photo-failure": {
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('journal-dialog').getByTestId('journal-record-326fabcd-eb07-42a6-931e-c5fd2b5bb818')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-testid=\"journal-record-326fabcd-eb07-42a6-931e-c5fd2b5bb818\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at showRecord (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:344:61)\n    at async Object.photoFailure (/workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:560:3)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-sunset-browser-qa.mjs:707:21",
+      "pageErrors": [],
+      "failedResponses": []
+    }
+  },
+  "limitations": [
+    "Software WebGL2 via SwiftShader. Mobile sizes and touch are emulated; physical GPU, Safari, and screen reader are not measured."
+  ]
+}

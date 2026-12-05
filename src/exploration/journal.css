@@ -105,17 +105,21 @@
 .discovery-journal button { overflow-wrap: anywhere; touch-action: manipulation; }
 .discovery-journal .journal-detail, .discovery-journal .journal-mission { min-width: 0; }
 .discovery-journal .journal-detail > *, .discovery-journal .journal-mission > * { min-width: 0; }
-.discovery-journal .journal-moon-phase {
+.discovery-journal .journal-moon-phase,
+.discovery-journal .journal-mars-season {
   display:grid; gap:.3rem; min-width:0; margin:.55rem 0;
   padding:.55rem; background:#081720; border-radius:.4rem;
 }
-.discovery-journal .journal-moon-phase svg {
+.discovery-journal .journal-moon-phase svg,
+.discovery-journal .journal-mars-season svg {
   width:100%; max-width:120px; aspect-ratio:1; margin:auto; display:block;
 }
-.discovery-journal .journal-moon-phase .journal-values {
+.discovery-journal .journal-moon-phase .journal-values,
+.discovery-journal .journal-mars-season .journal-values {
   grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:.35rem .5rem;
 }
-.discovery-journal .journal-moon-phase .journal-values dd {
+.discovery-journal .journal-moon-phase .journal-values dd,
+.discovery-journal .journal-mars-season .journal-values dd {
   text-align:right; font-variant-numeric:tabular-nums;
 }
 .discovery-journal .journal-moon-phase-hidden { text-align:center; }

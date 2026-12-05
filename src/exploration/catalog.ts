@@ -1,5 +1,6 @@
 import type { Body, Feature, InstrumentId, Settings, SourceCard, Vec3 } from './types';
 import { earthMagneticSite } from './earthMagnetic';
+import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 
 const source = (id:string,title:string,provider:string,url:string,description:string,kind:SourceCard['kind']='public_observation',observedAt?:string):SourceCard => ({id,title,provider,url,description,kind,observedAt});
 
@@ -38,6 +39,11 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('moon-phases-nasa','달의 모양 변화','NASA','https://science.nasa.gov/moon/moon-phases/','달의 모양이 약 29.5일마다 되풀이되는 까닭과 모양별로 뜨고 지는 때를 설명하는 자료. 수업의 그림은 원 궤도 모형이다.','public_observation'),
   source('nssdc-moon','달 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html','달의 공전 주기, 거리, 궤도 기울기를 담은 자료표. 모형의 상수로 쓴다.','physical_calculation'),
   source('noaa-lunar-day','달의 하루와 뜨는 시각','NOAA','https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html','달이 하늘의 같은 자리에 다시 오는 데 24시간 50분이 걸리는 까닭을 설명하는 자료.','public_observation'),
+  source('nssdc-mars','화성 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html',MARS_SEASONS_TEXT.sourceNssdcMars,'physical_calculation'),
+  source('mars-seasons-lmd','화성의 공전 각도와 계절','LMD (Laboratoire de Météorologie Dynamique)','https://www-mars.lmd.jussieu.fr/mars/time/solar_longitude.html',MARS_SEASONS_TEXT.sourceMarsSeasonsLmd,'physical_calculation'),
+  source('mars-co2-cycle','화성의 이산화탄소 순환','NASA Ames','https://www.nasa.gov/mcmc-carbon-dioxide-cycle/',MARS_SEASONS_TEXT.sourceMarsCo2Cycle,'public_observation'),
+  source('mars-north-cap-hubble','허블이 찍은 북극관의 봄','NASA / 허블 우주 망원경','https://science.nasa.gov/photojournal/seasonal-changes-in-mars-north-polar-ice-cap/',MARS_SEASONS_TEXT.sourceMarsNorthCapHubble,'public_observation','1996-10-08~1997-03-30'),
+  source('mars24-algorithm','Mars24 화성 시각 계산법','NASA GISS','https://www.giss.nasa.gov/tools/mars24/help/algorithm.html',MARS_SEASONS_TEXT.sourceMars24Algorithm,'physical_calculation'),
   source('mercury-facts','수성의 낮과 밤','NASA','https://science.nasa.gov/mercury/','수성은 낮과 밤의 온도 차가 크다. 교육용 열화상은 상대 신호만 표시한다.'),
   source('neptune-facts','해왕성의 고리','NASA','https://science.nasa.gov/neptune/','해왕성의 희미한 고리와 고리 아크를 설명하는 자료.'),
   source('mars-sunset-curiosity','큐리오시티가 촬영한 게일 분화구 일몰','NASA / JPL-Caltech / MSSS','https://science.nasa.gov/resource/sunset-sequence-in-mars-gale-crater/','실제 관측 사진 · 해 가까운 하늘의 푸른빛과 일몰 연속 장면.','public_observation','2015-04-15'),

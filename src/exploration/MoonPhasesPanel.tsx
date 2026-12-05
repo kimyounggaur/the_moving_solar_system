@@ -18,6 +18,7 @@ export type MoonPhasesPanelProps = {
   records:readonly Observation[];
   onJournal:()=>void;
   onOpenJournal:()=>void;
+  onOpenRulebook?:(trigger:HTMLButtonElement)=>void;
   journalOpen:boolean;
   returnLabel:string;
   reducedMotion:boolean;
@@ -40,7 +41,7 @@ function recordedMeasurements(records:readonly Observation[]):MoonPhasesMeasurem
   });
 }
 
-export function MoonPhasesPanel({onExit,onSave,records,onJournal,onOpenJournal,journalOpen,returnLabel,reducedMotion}:MoonPhasesPanelProps) {
+export function MoonPhasesPanel({onExit,onSave,records,onJournal,onOpenJournal,onOpenRulebook,journalOpen,returnLabel,reducedMotion}:MoonPhasesPanelProps) {
   const dialog=useRef<HTMLElement>(null);
   const firstControl=useRef<HTMLButtonElement>(null);
   const mounted=useRef(false);
@@ -215,6 +216,7 @@ export function MoonPhasesPanel({onExit,onSave,records,onJournal,onOpenJournal,j
       <header className="moon-phases-head">
         <h2>{T.title}<small>{T.badge} · {T.subtitle}</small></h2>
         <button ref={firstControl} type="button" data-testid="moon-phases-explain" aria-expanded={explaining} aria-controls="moon-phases-science" onClick={()=>setExplaining(open=>!open)}>{T.explain}</button>
+        {onOpenRulebook&&<button type="button" className="moon-phases-rulebook" data-rulebook-entry data-testid="moon-phases-rulebook-open" aria-haspopup="dialog" disabled={busy} onClick={event=>{if(!busyRef.current){stopPlayback();onOpenRulebook(event.currentTarget);}}}>롤북</button>}
         <button type="button" className="moon-phases-close" data-testid="moon-phases-close" aria-label={returnLabel} disabled={busy} onClick={exit}>×</button>
       </header>
       <nav className="moon-phases-views" aria-label="보기 고르기">

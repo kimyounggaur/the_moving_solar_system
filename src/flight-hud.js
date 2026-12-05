@@ -118,13 +118,15 @@ export function createFlightHUD({ onObserve }) {
     return turnDirection;
   }
 
-  function update({ camera, position, target, canObserve, anchorId, waypoint, mode, now = performance.now() }) {
+  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now() }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
-      if (!waypointMarker.hidden) waypointMarker.hidden = true;
+      waypointMarker.hidden = !(direction && mode >= 1 && mode <= 3 && camera);
+      if (!waypointMarker.hidden) waypointTurn = trackMarker(camera, { center: direction, name: '아로코스 방향' },
+        waypointMarker, waypointLabel, waypointPointer, waypointTurn);
       lastTarget = null;
       lastAnchor = null;
       arrived = false;
@@ -151,15 +153,15 @@ export function createFlightHUD({ onObserve }) {
     } else if (canObserve && !arrived && !observing) {
       writeText(message, target.name + ' 도착. 이 천체를 따라갈 수 있습니다.');
     }
-    if (changed || now >= nextDistanceUpdate) {
+    if (force || changed || now >= nextDistanceUpdate) {
       const remaining = Math.max(0, position.distanceTo(target.center) - target.radius);
       writeText(distance, remaining.toFixed(remaining < 0.1 ? 3 : 2) + ' U');
       nextDistanceUpdate = now + DISTANCE_INTERVAL_MS;
     }
     turn = trackMarker(camera, target, marker, label, pointer, turn);
-    waypointMarker.hidden = !waypoint;
-    if (waypoint) {
-      waypointTurn = trackMarker(camera, { center: waypoint, name: '경유 방향' },
+    waypointMarker.hidden = !waypoint && !direction;
+    if (waypoint || direction) {
+      waypointTurn = trackMarker(camera, { center: waypoint ?? direction, name: waypoint ? '경유 방향' : '아로코스 방향' },
         waypointMarker, waypointLabel, waypointPointer, waypointTurn);
     }
     arrived = canObserve;

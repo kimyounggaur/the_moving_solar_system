@@ -1,4 +1,5 @@
-import { RULEBOOK_CHAPTERS, type RulebookChapter, type RulebookSection, type RulebookIllustration } from './content';
+import { RULEBOOK_CHAPTERS, type RulebookSection, type RulebookIllustration } from './content';
+import { searchRulebook } from './search';
 import './rulebook.css';
 
 interface RulebookOptions {
@@ -89,16 +90,6 @@ function articleSection(section: RulebookSection, index: number, onView: Illustr
   return node;
 }
 
-function searchText(chapter: RulebookChapter, section: RulebookSection): string {
-  return [chapter.title, chapter.subtitle, section.title, ...section.paragraphs,
-    ...(section.steps ?? []), section.tip ?? '',
-    ...section.illustrations.flatMap(item => [item.alt, item.caption])].join(' ');
-}
-
-function normalized(value: string): string {
-  return value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g, '');
-}
-
 export function isRulebookOpen(): boolean {
   return !!activeDialog;
 }
@@ -151,7 +142,7 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   search.id = 'rulebook-search';
   search.dataset.testid = 'rulebook-search';
   search.setAttribute('aria-label', '탐사 가이드 검색');
-  search.placeholder = '천체, 장비, 조작법 검색';
+  search.placeholder = '천체, 기능, 단축키 검색';
   search.autocomplete = 'off';
   const clear = button('rb-clear-search', '검색 지우기');
   clear.hidden = true;
@@ -254,27 +245,29 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
       renderChapter();
       return;
     }
-    const terms = query.split(/\s+/).map(normalized).filter(Boolean);
+    const matches = searchRulebook(query);
     const intro = element('div', 'rb-intro');
     intro.append(element('h2', 'rb-chapter-title', '검색 결과'));
     const results = element('div', 'rb-search-results');
-    let count = 0;
-    for (const [chapterPosition, chapter] of chapters.entries()) {
-      for (const [sectionIndex, section] of chapter.sections.entries()) {
-        const haystack = normalized(searchText(chapter, section));
-        if (!terms.every(term => haystack.includes(term))) continue;
-        const found = button('rb-search-result', '');
-        found.append(element('span', 'rb-result-context', chapter.title),
-          element('strong', '', section.title));
-        const excerpt = section.paragraphs[0] ?? section.steps?.[0] ?? '';
-        if (excerpt) found.append(element('span', 'rb-result-excerpt', excerpt));
-        found.addEventListener('click', () => selectChapter(chapterPosition, sectionIndex));
-        results.append(found);
-        count++;
+    for (const match of matches) {
+      const found = button('rb-search-result', '');
+      found.dataset.chapter = match.chapterId;
+      found.dataset.section = String(match.sectionIndex);
+      found.append(element('span', 'rb-result-context', match.chapterTitle),
+        element('strong', '', match.sectionTitle));
+      if (match.matchedFeatures.length) {
+        const labels = match.matchedFeatures.slice(0, 6).join(' · ');
+        const remaining = match.matchedFeatures.length - 6;
+        found.append(element('span', 'rb-result-features', '관련 기능 · ' + labels + (remaining > 0 ? ' 외 ' + remaining + '개' : '')));
       }
+      if (match.excerpt) found.append(element('span', 'rb-result-excerpt', match.excerpt));
+      found.addEventListener('click', () => selectChapter(match.chapterIndex, match.sectionIndex));
+      results.append(found);
     }
+    const count = matches.length;
     intro.append(element('p', 'rb-subtitle', '“' + query + '” 검색 · ' + count + '개 항목'));
-    if (!count) results.append(element('p', 'rb-empty-search', '일치하는 설명이 없습니다. 행성 이름, 시점, 장비 이름 등을 검색해 보세요.'));
+    if (matches[0]?.approximate) intro.append(element('p', 'rb-subtitle', '정확히 일치하는 항목이 없어 비슷한 기능 이름을 표시합니다.'));
+    if (!count) results.append(element('p', 'rb-empty-search', '일치하는 설명이 없습니다. 천체 이름, 기능, 장비 또는 단축키를 검색해 보세요.'));
     content.replaceChildren(intro, results);
     content.scrollTop = 0;
     footer.hidden = true;

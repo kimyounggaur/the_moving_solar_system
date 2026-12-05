@@ -18,10 +18,13 @@ import { applyMinorMoonMotion } from './minor-moon-motion.js';
 import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
 import { createFlightHUD } from './flight-hud.js';
-import { createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
+import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
 import { createKuiperFlightWorld } from './kuiper-flight-world.js';
 import { createKuiperFlightUI } from './kuiper-flight-ui.js';
+import { resolveKuiperEntry, isKuiperEntrySafe, isAtKuiperEntry } from './kuiper-warp-destination.js';
+import { createKuiperWarp } from './kuiper-warp.js';
+import { createKuiperWarpUI } from './kuiper-warp-ui.js';
 import { createSolarActivity, prominencePoint } from './solar-activity.js';
 import { createSolarVisuals } from './solar-visuals.js';
 import { createSolarUI } from './solar-ui.js';
@@ -32,6 +35,9 @@ import { createSceneAudio } from './scene-audio.js';
 import { createAudioEvents } from './audio-events.js';
 import { createAudioUI } from './audio-ui.js';
 import { createNeptuneRings } from './neptune-rings.js';
+import { createAxisFrame } from './axis-frame.js';
+import { createMarsFrost } from './mars-frost.js';
+import { capEdgeDeg, lsFromGeometry } from './mars.js';
 import { fitNeptuneView, applyNeptuneViewOffset } from './neptune-camera.js';
 import './neptune-ui.css';
 import { createSaturnRingDetail } from './saturn-ring-detail.js';
@@ -1244,6 +1250,10 @@ async function loadEnceladusMaps({ retry = false } = {}) {
 const neptuneRings = createNeptuneRings({ radius: nodes.neptune.cfg.R * K,
   holder: nodes.neptune.holder, body: nodes.neptune.body, tilt: TILTS.neptune });
 const neptuneRingNode = { cfg: nodes.neptune.cfg, body: neptuneRings.frame };
+const marsAxis = createAxisFrame({ holder: nodes.mars.holder, body: nodes.mars.body,
+  tiltDeg: TILTS.mars, name: 'mars-axis' });
+const marsFrost = createMarsFrost({ radius: nodes.mars.cfg.R * K, frame: marsAxis.frame });
+let marsSceneLs = 90;
 let neptuneEmphasis = false;
 let neptuneSafeRect = null;
 
@@ -1406,6 +1416,150 @@ let kuiperOpticalEligible = false, kuiperOpticalAt = 0, kuiperFlightTime = 0;
 const kuiperNavigation = createKuiperNavigation();
 const kuiperPauses = new Set();
 let arrokothNode = null;
+let warpUI = null, warpController = null;
+let warpAtEntry = false, warpPauseAt = null, lastFlightMode = 1;
+let warpPreviewEntry = null;
+const warpTarget = new THREE.Vector3(...arrokothPoint);
+const warpMessages = {
+  cancelled: '워프가 취소됐어요. 다시 시작할 수 있어요.',
+  interrupted: '워프가 중단됐어요. 다시 시작할 수 있어요.',
+  unavailable: '지금은 도착 공간을 확보할 수 없어요.',
+  'prepare-timeout': '도착 준비에 시간이 걸려요. 다시 시도해 주세요.',
+  unsafe: '도착 공간이 달라졌어요. 새 항로를 확인해 주세요.',
+  'commit-failed': '안전하게 도착하지 못했어요. 다시 시도해 주세요.',
+};
+function warpAvailable() {
+  return !!(exploring && flight && shipView && kuiperWorld && !captureMode &&
+    !contextLost && !document.hidden && !explorationActive && !explorationLoading &&
+    !nativeRulebookActive && [...kuiperPauses].every(reason => reason === 'warp'));
+}
+function sampleWarpBodies() { return flightBodies.sample(playing && orbitPlaying ? timeScale : 0); }
+function resolveWarpCandidate() {
+  const bodies = sampleWarpBodies();
+  const result = resolveKuiperEntry({ sun: flightBodies.byId.get('sun').center,
+    target: flightBodies.byId.get('arrokoth')?.center ?? warpTarget, bodies });
+  warpPreviewEntry = result.ready ? result.position.clone() : null;
+  return result.ready ? result : null;
+}
+function updateWarpUI(state = warpController?.state) {
+  if (!warpUI || !flight || !state) return;
+  const lastEntry = kuiperNavigation.state.entryPosition;
+  const entry = state.phase === 'preview' ? state.candidate?.position : (state.candidate?.position ?? lastEntry ?? warpPreviewEntry);
+  const membershipEntry = lastEntry && isAtKuiperEntry(flight.position, lastEntry, warpAtEntry) ? lastEntry : entry;
+  warpAtEntry = !!membershipEntry && isAtKuiperEntry(flight.position, membershipEntry, warpAtEntry);
+  warpUI.update({ available: warpAvailable(), position: flight.position,
+    sun: flightBodies.byId.get('sun').center, neptune: flightBodies.byId.get('neptune').center,
+    target: flightBodies.byId.get('arrokoth')?.center ?? warpTarget, entry,
+    atEntry: warpAtEntry, lastEntry, mode: shipView.mode, phase: state.phase, requestId: state.requestId,
+    elapsedMs: state.elapsedMs, reducedMotion: state.reducedMotion || windMotionQuery.matches,
+    lowQuality: quality === 'standard', result: state.result,
+    message: state.reason ? warpMessages[state.reason] : null });
+}
+function releaseWarpPause() {
+  if (!kuiperPauses.has('warp')) return;
+  if (camAnim && warpPauseAt !== null) camAnim.t0 += performance.now() - warpPauseAt;
+  warpPauseAt = null;
+  pauseKuiper('warp', false);
+}
+function warpCommit(candidate, request) {
+  if (!warpAvailable() || !flight.arriveAtWaypoint({position: candidate.position,
+    forward: candidate.forward, bodies: sampleWarpBodies()})) return false;
+  kuiperNavigation.warpArrival({ requestId: request.id, position: flight.position,
+    sun: flightBodies.byId.get('sun').center, active: flight.targetId === 'arrokoth',
+    time: kuiperFlightTime });
+  return true;
+}
+function publishWarpArrival() {
+  ensureArrokothRecord();
+  kuiperBrake = false;
+  kuiperOpticalEligible = false; kuiperAssessment = null; kuiperOpticalAt = 0;
+  shipUI.clearInput(); kuiperOptics?.clear(); shipView.setOptical(false);
+  if (europaObservation?.active) endEuropaObservation(false);
+  if (cometObservation?.active) endCometObservation(false);
+  if (enceladusObservation?.active) endEnceladusObservation(false);
+  if (magnetosphereState.active) endMagnetosphere(false);
+  windState.overviewActive = false;
+  focused = null; camAnim = null; followHold = false;
+  camera.clearViewOffset();
+  shipView.snapPose(performance.now(), flight);
+  if (shipView.mode === 4) {
+    controls.minDistance = .01; controls.maxDistance = 300;
+    controls.target.copy(flight.position);
+    camera.position.copy(flight.position).add(new THREE.Vector3(0, .035, .085).applyQuaternion(flight.quaternion));
+    camera.up.set(0, 1, 0); controls.update();
+    shipView.ship.visible = true;
+  }
+  setSolo(shipView.mode === 4 ? null : currentId);
+  invalidateScene();
+  syncWindUI(); setNavStates();
+  resetMotionSamples = true;
+  updateKuiper(activeCamera(), performance.now(), true);
+}
+function createWarpControls() {
+  warpController = createKuiperWarp({
+    prepare: candidate => {
+      if (!warpAvailable() || !candidate.position) return false;
+      return kuiperWorld.prepareForWarp(candidate.position);
+    },
+    validate: candidate => warpAvailable() && isKuiperEntrySafe({position: candidate.position,
+      bodies: sampleWarpBodies()}),
+    commit: warpCommit,
+    onChange: state => {
+      if (state.phase === 'arrived') {
+        try { publishWarpArrival(); }
+        catch (error) { console.warn('워프 도착 화면 동기화 실패', error); invalidateScene(); }
+        finally { releaseWarpPause(); }
+
+        void audio.resume().then(ready => {
+          if (ready && warpController?.state.requestId === state.requestId && !kuiperPauses.size && !document.hidden)
+            audio.playCue('arrival-ready', {actionId: 'warp-arrive-' + state.requestId});
+        });
+      }
+      updateWarpUI(state);
+      if (state.reason === 'unsafe' && state.phase === 'preview') {
+        // Recompute only after showing the failed preview, and only once.
+        const fresh = resolveWarpCandidate();
+        const old = state.candidate;
+        if ((fresh && (!old || !fresh.position.equals(old.position))) || (!fresh && old)) warpController.setPreviewCandidate(fresh);
+      }
+    },
+  });
+  warpUI = createKuiperWarpUI({
+    onOpen() {
+      if (!warpAvailable() || kuiperPauses.size) return false;
+      warpPauseAt = performance.now();
+      pauseKuiper('warp', true);
+      const candidate = resolveWarpCandidate();
+      warpController.openPreview(candidate, { mode: shipView.mode, position: flight.position.clone() });
+      return true;
+    },
+    onClose() {
+      warpController.interrupt();
+      warpController.closePreview();
+      releaseWarpPause();
+      updateWarpUI();
+    },
+    onStart() {
+      if (!warpAvailable() || warpAtEntry) return;
+      if (!warpController.state.candidate) {
+        const next = resolveWarpCandidate();
+        if (next) { warpController.setPreviewCandidate(next); return; }
+      }
+      warpController.beginWarp({ reducedMotion: windMotionQuery.matches });
+    },
+    onCancel: () => warpController.cancelWarp(),
+    onSelect: () => { if (warpAvailable()) selectArrokoth(); },
+    onMap: () => {
+      if (!warpAvailable()) return;
+      ensureArrokothRecord();
+      updateKuiper(activeCamera(), performance.now());
+      kuiperUI.openMap();
+    },
+    onResume: () => { if (warpAvailable()) { changeView(lastFlightMode, true, false); focusFlight(); } },
+    onFocusFlight: focusFlight,
+  });
+}
+
 const bodyNode = id => id === 'arrokoth' ? arrokothNode : nodes[id];
 const focusFlight = () => document.getElementById('viewport').focus({ preventScroll: true });
 function pauseKuiper(reason, paused) {
@@ -1444,7 +1598,7 @@ function kuiperOpticalInputs() {
     anchorId: flight?.anchorId, transitioning: shipView?.transitioning,
     exclude: [kuiperWorld?.decorations, shipView?.ship].filter(Boolean),
     obstacles: flightBodies.nativeList.map(body => body.mesh).filter(Boolean), lod: kuiperWorld?.status.lod,
-    sessionId: kuiperNavigation.state.sessionId, zoom: 50 / (shipView?.cockpitFov || 50),
+    sessionId: kuiperNavigation.state.sessionId, travelMode: kuiperNavigation.state.travelMode, zoom: 50 / (shipView?.cockpitFov || 50),
   };
 }
 async function takeKuiperPhoto() {
@@ -1455,7 +1609,7 @@ async function takeKuiperPhoto() {
   if (result.observation) shipView?.shutter(performance.now());
   return result;
 }
-function updateKuiper(view, now) {
+function updateKuiper(view, now, force = false) {
   if (!kuiperWorld || !flight) return;
   const nav = kuiperNavigation.state;
   if (flight.position.length() >= KUIPER_INNER_U) ensureArrokothRecord();
@@ -1464,8 +1618,9 @@ function updateKuiper(view, now) {
     mobile: innerWidth <= 720 || windPointerQuery.matches, viewportWidth: innerWidth,
     viewportHeight: innerHeight, reduceMotion: windMotionQuery.matches, captureLocked: kuiperPauses.has('preview')});
   kuiperUI?.update({active: nav.active, flight, target: flightBodies.byId.get('arrokoth'),
-    neptune: flightBodies.byId.get('neptune'), waypoint: nav.waypoint, region: nav.region, events: nav.events,
-    camera: view, mode: shipView.mode, now, opticsAvailable: explorationEnabled, modelStatus: kuiperWorld.status,
+    neptune: flightBodies.byId.get('neptune'), sun: flightBodies.byId.get('sun').center, waypoint: nav.waypoint, region: nav.region, events: nav.events,
+    entryPosition: nav.entryPosition ?? (warpAtEntry ? warpPreviewEntry : null), history: nav.history, travelMode: nav.travelMode,
+    camera: view, mode: shipView.mode, now, force, opticsAvailable: explorationEnabled, modelStatus: kuiperWorld.status,
     opticalControlsReady: !!kuiperOptics, opticalOpen: !!kuiperOptics?.opticalOpen, opticalEligible: kuiperOpticalEligible, departure: nav.departure});
   if (!nav.active || !explorationEnabled) {
     kuiperAssessment = null; kuiperOpticalEligible = false;
@@ -1485,7 +1640,7 @@ function updateKuiper(view, now) {
     kuiperAssessment = kuiperNative.measureArrokothGeometry({...inputs, width, height});
   }
   kuiperOptics?.update({active: true, mode: shipView.mode, eligible: kuiperOpticalEligible,
-    assessment: kuiperAssessment, progress: Number(nav.voyageRecordIds.includes(nav.photos.end)) + Number(nav.voyageRecordIds.includes(nav.photos.side)),
+    assessment: kuiperAssessment, progress: Number((nav.travelMode === 'warp' ? nav.observationRecordIds : nav.voyageRecordIds).includes(nav.photos.end)) + Number((nav.travelMode === 'warp' ? nav.observationRecordIds : nav.voyageRecordIds).includes(nav.photos.side)), travelMode: nav.travelMode,
     completed: nav.completed, persistent: nav.persistent, sessionId: nav.sessionId});
 }
 function ensureArrokothRecord() {
@@ -1511,7 +1666,7 @@ function selectArrokoth() {
   currentId = 'arrokoth'; currentHl = null; observationKey = null;
   flight.setTarget('arrokoth');
   if (!kuiperNavigation.state.sessionId) kuiperFlightTime = 0;
-  kuiperNavigation.select();
+  kuiperNavigation.select({position: flight.position, neptune: flightBodies.byId.get('neptune')});
   shipView.setMaxFov(120);
   shipUI.update(shipView.mode, shipView.cockpitFov);
   if (!resume) flight.setSpeedProfile('explore');
@@ -1577,6 +1732,7 @@ function loadExploration() {
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
+  if (kuiperPauses.has('warp')) return;
   if ((!explorationEnabled && intent?.activityId !== 'kuiper-map') || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
   if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
@@ -1612,7 +1768,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
         closeExploration(); selectArrokoth();
       } : undefined,
       kuiperFlight: intent?.activityId === 'kuiper-journal' ? {
-        photoIds: kuiperNavigation.state.voyageRecordIds, completed: kuiperNavigation.state.completed, persistent: kuiperNavigation.state.persistent,
+        photoIds: kuiperNavigation.state.travelMode === 'warp' ? kuiperNavigation.state.observationRecordIds : kuiperNavigation.state.voyageRecordIds, travelMode: kuiperNavigation.state.travelMode, completed: kuiperNavigation.state.completed, persistent: kuiperNavigation.state.persistent,
         onConclusion: (ids, persistent) => kuiperNavigation.complete(ids, persistent),
         onRecordRetry: (record, persistent) => kuiperNavigation.recordPhoto(record, persistent),
       } : undefined,
@@ -1637,6 +1793,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
 }
 
 async function openNativeRulebook(trigger) {
+  if (kuiperPauses.has('warp')) return;
   if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
   const openedAt = performance.now();
@@ -1656,7 +1813,11 @@ async function openNativeRulebook(trigger) {
   };
   try {
     const { openRulebook } = await import('./rulebook/dialog.ts');
-    if (!openRulebook({ returnFocus: trigger, onClose: resume })) resume();
+    if (!openRulebook({
+      returnFocus: trigger, onClose: resume,
+      sectionId: kuiperNavigation.state.active || (warpAtEntry && kuiperNavigation.state.travelMode === 'warp')
+        ? 'kuiper-navigation' : undefined,
+    })) resume();
   } catch (error) {
     console.warn('롤북 준비 실패', error);
     resume();
@@ -1715,12 +1876,12 @@ function frameDistance(radius, fill) {
   const f = Math.min(vf, hf);
   return radius / (Math.tan(f) * fill);
 }
-function camOffset(dirKey, d, p) {
+function camOffset(dirKey, d, p, up = new THREE.Vector3(0, 1, 0)) {
   // 太阳位于原点时方向退化，使用固定观景方向
   const toSun = p.lengthSq() < 1e-9
     ? new THREE.Vector3(0.55, 0.38, 0.74).normalize()
     : p.clone().negate().normalize();
-  const up = new THREE.Vector3(0, 1, 0);
+  up = up.clone();
   const side = new THREE.Vector3().crossVectors(up, toSun).normalize();
   switch (dirKey) {
     case 'lit': return toSun.multiplyScalar(d * 0.9).add(up.multiplyScalar(d * 0.28)).add(side.multiplyScalar(d * 0.22));
@@ -1958,6 +2119,7 @@ function changeView(mode, immediate = false, alignFree = true, keepWindOverview 
   flight.setParked(mode === 4);
   if (europaSaved?.shipVelocity && mode !== 4 && !flight.anchorId) flight.velocity.copy(europaSaved.shipVelocity);
   shipView.setMode(mode, performance.now(), immediate);
+  if (mode !== 4) lastFlightMode = mode;
   if (mode === 4 && alignFree && currentId && focused?.node.cfg.id !== currentId) {
     observeBody(bodyNode(currentId));
   }
@@ -1966,6 +2128,55 @@ function changeView(mode, immediate = false, alignFree = true, keepWindOverview 
   shipUI.update(mode, shipView.cockpitFov);
   if (mode === 4 && alignFree) refitObservationViews();
   syncAudioEvents();
+}
+
+function resumeManualDirection(repeat) {
+  if (!exploring || captureMode || !flight || !shipView || contextLost || document.hidden ||
+      explorationActive || explorationLoading || nativeRulebookActive) return false;
+  // Navigation dialogs can be cancelled without losing any observation data.
+  // Photo previews/save operations and the separate lesson screens own their keys.
+  if ([...kuiperPauses].some(reason => reason !== 'map' && reason !== 'warp') ||
+      document.querySelector('dialog[open]:not(#kuiper-navigation-map):not(#kuiper-warp-dialog)')) return false;
+  if (repeat) return kuiperPauses.size === 0;
+
+  if (kuiperPauses.has('warp')) warpUI?.close();
+  if (kuiperPauses.has('map')) kuiperUI?.closeMap();
+  if (kuiperPauses.size) return false;
+
+  const leavingObservation = shipView.mode === 4 || focused || camAnim || currentHl || observationKey ||
+    windState.overviewActive || magnetosphereState.active || europaObservation?.active ||
+    cometObservation?.active || enceladusObservation?.active;
+  if (leavingObservation) {
+    changeView(shipView.mode === 4 ? lastFlightMode : shipView.mode, true, false);
+    // Keep the actual navigation target. The observation camera may have been
+    // looking at a different body or highlight without retargeting the ship.
+    const target = flight.targetId;
+    const selectionChanged = currentId !== target;
+    currentId = target;
+    currentHl = null; observationKey = null;
+    focused = null; camAnim = null; followHold = false;
+    setSolo(currentId);
+    if (selectionChanged) {
+      const cfg = currentId ? bodyNode(currentId)?.cfg : null;
+      syncUI(cfg);
+      notifySelection(cfg);
+    } else {
+      for (const button of panelBody.querySelectorAll('[data-hl][aria-pressed="true"]')) button.setAttribute('aria-pressed', 'false');
+      setNavStates();
+    }
+    syncWindUI();
+  }
+
+  if (panelMode) closePanel();
+  if (!selector.classList.contains('hidden')) setSelectorOpen(false);
+  if (document.body.classList.contains('flight-tools-open')) setTimeOpen(false);
+  if (nativeMenu.open) nativeMenu.open = false;
+  if (document.querySelector('#kbd-help.show')) document.querySelector('#kbd-help [aria-label="조작법 닫기"]')?.click();
+  if (document.querySelector('#wind-explanation:not([hidden])')) document.getElementById('wind-explanation-toggle')?.click();
+  shipUI.closeChoices();
+  if (kuiperBrake) kuiperUI?.clearInput();
+  if (document.activeElement?.id !== 'viewport') focusFlight();
+  return true;
 }
 
 function zoomCockpit(factor) {
@@ -1977,6 +2188,7 @@ function zoomCockpit(factor) {
 function useOriginalView(error) {
   console.warn('우주선 시점 초기화 또는 갱신 실패', error);
   shipUI?.clearInput();
+  warpController?.interrupt(); warpUI?.dispose(); warpUI = warpController = null; warpPauseAt = null; warpAtEntry = false; warpPreviewEntry = null;
   kuiperNavigation.cancel(); kuiperOptics?.dispose(); kuiperUI?.dispose(); kuiperWorld?.dispose();
   kuiperOptics = null; kuiperUI = null; kuiperWorld = null; kuiperPauses.clear();
   if (currentId === 'arrokoth') { currentId = null; focused = null; syncUI(null); }
@@ -2012,6 +2224,7 @@ function startShipViews() {
       getMode: () => shipView?.mode ?? 4,
       getMaxFov: () => shipView?.maxFov ?? 65,
       onInputCleared: () => { shipView?.clearThrust(); kuiperUI?.clearInput(); },
+      onManualDirection: resumeManualDirection,
       resetZoom() {
         if (shipView?.mode !== 1) return;
         shipView.resetZoom();
@@ -2032,6 +2245,7 @@ function startShipViews() {
         onRetryModel: () => kuiperWorld?.retry(),
         onFocusFlight: focusFlight,
       });
+      createWarpControls();
     }
     changeView(1, true);
     select('moon', undefined, { deferDetail: true });
@@ -2127,7 +2341,8 @@ function observeBody(n, preset) {
   const fill = n.cfg.id === 'sun' ? 0.45 : (n.cfg.id === 'moon' ? 0.78 : 0.7);
   const d = frameDistance(boundingRadius(n.cfg), fill);
   const p = n.body.getWorldPosition(new THREE.Vector3());
-  const off = camOffset(preset || 'default', d, p);
+  const off = camOffset(preset || 'default', d, p,
+    n.cfg.id === 'mars' && preset === 'polar' ? marsAxis.axisWorld() : undefined);
   flyCamTo(p.clone().add(off), p);
 }
 
@@ -2724,7 +2939,7 @@ const navOverview = document.getElementById('navOverview');
 const navBodies = document.getElementById('navBodies');
 const navSettings = document.getElementById('navSettings');
 function setNavStates() {
-  navOverview.classList.toggle('on', !currentId || windState.overviewActive);
+  navOverview.classList.toggle('on', (!isFlightView() && !currentId) || windState.overviewActive);
   navBodies.classList.toggle('on', !selector.classList.contains('hidden'));
   navSettings.classList.toggle('on', panelMode === 'settings');
   navBodies.setAttribute('aria-expanded', selector.classList.contains('hidden') ? 'false' : 'true');
@@ -2807,7 +3022,7 @@ document.addEventListener('solar:observe-activity', event => {
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
-  if (explorationActive || nativeRulebookActive) return;
+  if (explorationActive || nativeRulebookActive || kuiperPauses.has('warp')) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -3068,6 +3283,9 @@ function applySceneTime() {
   for (const mn of minorMoons) applyMinorMoonMotion(mn, simOrbit);
   sunMesh.rotation.y = simSpin * TWO_PI / (SPIN_T.sun * 3);
   neptuneRings.updateTransform();
+  marsAxis.updateTransform();
+  marsSceneLs = lsFromGeometry(marsAxis.axisWorld(_v), nodes.mars.holder.getWorldPosition(_v2));
+  marsFrost.setEdges(capEdgeDeg(marsSceneLs, 'north'), capEdgeDeg(marsSceneLs, 'south'));
   updateMagnetosphereAnchor();
 }
 
@@ -3137,7 +3355,31 @@ function renderFlightScene(view) {
   shipUI?.setCockpitRendered(!!foreground);
 }
 
+function updateFlightHUD(view, now, force = false) {
+  if (!flightHUD || !flight) return;
+  const nav = kuiperNavigation.state;
+  flightHUD.update({
+    camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
+    canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now, force,
+    waypoint: nav.active ? nav.waypoint : null,
+    direction: nav.entryPosition && flight.targetId !== 'arrokoth' ? warpTarget : null,
+  });
+}
 function frame(now, _xrFrame, frozenIntroFrame = false) {
+  if (kuiperPauses.has('warp')) {
+    if (contextLost || document.hidden || explorationActive || nativeRulebookActive) warpController?.interrupt();
+    else { warpController?.tick(now); updateWarpUI(); }
+    // The commit runs at this frame boundary. Render the new pose before
+    // another physical step; there is never a swept move between the worlds.
+    if (!kuiperPauses.has('warp') && warpController?.state.phase === 'arrived') {
+      const view = activeCamera();
+      view.updateMatrixWorld();
+      updateLabels(view);
+      updateFlightHUD(view, now, true);
+      renderFlightScene(view);
+    }
+    return;
+  }
   if ((!exploring && !captureMode && !frozenIntroFrame) || explorationActive || nativeRulebookActive || kuiperPauses.size || contextLost || document.hidden) return;
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
@@ -3245,11 +3487,8 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   audio.setSolarDemo({ ...demo, audible: !!demo && currentId === 'sun' &&
     playing && timeScale > 0 && solarActivity.options.enabled && solarActivity.options.animate });
   updateLabels(view);
-  if (flightHUD) flightHUD.update({
-    camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
-    canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now,
-    waypoint: kuiperNavigation.state.active ? kuiperNavigation.state.waypoint : null,
-  });
+  updateFlightHUD(view, now);
+  updateWarpUI();
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
     !(playing && timeScale && (orbitPlaying || spinPlaying ||
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
@@ -3268,6 +3507,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
 if (!captureMode) applySceneTime();
 
 function resetFrameClock(event) {
+  if (contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type)) warpController?.interrupt();
   invalidateScene();
   last = performance.now();
   resetMotionSamples = true;
@@ -3417,6 +3657,14 @@ window.__dbgState = () => ({
     visibility: neptuneRings.visibility, safeRect: neptuneSafeRect,
     ringGeometryId: neptuneRings.mesh.geometry.id, ringMaterialId: neptuneRings.mesh.material.id,
   },
+  mars: {
+    ls: marsSceneLs,
+    subsolarLatDeg: THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(
+      marsAxis.axisWorld().dot(nodes.mars.holder.getWorldPosition(new THREE.Vector3()).negate().normalize()), -1, 1))),
+    northEdgeDeg: capEdgeDeg(marsSceneLs, 'north'), southEdgeDeg: capEdgeDeg(marsSceneLs, 'south'),
+    axisWorld: marsAxis.axisWorld().toArray(), frameMatrix: marsAxis.frame.matrixWorld.toArray(),
+    frost: marsFrost.getState(),
+  },
   audio: audio.getState(),
   focused: focused ? focused.node.cfg.id : null,
   cam: camera.position.toArray().map((x) => +x.toFixed(3)),
@@ -3430,7 +3678,17 @@ window.__dbgState = () => ({
   cockpit3D: document.getElementById('cockpit-frame').dataset.model === '3d',
   thrusterOutput: shipView ? { ...shipView.thrusterOutput } : null,
   targetId: flight?.targetId ?? currentId, anchorId: flight?.anchorId ?? null,
+  warp: warpController ? {
+    ...warpController.state,
+    departure: warpController.state.departure ? {...warpController.state.departure,
+      position: warpController.state.departure.position?.toArray()} : null,
+    candidate: warpController.state.candidate ? {...warpController.state.candidate,
+      position: warpController.state.candidate.position.toArray(), forward: warpController.state.candidate.forward.toArray()} : null,
+    lastEntry: kuiperNavigation.state.entryPosition?.toArray() ?? null,
+    atEntry: warpAtEntry, paused: kuiperPauses.has('warp'),
+  } : null,
   kuiper: { ...kuiperNavigation.state,
+    entryPosition: kuiperNavigation.state.entryPosition?.toArray() ?? null,
     waypoint: kuiperNavigation.state.waypoint?.toArray?.() ?? kuiperNavigation.state.waypoint,
     lod: kuiperWorld?.status.lod ?? null, model: kuiperWorld?.status ?? null,
     paused: kuiperPauses.size > 0 || explorationActive, speedProfile: flight?.speedProfile ?? null,

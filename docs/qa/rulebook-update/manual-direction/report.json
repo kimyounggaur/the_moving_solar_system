@@ -1,0 +1,211 @@
+{
+  "url": "http://127.0.0.1:4202/",
+  "browser": "153.0.8010.0",
+  "results": {
+    "nativeMenus": {
+      "menu": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.020137336580954533,
+        "headingDelta": 0
+      },
+      "selector": {
+        "key": "ArrowLeft",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.0031889939691115577,
+        "headingDelta": 0.2814343418840868
+      },
+      "settings": {
+        "key": "ArrowRight",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": 1,
+        "movedU": 2.874175191724974e-7,
+        "headingDelta": 0.05454153912482296
+      },
+      "time": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.005811924491242074,
+        "headingDelta": -0.047996554429844185
+      },
+      "cameraChooser": {
+        "key": "ArrowUp",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": 1,
+        "movedU": 0.002211820142814978,
+        "headingDelta": 0
+      },
+      "help": {
+        "key": "ArrowLeft",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.00046685644168399914,
+        "headingDelta": 0.28143434188408484
+      },
+      "freshAfterRepeat": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.005812500000000168,
+        "headingDelta": 0
+      }
+    },
+    "nativeObservations": {
+      "free": {
+        "key": "ArrowDown",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.00581250000000022,
+        "headingDelta": 0
+      },
+      "saturn": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "saturn",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.2814343418840868
+      },
+      "neptune": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "neptune",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.2814343418840868
+      },
+      "pluto": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "pluto",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.2814343418840868
+      },
+      "comet": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "comet",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.2814343418840828
+      },
+      "europa": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "europa",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.2814343418840819
+      },
+      "enceladus": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "enceladus",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.28143434188408123
+      },
+      "earth": {
+        "key": "ArrowRight",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "earth",
+        "firstAxis": 1,
+        "movedU": 0,
+        "headingDelta": -0.2814343418840819
+      },
+      "wind": {
+        "key": "ArrowDown",
+        "fromMode": 4,
+        "mode": 3,
+        "target": "earth",
+        "firstAxis": -1,
+        "movedU": 0.005812499999999995,
+        "headingDelta": 0
+      }
+    },
+    "navigationDialogs": {
+      "preview": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.019898615246146112,
+        "headingDelta": 0
+      },
+      "cancelWarp": {
+        "key": "ArrowRight",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": 1,
+        "movedU": 0.0017150440099798065,
+        "headingDelta": -0.2552544031041717
+      },
+      "map": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.04958333333332933,
+        "headingDelta": 0
+      }
+    },
+    "exploration": {
+      "free": {
+        "key": "ArrowDown",
+        "mode": 3,
+        "before": "표면까지 0.059 U · 관측 가능",
+        "after": "표면까지 0.062 U · 관측 가능"
+      },
+      "chooser": {
+        "key": "ArrowDown",
+        "mode": 3,
+        "before": "표면까지 0.059 U · 관측 가능",
+        "after": "표면까지 0.058 U · 관측 가능"
+      },
+      "tools": {
+        "key": "ArrowDown",
+        "mode": 3,
+        "before": "표면까지 0.059 U · 관측 가능",
+        "after": "표면까지 0.058 U · 관측 가능"
+      },
+      "paused": {
+        "key": "ArrowDown",
+        "mode": 3,
+        "before": "표면까지 0.059 U · 관측 가능",
+        "after": "표면까지 0.058 U · 관측 가능"
+      }
+    }
+  },
+  "failures": {},
+  "errors": []
+}

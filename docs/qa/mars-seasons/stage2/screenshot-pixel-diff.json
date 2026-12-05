@@ -1,0 +1,31 @@
+{
+  "note": "Whole screenshot difference after excluding bottom-right (1170,780)-(1440,900) status timestamps; exact WebGL RGBA hashes independently checked by MS-F-05.",
+  "views": {
+    "home": {
+      "bbox": [
+        781,
+        441,
+        783,
+        443
+      ],
+      "changedPixels": 3
+    },
+    "mars": {
+      "bbox": [
+        374,
+        104,
+        1066,
+        796
+      ],
+      "changedPixels": 369038
+    },
+    "saturn": {
+      "bbox": null,
+      "changedPixels": 0
+    },
+    "sun": {
+      "bbox": null,
+      "changedPixels": 0
+    }
+  }
+}

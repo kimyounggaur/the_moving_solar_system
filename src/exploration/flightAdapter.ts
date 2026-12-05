@@ -856,7 +856,7 @@ export function createFlightController(canvas:HTMLCanvasElement, options:Options
         shipView.shutter(performance.now());schedule();
       }
     },
-    setPaused(next){paused=next;clearInput();publishNow();},
+    setPaused(next){if(paused===next)return;paused=next;clearInput();publishNow();},
     setSuspended(next){
       if(suspended===next)return;
       suspended=next;

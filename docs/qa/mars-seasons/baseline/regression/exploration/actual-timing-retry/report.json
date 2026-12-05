@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05T07:35:39.874Z",
+  "url": "http://127.0.0.1:4198",
+  "browser": "153.0.8010.0",
+  "results": {},
+  "failures": {
+    "webgl": "AssertionError [ERR_ASSERTION]: Real hypothesis duration 9038.599999997765\n    at Object.webgl (file:///workspace/scratch/116415fb50fd/mars-work/scripts/exploration-browser-qa.mjs:478:10)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/exploration-browser-qa.mjs:666:21"
+  },
+  "errors": [
+    {
+      "section": "webgl",
+      "pageErrors": [],
+      "failedResponses": []
+    }
+  ],
+  "limitations": [
+    "SwiftShader software WebGL. Mobile dimensions, touch and reduced motion are emulated.",
+    "Fallback is tested by simulating context creation failure only on the exploration canvas. Original app uses real WebGL.",
+    "Asset integrity is checked against the runtime manifest; physical-device GPU, Safari and screen reader not measured."
+  ]
+}

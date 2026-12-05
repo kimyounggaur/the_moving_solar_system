@@ -323,6 +323,36 @@ async function controls({ page }) {
   return { directIntroEntry: true, keyboard: '1–4 / I / R / P / Escape / Shift+4', cancellation: true, duplicateSavePrevented: true, gasGiantRadarRestricted: true, originalBefore: [before.currentId, before.viewMode], originalAfter: [after.currentId, after.viewMode], originalInputRestored: true };
 }
 
+// Read transitions in the browser so acquiring, saving and screenshots
+// cannot inflate the measured duration of a visible replay.
+async function observeHypothesisTiming(page, { selector, active, inactive, attribute }) {
+  await screen(page).evaluate((root, { selector, active, inactive, attribute }) => {
+    const timing = { start: null, end: null };
+    window.__explorationQAHypothesisTiming = timing;
+    const observer = new MutationObserver(() => {
+      const element = root.querySelector(selector);
+      const value = attribute ? element?.getAttribute(attribute) : element?.textContent;
+      if (value == null) return;
+      const playing = attribute ? value === active : value.includes(active);
+      const stopped = inactive !== undefined ? value.includes(inactive) : !playing;
+      if (timing.start === null && playing) timing.start = performance.now();
+      if (timing.start !== null && timing.end === null && stopped) {
+        timing.end = performance.now();
+        observer.disconnect();
+      }
+    });
+    observer.observe(root, {
+      subtree: true, childList: true, characterData: true,
+      ...(attribute && { attributes: true, attributeFilter: [attribute] }),
+    });
+  }, { selector, active, inactive, attribute });
+}
+async function hypothesisDuration(page) {
+  const { start, end } = await page.evaluate(() => window.__explorationQAHypothesisTiming);
+  assert.ok(Number.isFinite(start) && Number.isFinite(end), 'Missing replay transition timestamps');
+  return end - start;
+}
+
 async function hypothesis({ page }) {
   await enter(page);
   await aimAt(page, 'europa', 'optical', 'hypothesis');
@@ -334,7 +364,7 @@ async function hypothesis({ page }) {
   assert.notEqual(await image.getAttribute('src'), plume);
   await toggle.check(); await enabled(replay);
   assert.notEqual(await image.getAttribute('src'), plume);
-  const start = Date.now();
+  await observeHypothesisTiming(page, { selector: '[data-testid="static-observation"] img', attribute: 'src', active: plume });
   await replay.click(); await hasAttr(image, 'src', plume);
   await acquire(page);
   await hasAttr(result(page).locator('.inst-result-head .inst-evidence'), 'data-kind', 'hypothesis_reconstruction');
@@ -357,7 +387,7 @@ async function hypothesis({ page }) {
   assert.equal(matches, true);
   await screenshot(page, 'europa-hypothesis');
   await eventually(async () => await image.getAttribute('src') !== plume, 'Hypothesis did not stop', 8000);
-  const duration = Date.now() - start;
+  const duration = await hypothesisDuration(page);
   assert.ok(duration >= 5800 && duration <= 7200, `Replay duration ${duration}`);
   assert.equal(await toggle.isChecked(), true);
   await replay.click(); await hasAttr(image, 'src', plume);
@@ -446,17 +476,19 @@ async function webgl({ page, models }) {
   await field.uncheck();
   await aimAt(page, 'europa', 'optical', 'hypothesis', true);
   await result(page).getByRole('checkbox', { name: '유로파 분출 가설 보기' }).check();
-  await result(page).getByRole('button', { name: '가능한 분출 재현', exact: true }).click();
   const status = screen(page).locator('.exploration-hypothesis');
   const activeStatus = status.filter({ hasText: '가설 재현' });
+  const inactiveStatus = status.filter({ hasText: '가설 보기 켜짐' });
+  await visible(inactiveStatus);
+  await observeHypothesisTiming(page, { selector: '.exploration-hypothesis', active: '가설 재현', inactive: '가설 보기 켜짐' });
+  await result(page).getByRole('button', { name: '가능한 분출 재현', exact: true }).click();
   await visible(activeStatus);
-  const realStart = Date.now();
   await acquire(page);
   await hasAttr(result(page).locator('.inst-result-head .inst-evidence'), 'data-kind', 'hypothesis_reconstruction');
   await screenshot(page, 'webgl-europa-hypothesis');
   await hidden(activeStatus);
-  await visible(status.filter({ hasText: '가설 보기 켜짐' }));
-  const realDuration = Date.now() - realStart;
+  await visible(inactiveStatus);
+  const realDuration = await hypothesisDuration(page);
   assert.ok(realDuration >= 5000 && realDuration <= 8000, `Real hypothesis duration ${realDuration}`);
   const europaRecord = (await rows(page)).find(r => r.bodyId === 'europa');
   assert.ok(europaRecord.photoSize > 1000 && europaRecord.settings.hypothesis);
