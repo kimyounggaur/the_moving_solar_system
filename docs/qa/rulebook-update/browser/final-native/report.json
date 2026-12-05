@@ -1,0 +1,35 @@
+{
+  "url": "http://127.0.0.1:4203",
+  "browser": "153.0.8010.0",
+  "sourceCommit": "43c638e1666aaf66de13836909f38fcc6024e77f",
+  "workingTreeDirty": true,
+  "servedIndexSha256": "4c4a58148ad9dad928b9af00b92ac48c4c11de9612fad87e2ee2135610e3ede9",
+  "startedAt": "2026-12-05T09:45:32.851Z",
+  "results": {
+    "kuiper-native-entry": {
+      "chapter": "kuiper-navigation",
+      "warpArrived": true,
+      "arrival": {
+        "active": false,
+        "sessionId": "9aa739c0-3f8c-4e14-8aab-94fa4373b01f",
+        "historyUnchanged": true,
+        "focusRestored": true
+      },
+      "selected": {
+        "active": true,
+        "sessionId": "9aa739c0-3f8c-4e14-8aab-94fa4373b01f",
+        "historyUnchanged": true,
+        "focusRestored": true
+      },
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "finishedAt": "2026-12-05T09:45:39.062Z",
+  "casesPassed": 1,
+  "casesFailed": 0,
+  "exitCode": 0
+}

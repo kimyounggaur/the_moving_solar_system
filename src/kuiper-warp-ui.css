@@ -1,0 +1,183 @@
+#kuiper-warp-dialog [hidden], #kuiper-warp-arrival[hidden], #kuiper-warp-arrival [hidden],
+#kuiper-warp-open[hidden] { display: none !important; }
+#kuiper-warp-dialog {
+  width: min(730px, calc(100vw - 22px));
+  max-width: 100%;
+  max-height: calc(100dvh - 22px);
+  margin: auto;
+  padding: clamp(10px, 2vw, 18px);
+  border: 1px solid #60798c;
+  border-radius: 12px;
+  color: #f2f3ee;
+  background: #111b25;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: 1rem/1.4 var(--body-cn, system-ui, sans-serif);
+}
+#kuiper-warp-dialog::backdrop { background: #050b12c9; }
+#kuiper-warp-dialog button, #kuiper-warp-arrival button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #718a9a;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #202e3b;
+  color: #f2f3ee;
+  line-height: 1.25;
+  font-size: .95em;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#kuiper-warp-dialog button:hover, #kuiper-warp-arrival button:hover { background: #344757; text-decoration: none; }
+#kuiper-warp-dialog button:focus-visible, #kuiper-warp-arrival button:focus-visible { outline: 2px solid #fff1c0; outline-offset: 2px; }
+#kuiper-warp-dialog button[aria-pressed="true"], #kuiper-warp-dialog .kuiper-warp-primary {
+  background: #d3e8f4;
+  border-color: #d3e8f4;
+  color: #132330;
+  font-weight: 650;
+}
+#kuiper-warp-dialog .kuiper-warp-primary:hover { background: #e7f4fb; }
+#kuiper-warp-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#kuiper-warp-dialog h2 { margin: 0; font-size: 1.3em; }
+#kuiper-warp-dialog .kuiper-warp-card { min-width: 0; position: relative; z-index: 1; }
+#kuiper-warp-destination {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 9px;
+  margin-top: 12px;
+}
+#kuiper-warp-destination > span:nth-child(2) { min-width: 0; }
+#kuiper-warp-destination strong, #kuiper-warp-destination small { display: block; }
+#kuiper-warp-destination small { color: #c5d6df; font-size: .85em; margin-top: 3px; }
+.kuiper-warp-destination-icon { color: #ffe0a8; font-size: 1.5em; }
+#kuiper-warp-preview { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 12px; margin-top: 12px; }
+.kuiper-warp-map-wrap, .kuiper-warp-preview-details { min-width: 0; }
+.kuiper-warp-map-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 7px; }
+.kuiper-warp-map-heading > div { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+#kuiper-warp-preview-map { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #455968; }
+.kuiper-warp-legend { color: #b9cbd7; margin: 4px 0 0; font-size: .88em; }
+.kuiper-warp-preview-details dl { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 5px 8px; margin: 0; padding: 9px; border-radius: 7px; background: #182734; }
+.kuiper-warp-preview-details dt { color: #bdcad4; }
+.kuiper-warp-preview-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.kuiper-warp-preview-details p { margin: 8px 0; font-size: .95em; }
+#kuiper-warp-dialog[open][data-phase="preview"] { overflow: hidden; }
+#kuiper-warp-dialog[data-phase="preview"] .kuiper-warp-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px - 2 * clamp(10px, 2vw, 18px));
+}
+#kuiper-warp-dialog[data-phase="preview"] :is(header,#kuiper-warp-destination,#kuiper-warp-status,#kuiper-warp-footer) { flex: 0 0 auto; }
+#kuiper-warp-dialog[data-phase="preview"] #kuiper-warp-preview {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 3px 5px;
+  margin-inline: -3px;
+}
+#kuiper-warp-footer { margin-top: 5px; }
+#kuiper-warp-start { display: block; width: 100%; }
+#kuiper-warp-status:empty { margin: 0; }
+@media (min-width: 601px), (orientation: landscape) {
+  #kuiper-warp-footer { align-self: flex-end; width: 44%; }
+}
+#kuiper-warp-status { color: #ffe0a8; margin-top: 10px; overflow-wrap: anywhere; }
+#kuiper-warp-at-entry { margin-top: 10px; }
+.kuiper-warp-entry-actions, .kuiper-warp-arrival-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.kuiper-warp-entry-actions button, .kuiper-warp-arrival-actions button { flex: 1 1 auto; }
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) {
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: transparent;
+}
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"])::backdrop { background: #030b145a; }
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) .kuiper-warp-card {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(350px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  transform: translateX(-50%);
+  border: 1px solid #718a9a;
+  border-radius: 10px;
+  background: #111b25ee;
+  padding: 12px;
+}
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) #kuiper-warp-status { font-size: 1.1em; font-weight: 650; }
+.kuiper-warp-jump { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.kuiper-warp-effects { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; --warp-align: 1; --warp-opacity: 0; }
+.kuiper-warp-streaks { width: 100%; height: 100%; stroke: #e2f5ff; stroke-linecap: round; opacity: var(--warp-opacity); }
+.kuiper-warp-reticle { position: absolute; color: #ffe0a8; font-size: 3rem; transform: scale(calc(1 + var(--warp-align) * 1.25)) translateX(calc(24px * var(--warp-align))); }
+.kuiper-warp-effects[data-static="true"] .kuiper-warp-streaks { visibility: hidden; }
+.kuiper-warp-reticle span { display: block; line-height: 1; text-shadow: 0 0 6px #050b12; }
+#kuiper-warp-arrival {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  top: calc(var(--native-top, 68px) + 54px);
+  width: min(320px, calc(100vw - var(--native-tool-width, 156px) - 30px - env(safe-area-inset-left, 0px)));
+  z-index: 9;
+  max-height: min(47dvh, 300px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #111b25f5;
+  color: #f2f3ee;
+  border: 1px solid #718a9a;
+  border-radius: 10px;
+  padding: 6px 8px 8px;
+  font: .9rem/1.3 var(--body-cn, system-ui, sans-serif);
+  pointer-events: auto;
+}
+.kuiper-warp-arrival-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+#kuiper-warp-dismiss { flex: 0 0 auto; font-size: 1.2em; padding: 2px; border-color: transparent; background: transparent; }
+#kuiper-warp-arrival p { margin: 0 0 6px; }
+#kuiper-warp-arrival .kuiper-warp-direction { color: #ffe0a8; font-size: .9em; }
+#kuiper-warp-announcement { position: absolute; border: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#ui:has(#panel.open,#selector:not(.hidden),#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #kuiper-warp-arrival,
+body.flight-tools-open #kuiper-warp-arrival,
+body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #kuiper-warp-arrival { visibility: hidden; }
+body:has(#kuiper-warp-dialog[open][data-phase="transit"]) #ui .lbl { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .kuiper-warp-effects { display: none !important; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #kuiper-warp-preview { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #kuiper-warp-dialog { width: calc(100vw - 16px); }
+  #kuiper-warp-preview-map { max-height: 32dvh; }
+  .kuiper-warp-preview-details p { margin: 6px 0; }
+  #kuiper-warp-arrival { width: min(280px, calc(100vw - var(--native-tool-width, 76px) - 24px)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #kuiper-warp-dialog .kuiper-warp-card { min-width: 0; }
+  #kuiper-warp-dialog[data-phase="preview"] .kuiper-warp-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    align-items: start;
+    gap: 4px 12px;
+  }
+  #kuiper-warp-dialog[data-phase="preview"] header { grid-column: 1; }
+  #kuiper-warp-dialog[data-phase="preview"] #kuiper-warp-destination { grid-column: 2; margin-top: 0; }
+  #kuiper-warp-preview {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: 4px;
+  }
+  #kuiper-warp-preview-map { max-height: 40dvh; }
+  #kuiper-warp-dialog[data-phase="preview"] #kuiper-warp-status { grid-column: 1 / -1; }
+  #kuiper-warp-dialog[data-phase="preview"] #kuiper-warp-status:empty { display: none; }
+  #kuiper-warp-footer { grid-column: 2; width: 100%; margin-top: 0; }
+  #kuiper-warp-arrival { top: var(--native-top, 58px); max-height: 47dvh; }
+  #ui #native-rail:has(#kuiper-warp-open:not([hidden])) { gap: 4px; }
+  #ui #native-rail:has(#kuiper-warp-open:not([hidden])) .ship-thrust-compact { display: none; }
+}

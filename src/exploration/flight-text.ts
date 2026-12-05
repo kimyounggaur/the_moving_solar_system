@@ -5,7 +5,7 @@ export const FLIGHT_TEXT = {
   static:'고정 관측점 · 3D 대체 화면', staticReason:'이 화면에서는 위치를 선택해 같은 관측 근거를 기록할 수 있어요.',
   model:'교육용 모형', pause:'공전 정지', resume:'공전 시작',
   forward:'전진', backAxis:'후진', left:'좌회전', right:'우회전', up:'상승', down:'하강',
-  options:'조작 안내', instruction:'1~4 시점 · 방향키 비행 · Space 상승 · Shift 하강 · I 장비 · R 촬영/스캔 · P 저장 · Esc 닫기',
+  options:'조작 안내', instruction:'1~4 시점 · 방향키로 열린 비행 메뉴·자유 시점을 해제하고 조종 재개 · Space 상승 · Shift 하강 · I 장비 · R 촬영/스캔 · P 저장 · Esc 닫기',
   saved:'일지에 저장됨', sessionSaved:'이번 수업 동안만 보관 (브라우저 저장 불가)',
   failed:'저장하지 못했어요. 결과를 유지했으니 다시 시도하세요.',
   cancelled:'관측 조건이 달라졌어요. 다시 스캔해 주세요.',

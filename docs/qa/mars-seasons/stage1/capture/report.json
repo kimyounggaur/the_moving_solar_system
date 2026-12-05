@@ -1,0 +1,99 @@
+{
+  "commit": "851acccb578292fce40798fe8322e4e3f3a67205",
+  "date": "2026-12-05T07:32:15.555Z",
+  "browser": "153.0.8010.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "graphicsBackend": "ANGLE SwiftShader",
+  "check": {
+    "node": 234,
+    "vitest": 170,
+    "failed": 0
+  },
+  "hashes": {
+    "home": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+    "mars": "f1104215ff1c7950c1390d0c7b7ca00a2a07839d1554597fe0347cf72a5de279",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatedHashes": {
+    "home": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+    "mars": "f1104215ff1c7950c1390d0c7b7ca00a2a07839d1554597fe0347cf72a5de279",
+    "saturn": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatable": true,
+  "marsScreenPositions": {
+    "home": {
+      "position": [
+        781.8797555083564,
+        441.64917747666266,
+        0.9999615388057124
+      ],
+      "onScreen": true
+    },
+    "mars": {
+      "position": [
+        719.9999999999961,
+        450.000000000001,
+        0.9820033229178485
+      ],
+      "onScreen": true
+    },
+    "saturn": {
+      "position": [
+        -3464.4306051599306,
+        1332.0351503744612,
+        0.9969108057980439
+      ],
+      "onScreen": false
+    },
+    "sun": {
+      "position": [
+        1684.5685915978183,
+        2201.0521745610345,
+        0.9979346714411585
+      ],
+      "onScreen": false
+    }
+  },
+  "limitations": [
+    "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
+    "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+  ],
+  "errors": [],
+  "compare": {
+    "path": "docs/qa/mars-seasons/baseline/report.json",
+    "results": {
+      "home": {
+        "same": true,
+        "pass": true,
+        "expected": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+        "actual": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa"
+      },
+      "mars": {
+        "same": true,
+        "pass": true,
+        "expected": "f1104215ff1c7950c1390d0c7b7ca00a2a07839d1554597fe0347cf72a5de279",
+        "actual": "f1104215ff1c7950c1390d0c7b7ca00a2a07839d1554597fe0347cf72a5de279"
+      },
+      "saturn": {
+        "same": true,
+        "pass": true,
+        "expected": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+        "actual": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f"
+      },
+      "sun": {
+        "same": true,
+        "pass": true,
+        "expected": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+        "actual": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+      }
+    }
+  }
+}

@@ -1,0 +1,827 @@
+{
+  "workingTreeDirty": false,
+  "runtimeSourceDirty": false,
+  "builtIndexSha256": "80294c949cebd74614c2df777fb4c74e8b996e04a008a57ff60db31ae4d970be",
+  "commit": "62bc8be60d073274c41361b5019d6bc03d3ab681",
+  "date": "2026-12-05T07:44:38.650Z",
+  "browser": "153.0.8010.0",
+  "url": "http://127.0.0.1:4201",
+  "timezone": "Asia/Seoul",
+  "fixedDate": "2026-12-05T00:00:00+09:00",
+  "deviceScaleFactor": 1,
+  "requestedCases": [
+    "MS-A-04"
+  ],
+  "results": {
+    "MS-A-04": {
+      "pass": true,
+      "viewport": [
+        [
+          390,
+          844
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "stages": [
+              {
+                "expected": {
+                  "id": "spring-equinox",
+                  "sol": 0,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 0,
+                  "subsolar": "적도",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 3,306만 km",
+                  "speed": "23.6"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "0.0",
+                  "ls": "0.0000",
+                  "season": "north-spring",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "0.0000",
+                  "distance": "233057569.1280",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "aphelion",
+                  "sol": 151.1,
+                  "season": "north-spring",
+                  "seasonName": "봄",
+                  "ls": 71,
+                  "subsolar": "북위 23.7°",
+                  "north": 74.7234,
+                  "south": 61.3319,
+                  "km": "2억 4,927만 km",
+                  "speed": "22.0"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "151.1",
+                  "ls": "71.0042",
+                  "season": "north-spring",
+                  "north": "74.7234",
+                  "south": "61.3319",
+                  "subsolar": "23.7310",
+                  "distance": "249269885.9306",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "summer-solstice",
+                  "sol": 193.4,
+                  "season": "north-summer",
+                  "seasonName": "여름",
+                  "ls": 90,
+                  "subsolar": "북위 25.2°",
+                  "north": 80,
+                  "south": 55,
+                  "km": "2억 4,787만 km",
+                  "speed": "22.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "193.4",
+                  "ls": "90.0398",
+                  "season": "north-summer",
+                  "north": "80.0000",
+                  "south": "55.0000",
+                  "subsolar": "25.1900",
+                  "distance": "247871198.1615",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "autumn-equinox",
+                  "sol": 371.9,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 180,
+                  "subsolar": "적도",
+                  "north": 79.9996,
+                  "south": 55.0004,
+                  "km": "2억 1,929만 km",
+                  "speed": "25.1"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "371.9",
+                  "ls": "180.0013",
+                  "season": "north-autumn",
+                  "north": "79.9996",
+                  "south": "55.0004",
+                  "subsolar": "-0.0005",
+                  "distance": "219287469.5108",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "perihelion",
+                  "sol": 485.4,
+                  "season": "north-autumn",
+                  "seasonName": "가을",
+                  "ls": 251,
+                  "subsolar": "남위 23.7°",
+                  "north": 60.2761,
+                  "south": 78.6687,
+                  "km": "2억 664만 km",
+                  "speed": "26.5"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "485.4",
+                  "ls": "251.0061",
+                  "season": "north-autumn",
+                  "north": "60.2761",
+                  "south": "78.6687",
+                  "subsolar": "-23.7313",
+                  "distance": "206642114.1010",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              },
+              {
+                "expected": {
+                  "id": "winter-solstice",
+                  "sol": 514.7,
+                  "season": "north-winter",
+                  "seasonName": "겨울",
+                  "ls": 270.1,
+                  "subsolar": "남위 25.2°",
+                  "north": 55,
+                  "south": 85,
+                  "km": "2억 762만 km",
+                  "speed": "26.4"
+                },
+                "measured": {
+                  "testid": "mars-seasons-panel",
+                  "view": "caps",
+                  "sol": "514.7",
+                  "ls": "270.0605",
+                  "season": "north-winter",
+                  "north": "55.0000",
+                  "south": "85.0000",
+                  "subsolar": "-25.1900",
+                  "distance": "207615393.4097",
+                  "today": "63.6",
+                  "playing": "false",
+                  "records": "0"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL (Chromium SwiftShader); physical devices, Safari and real screen-reader speech are not confirmed.",
+    "Replay uses true elapsed performance.now() and production animation frames; fixed Date is for the today calculation only.",
+    "The status live-region attribute is observed during replay. The test does not synthesize actual screen-reader output.",
+    "The IndexedDB test reads private contexts. Writes and all application state changes go through the actual UI."
+  ],
+  "finishedAt": "2026-12-05T07:44:55.550Z",
+  "casesPassed": 1,
+  "viewportExecutions": 4,
+  "exitCode": 0
+}

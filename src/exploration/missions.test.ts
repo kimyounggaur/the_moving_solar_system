@@ -10,6 +10,7 @@ import { orderedTitanRecords, suggestedTitanRecords, titanRainOf } from './titan
 import { jupiterFootprint, jupiterRecordId, makeJupiterMeasurement, type JupiterPhase } from './jupiterMagnetic';
 import { JOURNAL_LABELS as T } from './journal-texts';
 import { buildMoonPhasesMeasurement, measureMoonPhases } from './moonPhases';
+import { buildMarsSeasonsMeasurement, measureMarsSeasons } from './marsSeasons';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
 function observation(bodyId: string, featureId: string, instrument: InstrumentId, settings: Settings = DEFAULT_SETTINGS): Observation {
@@ -59,6 +60,13 @@ function moonObservation(day:number):Observation {
   return {...record,id:`moon-phases-${day}`,photo:undefined,measurement,evidenceIds:measurement.sourceIds};
 }
 
+function marsSeasonsObservation(sol: number): Observation {
+  const record = observation('mars','spectral','optical');
+  const measurement = measureMarsSeasons(buildMarsSeasonsMeasurement(sol)!)!;
+  return {...record, id: 'mars-seasons-'+sol, featureId:'seasons', photo:undefined,
+    world:{...record.world,featureId:'seasons',viewKind:'fixed'}, measurement, evidenceIds:measurement.sourceIds};
+}
+
 function arrokothObservation(view:'end'|'side'):Observation {
   const r=observation('saturn','ring_overview','optical');
   return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
@@ -76,6 +84,7 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'titan-cycle':[titanObservation('optical'),titanObservation('radar','titan-current','2d')],
   'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
   'moon-phases':[moonObservation(7.4),moonObservation(14.8)],
+  'mars-seasons':[marsSeasonsObservation(193.4),marsSeasonsObservation(514.7)],
 };
 
 describe('evidence before interpretation',()=>{

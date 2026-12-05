@@ -1,0 +1,259 @@
+{
+  "url": "http://127.0.0.1:4234",
+  "build": null,
+  "timestamp": "2026-12-05T01:15:27.901Z",
+  "browser": "153.0.8010.0",
+  "environment": {
+    "renderer": "Chromium SwiftShader software WebGL",
+    "dpr": 1,
+    "timing": "KW02 uses the real browser animation loop; other cases drive the existing frame callback where stated"
+  },
+  "results": {
+    "KW02": {
+      "pre": [
+        5.431128530062894,
+        0,
+        -0.08267956378614974
+      ],
+      "arrived": [
+        16.607599184008365,
+        1.3028255601045486,
+        13.988387820078364
+      ],
+      "target": "moon",
+      "durationMs": 3027.8000000002794,
+      "totalMs": 6649.200000000186,
+      "elapsedMs": 3000,
+      "events": [
+        {
+          "kind": "warp",
+          "label": "워프 · 카이퍼 벨트 입구",
+          "time": 0,
+          "requestId": 1
+        }
+      ],
+      "records": 0,
+      "buttonFeedback": [
+        {
+          "id": "kuiper-warp-open",
+          "elapsedMs": 8.199999999720603,
+          "phase": "list",
+          "viewport": [
+            840,
+            560
+          ],
+          "dpr": 1
+        },
+        {
+          "id": "kuiper-warp-destination",
+          "elapsedMs": 9.799999999813735,
+          "phase": "preview",
+          "viewport": [
+            840,
+            560
+          ],
+          "dpr": 1
+        },
+        {
+          "id": "kuiper-warp-start",
+          "elapsedMs": 4.100000000093132,
+          "phase": "preparing",
+          "viewport": [
+            840,
+            560
+          ],
+          "dpr": 1
+        }
+      ],
+      "note": "Earth spawn; Neptune start is covered by separate actual native flight scenario."
+    },
+    "KW08": [
+      {
+        "mode": 1,
+        "fov": 37.040911034085894,
+        "before": [
+          5.431617978212607,
+          0,
+          -0.10852844702582777
+        ],
+        "arrival": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "speed": 0,
+        "resumed": [
+          16.814106574575174,
+          1.3028255601045486,
+          14.162326595632543
+        ]
+      },
+      {
+        "mode": 2,
+        "fov": 50,
+        "before": [
+          5.43161797821552,
+          0,
+          -0.10852844668058587
+        ],
+        "arrival": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "speed": 0,
+        "resumed": [
+          16.812699264950684,
+          1.3028255601045486,
+          14.161141235088111
+        ]
+      },
+      {
+        "mode": 3,
+        "fov": 50,
+        "before": [
+          5.43161797821552,
+          0,
+          -0.10852844668058576
+        ],
+        "arrival": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "speed": 0,
+        "resumed": [
+          16.814106574575174,
+          1.3028255601045486,
+          14.162326595632543
+        ]
+      }
+    ],
+    "KW10": {
+      "positions": [
+        {
+          "entry": [
+            441.63314063112966,
+            179.8860130636582
+          ],
+          "ship": [
+            441.63314063112966,
+            179.8860130636582
+          ],
+          "target": [
+            456.30187112268123,
+            192.24131431283655
+          ],
+          "side": "false"
+        },
+        {
+          "entry": [
+            441.63314063112966,
+            125.90037344127406
+          ],
+          "ship": [
+            441.63314063112966,
+            125.90037344127406
+          ],
+          "target": [
+            456.30187112268123,
+            124.74964739069111
+          ],
+          "side": "true"
+        }
+      ],
+      "after": {
+        "entry": [
+          441.63314063112966,
+          125.90037344127406
+        ],
+        "ship": [
+          452.52994193472955,
+          125.90037344127406
+        ],
+        "target": [
+          456.30187112268123,
+          124.74964739069111
+        ],
+        "side": "true"
+      },
+      "worldEntry": [
+        16.607599184008365,
+        1.3028255601045486,
+        13.988387820078364
+      ],
+      "moved": [
+        19.694073940263962,
+        1.3028255601045486,
+        16.588089643864993
+      ]
+    },
+    "KW12": [
+      {
+        "fps": 30,
+        "committed": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextFrame": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextSpeed": 0,
+        "clearance": 17.892273316726467,
+        "events": 1
+      },
+      {
+        "fps": 60,
+        "committed": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextFrame": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextSpeed": 0,
+        "clearance": 17.8915223424365,
+        "events": 1
+      },
+      {
+        "fps": 120,
+        "committed": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextFrame": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "nextSpeed": 0,
+        "clearance": 17.892273316726467,
+        "events": 1
+      }
+    ]
+  },
+  "failures": {},
+  "pending": {
+    "KW03": "destination collision candidates: separate deterministic unit tests",
+    "KW04": "invalid coordinates/all candidates blocked/final safety failure: separate deterministic unit tests",
+    "KW13": "Neptune departure interrupted by warp: separate native flight run",
+    "KW14": "post-warp physical approach, two optical captures, conclusion: separate native flight run",
+    "KW15": "original direct flight scenario: separate native flight run",
+    "KW20": "existing real photo and conclusion persistence: separate native flight run"
+  },
+  "limitations": [
+    "Mobile is viewport/touch emulation; actual device performance, OS screen reader and classroom usability require physical checks.",
+    "Visibility interruption dispatches the normal visibilitychange event with document.hidden overridden in the fixture; graphics-context interruption requests WEBGL_lose_context."
+  ],
+  "assets": [
+    "/assets/app-DnyEPYzb.js",
+    "/assets/app-B_qTfVwk.css"
+  ]
+}

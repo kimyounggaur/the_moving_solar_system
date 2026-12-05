@@ -51,6 +51,10 @@ export const MISSION_COPY = [
     prompt: '달의 모양이 뚜렷이 다른 두 날을 기록하세요. 두 날 모두 달의 절반은 햇빛을 받고 있었어요. 지구에서 보이는 모양이 달라진 까닭은 무엇인가요?',
     options: ['지구 그림자가 달을 가리는 넓이가 날마다 달라졌다.', '달의 밝은 절반 가운데 지구에서 보이는 넓이가 날마다 달라졌다.', '달이 스스로 내는 빛의 양이 날마다 달라졌다.'],
     answer: 1 },
+  { id: 'mars-seasons', title: '화성의 극관은 왜 커졌다 작아질까?',
+    prompt: '북극관의 크기가 뚜렷이 다른 두 때를 기록하세요. 두 기록의 계절과 태양까지의 거리를 함께 견줘 보세요. 북극관이 커진 까닭은 무엇인가요?',
+    options: ['화성이 태양에서 멀어져 햇빛이 약해질 때 북극관이 커졌다.', '북반구가 태양 반대쪽으로 기울 때 이산화탄소가 얼어 북극관이 커졌다.', '여름에 녹은 극관의 물이 겨울에 다시 얼어 북극관이 커졌다.'],
+    answer: 1 },
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
@@ -104,6 +108,15 @@ export const JOURNAL_LABELS = {
   moonPhasesRecord: '달의 모양',
   moonPhasesCardFooter: '교육용 원 궤도 모형 · 햇빛을 받는 부분은 언제나 절반',
   moonPhasesHidden: '보이지 않음',
+  marsSeasonsConditions: '화성의 계절 수업의 기록이 필요해요. 수업에서 화성의 계절을 기록해 주세요.',
+  marsSeasonsPair: '서로 다른 때의 기록 두 개를 고르세요.',
+  marsSeasonsContrast: '북극관 크기가 뚜렷이 다르도록, 북극관 끝이 10° 이상 다른 때를 하나 더 기록하세요.',
+  marsSeasonsReviewDistance: '두 기록의 태양까지 거리와 북극관 끝을 함께 보세요. 북극관은 태양에 가장 가까운 곳을 지난 북반구 겨울에 가장 컸고, 그때 남극관은 가장 작았어요.',
+  marsSeasonsReviewWater: '북쪽의 물 얼음 극관은 여름에도 북위 80°까지 그대로 남아 있었어요. 가을과 겨울에 넓어진 부분은 공기 속 이산화탄소가 얼어 쌓인 서리예요.',
+  marsSeasonsExplain: '자전축이 기울어 북반구가 태양 반대쪽을 향하면 북극 둘레에 햇빛이 들지 않아요. 그동안 공기의 이산화탄소가 얼어 쌓이면서 북극관이 넓어져요.',
+  marsSeasonsObserve: '화성의 계절 기록하기',
+  marsSeasonsRecord: '화성의 계절',
+  marsSeasonsCardFooter: '교육용 타원 궤도 모형 · 극관 끝은 학습용 근사',
   teacherPrompts: '어디를 겨눴나요? 무엇을 같게 두었나요? 실제 관측 자료는 어느 부분인가요?',
   magneticPrompts: '무엇을 같게 두었나요? 관측 카드의 거리와 방향을 근거로 설명해 보세요.',
   selected: '선택한 근거', stillNeed: '근거가 더 필요해요.', pickElse: '먼저 한 기록의 선택을 해제하세요.',

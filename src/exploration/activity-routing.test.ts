@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BODIES, BODY_BY_ID } from './catalog';
-import { recommendedActivity } from './activity-routing';
+import { otherLessons, recommendedActivity } from './activity-routing';
 import { supportsSite } from './instruments';
 
 describe('representative observation entry', () => {
@@ -22,6 +22,16 @@ describe('representative observation entry', () => {
   it('only recommends classroom entry for the six supported lesson targets', () => {
     const lessons=BODIES.filter(body=>recommendedActivity(body.id)?.lesson).map(body=>body.id);
     expect(lessons).toEqual(['earth','moon','mars','jupiter','io','titan']);
+  });
+  it('keeps the Mars sunset recommendation and exposes the additional seasons lesson', () => {
+    expect(recommendedActivity('mars')?.lesson).toBe('marsSunset');
+    expect(otherLessons('mars')).toEqual([{id:'mars-seasons',bodyId:'mars',label:'화성의 계절 보기',instrument:'optical',featureId:'spectral',lesson:'marsSeasons'}]);
+  });
+  it('does not add additional lessons for the other thirteen catalog bodies', () => {
+    const others=BODIES.filter(body=>body.id!=='mars');
+    expect(others).toHaveLength(13);
+    for(const body of others)expect(otherLessons(body.id)).toEqual([]);
+    expect(otherLessons('unknown')).toEqual([]);
   });
   it('keeps native-only bodies in their original viewing mode', () => {
     for(const id of ['pluto','charon','comet','unknown'])expect(recommendedActivity(id)).toBeNull();

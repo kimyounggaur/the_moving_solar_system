@@ -4,3 +4,4 @@ export function createFlightKeyboard(now?:()=>number): {
   clear(): void;
   read(): { forward: number; turn: number; lift: number };
 };
+export function isManualDirectionKey(event: KeyboardEvent): boolean;

@@ -1,0 +1,521 @@
+import { BODIES, ARROKOTH_BODY, INSTRUMENTS, SOURCES } from '../exploration/catalog';
+import { recommendedActivity, otherLessons } from '../exploration/activity-routing';
+import { MISSION_COPY } from '../exploration/journal-texts';
+
+export interface RulebookSearchFeature {
+  id: string;
+  label: string;
+  chapterId: string;
+  sectionTitle: string;
+  aliases?: readonly string[];
+  shortcuts?: readonly string[];
+}
+
+type Destination = readonly [chapterId: string, sectionTitle: string];
+type Item = readonly [id: string, label: string, aliases?: readonly string[], shortcuts?: readonly string[]];
+
+const destinations = {
+  start: ['start', '두 가지 탐사 방법'],
+  select: ['start', '천체를 선택하고 첫 관측 시작하기'],
+  steer: ['flight', '방향키와 터치로 비행하기'],
+  views: ['flight', '네 가지 시점 전환'],
+  manual: ['flight', '방향키로 바로 수동 조종하기'],
+  settings: ['flight', '단축키와 시간·화면 설정'],
+  solar: ['sun-earth', '태양의 표면·코로나·홍염'],
+  wind: ['sun-earth', '태양풍 스캔'],
+  field: ['sun-earth', '지구 자기권의 낮과 밤'],
+  earth: ['sun-earth', '지구 자기장 관측 수업'],
+  saturn: ['rings-comet', '토성 고리의 전체와 입자'],
+  neptune: ['rings-comet', '해왕성의 희미한 고리와 호'],
+  pluto: ['rings-comet', '명왕성과 카론의 공통 무게중심'],
+  comet: ['rings-comet', '혜성의 두 꼬리'],
+  navigation: ['kuiper-navigation', '해왕성 너머 카이퍼 벨트와 연속 항해'],
+  warp: ['kuiper-navigation', '카이퍼 벨트 입구까지 워프'],
+  arrokoth: ['kuiper-navigation', '아로코스에 가까이 접근하고 광학 촬영하기'],
+  belt: ['kuiper-navigation', '카이퍼 벨트 분포 지도와 모형 탐구'],
+  voyage: ['kuiper-navigation', '점 하나의 정체 미션과 항해 이력'],
+  enceladus: ['icy-moons', '엔셀라두스 남극 분출과 E 고리'],
+  europa: ['icy-moons', '유로파 얼음 균열과 가능한 분출'],
+  optical: ['optical-tools', '광학 카메라와 조준'],
+  thermal: ['optical-tools', '열화상 카메라'],
+  radar: ['optical-tools', '레이더'],
+  spectrum: ['optical-tools', '분광기와 흡수 골'],
+  magnetometer: ['field-tools', '자기장 탐지기'],
+  particle: ['field-tools', '입자 탐지기'],
+  gravity: ['field-tools', '중력 관측기와 진공 낙하'],
+  moon: ['moon-phases', '달의 모양이 바뀌는 까닭'],
+  lunarSky: ['moon-phases', '달이 뜨는 때와 같은 면'],
+  lunarRecord: ['moon-phases', '달의 모양 기록하고 미션 풀기'],
+  mars: ['mars-seasons', '화성의 오늘과 양쪽 극관'],
+  marsLength: ['mars-seasons', '화성의 계절 길이와 지구 비교'],
+  marsRecord: ['mars-seasons', '화성의 두 계절 기록과 일반 비행 극지방'],
+  sunset: ['mars-io', '화성의 푸른 노을'],
+  io: ['mars-io', '이오의 우산 모양 분출과 열점'],
+  ioHeat: ['mars-io', '왜 이오는 뜨거울까?'],
+  jupiter: ['jupiter-lesson', '같은 자리에 있는 자력계'],
+  footprint: ['jupiter-lesson', '이오 위치 A와 B에서 두 빛점 찾기'],
+  titan: ['titan-lesson', '연무 아래로 내려가기'],
+  titanCompare: ['titan-lesson', '유역의 광학 경로와 레이더 비교'],
+  journal: ['journal', '관측 결과와 저장'],
+  evidence: ['journal', '기록의 자료 성격과 비교 조건'],
+  retrySave: ['journal', '저장 실패와 기록 이어가기'],
+  missions: ['missions', '미션 수행 순서'],
+  mission1: ['missions', '미션 1~3 · 고리, 자기권, 열점'],
+  mission2: ['missions', '미션 4~6 · 얼음 위성, 중력, 복각'],
+  mission3: ['missions', '미션 7~9 · 압력, 타이탄, 오로라'],
+  mission4: ['missions', '미션 10~12 · 아로코스, 달, 화성'],
+  classroom: ['classroom', '과학 수업에서 활용하기'],
+  disabled: ['classroom', '관측 버튼이 비활성화되어 있어요'],
+  trouble: ['classroom', '화면이 느리거나 자료가 열리지 않아요'],
+} as const satisfies Record<string, Destination>;
+
+const D = destinations;
+
+function feature(destination: Destination, item: Item): RulebookSearchFeature {
+  const [id, label, aliases, shortcuts] = item;
+  const [chapterId, sectionTitle] = destination;
+  return { id, label, chapterId, sectionTitle, aliases, shortcuts };
+}
+
+function group(destination: Destination, items: readonly Item[]): RulebookSearchFeature[] {
+  return items.map(item => feature(destination, item));
+}
+
+// User-visible controls, key labels and common scientific terminology.
+// A control appears in more than one panel only when its meaning differs.
+const controls = [
+  ...group(D.start, [
+    ['intro-pilot', '우주선 조종하기', ['탐험 시작','일반 비행','시작 화면','비행 시작','pilot','flight mode']],
+    ['intro-survey', '장비로 관측하기', ['탐사 비행','탐사 장비 열기','과학 장비','exploration mode','survey'], ['I','I 키','Key I']],
+    ['back-to-pilot','일반 비행으로 돌아가기',['일반 비행','조종석으로 가기','탐사 나가기','비행으로 돌아가기']],
+    ['open-guide','롤북',['탐사 가이드','도움말','설명서','룰북','rulebook','manual','guide']],
+  ]),
+  ...group(D.select, [
+    ['select-body','천체 선택',['이전 천체','다음 천체','목표 선택','행성 선택','위성 선택','천체 목록','목표 지정','body selector','target']],
+    ['primary-activity','추천 관측 활동',['여기서 해볼 관측','다른 수업','다른 관측 보기','접기','펼치기']],
+    ['body-information','천체 자료 보기',['천체 자료','천체 정보','출처','관측 근거','천체 설명','자전 주기','공전 주기','지름','천문단위','AU','data'],['D','D 키']],
+    ['body-views','관측 시점 더 보기',['낮쪽','밤쪽','주야 경계','극지','세부 관찰','표면 관찰','지표 관측']],
+    ['approach-point','관측 지점으로 접근',['관측 위치로 이동','가까이 가기','접근 필요','관측 가능','거리','표면까지','가상 거리 U']],
+  ]),
+  ...group(D.steer, [
+    ['steer-forward','전진',['앞으로','가속','방향 패드','forward','up arrow'],['↑','ArrowUp','상 방향키','위 방향키']],
+    ['steer-reverse','후진',['뒤로','reverse','backward','down arrow'],['↓','ArrowDown','하 방향키','아래 방향키']],
+    ['steer-left','좌회전',['왼쪽','왼쪽 회전','yaw','left arrow'],['←','ArrowLeft']],
+    ['steer-right','우회전',['오른쪽','오른쪽 회전','yaw','right arrow'],['→','ArrowRight']],
+    ['steer-up','상승',['높이 조종','위로 이동','lift','ascend','스페이스바'],['Space','Spacebar','스페이스']],
+    ['steer-down','하강',['아래로 이동','내려가기','descend','시프트','쉬프트'],['Shift','ShiftLeft','ShiftRight']],
+    ['touch-flight','터치 조종',['모바일 조작','스마트폰','방향 패드','터치 이동','조이스틱','touch controls']],
+    ['thrust','우주선 추진 효과',['추력','플라즈마','분사','스러스터','thruster','엔진']],
+  ]),
+  ...group(D.views, [
+    ['ship-view-one','조종석',['1인칭','콕핏','cockpit','first person','시점 1'],['1','숫자 1']],
+    ['ship-view-two','가까운 후방',['가까이','근거리 추적','근거리 후방','3인칭','시점 2'],['2','숫자 2']],
+    ['ship-view-three','먼 후방',['멀리','원거리 추적','원거리 후방','시점 3'],['3','숫자 3']],
+    ['ship-view-four','자유 관측',['자유','드래그로 둘러보기','자유 카메라','free camera','orbit view','시점 4'],['4','숫자 4']],
+    ['view-picker','시점 전환',['카메라 모드','시점 변경','시점 버튼','camera modes','1~4']],
+    ['zoom','조종석 광학 줌',['조종석 축소','조종석 확대','조종석 줌 초기화','기본 줌으로 복귀','확대 배율','마우스 휠','핀치','두 손가락','플러스','마이너스','줌 인','줌 아웃','zoom']],
+    ['reset-view','시점 복원',['카메라 초기화','기본 시점','시점 초기화','reset view']],
+  ]),
+  ...group(D.manual, [
+    ['manual-resume','방향키로 바로 수동 조종하기',['자동 관측 해제','조종 재개','관측 모드 해제','자유 시점 해제','비행 메뉴 닫기','수동 조종 복귀','manual pilot','방향키'],['↑','↓','←','→']],
+  ]),
+  ...group(D.settings, [
+    ['overview','태양계 전체 보기',['전체 선택','전체 보기','태양계 전경','overview'],['O','O 키']],
+    ['time-controls','시간 조절',['재생·정지','시간 진행 조절','시간 메뉴','time controls']],
+    ['time-pause','일시정지',['재생','전체 정지','공전 정지','공전 시작','pause','play','자유 관측 시간'],['Space','스페이스']],
+    ['spin-toggle','자전 켜기·끄기',['자전 · 켜짐','자전 · 꺼짐','자전 정지','spin','rotation']],
+    ['orbit-toggle','공전 켜기·끄기',['공전 · 켜짐','공전 · 꺼짐','공전 정지','orbit']],
+    ['time-speed','시간 속도',['시간 진행 속도','시간 배속','시간 가속','time scale','time speed']],
+    ['settings','화면·소리 설정',['환경 설정','그래픽 설정','음향 설정','설정','settings'],['S','S 키']],
+    ['texture-quality','표면 그림 해상도',['화질','표준','고화질','최고 화질','텍스처 해상도','고해상도','quality']],
+    ['orbit-lines','궤도선 켜기·끄기',['궤도선 · 켜짐','궤도선 · 꺼짐','궤도 표시','orbit lines']],
+    ['body-labels','천체 이름 켜기·끄기',['천체 이름 · 켜짐','천체 이름 · 꺼짐','이름 표시','행성 이름','labels']],
+    ['sound','효과음 음량',['소리 켜기','소리 끄기','소리 켜짐','소리 꺼짐','음소거','음량','볼륨','mute','sound','audio']],
+    ['keyboard-help','조작법',['조작 안내','키보드 도움말','단축키','기본 조작','keyboard shortcuts','controls'],['H','H 키']],
+    ['close-panel','패널 닫기',['닫기','돌아가기','취소','이스케이프','Escape'],['Esc','Escape']],
+    ['instrument-key','탐사 장비 열기·닫기',['장비 선택','탐사 장비','장비 닫기'],['I','I 키']],
+  ]),
+  ...group(D.solar, [
+    ['solar-emphasis','태양 활동 강조 보기',['태양 활동','solar activity','태양 관측']],
+    ['solar-layers','태양 표시 레이어',['표면 · 켜짐','코로나 · 켜짐','홍염 · 켜짐','표면','광구','corona','prominence','해의 대기']],
+    ['solar-motion','활동 움직임',['평온','활발','활동 강도','흑점','쌀알무늬','쌀알 조직','granulation','sunspot']],
+    ['solar-prominence','홍염 관찰',['플라스마 아치','prominence','필라멘트','prominences']],
+    ['solar-active-region','활동 영역 보기',['흑점 주변','표면 관찰']],
+    ['solar-flare','플레어 시범 재생',['플레어','태양 플레어','태양 폭발','solar flare']],
+    ['solar-cme','질량 방출 시범',['코로나 질량 방출','CME','coronal mass ejection']],
+    ['solar-stop','시범 중지',['태양 활동 시범','시범 재생 종료','태양 활동 알아보기']],
+  ]),
+  ...group(D.wind, [
+    ['wind-scan','태양풍 스캔',['태양풍 보기','태양풍 입자','solar wind','전하 입자','플라스마','화살표','화살촉','느린 재생','관측 시각화']],
+    ['wind-pause','스캔 일시정지',['스캔 다시 시작','스캔 계속 보기','흐름 정지','스캔 재생']],
+    ['wind-field','자기장 보기',['태양 자기장','자기력선','파커 나선','Parker spiral']],
+    ['wind-legend','범례·설명',['범례 접기','스캔 설명','금빛 흐름','청백색','태양풍 방향']],
+  ]),
+  ...group(D.field, [
+    ['earth-field-view','지구 자기권 보기',['자기권','전역 자기권 보기','지구 자기장','자기권 관측 종료','흐름 일시정지','흐름 재생','태양 방향','자기 꼬리','자기권 낮 쪽','자기권 밤 쪽','magnetosphere','magnetic field','magnetic tail']],
+    ['earth-layers','지구에 겹쳐 표시',['구름','대기','밤 불빛','밤쪽 불빛','구름층','대기의 가장자리','지구 표면','clouds','atmosphere','night lights']],
+  ]),
+  ...group(D.earth, [
+    ['earth-lesson','지구 자기장 관측',['지구 자기장 측정하기','자력계','magnetometer']],
+    ['earth-equator','자기 적도로 이동',['자기 적도','복각 관측','자기장 방향','magnetic equator']],
+    ['earth-north','북반구 고위도로 이동',['북반구 고위도','내 위치의 자기장선','고위도','magnetic latitude']],
+    ['earth-inclination','두 지점의 복각 비교',['두 지점 비교','자기장 기울기','자기 경도','magnetic inclination','dip angle']],
+    ['earth-pressure','태양풍 압력 실험',['보통','높음','압력 전후 비교','태양 쪽 고정 경계','고정 관측점','solar wind pressure','자기권 경계']],
+    ['earth-lesson-end','자기장 관측 종료',['복각 관측으로 돌아가기','지구 자기장 수업 돌아가기']],
+  ]),
+  ...group(D.saturn, [
+    ['saturn-rings','고리의 층',['토성 고리 전체','토성 고리','고리 전체','고리 틈','물얼음','얼음 입자','Saturn rings']],
+    ['saturn-close','고리 입자 확대',['고리 입자 근접','고리를 가까이에서 보기','고리 구성','암석·얼음·먼지','ring particle']],
+    ['saturn-tilt','기울어진 고리와 극지방',['토성 자전축','고리 기울기']],
+  ]),
+  ...group(D.neptune, [
+    ['neptune-rings','고리 전체 보기',['해왕성 고리','희미한 고리','희미한 고리 촬영하기','Neptune rings']],
+    ['neptune-arcs','애덤스 고리의 호',['고리 호','고리 아크','Adams ring','ring arcs']],
+  ]),
+  ...group(D.pluto, [
+    ['pluto-heart','하트 지형 보기',['톰보 영역','스푸트니크 평원','명왕성 전체','Tombaugh Regio','Sputnik Planitia']],
+    ['pluto-charon','둘 함께 보기',['카론 보기','명왕성·카론','명왕성과 카론 알아보기','공통 무게중심','공통 중심 표시','barycenter','상호 조석 고정']],
+    ['pluto-haze','푸른 연무 표시',['명왕성 푸른 연무','blue haze']],
+  ]),
+  ...group(D.comet, [
+    ['comet-nucleus','핵 가까이 보기',['혜성 핵','코마','comet nucleus','coma']],
+    ['comet-tails','혜성의 두 꼬리',['이온 꼬리','먼지 꼬리','태양 반대 방향','ion tail','dust tail']],
+    ['comet-path','혜성 궤도 위치',['먼 곳','접근','근일점','멀어짐','혜성 궤도 재생','perihelion','공전 방향']],
+    ['comet-wind','태양풍 방향 보기',['진행과 이온 꼬리 사이 각도','혜성 범례와 설명','관측 종료']],
+  ]),
+  ...group(D.navigation, [
+    ['kuiper-target','아로코스 목표 지정',['카이퍼 벨트 항법','항법','목표점','목적지','경유 방향','아로코스 방향','navigation','target Arrokoth']],
+    ['kuiper-manual','연속 항해',['직접 항해','직접 비행','해왕성에서 출발','카이퍼 벨트 접근','수동 비행','continuous flight']],
+    ['kuiper-profile','속도 프로필',['정밀','탐사','신속','precision','explore','rapid','speed profile']],
+    ['kuiper-brake','감속',['브레이크','상대 속도','누르는 동안 감속','brake','braking']],
+    ['kuiper-navigation-map','카이퍼 벨트 항법 지도',['항법 지도','지도','미니맵','미니맵·항법 이력','항해 이력','위에서 보기','옆에서 보기','비행으로 돌아가기','navigation map']],
+  ]),
+  ...group(D.warp, [
+    ['kuiper-destination','카이퍼 벨트 입구',['카이퍼벨트 입구','카이퍼 입구','35 AU','35AU','수업용 경유점','워프 지점','Kuiper Belt entry','waypoint']],
+    ['kuiper-preview','항로 미리보기',['위에서','옆에서','출발점','도착점','해왕성 궤도','워프 경로','route preview']],
+    ['kuiper-warp','워프 시작',['워프','warp','초고속 이동','워프 이동','워프 취소','방향 정렬','취소','워프 후 직접 조종','warp jump']],
+    ['kuiper-arrival','카이퍼 벨트 입구 도착',['도착 안내','분포 지도 보기','조종 재개','워프 후 관측','arrival']],
+  ]),
+  ...group(D.arrokoth, [
+    ['kuiper-optics','아로코스 광학 장비',['아로코스 관측','광학 시야로','촬영 가능한 구도','광학 관측','조준','안전 접근']],
+    ['kuiper-views','아로코스 끝·옆 관측',['끝에서 보기','옆에서 보기','끝에서 촬영','옆에서 촬영','두 방향 촬영','끝 방향','옆 방향','윤곽 비교']],
+    ['kuiper-photo','아로코스 촬영',['촬영','다시 촬영','사진 미리보기','일지에 저장','아로코스 사진','optical capture']],
+    ['kuiper-model-retry','모형 다시 불러오기',['관측 다시 시도','고정 관측점으로','모형 불러오기','fallback']],
+  ]),
+  ...group(D.belt, [
+    ['kuiper-distribution','카이퍼 벨트 보기',['카이퍼벨트','쿠이퍼 벨트','쿠이퍼벨트','Kuiper belt','카이퍼 벨트 분포 지도','30~50 AU','분포 지도 보기','아로코스·카이퍼 벨트']],
+    ['kuiper-density','분포 점 수 조절',['명왕성 궤도','간소화 400점','상세 1200점','위에서 보기','옆에서 보기']],
+    ['kuiper-material','암석·먼지 에셋',['암석','먼지','얼음','소천체','Kuiper belt objects','KBO']],
+    ['kuiper-resonance','3:2 공명 체험',['궤도 공명','3대2 공명','3:2 resonance','명왕성과 해왕성','한 단계','처음부터','소리 켜기','소리 끄기']],
+  ]),
+  ...group(D.voyage, [
+    ['kuiper-voyage-record','이번 비행',['직접 항해 기록','연속 항해 완료','워프 후 관측','아로코스 비행 이어하기','아로코스 관측 이어하기','항해 완료']],
+    ['kuiper-photo-mission','두 사진 비교하기',['점 하나의 정체','두 덩이','접촉 쌍성','contact binary','결론 저장','아로코스 미션']],
+  ]),
+  ...group(D.enceladus, [
+    ['enceladus-plume','남극 분출 관측',['엔셀라두스 분출','얼음 입자','호랑이 줄무늬','고온 균열','plume','cryovolcanism']],
+    ['enceladus-pause','분출 일시정지',['경로 재생','남극 분출','관측 종료']],
+    ['enceladus-ring','E 고리 보기',['E 고리','토성 E 고리','Saturn E ring']],
+    ['enceladus-ocean','내부 바다 보기',['지하 바다','얼음 지각','암석 핵','내부 구조','subsurface ocean']],
+  ]),
+  ...group(D.europa, [
+    ['europa-fissure','균열 따라 보기',['얼음 균열 관측하기','균열 경로 재생','균열 일시정지','균열 계속 보기','균열 다시 보기','적갈색 균열','얼음층 단면','지하 바다']],
+    ['europa-hypothesis','분출 가설 알아보기',['유로파 분출 가설 보기','가설 보기','가능한 분출 재현','분출 일시정지','분출 계속 보기','분출 다시 보기','수증기 검출','간헐천','plume hypothesis']],
+    ['europa-evidence','관측 근거',['관측 종료','지도 다시 불러오기','유로파 전체 보기']],
+  ]),
+  ...group(D.optical, [
+    ['observe-point','관측 지점 조준',['선택 지점 조준','현재 조준','미조준','관측 지점을 선택하세요','표면을 정면으로 조준','조준경','렌즈','reticle','aim']],
+    ['optical-shutter','광학 촬영',['촬영','사진 찍기','관측 사진','다시 촬영','카메라','shutter','photo'],['R','R 키']],
+    ['optical-adjust','카메라 초점과 노출',['초점','가까이','자동','멀리','노출','확대 배율','조준 표식','focus','exposure']],
+    ['equipment-preview','장비 외형 살펴보기',['장비의 3D 모델 미리보기','모형 회전','시험 물체','관측 모형','장비 조작','장비 선택','기본 높이로 줄이기','자세히 펼치기']],
+  ]),
+  ...group(D.thermal, [
+    ['thermal-signal','열화상 스캔',['열화상 범례','상대 열 신호','낮은 신호','높은 신호','적외선 카메라','열점','thermal scan','infrared']],
+  ]),
+  ...group(D.radar, [
+    ['radar-scan','레이더 단면 관측',['지형 단면','전파 반사','레이더 고도계','산악 단면','반사 신호','레이더 스캔','radar altimeter','radar echo']],
+  ]),
+  ...group(D.spectrum, [
+    ['spectrum-interpret','흡수대 해석',['스펙트럼','흡수 골','흡수 골 후보','흡수선','메탄','메테인','산화철 관련 물질','물얼음','absorption spectrum']],
+    ['spectrum-marker','특징 파장 선택',['파장 선택','첫 번째 특징 파장','두 번째 특징 파장','물질 후보','후보 확인','두 표본','wavelength']],
+  ]),
+  ...group(D.magnetometer, [
+    ['magnetometer-sample','자기장 방향·세기 관측',['자기장 탐지','자기력선','전역 자기권','자기장 벡터','자속 밀도','자력계 측정','magnetic sample']],
+  ]),
+  ...group(D.particle, [
+    ['particle-sample','태양풍 입자 측정하기',['입자 표본','밀도 지수','에너지 지수','포획 입자','태양풍 유입','particle sampling']],
+  ]),
+  ...group(D.gravity, [
+    ['gravity-drop','낙하 실험',['자유낙하','진공 낙하','중력 비교','지구·달 낙하','낙하 시작 높이','초기 높이','초기 속도 0','시험 물체','free fall','gravity experiment']],
+  ]),
+  ...group(D.moon, [
+    ['moon-shape','달의 모양 보기',['위상','달 위상','월상','달의 위상','모양','삭','초승달','상현달','보름달','하현달','그믐달','moon phases','lunar phases']],
+    ['moon-light','밝게 보이는 부분',['햇빛을 받는 부분','해와 벌어진 각','밝은 절반','햇빛 방향','지구에서 보이는 쪽','illumination','elongation']],
+    ['moon-shadow','지구 그림자 보기',['지구 그림자 숨기기','월식','lunar eclipse','earth shadow']],
+    ['moon-play','달 위상 재생',['재생','일시정지','처음부터','다음 장면','날짜 손잡이','29.5일','삭망월','synodic month']],
+    ['moon-timeline-key','달 날짜 손잡이 키보드 조절',['키보드 날짜 변경','0.1일 이동','1일 이동'],['ArrowRight','ArrowUp','ArrowLeft','ArrowDown','PageUp','PageDown']],
+  ]),
+  ...group(D.lunarSky, [
+    ['moon-sky','뜨는 때',['뜨는 시각','지는 시각','남쪽 하늘 가장 높이','낮 하늘','밤 하늘','월출','월몰','밤에 볼 수 있는 시간','달 뜨는 시간','moonrise','moonset']],
+    ['moon-face','같은 면',['동주기 자전','동기 자전','조석 고정','달의 앞면','달의 뒷면','앞면 한가운데','표식이 향하는 곳','달에서 본 지구','달의 하루','tidal locking','synchronous rotation','near side','far side']],
+  ]),
+  ...group(D.lunarRecord, [
+    ['moon-record','달의 모양 기록',['이 날 기록하기','날짜 기록','밝기 비율','미션 풀기','관측일지 열기','달 수업 미션','달의 모양 기록하기']],
+  ]),
+  ...group(D.mars, [
+    ['mars-today','오늘의 화성',['오늘 화성','오늘로','현재 계절','화성 날짜','Mars today','솔','sol']],
+    ['mars-caps','극관',['양쪽 극관','북극관','남극관','남는 극관','계절 서리','이산화탄소 얼음','CO2','극지방','polar cap','frost']],
+    ['mars-season-steps','화성의 계절 장면',['춘분','하지','추분','동지','여름','겨울','재생','일시정지','처음부터','다음 장면','화성 자전축','equinox','solstice']],
+    ['mars-date-key','화성 날짜 손잡이 키보드 조절',['계절 시간 이동','1솔 이동','30솔 이동','처음·끝'],['ArrowRight','ArrowUp','ArrowLeft','ArrowDown','PageUp','PageDown','Home','End']],
+    ['mars-sunlight','해가 수직으로 비추는 곳',['태양 고도','직하점','subsolar point','햇빛','계절 원리']],
+  ]),
+  ...group(D.marsLength, [
+    ['mars-season-length','계절 길이',['화성의 계절 길이','지구와 견주기','지구 비교','타원 궤도','계절 띠','화성의 한 해','668.6솔','공전 빠르기','eccentric orbit','season lengths']],
+    ['mars-orbit-points','화성의 가장 먼 곳과 가장 가까운 곳',['가장 먼 곳','가장 가까운 곳','태양까지','원일점','근일점','aphelion','perihelion']],
+  ]),
+  ...group(D.marsRecord, [
+    ['mars-season-record','이 솔 기록하기',['화성 계절 기록','미션 풀기','관측일지 열기','북극관 끝','10도 차이','화성의 극관 비교']],
+    ['mars-polar-native','화성 극지방 관측',['극지방','행성 표면 극지','계절 서리 3D','화성 극관 3D','공전 위치','Mars polar region']],
+  ]),
+  ...group(D.sunset, [
+    ['mars-sunset','푸른 노을 보기',['착륙지에서 노을 보기','화성의 푸른 노을','파란 노을','blue sunset','Mars sunset','일몰','산란','대기 먼지']],
+    ['sunset-height','해의 높이',['노을 재생','노을 일시정지','노을 다시 재생','현재 시각 유지','관측하기 좋은 높이로 이동','노을 시간 키보드 조절']],
+    ['sunset-view','해 쪽 보기',['옆 하늘 보기','지구와 나란히 보기','비교 닫기','화성과 지구 노을 비교']],
+    ['sunset-sample','하늘색 채집',['채집 구도','태양 바로 옆','옆으로 먼 하늘','다시 고르기','채집 닫기','색 표본']],
+    ['sunset-save','색 표본 4개만 저장',['관측 일지에 저장','저장한 기록 보기','영구 저장 재시도','관측일지 열기']],
+  ]),
+  ...group(D.io, [
+    ['io-plume','화산 분출 보기',['화산 분출 관측','우산 모양 분출','가시광','이오 화산','Io volcano','volcanic plume']],
+    ['io-play','분출 재생',['분출 다시 재생','일시정지','재생 시각','우산이 펼쳐진 순간','공전 위치']],
+    ['io-thermal','열화상으로 보기',['열 신호 측정','화산 열점','주변 대조 지형','이 지점 기록 저장','일지에서 두 지점 비교']],
+  ]),
+  ...group(D.ioHeat, [
+    ['io-tide','왜 이렇게 뜨거울까?',['조석 가열','조석력','이오 내부 열','tidal heating','화산 열','분출 관측으로']],
+  ]),
+  ...group(D.jupiter, [
+    ['jupiter-rotation','목성의 자전 관측',['같은 자리에 있는 자력계','목성 자기장 수업 열기','반 바퀴 돌려 비교','목성 자전','주노','Juno']],
+    ['jupiter-spin-controls','목성 자전 일시정지',['목성 자전 이어보기','시작 · 0°','반 바퀴 · 180°','자전 전후']],
+    ['jupiter-axis','자전축·자기축 보기',['자전축','자기축','자기장 기울기','magnetic axis']],
+    ['jupiter-uv','북극 자외선 보기',['자외선 지도','오로라','UV','aurora','북극 지도']],
+  ]),
+  ...group(D.footprint, [
+    ['io-footprint','이오의 오로라 발자국 찾기',['이오 위치 A','이오 위치 B','발자국','작은 빛점','지도 후보 탐색','Io auroral footprint']],
+    ['footprint-link','이오와 빛점의 연결 보기',['연결 경로','전달 경로','연결 경로로 돌아가기','북극 지도로 돌아가기','고정점 자력계로 돌아가기','건너뛰기','계속 보기']],
+    ['hubble-photo','허블 실제 사진 보기',['실제 사진에서 찾기','위치 지시 숨기기','허블 자료 연결됨','기록에 자료 연결','Hubble','허블 STIS']],
+    ['footprint-compare','두 기록 비교하기',['같은 탐구 묶음','이 위치의 기록 저장 다시 시도','위치 A 관측 이어하기','위치 B 관측 이어하기','새 비교']],
+  ]),
+  ...group(D.titan, [
+    ['titan-entry','메테인 빗물길 따라가기',['안개 아래로 내려가기','타이탄 메탄 비','메테인 비','연무','강하 진행','Titan rain','methane rain']],
+    ['titan-descent','강하 경로 다시 보기',['강하 경로','강하 일시정지','다음 강하 지점','정거장','이전 강하 장면으로','하위헌스','Huygens']],
+    ['titan-rain','메테인 비 재현',['메테인 비 일시정지','메테인 비 다시 재생','강우의 다음 시점','메테인 비 이어서 재생','강우 재현','강수','탄화수소']],
+    ['titan-pebbles','둥근 자갈',['하상','타이탄 지표','유역 비교']],
+  ]),
+  ...group(D.titanCompare, [
+    ['titan-watershed','광학 경로 기록',['광학','물길','경로 다시 짚기','유역','상류','합류점','하구','호수','광학 경로 관측 이어하기']],
+    ['titan-radar','레이더 비교 기록',['레이더','레이더 비교 이어하기','레이더 관측으로 이동','고지','호수 반사 신호']],
+    ['titan-source','온타리오 호수 분광 자료 보기',['온타리오 호수 분광 자료 연결하기','분광 자료 접기','레이더 기록에 근거 연결됨','이 자료를 레이더 기록의 근거로 연결','카시니 VIMS','에테인','Ontario Lacus']],
+    ['titan-earth','지구와 나란히 보기',['물 순환','메테인 순환','순환 비교','관측일지에서 결론 쓰기','이전 관측으로','새 비교']],
+  ]),
+  ...group(D.journal, [
+    ['journal-open','관측일지 열기',['관측일지','일지','관측 기록','저장한 기록 보기','기록 상세','일지로','journal','logbook']],
+    ['scan','스캔',['관측 실행','재측정','계측 결과','관측 결과','관측 완료','측정','scan'],['R','R 키']],
+    ['save','일지에 저장',['관측 기록 저장','관측 일지에 저장','저장','기록 저장','save'],['P','P 키']],
+    ['journal-source','이 기록에 근거로 연결',['근거 자료','연결할 자료','원자료 열기','연결됨','자료 카드','공개 자료','source card']],
+    ['journal-note','메모 저장',['내가 관측한 내용','내 관측 메모','관측 기록 메모']],
+    ['journal-chart','측정 그래프',['읽을 표본','모든 표본 값','측정 표본','단위','표본 값','확대 배율','계측 결과']],
+  ]),
+  ...group(D.evidence, [
+    ['evidence-types','기록의 자료 성격',['교육용 모형','물리식 계산','공개 관측 자료','가설 재현','실험 조건','관측 조건','비교 조건']],
+  ]),
+  ...group(D.retrySave, [
+    ['storage-retry','저장 다시 시도',['저장 실패','이 탭에만 보관됨','이 기기에 저장됨','이번 수업 동안만 보관','영구 저장 재시도','일지 다시 읽기','session storage','저장 오류']],
+    ['metadata-only','사진 없이 측정값·메모 저장',['사진 없이 저장','사진 저장 실패','관측 근거 저장']],
+    ['resume-observe','관측 이어하기',['새 비교 시작','레이더 비교 이어하기','광학 경로 관측 이어하기','이 묶음의 북극 지도 보기','이 묶음의 타이탄 유역 보기','새 고정 관측에서 두 압력 기록 시작']],
+  ]),
+  ...group(D.missions, [
+    ['mission-tab','관측 미션',['미션','미션 풀기','12개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
+    ['mission-pair','비교할 기록 두 개 선택',['선택 지우기','두 근거에 알맞은 해석','관측한 근거로 설명하기','두 기록 비교하기','기록 비교']],
+    ['mission-submit','결론 저장',['저장한 결론','결론 저장 다시 시도','다시 비교','결론 작성 전','완료','미션 완료','conclusion']],
+  ]),
+  ...group(D.classroom, [
+    ['classroom-use','과학 수업에서 활용하기',['탐구 수업','학생 활동','탐구 문제','과학 실험','교육용 게임']],
+  ]),
+  ...group(D.disabled, [
+    ['disabled-obs','관측 버튼 비활성화',['사용 불가','접근 필요','관측 대기','장비 상태','거리와 장비 상태','표면까지','관측 지점을 선택하세요','재시도']],
+  ]),
+  ...group(D.trouble, [
+    ['intro-retry','다시 시도',['인트로 재시도','네트워크 오류','탐사 시작 실패','준비 중','조종석으로 가기','표준 화질로 계속','retry']],
+    ['asset-retry','표면 지도 다시 불러오기',['지도 다시 불러오기','자료 열리지 않음','고해상도 자료','로딩 실패','모형 다시 불러오기']],
+    ['static-fallback','고정 관측점 · 3D 대체 화면',['간소화 보기','텍스트 관측','고정 관측점으로','WebGL','대체 화면','저사양','3D 오류','고정 관측점']],
+  ]),
+];
+
+const bodyDestinations: Record<string, Destination> = {
+  sun: D.solar, mercury: D.select, venus: D.radar, earth: D.field, moon: D.moon,
+  mars: D.mars, jupiter: D.jupiter, saturn: D.saturn, uranus: D.select,
+  neptune: D.neptune, pluto: D.pluto, charon: D.pluto, comet: D.comet,
+  io: D.io, europa: D.europa, ganymede: D.select, callisto: D.select,
+  titan: D.titan, enceladus: D.enceladus, arrokoth: D.arrokoth,
+};
+
+// Native selector includes bodies not present in the instrument-based catalog.
+// The representative body links to its lesson when available.
+const nativeBodies: readonly (readonly [id: string, label: string, aliases: readonly string[], shortcuts?: readonly string[]])[] = [
+  ['sun','태양',['Sun','태양계 항성','해'],['Shift+1','시프트 1','쉬프트 1']],
+  ['mercury','수성',['Mercury'],['Shift+2','시프트 2','쉬프트 2']],
+  ['venus','금성',['Venus'],['Shift+3','시프트 3','쉬프트 3']],
+  ['earth','지구',['Earth'],['Shift+4','시프트 4','쉬프트 4']],
+  ['mars','화성',['Mars','붉은 행성'],['5','숫자 5']],
+  ['jupiter','목성',['Jupiter'],['6','숫자 6']],
+  ['saturn','토성',['Saturn'],['7','숫자 7']],
+  ['uranus','천왕성',['Uranus'],['8','숫자 8']],
+  ['neptune','해왕성',['Neptune'],['9','숫자 9']],
+  ['moon','달',['Moon','Luna','자연 위성'],['0','숫자 0']],
+  ['pluto','명왕성',['Pluto','왜행성']],
+  ['charon','카론',['Charon','샤론']],
+  ['comet','혜성',['Comet']],
+  ['io','이오',['Io','목성 위성']],
+  ['europa','유로파',['Europa','에우로파','목성의 얼음 위성']],
+  ['ganymede','가니메데',['Ganymede','가니메데스','목성 위성']],
+  ['callisto','칼리스토',['Callisto','목성 위성']],
+  ['titan','타이탄',['Titan','티탄','토성 위성']],
+  ['enceladus','엔셀라두스',['Enceladus','엔켈라두스','엔셀라도스','엔셀라더스','엔셀라두스 위성','엔젤라두스','토성 위성']],
+  ['arrokoth','아로코스',['Arrokoth','아로콧','아로코트','울티마 툴레','Ultima Thule','2014 MU69','카이퍼 벨트 천체']],
+];
+
+const bodyAliases = new Map(nativeBodies.map(([id, name, aliases]) => [id, [name, ...aliases]]));
+const bodyFeatures = nativeBodies.map(([id, name, aliases, shortcuts]) =>
+  feature(bodyDestinations[id], ['body-' + id, name, aliases, shortcuts]));
+const bodyShortcuts = nativeBodies.flatMap(([id, name, aliases, shortcuts]) => shortcuts ? [
+  feature(D.settings, ['shortcut-body-' + id, name + ' 선택', [name, ...aliases, '천체 선택 단축키'], shortcuts]),
+] : []);
+
+// Native per-body highlights absent from the exploration catalog; these map to
+// their closest guide section, while body-specific scientific lessons stay direct.
+const nativeHighlights: readonly (readonly [bodyId: string, id: string, label: string, destination?: Destination, aliases?: readonly string[]])[] = [
+  ['sun','surface','표면 관찰',D.solar],
+  ['sun','prominence','홍염 관찰',D.solar],
+  ['sun','activity','활동 영역 보기',D.solar],
+  ['mercury','craters','충돌구와 주야 경계',D.select,['크레이터','crater','terminator']],
+  ['venus','clouds','구름의 겉모습',D.select,['황산 구름','온실 효과']],
+  ['earth','day','낮쪽',D.select,['낮 쪽','대륙','바다']],
+  ['earth','magnetosphere','지구 자기권 보기',D.field],
+  ['earth','night','밤쪽 불빛',D.select,['도시 불빛','night lights']],
+  ['earth','clouds','구름층',D.select],
+  ['earth','atmo','대기의 가장자리',D.select],
+  ['moon','maria','달의 바다',D.select,['달의 화산 평원','lunar maria']],
+  ['moon','craters','충돌구 세부',D.optical,['충돌구 촬영하기']],
+  ['moon','terminator','주야 경계',D.views],
+  ['mars','surface','붉은 표면',D.spectrum,['붉은 사막','산화철']],
+  ['mars','polar','극지방',D.marsRecord],
+  ['jupiter','bands','구름띠',D.select,['암모니아 구름','cloud bands']],
+  ['jupiter','surface','밝은 면의 구름띠',D.select,['표면 관찰','대적점','Great Red Spot']],
+  ['saturn','rings','고리의 층',D.saturn],
+  ['saturn','ring-close','고리 입자 확대',D.saturn],
+  ['saturn','tilt','기울어진 고리와 극지방',D.saturn],
+  ['uranus','axis','누워 있는 자전축',D.select,['천왕성 자전축','98도']],
+  ['neptune','atmo','푸른 대기',D.select],
+  ['neptune','rings','고리 전체 보기',D.neptune],
+  ['neptune','adams','애덤스 고리의 호',D.neptune],
+  ['pluto','heart','하트 지형 보기',D.pluto],
+  ['pluto','pair','둘 함께 보기',D.pluto],
+  ['charon','default','카론 보기',D.pluto,['붉은 북극']],
+  ['charon','pair','둘 함께 보기',D.pluto],
+  ['comet','nucleus','핵 가까이 보기',D.comet],
+  ['comet','tails','혜성의 두 꼬리',D.comet],
+  ['europa','default','유로파 전체 보기',D.europa],
+  ['europa','fissures','균열 따라 보기',D.europa],
+  ['europa','hypothesis','분출 가설 알아보기',D.europa],
+  ['enceladus','default','엔셀라두스 보기',D.enceladus],
+  ['enceladus','plume','남극 분출 관측',D.enceladus],
+  ['enceladus','e-ring','E 고리 보기',D.enceladus],
+  ['enceladus','interior','내부 바다 보기',D.enceladus],
+];
+const highlights = nativeHighlights.map(([bodyId, id, label, destination, aliases]) => {
+  const names = bodyAliases.get(bodyId)!;
+  return feature(destination ?? bodyDestinations[bodyId], [
+    'highlight-' + bodyId + '-' + id, names[0] + ' · ' + label, [label, ...names, ...(aliases ?? [])],
+  ]);
+});
+
+// The exploration body, instrument, activity and mission labels below are
+// generated from their actual data exports. Adding a target to a catalog does
+// not require duplicating its visible name in the guide's search index.
+const observationBodies = [...BODIES, ARROKOTH_BODY];
+const instrumentDestinations: Record<string, Destination> = {
+  optical: D.optical, thermal: D.thermal, radar: D.radar, spectrometer: D.spectrum,
+  magnetometer: D.magnetometer, particle: D.particle, gravity: D.gravity,
+};
+const instrumentAliases: Record<string, readonly string[]> = {
+  optical: ['광학','카메라','optical camera','camera'],
+  thermal: ['열화상','적외선','thermal camera','thermal imager'],
+  radar: ['전파','레이더 고도계','radar','radar altimeter'],
+  spectrometer: ['분광','분광 관측','spectrometer','spectroscopy'],
+  magnetometer: ['자력계','자기장 센서','magnetometer'],
+  particle: ['입자 센서','태양풍 입자 탐지','particle detector'],
+  gravity: ['중력계','중력 측정','gravitational instrument','gravity'],
+};
+const instruments = INSTRUMENTS.map(instrument =>
+  feature(instrumentDestinations[instrument.id], [
+    'instrument-' + instrument.id, instrument.name, [...instrumentAliases[instrument.id], instrument.description],
+  ]));
+
+const pointDestinations: Record<string, Record<string, Destination>> = {
+  sun: { visible: D.solar, euv: D.solar, wind: D.particle },
+  mercury: { day: D.thermal, night: D.thermal },
+  venus: { radar: D.radar, radar_reverse: D.radar },
+  earth: { day: D.field, night: D.field, outside: D.particle, inside: D.particle, surface: D.optical, gravity: D.gravity, mag_equator: D.earth, mag_north: D.earth, mag_pressure: D.earth },
+  moon: { crater: D.optical, rim_a: D.radar, rim_b: D.radar, day: D.optical, night: D.thermal, gravity: D.gravity },
+  mars: { spectral: D.spectrum, gravity: D.gravity },
+  jupiter: { great_red_spot: D.optical, magnetic: D.jupiter, radiation: D.particle },
+  io: { hotspot: D.io, control: D.io },
+  europa: { fissure: D.europa, hypothesis: D.europa, radar: D.radar, spectral: D.spectrum },
+  saturn: { ring_overview: D.saturn, ring_particle: D.saturn },
+  enceladus: { plume: D.enceladus, fissure: D.enceladus, control: D.thermal },
+  uranus: { spectral: D.spectrum },
+  neptune: { spectral: D.spectrum, ring_overview: D.neptune },
+  titan: { watershed: D.titan },
+  arrokoth: { arrokoth_end: D.arrokoth, arrokoth_side: D.arrokoth },
+};
+
+const points = observationBodies.flatMap(body => body.features.map(point => {
+  const names = bodyAliases.get(body.id) ?? [body.name];
+  const sourceTitles = point.sourceIds.map(id => SOURCES[id]?.title).filter((title): title is string => Boolean(title));
+  return feature(pointDestinations[body.id]?.[point.id] ?? bodyDestinations[body.id] ?? D.select,
+    ['point-' + body.id + '-' + point.id, body.name + ' · ' + point.name, [point.name, ...names, ...sourceTitles]]);
+}));
+
+const recommendedDestinations: Record<string, Destination> = {
+  sun: D.particle, mercury: D.thermal, venus: D.radar, earth: D.earth, moon: D.moon,
+  mars: D.sunset, jupiter: D.footprint, io: D.io, europa: D.europa, saturn: D.saturn,
+  enceladus: D.enceladus, uranus: D.spectrum, arrokoth: D.arrokoth,
+  neptune: D.neptune, titan: D.titan,
+};
+const activities = observationBodies.flatMap(body => {
+  const recommended = recommendedActivity(body.id);
+  return [ ...(recommended ? [recommended] : []), ...otherLessons(body.id) ].map(activity =>
+    feature(activity.lesson === 'marsSeasons' ? D.mars : recommendedDestinations[body.id] ?? D.select,
+      ['activity-' + activity.id, activity.label, [body.name, ...(bodyAliases.get(body.id) ?? []), '추천 활동', '관측 수업']]));
+});
+
+const missionDestinations: Record<string, Destination> = {
+  'arrokoth-shape': D.mission4, rings: D.mission1, magnetosphere: D.mission1, io: D.mission1,
+  ice: D.mission2, gravity: D.mission2, 'earth-inclination': D.mission2,
+  'earth-pressure': D.mission3, 'titan-cycle': D.mission3, 'jupiter-io-footprint': D.mission3,
+  'moon-phases': D.mission4, 'mars-seasons': D.mission4,
+};
+const missionAliases: Record<string, readonly string[]> = {
+  'arrokoth-shape': ['아로코스 미션','두 사진 비교','미션 10'], rings: ['토성 고리 미션','미션 1'],
+  magnetosphere: ['자기권 미션','미션 2'], io: ['이오 열점 미션','미션 3'],
+  ice: ['얼음 위성 미션','분출 근거 미션','미션 4'], gravity: ['낙하 미션','중력 미션','미션 5'],
+  'earth-inclination': ['복각 미션','미션 6'], 'earth-pressure': ['압력 실험 미션','미션 7'],
+  'titan-cycle': ['타이탄 미션','미션 8'], 'jupiter-io-footprint': ['목성 오로라 미션','이오 발자국 미션','미션 9'],
+  'moon-phases': ['달 위상 미션','미션 11'], 'mars-seasons': ['화성 계절 미션','극관 미션','미션 12'],
+};
+const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission.id], [
+  'mission-' + mission.id, mission.title, [...missionAliases[mission.id], mission.prompt],
+]));
+
+export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
+  ...controls, ...bodyFeatures, ...bodyShortcuts, ...highlights, ...instruments, ...points, ...activities, ...missions,
+];

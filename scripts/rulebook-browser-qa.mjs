@@ -1,5 +1,7 @@
 // Run against a built preview. Optional QA_SECTIONS and QA_OUTPUT_DIR select cases and artifacts.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -18,6 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
+const recentChapters=['moon-phases','mars-seasons','kuiper-navigation'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -115,7 +118,10 @@ async function rows(page) {
       if(!db.objectStoreNames.contains('observations')){db.close();resolve([]);return;}
       const read=db.transaction('observations','readonly').objectStore('observations').getAll();
       read.onerror=()=>{db.close();reject(read.error);};
-      read.onsuccess=()=>{db.close();resolve(read.result.map(({id,bodyId,measurement})=>({id,bodyId,phase:measurement?.jupiterMagnetic?.phaseId,group:measurement?.jupiterMagnetic?.comparisonId})));};
+      read.onsuccess=()=>{db.close();resolve(read.result.map(({id,bodyId,measurement})=>({
+        id,bodyId,phase:measurement?.jupiterMagnetic?.phaseId,group:measurement?.jupiterMagnetic?.comparisonId,
+        scenario:measurement?.scenario,moonDay:measurement?.moonPhases?.day,marsSol:measurement?.marsSeasons?.sol,
+      })));};
     };
   }));
 }
@@ -155,7 +161,10 @@ async function chapters(page) {
   await start(page,true);
   await openGuide(page,'rulebook-open');
   const count=await chapterButtons(page).count();
-  assert.ok(count>=10,'Expected substantive chapter coverage');
+  const ids=await chapterButtons(page).evaluateAll(buttons=>buttons.map(button=>button.dataset.chapter));
+  assert.ok(count>=16,'Expected all original and new chapters');
+  assert.equal(new Set(ids).size,ids.length,'Duplicate chapter IDs');
+  for(const id of recentChapters)assert.ok(ids.includes(id),'Missing chapter '+id);
   const sources=new Set();
   let figures=0,sections=0,lazy=0;
   const chapterList=[];
@@ -182,8 +191,14 @@ async function chapters(page) {
       sources.add(item.src);
     }
     assert.equal(await guide(page).locator('.rb-image-unavailable').count(),0,'Broken illustration in '+title);
+    if(recentChapters.includes(ids[n])){
+      assert.ok(sectionCount>=3,'Not enough new sections in '+ids[n]);
+      assert.ok(figureCount>=3,'Not enough explanatory illustrations in '+ids[n]);
+      await screenshot(page,'chapter-'+ids[n]);
+    }
+    if(ids[n]==='missions')assert.equal(title,'열두 관측 미션 완성하기');
     if(title.includes('목성')||n===0)await screenshot(page,'chapter-'+n);
-    chapterList.push({title,sections:sectionCount,figures:figureCount});
+    chapterList.push({id:ids[n],title,sections:sectionCount,figures:figureCount});
   }
   assert.ok(figures>=35,'Expected large illustrated guide, got '+figures);
   assert.ok(lazy>=10,'Lazy loading not present for offscreen figures');
@@ -214,6 +229,19 @@ async function search(page) {
   await visible(guide(page).locator('.rb-search-result').first());
   const multiTerm=await guide(page).locator('.rb-search-result').count();
   assert.ok(multiTerm>0,'Multi-term search');
+  const recentSearches=[];
+  for(const [query,chapter] of [['동주기 자전','moon-phases'],['화성의 계절','mars-seasons'],['워프','kuiper-navigation'],['아로코스','kuiper-navigation']]){
+    const expectedTitle=await by(page,'rulebook-chapter-'+chapter).locator('.rb-chapter-name').textContent();
+    await input.fill(query);
+    const hits=guide(page).locator('.rb-search-result').filter({has:page.locator('.rb-result-context').filter({hasText:expectedTitle})});
+    await visible(hits.first());
+    const matches=await hits.count();
+    await hits.first().click();
+    await attr(by(page,'rulebook-chapter-'+chapter),'aria-current','page');
+    assert.equal(await input.inputValue(),'');
+    assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'H3','New chapter search must focus the matching section');
+    recentSearches.push({query,chapter,matches});
+  }
   await input.fill('토성');
   await visible(guide(page).locator('.rb-search-result').first());
   const found=await guide(page).locator('.rb-search-result').count();
@@ -241,7 +269,85 @@ async function search(page) {
   }
   await screenshot(page,'search-and-keyboard');
   await closeGuide(page,open,false);
-  return {searchTerm:'토성',found,multiTerm,keyboardTyping:true,keyboardNavigation:true,focusTrap:true,emptyResult:true};
+  return {searchTerm:'토성',found,multiTerm,recentSearches,keyboardTyping:true,keyboardNavigation:true,focusTrap:true,emptyResult:true};
+}
+async function integratedSearch(page) {
+  await start(page,true);
+  const open=await openGuide(page,'rulebook-open');
+  const input=by(page,'rulebook-search');
+  const searchResults=()=>guide(page).locator('.rb-search-result');
+  const cases=[
+    ['워프','kuiper-navigation','카이퍼 벨트 입구까지 워프',true],
+    ['WARP','kuiper-navigation','카이퍼 벨트 입구까지 워프',true],
+    ['카이퍼벨트','kuiper-navigation'],
+    ['아로코스 목표 지정','kuiper-navigation'],
+    ['Shift+1','flight'],
+    ['Shift + 1','flight'],
+    ['방향키 수동 조종','flight'],
+    ['Enceladus','icy-moons'],
+    ['플레어','sun-earth'],
+    ['자력계','field-tools'],
+    ['분광기','optical-tools'],
+    ['동주기 자전','moon-phases'],
+    ['화성 극관','mars-seasons'],
+    ['화성의 계절','mars-seasons'],
+    ['목성 오로라','jupiter-lesson'],
+  ];
+  const verified=[];
+  for(const [query,chapter,section,top] of cases){
+    await input.fill(query);
+    const result=searchResults().filter({has:page.locator('.rb-result-context').filter({hasText:
+      await by(page,'rulebook-chapter-'+chapter).locator('.rb-chapter-name').textContent()})});
+    const hit=section?result.filter({has:page.locator('strong').filter({hasText:section})}):result;
+    await visible(hit.first());
+    if(top) {
+      assert.match(await searchResults().first().innerText(),new RegExp(section));
+      await visible(searchResults().first().locator('.rb-result-features'));
+    }
+    const count=await searchResults().count();
+    await hit.first().focus();
+    await page.keyboard.press('Enter');
+    await attr(by(page,'rulebook-chapter-'+chapter),'aria-current','page');
+    assert.equal(await input.inputValue(),'','Search field not cleared on selection');
+    assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'H3','Matching guide heading not focused');
+    if(section)assert.equal(await page.evaluate(()=>document.activeElement?.textContent),section);
+    verified.push({query,chapter,section:section||null,count});
+  }
+  const missionTitles=[
+    '점 하나의 정체','토성 고리는 무엇으로 이루어졌을까?','지구 자기권은 양쪽이 같을까?',
+    '이오의 어느 지점이 주변보다 뜨거울까?','두 얼음 위성의 분출 근거는 어떻게 다를까?',
+    '같은 물체는 어디서 먼저 닿을까?','두 지점 비교 · 자기장 기울기','압력 전후 비교 · 자기권 경계',
+    '타이탄의 호수에는 무엇이 흐를까?','이오가 움직이면 목성의 어느 빛점이 달라질까?',
+    '달의 모양은 왜 날마다 달라질까?','화성의 극관은 왜 커졌다 작아질까?',
+  ];
+  const missionTitle=await by(page,'rulebook-chapter-missions').locator('.rb-chapter-name').textContent();
+  for(const query of missionTitles){
+    await input.fill(query);
+    await visible(searchResults().filter({has:page.locator('.rb-result-context').filter({hasText:missionTitle})}).first());
+  }
+  for(const query of ['오르트 구름','Oort cloud','xyz_없는_검색_0123456789']){
+    await input.fill(query);
+    await visible(guide(page).locator('.rb-empty-search'));
+    assert.equal(await searchResults().count(),0,'Unsupported feature returned a misleading result: '+query);
+  }
+  await input.fill('WARPP');
+  await visible(searchResults().first());
+  assert.match(await guide(page).innerText(),/비슷한 기능 이름/,'Fuzzy suggestion should be clearly marked');
+  assert.match(await searchResults().first().innerText(),/카이퍼 벨트 입구까지 워프/);
+  await input.fill('warp');
+  await visible(searchResults().first());
+  assert.ok(!(await guide(page).innerText()).includes('비슷한 기능 이름'),'Exact result was marked approximate');
+  await screenshot(page,'integrated-search-warp-desktop');
+  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+    await page.setViewportSize({width,height});
+    await tick(page);
+    assert.ok(await guide(page).evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Integrated search overflows viewport');
+    const rect=await searchResults().first().boundingBox();
+    assert.ok(rect&&rect.height>=43.5,'Search result touch target too small');
+    await screenshot(page,'integrated-search-warp-'+width+'x'+height);
+  }
+  await closeGuide(page,open,false);
+  return {verified,missionTitles:missionTitles.length,unknownRejected:true,typoSuggestionMarked:true,keyboardActivation:true,mobileSearchLayouts:3};
 }
 async function layouts(page) {
   await start(page,true);
@@ -381,7 +487,8 @@ async function zoom(page) {
     const toggle=by(page,'rulebook-toc-toggle');
     if(!await sidebar(page).isVisible())await toggle.click();
     await by(page,'rulebook-chapter-flight').click();
-    const figure=guide(page).locator('figure').filter({has:page.locator('img[src$="/flight-views.webp"]')});
+    const cameraSection=guide(page).locator('.rb-section').filter({has:page.getByRole('heading',{name:'네 가지 시점 전환',exact:true})});
+    const figure=cameraSection.locator('figure').filter({has:page.locator('img[src$="/flight-views.webp"]')});
     await visible(figure);
     const launch=figure.getByTestId('rulebook-figure-expand');
     const expected=await figure.locator('img').getAttribute('src');
@@ -476,15 +583,226 @@ async function lessonEntries(page) {
   return {lessons:results,recordsUnchanged:true};
 }
 
-const tests={native,chapters,search,layouts,zoom,exploration,classroom,'lesson-entries':lessonEntries};
+async function recentLessonEntries(page) {
+  await start(page);
+  const screen=by(page,'exploration-screen');
+  const select=screen.getByRole('combobox',{name:'천체 선택'});
+  const scenarios=[
+    {body:'moon',entry:'recommend-observation',chapter:'moon-phases',view:'face',stage:'new',coordinate:'data-day',close:'moon-phases-close'},
+    {body:'mars',entry:'lesson-mars-seasons',chapter:'mars-seasons',view:'earth',stage:'spring-equinox',coordinate:'data-sol',close:'mars-seasons-close'},
+  ];
+  const results=[];
+  for(const scenario of scenarios){
+    const {body,entry,chapter,view,stage,coordinate,close}=scenario;
+    await page.setViewportSize({width:390,height:844});
+    await select.selectOption(body);
+    await by(page,entry).click();
+    const lesson=by(page,chapter+'-panel'), launch=chapter+'-rulebook-open';
+    await visible(lesson);
+    await by(page,chapter+'-view-'+view).click();
+    await attr(lesson,'data-view',view);
+    await by(page,chapter+'-step-'+stage).click();
+    const expectedDay=await lesson.getAttribute(coordinate);
+    const countBefore=(await rows(page)).length;
+    await by(page,chapter+'-record').click();
+    await eventually(async()=> (await rows(page)).length,countBefore+1,'Classroom observation must persist');
+    await eventually(()=>lesson.getAttribute('data-records'),'1','Classroom record count');
+    const saved=await rows(page);
+    const record=saved.find(row=>row.bodyId===body&&row.scenario===chapter+'-v1');
+    assert.ok(record,'Expected saved '+body+' observation');
+    assert.equal(body==='moon'?record.moonDay:record.marsSol,Number(expectedDay),'Observation coordinates must match the chosen stage');
+    // Confirm help doesn't interfere with the small mobile header or the
+    // classroom's other header controls, including its back button.
+    const viewports=[];
+    for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+      await page.setViewportSize({width,height}); await tick(page);
+      const launchRect=await checkHeaderButton(page,launch);
+      await checkHeaderButton(page,close);
+      await checkHeaderButton(page,chapter+'-explain');
+      const header=await lesson.locator('header').evaluate(el=>{
+        const title=el.querySelector('h1,h2');
+        const rect=title?.getBoundingClientRect();
+        return {width:el.clientWidth,scrollWidth:el.scrollWidth,
+          titleWidth:rect?.width??0,titleScrollWidth:title?.scrollWidth??0,titleHeight:rect?.height??0,
+          titleX:rect?.x??-1,titleY:rect?.y??-1};
+      });
+      assert.ok(header.scrollWidth<=header.width+1,'Lesson header horizontal overflow '+JSON.stringify(header));
+      assert.ok(header.titleWidth>0,'Lesson title hidden');
+      assert.ok(header.titleScrollWidth<=header.titleWidth+1&&header.titleX>=-1&&header.titleX+header.titleWidth<=width+1&&header.titleY>=-1&&header.titleY+header.titleHeight<=height+1,
+        'Lesson title clipped '+JSON.stringify(header));
+      viewports.push({width,height,launchRect,header});
+    }
+    // The normal-motion classroom should stop its own replay when its guide
+    // opens. The state at the moment the modal appears must remain stable.
+    await page.setViewportSize({width:390,height:844});
+    await tick(page);
+    await by(page,chapter+'-view-'+view).click();
+    await by(page,chapter+'-play').click();
+    await attr(lesson,'data-playing','true');
+    const open=await openGuide(page,launch);
+    await attr(by(page,'rulebook-chapter-'+chapter),'aria-current','page');
+    await attr(lesson,'data-playing','false');
+    const frozen=await lesson.evaluate(el=>Object.fromEntries(Object.entries(el.dataset)));
+    assert.equal(frozen.view,view,'Help changed classroom view');
+    assert.equal(frozen.records,'1');
+    assert.deepEqual(await rows(page),saved);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(300);
+    assert.deepEqual(await lesson.evaluate(el=>Object.fromEntries(Object.entries(el.dataset))),frozen,'Help did not freeze classroom replay');
+    await screenshot(page,chapter+'-rulebook-link');
+    await closeGuide(page,open);
+    assert.ok(await lesson.isVisible(),'Closing help also closed classroom');
+    assert.deepEqual(await lesson.evaluate(el=>Object.fromEntries(Object.entries(el.dataset))),frozen,'Classroom state changed when returning from help');
+    assert.deepEqual(await rows(page),saved,'Reading help modified observation data');
+    await screenshot(page,chapter+'-returned');
+    // Resume explicitly, leaving the chosen date/view intact.
+    await by(page,chapter+'-play').click();
+    await attr(lesson,'data-playing','true');
+    await by(page,chapter+'-play').click();
+    await attr(lesson,'data-playing','false');
+    await by(page,close).click();
+    await visible(by(page,'recommend-observation'));
+    results.push({body,chapter,initial:expectedDay,paused:frozen[coordinate.slice(5)],view,records:saved,focusRestored:true,viewports});
+  }
+  // Cross-check the guide's mission count with the live journal opened from
+  // the game; mission IDs and content cannot silently diverge.
+  await by(page,'exploration-journal-open').click();
+  const journal=by(page,'journal-dialog');
+  await visible(journal);
+  await journal.getByRole('button',{name:'관측 미션',exact:true}).click();
+  await visible(by(page,'mission-arrokoth-shape'));
+  const missions=await journal.locator('button[data-testid^="mission-"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.testid));
+  assert.equal(missions.length,12,'Mission count must match rulebook');
+  for(const id of ['mission-moon-phases','mission-mars-seasons','mission-arrokoth-shape'])assert.ok(missions.includes(id),'Missing live '+id);
+  return {lessons:results,missions:missions.length,missionIds:missions};
+}
+
+async function kuiperEntry(page) {
+  await start(page);
+  const screen=by(page,'exploration-screen');
+  const show=screen.getByRole('button',{name:'아로코스·카이퍼 벨트',exact:true});
+  await show.click();
+  const kuiper=page.locator('.kuiper-screen'), heading=kuiper.locator('h1');
+  await visible(kuiper);
+  assert.equal(await heading.innerText(),'카이퍼 벨트');
+  await kuiper.getByRole('button',{name:'옆에서 보기',exact:true}).click();
+  const sideView=kuiper.getByRole('img',{name:'카이퍼 벨트 옆면 분포'});
+  await visible(sideView);
+  await kuiper.getByRole('button',{name:'명왕성 궤도',exact:true}).click();
+  const mapButtons=()=>kuiper.locator('.kuiper-toolbar [aria-pressed]').evaluateAll(buttons=>buttons.map(button=>[button.textContent,button.getAttribute('aria-pressed')]));
+  const mapState=await mapButtons();
+  const viewports=[];
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+    await page.setViewportSize({width,height}); await tick(page);
+    const launcher=await checkHeaderButton(page,'kuiper-rulebook-open');
+    const header=await kuiper.locator('header').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth}));
+    assert.ok(header.scrollWidth<=header.width+1,'Kuiper header horizontal overflow');
+    viewports.push({width,height,launcher,header});
+  }
+  const open=await openGuide(page,'kuiper-rulebook-open');
+  await attr(by(page,'rulebook-chapter-kuiper-navigation'),'aria-current','page');
+  await page.keyboard.press('ArrowRight');
+  await closeGuide(page,open);
+  assert.equal(await heading.innerText(),'카이퍼 벨트','Guide dismissal backed out of map');
+  assert.deepEqual(await mapButtons(),mapState,'Guide changed map options');
+  await visible(sideView);
+  // A second entry from the resonance model protects the current screen and
+  // prevents the compressed orbit animation from running under the dialog.
+  await kuiper.getByRole('button',{name:'3:2 공명 체험',exact:true}).click();
+  assert.equal(await heading.innerText(),'귀로 듣는 3:2 공명');
+  await kuiper.getByRole('button',{name:'재생',exact:true}).click();
+  await visible(kuiper.getByRole('button',{name:'정지',exact:true}));
+  const second=await openGuide(page,'kuiper-rulebook-open');
+  await attr(by(page,'rulebook-chapter-kuiper-navigation'),'aria-current','page');
+  const count=await kuiper.locator('.kuiper-content h2').first().textContent();
+  await page.waitForTimeout(450);
+  assert.equal(await kuiper.locator('.kuiper-content h2').first().textContent(),count);
+  await closeGuide(page,second);
+  assert.equal(await heading.innerText(),'귀로 듣는 3:2 공명');
+  await visible(kuiper.getByRole('button',{name:'재생',exact:true}));
+  assert.equal(await kuiper.locator('.kuiper-content h2').first().textContent(),count);
+  await screenshot(page,'kuiper-resonance-returned');
+  // Opening the guide after a photo has been taken must preserve the actual
+  // pending capture. Dismissal should neither save it nor discard it.
+  await page.keyboard.press('Escape');
+  await kuiper.getByRole('button',{name:'아로코스 관측',exact:true}).click();
+  const fixed=kuiper.getByRole('button',{name:'고정 관측점으로',exact:true});
+  if(await fixed.isVisible())await fixed.click();
+  await kuiper.getByRole('button',{name:'옆에서 보기',exact:true}).click();
+  await kuiper.getByRole('button',{name:'촬영',exact:true}).click();
+  const pending=kuiper.locator('.kuiper-preview'), image=pending.locator('img');
+  await visible(pending);
+  await eventually(()=>image.evaluate(el=>el.complete&&el.naturalWidth>0),true,'Pending photo did not decode');
+  const pendingSrc=await image.getAttribute('src');
+  const pendingGuide=await openGuide(page,'kuiper-rulebook-open');
+  await attr(by(page,'rulebook-chapter-kuiper-navigation'),'aria-current','page');
+  await closeGuide(page,pendingGuide);
+  await visible(pending);
+  assert.equal(await image.getAttribute('src'),pendingSrc,'Help discarded or replaced the pending photo');
+  assert.equal((await rows(page)).length,0,'Guide must not create observations');
+  await screenshot(page,'kuiper-pending-photo-returned');
+  return {chapter:'kuiper-navigation',mapState,replayPaused:count,pendingPhotoPreserved:true,focusRestored:true,viewports,recordsUnchanged:true};
+}
+
+async function kuiperNativeEntry(page) {
+  await start(page,true);
+  await page.locator('#kuiper-warp-open').click();
+  await page.locator('#kuiper-warp-destination').click();
+  await page.locator('#kuiper-warp-start').click();
+  await page.locator('#kuiper-warp-arrival').waitFor({state:'visible',timeout:45000});
+  const navigation=()=>page.evaluate(()=>{
+    const s=window.__dbgState();
+    return {position:s.shipPosition,velocity:s.shipVelocity,target:s.targetId,mode:s.viewMode,
+      kuiper:s.kuiper,warp:s.warp,input:s.input};
+  });
+  const verifyHelp=async active=>{
+    const arrived=await navigation();
+    assert.ok(arrived.warp.atEntry&&arrived.kuiper.active===active&&arrived.kuiper.travelMode==='warp',
+      'Expected Kuiper waypoint and navigation selection state');
+    const open=await openGuide(page,'rulebook-open');
+    await attr(by(page,'rulebook-chapter-kuiper-navigation'),'aria-current','page');
+    const frozen=await navigation();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Shift+4');
+    await page.waitForTimeout(400);
+    assert.deepEqual(await navigation(),frozen,'Guide changed native Kuiper navigation');
+    await screenshot(page,active?'kuiper-native-selected-help':'kuiper-native-arrival-help');
+    await closeGuide(page,open);
+    const resumed=await navigation();
+    assert.equal(resumed.kuiper.sessionId,arrived.kuiper.sessionId);
+    assert.equal(resumed.kuiper.travelMode,'warp');
+    assert.deepEqual(resumed.kuiper.events,arrived.kuiper.events,'Guide rewrote voyage history');
+    assert.equal(resumed.target,arrived.target);
+    assert.equal(resumed.mode,arrived.mode);
+    assert.deepEqual(resumed.input,{forward:0,turn:0,lift:0});
+    return {active,sessionId:resumed.kuiper.sessionId,historyUnchanged:true,focusRestored:true};
+  };
+  // Warp arrival deliberately doesn't activate navigation until the learner
+  // selects Arrokoth. Help should lead to Kuiper in both states.
+  const arrival=await verifyHelp(false);
+  await page.locator('#kuiper-warp-target').click();
+  await eventually(()=>page.evaluate(()=>window.__dbgState().kuiper.active),true,'Kuiper flight target selection');
+  const selected=await verifyHelp(true);
+  return {chapter:'kuiper-navigation',warpArrived:true,arrival,selected};
+}
+
+const tests={native,chapters,search,'integrated-search':integratedSearch,layouts,zoom,exploration,classroom,'lesson-entries':lessonEntries,
+  'recent-lesson-entries':recentLessonEntries,'kuiper-entry':kuiperEntry,'kuiper-native-entry':kuiperNativeEntry};
 const sections=(process.env.QA_SECTIONS || Object.keys(tests).join(',')).split(',');
-const report={url:base,browser:await browser.version(),results:{},failures:{},limitations:['Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested.']};
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+const response=await fetch(base);
+assert.ok(response.ok,'Rulebook production preview not available');
+const report={url:base,browser:await browser.version(),sourceCommit:git('rev-parse','HEAD'),
+  workingTreeDirty:Boolean(git('status','--porcelain')),
+  servedIndexSha256:createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'),
+  startedAt:new Date().toISOString(),results:{},failures:{},limitations:['Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested.']};
 await mkdir(output,{recursive:true});
 try {
   for(const section of sections){
     assert.ok(tests[section],'Unknown QA_SECTIONS '+section);
-    const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
-    if(section==='exploration'||section==='lesson-entries'){
+    const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:section==='recent-lesson-entries'?'no-preference':'reduce'});
+    if(['exploration','lesson-entries','recent-lesson-entries','kuiper-entry'].includes(section)){
       await context.addInitScript(()=>{
         const getContext=HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext=function(kind,...args){
@@ -512,4 +830,11 @@ try {
       await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
     }
   }
-}finally{await browser.close();}
+}finally{
+  report.finishedAt=new Date().toISOString();
+  report.casesPassed=Object.keys(report.results).length;
+  report.casesFailed=Object.keys(report.failures).length;
+  report.exitCode=process.exitCode||0;
+  await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
+  await browser.close();
+}

@@ -1,5 +1,5 @@
 import './ship-view.css';
-import { createFlightKeyboard } from './ui-extras.js';
+import { createFlightKeyboard, isManualDirectionKey } from './ui-extras.js';
 import { createThrusterInstrument } from './ship-instruments.mjs';
 
 const BASE_FOV = 50;
@@ -7,7 +7,7 @@ const MIN_FOV = 22;
 const MAX_FOV = 65;
 const TAP_SLOP = 8;
 
-export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getMaxFov = () => MAX_FOV, onInputCleared = () => {} }) {
+export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getMaxFov = () => MAX_FOV, onInputCleared = () => {}, onManualDirection = () => false }) {
   const views = document.getElementById('ship-views');
   const toggle = document.getElementById('ship-view-toggle');
   const choices = document.getElementById('ship-view-choices');
@@ -56,6 +56,15 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
     if (!inputAvailable() || event.target.closest?.('button, a, summary, input, select, textarea, [contenteditable], [role="option"], [role="button"], [role="dialog"]')) return false;
     return keyboard.press(event);
   }
+  // A fresh direction key takes the controls even if focus is on a flight
+  // menu button. Register the same key only after the app has restored the
+  // flight state and closed its overlays (which can clear held input).
+  window.addEventListener('keydown', event => {
+    if (!visible || !isManualDirectionKey(event) || !onManualDirection(event.repeat)) return;
+    if (inputAvailable()) keyboard.press(event);
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
   window.addEventListener('keyup', event => keyboard.release(event.code));
 
   function axesForButton(button) {
@@ -350,5 +359,6 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
     thrustInstrument.update(output, cockpit());
   }
 
-  return { update, setVisible, setCockpitRendered, updateThrust, consumeTap, readInput, clearInput, handleFlightKey };
+  return { update, setVisible, setCockpitRendered, updateThrust, consumeTap, readInput, clearInput, handleFlightKey,
+    closeChoices: () => openChoices(false) };
 }

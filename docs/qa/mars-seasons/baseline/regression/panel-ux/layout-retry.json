@@ -1,0 +1,111 @@
+{
+  "url": "http://127.0.0.1:4198",
+  "browser": "153.0.8010.0",
+  "results": {
+    "layouts": {
+      "layouts": [
+        {
+          "width": 320,
+          "height": 568,
+          "rects": [
+            [
+              240,
+              118,
+              72,
+              53
+            ],
+            [
+              240,
+              179,
+              72,
+              44
+            ],
+            [
+              240,
+              314,
+              72,
+              44
+            ]
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "rects": [
+            [
+              310,
+              118,
+              72,
+              53
+            ],
+            [
+              310,
+              179,
+              72,
+              44
+            ],
+            [
+              310,
+              314,
+              72,
+              44
+            ]
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "rects": [
+            [
+              756,
+              60,
+              80,
+              53
+            ],
+            [
+              756,
+              121,
+              80,
+              44
+            ],
+            [
+              756,
+              256,
+              80,
+              44
+            ]
+          ]
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "rects": [
+            [
+              1160,
+              80,
+              104,
+              53
+            ],
+            [
+              1160,
+              141,
+              104,
+              44
+            ],
+            [
+              1160,
+              257,
+              104,
+              44
+            ]
+          ]
+        }
+      ],
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+  ]
+}

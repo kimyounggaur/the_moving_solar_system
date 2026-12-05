@@ -1,0 +1,67 @@
+{
+  "cases": 11,
+  "passed": 11,
+  "failed": 0,
+  "results": {
+    "native": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "chapters": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "search": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "layouts": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "exploration": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "classroom": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "lesson-entries": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "recent-lesson-entries": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "kuiper-entry": {
+      "status": "pass",
+      "evidence": "report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "zoom": {
+      "status": "pass",
+      "evidence": "retry/report.json",
+      "servedIndexSha256": "76df97f3cf2e0d1c63d7c47727f8c3e443f68d1111383d4d07adfebb3be5539c"
+    },
+    "kuiper-native-entry": {
+      "status": "pass",
+      "evidence": "final-native/report.json",
+      "servedIndexSha256": "4c4a58148ad9dad928b9af00b92ac48c4c11de9612fad87e2ee2135610e3ede9"
+    }
+  },
+  "notes": [
+    "Initial run retained two script-only issues: one illustration locator matched two images and one native case tried to check active navigation before explicit target selection. Corrected tests passed in retry.",
+    "Native arrival help was then improved to open the Kuiper chapter even before explicit target selection. Final native test verifies both before and after target selection on rebuilt app. Other cases exercise unchanged behavior on the initial build.",
+    "Emulated viewports and software Chromium only; physical-device or screen-reader testing not performed."
+  ]
+}

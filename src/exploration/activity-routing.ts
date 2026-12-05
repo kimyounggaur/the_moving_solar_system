@@ -1,6 +1,7 @@
 import type { InstrumentId } from './types';
+import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 
-export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
+export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'marsSeasons' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -31,4 +32,9 @@ const activities: readonly Omit<ObservationActivity, 'id'>[] = [
 export function recommendedActivity(bodyId: string): ObservationActivity | null {
   const activity = activities.find(item => item.bodyId === bodyId);
   return activity ? {...activity, id: bodyId + '-recommended'} : null;
+}
+
+/** Additional classroom lessons, shown alongside the representative activity. */
+export function otherLessons(bodyId: string): ObservationActivity[] {
+  return bodyId==='mars' ? [{id:'mars-seasons',bodyId:'mars',label:MARS_SEASONS_TEXT.entry,instrument:'optical',featureId:'spectral',lesson:'marsSeasons'}] : [];
 }

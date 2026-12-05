@@ -2,6 +2,7 @@ import React from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { EVIDENCE_KIND_LABELS, EXPLORATION_FOCUS_LABELS, EXPLORATION_PANEL_TEXT as t } from './panel-text';
 import { INSTRUMENTS, SOURCES } from './catalog';
+import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 import { dipoleField, sunSide, spectralCandidate, spectrumValues, supportsSite, type Availability } from './instruments';
 import { EarthLessonControls, EarthLessonReadout, EarthLessonSummary } from './EarthLessonPanel';
 import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSample, MissionId, PressureLevel, Observation } from './types';
@@ -34,6 +35,7 @@ export type InstrumentPanelProps = {
   onJournal: () => void;
   onEarthEnter:()=>void;
   onMarsSunset:()=>void;
+  onMarsSeasons:(trigger:HTMLButtonElement)=>void;
   onMoonPhases:(trigger:HTMLButtonElement)=>void;
   onIoVolcano:(trigger:HTMLButtonElement)=>void;
   onTitanRain:(trigger:HTMLButtonElement)=>void;
@@ -390,7 +392,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
 export function InstrumentPanel(props: InstrumentPanelProps) {
   const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
     onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
-    onMarsSunset,onMoonPhases,onIoVolcano,onTitanRain,onJupiterMagnetic,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
+    onMarsSunset,onMarsSeasons,onMoonPhases,onIoVolcano,onTitanRain,onJupiterMagnetic,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
   const [tall, setTall] = useState(false);
   const [mobileToolList, setMobileToolList] = useState(false);
@@ -503,6 +505,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         </div>}
         {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={onEarthEnter}>지구 자기장 관측</button>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-sunset-enter" disabled={busy||status==='scanning'} onClick={onMarsSunset}>착륙지에서 노을 보기</button>}
+        {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-seasons-enter" disabled={busy||status==='scanning'} onClick={event=>onMarsSeasons(event.currentTarget)}>{MARS_SEASONS_TEXT.entry}</button>}
         {body.id==='moon'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="moon-phases-enter" disabled={busy||status==='scanning'} onClick={event=>onMoonPhases(event.currentTarget)}>달의 모양 보기</button>}
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
         {body.id==='jupiter'&&instrument==='magnetometer'&&<button className="inst-earth-enter" data-testid="jupiter-magnetic-enter" disabled={busy||status==='scanning'} onClick={event=>onJupiterMagnetic(event.currentTarget)}>목성의 자전 관측</button>}

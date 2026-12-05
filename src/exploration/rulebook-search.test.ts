@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { RULEBOOK_CHAPTERS } from '../rulebook/content';
+import { RULEBOOK_SEARCH_FEATURES } from '../rulebook/search-catalog';
+import { searchRulebook } from '../rulebook/search';
+import { MISSIONS } from './missions';
+import { INSTRUMENTS, OBSERVATION_BODY_BY_ID } from './catalog';
+import { recommendedActivity, otherLessons } from './activity-routing';
+
+type NativeBody = {
+  id: string;
+  cn: string;
+  highlights?: readonly { id: string; title: string }[];
+};
+
+const nativeData = import.meta.glob<{
+  BODIES: readonly NativeBody[];
+  MOONS_MINOR: readonly NativeBody[];
+  SHORTCUT_ORDER: readonly string[];
+}>('../data.js', { eager: true })['../data.js'];
+
+function destinations(query: string) {
+  return searchRulebook(query).map(({ chapterId, sectionTitle }) => ({ chapterId, sectionTitle }));
+}
+
+describe('rulebook integrated search', () => {
+  it('indexes documented features at real, existing guide destinations', () => {
+    expect(RULEBOOK_SEARCH_FEATURES.length).toBeGreaterThanOrEqual(100);
+    expect(new Set(RULEBOOK_SEARCH_FEATURES.map(feature => feature.id)).size)
+      .toBe(RULEBOOK_SEARCH_FEATURES.length);
+    for (const feature of RULEBOOK_SEARCH_FEATURES) {
+      expect(feature.label.trim(), feature.id).not.toBe('');
+      const chapter = RULEBOOK_CHAPTERS.find(item => item.id === feature.chapterId);
+      expect(chapter, feature.id).toBeDefined();
+      expect(chapter?.sections.some(section => section.title === feature.sectionTitle), feature.id).toBe(true);
+    }
+    expect(new Set(RULEBOOK_SEARCH_FEATURES.map(feature => feature.chapterId)))
+      .toEqual(new Set(RULEBOOK_CHAPTERS.map(chapter => chapter.id)));
+  });
+
+  it('keeps every existing guide section searchable by its title', () => {
+    const missing = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections
+      .filter(section => !searchRulebook(section.title).some(result =>
+        result.chapterId === chapter.id && result.sectionTitle === section.title))
+      .map(section => `${chapter.id}/${section.title}`));
+    expect(missing).toEqual([]);
+  });
+
+  it('finds every indexed feature by its own label, aliases and shortcuts', () => {
+    const missing: string[] = [];
+    for (const feature of RULEBOOK_SEARCH_FEATURES) {
+      for (const query of new Set([feature.label, ...(feature.aliases ?? []), ...(feature.shortcuts ?? [])])) {
+        const hit = searchRulebook(query).find(result =>
+          result.chapterId === feature.chapterId && result.sectionTitle === feature.sectionTitle);
+        if (!hit) missing.push(`${feature.id}: "${query}" → ${feature.chapterId}/${feature.sectionTitle}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it.each([
+    ['워프', 'kuiper-navigation'],
+    ['WARP', 'kuiper-navigation'],
+    ['카이퍼벨트', 'kuiper-navigation'],
+    ['아로코스 목표 지정', 'kuiper-navigation'],
+    ['카이퍼 입구', 'kuiper-navigation'],
+    ['Arrokoth', 'kuiper-navigation'],
+    ['Shift+1', 'flight'],
+    ['Shift + 1', 'flight'],
+    ['ＳＨＩＦＴ＋１', 'flight'],
+    ['I', 'flight'],
+    ['시프트 1', 'flight'],
+    ['방향키 수동 조종', 'flight'],
+    ['플레어', 'sun-earth'],
+    ['자력계', 'field-tools'],
+    ['분광기', 'optical-tools'],
+    ['Enceladus', 'icy-moons'],
+    ['동주기 자전', 'moon-phases'],
+    ['화성의 계절', 'mars-seasons'],
+    ['화성 극관', 'mars-seasons'],
+    ['목성 오로라', 'jupiter-lesson'],
+    ['공전 정지', 'flight'],
+  ])('finds "%s" in %s', (query, chapterId) => {
+    expect(searchRulebook(query).some(result => result.chapterId === chapterId)).toBe(true);
+  });
+
+  it('ranks the exact Warp feature and guide section ahead of incidental mentions', () => {
+    const results = searchRulebook('워프');
+    expect(results[0]).toMatchObject({
+      chapterId: 'kuiper-navigation',
+      sectionTitle: '카이퍼 벨트 입구까지 워프',
+    });
+    expect(results[0].matchedFeatures.length).toBeGreaterThan(0);
+    expect(destinations('warp')[0]).toEqual(destinations('워프')[0]);
+  });
+
+  it('combines terms without duplicating guide sections and returns valid result indices', () => {
+    const results = searchRulebook('화성 극관');
+    expect(results.length).toBeGreaterThan(0);
+    expect(new Set(results.map(item => `${item.chapterId}/${item.sectionTitle}`)).size).toBe(results.length);
+    for (const item of results) {
+      const chapter = RULEBOOK_CHAPTERS[item.chapterIndex];
+      expect(chapter.id).toBe(item.chapterId);
+      expect(chapter.title).toBe(item.chapterTitle);
+      expect(chapter.sections[item.sectionIndex].title).toBe(item.sectionTitle);
+      expect(Number.isFinite(item.score)).toBe(true);
+    }
+    expect(searchRulebook('워프 xyz_없는_검색_0123456789')).toEqual([]);
+  });
+
+  it('finds every current instrument, observation body, location and classroom entry', () => {
+    const queries = INSTRUMENTS.map(instrument => instrument.name);
+    const chapters = { optical: 'optical-tools', thermal: 'optical-tools', radar: 'optical-tools',
+      spectrometer: 'optical-tools', magnetometer: 'field-tools', particle: 'field-tools', gravity: 'field-tools' };
+    for (const instrument of INSTRUMENTS) {
+      expect(searchRulebook(instrument.name).some(result =>
+        result.chapterId === chapters[instrument.id] && result.matchedFeatures.includes(instrument.name)),
+      instrument.name).toBe(true);
+    }
+    for (const body of Object.values(OBSERVATION_BODY_BY_ID)) {
+      queries.push(body.name);
+      for (const feature of body.features) queries.push(`${body.name} ${feature.name}`);
+      const recommended = recommendedActivity(body.id);
+      if (recommended) queries.push(recommended.label);
+      for (const lesson of otherLessons(body.id)) queries.push(lesson.label);
+    }
+    expect(queries.filter(query => !searchRulebook(query).some(result => result.matchedFeatures.length > 0))).toEqual([]);
+  });
+
+  it('covers actual native body names and every available body highlight', () => {
+    const nativeBodies = [...nativeData.BODIES, ...nativeData.MOONS_MINOR];
+    const queries = nativeBodies.flatMap(body => [
+      body.cn, ...(body.highlights ?? []).map(highlight => `${body.cn} ${highlight.title}`),
+    ]);
+    const missing = queries.filter(query => !searchRulebook(query).some(result => result.matchedFeatures.length > 0));
+    expect(missing).toEqual([]);
+    for (const [index, bodyId] of nativeData.SHORTCUT_ORDER.entries()) {
+      const body = nativeBodies.find(item => item.id === bodyId);
+      expect(body, bodyId).toBeDefined();
+      const key = (index + 1) % 10;
+      const query = index < 4 ? `Shift+${key}` : String(key);
+      const results = searchRulebook(query);
+      expect(results.some(result => result.chapterId === 'flight'), query).toBe(true);
+      expect(results.some(result => result.matchedFeatures.some(label => label.includes(body!.cn))), query).toBe(true);
+    }
+  });
+
+  it('offers a clearly marked close spelling only when literal lookup has no hits', () => {
+    expect(searchRulebook('WARP')[0].approximate).toBe(false);
+    const suggestions = searchRulebook('WARPP');
+    expect(suggestions[0]).toMatchObject({chapterId: 'kuiper-navigation', approximate: true});
+    expect(suggestions.every(result => result.approximate)).toBe(true);
+  });
+
+  it('keeps all twelve actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(12);
+    for (const mission of MISSIONS) {
+      expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
+    }
+  });
+
+  it.each(['', '  ', '오르트 구름', 'Oort cloud', 'xyz_없는_검색_0123456789', '?!...'])(
+    'returns no unrelated section for "%s"',
+    query => expect(searchRulebook(query)).toEqual([]),
+  );
+});

@@ -2,8 +2,15 @@ import { installPanelSize } from './native-panel-size.js';
 // UI 附加体验：字符解码 / 观测十字线 / 悬停预览 / 键盘操控 / 观测日志 / 系统罗盘
 import * as THREE from 'three';
 
-const PILOT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight']);
+const DIRECTION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const PILOT_KEYS = new Set([...DIRECTION_KEYS, 'Space', 'ShiftLeft', 'ShiftRight']);
 const CONTROL_FOCUS = 'button, a, summary, input, select, textarea, [role="button"], [role="option"], [contenteditable="true"]';
+const DIRECTION_EDITORS = 'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menubar"], [role="tree"], [role="grid"], [role="tablist"], [role="radiogroup"]';
+export function isManualDirectionKey(event) {
+  return DIRECTION_KEYS.has(event.code) && !event.defaultPrevented && !event.isComposing &&
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.target?.isContentEditable &&
+    !event.target?.closest?.(DIRECTION_EDITORS);
+}
 export const viewDigit = (event) => event.code.match(/^Digit([1-4])$/)?.[1]
   || (/^Numpad[1-4]$/.test(event.code) && event.key.match(/^([1-4])$/)?.[1]);
 
@@ -175,8 +182,8 @@ export function initExtras(api) {
   help.setAttribute('aria-label', '조작법');
   const helpButton = document.getElementById('flight-help');
   help.innerHTML = `<header><h3>조작법</h3><button type="button" aria-label="조작법 닫기">닫기</button></header>
-    <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>Space 상승 · Shift를 길게 눌러 하강<br>모바일은 왼손 방향 패드와 오른손 상승·하강으로 조종합니다.<br>조종석에서 휠·두 손가락으로 확대합니다.<br>U는 기체에서 천체 표면까지의 모형 거리입니다.</p>
-    <p class="observer-help">← → 이전·다음 천체 · ↑ ↓ 거리 확대·축소<br>드래그로 둘러보기 · Space 재생·정지</p>
+    <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>방향키를 누르면 열린 비행 메뉴나 관측 시점을 해제하고 바로 조종합니다.<br>Space 상승 · Shift를 길게 눌러 하강<br>모바일은 왼손 방향 패드와 오른손 상승·하강으로 조종합니다.<br>조종석에서 휠·두 손가락으로 확대합니다.<br>U는 기체에서 천체 표면까지의 모형 거리입니다.</p>
+    <p class="observer-help"></p>
     <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 화성·목성·토성·천왕성·해왕성·달<br>명왕성과 카론은 천체 선택에서 고른 뒤 다른 관측 보기를 눌러요.<br>O 태양계 전체 보기 · D 천체 자료 · S 화면·소리 설정 · H 조작법${document.getElementById('exploration-open')?.hidden ? '' : ' · I 장비로 관측하기'}</p>`;
   document.getElementById('ui').appendChild(help);
   const helpClose = help.querySelector('button');
@@ -189,6 +196,9 @@ export function initExtras(api) {
     helpButton.setAttribute('aria-expanded', String(open));
     api.onHelpChange?.(open);
     if (open) {
+      help.querySelector('.observer-help').innerHTML = getView()
+        ? '↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>방향키를 누르면 마지막 비행 시점으로 돌아가 바로 조종합니다.<br>드래그로 둘러보기 · Space 재생·정지'
+        : '← → 이전·다음 천체 · ↑ ↓ 거리 확대·축소<br>드래그로 둘러보기 · Space 재생·정지';
       const menu = document.getElementById('native-menu');
       helpReturnFocus = menu?.contains(document.activeElement) ? menu.querySelector('summary') : document.activeElement;
       helpClose.focus({ preventScroll: true });
@@ -217,6 +227,10 @@ export function initExtras(api) {
     if (!help.hidden) return;
     const mode = getView();
     const pilot = mode >= 1 && mode <= 3;
+    // Ship direction keys are handled before UI shortcuts, including when
+    // the free observation camera or a menu was active. An unhandled arrow
+    // must not fall through to the old free-camera zoom/body navigation.
+    if (mode && DIRECTION_KEYS.has(e.code)) return;
     if (pilot && handleFlightKey?.(e)) {
       e.preventDefault();
       return;

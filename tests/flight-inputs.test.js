@@ -1,6 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFlightKeyboard, viewDigit } from '../src/ui-extras.js';
+import { createFlightKeyboard, isManualDirectionKey, viewDigit } from '../src/ui-extras.js';
+
+test('directional takeover accepts piloting arrows from action buttons, not editors or browser shortcuts', () => {
+  for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+    const direction = { code, target: { closest: () => null } };
+    assert.equal(isManualDirectionKey(direction), true);
+    assert.equal(isManualDirectionKey({ ...direction, repeat: true }), true);
+    for (const flag of ['defaultPrevented', 'isComposing', 'altKey', 'ctrlKey', 'metaKey']) {
+      assert.equal(isManualDirectionKey({ ...direction, [flag]: true }), false);
+    }
+    assert.equal(isManualDirectionKey({ ...direction, target: { isContentEditable: true } }), false);
+    assert.equal(isManualDirectionKey({ ...direction, target: { closest: () => ({}) } }), false);
+  }
+  for (const code of ['Space', 'ShiftLeft', 'Digit4', 'KeyH']) {
+    assert.equal(isManualDirectionKey({ code }), false);
+  }
+});
 
 function fixture() {
   let time = 0;

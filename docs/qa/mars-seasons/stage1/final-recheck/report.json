@@ -1,0 +1,299 @@
+{
+  "workingTreeDirty": false,
+  "runtimeSourceDirty": false,
+  "builtIndexSha256": "a333fd196844c02cdf8fc6bf2f6e006314fa5c77f9e3c07609c9ea4c69f71d8c",
+  "commit": "1c735294d3fdbef0280be1ad3577598237ede0aa",
+  "date": "2026-12-05T07:44:23.793Z",
+  "browser": "153.0.8010.0",
+  "url": "http://127.0.0.1:4194",
+  "timezone": "Asia/Seoul",
+  "fixedDate": "2026-12-05T00:00:00+09:00",
+  "deviceScaleFactor": 1,
+  "requestedCases": [
+    "MS-A-11",
+    "MS-A-12",
+    "MS-A-17"
+  ],
+  "results": {
+    "MS-A-11": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "dots": 23,
+            "preservedSol": 63.6,
+            "replay": {
+              "startSol": 0,
+              "endSol": 3
+            },
+            "labelGeometry": [
+              {
+                "text": "화성의 한 해 668.6솔",
+                "x": 16,
+                "y": 4.61541748046875,
+                "width": 101.81979370117188,
+                "height": 16.42653465270996
+              },
+              {
+                "text": "봄 193.3솔",
+                "x": 31.07940101623535,
+                "y": 50.61541748046875,
+                "width": 53.110557556152344,
+                "height": 16.426536560058594
+              },
+              {
+                "text": "여름 178.6솔",
+                "x": 105.89165496826172,
+                "y": 50.61541748046875,
+                "width": 63.68132781982422,
+                "height": 16.426536560058594
+              },
+              {
+                "text": "가을 142.7솔",
+                "x": 179.19529724121094,
+                "y": 50.61541748046875,
+                "width": 55.471832275390625,
+                "height": 16.426536560058594
+              },
+              {
+                "text": "겨울 154.0솔",
+                "x": 240.66712951660156,
+                "y": 50.61541748046875,
+                "width": 60.33287048339844,
+                "height": 16.426536560058594
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "MS-A-12": {
+      "pass": false,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.43",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.43\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async MS-A-12 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:406:53)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+          "errors": [],
+          "shot": "MS-A-12-1440x900-failure.png"
+        }
+      ]
+    },
+    "MS-A-17": {
+      "pass": false,
+      "viewport": [
+        [
+          390,
+          844
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "reduced": false,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+          "errors": [],
+          "shot": "MS-A-17-390x844-failure.png"
+        },
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "reduced": true,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:508:38",
+          "errors": [],
+          "shot": "MS-A-17-390x844-reduced-failure.png"
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "reduced": false,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+          "errors": [],
+          "shot": "MS-A-17-320x568-failure.png"
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "reduced": true,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:508:38",
+          "errors": [],
+          "shot": "MS-A-17-320x568-reduced-failure.png"
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "reduced": false,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+          "errors": [],
+          "shot": "MS-A-17-844x390-failure.png"
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "reduced": true,
+          "pass": false,
+          "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87",
+          "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:508:38",
+          "errors": [],
+          "shot": "MS-A-17-844x390-reduced-failure.png"
+        }
+      ]
+    }
+  },
+  "failures": {
+    "MS-A-12": [
+      {
+        "viewport": [
+          1440,
+          900
+        ],
+        "reduced": false,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.43",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.43\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async MS-A-12 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:406:53)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+        "errors": [],
+        "shot": "MS-A-12-1440x900-failure.png"
+      }
+    ],
+    "MS-A-17": [
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "reduced": false,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+        "errors": [],
+        "shot": "MS-A-17-390x844-failure.png"
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "reduced": true,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.13 × 0.52\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:508:38",
+        "errors": [],
+        "shot": "MS-A-17-390x844-reduced-failure.png"
+      },
+      {
+        "viewport": [
+          320,
+          568
+        ],
+        "reduced": false,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+        "errors": [],
+        "shot": "MS-A-17-320x568-failure.png"
+      },
+      {
+        "viewport": [
+          320,
+          568
+        ],
+        "reduced": true,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.07 × 0.73\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:508:38",
+        "errors": [],
+        "shot": "MS-A-17-320x568-reduced-failure.png"
+      },
+      {
+        "viewport": [
+          844,
+          390
+        ],
+        "reduced": false,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:507:19",
+        "errors": [],
+        "shot": "MS-A-17-844x390-failure.png"
+      },
+      {
+        "viewport": [
+          844,
+          390
+        ],
+        "reduced": true,
+        "pass": false,
+        "detail": "Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87",
+        "stack": "AssertionError [ERR_ASSERTION]: Season strip text overlap: 봄 193.3솔 / 지구의 한 해 365.2일 = 53.11 × 0.87\n    at stripTextGeometry (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:261:12)\n    at async MS-A-17 (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:475:22)\n    at async runOne (file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:490:18)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/mars-seasons-browser-qa.mjs:508:38",
+        "errors": [],
+        "shot": "MS-A-17-844x390-reduced-failure.png"
+      }
+    ]
+  },
+  "limitations": [
+    "Software WebGL (Chromium SwiftShader); physical devices, Safari and real screen-reader speech are not confirmed.",
+    "Replay uses true elapsed performance.now() and production animation frames; fixed Date is for the today calculation only.",
+    "The status live-region attribute is observed during replay. The test does not synthesize actual screen-reader output.",
+    "The IndexedDB test reads private contexts. Writes and all application state changes go through the actual UI."
+  ],
+  "exitCode": 130,
+  "stoppedAfter": "A12 and partial A17 found repeatable 0.43–0.52 SVG-unit label overlap, then this recheck was interrupted for a positional fix. A11 passed."
+}

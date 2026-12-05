@@ -341,8 +341,12 @@ async function saveAndCheck(page,{photo=true,t=.75}={}) {
 async function showRecord(page,row,name) {
   await id(page,'journal').click();
   await visible(journal(page));
-  await journal(page).getByTestId('journal-record-'+row.id).click();
   const table=journal(page).getByTestId('journal-mars-sunset');
+  // The saved-record button opens its detail directly. Verify that path first,
+  // then return to the list and reopen the same record as before.
+  await visible(table);
+  await journal(page).getByTestId('journal-back').click();
+  await journal(page).getByTestId('journal-record-'+row.id).click();
   await visible(table);
   for(const slot of ['near','far']) for(const planet of ['mars','earth']) {
     const cell=journal(page).getByTestId('journal-sunset-'+slot+'-'+planet);
@@ -545,7 +549,10 @@ async function storage({page}) {
   await visible(id(page,'save-status'));
   await id(page,'journal').click();
   await visible(journal(page));
+  await visible(journal(page).getByTestId('journal-mars-sunset'));
+  await journal(page).getByTestId('journal-back').click();
   const saved=journal(page).locator('[data-testid^=journal-record-]');
+  await visible(saved.first());
   assert.equal(await saved.count(),1);
   await saved.first().click();
   await visible(journal(page).getByTestId('journal-mars-sunset'));

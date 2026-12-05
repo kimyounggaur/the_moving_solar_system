@@ -1,4 +1,5 @@
 import type { MoonPhasesMeasurement } from './moonPhases';
+import type { MarsSeasonsMeasurement } from './marsSeasons';
 import type { MarsSunsetMeasurement } from './marsSunset';
 import type { IoVolcanoMeasurement } from './ioVolcano';
 import type { TitanRainMeasurement } from './titanRain';
@@ -44,12 +45,13 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   experiment?: { initialSpeed: number; vacuum: boolean; dropTime: number; height: number };
   boundarySide?: 'day' | 'night';
   arrokoth?: {modelVersion:string;view:'end'|'side';captureMode:'webgl'|'preset-image';axisAlignment:number;centerSeparationOverWidth:number;frameValid:boolean;cameraPosition:number[];frameRatio:number;margins:number[];imageSha256?:string;
-    navigationMode?:'continuous-flight'; navigationSessionId?:string; lod?:'low'|'high';
+    navigationMode?:'continuous-flight'; navigationSessionId?:string; travelMode?:'direct'|'warp'; lod?:'low'|'high';
     cameraQuaternion?:readonly number[]; projectionMatrix?:readonly number[];
     modelMatrix?:readonly number[]; captureSize?:readonly [number,number];
   };
   earthMagnetic?: EarthMagneticMeasurement;
   marsSunset?: MarsSunsetMeasurement;
+  marsSeasons?: MarsSeasonsMeasurement;
   moonPhases?: MoonPhasesMeasurement;
   ioVolcano?: IoVolcanoMeasurement;
   titanRain?: TitanRainMeasurement;
@@ -60,7 +62,7 @@ export type Observation = {
   settings: Settings; measurement: Measurement; photo?: Blob; note?: string; evidenceIds: readonly string[];
   schemaVersion?: number; sourceCatalogVersion?: string; sourcesAtCapture?: readonly SourceCard[];
 };
-export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases';
+export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases' | 'mars-seasons';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;

@@ -1,0 +1,131 @@
+{
+  "url": "http://127.0.0.1:4196",
+  "browser": "153.0.8010.0",
+  "results": {
+    "native": {
+      "defaultMode": 1,
+      "keyboardEarth": true,
+      "pairViewAndOverlayIndependent": true,
+      "pageErrors": []
+    },
+    "routes": {
+      "lessons": [
+        {
+          "body": "moon",
+          "name": "달의 모양이 바뀌는 까닭 보기"
+        },
+        {
+          "body": "jupiter",
+          "name": "이오의 오로라 발자국 찾기"
+        },
+        {
+          "body": "mars",
+          "name": "푸른 노을 보기"
+        },
+        {
+          "body": "io",
+          "name": "화산 분출 보기"
+        },
+        {
+          "body": "titan",
+          "name": "메테인 빗물길 따라가기"
+        },
+        {
+          "body": "earth",
+          "name": "지구 자기장 측정하기"
+        }
+      ],
+      "ordinary": [
+        [
+          "sun",
+          "particle",
+          "wind"
+        ],
+        [
+          "mercury",
+          "thermal",
+          "day"
+        ],
+        [
+          "venus",
+          "radar",
+          "radar"
+        ],
+        [
+          "europa",
+          "optical",
+          "fissure"
+        ],
+        [
+          "saturn",
+          "optical",
+          "ring_overview"
+        ],
+        [
+          "enceladus",
+          "optical",
+          "plume"
+        ],
+        [
+          "uranus",
+          "spectrometer",
+          "spectral"
+        ],
+        [
+          "neptune",
+          "optical",
+          "ring_overview"
+        ]
+      ],
+      "verifiedBodies": 14,
+      "emptyRecords": true,
+      "pageErrors": []
+    },
+    "one-record": {
+      "sameGroup": true,
+      "directlyRestoredPhase": "A",
+      "explicitResume": "B",
+      "uniqueObservations": 2,
+      "metadata": [
+        {
+          "body": "jupiter",
+          "phase": "A"
+        },
+        {
+          "body": "jupiter",
+          "phase": "B"
+        }
+      ],
+      "keyboardDraft": true,
+      "pageErrors": []
+    },
+    "race": {
+      "cancelledJupiter": true,
+      "newTarget": "mars",
+      "spuriousRecords": 0,
+      "pageErrors": []
+    },
+    "equipment": {
+      "body": "moon",
+      "instrument": "gravity",
+      "uniqueObservations": 1,
+      "pageErrors": []
+    },
+    "native-bridge": {
+      "nativeTarget": "jupiter",
+      "nativeCamera": 2,
+      "nativeFocus": "native-primary-activity",
+      "unsupported": "charon",
+      "pageErrors": []
+    }
+  },
+  "failures": {
+    "layouts": {
+      "error": "AssertionError [ERR_ASSERTION]: Rail right edge misaligned\n    at assertRail (file:///workspace/scratch/116415fb50fd/mars-work/scripts/panel-ux-browser-qa.mjs:86:12)\n    at async Object.railSizes [as layouts] (file:///workspace/scratch/116415fb50fd/mars-work/scripts/panel-ux-browser-qa.mjs:124:17)\n    at async file:///workspace/scratch/116415fb50fd/mars-work/scripts/panel-ux-browser-qa.mjs:367:20",
+      "pageErrors": []
+    }
+  },
+  "limitations": [
+    "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "commit": "ea21eab2b87badd68f0d8f1d5f0385665c382c58",
+  "date": "2026-12-05T07:36:16.052Z",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "results": {
+    "MS-F-02": {
+      "pass": true,
+      "result": [
+        {
+          "time": 0,
+          "sample": {
+            "ls": 90,
+            "subsolarLatDeg": 25,
+            "northEdgeDeg": 80,
+            "southEdgeDeg": 55,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.9063077870366499,
+              0.42261826174069944,
+              0,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              6.75,
+              0,
+              0,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 90,
+              "southEdgeDeg": 55,
+              "visible": true
+            }
+          },
+          "screenshot": "mars-t-0.png"
+        },
+        {
+          "time": 15.75,
+          "sample": {
+            "ls": 180.72,
+            "subsolarLatDeg": -0.3042785703189526,
+            "northEdgeDeg": 79.8,
+            "southEdgeDeg": 55.24000000000001,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.9063077870366498,
+              0.42261826174069944,
+              -3.365363543395006e-16,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              4.163336342344337e-17,
+              0,
+              2.220446049250313e-16,
+              0,
+              0.9999999999999999,
+              0,
+              -0.08482076921263071,
+              0,
+              -6.749467048375759,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 79.8,
+              "southEdgeDeg": 55.24000000000001,
+              "visible": true
+            }
+          },
+          "screenshot": "mars-t-15.75.png"
+        },
+        {
+          "time": 31.5,
+          "sample": {
+            "ls": 271.44,
+            "subsolarLatDeg": -24.99156262922676,
+            "northEdgeDeg": 55,
+            "southEdgeDeg": 85,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.9063077870366502,
+              0.4226182617406995,
+              0,
+              0,
+              -0.4226182617406995,
+              0.9063077870366499,
+              0,
+              0,
+              3.469446951953614e-18,
+              0,
+              1.0000000000000002,
+              0,
+              -6.747868277662275,
+              0,
+              0.16962814424252856,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 55,
+              "southEdgeDeg": 90,
+              "visible": true
+            }
+          },
+          "screenshot": "mars-t-31.5.png"
+        }
+      ]
+    },
+    "MS-F-03": {
+      "pass": true,
+      "result": {
+        "spinStart": {
+          "orbit": 47,
+          "spin": 47.048533333332585,
+          "mars": {
+            "ls": 0.7199999999999704,
+            "subsolarLatDeg": 0.3042785703189499,
+            "northEdgeDeg": 55.19999999999999,
+            "southEdgeDeg": 84.75999999999999,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.9063077870366498,
+              0.42261826174069944,
+              9.71445146547012e-17,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              -5.204170427930421e-18,
+              0,
+              -1.1102230246251565e-16,
+              0,
+              0.9999999999999999,
+              0,
+              0.08482076921262996,
+              0,
+              6.749467048375759,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 55.19999999999999,
+              "southEdgeDeg": 84.75999999999999,
+              "visible": true
+            }
+          }
+        },
+        "spinEnd": {
+          "orbit": 47,
+          "spin": 48.5485333333325,
+          "mars": {
+            "ls": 0.7199999999999704,
+            "subsolarLatDeg": 0.3042785703189499,
+            "northEdgeDeg": 55.19999999999999,
+            "southEdgeDeg": 84.75999999999999,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.9063077870366498,
+              0.42261826174069944,
+              9.71445146547012e-17,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              -5.204170427930421e-18,
+              0,
+              -1.1102230246251565e-16,
+              0,
+              0.9999999999999999,
+              0,
+              0.08482076921262996,
+              0,
+              6.749467048375759,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 55.19999999999999,
+              "southEdgeDeg": 84.75999999999999,
+              "visible": true
+            }
+          }
+        },
+        "orbitStart": {
+          "orbit": 47.03333333333333,
+          "spin": 48.5485333333325,
+          "mars": {
+            "ls": 0.9119999999999777,
+            "subsolarLatDeg": 0.38541448595068334,
+            "northEdgeDeg": 55.25333333333333,
+            "southEdgeDeg": 84.69599999999998,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.90630778703665,
+              0.4226182617406995,
+              -7.112366251504909e-17,
+              0,
+              -0.42261826174069955,
+              0.9063077870366499,
+              -1.734723475976807e-17,
+              0,
+              1.1102230246251565e-16,
+              2.7755575615628914e-17,
+              1,
+              0,
+              0.10743793180647548,
+              0,
+              6.749144915528866,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 55.25333333333333,
+              "southEdgeDeg": 84.69599999999998,
+              "visible": true
+            }
+          }
+        },
+        "orbitEnd": {
+          "orbit": 48.533333333333246,
+          "spin": 48.5485333333325,
+          "mars": {
+            "ls": 9.55199999999951,
+            "subsolarLatDeg": 4.021476962312581,
+            "northEdgeDeg": 57.653333333333194,
+            "southEdgeDeg": 81.81600000000019,
+            "axisWorld": [
+              -0.42261826174069944,
+              0.9063077870366499,
+              0
+            ],
+            "frameMatrix": [
+              0.9063077870366498,
+              0.4226182617406994,
+              1.6653345369377348e-16,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              -2.7755575615628914e-17,
+              0,
+              -1.3877787807814457e-16,
+              0,
+              0.9999999999999999,
+              0,
+              1.1201129697281338,
+              0,
+              6.656413969627101,
+              1
+            ],
+            "frost": {
+              "northEdgeDeg": 57.653333333333194,
+              "southEdgeDeg": 81.81600000000019,
+              "visible": true
+            }
+          }
+        }
+      }
+    },
+    "MS-F-04": {
+      "pass": true,
+      "result": [
+        {
+          "time": 0,
+          "angle": 17.52794114994165,
+          "expected": 17.5,
+          "screenshot": "mars-polar-0.png"
+        },
+        {
+          "time": 31.5,
+          "angle": 19.046761015846716,
+          "expected": 19,
+          "screenshot": "mars-polar-31.5.png"
+        }
+      ]
+    },
+    "MS-F-05": {
+      "pass": true,
+      "result": {
+        "home": {
+          "previous": "c9e257fa1a01fc92075b5b4edd15bd6d1ac8c3047085b4471c21acac6c26bbaa",
+          "actual": "954aa39f690767e2e5b825e087efcbd76ee3ee8af2d2053d7d69f886afb272f3",
+          "changed": true,
+          "marsScreenPosition": {
+            "position": [
+              781.8797555083564,
+              441.64917747666266,
+              0.9999615388057124
+            ],
+            "onScreen": true
+          },
+          "reason": "화성 자전축과 계절 서리 변경. 화성의 화면 위치 확인."
+        },
+        "mars": {
+          "previous": "f1104215ff1c7950c1390d0c7b7ca00a2a07839d1554597fe0347cf72a5de279",
+          "actual": "9e15ba8cd45cfe399f1c985b1de42052e5194382549ee3102f50734256ea3021",
+          "changed": true,
+          "marsScreenPosition": {
+            "position": [
+              719.9999999999961,
+              450.000000000001,
+              0.9820033229178485
+            ],
+            "onScreen": true
+          },
+          "reason": "화성 자전축과 계절 서리 변경. 화성의 화면 위치 확인."
+        },
+        "saturn": {
+          "previous": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+          "actual": "6cda21d18ba12ed660b2ce181ca1f591a8720bb9d8b558369e222fcc963be48f",
+          "changed": false,
+          "marsScreenPosition": {
+            "position": [
+              -3464.4306051599306,
+              1332.0351503744612,
+              0.9969108057980439
+            ],
+            "onScreen": false
+          },
+          "reason": "고정 캡처 동일"
+        },
+        "sun": {
+          "previous": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+          "actual": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+          "changed": false,
+          "marsScreenPosition": {
+            "position": [
+              1684.5685915978183,
+              2201.0521745610345,
+              0.9979346714411585
+            ],
+            "onScreen": false
+          },
+          "reason": "고정 캡처 동일"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader software rendering. Native clocks run through the existing animation callback at bounded timesteps for reproducibility.",
+    "Browser checks measure native state and actual screenshots. Human visual review is recorded separately."
+  ],
+  "browser": "153.0.8010.0"
+}
