@@ -485,7 +485,12 @@ export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, onOpenRuleboo
       </div>
       <aside ref={observationRail} className="io-volcano-rail" aria-label="이오 관측 조작">
         <p className="io-volcano-lock">가시광 분출 · 열화상 표적 {recordedCount}/2 기록</p>
-        <div className="io-volcano-modes" role="group" aria-label="영상 방식">
+        <div className="io-volcano-modes lc-mode" data-channel={channel} onKeyDown={e=>{
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!renderReady||saving)return;
+          e.preventDefault();e.stopPropagation();
+          const next=e.key==='Home'?'optical':e.key==='End'?'thermal':channel==='optical'?'thermal':'optical';
+          changeChannel(next);e.currentTarget.querySelector<HTMLButtonElement>('[data-testid="io-volcano-'+next+'"]')?.focus();
+        }} role="group" aria-label="영상 방식">
           <button type="button" data-testid="io-volcano-optical" aria-pressed={channel==='optical'} onClick={()=>changeChannel('optical')} disabled={!renderReady||saving}>가시광</button>
           <button type="button" data-testid="io-volcano-thermal" className={priority('thermal')} aria-pressed={channel==='thermal'} onClick={()=>changeChannel('thermal')} disabled={!renderReady||saving}>열화상으로 보기</button>
         </div>

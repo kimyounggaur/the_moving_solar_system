@@ -9,6 +9,7 @@ import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSam
 import { suggestedMagneticRecords } from './earthMagneticComparison';
 import { isSessionObservation } from './journal';
 import './instrument.css';
+import {InstrumentDial, ExposureRuler} from './LucianControls';
 
 export type InstrumentPanelProps = {
   instrument: InstrumentId;
@@ -350,6 +351,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
       </fieldset>
       <fieldset disabled={busy}>
         <legend>{t.exposure}</legend>
+        <ExposureRuler ev={settings.exposure} disabled={busy} choose={exposure=>onSettings({exposure})}/>
         <div className="inst-step-row">
           {EXPOSURE_STEPS.map(exposure => <button type="button" key={exposure} aria-pressed={settings.exposure === exposure} onClick={() => onSettings({ exposure })}>
             {exposure > 0 ? '+' : ''}{exposure} EV</button>)}
@@ -530,6 +532,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         {status === 'scanning' && <div className="inst-progress" role="progressbar" aria-label={t.scanning} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
           <span style={{width: progressPercent + '%'}} /><b>{progressPercent}%</b>
         </div>}
+        {!lesson && <InstrumentDial instrument={instrument} supported={body.instruments} disabled={busy || status==='scanning'} choose={onInstrument}/>}
         <section className="inst-measurement" aria-label={t.resultHeading}>
           <h3>{t.resultHeading}</h3>
           {result ? <>
