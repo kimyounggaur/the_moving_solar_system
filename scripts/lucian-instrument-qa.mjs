@@ -7,7 +7,7 @@ try {
   for(const width of [1280,390]){
     const page=await browser.newPage({viewport:{width,height:850},hasTouch:width<500,reducedMotion:'reduce'});
     page.setDefaultTimeout(20000);
-    await page.goto(process.env.QA_URL||'http://localhost:4186',{waitUntil:'domcontentloaded'});
+    await page.goto(process.env.QA_URL||'http://127.0.0.1:4186',{waitUntil:'domcontentloaded'});
     await page.locator('#introGo.show').click({timeout:60000});
     await page.locator('#exploration-open').click();
     await page.getByTestId('exploration-screen').waitFor();
@@ -26,7 +26,7 @@ try {
     await ev.press('ArrowLeft');assert.equal(await ev.getAttribute('aria-valuetext'),'+0.67 EV');
     await page.getByRole('button',{name:'0 EV',exact:true}).click();
     assert.equal(await ev.inputValue(),'0');
-    await selectExplorationTool(page,'thermal');
+    await selectExplorationTool(page,'optical');
     await page.getByTestId('io-volcano-enter').click();
     const optical=page.getByTestId('io-volcano-optical'),thermal=page.getByTestId('io-volcano-thermal');
     await optical.click();await optical.press('ArrowRight');
