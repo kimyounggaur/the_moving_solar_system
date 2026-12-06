@@ -61,9 +61,11 @@ export function startIntro(api) {
   const releaseKeys = guardIntroKeys();
   const events = {};
   const revisiting = hasVisited();
-  let staticMode = revisiting || media.matches;
+  let staticMode = media.matches;
   let phase = staticMode ? 'still' : 'common';
-  let commonMs = staticMode ? COMMON_MS : 0;
+  let commonMs = staticMode || revisiting ? COMMON_MS : 0;
+  let spinMs = 0;
+  let seekFrozen = false;
   let branchMs = 0;
   let ready = false;
   let route = null;
@@ -129,7 +131,7 @@ export function startIntro(api) {
   function paintMotion(at = branchMs) {
     if (!motion) return false;
     try {
-      lastMotion = motion.render({ commonMs, route, branchMs: at, landing, panelRect });
+      lastMotion = motion.render({ commonMs, spinMs, route, branchMs: at, landing, panelRect });
       if (!lastMotion) { usePoster(); return false; }
       drawCount++;
       root.dataset.scene = 'live';
@@ -226,10 +228,11 @@ export function startIntro(api) {
     lastTick = now;
     if (!route) {
       if (!motion) return; // Still poster: readiness is a separate event.
+      if (!seekFrozen) spinMs += delta;
       commonMs = Math.min(COMMON_MS, commonMs + delta);
       paintMotion();
       if (commonMs >= COMMON_MS) setPhase('still');
-      if (phase === 'common') requestTick();
+      if (!seekFrozen && motion) requestTick();
       return;
     }
 
@@ -367,7 +370,9 @@ export function startIntro(api) {
   function seek(progress) {
     if (!motion || route || staticMode || !Number.isFinite(progress)) return;
     stopTick();
+    seekFrozen = true;
     commonMs = Math.max(0, Math.min(1, progress)) * COMMON_MS;
+    spinMs = commonMs;
     setPhase('still');
     lastTick = null;
     paintMotion();
@@ -415,7 +420,7 @@ export function startIntro(api) {
 
   function state() {
     return { phase, route, ready, destinationReady, commonMs, branchMs, staticMode,
-      revisiting, failedSurvey, decorationFailed, lastMotion, handoff, events: { ...events },
+      revisiting, spinMs, failedSurvey, decorationFailed, lastMotion, handoff, events: { ...events },
       rafPending: Boolean(raf), drawCount, selections, publications };
   }
   return { finish: (event, surveyRequested = false) => select(surveyRequested ? 'survey' : 'pilot', event),
