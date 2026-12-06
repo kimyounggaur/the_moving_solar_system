@@ -6,6 +6,7 @@ export const INTRO_BRANCH_MS = 750;
 // Top-left origin in the original 2048 × 1024 map. SphereGeometry maps row zero to UV.y=1.
 export const INTRO_CRATER = Object.freeze({ u: 971 / 2048, row: 219 / 1024 });
 const tau = Math.PI * 2;
+export const INTRO_ROTATION_MS = 60000; // Accelerated visual rotation; not real lunar time.
 const origin = new THREE.Vector3();
 const cameraPoint = new THREE.Vector3();
 const pointNdc = new THREE.Vector3();
@@ -146,7 +147,10 @@ export function createIntroMotion({ renderer, texture }) {
   const mobile = renderer.domElement.clientWidth <= 720;
   const material = makeSurface(texture);
   const moon = new THREE.Mesh(new THREE.SphereGeometry(1, mobile ? 48 : 64, mobile ? 32 : 48), material);
-  moon.quaternion.setFromUnitVectors(mapAnchor, litRim);
+  const initialRotation = new THREE.Quaternion().setFromUnitVectors(mapAnchor, litRim);
+  const spinAxis = new THREE.Vector3(0, 1, 0);
+  const spinRotation = new THREE.Quaternion();
+  moon.quaternion.copy(initialRotation);
   const stars = makeStars();
   scene.add(stars, moon);
 
@@ -203,11 +207,13 @@ export function createIntroMotion({ renderer, texture }) {
   }
 
   return {
-    render({ commonMs, route = null, branchMs = 0, landing = null, panelRect = null }) {
+    render({ commonMs, spinMs = 0, route = null, branchMs = 0, landing = null, panelRect = null }) {
       const width = renderer.domElement.clientWidth, height = renderer.domElement.clientHeight;
       if (!(width > 0 && height > 0)) return null;
       if (!route && commonMs < INTRO_COMMON_MS) observeFrameSpacing(commonMs);
       const pose = sampleIntroCommon(commonMs, width, height, panelRect);
+      const spinAngle = (spinMs % INTRO_ROTATION_MS) / INTRO_ROTATION_MS * tau;
+      moon.quaternion.copy(initialRotation).multiply(spinRotation.setFromAxisAngle(spinAxis, spinAngle));
       const mixIn = route ? smooth((branchMs - 150) / 450) : 0;
       camera.fov = 50;
       camera.aspect = width / height;
@@ -234,7 +240,7 @@ export function createIntroMotion({ renderer, texture }) {
       stars.position.copy(camera.position);
       draw(width, height);
       return { ...projectIntroMoon(camera, origin, 1, width, height),
-        anchor: screenPoint(litRim, camera, width, height), quality: stage };
+        anchor: screenPoint(litRim, camera, width, height), quality: stage, spinAngle };
     },
     dispose() {
       stars.geometry.dispose(); stars.material.dispose();
