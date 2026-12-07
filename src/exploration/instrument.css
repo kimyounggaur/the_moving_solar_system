@@ -389,3 +389,41 @@
   .inst-panel-shell .inst-result-panel { height:auto; }
   .inst-panel-shell .inst-sheet-size { display:none; }
 }
+
+/* Adaptations of Lucian #435 and #438. See public/licenses/lucian-uxui.txt. */
+.inst-panel-shell .inst-observation-status {
+  border-inline-start: 3px solid var(--ux-warning, #f4c56b);
+  padding: 10px 12px;
+}
+.inst-panel-shell .inst-observation-status[data-available="true"] { border-color: var(--ux-success, #8be1b3); }
+.inst-panel-shell .inst-state { font-size: max(16px, 1rem); }
+.inst-panel-shell .inst-panel-content p { font-size: max(15px, .9375rem); }
+.inst-panel-shell .inst-tool-description { color: var(--inst-text); margin-block: 3px; }
+.inst-panel-shell .inst-supported-targets { color: var(--inst-sub); }
+.inst-panel-shell .inst-measurement { margin: 0 0 12px; }
+.inst-panel-shell .inst-measurement h3 { font-size: 1.125rem; }
+.inst-panel-shell .inst-evidence { font-size: .8125rem; }
+.inst-panel-shell .inst-result-head strong { font-size: 1rem; }
+.inst-panel-shell .inst-result-facts > div { font-size: .875rem; }
+.inst-panel-shell .inst-actions button[aria-busy="true"] { opacity: 1; }
+.exploration-notice[data-tone] {
+  border-inline-start: 3px solid var(--ux-success, #8be1b3);
+  animation: observation-notice-in 160ms ease-out;
+}
+.exploration-notice[data-tone="warning"] { border-color: var(--ux-warning, #f4c56b); }
+.exploration-notice[data-tone="error"] { border-color: var(--ux-error, #ff9090); }
+@keyframes observation-notice-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .exploration-notice[data-tone] { animation: none; }
+}
+@media (max-width: 1023px) {
+  .inst-panel-shell .inst-panel-content p,
+  .inst-panel-shell .inst-panel-content select { font-size: max(16px, 1rem); }
+}
+@media (min-width: 1680px) {
+  .inst-panel-shell { width: min(100%, 416px); }
+  .inst-panel-shell .inst-panel-content p, .inst-panel-shell .inst-mobile-tool-toggle {
+    font-size: max(18px, 1.125rem);
+  }
+  .inst-panel-shell .inst-note { font-size: max(14px, .875rem) !important; }
+}

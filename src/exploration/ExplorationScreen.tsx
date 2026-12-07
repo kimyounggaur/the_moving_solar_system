@@ -1,3 +1,4 @@
+// Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 import { KuiperScreen } from './KuiperScreen';
 import React, { lazy, Suspense } from 'react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -315,7 +316,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
     };
     const focusChanged=(event:FocusEvent)=>{
-      if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="dialog"]'))releaseKeys();
+      if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="slider"],[role="dialog"]'))releaseKeys();
     };
     document.addEventListener('visibilitychange',visibility);
     document.addEventListener('focusin',focusChanged);
@@ -765,6 +766,11 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   });
   useEffect(()=>{runPendingActivity();},[pendingActivity,controllerReady,panel,body.id,instrument,journal,classroomOpen]);
   useEffect(()=>{if(invalidInitialTarget)setNotice('이 천체는 일반 비행에서 관측할 수 있어요. 탐사할 천체를 선택하세요.');void reloadJournal();},[]);
+  useEffect(() => {
+    if (notice !== T.saved) return;
+    const timeout = window.setTimeout(() => setNotice(''), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
   const exitMarsSeasonsLoading=useEffectEvent(()=>endMarsSeasons());
   useEffect(()=>{
     if(!marsSeasons)return;
@@ -986,7 +992,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(event.key==='Tab'||event.ctrlKey||event.metaKey||event.altKey){releaseKeys();return;}
     if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing) return;
     if (journal||rulebookOpen||classroomOpen||marsSeasonsEntry.current) return;
-    const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="dialog"]'));
+    const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="slider"],[role="dialog"]'));
     if(editable)return;
     if(event.code.startsWith('Arrow')){
       const flight=controller.current;
@@ -1158,9 +1164,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       </div>
     </section>}
     {panel&&<div className="exploration-instrument-slot" inert={cameraOpen} hidden={cameraOpen}><InstrumentPanel instrument={instrument} body={body} world={world} settings={settings} availability={can} status={status} progress={progress}
-      returnLabel={returnLabel} records={records} photo={result?.photo} resultId={result?.id} onOpenRecord={id=>{openJournal();setJournalRecord(id);}} result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={()=>closeTools()} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onMarsSeasons={beginMarsSeasons} onMoonPhases={beginMoonPhases} onIoVolcano={beginIoVolcano} onTitanRain={trigger=>void beginTitanRain(trigger)} onJupiterMagnetic={trigger=>void beginJupiterMagnetic(trigger)} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/></div>}
+      returnLabel={returnLabel} saving={busy} records={records} photo={result?.photo} resultId={result?.id} onOpenRecord={id=>{openJournal();setJournalRecord(id);}} result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={()=>closeTools()} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onMarsSeasons={beginMarsSeasons} onMoonPhases={beginMoonPhases} onIoVolcano={beginIoVolcano} onTitanRain={trigger=>void beginTitanRain(trigger)} onJupiterMagnetic={trigger=>void beginJupiterMagnetic(trigger)} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/></div>}
     {panel&&body.id==='europa'&&instrument==='optical'&&settings.hypothesis&&<span className="exploration-hypothesis" role="status">{hypothesisPlaying?T.hypothesis:'가설 보기 켜짐 · 분출 위치와 빈도 미확인'}</span>}
-    {notice&&<div className="exploration-notice" role="status" data-testid="exploration-notice">{notice}</div>}
+    {notice&&<div className="exploration-notice" data-tone={notice===T.saved?'success':notice===T.sessionSaved?'warning':notice===T.failed?'error':undefined} role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
       {!fallback&&<div className="exploration-pilot" aria-label="우주선 비행 조작">{controls.map(item=><button key={item.code} aria-label={item.label} disabled={!canPilot()} onPointerDown={e=>pilotDown(e,item.code)} onPointerUp={()=>setInput(item.code,false)} onLostPointerCapture={()=>setInput(item.code,false)} onPointerCancel={()=>setInput(item.code,false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setInput(item.code,true);}}} onKeyUp={()=>setInput(item.code,false)} onBlur={()=>setInput(item.code,false)}><span aria-hidden="true">{item.icon}</span></button>)}</div>}
       <details className="exploration-help"><summary>{T.options}</summary><p>{T.instruction}</p></details>
