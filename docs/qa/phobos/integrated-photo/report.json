@@ -1,0 +1,209 @@
+{
+  "commit": "70d5d526b8ae28bdbb4ef3bb27c890c63f7e7276",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4199",
+  "baseline": false,
+  "results": {
+    "photo": {
+      "assetRequests": 2,
+      "storageFailureRecovered": true,
+      "reloaded": true,
+      "first": {
+        "id": "594de888-fc01-4258-a792-b93bda5400ee",
+        "bodyId": "phobos",
+        "featureId": "stickney-rim",
+        "scenario": "phobos-stickney-v1",
+        "phobos": {
+          "stage": "rim",
+          "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "coordinateVersion": "phobos-local-v1",
+          "ruleVersion": "stickney-composition-v1",
+          "viewpoint": [
+            -0.5651353097294093,
+            0.26352692282061796,
+            -0.7817772333892441
+          ],
+          "shipDirection": [
+            -0.5651353097294093,
+            0.26352692282061796,
+            -0.7817772333892441
+          ],
+          "shipLocal": [
+            -0.06877435108543484,
+            0.02295153835555208,
+            -0.09030723203388523
+          ],
+          "cameraLocal": [
+            -0.06877435108543484,
+            0.02295153835555208,
+            -0.09030723203388523
+          ],
+          "visibleRim": 16,
+          "visibleFloor": 5,
+          "litRim": 10,
+          "frameRatio": 0.36583611581960307,
+          "captureSize": [
+            1280,
+            720
+          ],
+          "cameraFov": 50,
+          "cameraQuaternion": [
+            0,
+            0.9438689616120559,
+            0,
+            -0.3303201224651316
+          ],
+          "projectionMatrix": [
+            1.2062851427866268,
+            0,
+            0,
+            0,
+            0,
+            2.1445069205095586,
+            0,
+            0,
+            0,
+            0,
+            -1.0000013333342221,
+            -1,
+            0,
+            0,
+            -0.004000002666668444,
+            0
+          ],
+          "modelMatrix": [
+            0.9063077870366499,
+            0.42261826174069944,
+            0,
+            0,
+            -0.42261826174069944,
+            0.9063077870366499,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            6.937695536779998,
+            0.08752386620202608,
+            0,
+            1
+          ],
+          "mode": "continuous-flight"
+        },
+        "photoBytes": 329595
+      },
+      "second": {
+        "id": "b5f0723d-70cc-432d-b030-04749c66d52b",
+        "bodyId": "phobos",
+        "featureId": "stickney-floor",
+        "scenario": "phobos-stickney-v1",
+        "phobos": {
+          "stage": "floor",
+          "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "coordinateVersion": "phobos-local-v1",
+          "ruleVersion": "stickney-composition-v1",
+          "viewpoint": [
+            -0.843686931975578,
+            0.39341767746550277,
+            -0.3652600332246686
+          ],
+          "shipDirection": [
+            -0.843686931975578,
+            0.39341767746550277,
+            -0.3652600332246686
+          ],
+          "shipLocal": [
+            -0.0924512389763592,
+            0.033992252500367304,
+            -0.05490327001989651
+          ],
+          "cameraLocal": [
+            -0.0924512389763592,
+            0.033992252500367304,
+            -0.05490327001989651
+          ],
+          "visibleRim": 16,
+          "visibleFloor": 5,
+          "litRim": 10,
+          "frameRatio": 0.36949317690276456,
+          "directionAngle": 30.000000000000245,
+          "shipAngle": 30.000000000000245,
+          "baselineId": "594de888-fc01-4258-a792-b93bda5400ee",
+          "captureSize": [
+            1280,
+            720
+          ],
+          "cameraFov": 50,
+          "cameraQuaternion": [
+            0,
+            -0.826214267979157,
+            0,
+            0.5633560005783783
+          ],
+          "projectionMatrix": [
+            1.2062851427866268,
+            0,
+            0,
+            0,
+            0,
+            2.1445069205095586,
+            0,
+            0,
+            0,
+            0,
+            -1.0000013333342221,
+            -1,
+            0,
+            0,
+            -0.004000002666668444,
+            0
+          ],
+          "modelMatrix": [
+            0.9063077870366499,
+            0.42261826174069944,
+            0,
+            0,
+            -0.42261826174069944,
+            0.9063077870366499,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            6.937695536779998,
+            0.08752386620202608,
+            0,
+            1
+          ],
+          "mode": "continuous-flight"
+        },
+        "photoBytes": 637059
+      },
+      "secondFixture": {
+        "positionLocal": [
+          -0.09245123897635926,
+          0.03399225250036772,
+          -0.05490327001989651
+        ],
+        "lookAtLocal": [
+          -0.02073784975843524,
+          0.0005517499157996438,
+          -0.02385616719579975
+        ],
+        "time": 0,
+        "angle": 30,
+        "distance": 0.085
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-07T17:30:31.126Z",
+  "buildIndexSha256": "bd689b2060912daf8a63e5435de40c9139376728a8534fdce67dfaf75df4f59e",
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-07T17:30:41.065Z"
+}

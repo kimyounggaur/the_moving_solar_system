@@ -1,0 +1,2044 @@
+{
+  "fixtureCalls": 1,
+  "keys": [
+    {
+      "key": "ArrowRight",
+      "n": 12,
+      "headingBefore": 0.11041617797832406,
+      "headingAfter": -0.1448382251258466,
+      "clearance": 0.2084076890266407,
+      "shipPosition": [
+        2.232299987325575,
+        -0.04761109392539071,
+        -6.2371199617005395
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -0.2561029649404851,
+      "headingAfter": -0.26337517015712814,
+      "clearance": 0.2084076890266407,
+      "shipPosition": [
+        2.232299987325575,
+        -0.04761109392539071,
+        -6.2371199617005395
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -0.2677384932871139,
+      "headingAfter": -0.2750106985037569,
+      "clearance": 0.2084076890266407,
+      "shipPosition": [
+        2.232299987325575,
+        -0.04761109392539071,
+        -6.2371199617005395
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -0.27937402163374275,
+      "headingAfter": -0.2866462268503857,
+      "clearance": 0.2084076890266407,
+      "shipPosition": [
+        2.232299987325575,
+        -0.04761109392539071,
+        -6.2371199617005395
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -0.2910095499803715,
+      "headingAfter": -0.2910095499803715,
+      "clearance": 0.19592711393845724,
+      "shipPosition": [
+        2.235881963974909,
+        -0.04761109392539071,
+        -6.249079315068917
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -0.2910095499803715,
+      "headingAfter": -0.2910095499803715,
+      "clearance": 0.1799104340158807,
+      "shipPosition": [
+        2.240478983321333,
+        -0.04761109392539071,
+        -6.264427650412025
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -0.2910095499803715,
+      "headingAfter": -0.29828175519701455,
+      "clearance": 0.17423082255982755,
+      "shipPosition": [
+        2.242109165710476,
+        -0.04761109392539071,
+        -6.269870434984697
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -0.3026450783270003,
+      "headingAfter": -0.3026450783270003,
+      "clearance": 0.16390349380336547,
+      "shipPosition": [
+        2.2451878013949362,
+        -0.04761109392539071,
+        -6.27973037320952
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -0.3026450783270003,
+      "headingAfter": -0.3026450783270003,
+      "clearance": 0.14790245182535477,
+      "shipPosition": [
+        2.249957928418811,
+        -0.04761109392539071,
+        -6.295007646196823
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -0.3026450783270003,
+      "headingAfter": -0.3026450783270003,
+      "clearance": 0.1319050381459527,
+      "shipPosition": [
+        2.254727160504596,
+        -0.04761109392539071,
+        -6.310282052968318
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -0.3026450783270003,
+      "headingAfter": -0.3026450783270003,
+      "clearance": 0.11590952397743193,
+      "shipPosition": [
+        2.259496066018509,
+        -0.04761109392539071,
+        -6.325555413828954
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 26,
+      "headingBefore": -0.3026450783270003,
+      "headingAfter": -0.8720587467901285,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -0.9833234866047631,
+      "headingAfter": -0.9905956918214057,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -0.9949590149513914,
+      "headingAfter": -1.0022312201680341,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.0065945432980201,
+      "headingAfter": -1.013866748514663,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.018230071644649,
+      "headingAfter": -1.025502276861292,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.029865599991278,
+      "headingAfter": -1.037137805207921,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.041501128337907,
+      "headingAfter": -1.04877333355455,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.053136656684536,
+      "headingAfter": -1.060408861901179,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.0647721850311649,
+      "headingAfter": -1.0720443902478078,
+      "clearance": 0.1101649960907454,
+      "shipPosition": [
+        2.2612088126523657,
+        -0.04761109392539071,
+        -6.331040822865771
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -1.0764077133777938,
+      "headingAfter": -1.0764077133777938,
+      "clearance": 0.10289721003467772,
+      "shipPosition": [
+        2.2702338912935094,
+        -0.04761109392539071,
+        -6.335905688588959
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.0764077133777938,
+      "headingAfter": -1.0836799185944368,
+      "clearance": 0.09897194656912586,
+      "shipPosition": [
+        2.2752953803901734,
+        -0.04761109392539071,
+        -6.3386340265673535
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -1.0880432417244228,
+      "headingAfter": -1.0880432417244228,
+      "clearance": 0.09236918446069459,
+      "shipPosition": [
+        2.2843740129071057,
+        -0.04761109392539071,
+        -6.343392275365232
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -1.0880432417244228,
+      "headingAfter": -1.0880432417244228,
+      "clearance": 0.08140552495679035,
+      "shipPosition": [
+        2.301103054045012,
+        -0.04761109392539071,
+        -6.352160219186685
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.0880432417244228,
+      "headingAfter": -1.0953154469410658,
+      "clearance": 0.07842565677615629,
+      "shipPosition": [
+        2.30619594545695,
+        -0.04761109392539071,
+        -6.354829480707442
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.0996787700710517,
+      "headingAfter": -1.1069509752876947,
+      "clearance": 0.07842565677615629,
+      "shipPosition": [
+        2.30619594545695,
+        -0.04761109392539071,
+        -6.354829480707442
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 20,
+      "headingBefore": -1.1113142984176807,
+      "headingAfter": -1.1113142984176807,
+      "clearance": 0.07380367112700573,
+      "shipPosition": [
+        2.3153828393377442,
+        -0.04761109392539071,
+        -6.359375190863514
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.1113142984176807,
+      "headingAfter": -1.1185865036343239,
+      "clearance": 0.07150553614532976,
+      "shipPosition": [
+        2.3205364627342875,
+        -0.04761109392539071,
+        -6.361925223390092
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.1229498267643099,
+      "headingAfter": -1.130222031980953,
+      "clearance": 0.07150553614532976,
+      "shipPosition": [
+        2.3205364627342875,
+        -0.04761109392539071,
+        -6.361925223390092
+      ]
+    },
+    {
+      "key": "ArrowUp",
+      "n": 6,
+      "headingBefore": -1.134585355110939,
+      "headingAfter": -1.134585355110939,
+      "clearance": 0.0711591773757343,
+      "shipPosition": [
+        2.3214201628191717,
+        -0.04761109392539071,
+        -6.362337168968992
+      ]
+    },
+    {
+      "key": "ArrowRight",
+      "n": 2,
+      "headingBefore": -1.134585355110939,
+      "headingAfter": -1.1418575603275822,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 40,
+      "headingBefore": -1.1462208834575682,
+      "headingAfter": -0.21028807207561004,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 8,
+      "headingBefore": -0.09902333226097144,
+      "headingAfter": -0.00012134131462612253,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.08714512128509035,
+      "headingAfter": 0.09441732650173339,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.09878064963171923,
+      "headingAfter": 0.10605285484836227,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.1104161779783481,
+      "headingAfter": 0.11768838319499113,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.12205170632497694,
+      "headingAfter": 0.12932391154162,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.13368723467160584,
+      "headingAfter": 0.14095943988824888,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.1453227630182347,
+      "headingAfter": 0.15259496823487775,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.15695829136486358,
+      "headingAfter": 0.16423049658150662,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.16859381971149245,
+      "headingAfter": 0.17586602492813547,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    },
+    {
+      "key": "ArrowLeft",
+      "n": 2,
+      "headingBefore": 0.18022934805812127,
+      "headingAfter": 0.1875015532747643,
+      "clearance": 0.07099576939220484,
+      "shipPosition": [
+        2.3218431303811675,
+        -0.04761109392539071,
+        -6.362534339502482
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "phase": "target",
+      "before": [
+        2.232299987325575,
+        -0.04761109392539071,
+        -6.2371199617005395
+      ],
+      "after": [
+        2.232299987325575,
+        -0.04761109392539071,
+        -6.2371199617005395
+      ],
+      "clearance": 0.2084076890266407
+    },
+    {
+      "phase": "approach",
+      "i": 0,
+      "geom": {
+        "crater": [
+          2.302372309374141,
+          -0.04761109392539071,
+          -6.456185864302296
+        ],
+        "distance": 0.23000000000000054,
+        "heightDiff": 0,
+        "yaw": -0.30958382202167456,
+        "yawError": -0.018574272041303075,
+        "eyeDistance": 0.2300000000000005
+      },
+      "clearance": 0.2084076890266407,
+      "relativeSpeed": 0,
+      "assessment": {
+        "evidence": null,
+        "reason": "포보스 가까이에서 감속하세요."
+      },
+      "ready": false
+    },
+    {
+      "phase": "approach",
+      "i": 1,
+      "geom": {
+        "crater": [
+          2.302372309374141,
+          -0.04761109392539071,
+          -6.456185864302296
+        ],
+        "distance": 0.2118847118423713,
+        "heightDiff": 0,
+        "yaw": -0.31117205410295745,
+        "yawError": -0.020162504122585967,
+        "eyeDistance": 0.2118847118423713
+      },
+      "clearance": 0.1902944765942949,
+      "relativeSpeed": 0,
+      "assessment": {
+        "evidence": null,
+        "reason": "포보스 가까이에서 감속하세요."
+      },
+      "ready": false
+    },
+    {
+      "phase": "approach",
+      "i": 2,
+      "geom": {
+        "crater": [
+          2.302372309374141,
+          -0.04761109392539071,
+          -6.456185864302296
+        ],
+        "distance": 0.1958190125754613,
+        "heightDiff": 0,
+        "yaw": -0.3128265113354033,
+        "yawError": -0.010181433008402963,
+        "eyeDistance": 0.1958190125754613
+      },
+      "clearance": 0.17423082255982755,
+      "relativeSpeed": 0,
+      "assessment": {
+        "evidence": null,
+        "reason": "포보스 가까이에서 감속하세요."
+      },
+      "ready": false
+    },
+    {
+      "phase": "approach",
+      "i": 3,
+      "geom": {
+        "crater": [
+          2.302372309374141,
+          -0.04761109392539071,
+          -6.456185864302296
+        ],
+        "distance": 0.17977734739537016,
+        "heightDiff": 0,
+        "yaw": -0.31373504382565504,
+        "yawError": -0.011089965498654708,
+        "eyeDistance": 0.17977734739537019
+      },
+      "clearance": 0.15819154590820547,
+      "relativeSpeed": 0,
+      "assessment": {
+        "evidence": null,
+        "reason": "포보스 가까이에서 감속하세요."
+      },
+      "ready": false
+    },
+    {
+      "phase": "approach",
+      "i": 4,
+      "geom": {
+        "crater": [
+          2.302372309374141,
+          -0.04761109392539071,
+          -6.456185864302296
+        ],
+        "distance": 0.16375484840938562,
+        "heightDiff": 0,
+        "yaw": -0.31482018635228726,
+        "yawError": -0.01217510802528693,
+        "eyeDistance": 0.16375484840938564
+      },
+      "clearance": 0.1421717960227257,
+      "relativeSpeed": 0,
+      "assessment": {
+        "evidence": null,
+        "reason": "포보스 가까이에서 감속하세요."
+      },
+      "ready": false
+    },
+    {
+      "phase": "approach",
+      "i": 5,
+      "geom": {
+        "crater": [
+          2.302372309374141,
+          -0.04761109392539071,
+          -6.456185864302296
+        ],
+        "distance": 0.147744502769861,
+        "heightDiff": 0,
+        "yaw": -0.31613961914741434,
+        "yawError": -0.013494540820414014,
+        "eyeDistance": 0.14774450276986098
+      },
+      "clearance": 0.12616464744531383,
+      "relativeSpeed": 0,
+      "assessment": {
+        "evidence": null,
+        "reason": "포보스 가까이에서 감속하세요."
+      },
+      "ready": false
+    }
+  ],
+  "errors": [],
+  "fixture": {
+    "time": 12,
+    "score": 0.9911513625553678,
+    "marsGap": 0.11788963070850848,
+    "positionLocal": [
+      -0.17870094095034567,
+      0.03016559285609924,
+      -0.18838787273428698
+    ],
+    "lookAtLocal": [
+      0.7319845621795174,
+      0.07673472489547029,
+      0.22207921526450497
+    ]
+  },
+  "beforeAim": {
+    "crater": [
+      2.302372309374141,
+      -0.04761109392539071,
+      -6.456185864302296
+    ],
+    "distance": 0.23000000000000054,
+    "heightDiff": 0,
+    "yaw": -0.30958382202167456,
+    "yawError": -0.41999999999999865,
+    "eyeDistance": 0.2300000000000005
+  },
+  "afterAim": {
+    "crater": [
+      2.302372309374141,
+      -0.04761109392539071,
+      -6.456185864302296
+    ],
+    "distance": 0.23000000000000054,
+    "heightDiff": 0,
+    "yaw": -0.30958382202167456,
+    "yawError": -0.018574272041303075,
+    "eyeDistance": 0.2300000000000005
+  },
+  "endState": {
+    "moonFacingDeg": 0,
+    "introLanding": null,
+    "magnetosphere": {
+      "active": false,
+      "localTime": 0,
+      "paused": true,
+      "error": null,
+      "safeRect": null
+    },
+    "enceladus": {
+      "mode": "off",
+      "paused": true,
+      "localTime": 0,
+      "safeRect": null,
+      "plume": null,
+      "eRing": null,
+      "interior": null,
+      "texture": {
+        "standard": true,
+        "detail": false,
+        "pending": false,
+        "error": null
+      }
+    },
+    "currentId": "phobos",
+    "europa": {
+      "active": false,
+      "hypothesisEnabled": false,
+      "replay": "idle",
+      "localTime": 0,
+      "route": {
+        "state": "idle",
+        "progress": 0,
+        "time": 0,
+        "exampleProgress": 0.44185194741525496,
+        "arcLength": 0.5577925814695555
+      },
+      "plume": {
+        "visible": false,
+        "activeCount": 0,
+        "drawBatches": 0
+      },
+      "camera": {
+        "manual": false,
+        "exampleView": false,
+        "fitFailed": false,
+        "safeRect": null,
+        "eyeDistance": null,
+        "hostHits": 0,
+        "moonHits": 0,
+        "localEye": null,
+        "localTarget": null,
+        "examplePoint": [
+          0.006811792632935249,
+          0.02073890791794282,
+          0.01699557014333375
+        ],
+        "approaching": false
+      },
+      "mapRevision": "europa-usgs-ivo-v021-20261202",
+      "surface": {
+        "requestedQuality": "standard",
+        "targetQuality": "standard",
+        "effectiveQuality": "standard",
+        "ready": true,
+        "pending": false,
+        "error": null,
+        "standard": true,
+        "retained": [
+          "standard"
+        ],
+        "mapRevision": "europa-usgs-ivo-v021-20261202"
+      }
+    },
+    "comet": {
+      "normal": {
+        "time": 12,
+        "center": [
+          1.7503870509780306,
+          -14.946786418337783,
+          16.60008805268495
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "baseVelocity": [
+          0.14436740688777647,
+          0.03831822866200422,
+          -0.042556704298108566
+        ],
+        "out": [
+          0.0781210139689763,
+          -0.6670856653823171,
+          0.7408736884367606
+        ],
+        "heading": [
+          0.9295413838301432,
+          0.2467203648264396,
+          -0.27401072483946803
+        ],
+        "distance": 22.406097438432514,
+        "activity": 0,
+        "directionAngleDeg": 107.15599267741443
+      },
+      "observation": {
+        "active": false
+      },
+      "visuals": null
+    },
+    "wind": {
+      "enabled": false,
+      "paused": true,
+      "showField": true,
+      "overviewActive": false,
+      "scanTime": 0,
+      "fade": 0,
+      "reduceMotion": true,
+      "captureMode": false,
+      "safeRect": null,
+      "error": null
+    },
+    "saturnDetail": {
+      "ready": true,
+      "time": 12,
+      "detail": 0,
+      "distance": 8.695061170336148,
+      "angle": 0,
+      "halfWidth": 0.2617993877991494,
+      "visible": false,
+      "mobile": false,
+      "solidCount": 0,
+      "iceCount": 0,
+      "rockCount": 0,
+      "dustCount": 0,
+      "maxSolids": 256,
+      "maxDust": 1600,
+      "solidIds": [],
+      "dustIds": [],
+      "positions": [],
+      "spins": [],
+      "dustPositions": [],
+      "geometryIds": [
+        59,
+        60,
+        61
+      ],
+      "materialIds": [
+        62,
+        63,
+        64
+      ],
+      "safeRect": null,
+      "frameMatrix": [
+        0.8284369149633659,
+        0.45399049973954675,
+        -0.32800137815597263,
+        0,
+        -0.42210969147448685,
+        0.8910065241883679,
+        0.16712504963971406,
+        0,
+        0.368124552684678,
+        0,
+        0.9297764858882513,
+        0,
+        12.087094316547267,
+        0,
+        -4.785619184900813,
+        1
+      ],
+      "cameraLocal": null
+    },
+    "neptune": {
+      "emphasis": false,
+      "preset": null,
+      "frameMatrix": [
+        0.8829475928589269,
+        0.46947156278589086,
+        2.7755575615628914e-17,
+        0,
+        -0.4694715627858908,
+        0.882947592858927,
+        1.3877787807814457e-17,
+        0,
+        0,
+        0,
+        1,
+        0,
+        18.29032718362997,
+        0,
+        -5.144310596743419,
+        1
+      ],
+      "bodyQuaternion": [
+        0,
+        0.01558266619472321,
+        0,
+        0.9998785828860741
+      ],
+      "visible": false,
+      "projectedOuterRadius": 167.7655276231367,
+      "visibility": 0,
+      "safeRect": null,
+      "ringGeometryId": 48,
+      "ringMaterialId": 52
+    },
+    "mars": {
+      "ls": 159.12,
+      "subsolarLatDeg": 8.663215680796982,
+      "northEdgeDeg": 80,
+      "southEdgeDeg": 55,
+      "axisWorld": [
+        -0.42261826174069944,
+        0.9063077870366499,
+        0
+      ],
+      "frameMatrix": [
+        0.90630778703665,
+        0.4226182617406995,
+        -1.1102230246251565e-16,
+        0,
+        -0.4226182617406995,
+        0.9063077870366499,
+        8.326672684688674e-17,
+        0,
+        1.6653345369377348e-16,
+        0,
+        1,
+        0,
+        2.4057801813144417,
+        0,
+        -6.306720361582132,
+        1
+      ],
+      "frost": {
+        "northEdgeDeg": 90,
+        "southEdgeDeg": 55,
+        "visible": true
+      }
+    },
+    "audio": {
+      "enabled": false,
+      "volume": 0,
+      "active": false,
+      "captureMode": false,
+      "contextState": "uninitialized",
+      "contextCount": 0,
+      "needsGesture": false,
+      "activeVoices": 0,
+      "maxVoices": 0,
+      "pendingVoices": 0,
+      "cueCounts": {
+        "startup": 0,
+        "sound-on": 0,
+        "switch": 0,
+        "target": 0,
+        "arrival-ready": 0,
+        "anchor-on": 0,
+        "anchor-off": 0,
+        "observation": 0,
+        "pair": 0
+      },
+      "engine": {
+        "active": false,
+        "sources": 0,
+        "targetGain": 0,
+        "starts": 0
+      },
+      "solar": {
+        "active": false,
+        "sources": 0,
+        "targetGain": 0,
+        "starts": 0,
+        "runId": null,
+        "type": null,
+        "frequency": 0
+      }
+    },
+    "focused": null,
+    "cam": [
+      0,
+      45.146,
+      93.765
+    ],
+    "tgt": [
+      0,
+      0,
+      0
+    ],
+    "viewMode": 1,
+    "cockpitFov": 50,
+    "viewFov": 50,
+    "viewPosition": [
+      2.2612088126523657,
+      -0.04761109392539071,
+      -6.331040822865771
+    ],
+    "viewQuaternion": [
+      0,
+      -0.15074568987485595,
+      0,
+      0.9885725754764563
+    ],
+    "shipPosition": [
+      2.2612088126523657,
+      -0.04761109392539071,
+      -6.331040822865771
+    ],
+    "shipVisible": false,
+    "cockpitReady": true,
+    "shipMaterialQuality": "full",
+    "cockpit3D": true,
+    "thrusterOutput": {
+      "main-left": 0,
+      "main-right": 0,
+      "reverse-left": 0,
+      "reverse-right": 0,
+      "lift-left": 0,
+      "lift-right": 0,
+      "descent-left": 0,
+      "descent-right": 0
+    },
+    "targetId": "phobos",
+    "anchorId": null,
+    "warp": {
+      "phase": "flying",
+      "destinationId": "kuiper-entry-35",
+      "requestId": null,
+      "candidate": null,
+      "departure": null,
+      "reducedMotion": false,
+      "elapsedMs": 0,
+      "progress": 0,
+      "result": null,
+      "reason": null,
+      "lastEntry": null,
+      "atEntry": false,
+      "paused": false
+    },
+    "kuiper": {
+      "active": false,
+      "id": "arrokoth",
+      "sessionId": null,
+      "region": null,
+      "heliocentricAU": null,
+      "waypoint": null,
+      "departure": null,
+      "outward": false,
+      "identified": false,
+      "approached": false,
+      "travelMode": "direct",
+      "entryPosition": null,
+      "history": [],
+      "events": [],
+      "photos": {
+        "end": null,
+        "side": null
+      },
+      "photoPersistent": {
+        "end": false,
+        "side": false
+      },
+      "observationRecordIds": [],
+      "voyageRecordIds": [],
+      "completed": false,
+      "persistent": false,
+      "lod": null,
+      "model": {
+        "lod": null,
+        "ready": false,
+        "loading": false,
+        "failed": false,
+        "failedLevels": [],
+        "active": false,
+        "near": false,
+        "points": 0,
+        "rocks": 0
+      },
+      "paused": false,
+      "speedProfile": "precision",
+      "optical": {
+        "eligible": false,
+        "ready": false,
+        "view": null,
+        "reason": ""
+      }
+    },
+    "parked": false,
+    "input": {
+      "forward": 0,
+      "turn": 0,
+      "lift": 0
+    },
+    "shipVelocity": [
+      0,
+      0,
+      0
+    ],
+    "heading": -0.3026450783270003,
+    "yawRate": 0,
+    "clearance": 0.1101649960907454,
+    "canObserve": true,
+    "relativeSpeed": 0,
+    "surfaceDistance": 0.12316499609074538,
+    "phobos": {
+      "lod": "high",
+      "ready": true,
+      "state": "ready",
+      "version": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+      "quaternion": [
+        -0.18744220405569356,
+        0.8454971437791755,
+        0.1082198069690515,
+        0.48814800355996674
+      ],
+      "landmarks": {
+        "center": [
+          -0.02073784975843524,
+          0.0005517499157996438,
+          -0.02385616719579975
+        ],
+        "rim": [
+          [
+            -0.02197199470658728,
+            0.012189683713305081,
+            -0.025275888554085267
+          ],
+          [
+            -0.0176732483273475,
+            0.011786836726636406,
+            -0.027415674432740365
+          ],
+          [
+            -0.014424332545549513,
+            0.009299993174536444,
+            -0.02991435990066496
+          ],
+          [
+            -0.012890483045867662,
+            0.005256395081310377,
+            -0.03207112712458046
+          ],
+          [
+            -0.011807607172569701,
+            0.0005626466473930262,
+            -0.03244627892129885
+          ],
+          [
+            -0.01128831310441726,
+            -0.0043150025592387726,
+            -0.030831988487287236
+          ],
+          [
+            -0.012974272186219195,
+            -0.008471795682563836,
+            -0.028637770932945096
+          ],
+          [
+            -0.01648657146473859,
+            -0.011483990673197993,
+            -0.02655514684614054
+          ],
+          [
+            -0.020359897831246143,
+            -0.014471222646797528,
+            -0.023421383239313115
+          ],
+          [
+            -0.026326747366079706,
+            -0.014216915166045934,
+            -0.020946237964933837
+          ],
+          [
+            -0.03204759429067918,
+            -0.010817240382010191,
+            -0.01943141296096388
+          ],
+          [
+            -0.033688424412090696,
+            -0.004607947941560026,
+            -0.01943842871939623
+          ],
+          [
+            -0.034465055578235586,
+            0.0006567818100916651,
+            -0.019896254395947797
+          ],
+          [
+            -0.033950806711367625,
+            0.005955575700968576,
+            -0.01952012118715541
+          ],
+          [
+            -0.030379572654365923,
+            0.01004225509972241,
+            -0.0205866011978375
+          ],
+          [
+            -0.026142649278135466,
+            0.012480712686048523,
+            -0.022571669288592527
+          ]
+        ],
+        "floor": [
+          [
+            -0.02073784975843524,
+            0.0005517499157996438,
+            -0.02385616719579975
+          ],
+          [
+            -0.021065530685006783,
+            0.0033748129288307003,
+            -0.02423312098137656
+          ],
+          [
+            -0.01846115438207899,
+            0.00054615167099122,
+            -0.025410305845131632
+          ],
+          [
+            -0.020662751230698946,
+            -0.0022023632869863754,
+            -0.023769776222063103
+          ],
+          [
+            -0.023636610202177166,
+            0.0005713612046540454,
+            -0.02282500501581356
+          ]
+        ]
+      },
+      "approach": {
+        "surfaceDistance": 0.12316499609074538,
+        "clearance": 0.1101649960907454,
+        "relativeSpeed": 0,
+        "signedClosing": 0,
+        "brakeDistance": 0,
+        "availableBrake": 0.3001537005045824,
+        "warning": null
+      },
+      "reading": false,
+      "opticalOpen": true,
+      "opticalAssessment": {
+        "reason": "테두리 전체 · 촬영할 수 있어요.",
+        "evidence": {
+          "stage": "rim",
+          "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "coordinateVersion": "phobos-local-v1",
+          "ruleVersion": "stickney-composition-v1",
+          "viewpoint": [
+            -0.6810736579272947,
+            0.13205026161228575,
+            -0.7202092757564715
+          ],
+          "shipDirection": [
+            -0.6810736579272947,
+            0.13205026161228575,
+            -0.7202092757564715
+          ],
+          "shipLocal": [
+            -0.1104632359898208,
+            0.017948195347525123,
+            -0.11873732238734916
+          ],
+          "cameraLocal": [
+            -0.1104632359898208,
+            0.017948195347525123,
+            -0.11873732238734916
+          ],
+          "visibleRim": 16,
+          "visibleFloor": 5,
+          "litRim": 16,
+          "frameRatio": 0.23755668029150842,
+          "captureSize": [
+            1280,
+            720
+          ],
+          "cameraFov": 50,
+          "cameraQuaternion": [
+            0,
+            -0.15074568987485595,
+            0,
+            0.9885725754764562
+          ],
+          "projectionMatrix": [
+            1.2062851427866268,
+            0,
+            0,
+            0,
+            0,
+            2.1445069205095586,
+            0,
+            0,
+            0,
+            0,
+            -1.0000013333342221,
+            -1,
+            0,
+            0,
+            -0.004000002666668444,
+            0
+          ],
+          "modelMatrix": [
+            -0.45315389351832497,
+            -0.21130913087034967,
+            -0.8660254037844388,
+            0,
+            -0.4226182617406995,
+            0.9063077870366499,
+            8.326672684688674e-17,
+            0,
+            0.7848855672213959,
+            0.36599815077066694,
+            -0.4999999999999999,
+            0,
+            2.3119324129244427,
+            -0.04376193310101303,
+            -6.486073452610865,
+            1
+          ],
+          "mode": "continuous-flight"
+        }
+      }
+    },
+    "targets": [
+      {
+        "id": "sun",
+        "parentId": null,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "radius": 1.5,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "mercury",
+        "parentId": "sun",
+        "center": [
+          -2.9763441039434335,
+          0,
+          -0.3759997006929123
+        ],
+        "radius": 0.0625,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "venus",
+        "parentId": "sun",
+        "center": [
+          -1.7031171662602889,
+          0,
+          -3.6193082098640788
+        ],
+        "radius": 0.11875,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "earth",
+        "parentId": "sun",
+        "center": [
+          0.32965022752889456,
+          0,
+          -5.239640324248426
+        ],
+        "radius": 0.125,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "moon",
+        "parentId": "earth",
+        "center": [
+          0.2095455177618261,
+          0,
+          -4.9647315053797545
+        ],
+        "radius": 0.03375,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "mars",
+        "parentId": "sun",
+        "center": [
+          2.4057801813144417,
+          0,
+          -6.306720361582132
+        ],
+        "radius": 0.075,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "jupiter",
+        "parentId": "sun",
+        "center": [
+          8.543990130427671,
+          0,
+          -4.697098322491723
+        ],
+        "radius": 0.75,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "saturn",
+        "parentId": "sun",
+        "center": [
+          12.087094316547267,
+          0,
+          -4.785619184900813
+        ],
+        "radius": 0.625,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "uranus",
+        "parentId": "sun",
+        "center": [
+          15.454668389796245,
+          0,
+          -5.021526158592896
+        ],
+        "radius": 0.3125,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "neptune",
+        "parentId": "sun",
+        "center": [
+          18.29032718362997,
+          0,
+          -5.144310596743419
+        ],
+        "radius": 0.3,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "pluto",
+        "parentId": "sun",
+        "center": [
+          -21.382050110544313,
+          -4.561870058621895,
+          14.657781970813712
+        ],
+        "radius": 0.023125,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "charon",
+        "parentId": "pluto",
+        "center": [
+          -21.26462365268183,
+          -4.313876611475341,
+          14.92067030674028
+        ],
+        "radius": 0.01179375,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "comet",
+        "parentId": "sun",
+        "center": [
+          1.7503870509780306,
+          -14.946786418337783,
+          16.60008805268495
+        ],
+        "radius": 0.0225,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "phobos",
+        "parentId": "mars",
+        "center": [
+          2.3119324129244427,
+          -0.04376193310101303,
+          -6.486073452610865
+        ],
+        "radius": 0.04,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "io",
+        "parentId": "jupiter",
+        "center": [
+          7.763470243031209,
+          0,
+          -5.169797968544705
+        ],
+        "radius": 0.0325,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "europa",
+        "parentId": "jupiter",
+        "center": [
+          9.442204477472632,
+          0,
+          -5.1908958384459805
+        ],
+        "radius": 0.0275,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "ganymede",
+        "parentId": "jupiter",
+        "center": [
+          8.519644567313268,
+          0,
+          -3.534853277952215
+        ],
+        "radius": 0.0475,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "callisto",
+        "parentId": "jupiter",
+        "center": [
+          7.222234670242907,
+          0,
+          -4.492479766461822
+        ],
+        "radius": 0.0425,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "titan",
+        "parentId": "saturn",
+        "center": [
+          10.513146679713241,
+          0,
+          -5.189740251543703
+        ],
+        "radius": 0.045,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "enceladus",
+        "parentId": "saturn",
+        "center": [
+          13.323330835242443,
+          0.6874301414897543,
+          -5.328190904045673
+        ],
+        "radius": 0.015,
+        "velocity": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "solar": {
+      "time": 0.0833333333333335,
+      "options": {
+        "enabled": true,
+        "surface": true,
+        "corona": true,
+        "prominences": true,
+        "animate": true,
+        "intensity": "quiet",
+        "quality": "high"
+      },
+      "regionCount": 2,
+      "demo": null,
+      "projectedDiameter": 353.41317460775844,
+      "needsAnimation": false
+    },
+    "pluto": {
+      "options": {
+        "haze": true,
+        "barycenter": false
+      },
+      "time": 12,
+      "center": [
+        -21.36930047373949,
+        -4.534944045194858,
+        14.686325204291922
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "plutoQuaternion": [
+        0.145383662797784,
+        0.36463390602762447,
+        0.9179163211985144,
+        0.05775233712953485
+      ],
+      "charonQuaternion": [
+        0.9179163211985144,
+        -0.05775233712953485,
+        -0.145383662797784,
+        0.36463390602762447
+      ],
+      "pair": false
+    },
+    "quality": "high",
+    "currentHl": null,
+    "simOrbit": 12,
+    "simSpin": 0.0833333333333335,
+    "calls": 13,
+    "triangles": 42514
+  },
+  "records": [
+    {
+      "bodyId": "phobos",
+      "id": "55d61326-83f9-4d0f-8be9-3ec54096d227",
+      "scenario": "phobos-stickney-v1",
+      "photoBytes": 238005,
+      "evidence": {
+        "stage": "floor",
+        "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+        "coordinateVersion": "phobos-local-v1",
+        "ruleVersion": "stickney-composition-v1",
+        "viewpoint": [
+          -0.9401354310381539,
+          -0.08602577598614862,
+          -0.3297649726285154
+        ],
+        "shipDirection": [
+          -0.9401354310381539,
+          -0.08602577598614862,
+          -0.3297649726285154
+        ],
+        "shipLocal": [
+          -0.11066572768755559,
+          -0.007676974612854217,
+          -0.05539956320534058
+        ],
+        "cameraLocal": [
+          -0.11066572768755559,
+          -0.007676974612854217,
+          -0.05539956320534058
+        ],
+        "visibleRim": 16,
+        "visibleFloor": 5,
+        "litRim": 16,
+        "frameRatio": 0.31437133408263174,
+        "directionAngle": 29.952279550103704,
+        "shipAngle": 29.952279550103704,
+        "baselineId": "d44e1805-7cbd-4ea2-b3e8-eed6358845a2",
+        "captureSize": [
+          1280,
+          720
+        ],
+        "cameraFov": 50,
+        "cameraQuaternion": [
+          0,
+          0.09578536100221852,
+          0,
+          0.99540201155999
+        ],
+        "projectionMatrix": [
+          1.2062851427866268,
+          0,
+          0,
+          0,
+          0,
+          2.1445069205095586,
+          0,
+          0,
+          0,
+          0,
+          -1.0000013333342221,
+          -1,
+          0,
+          0,
+          -0.004000002666668444,
+          0
+        ],
+        "modelMatrix": [
+          -0.45315389351832497,
+          -0.21130913087034967,
+          -0.8660254037844388,
+          0,
+          -0.4226182617406995,
+          0.9063077870366499,
+          8.326672684688674e-17,
+          0,
+          0.7848855672213959,
+          0.36599815077066694,
+          -0.4999999999999999,
+          0,
+          2.3119324129244427,
+          -0.04376193310101303,
+          -6.486073452610865,
+          1
+        ],
+        "mode": "continuous-flight"
+      }
+    },
+    {
+      "bodyId": "phobos",
+      "id": "d44e1805-7cbd-4ea2-b3e8-eed6358845a2",
+      "scenario": "phobos-stickney-v1",
+      "photoBytes": 154637,
+      "evidence": {
+        "stage": "rim",
+        "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+        "coordinateVersion": "phobos-local-v1",
+        "ruleVersion": "stickney-composition-v1",
+        "viewpoint": [
+          -0.6810736579272947,
+          0.13205026161228575,
+          -0.7202092757564715
+        ],
+        "shipDirection": [
+          -0.6810736579272947,
+          0.13205026161228575,
+          -0.7202092757564715
+        ],
+        "shipLocal": [
+          -0.1104632359898208,
+          0.017948195347525123,
+          -0.11873732238734916
+        ],
+        "cameraLocal": [
+          -0.1104632359898208,
+          0.017948195347525123,
+          -0.11873732238734916
+        ],
+        "visibleRim": 16,
+        "visibleFloor": 5,
+        "litRim": 16,
+        "frameRatio": 0.23755668029150842,
+        "captureSize": [
+          1280,
+          720
+        ],
+        "cameraFov": 50,
+        "cameraQuaternion": [
+          0,
+          -0.15074568987485595,
+          0,
+          0.9885725754764562
+        ],
+        "projectionMatrix": [
+          1.2062851427866268,
+          0,
+          0,
+          0,
+          0,
+          2.1445069205095586,
+          0,
+          0,
+          0,
+          0,
+          -1.0000013333342221,
+          -1,
+          0,
+          0,
+          -0.004000002666668444,
+          0
+        ],
+        "modelMatrix": [
+          -0.45315389351832497,
+          -0.21130913087034967,
+          -0.8660254037844388,
+          0,
+          -0.4226182617406995,
+          0.9063077870366499,
+          8.326672684688674e-17,
+          0,
+          0.7848855672213959,
+          0.36599815077066694,
+          -0.4999999999999999,
+          0,
+          2.3119324129244427,
+          -0.04376193310101303,
+          -6.486073452610865,
+          1
+        ],
+        "mode": "continuous-flight"
+      }
+    }
+  ],
+  "firstPose": [
+    2.2612088126523657,
+    -0.04761109392539071,
+    -6.331040822865771
+  ],
+  "floorWaypoint": [
+    2.325021079045465,
+    -0.04761109392539071,
+    -6.363925183444331
+  ],
+  "floorSteering": [
+    {
+      "crater": [
+        2.302372309374141,
+        -0.04761109392539071,
+        -6.456185864302296
+      ],
+      "distance": 0.07178709154774694,
+      "heightDiff": 0,
+      "yaw": -1.0949602474907485,
+      "yawError": -0.018552534112954655,
+      "eyeDistance": 0.1317410902433755
+    },
+    {
+      "crater": [
+        2.302372309374141,
+        -0.04761109392539071,
+        -6.456185864302296
+      ],
+      "distance": 0.0557878815060469,
+      "heightDiff": 0,
+      "yaw": -1.1002817617692278,
+      "yawError": -0.012238520044804966,
+      "eyeDistance": 0.1206299906244922
+    },
+    {
+      "crater": [
+        2.302372309374141,
+        -0.04761109392539071,
+        -6.456185864302296
+      ],
+      "distance": 0.03991454321083519,
+      "heightDiff": 0,
+      "yaw": -1.105149221276326,
+      "yawError": -0.017105979551903294,
+      "eyeDistance": 0.11094850472324269
+    },
+    {
+      "crater": [
+        2.302372309374141,
+        -0.04761109392539071,
+        -6.456185864302296
+      ],
+      "distance": 0.02090735427793956,
+      "heightDiff": 0,
+      "yaw": -1.1207047376236354,
+      "yawError": -0.009390439205954726,
+      "eyeDistance": 0.10142848065667195
+    },
+    {
+      "crater": [
+        2.302372309374141,
+        -0.04761109392539071,
+        -6.456185864302296
+      ],
+      "distance": 0.004910358813470854,
+      "heightDiff": 0,
+      "yaw": -1.1513070374081094,
+      "yawError": -0.016721682297170304,
+      "eyeDistance": 0.09599481700837013
+    },
+    {
+      "crater": [
+        2.302372309374141,
+        -0.04761109392539071,
+        -6.456185864302296
+      ],
+      "distance": 0.0034689774550270844,
+      "heightDiff": 0,
+      "yaw": -1.1582561060802177,
+      "yawError": -0.012035222622649444,
+      "eyeDistance": 0.09565417381388955
+    }
+  ],
+  "floorGoalRemaining": {
+    "crater": [
+      2.302372309374141,
+      -0.04761109392539071,
+      -6.456185864302296
+    ],
+    "distance": 0.0034689774550270844,
+    "heightDiff": 0,
+    "yaw": -1.1582561060802177,
+    "yawError": -0.012035222622649444,
+    "eyeDistance": 0.09565417381388955
+  },
+  "floorAssessment": {
+    "reason": "충돌구 안쪽 · 촬영할 수 있어요.",
+    "evidence": {
+      "stage": "floor",
+      "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+      "coordinateVersion": "phobos-local-v1",
+      "ruleVersion": "stickney-composition-v1",
+      "viewpoint": [
+        -0.9401354310381539,
+        -0.08602577598614862,
+        -0.3297649726285154
+      ],
+      "shipDirection": [
+        -0.9401354310381539,
+        -0.08602577598614862,
+        -0.3297649726285154
+      ],
+      "shipLocal": [
+        -0.11066572768755559,
+        -0.007676974612854217,
+        -0.05539956320534058
+      ],
+      "cameraLocal": [
+        -0.11066572768755559,
+        -0.007676974612854217,
+        -0.05539956320534058
+      ],
+      "visibleRim": 16,
+      "visibleFloor": 5,
+      "litRim": 16,
+      "frameRatio": 0.31437133408263174,
+      "directionAngle": 29.952279550103704,
+      "shipAngle": 29.952279550103704,
+      "baselineId": "d44e1805-7cbd-4ea2-b3e8-eed6358845a2",
+      "captureSize": [
+        1280,
+        720
+      ],
+      "cameraFov": 50,
+      "cameraQuaternion": [
+        0,
+        0.09578536100221852,
+        0,
+        0.99540201155999
+      ],
+      "projectionMatrix": [
+        1.2062851427866268,
+        0,
+        0,
+        0,
+        0,
+        2.1445069205095586,
+        0,
+        0,
+        0,
+        0,
+        -1.0000013333342221,
+        -1,
+        0,
+        0,
+        -0.004000002666668444,
+        0
+      ],
+      "modelMatrix": [
+        -0.45315389351832497,
+        -0.21130913087034967,
+        -0.8660254037844388,
+        0,
+        -0.4226182617406995,
+        0.9063077870366499,
+        8.326672684688674e-17,
+        0,
+        0.7848855672213959,
+        0.36599815077066694,
+        -0.4999999999999999,
+        0,
+        2.3119324129244427,
+        -0.04376193310101303,
+        -6.486073452610865,
+        1
+      ],
+      "mode": "continuous-flight"
+    }
+  },
+  "floorPose": [
+    2.3218431303811675,
+    -0.04761109392539071,
+    -6.362534339502482
+  ],
+  "passed": true
+}

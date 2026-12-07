@@ -192,6 +192,11 @@ export function createShipView({
       observation.aspect = camera.aspect;
       observation.updateProjectionMatrix();
     },
+    setCockpitFov(value) {
+      if (!Number.isFinite(value)) return;
+      cockpitFov = THREE.MathUtils.clamp(value, 22, maxFov);
+      renderPose(performance.now());
+    },
     zoomBy(factor) {
       if (mode !== 1 || !Number.isFinite(factor) || factor <= 0) return;
       cockpitFov = THREE.MathUtils.clamp(cockpitFov * factor, 22, maxFov);

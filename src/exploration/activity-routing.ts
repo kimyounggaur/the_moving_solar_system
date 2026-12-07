@@ -1,7 +1,7 @@
 import type { InstrumentId } from './types';
 import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 
-export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'marsSeasons' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
+export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'marsSeasons' | 'marsMoons' | 'phobosTransit' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -36,5 +36,9 @@ export function recommendedActivity(bodyId: string): ObservationActivity | null 
 
 /** Additional classroom lessons, shown alongside the representative activity. */
 export function otherLessons(bodyId: string): ObservationActivity[] {
-  return bodyId==='mars' ? [{id:'mars-seasons',bodyId:'mars',label:MARS_SEASONS_TEXT.entry,instrument:'optical',featureId:'spectral',lesson:'marsSeasons'}] : [];
+  return bodyId==='mars' ? [
+    {id:'mars-seasons',bodyId:'mars',label:MARS_SEASONS_TEXT.entry,instrument:'optical',featureId:'spectral',lesson:'marsSeasons'},
+    {id:'mars-moons',bodyId:'mars',label:'포보스는 왜 서쪽에서 뜰까?',instrument:'optical',featureId:'spectral',lesson:'marsMoons'},
+    {id:'phobos-transit',bodyId:'mars',label:'태양 앞을 지나는 포보스',instrument:'optical',featureId:'spectral',lesson:'phobosTransit'},
+  ] : [];
 }

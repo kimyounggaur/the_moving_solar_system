@@ -62,6 +62,7 @@ export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null
   const ringPlane = nodes.saturn?.tiltG;
   const moonOffset = new Vector3();
   const moonTangent = new Vector3();
+  const marsAxisDirection = new Vector3();
 
   // A logical body exists independently of any asynchronously loaded mesh.
   // Only native bodies participate in the scene-derived orbital sampling.
@@ -106,6 +107,17 @@ export function createFlightBodies(nodes, plutoSystem = null, cometSystem = null
       const parent = byId.get(body.parentId);
       if (!parent || orbitRate === 0) {
         body.velocity.set(0, 0, 0);
+        continue;
+      }
+      if (body.cfg.orbitFrame === 'mars-equator' && nodes.mars?.equator) {
+        // This equatorial frame is fixed in world orientation. Only the
+        // moon's own angular rate contributes relative to Mars, whose
+        // heliocentric velocity is added independently.
+        nodes.mars.equator.updateWorldMatrix(true, false);
+        marsAxisDirection.copy(WORLD_UP).transformDirection(nodes.mars.equator.matrixWorld);
+        moonOffset.subVectors(body.center, parent.center);
+        body.velocity.crossVectors(marsAxisDirection, moonOffset)
+          .multiplyScalar(relativeRates.get(body.id) * orbitRate).add(parent.velocity);
         continue;
       }
       if (body.cfg.orbitFrame === 'saturn-ring' && ringPlane && parent === saturn && saturn.ringNormal) {

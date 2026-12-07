@@ -1,0 +1,51 @@
+{
+  "commit": "70d5d526b8ae28bdbb4ef3bb27c890c63f7e7276",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4196",
+  "baseline": true,
+  "results": {
+    "baseline": {
+      "target": "mars",
+      "views": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "firstDirectionKey": "ArrowRight",
+      "classes": [
+        "mars-sunset",
+        "mars-seasons"
+      ],
+      "journal": true,
+      "search": [
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "heading": "카이퍼 벨트 입구까지 워프",
+          "count": 5
+        },
+        {
+          "query": "화성",
+          "chapter": "mars-seasons",
+          "heading": "화성의 오늘과 양쪽 극관",
+          "count": 14
+        },
+        {
+          "query": "아로코스",
+          "chapter": "kuiper-navigation",
+          "heading": "아로코스에 가까이 접근하고 광학 촬영하기",
+          "count": 8
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-07T17:19:35.951Z",
+  "buildIndexSha256": "af12160e577f15842780ea93ed2e4603fb592cc662df586bc5fbb7c019012b53",
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-07T17:19:49.697Z"
+}

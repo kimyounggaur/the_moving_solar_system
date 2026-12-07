@@ -108,3 +108,12 @@
     bottom: 70px;
   }
 }
+
+/* 포보스는 불규칙한 형상이므로 안전 경계 거리와 상대속도만 표시한다. */
+#ui #flight-course.phobos-course .flight-course-readout {flex-wrap:wrap; max-width:100%; white-space:normal; gap:3px 7px}
+#phobos-relative-speed {font-variant-numeric:tabular-nums; color:var(--ink-2);}
+#phobos-navigation-hint {flex-basis:100%; color:#ffe0a6; line-height:1.35;}
+#phobos-relative-speed[hidden], #phobos-navigation-hint[hidden] {display:none;}
+@media (max-width:720px), (max-height:500px) {
+  #ui #flight-course.phobos-course .flight-course-readout {font-size:clamp(11px,2.6vw,14px);}
+}

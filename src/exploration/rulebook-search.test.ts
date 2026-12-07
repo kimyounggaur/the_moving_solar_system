@@ -83,6 +83,33 @@ describe('rulebook integrated search', () => {
     expect(searchRulebook(query).some(result => result.chapterId === chapterId)).toBe(true);
   });
 
+  it.each([
+    ['포보스', '포보스에 직접 접근하기'],
+    ['Phobos', '포보스에 직접 접근하기'],
+    ['ＰＨＯＢＯＳ', '포보스에 직접 접근하기'],
+    ['화성의 위성', '포보스에 직접 접근하기'],
+    ['포보스 목표 지정', '포보스에 직접 접근하기'],
+    ['스틱니', '스틱니 충돌구 촬영하기'],
+    ['Stickney', '스틱니 충돌구 촬영하기'],
+    ['충돌구 촬영', '스틱니 충돌구 촬영하기'],
+    ['포보스 사진', '스틱니 충돌구 촬영하기'],
+    ['서쪽에서 뜨는 달', '포보스는 왜 서쪽에서 뜰까?'],
+    ['데이모스', '포보스는 왜 서쪽에서 뜰까?'],
+    ['DEIMOS', '포보스는 왜 서쪽에서 뜰까?'],
+    ['화성의 두 달', '포보스는 왜 서쪽에서 뜰까?'],
+    ['포보스 태양면 통과', '태양 앞을 지나는 포보스'],
+    ['일면통과', '태양 앞을 지나는 포보스'],
+    ['화성 일식', '태양 앞을 지나는 포보스'],
+  ])('ranks Phobos query "%s" at the exact section', (query, sectionTitle) => {
+    const [first] = searchRulebook(query);
+    expect(first).toMatchObject({
+      chapterId: 'phobos-exploration',
+      sectionTitle,
+      approximate: false,
+    });
+    expect(first.matchedFeatures.length).toBeGreaterThan(0);
+  });
+
   it('ranks the exact Warp feature and guide section ahead of incidental mentions', () => {
     const results = searchRulebook('워프');
     expect(results[0]).toMatchObject({

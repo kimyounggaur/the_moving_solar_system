@@ -7,6 +7,8 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('phobos-nasa','포보스의 실제 형상과 스틱니 충돌구','NASA','https://science.nasa.gov/mars/moons/phobos/','포보스는 불규칙한 몸체와 대표 충돌구 스틱니를 지닌다. 앱의 직접 촬영은 교육 모형이며 실제 탐사 사진과 구분한다.'),
+  source('phobos-pds','포보스 형상과 표면 지도 자료','NASA / PDS','https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1','소천체 형상과 표면 모자이크 자료. 앱 내 사진의 형상 버전과 실제 자료의 차이를 확인할 수 있다.'),
   source('arrokoth-nh','아로코스 · 실제 탐사 자료 · 색 강조 합성','NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko','https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/','뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.','public_observation','2019-01-01'),
   source('saturn-rings','토성의 고리를 구성하는 입자','NASA / Cassini','https://science.nasa.gov/resource/translucent-rings/','분광 관측으로 고리의 주성분이 물얼음임을 확인했다. 화면의 입자 크기와 간격은 모형이다.'),
   source('earth-magnetosphere','태양풍과 지구 자기권','NASA','https://science.nasa.gov/heliophysics/focus-areas/magnetosphere-ionosphere/','태양풍에 의해 태양 쪽 자기권이 압축되고 반대쪽 꼬리가 길어진다는 설명 자료. 경계 위치와 세기는 시간에 따라 변한다.'),
@@ -39,6 +41,8 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('moon-phases-nasa','달의 모양 변화','NASA','https://science.nasa.gov/moon/moon-phases/','달의 모양이 약 29.5일마다 되풀이되는 까닭과 모양별로 뜨고 지는 때를 설명하는 자료. 수업의 그림은 원 궤도 모형이다.','public_observation'),
   source('nssdc-moon','달 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html','달의 공전 주기, 거리, 궤도 기울기를 담은 자료표. 모형의 상수로 쓴다.','physical_calculation'),
   source('noaa-lunar-day','달의 하루와 뜨는 시각','NOAA','https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html','달이 하늘의 같은 자리에 다시 오는 데 24시간 50분이 걸리는 까닭을 설명하는 자료.','public_observation'),
+  source('mars-moons-spirit','스피릿이 화성에서 본 두 위성','NASA / JPL','https://science.nasa.gov/photojournal/two-moons-and-the-pleiades-from-mars-2/','화성 지표에서 촬영한 두 위성의 겉보기 운동. 모형에서는 화성 자전과 위성 순행 공전을 비교한다.','public_observation'),
+  source('phobos-transit-2024','퍼서비어런스의 포보스 태양면 통과','NASA / JPL-Caltech','https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-perseverance-captures-googly-eye-during-solar-eclipse/','화성 지표에서 실제 포보스 부분 일식을 촬영했다. 중앙 통과 수업은 적도 원궤도 예시로 재현한다.','public_observation','2024-09-30'),
   source('nssdc-mars','화성 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html',MARS_SEASONS_TEXT.sourceNssdcMars,'physical_calculation'),
   source('mars-seasons-lmd','화성의 공전 각도와 계절','LMD (Laboratoire de Météorologie Dynamique)','https://www-mars.lmd.jussieu.fr/mars/time/solar_longitude.html',MARS_SEASONS_TEXT.sourceMarsSeasonsLmd,'physical_calculation'),
   source('mars-co2-cycle','화성의 이산화탄소 순환','NASA Ames','https://www.nasa.gov/mcmc-carbon-dioxide-cycle/',MARS_SEASONS_TEXT.sourceMarsCo2Cycle,'public_observation'),
