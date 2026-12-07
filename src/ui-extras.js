@@ -182,11 +182,54 @@ export function initExtras(api) {
   help.setAttribute('aria-label', '조작법');
   const helpButton = document.getElementById('flight-help');
   help.innerHTML = `<header><h3>조작법</h3><button type="button" aria-label="조작법 닫기">닫기</button></header>
-    <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>방향키를 누르면 열린 비행 메뉴나 관측 시점을 해제하고 바로 조종합니다.<br>Space 상승 · Shift를 길게 눌러 하강<br>모바일은 왼손 방향 패드와 오른손 상승·하강으로 조종합니다.<br>조종석에서 휠·두 손가락으로 확대합니다.<br>U는 기체에서 천체 표면까지의 모형 거리입니다.</p>
-    <p class="observer-help"></p>
-    <p>1 조종석 · 2 가까운 후방 · 3 먼 후방 · 4 자유 관측<br>Shift+1~4 태양·수성·금성·지구 · 5~0 화성·목성·토성·천왕성·해왕성·달<br>명왕성과 카론은 천체 선택에서 고른 뒤 다른 관측 보기를 눌러요.<br>O 태양계 전체 보기 · D 천체 자료 · S 화면·소리 설정 · H 조작법${document.getElementById('exploration-open')?.hidden ? '' : ' · I 장비로 관측하기'}</p>`;
+    <div role="tablist" aria-label="조작 장치" class="help-tabs">
+      <button type="button" role="tab" id="help-keyboard-tab" aria-controls="help-keyboard">키보드·마우스</button>
+      <button type="button" role="tab" id="help-touch-tab" aria-controls="help-touch">터치</button>
+    </div>
+    <section id="help-keyboard" role="tabpanel" aria-labelledby="help-keyboard-tab">
+      <details open><summary>비행과 시점</summary>
+        <p class="pilot-help">↑ ↓ 전진·후진 · ← → 좌회전·우회전<br>Space 상승 · Shift를 길게 눌러 하강<br>조종석에서는 휠로 확대하거나 축소해요.</p>
+        <p class="observer-help"></p>
+        <p>1 조종석 · 2 근거리 후방 · 3 원거리 후방 · 4 자유 관측</p>
+        <p>비행 중 방향키를 누르면 비행 메뉴나 관측 시점에서 바로 조종으로 돌아와요. U는 기체에서 천체 표면까지의 모형 거리예요.</p>
+      </details>
+      <details><summary>천체 선택과 도구</summary>
+        <p>Shift+1~4 태양·수성·금성·지구<br>5~0 화성·목성·토성·천왕성·해왕성·달</p>
+        <p>명왕성과 카론은 천체 선택에서 고른 뒤 다른 관측 보기를 눌러요.</p>
+        <p>O 태양계 전체 보기 · D 천체 자료 · S 화면·소리 설정 · H 조작법${document.getElementById('exploration-open')?.hidden ? '' : ' · I 장비로 관측하기'}</p>
+      </details>
+    </section>
+    <section id="help-touch" role="tabpanel" aria-labelledby="help-touch-tab" hidden>
+      <details open><summary>방향과 높이 조종</summary>
+        <p>조종석과 후방 시점에서는 왼쪽 방향 패드로 전진·후진하고 좌우로 돌아요. 오른쪽 상승·하강을 누른 동안 높이가 바뀌어요.</p>
+      </details>
+      <details><summary>시점과 천체 관측</summary>
+        <p>오른쪽 시점 버튼에서 네 가지 시점을 바꿔요. 조종석에서는 두 손가락을 벌리거나 모아서 확대·축소해요.</p>
+        <p>상단의 천체 선택에서 관찰할 대상을 고르세요. 현재 천체 카드에서 관측 활동과 자료를 열 수 있어요.</p>
+      </details>
+    </section>`;
   document.getElementById('ui').appendChild(help);
-  const helpClose = help.querySelector('button');
+  const helpClose = help.querySelector('header button');
+  const tabs = [...help.querySelectorAll('[role="tab"]')];
+  function selectHelpTab(current) {
+    for (const tab of tabs) {
+      const selected = tab === current;
+      tab.tabIndex = selected ? 0 : -1;
+      tab.setAttribute('aria-selected', String(selected));
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => selectHelpTab(tab));
+    tab.addEventListener('keydown', event => {
+      const next = { ArrowLeft: tabs[1 - tabs.indexOf(tab)], ArrowRight: tabs[1 - tabs.indexOf(tab)], Home: tabs[0], End: tabs[1] }[event.key];
+      if (!next) return;
+      event.preventDefault();
+      selectHelpTab(next);
+      next.focus();
+    });
+  }
+  selectHelpTab(tabs[matchMedia('(pointer: coarse)').matches ? 1 : 0]);
   installPanelSize(help, help.querySelector('header'));
   let helpReturnFocus;
   function showHelp(open) {

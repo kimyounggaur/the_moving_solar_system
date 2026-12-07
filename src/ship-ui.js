@@ -189,6 +189,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
   function openChoices(open, restoreFocus = false) {
     if (open) clearInput();
     toggle.setAttribute('aria-expanded', String(open));
+    updateViewLabel();
     if (restoreFocus && visible) toggle.focus({ preventScroll: true });
   }
 
@@ -310,6 +311,11 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
     }
   }, true);
 
+  function updateViewLabel() {
+    const action = toggle.getAttribute('aria-expanded') === 'true' ? '닫기' : '열기';
+    toggle.setAttribute('aria-label', `현재 시점 ${name.textContent}, 시점 선택 ${action}`);
+  }
+
   function update(mode, nextFov = fov) {
     const changed = mode !== lastMode;
     if (changed) {
@@ -330,8 +336,9 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
     for (const button of buttons) {
       const current = Number(button.dataset.mode) === mode;
       button.setAttribute('aria-pressed', String(current));
-      if (current) name.textContent = button.lastChild.textContent.trim();
+      if (current) name.textContent = `${button.lastChild.textContent.trim()} · ${mode}`;
     }
+    updateViewLabel();
     const rad = Math.PI / 360;
     const magnification = Math.tan(BASE_FOV * rad) / Math.tan(fov * rad);
     zoomReset.textContent = magnification.toFixed(1) + '×';

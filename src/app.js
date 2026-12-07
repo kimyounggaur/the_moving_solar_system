@@ -56,6 +56,7 @@ import { createCometVisuals } from './comet-visuals.js';
 import { createCometObservation } from './comet-observation.js';
 import './comet-observation.css';
 import './native-panels.css';
+import './flight-ux.css';
 import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
 import { recommendedActivity } from './exploration/activity-routing.ts';
@@ -2747,7 +2748,7 @@ function renderPanel() {
 function renderSettingsPanel() {
   panelBody.innerHTML = `
     <h3>화면 표시</h3><div class="native-options" id="native-display-options"></div>
-    <h3>화질</h3><div class="row"><label for="qSel">표면 그림 해상도</label>
+    <div class="row flight-quality"><label for="qSel">표면 그림 해상도</label>
       <select id="qSel"><option value="standard">표준</option>
       <option value="high">고화질</option><option value="ultra">최고 화질</option></select></div>
     <p class="kv">고화질은 원본 자료가 있는 천체에서 제공해요.</p>`;
@@ -2757,6 +2758,11 @@ function renderSettingsPanel() {
   q.onchange = () => {
     setSurfaceQuality(q.value);
   };
+  const time = document.createElement('section');
+  time.className = 'settings-time';
+  time.innerHTML = '<h3>시간</h3><button type="button" aria-controls="time-toolbar">시간 조절 열기</button>';
+  time.querySelector('button').onclick = () => setTimeOpen(true);
+  panelBody.append(time);
   audioUI.mountSettings(panelBody);
 }
 
@@ -3029,6 +3035,23 @@ rulebookEntry.hidden = captureMode;
 rulebookEntry.onclick = () => void openNativeRulebook(rulebookEntry);
 const explorationEntry = document.getElementById('exploration-open');
 explorationEntry.hidden = !explorationEnabled || captureMode;
+const explorationHint = document.getElementById('exploration-shortcut');
+function hideExplorationHint() { explorationHint.hidden = true; }
+explorationEntry.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'touch') explorationHint.hidden = false;
+});
+explorationEntry.addEventListener('focus', () => {
+  if (explorationEntry.matches(':focus-visible')) explorationHint.hidden = false;
+});
+for (const event of ['blur', 'pointerleave', 'pointerdown', 'click']) {
+  explorationEntry.addEventListener(event, hideExplorationHint);
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !explorationHint.hidden) {
+    hideExplorationHint();
+    event.preventDefault();
+  }
+});
 explorationEntry.onclick = () => void openExploration(null, explorationEntry);
 document.addEventListener('solar:observe-activity', event => {
   const intent = event.detail;

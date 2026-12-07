@@ -279,3 +279,14 @@ body.intro-pilot-handoff .canopy-sill { translate: 0 calc((1 - var(--intro-canop
 @media (prefers-reduced-motion: reduce) {
   #intro *, #intro::after { transition: none; }
 }
+
+#intro .intro-title {margin-bottom:.22em}
+#intro .intro-purpose {
+  max-width:31ch; margin:0 0 1.2em; color:#d5d3c9; word-break:keep-all;
+  font:400 clamp(16px,1.2vw,21px)/1.5 var(--body-cn)
+}
+#intro .intro-entry-copy > span {font-size:clamp(15px,1.05vw,18px); line-height:1.45}
+#intro[data-phase="failed"] .intro-purpose {display:none}
+@media (max-height:460px) and (orientation:landscape) {
+  #intro .intro-purpose {margin-bottom:.55em; font-size:15px}
+}

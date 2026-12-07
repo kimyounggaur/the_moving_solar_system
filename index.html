@@ -27,19 +27,20 @@
         <div class="intro-center">
           <div class="intro-brand-en"><span class="brand-mark" aria-hidden="true"></span>태양계 관측실</div>
           <h1 id="intro-title" class="intro-title">움직이는 태양계</h1>
+          <p class="intro-purpose">우주선을 직접 조종하거나 탐사 장비로 천체를 관측해 보세요.</p>
           <div class="native-entries">
             <button id="introGo" type="button" aria-labelledby="pilot-entry-label" aria-describedby="pilot-entry-note" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 8 18-8-4-8 4 8-18Z"/><path d="M12 7v9"/></svg>
-              <span class="intro-entry-copy"><strong id="pilot-entry-label">우주선 조종하기</strong><span id="pilot-entry-note">조종석에서 태양계를 둘러봐요</span></span>
+              <span class="intro-entry-copy"><strong id="pilot-entry-label">우주선 조종하기</strong><span id="pilot-entry-note">직접 비행하며 네 가지 시점으로 살펴봐요</span></span>
             </button>
             <button id="intro-exploration" type="button" aria-labelledby="survey-entry-label" aria-describedby="survey-entry-note" hidden disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
-              <span class="intro-entry-copy"><strong id="survey-entry-label">장비로 관측하기</strong><span id="survey-entry-note">천체를 고르고 관측을 기록해요</span></span>
+              <span class="intro-entry-copy"><strong id="survey-entry-label">장비로 관측하기</strong><span id="survey-entry-note">천체와 장비를 고르고 관측 결과를 기록해요</span></span>
             </button>
           </div>
         </div>
         <div class="intro-foot">
-          <span id="introStatus" role="status" aria-live="polite" aria-atomic="true">장면을 준비하는 중…</span>
+          <span id="introStatus" role="status" aria-live="polite" aria-atomic="true">3D 장면을 준비하면 탐험을 시작할 수 있어요.</span>
           <button id="intro-to-pilot" type="button" hidden>조종석으로 가기</button>
           <button id="intro-retry" type="button" hidden>다시 시도</button>
         </div>
@@ -54,20 +55,20 @@
       <div class="canopy-sill"></div>
     </div>
     <header class="topbar">
-      <div class="brand" aria-label="현재 위치">
+      <div class="brand" role="group" aria-label="현재 위치">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-en">일반 비행</span><span aria-hidden="true">›</span><b id="native-breadcrumb">태양계</b>
+        <span class="brand-en">일반 비행</span><span aria-hidden="true">›</span><b id="native-breadcrumb" aria-current="location">태양계</b>
       </div>
       <nav aria-label="일반 비행 메뉴">
         <button type="button" id="navBodies" aria-expanded="false" aria-controls="selector">천체 선택</button>
-        <details id="native-menu"><summary>메뉴</summary>
+        <details id="native-menu"><summary><span class="menu-icon" aria-hidden="true"></span>메뉴</summary>
           <div class="native-menu-items">
             <button type="button" id="remaster-open" hidden aria-haspopup="dialog">실제 관측 자료</button>
-            <button type="button" id="navOverview">태양계 전체 보기</button>
+            <button type="button" id="navOverview" aria-keyshortcuts="O">태양계 전체 보기<kbd aria-hidden="true">O</kbd></button>
             <button type="button" id="flight-tools-toggle" aria-controls="time-toolbar" aria-expanded="false">시간 조절</button>
             <button type="button" id="resetV">시점 복원</button>
-            <button type="button" id="navSettings" aria-expanded="false" aria-controls="panel">화면·소리 설정</button>
-            <button type="button" id="flight-help" aria-controls="kbd-help" aria-expanded="false">조작법</button>
+            <button type="button" id="navSettings" aria-expanded="false" aria-controls="panel" aria-keyshortcuts="S">화면·소리 설정<kbd aria-hidden="true">S</kbd></button>
+            <button type="button" id="flight-help" aria-controls="kbd-help" aria-expanded="false" aria-keyshortcuts="H">조작법<kbd aria-hidden="true">H</kbd></button>
           </div>
         </details>
         <button type="button" id="rulebook-open" data-testid="rulebook-open" aria-haspopup="dialog">롤북</button>
@@ -81,23 +82,24 @@
 
     <div id="native-rail" aria-label="비행 도구" role="group">
     <div id="ship-views" hidden>
-      <button id="ship-view-toggle" type="button" aria-controls="ship-view-choices" aria-expanded="false">
+      <button id="ship-view-toggle" type="button" aria-controls="ship-view-choices" aria-expanded="false" aria-label="현재 시점 조종석 · 1, 시점 선택 열기">
         <span>시점</span><b id="ship-view-name">조종석</b><i aria-hidden="true"></i>
       </button>
       <div id="ship-view-choices" role="group" aria-label="우주선 시점">
-        <button type="button" data-mode="1" aria-pressed="true" title="조종석 (1)"><kbd>1</kbd> 조종석</button>
-        <button type="button" data-mode="2" aria-pressed="false" title="근거리 추적 (2)"><kbd>2</kbd> 가까이</button>
-        <button type="button" data-mode="3" aria-pressed="false" title="원거리 추적 (3)"><kbd>3</kbd> 멀리</button>
-        <button type="button" data-mode="4" aria-pressed="false" title="자유 관측 (4)"><kbd>4</kbd> 자유</button>
-      </div>
+        <button type="button" data-mode="1" aria-keyshortcuts="1" aria-pressed="true" title="조종석 (1)"><kbd>1</kbd> 조종석</button>
+        <button type="button" data-mode="2" aria-keyshortcuts="2" aria-pressed="false" title="근거리 추적 (2)"><kbd>2</kbd> 근거리 후방</button>
+        <button type="button" data-mode="3" aria-keyshortcuts="3" aria-pressed="false" title="원거리 추적 (3)"><kbd>3</kbd> 원거리 후방</button>
+        <button type="button" data-mode="4" aria-keyshortcuts="4" aria-pressed="false" title="자유 관측 (4)"><kbd>4</kbd> 자유 관측</button>
       <div id="cockpit-zoom" role="group" aria-label="조종석 광학 줌">
         <button type="button" data-zoom="out" aria-label="조종석 축소" title="축소">−</button>
         <button type="button" data-zoom="reset" aria-label="조종석 줌 초기화" title="기본 줌으로 복귀">1.0×</button>
         <button type="button" data-zoom="in" aria-label="조종석 확대" title="확대">+</button>
       </div>
+      </div>
     </div>
       <div id="wind-toolbar-row"></div>
-      <button id="exploration-open" type="button" aria-controls="exploration-host" hidden>장비로 관측하기</button>
+      <button id="exploration-open" type="button" aria-keyshortcuts="I" aria-describedby="exploration-shortcut" aria-controls="exploration-host" hidden>장비로 관측하기</button>
+      <span id="exploration-shortcut" role="tooltip" hidden>장비로 관측하기 <kbd>I</kbd></span>
     </div>
 
     <div id="flight-controls" hidden>

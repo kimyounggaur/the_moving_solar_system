@@ -272,7 +272,7 @@ export function startIntro(api) {
     escape.hidden = true;
     retry.hidden = false;
     retry.onclick = () => location.reload();
-    announce('3D 화면을 시작하지 못했어요.');
+    announce('3D 화면을 시작하지 못했어요. 다시 시도하거나 WebGL 2를 지원하는 브라우저에서 열어 주세요.');
     retry.focus({ preventScroll: true });
   }
 
@@ -406,7 +406,7 @@ export function startIntro(api) {
     pilot.disabled = false;
     pilot.classList.add('show');
     if (!survey.hidden) { survey.disabled = false; survey.classList.add('show'); }
-    announce('준비 완료 · 눌러서 입장하세요');
+    announce('준비 완료 · 탐험 방법을 선택하세요');
   }, fatal);
   if (!staticMode) {
     Promise.resolve().then(() => api.createMotion()).then(scene => {
