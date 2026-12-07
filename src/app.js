@@ -1695,6 +1695,7 @@ let stagedSurvey = null;
 let contextLost = false;
 let explorationActive = false;
 let nativeRulebookActive = false;
+let remasterActive = false;
 let explorationLoading = false;
 let explorationCleanup = null;
 let explorationStart = 0;
@@ -2612,6 +2613,7 @@ function syncUI(cfg) {
   targetCard.dataset.bodyId = cfg?.id || '';
   if (changed) foldTargetCard(false);
   const primary = document.getElementById('native-primary-activity');
+  document.getElementById('remaster-card').hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0' || !cfg?.id;
   const extra = document.getElementById('native-activities');
   document.getElementById('native-breadcrumb').textContent = cfg?.cn ?? '태양계';
   const recommendation = explorationEnabled && !captureMode && cfg && cfg.id !== 'arrokoth' ? recommendedActivity(cfg.id) : null;
@@ -3009,6 +3011,19 @@ navSettings.onclick = () => {
   navSettings.setAttribute('aria-expanded', panelMode === 'settings' ? 'true' : 'false');
   setNavStates();
 };
+const remasterEntry = document.getElementById('remaster-open');
+remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0';
+async function launchRemaster(trigger) {
+  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp')) return;
+  remasterActive = true;
+  shipUI?.clearInput();
+  const restore = () => { remasterActive = false; shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
+  try { const { openRemaster } = await import('./remaster/panel.js'); openRemaster({bodyId: currentId,trigger,onClose:restore}); }
+  catch(error) { restore(); showStatus('실제 관측 자료를 열지 못했어요.'); }
+}
+remasterEntry.onclick = () => void launchRemaster(remasterEntry);
+const remasterCard = document.getElementById('remaster-card');
+remasterCard.onclick = () => void launchRemaster(remasterCard);
 const rulebookEntry = document.getElementById('rulebook-open');
 rulebookEntry.hidden = captureMode;
 rulebookEntry.onclick = () => void openNativeRulebook(rulebookEntry);
@@ -3022,7 +3037,7 @@ document.addEventListener('solar:observe-activity', event => {
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
-  if (explorationActive || nativeRulebookActive || kuiperPauses.has('warp')) return;
+  if (remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp')) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -3946,7 +3961,7 @@ initExtras({
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.nativeList.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
-  isExplorationActive: () => (!exploring && !captureMode) || explorationActive || nativeRulebookActive || kuiperPauses.size > 0,
+  isExplorationActive: () => (!exploring && !captureMode) || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.size > 0,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
   onHelpChange: () => switchCue(),
   dollyFocus: factor => {

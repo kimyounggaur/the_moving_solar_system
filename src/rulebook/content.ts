@@ -28,6 +28,16 @@ function preview(name: string, alt: string, caption: string): RulebookIllustrati
 }
 
 export const RULEBOOK_CHAPTERS: readonly RulebookChapter[] = [
+  ...(import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' ? [{
+    id: 'nasa-observation', title: '실제 우주 관측 자료', subtitle: '원본 관측과 모형을 구별해요.',
+    sections: [{
+      title: '실제 자료와 3D 지형 전시', paragraphs: [
+        '일반 비행 메뉴의 실제 관측 자료 버튼에서 달 사진, 화성 전개도, 베스타 지형, 과학 탐사선 3D 모형 및 원본 자료 아카이브를 검색하고 확인할 수 있습니다. 원본 링크는 게임 내부 모델과 구분합니다.',
+        '충돌구 모형은 천체 전체가 아닙니다. 전시 크기와 조명은 보기 쉽게 조정되며 실제 높이 단위는 사전 검증되지 않았습니다. 탐사 임무 전시는 실제 현재 궤도를 뜻하지 않습니다.',
+        '원본 링크와 자료 성격을 확인하고, 관측 메모를 저장하세요. 이 기록은 기존 관측 일지와 별도로 브라우저에 저장됩니다.'
+      ], illustrations: [{src:'/remaster/vesta-numisia/preview.png',alt:'베스타 누미시아 충돌구 3D 모형',caption:'NASA 3D Resources · 변환한 지형 모형 렌더'}, {src:'/remaster/moon-lunar-far-side/image.webp',alt:'아폴로 8호 달 뒷면 사진',caption:'NASA Johnson Space Center · 1968년 12월 관측 사진'}]
+    }]
+  }] : []),
   {
     id: 'start',
     title: '태양계 탐사 시작',

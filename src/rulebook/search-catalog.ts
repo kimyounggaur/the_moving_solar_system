@@ -517,5 +517,6 @@ const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission
 ]));
 
 export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
+  ...(import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' ? [feature(['nasa-observation','실제 자료와 3D 지형 전시'], ['nasa-observation','실제 우주 관측 자료',['NASA','베스타','누미시아','레아실비아','스노맨','Block Island','아폴로 8호','바이킹','스타더스트','스피처','테라','스위프트','수자쿠','TDRS']])] : []),
   ...controls, ...bodyFeatures, ...bodyShortcuts, ...highlights, ...instruments, ...points, ...activities, ...missions,
 ];
