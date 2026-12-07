@@ -118,18 +118,25 @@
 
     <aside id="selector" class="hidden" aria-label="천체 선택">
       <div class="native-sheet-head"><h2>천체 선택</h2><button type="button" id="native-selector-close" aria-label="천체 선택 닫기">닫기</button></div>
+      <div class="body-search-field">
+        <label for="body-search">천체 검색</label>
+        <input id="body-search" type="search" role="combobox" aria-autocomplete="list" aria-controls="body-matches" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="천체명 · 영문명 · 모행성">
+        <button type="button" id="body-search-clear" hidden>지우기</button>
+      </div>
+      <div id="body-search-status" role="status"></div>
+      <div id="body-matches" role="listbox" aria-label="천체 검색 결과" hidden></div>
       <div class="stepper" aria-label="이전 또는 다음 천체 선택">
         <button id="previous" aria-label="이전 천체">←</button>
         <span id="step-label">전체</span>
         <button id="next" aria-label="다음 천체">→</button>
       </div>
-      <div id="planet-list" role="listbox" aria-label="태양과 행성, 위성"></div>
+      <div id="planet-list" role="group" aria-label="태양과 행성, 위성"></div>
     </aside>
 
-    <section class="caption" aria-live="polite" aria-atomic="true">
+    <section class="caption" aria-labelledby="body-name">
       <div class="caption-index" id="body-index">열 개의 천체</div>
       <div class="name-row">
-        <h1 id="body-name">움직이는 태양계</h1>
+        <h1 id="body-name" aria-live="polite">움직이는 태양계</h1>
         <span id="body-en" hidden></span>
         <span id="body-kind" class="tag" hidden>위성</span>
         <button type="button" id="native-card-fold" aria-controls="native-card-actions" aria-expanded="true">접기</button>

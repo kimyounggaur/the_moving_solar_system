@@ -186,7 +186,7 @@ export function createSolarWindUI({ onToggle, onPause, onField, onMagnetosphere,
     panel.setAttribute('aria-label', local ? '지구 자기권 관측' : '태양풍 스캔 관측');
     title.textContent = local ? '지구 자기권 관측' : '느린 재생 · 관측 시각화';
     paused.hidden = !isPaused;
-    toggle.textContent = enabled ? '태양풍 스캔 · 켜짐' : '태양풍 스캔';
+    toggle.textContent = enabled ? '태양풍 스캔 · 켜짐' : '태양풍 스캔 · 꺼짐';
     if (local) pause.textContent = isPaused ? '흐름 재생' : '흐름 일시정지';
     else pause.textContent = isPaused ? '스캔 재생' : '스캔 일시정지';
     pause.setAttribute('aria-pressed', String(isPaused));

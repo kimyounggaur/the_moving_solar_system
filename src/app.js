@@ -57,6 +57,8 @@ import { createCometObservation } from './comet-observation.js';
 import './comet-observation.css';
 import './native-panels.css';
 import './flight-ux.css';
+import './body-selector.css';
+import { installBodySearch } from './body-search.js';
 import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
 import { recommendedActivity } from './exploration/activity-routing.ts';
@@ -2538,8 +2540,14 @@ const selector = document.getElementById('selector');
 
 const ORDER = BODIES.map((b) => b.id);
 const NAV_ORDER = captureMode ? ORDER : flightBodies.nativeList.map(body => body.id);
-const GROUPS = [['항성', ['sun']], ['행성', ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']], ['왜행성', ['pluto']], ['위성', ['moon']], ['혜성', ['comet']]];
+const browseKinds = ['항성', '행성', '왜행성', '위성', '혜성'];
 const moonDisclosures = new Map();
+
+function chooseBody(id) {
+  setSelectorOpen(false);
+  select(id);
+  if (id !== 'arrokoth') navBodies.focus({ preventScroll: true });
+}
 
 function addBodyButton(parent, id) {
   const button = document.createElement('button');
@@ -2552,11 +2560,7 @@ function addBodyButton(parent, id) {
   const label = document.createElement('span');
   label.textContent = flightBodies.byId.get(id).name;
   button.append(number, label);
-  button.onclick = () => {
-    setSelectorOpen(false);
-    select(id);
-    if (id !== 'arrokoth') document.getElementById('navBodies').focus({ preventScroll: true });
-  };
+  button.onclick = () => chooseBody(id);
   parent.appendChild(button);
 }
 
@@ -2585,9 +2589,9 @@ function addMoonGroup(parent, moons) {
 }
 
 {
-  planetList.setAttribute('role', 'group');
-  planetList.setAttribute('aria-label', '태양과 행성, 위성 선택');
-  for (const [gname, ids] of GROUPS) {
+  for (const gname of browseKinds) {
+    const ids = BODIES.filter(cfg => (cfg.type === 'comet' ? '혜성' : cfg.kind) === gname
+      && (cfg.type !== 'moon' || cfg.id === 'moon')).map(cfg => cfg.id);
     const gh = document.createElement('div');
     gh.className = 'group';
     gh.textContent = gname;
@@ -2600,6 +2604,10 @@ function addMoonGroup(parent, moons) {
     }
   }
 }
+
+const bodySearch = installBodySearch({
+  selector, planetList, order: NAV_ORDER, byId: flightBodies.byId, choose: chooseBody,
+});
 
 const targetCard = document.querySelector('.caption');
 const cardFold = document.getElementById('native-card-fold');
@@ -2618,12 +2626,13 @@ function syncUI(cfg) {
   const extra = document.getElementById('native-activities');
   document.getElementById('native-breadcrumb').textContent = cfg?.cn ?? '태양계';
   const recommendation = explorationEnabled && !captureMode && cfg && cfg.id !== 'arrokoth' ? recommendedActivity(cfg.id) : null;
-  const nativeHighlight = cfg?.id === 'arrokoth' ? null : cfg?.highlights?.[0];
+  const ringCloseup = cfg?.highlights?.find(highlight => highlight.camDir === 'saturn-ring-close');
+  const nativeHighlight = ringCloseup ?? cfg?.highlights?.[0];
   primary.hidden = !(recommendation || nativeHighlight);
-  primary.textContent = recommendation?.label ?? nativeHighlight?.title ?? '';
+  primary.textContent = ringCloseup?.title ?? recommendation?.label ?? nativeHighlight?.title ?? '';
   primary.onclick = () => {
     if (currentId !== cfg?.id) return;
-    if (recommendation) {
+    if (recommendation && !ringCloseup) {
       document.dispatchEvent(new CustomEvent('solar:observe-activity', {
         detail: { bodyId: cfg.id, activityId: recommendation.id },
       }));
@@ -2638,7 +2647,7 @@ function syncUI(cfg) {
   const kuiperEntry = document.getElementById('kuiper-open');
   kuiperEntry.hidden = cfg?.id !== 'neptune' || captureMode;
   kuiperEntry.onclick = () => void openExploration({bodyId:'neptune',activityId:'kuiper-map'}, kuiperEntry);
-  extra.hidden = !cfg;
+  extra.hidden = !cfg || cfg.id === 'arrokoth';
   moonDisclosures.get(currentId)?.();
   for (const button of planetList.querySelectorAll('button[data-id]')) {
     const selected = button.dataset.id === currentId;
@@ -2658,7 +2667,7 @@ function syncUI(cfg) {
       elEn.textContent = '';
       elKind.textContent = moonDisclosures.has(cfg.id) ? `${flightBodies.byId.get(cfg.of).name}의 위성` : cfg.kind;
       elKind.hidden = false;
-      elDesc.textContent = POEM[cfg.id] || cfg.brief;
+      elDesc.textContent = cfg.brief || POEM[cfg.id];
       elDia.textContent = `지름 ${cfg.dia} · 실제 크기와 거리는 화면용으로 조정했습니다.`;
       elStepLabel.textContent = cfg.cn;
       elDetails.style.display = '';
@@ -2830,7 +2839,7 @@ function renderDetailsPanel(cfg) {
       <h3>핵심 정보</h3><ul>${cfg.facts.map(fact => `<li>${fact}</li>`).join('')}</ul>
       <h3>자료·출처</h3><p>${cfg.sources.join(' · ')}</p>
       ${cfg.more.map(link => `<p><a href="${link.u}" target="_blank" rel="noopener">${link.t} ↗</a></p>`).join('')}
-      <button class="chip" id="native-data-activities">여기서 해볼 관측</button>`;
+      <button class="chip" id="native-data-activities" ${cfg.id === 'arrokoth' ? 'hidden' : ''}>여기서 해볼 관측</button>`;
     panelBody.querySelector('#native-data-activities').onclick = () => openPanel('activities');
     return;
   }
@@ -2892,6 +2901,15 @@ function renderDetailsPanel(cfg) {
     info.id = 'saturn-ring-info';
     info.innerHTML = `<p>고리의 대부분은 물얼음입니다. 얼음 조각 사이에 암석 조각과 미세한 먼지가 섞여 있습니다.</p>
       <p class="kv">입자의 모양을 알아보기 쉽도록 크기와 간격을 조정했습니다.</p>`;
+    const activity = explorationEnabled && !captureMode && recommendedActivity(cfg.id);
+    if (activity) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.textContent = activity.label + ' · 관측 장비';
+      button.onclick = () => void openExploration({ bodyId: cfg.id, activityId: activity.id }, button);
+      info.append(button);
+    }
     hl.after(info);
   }
   appendBodyControls(cfg);
@@ -2960,12 +2978,18 @@ function setSelectorOpen(open) {
     setTimeOpen(false);
     document.getElementById('native-menu').open = false;
   }
+  if (!open) bodySearch.reset();
   selector.classList.toggle('hidden', !open);
   setNavStates();
   refitObservationViews();
   if (open) (selector.querySelector('[aria-pressed="true"]') ?? selector.querySelector('button')).focus({ preventScroll: true });
 }
-navBodies.onclick = () => { setSelectorOpen(selector.classList.contains('hidden')); switchCue(); };
+navBodies.onclick = event => {
+  const open = selector.classList.contains('hidden');
+  setSelectorOpen(open);
+  if (open && event.detail === 0 && selector.dataset.size !== 'collapsed') bodySearch.focus();
+  switchCue();
+};
 document.getElementById('native-selector-close').onclick = () => {
   setSelectorOpen(false);
   navBodies.focus();
