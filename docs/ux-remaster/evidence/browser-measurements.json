@@ -1,0 +1,184 @@
+{
+  "before": {
+    "desktop": {
+      "introReadyMs": 373,
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 35,
+      "initialNASA": 0,
+      "perf": {
+        "frames": 135,
+        "duration": 30282.1,
+        "median": 200,
+        "p95": 500
+      }
+    },
+    "mobile": {
+      "introReadyMs": 609,
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 35,
+      "initialNASA": 0
+    }
+  },
+  "after": {
+    "desktop": {
+      "introReadyMs": 266,
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 35,
+      "initialNASA": 0,
+      "perf": {
+        "frames": 196,
+        "duration": 30032.1,
+        "median": 133.40000000000146,
+        "p95": 283.29999999999563
+      }
+    },
+    "mobile": {
+      "introReadyMs": 644,
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 35,
+      "initialNASA": 0
+    }
+  },
+  "viewport": [
+    {
+      "version": "before",
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "before",
+      "width": 1280,
+      "height": 820,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "before",
+      "width": 1024,
+      "height": 768,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "before",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "before",
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "before",
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 1280,
+      "height": 820,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 1024,
+      "height": 768,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    },
+    {
+      "version": "after",
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "overlap": [],
+      "minHeaderAndCameraButtonPx": 44
+    }
+  ]
+}
