@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { RULEBOOK_CHAPTERS } from '../rulebook/content';
 import { MISSIONS } from './missions';
 
@@ -37,7 +38,8 @@ describe('in-game illustrated field guide', () => {
     for (const figure of figures) {
       expect(figure.alt.trim(), figure.src).not.toBe('');
       expect(figure.caption.trim(), figure.src).not.toBe('');
-      expect(figure.src).toMatch(/^\/(rulebook|exploration)\//);
+      expect(figure.src).toMatch(/^\/(rulebook|exploration|remaster)\//);
+      if (figure.src.startsWith('/remaster/')) expect(Object.keys(import.meta.glob('/public/remaster/**/*.{png,webp}')), figure.src).toContain('/public' + figure.src);
     }
   });
 });
