@@ -355,7 +355,8 @@ cases.A10 = async () => {
   await p.reload({waitUntil:'domcontentloaded'});await ready(p);assert.equal((await state(p)).revisiting,false);
   await clickEntry(p,pilot);assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),introKey),{seen:true});
   await p.reload({waitUntil:'domcontentloaded'});await ready(p);const repeat=await state(p);
-  assert.equal(repeat.revisiting,true);assert.equal(repeat.drawCount,0);assert.equal(repeat.staticMode,true);
+  assert.equal(repeat.revisiting,true);assert.equal(repeat.staticMode,false);
+  await wait(p,previous=>window.__intro.state().spinMs>previous && window.__intro.state().drawCount>0,repeat.spinMs);
   await shot(p,'A10-return');await clickEntry(p,pilot);await checkPilot(p);
   const broken=await tab({init: key=>localStorage.setItem(key,'{broken'),initArg:introKey});
   await ready(broken);assert.equal((await state(broken)).revisiting,false);await clickEntry(broken,pilot);
@@ -363,7 +364,7 @@ cases.A10 = async () => {
     for(const k of ['getItem','setItem'])Storage.prototype[k]=function(){throw new DOMException('unavailable','SecurityError');};
   }});
   await clickEntry(denied,pilot);await checkPilot(denied);
-  return {abandonRetainsFirstVisit:true,seenAfterEntry:true,staticDraws:repeat.drawCount,corruptAndDenied:true};
+  return {abandonRetainsFirstVisit:true,seenAfterEntry:true,returnMoonRotates:true,corruptAndDenied:true};
 };
 cases.A11 = async () => {
   const p=await tab({reduced:'reduce'});await ready(p);assert.equal((await state(p)).staticMode,true);

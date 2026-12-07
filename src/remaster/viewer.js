@@ -58,7 +58,14 @@ export function createViewer(host, onStatus) {
     }catch(error){if(gate.valid(ticket)&&!destroyed){clear();onStatus('error');render();}}
   }
   function destroy(){destroyed=true;gate.cancel();abort?.abort();ro.disconnect();controls.dispose();clear();draco.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();gate.cancel();abort?.abort();onStatus('error');});
+  renderer.domElement.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    // forceContextLoss() can notify after another model's viewer is already active.
+    if (destroyed) return;
+    gate.cancel();
+    abort?.abort();
+    onStatus('error');
+  });
   light(40);reset();resize();
   return {load,destroy,reset,rotate,zoom,light};
 }

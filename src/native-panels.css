@@ -3,7 +3,7 @@
   --native-panel: var(--panel-surface, #15191f);
   --native-text: var(--panel-text, #f2f3ee);
   --native-muted: var(--panel-muted, #c3c9ce);
-  --native-stroke: #68747d;
+  --native-stroke: var(--ux-outline);
   --native-gap: 8px;
   --native-edge: max(14px, env(safe-area-inset-right));
   --native-top: calc(68px + env(safe-area-inset-top));
@@ -20,14 +20,14 @@
 #ui .topbar nav {display:flex; gap:6px; align-items:center}
 #ui .topbar nav button, #ui #native-menu summary, #ui #native-rail button, #ui .native-card-actions button,
 #ui .native-sheet-head button, #ui #native-card-fold {
-  display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; height:auto;
+  display:inline-flex; align-items:center; justify-content:center; min-width:var(--ux-control); min-height:var(--ux-control); height:auto;
   padding:5px 10px; font:500 16px/1.28 var(--mono); letter-spacing:0; color:var(--native-text);
   border:1px solid var(--native-stroke); border-radius:7px; background:var(--native-panel); text-decoration:none;
 }
 #ui .topbar nav button:hover, #ui #native-menu summary:hover, #ui #native-rail button:hover,
 #ui .native-card-actions button:hover, #ui .native-sheet-head button:hover {background:#29333b}
 #ui button:focus-visible, #ui summary:focus-visible, #ui a:focus-visible, #ui select:focus-visible, #ui input:focus-visible {
-  outline:2px solid #fff5ca; outline-offset:2px; box-shadow:inset 0 0 0 2px #263642
+  outline:2px solid var(--ux-focus); outline-offset:2px; box-shadow:inset 0 0 0 2px #263642
 }
 #ui .topbar nav [hidden], #ui #native-rail [hidden], #ui .native-card-actions [hidden], #ui #flight-course[hidden], #ui #flight-observe[hidden] {display:none}
 #ui #native-menu {position:relative}

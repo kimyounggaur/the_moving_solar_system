@@ -1,7 +1,8 @@
+// Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438
 import React from 'react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { EVIDENCE_KIND_LABELS, EXPLORATION_FOCUS_LABELS, EXPLORATION_PANEL_TEXT as t } from './panel-text';
-import { INSTRUMENTS, SOURCES } from './catalog';
+import { BODIES, INSTRUMENTS, SOURCES } from './catalog';
 import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 import { dipoleField, sunSide, spectralCandidate, spectrumValues, supportsSite, type Availability } from './instruments';
 import { EarthLessonControls, EarthLessonReadout, EarthLessonSummary } from './EarthLessonPanel';
@@ -48,6 +49,7 @@ export type InstrumentPanelProps = {
   onReturnInclination:()=>void;
   onEarthCompare:(mission:MissionId)=>void;
   busy: boolean;
+  saving: boolean;
 };
 
 const NO_RECORDS: readonly Observation[] = [];
@@ -406,7 +408,16 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
   const current = INSTRUMENTS.find(item => item.id === instrument);
   const scanLabel = instrument === 'thermal' && body.id === 'sun' ? '가시광·극자외선 채널 보기' : MEASURE_LABEL[instrument];
   const sessionOnly = Boolean(props.resultId && isSessionObservation(props.resultId));
-  const statusText = status === 'saved' ? (sessionOnly ? '이 탭에만 보관됨' : t.saved) : status === 'result' ? t.result : status === 'scanning' ? t.scanning : instrument==='optical' ? (availability.ok?'촬영 준비':'광학 장비 활성 · 관측 조건 확인') : t.ready;
+  const supportedHere = body.instruments.includes(instrument);
+  const saving = props.saving && status === 'result';
+  let statusText: string = t.ready;
+  if (status === 'saved') statusText = sessionOnly ? '이 탭에만 보관됨' : t.saved;
+  else if (saving) statusText = '일지에 저장 중';
+  else if (status === 'result') statusText = t.result;
+  else if (status === 'scanning') statusText = t.scanning;
+  else if (!supportedHere) statusText = '천체 미지원';
+  else if (instrument === 'optical') statusText = availability.ok ? '촬영 준비' : '광학 장비 활성 · 관측 조건 확인';
+  else if (!availability.ok) statusText = availability.action === 'aim' ? '조준 필요' : '관측 조건 확인';
   const progressPercent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   const aimedFeature = body.features.find(feature => feature.id === world.featureId);
   const local = instrument === 'magnetometer' || instrument === 'particle';
@@ -454,7 +465,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
   const toolButton=(item:typeof INSTRUMENTS[number])=><button type="button" key={item.id}
     aria-pressed={item.id===instrument} data-testid={'instrument-tool-'+item.id} className="inst-tool-button"
     onClick={()=>{onInstrument(item.id);setMobileToolList(false);setExpanded(true);toolPicker.current?.focus();}}
-    title={item.description} aria-label={item.name+(body.instruments.includes(item.id)?'':' · '+t.toolDisabled)}>
+    disabled={busy} title={item.description} aria-label={item.name+(body.instruments.includes(item.id)?'':' · '+t.toolDisabled)}>
     <EquipmentImage asset={item.asset} name={item.name}/><span>{item.name}</span>
     {!body.instruments.includes(item.id)&&<small>이 천체에서 사용 불가</small>}
   </button>;
@@ -501,10 +512,27 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         <button type="button" className="inst-sheet-size" aria-pressed={tall} onClick={()=>setTall(old=>!old)}>{tall?'기본 높이로 줄이기':'자세히 펼치기'}</button>
         {lesson&&<EarthLessonControls returnLabel={props.returnLabel} nextAction={nextEarth} savedCount={earthRecords.length} world={world} globalField={settings.globalField} busy={busy} onApproach={onApproach} onTrace={onEarthTrace}
           onGlobal={()=>onSettings({globalField:!settings.globalField})} onPressure={onEarthPressure} onPressureChange={onPressureChange} onReturn={onReturnInclination} onExit={()=>{onEarthExit();setExpanded(true)}} onCompare={onEarthCompare}/> }
-        {!lesson&&<div className="inst-observation-status">
+        {!lesson&&<div className="inst-observation-status" data-available={availability.ok}>
           <span className={'inst-state ' + (availability.ok ? 'inst-ok' : 'inst-unavailable')} data-testid={instrument==='optical'?'optical-status':undefined}>{statusText}</span>
-          <p>{availability.reason}</p>
+          {current && <p className="inst-tool-description">{current.description}</p>}
+          <p id={panelId + '-reason'}>{availability.reason}</p>
+          {status==='ready' && availability.ok && <p className="inst-note">{t.pendingResult}</p>}
+          {!supportedHere && <p className="inst-supported-targets">지원 천체 · {BODIES.filter(target => target.instruments.includes(instrument)).map(target => target.name).join(', ')}</p>}
         </div>}
+        {result && <section className="inst-measurement" aria-label={t.resultHeading}>
+          <h3>{t.resultHeading}</h3>
+            <div className="inst-result-head"><EvidenceBadge kind={result.kind}/><strong>{result.title}</strong></div>
+            {props.photo && instrument==='optical' && <PhotoPreview photo={props.photo}/>}
+            {instrument==='spectrometer' && <p className="inst-note">교육용 합성 스펙트럼</p>}
+            <p className="inst-measurement-summary">{result.summary}</p>
+            {!!result.details.length && <dl className="inst-result-facts">
+              {result.details.map((detail, i) => <div key={i}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
+            </dl>}
+            {instrument === 'spectrometer'
+              ? <SpectrumResult key={result.scenario + ':' + body.id} measurement={result} bodyId={body.id} />
+              : <MeasurementVisuals key={result.scenario + ':' + result.title} measurement={result} instrument={instrument} />}
+            <SourceCards ids={result.sourceIds} />
+        </section>}
         {body.id==='earth'&&instrument==='magnetometer'&&!lesson&&<button className="inst-earth-enter" data-testid="earth-lesson-enter" disabled={busy} onClick={onEarthEnter}>지구 자기장 관측</button>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-sunset-enter" disabled={busy||status==='scanning'} onClick={onMarsSunset}>착륙지에서 노을 보기</button>}
         {body.id==='mars'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="mars-seasons-enter" disabled={busy||status==='scanning'} onClick={event=>onMarsSeasons(event.currentTarget)}>{MARS_SEASONS_TEXT.entry}</button>}
@@ -512,7 +540,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
         {body.id==='jupiter'&&instrument==='magnetometer'&&<button className="inst-earth-enter" data-testid="jupiter-magnetic-enter" disabled={busy||status==='scanning'} onClick={event=>onJupiterMagnetic(event.currentTarget)}>목성의 자전 관측</button>}
         {body.id==='titan'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="titan-rain-enter" disabled={busy||status==='scanning'} onClick={event=>onTitanRain(event.currentTarget)}>안개 아래로 내려가기</button>}
-        {!lesson&&<section className="inst-point-section" aria-label={t.field}>
+        {!lesson&&supportedHere&&<section className="inst-point-section" aria-label={t.field}>
           <p>{local ? t.localSample : instrument === 'gravity' ? t.gravitySample : t.aimSample}</p>
           {sites.length > 0 && <label className="inst-point-select">
             <span>{t.field}</span>
@@ -533,31 +561,15 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
           <span style={{width: progressPercent + '%'}} /><b>{progressPercent}%</b>
         </div>}
         {!lesson && <InstrumentDial instrument={instrument} supported={body.instruments} disabled={busy || status==='scanning'} choose={onInstrument}/>}
-        <section className="inst-measurement" aria-label={t.resultHeading}>
-          <h3>{t.resultHeading}</h3>
-          {result ? <>
-            <div className="inst-result-head"><EvidenceBadge kind={result.kind}/><strong>{result.title}</strong></div>
-            {props.photo && instrument==='optical' && <PhotoPreview photo={props.photo}/>}
-            {instrument==='spectrometer' && <p className="inst-note">교육용 합성 스펙트럼</p>}
-            <p className="inst-measurement-summary">{result.summary}</p>
-            {!!result.details.length && <dl className="inst-result-facts">
-              {result.details.map((detail, i) => <div key={i}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
-            </dl>}
-            {instrument === 'spectrometer'
-              ? <SpectrumResult key={result.scenario + ':' + body.id} measurement={result} bodyId={body.id} />
-              : <MeasurementVisuals key={result.scenario + ':' + result.title} measurement={result} instrument={instrument} />}
-            <SourceCards ids={result.sourceIds} />
-          </> : <p className="inst-note">{t.pendingResult}</p>}
-        </section>
         {current && <EquipmentDisclosure key={current.asset} current={current} feature={sites.find(site=>site.id===world.featureId)}/>}
       </section>
       <div className="inst-actions" hidden={!expanded}>
         {prepareAction&&<button type="button" className="inst-main-action" data-testid="instrument-prepare" disabled={busy}
           onClick={()=>prepareAction==='approach'?onApproach(currentFeature||undefined):onAim(currentFeature)}>{prepareLabel}</button>}
-        <button type="button" hidden={Boolean(prepareAction)} onClick={onScan} disabled={busy || !availability.ok || status === 'scanning'} className={emphasis('scan')} data-testid="instrument-scan" aria-label={status==='result'||status==='saved'?'다시 '+scanLabel:scanLabel}>
+        <button type="button" hidden={Boolean(prepareAction)} onClick={onScan} disabled={busy || !availability.ok || status === 'scanning'} className={emphasis('scan')} data-testid="instrument-scan" aria-describedby={!lesson&&!availability.ok ? panelId+'-reason' : undefined} aria-label={status==='result'||status==='saved'?'다시 '+scanLabel:scanLabel}>
           {status==='scanning'?`측정 중 ${progressPercent}%`:status==='result'||status==='saved'?'다시 '+scanLabel:scanLabel}<kbd>R</kbd>
         </button>
-        <button type="button" hidden={Boolean(prepareAction)} className={emphasis('save')} onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-label={t.save}>{status==='saved'?statusText:t.save}<kbd>P</kbd></button>
+        <button type="button" hidden={Boolean(prepareAction)} className={emphasis('save')} onClick={onSave} disabled={busy || !result || status !== 'result'} data-testid="instrument-save" aria-busy={saving} aria-label={saving||status==='saved'?statusText:t.save}>{status==='saved'||saving?statusText:t.save}<kbd>P</kbd></button>
         <button type="button" hidden={Boolean(prepareAction)} onClick={showRecord} data-testid="instrument-view-record" className={emphasis('journal')}>{status==='saved'?'저장한 기록 보기':t.journal}</button>
       </div>
       <div className="inst-live" role="status" aria-live="polite">{statusText}</div>

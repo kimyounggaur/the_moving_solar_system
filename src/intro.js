@@ -190,7 +190,7 @@ export function startIntro(api) {
     }
     if (!destinationReady || contextLost) return;
     if (!nativeDrawn) {
-      fromPoster = !staticMode && !copyDecoration();
+      fromPoster = !staticMode && !revisiting && !copyDecoration();
       root.dataset.scene = fromPoster ? 'poster-fade' : 'live';
       drawNative();
     }
@@ -236,18 +236,21 @@ export function startIntro(api) {
       return;
     }
 
-    branchMs = staticMode ? BRANCH_MS : Math.min(BRANCH_MS, branchMs + delta);
+    // A returning visitor still sees the rotating Moon while choosing a route.
+    // Skip only the transition after that explicit choice.
+    const skipShot = staticMode || revisiting;
+    branchMs = skipShot ? BRANCH_MS : Math.min(BRANCH_MS, branchMs + delta);
     if (route === 'pilot') {
       try { paintPilot(); }
       catch (error) { console.warn('조종석을 그리지 못했습니다.', error); fatal(); return; }
-    } else if (phase === 'branch' && !staticMode) { paintMotion(); setReticle(); }
+    } else if (phase === 'branch' && !skipShot) { paintMotion(); setReticle(); }
     if (route === 'pilot' && nativeDrawn && branchMs >= TERMINAL_MS && !terminalShown) {
       handoff = landing;
       terminalShown = true;
       document.dispatchEvent(new Event('solar:intro-terminal-frame'));
       // The final 25ms holds the frozen cockpit inside the 750ms shot.
       // If a frame was missed, still give the zero-opacity composite one paint.
-      if (!staticMode) { requestTick(); return; }
+      if (!skipShot) { requestTick(); return; }
     }
     if (branchMs < BRANCH_MS) { requestTick(); return; }
     if (!destinationReady || (route === 'pilot' && contextLost)) {
@@ -269,7 +272,7 @@ export function startIntro(api) {
     escape.hidden = true;
     retry.hidden = false;
     retry.onclick = () => location.reload();
-    announce('3D 화면을 시작하지 못했어요.');
+    announce('3D 화면을 시작하지 못했어요. 다시 시도하거나 WebGL 2를 지원하는 브라우저에서 열어 주세요.');
     retry.focus({ preventScroll: true });
   }
 
@@ -329,7 +332,7 @@ export function startIntro(api) {
       document.body.classList.add('intro-pilot-handoff');
       document.body.style.setProperty('--intro-canopy', '0');
     } else {
-      reticle.hidden = staticMode;
+      reticle.hidden = staticMode || revisiting;
       setReticle();
       slowTimer = setTimeout(() => {
         if (route === 'survey' && !destinationReady) escape.hidden = false;
@@ -403,7 +406,7 @@ export function startIntro(api) {
     pilot.disabled = false;
     pilot.classList.add('show');
     if (!survey.hidden) { survey.disabled = false; survey.classList.add('show'); }
-    announce('준비 완료 · 눌러서 입장하세요');
+    announce('준비 완료 · 탐험 방법을 선택하세요');
   }, fatal);
   if (!staticMode) {
     Promise.resolve().then(() => api.createMotion()).then(scene => {

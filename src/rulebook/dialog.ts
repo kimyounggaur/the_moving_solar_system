@@ -146,11 +146,13 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   search.autocomplete = 'off';
   const clear = button('rb-clear-search', '검색 지우기');
   clear.hidden = true;
-  clear.addEventListener('click', () => {
+  function resetSearch() {
     search.value = '';
     setQuery('');
     search.focus();
-  });
+  }
+  clear.addEventListener('click', resetSearch);
+  search.setAttribute('aria-controls', 'rulebook-content');
   searchGroup.append(search, clear);
   header.append(title, searchGroup, tocToggle, close);
 
@@ -249,11 +251,12 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
     const intro = element('div', 'rb-intro');
     intro.append(element('h2', 'rb-chapter-title', '검색 결과'));
     const results = element('div', 'rb-search-results');
+    const chapterGroups = new Map<string, HTMLElement>();
     for (const match of matches) {
       const found = button('rb-search-result', '');
       found.dataset.chapter = match.chapterId;
       found.dataset.section = String(match.sectionIndex);
-      found.append(element('span', 'rb-result-context', match.chapterTitle),
+      found.append(element('span', 'rb-result-context', match.chapterTitle + ' · 설명 읽기'),
         element('strong', '', match.sectionTitle));
       if (match.matchedFeatures.length) {
         const labels = match.matchedFeatures.slice(0, 6).join(' · ');
@@ -262,12 +265,32 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
       }
       if (match.excerpt) found.append(element('span', 'rb-result-excerpt', match.excerpt));
       found.addEventListener('click', () => selectChapter(match.chapterIndex, match.sectionIndex));
-      results.append(found);
+      let group = chapterGroups.get(match.chapterId);
+      if (!group) {
+        group = element('section', 'rb-result-group');
+        const groupTitle = element('h3', 'rb-group-title', match.chapterTitle);
+        groupTitle.id = 'rb-result-group-' + match.chapterId;
+        group.setAttribute('aria-labelledby', groupTitle.id);
+        group.append(groupTitle);
+        chapterGroups.set(match.chapterId, group);
+        results.append(group);
+      }
+      group.append(found);
     }
     const count = matches.length;
     intro.append(element('p', 'rb-subtitle', '“' + query + '” 검색 · ' + count + '개 항목'));
     if (matches[0]?.approximate) intro.append(element('p', 'rb-subtitle', '정확히 일치하는 항목이 없어 비슷한 기능 이름을 표시합니다.'));
-    if (!count) results.append(element('p', 'rb-empty-search', '일치하는 설명이 없습니다. 천체 이름, 기능, 장비 또는 단축키를 검색해 보세요.'));
+    if (!count) {
+      const empty = element('div', 'rb-empty-search');
+      const reset = button('rb-empty-reset', '전체 목차로 돌아가기');
+      reset.addEventListener('click', () => {
+        resetSearch();
+        if (window.matchMedia('(max-width: 780px)').matches) setToc(true);
+        else chapterButtons[chapterIndex].focus();
+      });
+      empty.append(element('p', '', '일치하는 설명이 없습니다. 천체 이름, 장비 또는 단축키로 다시 찾아보세요.'), reset);
+      results.append(empty);
+    }
     content.replaceChildren(intro, results);
     content.scrollTop = 0;
     footer.hidden = true;

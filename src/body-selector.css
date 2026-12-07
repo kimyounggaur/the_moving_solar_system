@@ -1,0 +1,55 @@
+/* Lucian UX/UI Prompt #434, #440 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+#ui #selector:not(.hidden) { display: flex; flex-direction: column; overflow: hidden; }
+#ui #selector :is(#planet-list, #body-matches) {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#ui #selector :is(#planet-list, .stepper, #body-search-clear, #body-matches)[hidden] { display: none; }
+.body-search-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 6px;
+  padding-block: 6px;
+  flex: none;
+}
+.body-search-field label { grid-column: 1 / -1; color: var(--ink-2); font-size: 14px; }
+#body-search {
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px;
+  font: inherit; font-size: 16px; color: var(--ink);
+  background: #0e151b; border: 1px solid var(--native-stroke); border-radius: 8px;
+}
+#body-search:focus-visible, #body-search-clear:focus-visible {
+  outline: 2px solid var(--ux-info, #5bc4e8); outline-offset: 1px;
+}
+#body-search-clear { min-width: 44px; min-height: 44px; color: var(--ink); }
+#body-search-status:not(:empty) { padding: 6px 2px; font-size: 14px; color: var(--ink-2); }
+#body-matches { padding: 2px; }
+#body-matches [role="option"] {
+  cursor: pointer; display: flex; gap: 8px; justify-content: space-between; align-items: center;
+  min-height: 44px; padding: 6px 10px; border: 1px solid transparent; border-radius: 6px;
+}
+#body-matches [role="option"]:hover { background: #1c2a31; }
+#body-matches [aria-selected="true"] { background: #22353d; border-color: var(--ux-info, #5bc4e8); }
+#body-matches [role="option"] strong { font-size: 16px; }
+#body-matches [role="option"] span { color: var(--ink-2); font-size: 14px; }
+#ui #native-card-fold {
+  display: inline-flex; margin-inline-start: auto; padding: 4px 8px;
+  min-width: 44px; min-height: 44px; color: var(--native-muted); font-size: 14px;
+}
+#ui .native-card-folded .native-card-actions, #ui .native-card-folded p { display: none; }
+#ui .caption .native-card-actions { align-items: stretch; gap: 4px 6px; }
+#ui #native-primary-activity:not([hidden]) {
+  flex-basis: 100%; text-align: start; border-inline-start: 3px solid var(--ux-info, #5bc4e8);
+}
+#ui #native-primary-activity::after { content: ' ›'; }
+@media (max-width: 1023px) and (min-height: 481px) {
+  #ui #selector:not(.hidden):not([data-size="collapsed"]) { height: 58dvh; max-height: 70dvh; }
+  #ui #selector[data-size="expanded"]:not(.hidden) { height: 70dvh; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #ui #selector:not(.hidden) { display: flex; max-height: min(70dvh, calc(100dvh - var(--native-top) - 8px)); }
+  .body-search-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #ui #native-primary-activity:not([hidden]) { flex-basis: auto; }
+}

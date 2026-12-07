@@ -5,14 +5,15 @@ export function installPanelSize(panel, heading, onResize) {
   const fold = document.createElement('button');
   const expand = document.createElement('button');
   fold.type = expand.type = 'button';
-  const title = heading.querySelector('h2,h3')?.textContent || '패널';
+  for (const button of [fold, expand]) button.setAttribute('aria-controls', panel.id);
+  const title = heading.querySelector('h2,h3');
   function apply(size) {
     panel.dataset.size = size;
     fold.textContent = size === 'collapsed' ? '펼치기' : '접기';
-    fold.setAttribute('aria-label', title + ' ' + fold.textContent);
+    fold.setAttribute('aria-label', (title?.textContent || '패널') + ' ' + fold.textContent);
     fold.setAttribute('aria-expanded', String(size !== 'collapsed'));
     expand.textContent = size === 'expanded' ? '기본 크기' : '크게';
-    expand.setAttribute('aria-label', title + ' ' + expand.textContent);
+    expand.setAttribute('aria-label', (title?.textContent || '패널') + ' ' + expand.textContent);
     expand.setAttribute('aria-pressed', String(size === 'expanded'));
     if (onResize) onResize();
   }

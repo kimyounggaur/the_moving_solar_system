@@ -1,0 +1,75 @@
+/* Lucian UX/UI Prompt #412 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#412
+   #415 breadcrumb, #416 tabs, #417 collapsible panels, #424 FAQ, #433 switches, #437 shortcut tooltip. */
+#ui .topbar .brand, #ui .topbar nav button, #ui .topbar #native-menu summary,
+#ui #native-rail button, #ui #kbd-help, #ui #time-toolbar .tb {font-family:var(--body-cn)}
+#ui .topbar .brand-en {white-space:nowrap}
+#ui #native-breadcrumb {text-overflow:ellipsis}
+#ui #native-menu summary {gap:6px}
+.menu-icon {width:15px; height:10px; border-block:1.5px solid; position:relative}
+.menu-icon::after {content:""; position:absolute; top:50%; left:0; right:0; border-top:1.5px solid; transform:translateY(-50%)}
+#native-menu[open] .menu-icon {border:0}
+#native-menu[open] .menu-icon::before, #native-menu[open] .menu-icon::after {
+  content:""; position:absolute; top:50%; left:0; right:0; border-top:1.5px solid; transform:rotate(45deg)
+}
+#native-menu[open] .menu-icon::after {transform:rotate(-45deg)}
+#ui #native-menu .native-menu-items {min-width:198px; max-height:calc(100dvh - var(--native-top) - 8px); overflow:auto}
+#ui #native-menu .native-menu-items button {gap:12px}
+#ui #native-menu kbd, #exploration-shortcut kbd, #ui #ship-view-choices kbd {
+  display:inline-grid; place-items:center; min-width:1.6em; padding:0 .3em; border:1px solid currentColor;
+  border-radius:4px; color:inherit; font:600 12px/1.5 var(--mono)
+}
+#ui #native-menu kbd {margin-inline-start:auto; color:var(--native-muted)}
+#ui #native-menu #flight-tools-toggle, #ui #native-menu #navSettings {border-top:1px solid var(--native-stroke); border-radius:0}
+#ui #native-rail #ship-view-choices {width:166px; max-height:calc(100dvh - var(--native-top) - 10px); overflow:auto}
+#ui #native-rail #ship-view-choices #cockpit-zoom:not([hidden]) {
+  display:flex; position:static; width:100%; padding:4px 0 0; border:0; border-top:1px solid var(--native-stroke); border-radius:0
+}
+#ui #native-rail #cockpit-zoom button {justify-content:center}
+#ui #native-rail #ship-view-toggle b {font-variant-numeric:tabular-nums}
+#ui #native-rail #exploration-shortcut {
+  position:absolute; right:calc(100% + 6px); top:92px; z-index:1; align-items:center;
+  padding:5px 8px; background:var(--native-panel); color:var(--native-text); border:1px solid var(--native-stroke);
+  border-radius:6px; white-space:nowrap; pointer-events:none; font:500 13px/1.5 var(--body-cn)
+}
+#ui #native-rail #exploration-shortcut[hidden] {display:none}
+#ui #kbd-help {width:min(355px,100vw - 24px)}
+#ui #kbd-help .help-tabs {display:flex; gap:4px; padding:3px; margin-block:8px; border:1px solid var(--native-stroke); border-radius:8px}
+#ui #kbd-help .help-tabs button {min-width:44px; min-height:44px; flex:1; padding:4px; border-radius:5px}
+#ui #kbd-help .help-tabs [aria-selected="true"] {background:var(--native-text); color:var(--native-panel); font-weight:700}
+#ui #kbd-help details + details {border-top:1px solid var(--native-stroke)}
+#ui #kbd-help summary {min-height:44px; padding-block:10px; color:var(--native-text); cursor:pointer; font-weight:600}
+#ui #kbd-help details p {margin-block:0 10px; font-size:16px; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere}
+#ui #kbd-help [hidden] {display:none}
+#ui #kbd-help[data-size="collapsed"] > :not(header) {display:none}
+#ui #time-toolbar :is(#spn,#orb)::before {
+  content:""; display:inline-block; box-sizing:border-box; width:1.65em; height:.98em; border:1px solid currentColor;
+  border-radius:1em; background:radial-gradient(circle at 28% 50%,currentColor .26em,transparent .29em); flex:none
+}
+#ui #time-toolbar :is(#spn,#orb)[aria-pressed="true"]::before {
+  background:radial-gradient(circle at 72% 50%,currentColor .26em,transparent .29em); color:var(--ux-info,#5bc4e8)
+}
+#ui #time-toolbar :is(#spn,#orb) .ic {display:none}
+#ui .settings-time {margin-top:18px; border-top:1px solid var(--line)}
+#ui .settings-time button {padding:6px 12px; border:1px solid var(--native-stroke); border-radius:7px}
+#ui .flight-quality {margin-top:12px}
+#ui .native-sheet-sizes [aria-pressed="true"] {font-weight:700; border-color:currentColor}
+#ui #time-toolbar .spd input {min-height:32px}
+@media(max-width:720px) {
+  #ui #kbd-help {width:100%}
+  #ui .topbar #native-menu summary {gap:3px}
+  #ui .topbar .menu-icon {width:12px}
+}
+@media(min-width:1600px) and (min-height:850px) {
+  #ui {--native-top:calc(74px + env(safe-area-inset-top)); --native-tool-width:190px}
+  #ui .topbar {min-height:64px}
+  #ui .topbar .brand, #ui .topbar nav button, #ui #native-menu summary, #ui #native-rail button,
+  #ui #time-toolbar .tb, #ui #panel-body :is(button,p,select,summary), #ui #kbd-help :is(p,summary,button) {font-size:20px}
+  #ui #native-rail #ship-view-toggle b, #ui #audio-toggle-state {font-size:16px}
+  #ui #native-rail #ship-view-choices {width:196px}
+  #ui #kbd-help {width:420px}
+  #ui #flight-course .flight-course-readout {font-size:17px}
+}
+@media(max-height:480px) and (orientation:landscape) {
+  #ui #kbd-help {width:clamp(260px,35vw,320px); max-height:calc(100dvh - var(--native-top) - 12px)}
+  #ui #native-rail #exploration-shortcut {top:90px}
+}

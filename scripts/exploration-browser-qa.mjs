@@ -296,6 +296,11 @@ async function controls({ page }) {
   await target(page).selectOption('jupiter'); await chooseTool(page, 'radar');
   assert.equal(await scanButton(page).isEnabled(), false);
   await contains(result(page), '고체 표면이 없어요');
+  await hasText(live(page), '천체 미지원');
+  await contains(tools(page).locator('.inst-supported-targets'), '달');
+  assert.equal(await tools(page).getByTestId('instrument-prepare').isVisible(), false);
+  const reasonId = await scanButton(page).getAttribute('aria-describedby');
+  assert.match(await page.evaluate(id => document.getElementById(id)?.textContent || '', reasonId), /고체 표면/);
   await aimAt(page, 'sun', 'particle', 'wind');
   await scanButton(page).click(); await hasText(live(page), '관측 진행 중');
   await target(page).selectOption('moon');
