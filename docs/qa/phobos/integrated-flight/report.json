@@ -1,0 +1,147 @@
+{
+  "commit": "70d5d526b8ae28bdbb4ef3bb27c890c63f7e7276",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4198",
+  "baseline": false,
+  "results": {
+    "flight": {
+      "assigned": {
+        "before": "moon",
+        "browsed": "moon",
+        "after": "phobos"
+      },
+      "samples": [
+        {
+          "t": 0,
+          "distance": 0.20709911077086193,
+          "equatorError": -1.5265566588595902e-16,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 4,
+          "distance": 0.20709911077086143,
+          "equatorError": 3.469446951953614e-17,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 8,
+          "distance": 0.20709911077086166,
+          "equatorError": -7.112366251504909e-17,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 12,
+          "distance": 0.2070991107708618,
+          "equatorError": 9.020562075079397e-17,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "keys": [
+        {
+          "key": "ArrowUp",
+          "axis": "forward",
+          "first": 1,
+          "target": "phobos"
+        },
+        {
+          "key": "ArrowDown",
+          "axis": "forward",
+          "first": -1,
+          "target": "phobos"
+        },
+        {
+          "key": "ArrowLeft",
+          "axis": "turn",
+          "first": -1,
+          "target": "phobos"
+        },
+        {
+          "key": "ArrowRight",
+          "axis": "turn",
+          "first": 1,
+          "target": "phobos"
+        }
+      ]
+    },
+    "search": [
+      {
+        "query": "포보스",
+        "chapter": "phobos-exploration",
+        "heading": "포보스에 직접 접근하기",
+        "count": 5
+      },
+      {
+        "query": "Phobos",
+        "chapter": "phobos-exploration",
+        "heading": "포보스에 직접 접근하기",
+        "count": 2
+      },
+      {
+        "query": "화성의 위성",
+        "chapter": "phobos-exploration",
+        "heading": "포보스에 직접 접근하기",
+        "count": 6
+      },
+      {
+        "query": "스틱니",
+        "chapter": "phobos-exploration",
+        "heading": "스틱니 충돌구 촬영하기",
+        "count": 4
+      },
+      {
+        "query": "Stickney",
+        "chapter": "phobos-exploration",
+        "heading": "스틱니 충돌구 촬영하기",
+        "count": 1
+      },
+      {
+        "query": "서쪽에서 뜨는 달",
+        "chapter": "phobos-exploration",
+        "heading": "포보스는 왜 서쪽에서 뜰까?",
+        "count": 1
+      },
+      {
+        "query": "데이모스",
+        "chapter": "phobos-exploration",
+        "heading": "포보스는 왜 서쪽에서 뜰까?",
+        "count": 1
+      },
+      {
+        "query": "태양면 통과",
+        "chapter": "phobos-exploration",
+        "heading": "태양 앞을 지나는 포보스",
+        "count": 1
+      },
+      {
+        "query": "워프",
+        "chapter": "kuiper-navigation",
+        "heading": "카이퍼 벨트 입구까지 워프",
+        "count": 5
+      }
+    ]
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-07T17:23:40.030Z",
+  "buildIndexSha256": null,
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-07T17:23:49.068Z"
+}

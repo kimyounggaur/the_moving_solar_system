@@ -49,6 +49,10 @@ const destinations = {
   mars: ['mars-seasons', '화성의 오늘과 양쪽 극관'],
   marsLength: ['mars-seasons', '화성의 계절 길이와 지구 비교'],
   marsRecord: ['mars-seasons', '화성의 두 계절 기록과 일반 비행 극지방'],
+  phobos: ['phobos-exploration', '포보스에 직접 접근하기'],
+  stickney: ['phobos-exploration', '스틱니 충돌구 촬영하기'],
+  marsMoons: ['phobos-exploration', '포보스는 왜 서쪽에서 뜰까?'],
+  phobosTransit: ['phobos-exploration', '태양 앞을 지나는 포보스'],
   sunset: ['mars-io', '화성의 푸른 노을'],
   io: ['mars-io', '이오의 우산 모양 분출과 열점'],
   ioHeat: ['mars-io', '왜 이오는 뜨거울까?'],
@@ -277,6 +281,24 @@ const controls = [
     ['mars-season-record','이 솔 기록하기',['화성 계절 기록','미션 풀기','관측일지 열기','북극관 끝','10도 차이','화성의 극관 비교']],
     ['mars-polar-native','화성 극지방 관측',['극지방','행성 표면 극지','계절 서리 3D','화성 극관 3D','공전 위치','Mars polar region']],
   ]),
+  ...group(D.phobos, [
+    ['phobos-target','포보스 목표 지정',['화성의 위성','포보스 항법','포보스 직접 비행','포보스 목표','Phobos target']],
+    ['phobos-brake','포보스 기준 상대속도',['포보스 감속','안전 경계까지','화성 뒤편','포보스 정밀 비행','relative speed Phobos']],
+  ]),
+  ...group(D.stickney, [
+    ['phobos-optical','스틱니 충돌구 촬영하기',['스틱니','Stickney','충돌구 촬영','포보스 사진','포보스 광학 카메라','스틱니 광학','조종석 광학으로','테두리 전체','stickney-rim']],
+    ['phobos-depth','충돌구 바닥이 보이는 다른 구도',['스틱니 바닥','포보스 두 번째 사진','포보스 선택 과제','테두리 다시 촬영','stickney-floor']],
+    ['phobos-journal','포보스 관측일지',['포보스 미리보기','다시 촬영','촬영 도움말','포보스 일지에 저장','포보스 사진 비교']],
+  ]),
+  ...group(D.marsMoons, [
+    ['mars-moons-lesson','포보스는 왜 서쪽에서 뜰까?',['서쪽에서 뜨는 달','화성의 두 달','화성 두 위성','Mars moons']],
+    ['mars-moons-deimos','데이모스',['Deimos','데이모스와 비교','동쪽에서 뜨는 위성']],
+    ['mars-moons-sky','화성 지표 하늘',['뜨는 순간','머리 위','지는 순간','지평선 아래','위성 출현 방향','위성 표식 확대']],
+  ]),
+  ...group(D.phobosTransit, [
+    ['phobos-transit-lesson','태양 앞을 지나는 포보스',['포보스 태양면 통과','일면 통과','화성 일식','Phobos transit','화성 태양면 통과']],
+    ['phobos-transit-stages','최대 가림',['태양면 진입','최대 가림','태양면 이탈','포보스 실루엣','태양면 통과 재생']],
+  ]),
   ...group(D.sunset, [
     ['mars-sunset','푸른 노을 보기',['착륙지에서 노을 보기','화성의 푸른 노을','파란 노을','blue sunset','Mars sunset','일몰','산란','대기 먼지']],
     ['sunset-height','해의 높이',['노을 재생','노을 일시정지','노을 다시 재생','현재 시각 유지','관측하기 좋은 높이로 이동','노을 시간 키보드 조절']],
@@ -352,7 +374,7 @@ const controls = [
 
 const bodyDestinations: Record<string, Destination> = {
   sun: D.solar, mercury: D.select, venus: D.radar, earth: D.field, moon: D.moon,
-  mars: D.mars, jupiter: D.jupiter, saturn: D.saturn, uranus: D.select,
+  mars: D.mars, phobos: D.phobos, jupiter: D.jupiter, saturn: D.saturn, uranus: D.select,
   neptune: D.neptune, pluto: D.pluto, charon: D.pluto, comet: D.comet,
   io: D.io, europa: D.europa, ganymede: D.select, callisto: D.select,
   titan: D.titan, enceladus: D.enceladus, arrokoth: D.arrokoth,
@@ -366,6 +388,7 @@ const nativeBodies: readonly (readonly [id: string, label: string, aliases: read
   ['venus','금성',['Venus'],['Shift+3','시프트 3','쉬프트 3']],
   ['earth','지구',['Earth'],['Shift+4','시프트 4','쉬프트 4']],
   ['mars','화성',['Mars','붉은 행성'],['5','숫자 5']],
+  ['phobos','포보스',['Phobos','화성의 위성']],
   ['jupiter','목성',['Jupiter'],['6','숫자 6']],
   ['saturn','토성',['Saturn'],['7','숫자 7']],
   ['uranus','천왕성',['Uranus'],['8','숫자 8']],
@@ -408,6 +431,7 @@ const nativeHighlights: readonly (readonly [bodyId: string, id: string, label: s
   ['moon','terminator','주야 경계',D.views],
   ['mars','surface','붉은 표면',D.spectrum,['붉은 사막','산화철']],
   ['mars','polar','극지방',D.marsRecord],
+  ['phobos','default','포보스 전체 보기',D.phobos],
   ['jupiter','bands','구름띠',D.select,['암모니아 구름','cloud bands']],
   ['jupiter','surface','밝은 면의 구름띠',D.select,['표면 관찰','대적점','Great Red Spot']],
   ['saturn','rings','고리의 층',D.saturn],
@@ -494,7 +518,9 @@ const recommendedDestinations: Record<string, Destination> = {
 const activities = observationBodies.flatMap(body => {
   const recommended = recommendedActivity(body.id);
   return [ ...(recommended ? [recommended] : []), ...otherLessons(body.id) ].map(activity =>
-    feature(activity.lesson === 'marsSeasons' ? D.mars : recommendedDestinations[body.id] ?? D.select,
+    feature(activity.id === 'mars-moons' ? D.marsMoons :
+      activity.id === 'phobos-transit' ? D.phobosTransit :
+      activity.lesson === 'marsSeasons' ? D.mars : recommendedDestinations[body.id] ?? D.select,
       ['activity-' + activity.id, activity.label, [body.name, ...(bodyAliases.get(body.id) ?? []), '추천 활동', '관측 수업']]));
 });
 

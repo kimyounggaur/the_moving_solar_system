@@ -23,9 +23,13 @@ describe('representative observation entry', () => {
     const lessons=BODIES.filter(body=>recommendedActivity(body.id)?.lesson).map(body=>body.id);
     expect(lessons).toEqual(['earth','moon','mars','jupiter','io','titan']);
   });
-  it('keeps the Mars sunset recommendation and exposes the additional seasons lesson', () => {
+  it('keeps the Mars sunset recommendation and exposes each additional lesson', () => {
     expect(recommendedActivity('mars')?.lesson).toBe('marsSunset');
-    expect(otherLessons('mars')).toEqual([{id:'mars-seasons',bodyId:'mars',label:'화성의 계절 보기',instrument:'optical',featureId:'spectral',lesson:'marsSeasons'}]);
+    expect(otherLessons('mars')).toEqual([
+      {id:'mars-seasons',bodyId:'mars',label:'화성의 계절 보기',instrument:'optical',featureId:'spectral',lesson:'marsSeasons'},
+      {id:'mars-moons',bodyId:'mars',label:'포보스는 왜 서쪽에서 뜰까?',instrument:'optical',featureId:'spectral',lesson:'marsMoons'},
+      {id:'phobos-transit',bodyId:'mars',label:'태양 앞을 지나는 포보스',instrument:'optical',featureId:'spectral',lesson:'phobosTransit'},
+    ]);
   });
   it('does not add additional lessons for the other thirteen catalog bodies', () => {
     const others=BODIES.filter(body=>body.id!=='mars');

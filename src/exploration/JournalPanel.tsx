@@ -19,6 +19,7 @@ import { MoonPhaseCard } from './EarthMoonJournalCards';
 import { marsSeasonsOf, orderedMarsSeasonRecords, suggestedMarsSeasonRecords } from './marsSeasonsComparison';
 import { MARS_SEASON_NAMES, MARS_SEASONS_SCENARIO } from './marsSeasons';
 import { MarsSeasonCard } from './MarsSeasonsJournalCards';
+import { phobosPhotoOf } from './phobos-native-capture';
 import './journal.css';
 
 type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel, comparisonId?: string, reference?: Observation, phase?: 'A'|'B') => void;
@@ -95,6 +96,8 @@ function ioVolcanoOf(record:Observation) {
 }
 function featureName(record: Observation) {
   if(record.bodyId==='arrokoth'&&record.measurement.arrokoth)return (record.measurement.arrokoth.view==='end'?'끝에서 촬영':'옆에서 촬영')+' · '+(record.measurement.arrokoth.navigationMode==='continuous-flight'?(record.measurement.arrokoth.travelMode==='warp'?'워프 후 직접 비행 · 교육용 확대 모형':'직접 비행 · 교육용 확대 모형'):record.measurement.arrokoth.captureMode==='webgl'?'3D 모형 촬영':'고정 관측점 · 모형 이미지');
+  if(record.bodyId==='phobos'&&record.measurement?.phobos)return record.measurement.phobos.stage==='floor'?'다른 위치에서 본 바닥':'테두리 전체';
+  if(record.bodyId==='mars'&&record.measurement?.marsMoons!==undefined)return record.measurement.marsMoons.kind==='solar-transit'?'태양 앞을 지나는 포보스':'두 위성의 뜨는 방향';
   const jupiter=jupiterMagneticOf(record);
   if(jupiter)return '북극 자외선 재현 · 위치 '+jupiter.phaseId;
   if(isJupiterClassroomRecord(record))return '북극 자외선 재현 · 저장된 장면';
@@ -111,7 +114,7 @@ function featureName(record: Observation) {
   return getFeature(record.bodyId, record.featureId)?.name ?? record.featureId ?? T.dataUnknown;
 }
 function place(record: Observation) {
-  return [BODY_BY_ID[record.bodyId]?.name ?? (record.bodyId==='arrokoth'?'아로코스':record.bodyId), featureName(record)].join(' · ');
+  return [BODY_BY_ID[record.bodyId]?.name ?? (record.bodyId==='arrokoth'?'아로코스':record.bodyId==='phobos'?'포보스':record.bodyId), featureName(record)].join(' · ');
 }
 function isJupiterClassroomRecord(record: Observation) {
   return record.bodyId==='jupiter'&&record.measurement?.jupiterMagnetic!==undefined;
@@ -129,6 +132,21 @@ function date(value: string | undefined) {
   return Number.isFinite(d.getTime()) ? d.toLocaleString('ko-KR') : T.dataUnknown;
 }
 
+function PhobosPair({record,records}:{record:Observation;records:Observation[]}) {
+  const e=record.measurement?.phobos;
+  if(record.bodyId!=='phobos'||!e)return null;
+  const first=e.stage==='rim'?record:records.find(r=>r.id===e.baselineId&&phobosPhotoOf(r)?.stage==='rim');
+  const second=e.stage==='floor'?record:records.find(r=>phobosPhotoOf(r)?.stage==='floor'&&r.measurement.phobos?.baselineId===record.id);
+  if(!record.photo?.size)return <p role="status">사진 참조가 끊겼어요. 다시 직접 비행해 촬영할 수 있어요.</p>;
+  if(!first?.photo?.size||!second?.photo?.size)return e.stage==='floor'?<p>기준 사진이 없어요. 보관된 현재 사진은 계속 볼 수 있어요.</p>:null;
+  return <section aria-label="스틱니 두 촬영 구도 비교" data-testid="journal-phobos-pair">
+    <h4>스틱니 관측 사진 비교</h4>
+    <div className="phobos-photo-pair">
+      <figure><Photo record={first}/><figcaption>테두리 전체</figcaption></figure>
+      <figure><Photo record={second}/><figcaption>다른 위치에서 본 바닥</figcaption></figure>
+    </div><p>우주선을 이동하면서 테두리에 가린 지형이 어떻게 달라졌는지 비교해 보세요.</p>
+  </section>;
+}
 function Photo({ record }: { record: Observation }) {
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -269,6 +287,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   const moon=moonPhasesOf(record);
   const marsSeasons=marsSeasonsOf(record);
   const marsSeasonsClassroomRecord=isMarsSeasonsClassroomRecord(record);
+  const marsMoonsClassroomRecord=record.bodyId==='mars'&&m?.marsMoons!==undefined;
   const remainingPhase=missingPhase(record, records);
   const remainingChannel=missingTitanChannel(record,records);
   const jupiterClassroomRecord=isJupiterClassroomRecord(record);
@@ -276,6 +295,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   const moonClassroomRecord=record.bodyId==='moon'&&m?.moonPhases!==undefined;
   const ioClassroomRecord=record.bodyId==='io'&&record.instrument==='thermal'&&m?.ioVolcano!==undefined;
   let viewLabel=record.world?.viewKind==='fixed'?T.fixedView:record.world?.viewKind==='flight'?T.flightView:T.dataUnknown;
+  if(marsMoonsClassroomRecord)viewLabel='화성 적도 관측 · 모형';
   if(sunset)viewLabel=record.world?.viewKind==='fixed'?'착륙지 비교 · 간소화 보기':'착륙지 3D 비교 관측';
   if(ioClassroomRecord)viewLabel=ioVolcano?(ioVolcano.renderMode==='2d'?'화산 재현 · 간소화 보기':'화산 재현 · 3D 관측'):T.dataUnknown;
   if(titanClassroomRecord)viewLabel=titan?(titan.renderMode==='webgl'?'타이탄 유역 · 3D 관측':titan.renderMode==='2d'?'타이탄 유역 · 간소화 보기':'타이탄 유역 · 텍스트 관측'):T.dataUnknown;
@@ -299,7 +319,8 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
   return <article className="journal-detail">
     <h3>{place(record)}</h3>
     <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown} · {isSessionObservation(record.id)?T.memory:T.saved}</p>
-    {!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    {!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    <PhobosPair record={record} records={records}/>
     {titanClassroomRecord && (titan?<TitanCard record={record} detail/>:<p>{T.titanConditions}</p>)}
     {jupiterClassroomRecord && (jupiter?<JupiterCard record={record} detail/>:<p>{T.jupiterConditions}</p>)}
     {moonClassroomRecord && (moon?<MoonPhaseCard record={record} detail/>:<p>{T.moonPhasesConditions}</p>)}
@@ -325,7 +346,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
     <dl className="journal-values">
       <dt>{T.viewKind}</dt><dd>{viewLabel}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      {!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&<><dt>{T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&<><dt>{record.bodyId==='phobos'?'안전 경계까지':T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
       <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
       {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}
@@ -357,8 +378,8 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve }: Pick
     {isSessionObservation(record.id) && <div className="journal-storage"><strong>{T.memory}</strong>
       <p>새로고침 전에 이 기기에 저장을 다시 시도하세요.</p>
       <button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id))}>{T.retry}</button>
-      {record.photo && (record.bodyId==='arrokoth'&&record.instrument==='optical'
-        ? <small>아로코스 모양 미션에는 사진이 필요해요.</small>
+      {record.photo && ((record.bodyId==='arrokoth'||record.bodyId==='phobos')&&record.instrument==='optical'
+        ? <small>{record.bodyId==='phobos'?'스틱니 촬영 미션에는 사진이 필요해요.':'아로코스 모양 미션에는 사진이 필요해요.'}</small>
         : <><button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id,true))}>{T.metadataOnly}</button>
           {record.bodyId==='saturn'&&record.instrument==='optical'&&<small>토성 고리 미션에는 사진이 필요해요.</small>}</>)}
     </div>}

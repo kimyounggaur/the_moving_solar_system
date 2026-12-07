@@ -1,0 +1,41 @@
+Phobos shape/model asset · NASA PDS Thomas Small Body Optical Shape Models V2.1
+
+Archive: EAR-A-5-DDR-SHAPE-MODELS-V2.1
+Official archive (download):
+https://sbnarchive.psi.edu/pds3/non_mission/EAR_A_5_DDR_SHAPE_MODELS_V2_1.zip
+Dataset:
+https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1
+P.C. Thomas, 1993. Gravity, tides, and topography on small satellites and asteroids. Icarus 105, 326–344.
+D.P. Simonelli, P.C. Thomas, B.T. Carcich & J. Veverka, 1993. Generation and use of numerical shape models for irregular solar system objects. Icarus 103, 49–61.
+NASA Planetary Data System; NASA/JPL Viking Orbiter imagery.
+Shape product: SHAPE-M1PHOBOS-200202 (data/m1phobos.tab).
+Source SHA256 e19d7f585d710747fa4350c078c558003a7e2122162e908d5fdd33b1970f0b1b
+Mosaic: data/m1phobosm.fit, 5760×2880 8-bit high-pass filtered Viking mosaic.
+Source SHA256 291296d3001f2f277ad6a99d162238856995aec4b8d1dbd94ca1d41e1c4649c1
+Retrieved 2026-12-08 (KST). NASA public scientific data; preserve authors, dataset and image attribution.
+NASA media usage: https://www.nasa.gov/nasa-brand-center/images-and-media/
+No NASA logos, marks or claims of endorsement are used.
+
+Reproduction: scripts/prepare-phobos-shape.py.
+Shape grid: planetocentric latitude every 2°, positive west longitude every 2° verified by
+Stickney elevation depression at 49°W and USGS nomenclature.
+https://planetarynames.wr.usgs.gov/Feature/5707
+Body axes: +Y north, -X sub-Mars/prime meridian, -Z west at prime meridian.
+A physical radius (km) is converted proportionally to the game's sphere enclosing the whole
+archived shape (maximum source radius 13.9822 km). The duplicate 360° sample row is dropped
+(max difference 22.7 m); poles are averaged since their longitude is singular.
+The source radial data are preserved on the 2° mesh and sampled/interpolated on the 6° mesh.
+No extra simulated Stickney depression is introduced. Landmark directions selected around
+USGS 1°N 49°W by peaks relative to approximate ellipsoid; ray intersections locate
+16 rim and 5 interior points on the generated mesh. This feature approximation is for learning.
+The shape label notes uncertainty of a few hundred meters, especially longitude 35°–190°.
+Map orientation: simple cylindrical convention, 0° centered; columns from 180°W to −180°W,
+rows north to south (the smaller Limtoc inside Stickney is correctly south).
+https://planetarynames.wr.usgs.gov/Feature/14262
+Derived map compressed to 2048×1024 WebP; missing coverage neutral gray; high-pass mosaic
+contrast reduced to 25% to diminish baked shadows. Lighting uses live directional appearance
+from the game sun and geometry normals; map is not calibrated albedo.
+App's physical axes, distance, time and render size are illustrative. The map is an observational
+detail texture, not a precise surface appearance prediction.
+
+Physical orbital period and radii: https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html

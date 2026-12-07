@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['moon-phases','mars-seasons','kuiper-navigation'];
+const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -292,6 +292,20 @@ async function integratedSearch(page) {
     ['화성 극관','mars-seasons'],
     ['화성의 계절','mars-seasons'],
     ['목성 오로라','jupiter-lesson'],
+    ['포보스','phobos-exploration','포보스에 직접 접근하기',true],
+    ['Phobos','phobos-exploration','포보스에 직접 접근하기',true],
+    ['화성의 위성','phobos-exploration','포보스에 직접 접근하기',true],
+    ['포보스 목표 지정','phobos-exploration','포보스에 직접 접근하기',true],
+    ['스틱니','phobos-exploration','스틱니 충돌구 촬영하기',true],
+    ['Stickney','phobos-exploration','스틱니 충돌구 촬영하기',true],
+    ['충돌구 촬영','phobos-exploration','스틱니 충돌구 촬영하기',true],
+    ['포보스 사진','phobos-exploration','스틱니 충돌구 촬영하기',true],
+    ['서쪽에서 뜨는 달','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
+    ['Deimos','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
+    ['화성의 두 달','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
+    ['포보스 태양면 통과','phobos-exploration','태양 앞을 지나는 포보스',true],
+    ['일면통과','phobos-exploration','태양 앞을 지나는 포보스',true],
+    ['화성 일식','phobos-exploration','태양 앞을 지나는 포보스',true],
   ];
   const verified=[];
   for(const [query,chapter,section,top] of cases){

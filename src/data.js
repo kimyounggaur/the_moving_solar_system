@@ -80,7 +80,7 @@ export const BODIES = [
     texStd: 'mars', tiers: ['standard', 'high', 'ultra'], bump: 0.009,
     brief: '붉은 사막 행성으로, 수많은 탐사선이 찾은 세계입니다.',
     intro: '화성은 표면의 산화철 때문에 붉게 보입니다. 태양계에서 가장 큰 화산인 올림포스 산과 거대한 마리너 계곡이 있으며, 양극의 얼음 덮개는 계절에 따라 변합니다. 지금까지 수많은 탐사선이 화성을 방문했습니다.',
-    facts: ['반지름: 3,390 킬로미터(지구의 약 0.53배)', '자전 주기: 약 24.6시간', '공전 주기: 약 687 지구일', '계절: 자전축이 약 25° 기울어 생기고, 길이는 북반구 봄 약 193솔 · 가을 약 143솔', '특징: 극관, 거대한 화산과 계곡, 두 개의 작은 위성'],
+    facts: ['반지름: 3,390 킬로미터(지구의 약 0.53배)', '자전 주기: 약 24.6시간', '공전 주기: 약 687 지구일', '계절: 자전축이 약 25° 기울어 생기고, 길이는 북반구 봄 약 193솔 · 가을 약 143솔', '특징: 극관, 거대한 화산과 계곡, 두 개의 작은 위성 포보스와 데이모스'],
     highlights: [
       { id: 'surface', title: '붉은 표면', desc: '햇볕을 받는 사막과 어두운 지역을 관찰합니다.', camDir: 'lit' },
       { id: 'polar', title: '극지방', desc: '극관과 주변 지형을 위에서 내려다봅니다.', camDir: 'polar' },
@@ -202,6 +202,33 @@ BODIES.push({
 });
 
 export const MOONS_MINOR = [
+  {
+    id: 'phobos', cn: '포보스', en: 'Phobos', of: 'mars', R: .32, D: .6 * 9378 / 3396.2, T: 12,
+    orbitFrame: 'mars-equator', tidallyLocked: true, orbitPhase: 0, tex: null,
+    tiers: [], dia: '약 27 × 22 × 18 킬로미터',
+    brief: '화성 가까이 빠르게 도는 작은 위성입니다. 비대칭 윤곽과 스틱니 충돌구를 관찰해요.',
+    intro: '포보스는 화성의 두 위성 중 큰 위성으로, 화성의 자전보다 빠르게 공전합니다. 같은 면이 평균적으로 화성을 향하고, 스틱니 충돌구는 지름 약 9 km로 큰 부분을 차지합니다. NASA PDS 형상과 관측 모자이크를 장면용으로 재구성했습니다.',
+    facts: [
+      '화성 중심에서 약 9,378 km · 지표 위 약 5,982 km',
+      '항성 공전 주기 · 약 7시간 39분',
+      '동주기 자전 · 순행 원궤도로 단순화',
+      '스틱니 충돌구 · 지름 약 9 km',
+      '비행 장면에서 위성 크기와 시간은 교육용 비율로 조정합니다.',
+    ],
+    highlights: [
+      { id: 'default', title: '포보스 전체 보기', desc: '화성의 작은 위성의 비대칭 형상을 관찰합니다.', camDir: 'default' },
+    ],
+    sources: [
+      'NASA PDS · Thomas Small Body Optical Shape Models V2.1 (SHAPE-M1PHOBOS-200202); Viking 영상 모자이크',
+      '형상은 관측 자료 기반, 거리·크기·시간과 표면 색은 교육용으로 조정함',
+    ],
+    more: [
+      { t: 'NASA · 포보스', u: 'https://science.nasa.gov/mars/moons/phobos/' },
+      { t: 'NASA · 포보스 형상 및 모자이크', u: 'https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1' },
+      { t: 'USGS · 스틱니', u: 'https://planetarynames.wr.usgs.gov/Feature/5707' },
+      { t: '형상 자료와 사용 방법', u: './assets/phobos/NOTICE.txt' },
+    ],
+  },
   { id: 'io', cn: '이오', of: 'jupiter', R: 0.26, D: 7.3, T: 3, tex: 'io' },
   {
     id: 'europa', cn: '유로파', of: 'jupiter', R: 0.22, D: 8.2, T: 4, tex: 'europa',

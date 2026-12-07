@@ -19,12 +19,16 @@ export function createFlightHUD({ onObserve }) {
       <span class="flight-course-sight" aria-hidden="true"></span>
       <strong class="flight-name"></strong>
       <span id="flight-distance" title="기체에서 천체 표면까지의 모형 거리"></span>
+      <span id="phobos-relative-speed" hidden></span>
+      <span id="phobos-navigation-hint" hidden></span>
     </div>
     <button type="button" id="flight-observe" hidden>천체 따라가기</button>`;
   ui.appendChild(course);
   const name = course.querySelector('.flight-name');
   const distance = course.querySelector('#flight-distance');
   const observe = course.querySelector('#flight-observe');
+  const phobosSpeed = course.querySelector('#phobos-relative-speed');
+  const phobosHint = course.querySelector('#phobos-navigation-hint');
   observe.addEventListener('click', onObserve);
 
   // This lane reserves space for the existing menus and both flight controls.
@@ -118,7 +122,7 @@ export function createFlightHUD({ onObserve }) {
     return turnDirection;
   }
 
-  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now() }) {
+  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now(), phobosApproach, phobosOccluded }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
@@ -138,6 +142,11 @@ export function createFlightHUD({ onObserve }) {
     }
     if (marker.hidden) marker.hidden = false;
     const changed = lastTarget !== target.id;
+    const phobos = target.id === 'phobos';
+    course.classList.toggle('phobos-course', phobos);
+    phobosSpeed.hidden = phobosHint.hidden = !phobos;
+    course.setAttribute('aria-label', phobos ? '포보스 안전 경계까지의 거리와 상대속도' : '비행 목표와 표면까지의 모형 거리');
+    distance.title = phobos ? '안전 경계까지의 거리 · 모형 단위' : '기체에서 천체 표면까지의 모형 거리';
     const observing = anchorId === target.id;
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
@@ -146,7 +155,7 @@ export function createFlightHUD({ onObserve }) {
       observe.setAttribute('aria-label', target.name + (observing ? ' 따라가기 해제' : ' 따라가기'));
     }
     if (changed) {
-      writeText(name, target.name + '까지');
+      writeText(name, phobos ? '포보스' : target.name + '까지');
       writeText(message, target.name + ' 목표 선택');
     } else if (lastAnchor && !observing) {
       writeText(message, target.name + ' 따라가기 해제');
@@ -154,11 +163,21 @@ export function createFlightHUD({ onObserve }) {
       writeText(message, target.name + ' 도착. 이 천체를 따라갈 수 있습니다.');
     }
     if (force || changed || now >= nextDistanceUpdate) {
-      const remaining = Math.max(0, position.distanceTo(target.center) - target.radius);
-      writeText(distance, remaining.toFixed(remaining < 0.1 ? 3 : 2) + ' U');
+      const remaining = Math.max(0, phobos ? (phobosApproach?.clearance ?? 0) : position.distanceTo(target.center) - target.radius);
+      writeText(distance, (phobos ? '안전 경계까지 ' : '') + remaining.toFixed(remaining < 0.1 ? 3 : 2) + ' U');
+      if (phobos) writeText(phobosSpeed, '상대속도 ' + (phobosApproach?.relativeSpeed?.toFixed(3) ?? '—') + ' U/s');
       nextDistanceUpdate = now + DISTANCE_INTERVAL_MS;
     }
     turn = trackMarker(camera, target, marker, label, pointer, turn);
+    if (phobos) {
+      const hint = phobosOccluded ? '화성 뒤편 · 가장자리를 돌아 접근' :
+        phobosApproach?.warning === 'collision' ? '안전 경계 밖으로 이동하세요' :
+        phobosApproach?.warning === 'brake' || phobosApproach?.warning === 'lateral' ? '감속하세요' :
+        (phobosApproach?.clearance ?? Infinity) < .20 ? '정밀 조종으로 접근하세요' : '';
+      writeText(phobosHint, hint);
+      phobosHint.hidden = !hint;
+      if (phobosOccluded) writeText(label, target.name + ' · 화성 뒤편');
+    }
     waypointMarker.hidden = !waypoint && !direction;
     if (waypoint || direction) {
       waypointTurn = trackMarker(camera, { center: waypoint ?? direction, name: waypoint ? '경유 방향' : '아로코스 방향' },

@@ -1,0 +1,90 @@
+{
+  "workingTreeDirty": false,
+  "runtimeSourceDirty": false,
+  "builtIndexSha256": "af12160e577f15842780ea93ed2e4603fb592cc662df586bc5fbb7c019012b53",
+  "commit": "70d5d526b8ae28bdbb4ef3bb27c890c63f7e7276",
+  "date": "2026-12-07T17:17:35.198Z",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4196",
+  "timezone": "Asia/Seoul",
+  "fixedDate": "2026-12-05T00:00:00+09:00",
+  "deviceScaleFactor": 1,
+  "requestedCases": [
+    "MS-A-01",
+    "MS-A-02"
+  ],
+  "results": {
+    "MS-A-01": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "initial": {
+              "testid": "mars-seasons-panel",
+              "view": "caps",
+              "sol": "63.6",
+              "ls": "31.1423",
+              "season": "north-spring",
+              "north": "63.6506",
+              "south": "74.6192",
+              "subsolar": "12.7159",
+              "distance": "243435551.1970",
+              "today": "63.6",
+              "playing": "false",
+              "records": "0"
+            },
+            "entry": "Native Mars → exploration → lesson-mars-seasons"
+          }
+        }
+      ]
+    },
+    "MS-A-02": {
+      "pass": true,
+      "viewport": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "reduced": false,
+          "pass": true,
+          "detail": {
+            "focus": "lesson-mars-seasons",
+            "drawsBefore": 1060,
+            "drawsAfter": 1288,
+            "recommendation": "mars-sunset-panel"
+          }
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Software WebGL (Chromium SwiftShader); physical devices, Safari and real screen-reader speech are not confirmed.",
+    "Replay uses true elapsed performance.now() and production animation frames; fixed Date is for the today calculation only.",
+    "The status live-region attribute is observed during replay. The test does not synthesize actual screen-reader output.",
+    "The IndexedDB test reads private contexts. Writes and all application state changes go through the actual UI."
+  ],
+  "finishedAt": "2026-12-07T17:17:53.756Z",
+  "casesPassed": 2,
+  "viewportExecutions": 2,
+  "exitCode": 0
+}

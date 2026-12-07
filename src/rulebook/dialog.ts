@@ -15,6 +15,10 @@ const lessonEntries: Record<string, { chapterId: string; sectionPrefix?: string 
   io: { chapterId: 'mars-io', sectionPrefix: '이오' },
   jupiter: { chapterId: 'jupiter-lesson' },
   titan: { chapterId: 'titan-lesson' },
+  phobos: { chapterId: 'phobos-exploration', sectionPrefix: '포보스에 직접 접근하기' },
+  'phobos-photo': { chapterId: 'phobos-exploration', sectionPrefix: '스틱니 충돌구 촬영하기' },
+  'mars-moons': { chapterId: 'phobos-exploration', sectionPrefix: '포보스는 왜 서쪽에서 뜰까?' },
+  'phobos-transit': { chapterId: 'phobos-exploration', sectionPrefix: '태양 앞을 지나는 포보스' },
 };
 let activeDialog: HTMLDialogElement | null = null;
 let lastChapter = 0;
@@ -478,7 +482,7 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   window.addEventListener('keydown', isolateKeys, true);
   window.addEventListener('keyup', isolateKeys, true);
   window.addEventListener('keypress', isolateKeys, true);
-  if (startSection > 0) {
+  if (startSection >= 0) {
     const sectionHeading = content.querySelector<HTMLElement>('#rulebook-section-' + startSection);
     // Allow the modal's initial layout to settle before positioning the
     // requested subsection, rather than scrolling the underlying document.

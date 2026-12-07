@@ -14,6 +14,7 @@ import { createShipView } from './ship-view.js';
 import { createShipUI } from './ship-ui.js';
 import { createFlight } from './flight.js';
 import { createFlightBodies, minorMoonConfig, orbitAngularSpeed } from './flight-bodies.js';
+import { createPhobosModel, phobosOccludedByMars } from './phobos-model.js';
 import { applyMinorMoonMotion } from './minor-moon-motion.js';
 import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
@@ -61,7 +62,7 @@ import './body-selector.css';
 import { installBodySearch } from './body-search.js';
 import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
-import { recommendedActivity } from './exploration/activity-routing.ts';
+import { recommendedActivity, otherLessons } from './exploration/activity-routing.ts';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -1175,13 +1176,15 @@ for (const mc of MOONS_MINOR) {
   const mappedIce = ['enceladus', 'europa'].includes(mc.id);
   if (mappedIce) mat.color.setHex(0xdce7ed);
   else if (mc.tex) track(() => get(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
-  const mo = new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
+  const phobosModel = mc.id === 'phobos' ? createPhobosModel(mc.R * K, { onChange: invalidateScene }) : null;
+  const mo = phobosModel?.mesh ?? new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
     mappedIce ? 64 : 32, mappedIce ? 48 : 24), mat);
+  if (phobosModel) mat.dispose();
   mo.position.x = mc.D * K;
   drv.add(mo);
   mo.userData.bodyId = mc.id;
   const cfg = minorMoonConfig(mc);
-  nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null };
+  nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null, ...(phobosModel ? { phobosModel } : {}) };
   minorMoons.push({ drv, mo, cfg, initialPhase: mc.orbitPhase ?? (mc.tidallyLocked ? phaseFor(mc.id) : 0) });
 }
 
@@ -1255,6 +1258,10 @@ const neptuneRings = createNeptuneRings({ radius: nodes.neptune.cfg.R * K,
 const neptuneRingNode = { cfg: nodes.neptune.cfg, body: neptuneRings.frame };
 const marsAxis = createAxisFrame({ holder: nodes.mars.holder, body: nodes.mars.body,
   tiltDeg: TILTS.mars, name: 'mars-axis' });
+nodes.mars.equator = marsAxis.frame;
+for (const moon of minorMoons) {
+  if (moon.cfg.orbitFrame === 'mars-equator') marsAxis.frame.add(moon.drv);
+}
 const marsFrost = createMarsFrost({ radius: nodes.mars.cfg.R * K, frame: marsAxis.frame });
 let marsSceneLs = 90;
 let neptuneEmphasis = false;
@@ -1570,6 +1577,75 @@ function pauseKuiper(reason, paused) {
   else kuiperPauses.delete(reason);
   resetFrameClock();
 }
+let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
+let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
+function phobosOpticalInputs(stage, first) {
+  if (!flight || !shipView || flight.targetId !== 'phobos' || contextLost || document.hidden) return null;
+  const target = flightBodies.byId.get('phobos'), metrics = flight.approachMetrics;
+  if (!target || !metrics) return null;
+  return {
+    renderer, scene, camera: activeCamera(), model: nodes.phobos.phobosModel,
+    ship: flight.position, center: target.center, sun: flightBodies.byId.get('sun').center,
+    radius: target.radius, time: simOrbit, mode: shipView.mode, targetId: flight.targetId,
+    transitioning: shipView.transitioning, clearance: metrics.clearance, relativeSpeed: metrics.relativeSpeed,
+    canObserve: flight.canObserve, anchorId: flight.anchorId, zoom: 50 / shipView.cockpitFov,
+    exclude: [shipView.ship], obstacles: [nodes.mars.body], stage, first,
+  };
+}
+function changePhobosOptical(open) {
+  if (!shipView) return;
+  if (open) {
+    if (phobosPreviousFov === null) phobosPreviousFov = shipView.cockpitFov;
+    if (activeCamera().aspect < 1) shipView.setCockpitFov(Math.max(shipView.cockpitFov, 100));
+  } else if (phobosPreviousFov !== null) {
+    shipView.setCockpitFov(phobosPreviousFov);
+    phobosPreviousFov = null;
+  }
+  shipUI?.update(shipView.mode, shipView.cockpitFov);
+  invalidateScene();
+}
+function preparePhobosOptics() {
+  if (phobosOptics || phobosOpticsLoading || phobosOpticsFailed) return;
+  phobosOpticsLoading = import('./exploration/phobos-native-ui.tsx').then(({createPhobosNativeUI}) => {
+    if (!flight || !shipView) return;
+    phobosOptics = createPhobosNativeUI({
+      getInputs: phobosOpticalInputs,
+      onEnterCockpit: () => { changeView(1); focusFlight(); },
+      onPauseChange: paused => pauseKuiper('phobos-dialog', paused),
+      onFocusFlight: focusFlight,
+      onOpenHelp: trigger => void openNativeRulebook(trigger, 'phobos-photo'),
+      onShutter: () => shipView?.shutter(performance.now()),
+      onBrakeChange: active => { phobosBrake = active; },
+      onPrecisionChange: active => flight?.setSpeedProfile(active ? 'precision' : null),
+      onOpticalChange: changePhobosOptical,
+      onRetryModel: () => nodes.phobos.phobosModel.retry(),
+    });
+    invalidateScene();
+  }).catch(error => {
+    phobosOpticsFailed = true;
+    console.warn('포보스 광학 장비 준비 실패', error);
+    showStatus('스틱니 광학 장비를 준비하지 못했어요. 포보스 목표를 다시 지정해 주세요.');
+  }).finally(() => { phobosOpticsLoading = null; });
+}
+function updatePhobosOptics(now) {
+  if (!flight || !shipView) return;
+  const activeGoal = !captureMode && flight.targetId === 'phobos';
+  const active = explorationEnabled && activeGoal;
+  if (active) {
+    preparePhobosOptics();
+    const model = nodes.phobos.phobosModel;
+    phobosOptics?.update(true, shipView.mode, now, flight.speedProfile === 'precision', model.state === 'failed');
+    shipView.setOptical(Boolean(phobosOptics?.opticalOpen));
+  } else if (phobosWasActive && !activeGoal) {
+    phobosOptics?.update(false, shipView.mode, now);
+    phobosBrake = false;
+    if (flight.targetId !== 'arrokoth') {
+      flight.setSpeedProfile(null);
+      shipView.setMaxFov(65);
+    }
+  }
+  phobosWasActive = activeGoal;
+}
 function openKuiperJournal() {
   if (!explorationEnabled) return;
   void openExploration({bodyId: 'arrokoth', activityId: 'kuiper-journal'}, document.getElementById('viewport'));
@@ -1627,7 +1703,7 @@ function updateKuiper(view, now, force = false) {
     opticalControlsReady: !!kuiperOptics, opticalOpen: !!kuiperOptics?.opticalOpen, opticalEligible: kuiperOpticalEligible, departure: nav.departure});
   if (!nav.active || !explorationEnabled) {
     kuiperAssessment = null; kuiperOpticalEligible = false;
-    shipView.setOptical(false);
+    if (flight.targetId !== 'phobos' || !explorationEnabled) shipView.setOptical(false);
     kuiperOptics?.update({active: false, mode: shipView.mode, eligible: false, assessment: null, progress: 0, completed: false, sessionId: nav.sessionId});
     return;
   }
@@ -1736,7 +1812,7 @@ function loadExploration() {
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
-  if (kuiperPauses.has('warp')) return;
+  if (kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
   if ((!explorationEnabled && intent?.activityId !== 'kuiper-map') || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
   if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
@@ -1796,8 +1872,8 @@ async function openExploration(intent = null, origin = null, stage = null) {
   }
 }
 
-async function openNativeRulebook(trigger) {
-  if (kuiperPauses.has('warp')) return;
+async function openNativeRulebook(trigger, requestedSection) {
+  if (kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
   if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
   const openedAt = performance.now();
@@ -1819,8 +1895,8 @@ async function openNativeRulebook(trigger) {
     const { openRulebook } = await import('./rulebook/dialog.ts');
     if (!openRulebook({
       returnFocus: trigger, onClose: resume,
-      sectionId: kuiperNavigation.state.active || (warpAtEntry && kuiperNavigation.state.travelMode === 'warp')
-        ? 'kuiper-navigation' : undefined,
+      sectionId: requestedSection ?? (kuiperNavigation.state.active || (warpAtEntry && kuiperNavigation.state.travelMode === 'warp')
+        ? 'kuiper-navigation' : currentId === 'phobos' || flight?.targetId === 'phobos' ? 'phobos' : undefined),
     })) resume();
   } catch (error) {
     console.warn('롤북 준비 실패', error);
@@ -2147,7 +2223,7 @@ function resumeManualDirection(repeat) {
   if (kuiperPauses.has('map')) kuiperUI?.closeMap();
   if (kuiperPauses.size) return false;
 
-  const leavingObservation = shipView.mode === 4 || focused || camAnim || currentHl || observationKey ||
+  const leavingObservation = shipView.mode === 4 || focused || camAnim || currentHl || observationKey || phobosReading ||
     windState.overviewActive || magnetosphereState.active || europaObservation?.active ||
     cometObservation?.active || enceladusObservation?.active;
   if (leavingObservation) {
@@ -2155,6 +2231,7 @@ function resumeManualDirection(repeat) {
     // Keep the actual navigation target. The observation camera may have been
     // looking at a different body or highlight without retargeting the ship.
     const target = flight.targetId;
+    phobosReading = false;
     const selectionChanged = currentId !== target;
     currentId = target;
     currentHl = null; observationKey = null;
@@ -2193,6 +2270,7 @@ function useOriginalView(error) {
   console.warn('우주선 시점 초기화 또는 갱신 실패', error);
   shipUI?.clearInput();
   warpController?.interrupt(); warpUI?.dispose(); warpUI = warpController = null; warpPauseAt = null; warpAtEntry = false; warpPreviewEntry = null;
+  phobosOptics?.dispose(); phobosOptics = null; phobosBrake = false; phobosWasActive = false;
   kuiperNavigation.cancel(); kuiperOptics?.dispose(); kuiperUI?.dispose(); kuiperWorld?.dispose();
   kuiperOptics = null; kuiperUI = null; kuiperWorld = null; kuiperPauses.clear();
   if (currentId === 'arrokoth') { currentId = null; focused = null; syncUI(null); }
@@ -2227,7 +2305,7 @@ function startShipViews() {
       canvas: renderer.domElement, setMode: changeView, zoomBy: zoomCockpit,
       getMode: () => shipView?.mode ?? 4,
       getMaxFov: () => shipView?.maxFov ?? 65,
-      onInputCleared: () => { shipView?.clearThrust(); kuiperUI?.clearInput(); },
+      onInputCleared: () => { shipView?.clearThrust(); kuiperUI?.clearInput(); phobosOptics?.clearInput(); },
       onManualDirection: resumeManualDirection,
       resetZoom() {
         if (shipView?.mode !== 1) return;
@@ -2350,7 +2428,44 @@ function observeBody(n, preset) {
   flyCamTo(p.clone().add(off), p);
 }
 
+let phobosReading = false;
+function selectPhobosTarget() {
+  if (!flight || captureMode || !nodes.phobos || kuiperPauses.has('phobos-dialog')) return;
+  phobosOpticsFailed = false;
+  suspendKuiper();
+  const previousVelocity = flight.velocity.clone();
+  flight.setTarget('phobos');
+  flight.setSpeedProfile('precision');
+  shipView?.setMaxFov(120);
+  flight.velocity.copy(previousVelocity);
+  phobosReading = false;
+  currentId = 'phobos';
+  currentHl = null;
+  observationKey = null;
+  clearStatus();
+  syncUI(nodes.phobos.cfg);
+  foldTargetCard(true);
+  notifySelection(nodes.phobos.cfg);
+  if (isFlightView()) focusFlight();
+}
+document.addEventListener('solar:phobos-target', selectPhobosTarget);
+
 function select(id, preset, { deferDetail = false } = {}) {
+  if (kuiperPauses.has('phobos-dialog')) return;
+  if (id === 'phobos' && flight && !captureMode) {
+    phobosReading = flight.targetId !== id;
+    currentId = id;
+    currentHl = null;
+    if (preset) {
+      if (isFlightView()) changeView(4, false, false);
+      observeBody(nodes.phobos, preset);
+      setSolo(id);
+    }
+    syncUI(nodes.phobos.cfg);
+    notifySelection(nodes.phobos.cfg, preset);
+    return;
+  }
+  phobosReading = false;
   if (id === 'arrokoth') return selectArrokoth();
   delete statusEl.dataset.introNotice;
   const n = nodes[id];
@@ -2628,7 +2743,10 @@ function syncUI(cfg) {
   const recommendation = explorationEnabled && !captureMode && cfg && cfg.id !== 'arrokoth' ? recommendedActivity(cfg.id) : null;
   const ringCloseup = cfg?.highlights?.find(highlight => highlight.camDir === 'saturn-ring-close');
   const nativeHighlight = ringCloseup ?? cfg?.highlights?.[0];
-  primary.hidden = !(recommendation || nativeHighlight);
+  const phobosTarget = document.getElementById('phobos-flight-target');
+  phobosTarget.hidden = cfg?.id !== 'phobos' || captureMode || !flight;
+  phobosTarget.onclick = selectPhobosTarget;
+  primary.hidden = !phobosTarget.hidden || !(recommendation || nativeHighlight);
   primary.textContent = ringCloseup?.title ?? recommendation?.label ?? nativeHighlight?.title ?? '';
   primary.onclick = () => {
     if (currentId !== cfg?.id) return;
@@ -2863,6 +2981,21 @@ function renderDetailsPanel(cfg) {
     b.onclick = () => runHighlight(cfg, h);
     hl.appendChild(b);
   }
+  if (cfg.id === 'mars' && explorationEnabled && !captureMode) {
+    const lessons = document.createElement('section');
+    lessons.id = 'native-mars-lessons';
+    const heading = document.createElement('h3');
+    heading.textContent = '다른 수업';
+    lessons.append(heading);
+    for (const activity of otherLessons('mars')) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'chip'; button.dataset.activity = activity.id;
+      button.textContent = activity.label;
+      button.onclick = () => void openExploration({bodyId:'mars',activityId:activity.id},button);
+      lessons.append(button);
+    }
+    panelBody.append(lessons);
+  }
   if (cfg.id === 'enceladus') {
     const retry = document.createElement('button');
     retry.className = 'chip';
@@ -3044,7 +3177,7 @@ navSettings.onclick = () => {
 const remasterEntry = document.getElementById('remaster-open');
 remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0';
 async function launchRemaster(trigger) {
-  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp')) return;
+  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
   remasterActive = true;
   shipUI?.clearInput();
   const restore = () => { remasterActive = false; shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
@@ -3084,7 +3217,7 @@ document.addEventListener('solar:observe-activity', event => {
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
-  if (remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp')) return;
+  if (remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -3425,6 +3558,10 @@ function updateFlightHUD(view, now, force = false) {
     canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now, force,
     waypoint: nav.active ? nav.waypoint : null,
     direction: nav.entryPosition && flight.targetId !== 'arrokoth' ? warpTarget : null,
+    phobosApproach: flight.targetId === 'phobos' ? flight.approachMetrics : null,
+    phobosOccluded: flight.targetId === 'phobos' && phobosOccludedByMars(
+      view.getWorldPosition(new THREE.Vector3()), flightBodies.byId.get('phobos').center,
+      flightBodies.byId.get('mars').center, flightBodies.byId.get('mars').radius),
   });
 }
 function frame(now, _xrFrame, frozenIntroFrame = false) {
@@ -3496,7 +3633,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       const orbitRate = playing && orbitPlaying ? timeScale : 0;
       const previousTarget = flight.targetId;
       let input = shipUI.readInput();
-      if (kuiperBrake && kuiperNavigation.state.active) input = {...input, brake: true};
+      if ((kuiperBrake && kuiperNavigation.state.active) || (phobosBrake && flight.targetId === 'phobos')) input = {...input, brake: true};
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
       if (recovery === 'recovered') { shipUI.clearInput(); input = {}; }
@@ -3534,7 +3671,9 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
 
   const view = activeCamera();
   view.updateMatrixWorld();
+  nodes.phobos.phobosModel.update(view, innerHeight);
   updateKuiper(view, now);
+  updatePhobosOptics(now);
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
@@ -3761,6 +3900,14 @@ window.__dbgState = () => ({
   yawRate: flight?.yawRate ?? null, clearance: flight?.clearance ?? null,
   canObserve: flight?.canObserve ?? false, relativeSpeed: flight?.relativeSpeed ?? null,
   surfaceDistance: flight?.targetId ? Math.max(0, flight.position.distanceTo(flightBodies.byId.get(flight.targetId).center) - flightBodies.byId.get(flight.targetId).radius) : null,
+  phobos: { lod: nodes.phobos.phobosModel.lod, ready: nodes.phobos.phobosModel.ready,
+    state: nodes.phobos.phobosModel.state, version: nodes.phobos.phobosModel.version,
+    quaternion: nodes.phobos.body.getWorldQuaternion(new THREE.Quaternion()).toArray(),
+    landmarks: { center: nodes.phobos.phobosModel.landmarks.center.toArray(),
+      rim: nodes.phobos.phobosModel.landmarks.rim.map(p => p.toArray()),
+      floor: nodes.phobos.phobosModel.landmarks.floor.map(p => p.toArray()) },
+    approach: flight?.targetId === 'phobos' ? flight.approachMetrics : null,
+    reading: phobosReading, opticalOpen: Boolean(phobosOptics?.opticalOpen), opticalAssessment: phobosOptics?.assessment ?? null },
   targets: flightBodies.list.map(body => ({ id: body.id, parentId: body.parentId, center: body.center.toArray(), radius: body.radius, velocity: body.velocity.toArray() })),
   solar: { time: solarActivity.time, options: { ...solarActivity.options },
     regionCount: solarActivity.sample().regionCount,
@@ -3809,6 +3956,30 @@ function renderStill(t = simOrbit) {
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);
+}
+// Enabled only in dedicated local QA builds. Shipping builds have no pose setter.
+if (import.meta.env.DEV || import.meta.env.VITE_PHOBOS_QA === '1') {
+  window.__phobosQA = ({ positionLocal, lookAtLocal = [0, 0, 0], velocityLocal = [0, 0, 0], time } = {}) => {
+    if (!flight || !shipView || !Array.isArray(positionLocal) || positionLocal.length !== 3) return false;
+    if (Number.isFinite(time)) { setPlaying(false); simOrbit = time; applySceneTime(); }
+    const bodies = flightBodies.sample(playing && orbitPlaying ? timeScale : 0);
+    const moon = nodes.phobos.body;
+    const position = moon.localToWorld(new THREE.Vector3(...positionLocal));
+    const forward = moon.localToWorld(new THREE.Vector3(...lookAtLocal)).sub(position).normalize();
+    const velocity = new THREE.Vector3(...velocityLocal).applyQuaternion(moon.getWorldQuaternion(new THREE.Quaternion()));
+    if (!flight.arriveAtWaypoint({position, forward, bodies})) return false;
+    flight.velocity.copy(velocity).add(flightBodies.byId.get('phobos').velocity);
+    selectPhobosTarget();
+    changeView(1, true, false);
+    flight.setSpeedProfile('precision');
+    resetMotionSamples = true;
+    shipView.update(performance.now(), flight, {});
+    const view = activeCamera();
+    view.updateMatrixWorld();
+    nodes.phobos.phobosModel.update(view, innerHeight);
+    invalidateScene();
+    return true;
+  };
 }
 window.__seek = (t) => {
   audio.reset();

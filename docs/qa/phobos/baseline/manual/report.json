@@ -1,0 +1,73 @@
+{
+  "url": "http://127.0.0.1:4196",
+  "browser": "158.0.8127.0",
+  "results": {
+    "nativeMenus": {
+      "menu": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.020054843181569568,
+        "headingDelta": 0
+      },
+      "selector": {
+        "key": "ArrowLeft",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.0031889046305136584,
+        "headingDelta": 0.2814343418840868
+      },
+      "settings": {
+        "key": "ArrowRight",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": 1,
+        "movedU": 2.8622272959476184e-7,
+        "headingDelta": 0.05454153912482296
+      },
+      "time": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.005811923892969806,
+        "headingDelta": -0.047996554429844185
+      },
+      "cameraChooser": {
+        "key": "ArrowUp",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": 1,
+        "movedU": 0.002211818025779574,
+        "headingDelta": 0
+      },
+      "help": {
+        "key": "ArrowLeft",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.00046685641353497783,
+        "headingDelta": 0.28143434188408484
+      },
+      "freshAfterRepeat": {
+        "key": "ArrowDown",
+        "fromMode": 1,
+        "mode": 1,
+        "target": "moon",
+        "firstAxis": -1,
+        "movedU": 0.005812500000000168,
+        "headingDelta": 0
+      }
+    }
+  },
+  "failures": {},
+  "errors": []
+}

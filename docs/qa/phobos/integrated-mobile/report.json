@@ -1,0 +1,179 @@
+{
+  "commit": "21da64194f8703106309317ae1644245d9175a05",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4199",
+  "baseline": false,
+  "results": {
+    "mobile": {
+      "layouts": [
+        {
+          "width": 320,
+          "height": 568,
+          "controls": {
+            "phobos-native-optical": {
+              "x": 236,
+              "y": 154,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-shutter": {
+              "x": 236,
+              "y": 202,
+              "width": 76,
+              "height": 44
+            },
+            "flight-pad": {
+              "x": 8,
+              "y": 424,
+              "width": 132,
+              "height": 132
+            },
+            "phobos-native-brake": {
+              "x": 236,
+              "y": 58,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-precision": {
+              "x": 236,
+              "y": 106,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-journal": {
+              "x": 236,
+              "y": 250,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-help": {
+              "x": 236,
+              "y": 298,
+              "width": 76,
+              "height": 44
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "controls": {
+            "phobos-native-optical": {
+              "x": 306,
+              "y": 154,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-shutter": {
+              "x": 306,
+              "y": 202,
+              "width": 76,
+              "height": 44
+            },
+            "flight-pad": {
+              "x": 8,
+              "y": 700,
+              "width": 132,
+              "height": 132
+            },
+            "phobos-native-brake": {
+              "x": 306,
+              "y": 58,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-precision": {
+              "x": 306,
+              "y": 106,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-journal": {
+              "x": 306,
+              "y": 250,
+              "width": 76,
+              "height": 44
+            },
+            "phobos-native-help": {
+              "x": 306,
+              "y": 298,
+              "width": 76,
+              "height": 44
+            }
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "controls": {
+            "phobos-native-optical": {
+              "x": 736,
+              "y": 154,
+              "width": 100,
+              "height": 44
+            },
+            "phobos-native-shutter": {
+              "x": 736,
+              "y": 202,
+              "width": 100,
+              "height": 44
+            },
+            "flight-pad": {
+              "x": 8,
+              "y": 246,
+              "width": 132,
+              "height": 132
+            },
+            "phobos-native-brake": {
+              "x": 736,
+              "y": 58,
+              "width": 100,
+              "height": 44
+            },
+            "phobos-native-precision": {
+              "x": 736,
+              "y": 106,
+              "width": 100,
+              "height": 44
+            },
+            "phobos-native-journal": {
+              "x": 736,
+              "y": 231,
+              "width": 100,
+              "height": 44
+            },
+            "phobos-native-help": {
+              "x": 736,
+              "y": 144,
+              "width": 100,
+              "height": 44
+            }
+          }
+        }
+      ],
+      "twoContacts": {
+        "forward": 0,
+        "turn": 1,
+        "lift": 1
+      },
+      "partialRelease": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 1
+      },
+      "cancelled": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 0
+      }
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-07T17:32:15.670Z",
+  "buildIndexSha256": "cd23e0b92f66e6f822e88e76e81471f4091a59afdf982bd6d8512bf3f8fb04ca",
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-07T17:32:19.193Z"
+}

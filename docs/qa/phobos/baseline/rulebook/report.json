@@ -1,0 +1,118 @@
+{
+  "url": "http://127.0.0.1:4196",
+  "browser": "158.0.8127.0",
+  "sourceCommit": "70d5d526b8ae28bdbb4ef3bb27c890c63f7e7276",
+  "workingTreeDirty": false,
+  "servedIndexSha256": "af12160e577f15842780ea93ed2e4603fb592cc662df586bc5fbb7c019012b53",
+  "startedAt": "2026-12-07T17:16:44.658Z",
+  "results": {
+    "integrated-search": {
+      "verified": [
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 5
+        },
+        {
+          "query": "WARP",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 1
+        },
+        {
+          "query": "카이퍼벨트",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 7
+        },
+        {
+          "query": "아로코스 목표 지정",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "Shift+1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Shift + 1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "방향키 수동 조종",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Enceladus",
+          "chapter": "icy-moons",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "플레어",
+          "chapter": "sun-earth",
+          "section": null,
+          "count": 1
+        },
+        {
+          "query": "자력계",
+          "chapter": "field-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "분광기",
+          "chapter": "optical-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "동주기 자전",
+          "chapter": "moon-phases",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "화성 극관",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "화성의 계절",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "목성 오로라",
+          "chapter": "jupiter-lesson",
+          "section": null,
+          "count": 4
+        }
+      ],
+      "missionTitles": 12,
+      "unknownRejected": true,
+      "typoSuggestionMarked": true,
+      "keyboardActivation": true,
+      "mobileSearchLayouts": 3,
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "finishedAt": "2026-12-07T17:16:50.168Z",
+  "casesPassed": 1,
+  "casesFailed": 0,
+  "exitCode": 0
+}

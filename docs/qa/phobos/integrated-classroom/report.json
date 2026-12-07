@@ -1,0 +1,52 @@
+{
+  "commit": "70d5d526b8ae28bdbb4ef3bb27c890c63f7e7276",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4198",
+  "baseline": false,
+  "results": {
+    "sky": {
+      "snapshots": [
+        {
+          "moon": "phobos",
+          "rise": -2.122,
+          "peak": 0,
+          "set": 2.122,
+          "visibilityHours": 4.244,
+          "direction": "west"
+        },
+        {
+          "moon": "deimos",
+          "rise": -29.822,
+          "peak": 0,
+          "set": 29.822,
+          "visibilityHours": 59.644,
+          "direction": "east"
+        }
+      ],
+      "observationId": "b9c3295c-f590-4011-b549-5164441f9bfd",
+      "backTarget": "mars"
+    },
+    "transit": {
+      "times": [
+        -15.6702908553416,
+        -3.32029085534159,
+        15.8797091446584
+      ],
+      "fractions": [
+        0,
+        32.8,
+        0
+      ],
+      "photoId": null,
+      "observationId": "bf692607-8a01-4080-afe2-c3de80e8a84c"
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-07T17:23:39.988Z",
+  "buildIndexSha256": null,
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-07T17:23:56.417Z"
+}
