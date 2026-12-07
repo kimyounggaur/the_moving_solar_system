@@ -462,3 +462,14 @@
   .rulebook-dialog .rb-zoom-toolbar { padding-block: 6px; }
   .rulebook-dialog .rb-zoom-caption { padding-block: 6px; }
 }
+
+.rulebook-dialog .rb-result-group { display: grid; gap: 8px; min-width: 0; }
+.rulebook-dialog .rb-group-title { margin: 14px 0 2px; font-size: 1.1em; }
+.rulebook-dialog .rb-result-context { color: var(--rb-muted); }
+.rulebook-dialog .rb-empty-search { padding: 16px; border: 1px solid var(--rb-line); border-radius: 8px; }
+.rulebook-dialog .rb-empty-search p { margin: 0 0 12px; }
+@media (min-width: 1600px) and (min-height: 850px) {
+  .rulebook-dialog { font-size: 20px; }
+  .rulebook-dialog :is(.rb-chapter, .rb-close, .rb-navigation, .rb-search input, .rb-clear-search) { font-size: 18px; }
+  .rulebook-dialog .rb-content { padding-inline: clamp(24px, 3vw, 54px); }
+}

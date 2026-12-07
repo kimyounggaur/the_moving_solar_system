@@ -1,4 +1,6 @@
 Interaction references: https://lucianlabs.dev/uxui-prompt/#039 , #463 and #464.
+Additional interaction references: #412, #415, #416, #417, #424, #429, #433, #434, #435, #437, #438, #439, #440.
+Gallery: https://lucianlabs.dev/uxui-prompt/
 Adapted for existing instrument selection, optical exposure, and Io observation channels.
 Source: https://github.com/Seokwoooo/lucian-uxui-prompt
 MIT License
