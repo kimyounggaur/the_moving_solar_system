@@ -16,6 +16,7 @@ type Item = readonly [id: string, label: string, aliases?: readonly string[], sh
 
 const destinations = {
   start: ['start', '두 가지 탐사 방법'],
+  intro: ['start', '달에서 시작하는 인트로'],
   select: ['start', '천체를 선택하고 첫 관측 시작하기'],
   steer: ['flight', '방향키와 터치로 비행하기'],
   views: ['flight', '네 가지 시점 전환'],
@@ -98,6 +99,10 @@ function group(destination: Destination, items: readonly Item[]): RulebookSearch
 // User-visible controls, key labels and common scientific terminology.
 // A control appears in more than one panel only when its meaning differs.
 const controls = [
+  ...group(D.intro, [
+    ['intro-opening', '달에서 시작하는 인트로', ['인트로', '시작 화면', '첫 방문', '재방문', '달의 지평선', '해돋이', '지구돋이', '8초 연출', 'intro', 'sunrise', 'earthrise']],
+    ['intro-accessibility', '인트로 동작 줄이기와 소리', ['동작 줄이기', '모션 줄이기', '시작 화면 소리', '진입음', '음소거', 'reduced motion', 'intro sound']],
+  ]),
   ...group(D.start, [
     ['intro-pilot', '우주선 조종하기', ['탐험 시작','일반 비행','시작 화면','비행 시작','pilot','flight mode']],
     ['intro-survey', '장비로 관측하기', ['탐사 비행','탐사 장비 열기','과학 장비','exploration mode','survey'], ['I','I 키','Key I']],
@@ -597,5 +602,16 @@ const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission
 
 export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
   ...(import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' ? [feature(['nasa-observation','실제 자료와 3D 지형 전시'], ['nasa-observation','실제 우주 관측 자료',['NASA','베스타','누미시아','레아실비아','스노맨','Block Island','아폴로 8호','바이킹','스타더스트','스피처','테라','스위프트','수자쿠','TDRS']])] : []),
+  ...(import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' ? [
+    ...group(['nasa-observation','퍼서비어런스 화성 탐사 로버 전시'], [
+      ['perseverance-rover','퍼서비어런스 화성 탐사 로버',['Perseverance','Mars 2020','Mars 2020 Perseverance','퍼서비어런스 로버','화성 탐사 로버','화성 탐사선','로버 전시','로버 모델','화성 로버 3D']],
+      ['perseverance-view','퍼서비어런스 3D 전시 조작',['로버 회전','로버 확대','전시 조명','3D 품질','고화질','데이터 절약','모형 미리보기','다시 불러오기','원본 자료 보기']],
+      ['nasa-exhibit-memo','NASA 전시 관측 메모',['관측 메모','전시 기록','NASA 메모 저장','관측 메모 저장','전시 관측 기록']],
+    ]),
+    ...group(['nasa-observation','퍼서비어런스의 과학 장비와 교육용 모션'], [
+      ['perseverance-motion','퍼서비어런스 교육용 모션',['교육용 모션','바퀴 주행','마스트 관찰','로봇 팔 관측','현가장치','자세 초기화','drive cycle','mast scan','arm inspect','suspension demo']],
+      ['perseverance-instruments','퍼서비어런스 과학 장비 7종',['과학 장비 7종','Mastcam-Z','Mastcam Z','SuperCam','PIXL','SHERLOC','WATSON','MEDA','RIMFAX','MOXIE','목시','산소 생성 실험']],
+    ]),
+  ] : []),
   ...controls, ...bodyFeatures, ...bodyShortcuts, ...highlights, ...instruments, ...points, ...activities, ...missions,
 ];

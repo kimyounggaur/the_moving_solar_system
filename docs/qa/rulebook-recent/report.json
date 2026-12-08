@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-08T18:53:57.591Z",
+  "browser": "158.0.8127.0",
+  "results": {
+    "enabled-1280": {
+      "status": "pass",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "verified": [
+        {
+          "query": "인트로",
+          "chapter": "start",
+          "section": "달에서 시작하는 인트로"
+        },
+        {
+          "query": "해돋이",
+          "chapter": "start",
+          "section": "달에서 시작하는 인트로"
+        },
+        {
+          "query": "reduced motion",
+          "chapter": "start",
+          "section": "달에서 시작하는 인트로"
+        },
+        {
+          "query": "퍼서비어런스",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스 화성 탐사 로버 전시"
+        },
+        {
+          "query": "Perseverance",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스 화성 탐사 로버 전시"
+        },
+        {
+          "query": "Mars 2020",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스 화성 탐사 로버 전시"
+        },
+        {
+          "query": "MOXIE",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스의 과학 장비와 교육용 모션"
+        },
+        {
+          "query": "WATSON",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스의 과학 장비와 교육용 모션"
+        },
+        {
+          "query": "현가장치",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스의 과학 장비와 교육용 모션"
+        },
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프"
+        },
+        {
+          "query": "DART",
+          "chapter": "asteroid-belt",
+          "section": "소행성의 길 바꾸기"
+        }
+      ],
+      "imageLoaded": true,
+      "focusRestored": true,
+      "dimensions": {
+        "modal": [
+          1238,
+          1238
+        ],
+        "content": [
+          983,
+          983
+        ]
+      },
+      "errors": []
+    },
+    "enabled-320": {
+      "status": "pass",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "verified": [
+        {
+          "query": "인트로",
+          "chapter": "start",
+          "section": "달에서 시작하는 인트로"
+        },
+        {
+          "query": "해돋이",
+          "chapter": "start",
+          "section": "달에서 시작하는 인트로"
+        },
+        {
+          "query": "reduced motion",
+          "chapter": "start",
+          "section": "달에서 시작하는 인트로"
+        },
+        {
+          "query": "퍼서비어런스",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스 화성 탐사 로버 전시"
+        },
+        {
+          "query": "Perseverance",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스 화성 탐사 로버 전시"
+        },
+        {
+          "query": "Mars 2020",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스 화성 탐사 로버 전시"
+        },
+        {
+          "query": "MOXIE",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스의 과학 장비와 교육용 모션"
+        },
+        {
+          "query": "WATSON",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스의 과학 장비와 교육용 모션"
+        },
+        {
+          "query": "현가장치",
+          "chapter": "nasa-observation",
+          "section": "퍼서비어런스의 과학 장비와 교육용 모션"
+        },
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프"
+        },
+        {
+          "query": "DART",
+          "chapter": "asteroid-belt",
+          "section": "소행성의 길 바꾸기"
+        }
+      ],
+      "imageLoaded": true,
+      "focusRestored": true,
+      "dimensions": {
+        "modal": [
+          320,
+          320
+        ],
+        "content": [
+          320,
+          320
+        ]
+      },
+      "errors": []
+    },
+    "disabled": {
+      "status": "pass",
+      "nasaChapterAbsent": true,
+      "nasaResultsAbsent": true,
+      "introAndWarpAvailable": true,
+      "errors": []
+    }
+  },
+  "errors": []
+}
