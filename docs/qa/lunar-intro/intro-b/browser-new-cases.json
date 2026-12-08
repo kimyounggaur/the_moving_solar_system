@@ -1,0 +1,1230 @@
+{
+  "url": "http://127.0.0.1:4322",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-08T16:48:42.588Z",
+  "results": {
+    "B01": [
+      {
+        "width": 1280,
+        "height": 720,
+        "readings": [
+          {
+            "ms": 0,
+            "labels": [],
+            "stack": false,
+            "sunHidden": 1,
+            "sunOnScreen": false,
+            "earthHidden": 0,
+            "earthOnScreen": false,
+            "horizonY": -299.6508518896972,
+            "sunCenter": {
+              "x": -4402.4866481891295,
+              "y": -2589.0299143814914,
+              "front": true
+            },
+            "earthCenter": {
+              "x": -727.1035423862372,
+              "y": -395.47567686722164,
+              "front": true
+            }
+          },
+          {
+            "ms": 2300,
+            "labels": [],
+            "stack": false,
+            "sunHidden": 1,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": -203.38068368441557,
+            "sunCenter": {
+              "x": 384.163465013589,
+              "y": 40.758451856748565,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 557.9398834655187,
+              "y": 256.43567933693157,
+              "front": true
+            }
+          },
+          {
+            "ms": 3100,
+            "labels": [],
+            "stack": false,
+            "sunHidden": 1,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 79.71347067387403,
+            "sunCenter": {
+              "x": 661.0758567544018,
+              "y": 177.83398572467436,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 791.719314953142,
+              "y": 390.1890815104292,
+              "front": true
+            }
+          },
+          {
+            "ms": 3300,
+            "labels": [],
+            "stack": false,
+            "sunHidden": 0.24315586585576454,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 121.9295976278075,
+            "sunCenter": {
+              "x": 698.4487274788175,
+              "y": 186.76252699554374,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 822.0361304681937,
+              "y": 404.5876286085852,
+              "front": true
+            }
+          },
+          {
+            "ms": 4650,
+            "labels": [],
+            "stack": false,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0.42316760476867676,
+            "earthOnScreen": true,
+            "horizonY": 281.5123825124606,
+            "sunCenter": {
+              "x": 786.0643111657845,
+              "y": 195.54008604028343,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 752.1491211261747,
+              "y": 442.34896988967984,
+              "front": true
+            }
+          },
+          {
+            "ms": 4900,
+            "labels": [],
+            "stack": false,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0.062153900805385964,
+            "earthOnScreen": true,
+            "horizonY": 292.25274679219865,
+            "sunCenter": {
+              "x": 791.9439057823438,
+              "y": 195.46197786829788,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 743.7050190278278,
+              "y": 439.5203564222916,
+              "front": true
+            }
+          },
+          {
+            "ms": 8000,
+            "labels": [
+              "지구",
+              "달",
+              "목성",
+              "토성",
+              "화성",
+              "금성",
+              "수성",
+              "천왕성",
+              "해왕성"
+            ],
+            "stack": false,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0,
+            "earthOnScreen": true,
+            "horizonY": 356.21845883086246,
+            "sunCenter": {
+              "x": 806.4,
+              "y": 194.40000000000006,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 665.6,
+              "y": 392.40000000000003,
+              "front": true
+            }
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 664,
+        "readings": [
+          {
+            "ms": 0,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 1,
+            "sunOnScreen": false,
+            "earthHidden": 0,
+            "earthOnScreen": false,
+            "horizonY": -0.798571524134597,
+            "sunCenter": {
+              "x": -4282.025653409082,
+              "y": -2292.8414210538986,
+              "front": true
+            },
+            "earthCenter": {
+              "x": -985.7864666133756,
+              "y": -398.5230966310325,
+              "front": true
+            }
+          },
+          {
+            "ms": 2300,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 1,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 198.85007789860157,
+            "sunCenter": {
+              "x": 199.5598445675598,
+              "y": 266.8100137043058,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 89.04638365363466,
+              "y": 406.3291018446671,
+              "front": true
+            }
+          },
+          {
+            "ms": 3100,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 1,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 207.14772029686597,
+            "sunCenter": {
+              "x": 225.12313257184613,
+              "y": 239.87745391049566,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 97.45226530188854,
+              "y": 362.9596597599124,
+              "front": true
+            }
+          },
+          {
+            "ms": 3550,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 0.3553990958782558,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 213.06071142027346,
+            "sunCenter": {
+              "x": 228.2971997811496,
+              "y": 214.32006231123228,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 91.51612046763469,
+              "y": 328.26004054640663,
+              "front": true
+            }
+          },
+          {
+            "ms": 4800,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0.17458965876393773,
+            "earthOnScreen": true,
+            "horizonY": 225.42262654261071,
+            "sunCenter": {
+              "x": 234.03711565711768,
+              "y": 139.0942331355627,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 69.2154021254768,
+              "y": 218.28682352273975,
+              "front": true
+            }
+          },
+          {
+            "ms": 4900,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0.09878798728426619,
+            "earthOnScreen": true,
+            "horizonY": 227.74005535597806,
+            "sunCenter": {
+              "x": 234.51771459364892,
+              "y": 137.25645519726518,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 69.25028245255443,
+              "y": 215.89864265191738,
+              "front": true
+            }
+          },
+          {
+            "ms": 8000,
+            "labels": [
+              "지구",
+              "목성",
+              "화성",
+              "금성",
+              "수성"
+            ],
+            "stack": true,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0,
+            "earthOnScreen": true,
+            "horizonY": 225.70964344555003,
+            "sunCenter": {
+              "x": 241.8,
+              "y": 107.44412036151277,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 69.72159108623515,
+              "y": 177.9277275405104,
+              "front": true
+            }
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "readings": [
+          {
+            "ms": 0,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 1,
+            "sunOnScreen": false,
+            "earthHidden": 0,
+            "earthOnScreen": false,
+            "horizonY": 58.32845259622566,
+            "sunCenter": {
+              "x": -5397.244310217968,
+              "y": -2859.3520131107366,
+              "front": true
+            },
+            "earthCenter": {
+              "x": -1276.0440038396794,
+              "y": -501.5606164027848,
+              "front": true
+            }
+          },
+          {
+            "ms": 2300,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 1,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 363.9390865388593,
+            "sunCenter": {
+              "x": 220.51758929096383,
+              "y": 447.838685269356,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 114.71812202946451,
+              "y": 655.5699392181483,
+              "front": true
+            }
+          },
+          {
+            "ms": 3100,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 1,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 375.38585342528677,
+            "sunCenter": {
+              "x": 257.3620154530153,
+              "y": 416.48059934687564,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 131.0807891907476,
+              "y": 607.0974455507379,
+              "front": true
+            }
+          },
+          {
+            "ms": 3550,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 0.4014992857466049,
+            "sunOnScreen": true,
+            "earthHidden": 1,
+            "earthOnScreen": true,
+            "horizonY": 375.5346380496778,
+            "sunCenter": {
+              "x": 254.92729032131513,
+              "y": 379.1644697727427,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 121.46934605312714,
+              "y": 562.2361534912828,
+              "front": true
+            }
+          },
+          {
+            "ms": 4800,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0.4033911075691029,
+            "earthOnScreen": true,
+            "horizonY": 404.9368414429928,
+            "sunCenter": {
+              "x": 244.94660830652745,
+              "y": 240.6318054124449,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 86.40117535360696,
+              "y": 405.53439904409674,
+              "front": true
+            }
+          },
+          {
+            "ms": 4900,
+            "labels": [],
+            "stack": true,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0.23785166941627334,
+            "earthOnScreen": true,
+            "horizonY": 410.3732758397685,
+            "sunCenter": {
+              "x": 244.73828430293784,
+              "y": 236.70341800373922,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 85.85889297955796,
+              "y": 401.6937979222434,
+              "front": true
+            }
+          },
+          {
+            "ms": 8000,
+            "labels": [
+              "지구",
+              "달",
+              "목성",
+              "토성",
+              "금성",
+              "수성"
+            ],
+            "stack": true,
+            "sunHidden": 0,
+            "sunOnScreen": true,
+            "earthHidden": 0,
+            "earthOnScreen": true,
+            "horizonY": 397.90233954912065,
+            "sunCenter": {
+              "x": 241.8,
+              "y": 169.45221166170631,
+              "front": true
+            },
+            "earthCenter": {
+              "x": 77.08089441681545,
+              "y": 336.67964061170557,
+              "front": true
+            }
+          }
+        ]
+      }
+    ],
+    "B02": [
+      {
+        "width": 1280,
+        "height": 720,
+        "ms": 0,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.006338312319325506,
+            "foreground": 0.6400027318844266,
+            "ratio": 12.247486718691388
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 27040,
+            "backgroundP95": 0.015627360984927605,
+            "foreground": 0.9386960170049576,
+            "ratio": 15.065302065582491
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.009029728399789607,
+            "foreground": 0.6495171132692112,
+            "ratio": 11.850251258681118
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.005846774303463412,
+            "foreground": 0.576871874082926,
+            "ratio": 11.224853752100229
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "ms": 3300,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.002376371287686466,
+            "foreground": 0.6400027318844266,
+            "ratio": 13.173931582515802
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 27040,
+            "backgroundP95": 0.004365332245725466,
+            "foreground": 0.7342377373599629,
+            "ratio": 14.425327777181467
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.00290290004786227,
+            "foreground": 0.6495171132692112,
+            "ratio": 13.222661000367554
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.002414423578023359,
+            "foreground": 0.576871874082926,
+            "ratio": 11.959911629091437
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "ms": 4650,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.0023498937413208762,
+            "foreground": 0.6400027318844266,
+            "ratio": 13.180594697937138
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 27040,
+            "backgroundP95": 0.003582402476028868,
+            "foreground": 0.7342377373599629,
+            "ratio": 14.636106279684023
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.0026858175492281413,
+            "foreground": 0.6495171132692112,
+            "ratio": 13.277142612726891
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0026315060766574873,
+            "foreground": 0.576871874082926,
+            "ratio": 11.91058209829471
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "ms": 8000,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.002440901124388949,
+            "foreground": 0.6400027318844266,
+            "ratio": 13.15772073114746
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 27040,
+            "backgroundP95": 0.004668275541709961,
+            "foreground": 0.7342377373599629,
+            "ratio": 14.345390074753999
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.003614915843748508,
+            "foreground": 0.6495171132692112,
+            "ratio": 13.047061666716667
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.008034353726058405,
+            "foreground": 0.576871874082926,
+            "ratio": 10.80173783000964
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 664,
+        "ms": 0,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.04668311169513719,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.136745185241399
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.023683316553917116,
+            "foreground": 0.9386960170049576,
+            "ratio": 13.418180169475516
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.012713635458235836,
+            "foreground": 0.6495171132692112,
+            "ratio": 11.154147071174894
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.00351978223768742,
+            "foreground": 0.576871874082926,
+            "ratio": 11.712900312241873
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 664,
+        "ms": 3550,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.032718667682159155,
+            "foreground": 0.6400027318844266,
+            "ratio": 8.341560027728143
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.028993985037605995,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.92781585821525
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.014844254277861743,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.787649901435152
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0037688218111572524,
+            "foreground": 0.576871874082926,
+            "ratio": 11.658649993942168
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 664,
+        "ms": 4800,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.04097361229300605,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.584646959626921
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.028763843598619516,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.956824115344572
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.016854919786858866,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.463210718064607
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 664,
+        "ms": 8000,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.04303719380521705,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.416418140566647
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.02515355829247745,
+            "foreground": 0.7342377373599629,
+            "ratio": 10.435137805556996
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.016623408836141787,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.499569528026582
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "ms": 0,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.03133475290404456,
+            "foreground": 0.6400027318844266,
+            "ratio": 8.483492077469808
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.01731569026909384,
+            "foreground": 0.9386960170049576,
+            "ratio": 14.687452703116534
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.00998070471885136,
+            "foreground": 0.6495171132692112,
+            "ratio": 11.662369032642587
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.00351978223768742,
+            "foreground": 0.576871874082926,
+            "ratio": 11.712900312241873
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "ms": 3550,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.046610980188852964,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.1420736083582295
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.029093420506626756,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.915334705928622
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.013423425501624928,
+            "foreground": 0.6495171132692112,
+            "ratio": 11.029317759749345
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.00351978223768742,
+            "foreground": 0.576871874082926,
+            "ratio": 11.712900312241873
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "ms": 4800,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.04562541532363568,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.215683503691711
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.02940116897267485,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.87690417542657
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.019877570716653126,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.01061007266103
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.003833351647859735,
+            "foreground": 0.576871874082926,
+            "ratio": 11.644674813923622
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "ms": 8000,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.03977493610461273,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.685917270722218
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 11336,
+            "backgroundP95": 0.02752380541222276,
+            "foreground": 0.7342377373599629,
+            "ratio": 10.1160892862506
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.018684529457543685,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.184493055333622
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "ms": 0,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.04626175103222319,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.167984422529892
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10914,
+            "backgroundP95": 0.022767252217237025,
+            "foreground": 0.9386960170049576,
+            "ratio": 13.587101159919248
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.012081471590299214,
+            "foreground": 0.6495171132692112,
+            "ratio": 11.267727638378293
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.00351978223768742,
+            "foreground": 0.576871874082926,
+            "ratio": 11.712900312241873
+          }
+        ]
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "ms": 3550,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.035817587172962836,
+            "foreground": 0.6400027318844266,
+            "ratio": 8.040341783249467
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10914,
+            "backgroundP95": 0.028916980042911336,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.937503144868588
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.014426145509140384,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.857658916906152
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "ms": 4800,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.03853568295378843,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.79349872123962
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10914,
+            "backgroundP95": 0.035725715078586906,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.148220421853962
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.0166923507690769,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.488715800276678
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 360,
+        "height": 640,
+        "ms": 8000,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.040754017462474805,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.602999307107597
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10914,
+            "backgroundP95": 0.027689200409087924,
+            "foreground": 0.7342377373599629,
+            "ratio": 10.094552823692394
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10050,
+            "backgroundP95": 0.016854919786858866,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.463210718064607
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "ms": 0,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.04626175103222319,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.167984422529892
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10863,
+            "backgroundP95": 0.022691127261524374,
+            "foreground": 0.9386960170049576,
+            "ratio": 13.601330096971509
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.010769850509546848,
+            "foreground": 0.6495171132692112,
+            "ratio": 11.510923713056004
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.00351978223768742,
+            "foreground": 0.576871874082926,
+            "ratio": 11.712900312241873
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "ms": 3550,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.03974588093657518,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.688405581221743
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10863,
+            "backgroundP95": 0.027465042991019917,
+            "foreground": 0.7342377373599629,
+            "ratio": 10.123763017221526
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.01617707687778885,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.57038397995472
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.004126237150745624,
+            "foreground": 0.576871874082926,
+            "ratio": 11.581663664094012
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "ms": 4800,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.03842890767691146,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.80290913923145
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10863,
+            "backgroundP95": 0.03165706203178078,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.604040579548883
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.01588562442001373,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.617143260415432
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "ms": 8000,
+        "lines": [
+          {
+            "selector": ".intro-brand-en",
+            "pixels": 1860,
+            "backgroundP95": 0.039330312721530064,
+            "foreground": 0.6400027318844266,
+            "ratio": 7.724172353850102
+          },
+          {
+            "selector": ".intro-title",
+            "pixels": 10863,
+            "backgroundP95": 0.02847960216238331,
+            "foreground": 0.7342377373599629,
+            "ratio": 9.992886250076612
+          },
+          {
+            "selector": ".intro-purpose",
+            "pixels": 10025,
+            "backgroundP95": 0.0166923507690769,
+            "foreground": 0.6495171132692112,
+            "ratio": 10.488715800276678
+          },
+          {
+            "selector": "#introStatus",
+            "pixels": 3740,
+            "backgroundP95": 0.0038639554172183403,
+            "foreground": 0.576871874082926,
+            "ratio": 11.638058683721136
+          }
+        ]
+      }
+    ],
+    "B03": [
+      {
+        "width": 1280,
+        "height": 720,
+        "meanAbsoluteChannelDelta": 0.7818919994212963
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "meanAbsoluteChannelDelta": 1.563344067727954
+      }
+    ],
+    "B04": {
+      "evidence": [
+        {
+          "targetMs": 2300,
+          "commonMs": 2349.9,
+          "quality": "full",
+          "sunHidden": 1,
+          "earthHidden": 1,
+          "frames": 55
+        },
+        {
+          "targetMs": 3300,
+          "commonMs": 3366.5,
+          "quality": "full",
+          "sunHidden": 0.7883755980804845,
+          "earthHidden": 1,
+          "frames": 93
+        },
+        {
+          "targetMs": 4900,
+          "commonMs": 4916.4,
+          "quality": "economy",
+          "sunHidden": 0,
+          "earthHidden": 0.23813053740341084,
+          "frames": 117
+        },
+        {
+          "targetMs": 8000,
+          "commonMs": 8000,
+          "quality": "economy",
+          "sunHidden": 0,
+          "earthHidden": 0,
+          "frames": 205
+        }
+      ],
+      "idle": [
+        206,
+        242
+      ],
+      "pilotMs": 1200,
+      "touch": true
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

@@ -1,0 +1,1031 @@
+{
+  "candidateHTMLSHA256": "b754655e15e4ec6fb6757b43609cb25a60ad891a1ed70c6ab297467b623ce528",
+  "browser": "158.0.8127.0",
+  "runs": [
+    {
+      "url": "http://127.0.0.1:4324",
+      "timestamp": "2026-12-08T16:48:51.401Z",
+      "cases": [
+        "A01",
+        "A04",
+        "A05",
+        "A08",
+        "A12",
+        "A14",
+        "A18"
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:4325",
+      "timestamp": "2026-12-08T16:50:02.571Z",
+      "cases": [
+        "A02",
+        "A03",
+        "A06",
+        "A07",
+        "A09",
+        "A10",
+        "A11",
+        "A13",
+        "A15",
+        "A16",
+        "A17"
+      ]
+    }
+  ],
+  "results": {
+    "A01": {
+      "duration": 8000,
+      "events": {
+        "first-visible": 299.5,
+        "boot-ready": 831.1999999992549
+      },
+      "visibleIdleFrames": [
+        293,
+        356
+      ],
+      "frameBytes": [
+        126632,
+        116895,
+        116351,
+        126080,
+        126118,
+        132748
+      ],
+      "autoAudio": false,
+      "labelsFaded": true
+    },
+    "A02": [
+      {
+        "delay": 800,
+        "before": 1166.58,
+        "atReady": 1283.1799999999998
+      },
+      {
+        "delay": 5000,
+        "before": 2045.328,
+        "atReady": 2112.028
+      },
+      {
+        "decorationFailureBeforeGameReady": true
+      }
+    ],
+    "A03": [
+      {
+        "route": "pilot",
+        "clicked": 1716.5780000000002,
+        "held": 1716.5780000000002,
+        "events": {
+          "first-visible": 170.69999999925494,
+          "boot-ready": 405.3999999985099,
+          "entry-accepted": 2015.699999999255,
+          "destination-ready": 2036.7999999970198,
+          "interactive": 3234.099999997765
+        }
+      },
+      {
+        "route": "survey",
+        "clicked": 1866.5,
+        "held": 1866.5,
+        "events": {
+          "first-visible": 138.80000000074506,
+          "boot-ready": 381.4000000022352,
+          "entry-accepted": 2044.800000000745,
+          "destination-ready": 2366.5,
+          "interactive": 3051.5
+        }
+      }
+    ],
+    "A04": {
+      "branchMs": 1200,
+      "clock": {
+        "first-visible": 150.59999999776483,
+        "boot-ready": 408,
+        "entry-accepted": 8477.599999997765,
+        "destination-ready": 8511.099999997765,
+        "interactive": 9689.79999999702
+      },
+      "elapsed": 1212.199999999255,
+      "frameGapsMs": [
+        16.700000000000728,
+        33.29999999999927,
+        33.30000000000109,
+        33.399999999999636,
+        33.29999999999927,
+        33.30000000000109,
+        16.69999999999891,
+        16.600000000000364,
+        266.7000000000007,
+        16.69999999999891,
+        16.600000000000364,
+        83.39999999999964,
+        16.600000000000364,
+        16.700000000000728,
+        16.600000000000364,
+        16.69999999999891,
+        16.700000000000728,
+        16.69999999999891,
+        16.600000000000364,
+        16.700000000000728,
+        16.600000000000364,
+        16.69999999999891,
+        16.700000000000728,
+        16.69999999999891,
+        16.700000000000728,
+        16.600000000000364,
+        16.69999999999891,
+        16.600000000000364,
+        16.600000000000364,
+        16.799999999999272,
+        66.60000000000036,
+        16.700000000000728,
+        16.69999999999891,
+        16.600000000000364,
+        16.700000000000728,
+        16.600000000000364,
+        16.69999999999891,
+        16.700000000000728,
+        16.69999999999891,
+        16.600000000000364,
+        16.700000000000728,
+        16.600000000000364,
+        16.799999999999272,
+        16.600000000000364,
+        16.69999999999891,
+        16.600000000000364,
+        16.700000000000728,
+        16.600000000000364,
+        16.69999999999891,
+        16.700000000000728,
+        16.69999999999891,
+        16.600000000000364
+      ],
+      "targetAt60HzMs": 1233.3333333333333,
+      "meets60HzWallClockTarget": true,
+      "device": "Chromium with software WebGL"
+    },
+    "A05": [
+      {
+        "width": 640,
+        "height": 360,
+        "dpr": 1,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936802,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180.00000000000009
+          },
+          "diameter": 229.37982967936796,
+          "fov": 50,
+          "anchor": {
+            "x": 320.00000000000006,
+            "y": 180.00000000000009
+          },
+          "quality": "economy",
+          "stage": "economy",
+          "spinAngle": 0.8569230127812373,
+          "stack": false,
+          "sunriseAt": 3.25,
+          "sunrise": true,
+          "titleLight": false,
+          "sunHidden": 0,
+          "sunOcclusion": 0,
+          "sunDiscGain": 1,
+          "sunOnScreen": false,
+          "earthHidden": 0,
+          "earthOnScreen": true,
+          "horizonY": 65.31008516031608,
+          "sunCenter": {
+            "x": 171.88283561508015,
+            "y": -23.992440006760688,
+            "front": true
+          },
+          "earthCenter": {
+            "x": 97.22244777707452,
+            "y": 94.10743250086497,
+            "front": true
+          },
+          "labels": [
+            {
+              "id": "earth",
+              "label": "지구",
+              "x": 122.5079930734555,
+              "y": 88.10743250086497,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "moon",
+              "label": "달",
+              "x": 210.84326354169792,
+              "y": 86.84326354169795,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "jupiter",
+              "label": "목성",
+              "x": 301.7709555028475,
+              "y": -55.298270096847745,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "saturn",
+              "label": "토성",
+              "x": 38.426285214069125,
+              "y": -79.45522114075595,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "mars",
+              "label": "화성",
+              "x": 372.09802114655054,
+              "y": -40.822644758013325,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "venus",
+              "label": "금성",
+              "x": 157.71286014259965,
+              "y": -1.7893682803776247,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "mercury",
+              "label": "수성",
+              "x": 225.10303189287336,
+              "y": -14.543562731219234,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "uranus",
+              "label": "천왕성",
+              "x": 122.8010334152282,
+              "y": -75.80971984070051,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "neptune",
+              "label": "해왕성",
+              "x": -66.34113580415658,
+              "y": -91.47971213260568,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            }
+          ],
+          "elapsedMs": 8183.012,
+          "commonMs": 8000,
+          "skipped": false
+        },
+        "error": {
+          "center": 8.526512829121202e-14,
+          "diameter": 5.684341886080802e-14,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 48185,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            41564,
+            41564
+          ],
+          "radius": 123.86510802685874
+        }
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "dpr": 2,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385584,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.91039793855845,
+          "fov": 50,
+          "anchor": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "quality": "economy",
+          "stage": "economy",
+          "spinAngle": 0.6282954923718322,
+          "stack": true,
+          "sunriseAt": 3.3,
+          "sunrise": true,
+          "titleLight": false,
+          "sunHidden": 0,
+          "sunOcclusion": 0,
+          "sunDiscGain": 1,
+          "sunOnScreen": false,
+          "earthHidden": 0,
+          "earthOnScreen": false,
+          "horizonY": 103.04480103072068,
+          "sunCenter": {
+            "x": 278.85580928055725,
+            "y": -198.2301061901049,
+            "front": true
+          },
+          "earthCenter": {
+            "x": 52.394264028340736,
+            "y": -115.91615575121031,
+            "front": true
+          },
+          "labels": [
+            {
+              "id": "earth",
+              "label": "지구",
+              "x": 90.02183496869775,
+              "y": -121.91615575121031,
+              "place": "side",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "moon",
+              "label": "달",
+              "x": 230.40000000000018,
+              "y": 123.04480103072068,
+              "place": "bare",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "jupiter",
+              "label": "목성",
+              "x": 298,
+              "y": -131.5631303526598,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "saturn",
+              "label": "토성",
+              "x": 211.5195201020995,
+              "y": -359.07014794513196,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "mars",
+              "label": "화성",
+              "x": 298,
+              "y": -76.29987120560045,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "venus",
+              "label": "금성",
+              "x": 210.2704952922059,
+              "y": -170.04543844466664,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "mercury",
+              "label": "수성",
+              "x": 298,
+              "y": -114.61533527714559,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "uranus",
+              "label": "천왕성",
+              "x": 228.96328103859622,
+              "y": -357.0434549724363,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            },
+            {
+              "id": "neptune",
+              "label": "해왕성",
+              "x": 203.00405131027932,
+              "y": -390.566210746039,
+              "place": "under",
+              "visible": false,
+              "alpha": 0,
+              "opacity": 0
+            }
+          ],
+          "elapsedMs": 8166.3,
+          "commonMs": 8000,
+          "skipped": false
+        },
+        "error": {
+          "center": 0,
+          "diameter": 5.684341886080802e-14,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 109182,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            98248,
+            98248
+          ],
+          "radius": 195.43161488682154
+        }
+      }
+    ],
+    "A06": {
+      "target": "달",
+      "records": 0,
+      "focus": "exploration-open"
+    },
+    "A07": [
+      {
+        "cancel": false,
+        "events": {
+          "first-visible": 160.40000000223517,
+          "boot-ready": 479.70000000298023,
+          "entry-accepted": 633.9000000022352,
+          "destination-ready": 4526.900000002235,
+          "interactive": 4537.10000000149
+        }
+      },
+      {
+        "cancel": true,
+        "events": {
+          "first-visible": 240.19999999925494,
+          "boot-ready": 498.8999999985099,
+          "entry-accepted": 2414.2999999970198,
+          "destination-ready": 10877.099999997765,
+          "interactive": 11034.5
+        }
+      }
+    ],
+    "A08": [
+      {
+        "problem": "import",
+        "attempts": 3,
+        "history": [
+          {
+            "url": "http://127.0.0.1:4324/assets/mount-BPafKJVX.js",
+            "allowed": false
+          },
+          {
+            "url": "http://127.0.0.1:4324/assets/mount-BPafKJVX.js",
+            "allowed": false
+          },
+          {
+            "url": "http://127.0.0.1:4324/assets/mount-BPafKJVX.js?retry=1",
+            "allowed": true
+          }
+        ],
+        "records": 0
+      },
+      {
+        "problem": "mount",
+        "attempts": 1,
+        "history": [
+          {
+            "url": "http://127.0.0.1:4324/assets/mount-BPafKJVX.js",
+            "allowed": false
+          }
+        ],
+        "records": 0
+      },
+      {
+        "problem": "static",
+        "attempts": 0,
+        "history": [],
+        "records": 0
+      }
+    ],
+    "A09": {
+      "selections": 1,
+      "publications": 1,
+      "input": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 0
+      }
+    },
+    "A10": {
+      "abandonRetainsFirstVisit": true,
+      "seenAfterEntry": true,
+      "returnMoonRotates": true,
+      "corruptAndDenied": true
+    },
+    "A11": {
+      "modeBefore": true,
+      "draws": 0,
+      "midplay": true,
+      "surveyFirstView": true
+    },
+    "A12": [
+      {
+        "enabled": false,
+        "volume": 30,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "enabled": true,
+        "volume": 0,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 1
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": false,
+        "dest": "#intro-exploration",
+        "cues": 1
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": true,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "introToggle": true,
+        "contextCount": 1,
+        "startup": 1
+      }
+    ],
+    "A13": [
+      {
+        "width": 320,
+        "height": 568,
+        "scale": 1,
+        "widths": [
+          320,
+          320,
+          320
+        ],
+        "boxes": [
+          [
+            19.1875,
+            292.9543762207031,
+            300.8125,
+            395.5950012207031
+          ],
+          [
+            19.1875,
+            406.4700012207031,
+            300.8125,
+            509.1106262207031
+          ],
+          [
+            19.1875,
+            528.4385986328125,
+            231.96875,
+            550.0479736328125
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "scale": 2,
+        "widths": [
+          320,
+          320,
+          320
+        ],
+        "boxes": [
+          [
+            19.1875,
+            362.5625,
+            300.8125,
+            556.0625
+          ],
+          [
+            19.1875,
+            577.8125,
+            300.8125,
+            771.3125
+          ],
+          [
+            19.1875,
+            811.3125,
+            300.8125,
+            897.6875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scale": 1,
+        "widths": [
+          390,
+          390,
+          390
+        ],
+        "boxes": [
+          [
+            23.390625,
+            568.6878051757812,
+            366.609375,
+            671.3284301757812
+          ],
+          [
+            23.390625,
+            682.2034301757812,
+            366.609375,
+            784.8440551757812
+          ],
+          [
+            23.390625,
+            804.4385986328125,
+            236.171875,
+            826.0479736328125
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scale": 2,
+        "widths": [
+          390,
+          390,
+          390
+        ],
+        "boxes": [
+          [
+            23.390625,
+            430.3125,
+            366.609375,
+            551.09375
+          ],
+          [
+            23.390625,
+            572.84375,
+            366.609375,
+            693.625
+          ],
+          [
+            23.390625,
+            733.625,
+            366.609375,
+            820
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "scale": 1,
+        "widths": [
+          844,
+          844,
+          844
+        ],
+        "boxes": [
+          [
+            37.96875,
+            167.06375122070312,
+            405.96875,
+            237.70437622070312
+          ],
+          [
+            37.96875,
+            244.89187622070312,
+            405.96875,
+            337.2825012207031
+          ],
+          [
+            37.96875,
+            347.0011291503906,
+            250.75,
+            368.6105041503906
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "scale": 2,
+        "widths": [
+          844,
+          844,
+          844
+        ],
+        "boxes": [
+          [
+            37.96875,
+            311.484375,
+            417.765625,
+            429.046875
+          ],
+          [
+            37.96875,
+            443.4375,
+            417.765625,
+            561
+          ],
+          [
+            37.96875,
+            581.796875,
+            417.765625,
+            668.171875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scale": 1,
+        "widths": [
+          1280,
+          1280,
+          1280
+        ],
+        "boxes": [
+          [
+            71.671875,
+            338.0142822265625,
+            439.671875,
+            418.9049072265625
+          ],
+          [
+            71.671875,
+            429.7799072265625,
+            439.671875,
+            532.4205322265625
+          ],
+          [
+            71.671875,
+            553.712158203125,
+            284.453125,
+            575.321533203125
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scale": 2,
+        "widths": [
+          1280,
+          1280,
+          1280
+        ],
+        "boxes": [
+          [
+            71.671875,
+            376.609375,
+            532.46875,
+            514.671875
+          ],
+          [
+            71.671875,
+            536.421875,
+            532.46875,
+            696.234375
+          ],
+          [
+            71.671875,
+            736.234375,
+            497.4375,
+            779.421875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      }
+    ],
+    "A14": {
+      "rotation": [
+        640,
+        360,
+        360,
+        640
+      ],
+      "publication": 1,
+      "emulatedHiddenMs": 10000,
+      "commonBefore": 5816.338,
+      "after": 5816.338
+    },
+    "A15": {
+      "captures": [
+        "?capture",
+        "?t=12"
+      ],
+      "disabled": true
+    },
+    "A16": [
+      "texture+poster",
+      "shader",
+      "renderer"
+    ],
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 275270,
+      "notePreserved": true
+    },
+    "A18": {
+      "visibleSamples": [
+        304,
+        364
+      ],
+      "hiddenSamples": [
+        364,
+        364
+      ],
+      "resumed": 365,
+      "assets": [
+        {
+          "file": "/assets/intro/poster-l.jpg",
+          "transfer": 72068,
+          "body": 71768
+        },
+        {
+          "file": "/assets/system/tex/sun.webp",
+          "transfer": 283792,
+          "body": 283492
+        },
+        {
+          "file": "/assets/system/tex/venus_atmo.webp",
+          "transfer": 16268,
+          "body": 15968
+        },
+        {
+          "file": "/assets/system/tex/mercury.webp",
+          "transfer": 120584,
+          "body": 120284
+        },
+        {
+          "file": "/assets/system/tex/earth_night.webp",
+          "transfer": 87254,
+          "body": 86954
+        },
+        {
+          "file": "/assets/system/tex/earth_day.webp",
+          "transfer": 177026,
+          "body": 176726
+        },
+        {
+          "file": "/assets/system/tex/earth_clouds.webp",
+          "transfer": 595356,
+          "body": 595056
+        },
+        {
+          "file": "/assets/system/tex/moon.webp",
+          "transfer": 654726,
+          "body": 654426
+        },
+        {
+          "file": "/assets/system/tex/mars.webp",
+          "transfer": 289212,
+          "body": 288912
+        },
+        {
+          "file": "/assets/system/tex/jupiter.webp",
+          "transfer": 152558,
+          "body": 152258
+        },
+        {
+          "file": "/assets/system/tex/uranus.webp",
+          "transfer": 3406,
+          "body": 3106
+        },
+        {
+          "file": "/assets/system/tex/saturn_ring.webp",
+          "transfer": 6454,
+          "body": 6154
+        },
+        {
+          "file": "/assets/system/tex/neptune.webp",
+          "transfer": 6748,
+          "body": 6448
+        },
+        {
+          "file": "/assets/system/tex/io.webp",
+          "transfer": 78638,
+          "body": 78338
+        },
+        {
+          "file": "/assets/system/tex/saturn.webp",
+          "transfer": 39088,
+          "body": 38788
+        },
+        {
+          "file": "/assets/system/tex/ganymede.webp",
+          "transfer": 107192,
+          "body": 106892
+        },
+        {
+          "file": "/assets/system/tex/callisto.webp",
+          "transfer": 141384,
+          "body": 141084
+        },
+        {
+          "file": "/assets/system/tex/enceladus.webp",
+          "transfer": 181322,
+          "body": 181022
+        },
+        {
+          "file": "/assets/system/tex/europa.webp",
+          "transfer": 103598,
+          "body": 103298
+        }
+      ]
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

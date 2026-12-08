@@ -64,6 +64,38 @@ test('settings validate strictly and muted/capture boot never creates a context'
   }
 });
 
+test('intro B has one route-specific rising cue on the shared audio graph', async () => {
+  for (const [route, rise] of [['pilot', 1.15], ['survey', .70]]) {
+    const f = fixture({ loadSettings: () => null });
+    assert.equal(f.audio.playIntroCue(route), false);
+    assert.equal(f.audio.introCueRemaining(), 0);
+    assert.equal(f.creates, 0);
+    f.audio.setEnabled(true);
+    assert.equal(await f.audio.unlockFromGesture(), true);
+    assert.equal(f.audio.playIntroCue('invalid'), false);
+    assert.equal(f.audio.playIntroCue(route), true);
+    assert.equal(f.audio.getState().cueCounts.startup, 1);
+    assert.equal(f.audio.getState().activeVoices, 1);
+    assert.equal(f.creates, 1);
+    assert.ok(Math.abs(f.audio.introCueRemaining() - (rise + .45) * 1000) < 1e-9);
+    const notes = f.context.sources.filter(source => source.kind === 'oscillator');
+    assert.equal(notes.length, 6);
+    assert.equal(notes[0].frequency.events[0].value, 329.628);
+    assert.ok(Math.abs(notes[0].startAt - (rise - .12)) < 1e-9);
+    assert.equal(notes[1].frequency.events[0].value, 493.883);
+    assert.ok(Math.abs(notes[1].startAt - (rise - .03)) < 1e-9);
+    f.context.advance(.2);
+    assert.ok(Math.abs(f.audio.introCueRemaining() - (rise + .25) * 1000) < 1e-9);
+    f.audio.setEnabled(false);
+    assert.equal(f.audio.introCueRemaining(), 0);
+    assert.equal(f.audio.playIntroCue(route), false);
+    f.context.advance(.1);
+    assert.equal(f.audio.getState().activeVoices, 0);
+    assert.equal(f.audio.getState().cueCounts.startup, 1);
+    f.audio.dispose();
+  }
+});
+
 test('volume zero preserves enabled intent and explicit enabling restores only a zero volume', async () => {
   const saved = [];
   const { audio, context } = fixture({ saveSettings: value => saved.push(value) });

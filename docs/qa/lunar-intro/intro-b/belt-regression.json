@@ -1,0 +1,21 @@
+{
+  "url": "http://127.0.0.1:4285/",
+  "results": {
+    "flightKeys": true,
+    "marsEntry": true,
+    "mapMission": true,
+    "gaps": true,
+    "vesta": true,
+    "trojans": true,
+    "dart": true,
+    "rulebookSearch": true,
+    "mobile": {
+      "scroll": 320,
+      "viewport": 320
+    },
+    "reloadPersistence": true
+  },
+  "errors": [],
+  "http": [],
+  "passed": true
+}

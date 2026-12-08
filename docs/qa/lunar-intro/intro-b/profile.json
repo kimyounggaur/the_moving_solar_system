@@ -1,0 +1,973 @@
+{
+  "url": "http://127.0.0.1:4293",
+  "browser": "158.0.8127.0",
+  "environment": "Chromium with software WebGL. Mobile uses browser emulation.",
+  "baseline": false,
+  "repeats": 1,
+  "runs": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "cache": "cold",
+      "repeat": 1,
+      "dpr": 1,
+      "renderer": "WebKit WebGL",
+      "readySeen": 2028.3999999985099,
+      "beforeClick": 10617.599999997765,
+      "destinationSeen": 12388.699999999255,
+      "events": {
+        "first-visible": 399.3999999985099,
+        "boot-ready": 1563.5,
+        "entry-accepted": 10801.39999999851,
+        "destination-ready": 10835.699999999255,
+        "interactive": 12012.300000000745
+      },
+      "drawCountAtRest": 83,
+      "qualityAtRest": "economy",
+      "decorationFailed": false,
+      "phaseAtRest": "idle",
+      "drawCountAfterIdle": 134,
+      "qualityAfterIdle": "economy",
+      "phaseAfterIdle": "idle",
+      "p95Ms": 266.7,
+      "p95AfterWarmupMs": 266.7,
+      "frameIntervalsMs": [
+        16.7,
+        16.7,
+        1049.9,
+        66.7,
+        299.9,
+        16.8,
+        16.6,
+        16.7,
+        16.6,
+        83.4,
+        33.3,
+        266.7,
+        33.2,
+        33.5,
+        16.6,
+        16.7,
+        33.3,
+        16.7,
+        33.3,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        33.4,
+        66.7,
+        216.6,
+        316.7,
+        16.6,
+        83.3,
+        100.1,
+        116.6,
+        166.6,
+        433.4,
+        16.6,
+        33.4,
+        50,
+        199.9,
+        100.1,
+        283.3,
+        33.3,
+        16.7,
+        166.6,
+        83.4,
+        99.9,
+        350.1,
+        66.6,
+        16.7,
+        100,
+        83.4,
+        249.9,
+        266.7,
+        16.7,
+        99.9,
+        83.3,
+        133.4,
+        150,
+        183.3,
+        183.3,
+        16.7,
+        16.7,
+        49.9,
+        66.7,
+        50,
+        33.4,
+        33.2,
+        66.7,
+        33.4,
+        183.3,
+        33.4,
+        66.6,
+        33.4,
+        50,
+        33.3,
+        133.2,
+        16.7,
+        66.7,
+        66.7,
+        33.3,
+        50,
+        33.3,
+        100,
+        50,
+        33.4,
+        83.3,
+        33.3,
+        16.7,
+        16.7,
+        66.6,
+        16.7,
+        33.3,
+        33.4,
+        49.9,
+        50,
+        33.4,
+        66.6,
+        16.8,
+        33.2,
+        33.3,
+        33.4,
+        66.7,
+        33.4,
+        49.9,
+        33.3,
+        16.7,
+        33.3,
+        50,
+        33.4,
+        66.6,
+        33.3,
+        50,
+        33.4,
+        49.9,
+        33.4,
+        50,
+        50,
+        33.4,
+        50,
+        33.3,
+        49.9,
+        33.4,
+        50,
+        33.3,
+        33.3,
+        50,
+        50.1,
+        33.3,
+        50,
+        50,
+        50,
+        16.7,
+        16.6,
+        66.6,
+        16.7,
+        50.1,
+        83.2
+      ],
+      "resources": [
+        {
+          "name": "/assets/intro/poster-l.jpg",
+          "transferBytes": 72068,
+          "encodedBytes": 71768
+        },
+        {
+          "name": "/assets/system/tex/sun.webp",
+          "transferBytes": 283792,
+          "encodedBytes": 283492
+        },
+        {
+          "name": "/assets/system/tex/mercury.webp",
+          "transferBytes": 120584,
+          "encodedBytes": 120284
+        },
+        {
+          "name": "/assets/system/tex/earth_day.webp",
+          "transferBytes": 177026,
+          "encodedBytes": 176726
+        },
+        {
+          "name": "/assets/system/tex/venus_atmo.webp",
+          "transferBytes": 16268,
+          "encodedBytes": 15968
+        },
+        {
+          "name": "/assets/system/tex/earth_night.webp",
+          "transferBytes": 87254,
+          "encodedBytes": 86954
+        },
+        {
+          "name": "/assets/system/tex/earth_clouds.webp",
+          "transferBytes": 595356,
+          "encodedBytes": 595056
+        },
+        {
+          "name": "/assets/system/tex/jupiter.webp",
+          "transferBytes": 152558,
+          "encodedBytes": 152258
+        },
+        {
+          "name": "/assets/system/tex/moon.webp",
+          "transferBytes": 654726,
+          "encodedBytes": 654426
+        },
+        {
+          "name": "/assets/system/tex/mars.webp",
+          "transferBytes": 289212,
+          "encodedBytes": 288912
+        },
+        {
+          "name": "/assets/system/tex/saturn.webp",
+          "transferBytes": 39088,
+          "encodedBytes": 38788
+        },
+        {
+          "name": "/assets/system/tex/saturn_ring.webp",
+          "transferBytes": 6454,
+          "encodedBytes": 6154
+        },
+        {
+          "name": "/assets/system/tex/uranus.webp",
+          "transferBytes": 3406,
+          "encodedBytes": 3106
+        },
+        {
+          "name": "/assets/system/tex/neptune.webp",
+          "transferBytes": 6748,
+          "encodedBytes": 6448
+        },
+        {
+          "name": "/assets/system/tex/io.webp",
+          "transferBytes": 78638,
+          "encodedBytes": 78338
+        },
+        {
+          "name": "/assets/system/tex/ganymede.webp",
+          "transferBytes": 107192,
+          "encodedBytes": 106892
+        },
+        {
+          "name": "/assets/system/tex/callisto.webp",
+          "transferBytes": 141384,
+          "encodedBytes": 141084
+        },
+        {
+          "name": "/assets/system/tex/enceladus.webp",
+          "transferBytes": 181322,
+          "encodedBytes": 181022
+        },
+        {
+          "name": "/assets/system/tex/europa.webp",
+          "transferBytes": 103598,
+          "encodedBytes": 103298
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "cache": "warm",
+      "repeat": 1,
+      "dpr": 1,
+      "renderer": "WebKit WebGL",
+      "readySeen": 4398.5,
+      "beforeClick": 6977.5,
+      "destinationSeen": 7545.699999999255,
+      "events": {
+        "first-visible": 3802.699999999255,
+        "boot-ready": 4287.39999999851,
+        "entry-accepted": 7035.39999999851,
+        "destination-ready": 7051.79999999702,
+        "interactive": 7238
+      },
+      "drawCountAtRest": 5,
+      "qualityAtRest": "full",
+      "decorationFailed": false,
+      "phaseAtRest": "idle",
+      "drawCountAfterIdle": 15,
+      "qualityAfterIdle": "full",
+      "phaseAfterIdle": "idle",
+      "p95Ms": 2083.3,
+      "p95AfterWarmupMs": 2083.3,
+      "frameIntervalsMs": [
+        450,
+        100,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        33.4,
+        16.7,
+        33.3,
+        16.7,
+        33.3,
+        16.6,
+        33.4,
+        266.6,
+        2083.3,
+        16.6,
+        16.7,
+        16.7
+      ],
+      "resources": [
+        {
+          "name": "/assets/intro/poster-l.jpg",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/sun.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/mercury.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/venus_atmo.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/earth_day.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/earth_night.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/earth_clouds.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/moon.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/mars.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/jupiter.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/saturn.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/saturn_ring.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/uranus.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/neptune.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/io.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/ganymede.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/callisto.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/enceladus.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/europa.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cache": "cold",
+      "repeat": 1,
+      "dpr": 2,
+      "renderer": "WebKit WebGL",
+      "readySeen": 635.2000000029802,
+      "beforeClick": 10329.5,
+      "destinationSeen": 12066.60000000149,
+      "events": {
+        "first-visible": 200.30000000074506,
+        "boot-ready": 539,
+        "entry-accepted": 10422.400000002235,
+        "destination-ready": 10469.60000000149,
+        "interactive": 11646.5
+      },
+      "drawCountAtRest": 137,
+      "qualityAtRest": "economy",
+      "decorationFailed": false,
+      "phaseAtRest": "idle",
+      "drawCountAfterIdle": 190,
+      "qualityAfterIdle": "economy",
+      "phaseAfterIdle": "idle",
+      "p95Ms": 116.7,
+      "p95AfterWarmupMs": 116.7,
+      "frameIntervalsMs": [
+        16.7,
+        283.3,
+        33.3,
+        16.7,
+        33.3,
+        16.7,
+        33.4,
+        16.6,
+        33.3,
+        16.7,
+        16.6,
+        33.3,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        1533.3,
+        33.4,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.8,
+        16.6,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        33.3,
+        50.1,
+        83.3,
+        66.7,
+        66.7,
+        49.9,
+        50,
+        116.7,
+        183.3,
+        16.7,
+        66.6,
+        133.4,
+        116.7,
+        249.9,
+        16.7,
+        16.7,
+        33.3,
+        16.6,
+        100,
+        116.7,
+        16.7,
+        33.3,
+        99.9,
+        16.8,
+        99.9,
+        133.4,
+        133.3,
+        183.3,
+        150,
+        66.7,
+        150,
+        33.4,
+        266.6,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        133.4,
+        50,
+        16.6,
+        33.4,
+        16.6,
+        16.7,
+        16.6,
+        16.8,
+        33.2,
+        16.7,
+        16.7,
+        83.3,
+        16.7,
+        16.7,
+        49.9,
+        33.4,
+        33.3,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.7,
+        49.9,
+        33.4,
+        49.9,
+        100,
+        16.7,
+        16.6,
+        116.7,
+        33.3,
+        50,
+        50,
+        33.4,
+        33.3,
+        33.4,
+        16.6,
+        33.3,
+        16.8,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        83.3,
+        16.7,
+        33.3,
+        50,
+        16.7,
+        33.3,
+        16.7,
+        16.6,
+        16.7,
+        50,
+        16.7,
+        33.4,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        83.4,
+        16.7,
+        16.6,
+        16.8,
+        33.2,
+        16.7,
+        33.3,
+        16.7,
+        16.7,
+        16.6,
+        33.4,
+        16.6,
+        66.7,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        50,
+        16.7,
+        100,
+        16.7,
+        16.6,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        16.7,
+        16.7,
+        33.3,
+        33.4,
+        50,
+        50
+      ],
+      "resources": [
+        {
+          "name": "/assets/intro/poster-p.jpg",
+          "transferBytes": 72810,
+          "encodedBytes": 72510
+        },
+        {
+          "name": "/assets/system/tex/sun.webp",
+          "transferBytes": 283792,
+          "encodedBytes": 283492
+        },
+        {
+          "name": "/assets/system/tex/mercury.webp",
+          "transferBytes": 120584,
+          "encodedBytes": 120284
+        },
+        {
+          "name": "/assets/system/tex/venus_atmo.webp",
+          "transferBytes": 16268,
+          "encodedBytes": 15968
+        },
+        {
+          "name": "/assets/system/tex/earth_day.webp",
+          "transferBytes": 177026,
+          "encodedBytes": 176726
+        },
+        {
+          "name": "/assets/system/tex/earth_night.webp",
+          "transferBytes": 87254,
+          "encodedBytes": 86954
+        },
+        {
+          "name": "/assets/system/tex/earth_clouds.webp",
+          "transferBytes": 595356,
+          "encodedBytes": 595056
+        },
+        {
+          "name": "/assets/system/tex/moon.webp",
+          "transferBytes": 654726,
+          "encodedBytes": 654426
+        },
+        {
+          "name": "/assets/system/tex/mars.webp",
+          "transferBytes": 289212,
+          "encodedBytes": 288912
+        },
+        {
+          "name": "/assets/system/tex/saturn.webp",
+          "transferBytes": 39088,
+          "encodedBytes": 38788
+        },
+        {
+          "name": "/assets/system/tex/saturn_ring.webp",
+          "transferBytes": 6454,
+          "encodedBytes": 6154
+        },
+        {
+          "name": "/assets/system/tex/jupiter.webp",
+          "transferBytes": 152558,
+          "encodedBytes": 152258
+        },
+        {
+          "name": "/assets/system/tex/uranus.webp",
+          "transferBytes": 3406,
+          "encodedBytes": 3106
+        },
+        {
+          "name": "/assets/system/tex/neptune.webp",
+          "transferBytes": 6748,
+          "encodedBytes": 6448
+        },
+        {
+          "name": "/assets/system/tex/io.webp",
+          "transferBytes": 78638,
+          "encodedBytes": 78338
+        },
+        {
+          "name": "/assets/system/tex/ganymede.webp",
+          "transferBytes": 107192,
+          "encodedBytes": 106892
+        },
+        {
+          "name": "/assets/system/tex/callisto.webp",
+          "transferBytes": 141384,
+          "encodedBytes": 141084
+        },
+        {
+          "name": "/assets/system/tex/enceladus.webp",
+          "transferBytes": 181322,
+          "encodedBytes": 181022
+        },
+        {
+          "name": "/assets/system/tex/europa.webp",
+          "transferBytes": 103598,
+          "encodedBytes": 103298
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cache": "warm",
+      "repeat": 1,
+      "dpr": 2,
+      "renderer": "WebKit WebGL",
+      "readySeen": 4227.800000000745,
+      "beforeClick": 6295.300000000745,
+      "destinationSeen": 6767.10000000149,
+      "events": {
+        "first-visible": 3547.10000000149,
+        "boot-ready": 4106.199999999255,
+        "entry-accepted": 6335.699999999255,
+        "destination-ready": 6351.199999999255,
+        "interactive": 6609.699999999255
+      },
+      "drawCountAtRest": 6,
+      "qualityAtRest": "full",
+      "decorationFailed": false,
+      "phaseAtRest": "idle",
+      "drawCountAfterIdle": 19,
+      "qualityAfterIdle": "full",
+      "phaseAfterIdle": "idle",
+      "p95Ms": 100,
+      "p95AfterWarmupMs": 100,
+      "frameIntervalsMs": [
+        100,
+        16.7,
+        16.7,
+        16.6,
+        16.6,
+        16.7,
+        33.3,
+        16.7,
+        16.7,
+        16.6,
+        16.7,
+        16.7,
+        16.6,
+        1833.3,
+        16.6,
+        16.8,
+        16.6,
+        16.7,
+        16.6,
+        16.7
+      ],
+      "resources": [
+        {
+          "name": "/assets/intro/poster-p.jpg",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/sun.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/mercury.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/venus_atmo.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/earth_day.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/earth_night.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/earth_clouds.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/moon.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/mars.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/jupiter.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/saturn.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/saturn_ring.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/uranus.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/neptune.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/io.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/ganymede.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/callisto.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/enceladus.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/system/tex/europa.webp",
+          "transferBytes": 300,
+          "encodedBytes": 0
+        }
+      ]
+    }
+  ]
+}

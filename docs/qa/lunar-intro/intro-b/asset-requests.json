@@ -1,0 +1,31 @@
+{
+  "url": "http://127.0.0.1:4327",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-08T16:50:34.679Z",
+  "results": {
+    "B03": [
+      {
+        "width": 1280,
+        "height": 720,
+        "meanAbsoluteChannelDelta": 0.7818919994212963,
+        "reusedTextureRequests": 18,
+        "newArtworkRequests": [
+          "/assets/intro/poster-l.jpg"
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "meanAbsoluteChannelDelta": 1.563344067727954,
+        "reusedTextureRequests": 18,
+        "newArtworkRequests": [
+          "/assets/intro/poster-p.jpg"
+        ]
+      }
+    ]
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

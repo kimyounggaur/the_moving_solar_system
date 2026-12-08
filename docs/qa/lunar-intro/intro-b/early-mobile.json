@@ -1,0 +1,29 @@
+{
+  "url": "http://127.0.0.1:4295",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-08T16:53:00.649Z",
+  "results": {
+    "B05": [
+      {
+        "route": "pilot",
+        "commonMs": 2300,
+        "clipped": true,
+        "branchMs": 1200,
+        "publications": 1,
+        "decorationFailed": false
+      },
+      {
+        "route": "survey",
+        "commonMs": 2300,
+        "clipped": true,
+        "branchMs": 750,
+        "publications": 1,
+        "decorationFailed": false
+      }
+    ]
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}
