@@ -1,3 +1,4 @@
+import type { AsteroidBeltMeasurement } from './asteroidBelt';
 import type { DeimosLightingMeasurement } from './deimosLighting';
 import type { MarsMoonsMeasurement } from './marsMoons';
 import type { MoonPhasesMeasurement } from './moonPhases';
@@ -64,13 +65,15 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   ioVolcano?: IoVolcanoMeasurement;
   titanRain?: TitanRainMeasurement;
   jupiterMagnetic?: JupiterMagneticMeasurement;
+  asteroidBelt?: AsteroidBeltMeasurement;
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;
   settings: Settings; measurement: Measurement; photo?: Blob; note?: string; evidenceIds: readonly string[];
   schemaVersion?: number; sourceCatalogVersion?: string; sourcesAtCapture?: readonly SourceCard[];
 };
-export type MissionId = 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases' | 'mars-seasons';
+export type BeltMissionId = 'belt-crossing' | 'kirkwood-gap' | 'vesta-meteorite' | 'jupiter-trojans' | 'dimorphos-deflection';
+export type MissionId = BeltMissionId | 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases' | 'mars-seasons';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;

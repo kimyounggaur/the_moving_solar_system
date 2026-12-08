@@ -7,6 +7,7 @@ import { titanComparisonEvidence, titanHasCompositionSource } from './titanRainC
 import { jupiterComparisonEvidence } from './jupiterMagneticComparison';
 import { moonPhasesEvidence } from './earthMoonComparison';
 import { marsSeasonsEvidence } from './marsSeasonsComparison';
+import { BELT_EVIDENCE, isBeltMissionId, beltMissionVerdict } from './asteroidBeltComparison';
 
 export const MISSIONS: readonly Mission[] = MISSION_COPY;
 export type MissionVerdict = { ok: boolean; reason: string; recordIds: string[] };
@@ -76,12 +77,14 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   'jupiter-io-footprint': jupiterComparisonEvidence,
   'moon-phases': moonPhasesEvidence,
   'mars-seasons': marsSeasonsEvidence,
+  ...BELT_EVIDENCE,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
   const [a,b] = records;
   let reason: string | null;
   if (records.length !== 2 || !a?.id || !b?.id || a.id === b.id) reason = T.chooseTwo;
+  else if (isBeltMissionId(id)) reason = conditions[id](a,b);
   else if (!a.measurement?.scenario || !b.measurement?.scenario || [a,b].some(r => r.measurement.scenario === 'unavailable')) reason = T.previousMethod;
   else if (id !== 'ice' && a.measurement.scenario !== b.measurement.scenario) reason = T.scenario;
   else reason = conditions[id] ? conditions[id](a,b) : T.unknownMission;
@@ -89,6 +92,7 @@ export function missionEvidence(id: MissionId, records: readonly Observation[]):
 }
 
 export function validateMission(id: MissionId, records: readonly Observation[], answer: number): MissionVerdict {
+  if (isBeltMissionId(id)) return beltMissionVerdict(id,records,answer);
   const evidence = missionEvidence(id,records);
   if (!evidence.ok) return evidence;
   const correct = MISSIONS.find(m => m.id === id)?.answer === answer;

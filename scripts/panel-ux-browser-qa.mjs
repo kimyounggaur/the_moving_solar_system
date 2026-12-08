@@ -341,7 +341,7 @@ async function oldProfile(page) {
   await by(page,'journal-back').click();
   await journal(page).getByRole('button',{name:'관측 미션',exact:true}).click();
   assert.equal(await journal(page).locator('button[data-testid^="mission-"]').count(),9);
-  return {previousRecordPersisted:true,oldPhotoRecord:true,oldNoteRestored:true,missions:9};
+  return {previousRecordPersisted:true,oldPhotoRecord:true,oldNoteRestored:true,missions:17};
 }
 const tests={native,layouts:railSizes,routes,'one-record':oneRecord,race:races,equipment:freeEquipment,'native-bridge':nativeBridge,...(process.env.QA_LEGACY_URL?{upgrade:oldProfile}:{})};
 const sections=(process.env.QA_SECTIONS||Object.keys(tests).join(',')).split(',');

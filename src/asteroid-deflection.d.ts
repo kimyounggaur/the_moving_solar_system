@@ -1,0 +1,28 @@
+export const DEFLECTION_MODEL_VERSION: 'deflect-v1';
+export const DIMORPHOS_PERIOD_BEFORE_MIN: number;
+export const DIMORPHOS_PERIOD_CHANGE_MIN: number;
+export const DIMORPHOS_PREDICTED_CHANGE_MIN: number;
+export const DIMORPHOS_PERIOD_AFTER_MIN: number;
+export const DIDYMOS_DIAMETER_M: number;
+export const DIMORPHOS_DIAMETER_M: number;
+export const DART: { readonly date: string; readonly massKg: number; readonly speedKmS: number };
+export const EARTH_GM_KM3_S2: number;
+export const EARTH_EQUATORIAL_RADIUS_KM: number;
+export const EARTH_MEAN_RADIUS_KM: number;
+export const SIDEREAL_DAY_SECONDS: number;
+export const MOON_DISTANCE_KM: number;
+export const APOPHIS: { readonly date: string; readonly surfaceDistanceKm: number; readonly meanDiameterM: number; readonly longAxisM: number };
+export interface ApophisComparison { readonly centerKm: number; readonly overMoon: number; readonly overGeostationary: number; readonly insideGeostationary: boolean; readonly missesEarth: boolean }
+export function dimorphosPeriodMin(impacted: boolean): number;
+export function dimorphosAngleDeg(hours: number, impacted: boolean): number;
+export function lapsInDays(days: number, impacted: boolean): number;
+export function lapsAhead(days: number): number;
+export function aheadDeg(days: number): number;
+export function daysToLeadOneLap(): number;
+export function periodChangeFraction(): number;
+export function orbitRadiusRatio(): number;
+export function changeOverPrediction(): number;
+export function geostationaryRadiusKm(): number;
+export function geostationaryAltitudeKm(): number;
+export function apophisCenterDistanceKm(): number;
+export function apophisComparison(): ApophisComparison;

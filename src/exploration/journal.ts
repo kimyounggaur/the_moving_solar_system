@@ -142,7 +142,7 @@ export function saveObservation(record: Observation): Promise<SaveStatus> {
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
     : { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-      sourceCatalogVersion: '2026-12-05.v5',
+      sourceCatalogVersion: '2026-12-08.v6',
       sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
     });
 }

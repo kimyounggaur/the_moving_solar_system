@@ -29,6 +29,11 @@ const destinations = {
   neptune: ['rings-comet', '해왕성의 희미한 고리와 호'],
   pluto: ['rings-comet', '명왕성과 카론의 공통 무게중심'],
   comet: ['rings-comet', '혜성의 두 꼬리'],
+  asteroidBelt: ['asteroid-belt','소행성대 화면 열기와 띠 지도'],
+  beltGaps: ['asteroid-belt','빈 줄과 목성의 박자'],
+  beltWorlds: ['asteroid-belt','세레스와 베스타, 운석의 고향'],
+  beltTrojans: ['asteroid-belt','목성의 트로이 소행성'],
+  beltDeflect: ['asteroid-belt','소행성의 길 바꾸기'],
   navigation: ['kuiper-navigation', '해왕성 너머 카이퍼 벨트와 연속 항해'],
   warp: ['kuiper-navigation', '카이퍼 벨트 입구까지 워프'],
   arrokoth: ['kuiper-navigation', '아로코스에 가까이 접근하고 광학 촬영하기'],
@@ -72,6 +77,7 @@ const destinations = {
   mission2: ['missions', '미션 4~6 · 얼음 위성, 중력, 복각'],
   mission3: ['missions', '미션 7~9 · 압력, 타이탄, 오로라'],
   mission4: ['missions', '미션 10~12 · 아로코스, 달, 화성'],
+  mission5: ['missions','미션 13~17 · 소행성대'],
   classroom: ['classroom', '과학 수업에서 활용하기'],
   disabled: ['classroom', '관측 버튼이 비활성화되어 있어요'],
   trouble: ['classroom', '화면이 느리거나 자료가 열리지 않아요'],
@@ -215,6 +221,21 @@ const controls = [
     ['kuiper-density','분포 점 수 조절',['명왕성 궤도','간소화 400점','상세 1200점','위에서 보기','옆에서 보기']],
     ['kuiper-material','암석·먼지 에셋',['암석','먼지','얼음','소천체','Kuiper belt objects','KBO']],
     ['kuiper-resonance','3:2 공명 체험',['궤도 공명','3대2 공명','3:2 resonance','명왕성과 해왕성','한 단계','처음부터','소리 켜기','소리 끄기']],
+  ]),
+  ...group(D.asteroidBelt, [
+    ['belt-map','소행성대 보기',['소행성대','주 소행성대','소행성 띠','asteroid belt','main belt','띠 지도','줄 세우기','우주선 지나가기','실제 비율','간격 계기','질량 저울']],
+  ]),
+  ...group(D.beltGaps, [
+    ['belt-gaps','빈 줄과 공명 세기',['커크우드 틈','Kirkwood gap','빈 줄','궤도 공명','3:1 공명','공명 세기','만나는 자리','거리별 개수']],
+  ]),
+  ...group(D.beltWorlds, [
+    ['belt-worlds','세레스와 베스타',['세레스','Ceres','베스타','Vesta','왜행성','HED 운석','운석의 고향','휘석','레아실비아','스펙트럼 견주기']],
+  ]),
+  ...group(D.beltTrojans, [
+    ['belt-trojans','트로이 소행성 보기',['트로이 소행성','트로이 무리','Trojan','라그랑주점','L4','L5','목성과 함께 돌기','Lucy','루시']],
+  ]),
+  ...group(D.beltDeflect, [
+    ['belt-deflect','소행성의 길 바꾸기',['행성 방어','DART','다트','Hera','헤라','디모르포스','디디모스','아포피스','Apophis','지구 근접 소행성','정지 궤도']],
   ]),
   ...group(D.voyage, [
     ['kuiper-voyage-record','이번 비행',['직접 항해 기록','연속 항해 완료','워프 후 관측','아로코스 비행 이어하기','아로코스 관측 이어하기','항해 완료']],
@@ -376,7 +397,7 @@ const controls = [
     ['resume-observe','관측 이어하기',['새 비교 시작','레이더 비교 이어하기','광학 경로 관측 이어하기','이 묶음의 북극 지도 보기','이 묶음의 타이탄 유역 보기','새 고정 관측에서 두 압력 기록 시작']],
   ]),
   ...group(D.missions, [
-    ['mission-tab','관측 미션',['미션','미션 풀기','12개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
+    ['mission-tab','관측 미션',['미션','미션 풀기','17개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
     ['mission-pair','비교할 기록 두 개 선택',['선택 지우기','두 근거에 알맞은 해석','관측한 근거로 설명하기','두 기록 비교하기','기록 비교']],
     ['mission-submit','결론 저장',['저장한 결론','결론 저장 다시 시도','다시 비교','결론 작성 전','완료','미션 완료','conclusion']],
   ]),
@@ -554,6 +575,8 @@ const missionDestinations: Record<string, Destination> = {
   ice: D.mission2, gravity: D.mission2, 'earth-inclination': D.mission2,
   'earth-pressure': D.mission3, 'titan-cycle': D.mission3, 'jupiter-io-footprint': D.mission3,
   'moon-phases': D.mission4, 'mars-seasons': D.mission4,
+  'belt-crossing':D.mission5,'kirkwood-gap':D.mission5,'vesta-meteorite':D.mission5,
+  'jupiter-trojans':D.mission5,'dimorphos-deflection':D.mission5,
 };
 const missionAliases: Record<string, readonly string[]> = {
   'arrokoth-shape': ['아로코스 미션','두 사진 비교','미션 10'], rings: ['토성 고리 미션','미션 1'],
@@ -562,6 +585,11 @@ const missionAliases: Record<string, readonly string[]> = {
   'earth-inclination': ['복각 미션','미션 6'], 'earth-pressure': ['압력 실험 미션','미션 7'],
   'titan-cycle': ['타이탄 미션','미션 8'], 'jupiter-io-footprint': ['목성 오로라 미션','이오 발자국 미션','미션 9'],
   'moon-phases': ['달 위상 미션','미션 11'], 'mars-seasons': ['화성 계절 미션','극관 미션','미션 12'],
+  'belt-crossing':['소행성대 미션','우주선 지나가기 미션','미션 13'],
+  'kirkwood-gap':['빈 줄 미션','커크우드 틈 미션','미션 14'],
+  'vesta-meteorite':['운석 미션','베스타 미션','미션 15'],
+  'jupiter-trojans':['트로이 미션','미션 16'],
+  'dimorphos-deflection':['길 바꾸기 미션','DART 미션','미션 17'],
 };
 const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission.id], [
   'mission-' + mission.id, mission.title, [...missionAliases[mission.id], mission.prompt],
