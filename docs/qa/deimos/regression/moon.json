@@ -1,0 +1,349 @@
+{
+  "commit": "8e2484f18d7686f287a95959a3906ace0792820f",
+  "date": "2026-12-08T06:45:30.847Z",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4322",
+  "results": {
+    "EM-A-04": {
+      "pass": true,
+      "viewport": [
+        [
+          390,
+          844
+        ],
+        [
+          320,
+          568
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "detail": [
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "result": [
+            {
+              "phase": "new",
+              "day": 0,
+              "lit": 0,
+              "expectedDay": 0
+            },
+            {
+              "phase": "waxing-crescent",
+              "day": 3.7,
+              "lit": 0.1471,
+              "expectedDay": 3.7
+            },
+            {
+              "phase": "first-quarter",
+              "day": 7.4,
+              "lit": 0.5018,
+              "expectedDay": 7.4
+            },
+            {
+              "phase": "full",
+              "day": 14.8,
+              "lit": 1,
+              "expectedDay": 14.8
+            },
+            {
+              "phase": "last-quarter",
+              "day": 22.1,
+              "lit": 0.5051,
+              "expectedDay": 22.1
+            },
+            {
+              "phase": "waning-crescent",
+              "day": 25.8,
+              "lit": 0.1494,
+              "expectedDay": 25.8
+            }
+          ]
+        },
+        {
+          "viewport": [
+            320,
+            568
+          ],
+          "result": [
+            {
+              "phase": "new",
+              "day": 0,
+              "lit": 0,
+              "expectedDay": 0
+            },
+            {
+              "phase": "waxing-crescent",
+              "day": 3.7,
+              "lit": 0.1471,
+              "expectedDay": 3.7
+            },
+            {
+              "phase": "first-quarter",
+              "day": 7.4,
+              "lit": 0.5018,
+              "expectedDay": 7.4
+            },
+            {
+              "phase": "full",
+              "day": 14.8,
+              "lit": 1,
+              "expectedDay": 14.8
+            },
+            {
+              "phase": "last-quarter",
+              "day": 22.1,
+              "lit": 0.5051,
+              "expectedDay": 22.1
+            },
+            {
+              "phase": "waning-crescent",
+              "day": 25.8,
+              "lit": 0.1494,
+              "expectedDay": 25.8
+            }
+          ]
+        },
+        {
+          "viewport": [
+            844,
+            390
+          ],
+          "result": [
+            {
+              "phase": "new",
+              "day": 0,
+              "lit": 0,
+              "expectedDay": 0
+            },
+            {
+              "phase": "waxing-crescent",
+              "day": 3.7,
+              "lit": 0.1471,
+              "expectedDay": 3.7
+            },
+            {
+              "phase": "first-quarter",
+              "day": 7.4,
+              "lit": 0.5018,
+              "expectedDay": 7.4
+            },
+            {
+              "phase": "full",
+              "day": 14.8,
+              "lit": 1,
+              "expectedDay": 14.8
+            },
+            {
+              "phase": "last-quarter",
+              "day": 22.1,
+              "lit": 0.5051,
+              "expectedDay": 22.1
+            },
+            {
+              "phase": "waning-crescent",
+              "day": 25.8,
+              "lit": 0.1494,
+              "expectedDay": 25.8
+            }
+          ]
+        },
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "result": [
+            {
+              "phase": "new",
+              "day": 0,
+              "lit": 0,
+              "expectedDay": 0
+            },
+            {
+              "phase": "waxing-crescent",
+              "day": 3.7,
+              "lit": 0.1471,
+              "expectedDay": 3.7
+            },
+            {
+              "phase": "first-quarter",
+              "day": 7.4,
+              "lit": 0.5018,
+              "expectedDay": 7.4
+            },
+            {
+              "phase": "full",
+              "day": 14.8,
+              "lit": 1,
+              "expectedDay": 14.8
+            },
+            {
+              "phase": "last-quarter",
+              "day": 22.1,
+              "lit": 0.5051,
+              "expectedDay": 22.1
+            },
+            {
+              "phase": "waning-crescent",
+              "day": 25.8,
+              "lit": 0.1494,
+              "expectedDay": 25.8
+            }
+          ]
+        }
+      ]
+    },
+    "EM-F-02": {
+      "pass": true,
+      "viewport": [
+        1100,
+        740
+      ],
+      "detail": {
+        "states": [
+          {
+            "step": "seek 0s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0,
+            "simSpin": 0,
+            "orbitButton": "true",
+            "spinButton": "true"
+          },
+          {
+            "step": "seek 3s",
+            "moonFacingDeg": 0,
+            "simOrbit": 3,
+            "simSpin": 3,
+            "orbitButton": "true",
+            "spinButton": "true"
+          },
+          {
+            "step": "seek 10s",
+            "moonFacingDeg": 0,
+            "simOrbit": 10,
+            "simSpin": 10,
+            "orbitButton": "true",
+            "spinButton": "true"
+          },
+          {
+            "step": "seek 20s",
+            "moonFacingDeg": 0,
+            "simOrbit": 20,
+            "simSpin": 20,
+            "orbitButton": "true",
+            "spinButton": "true"
+          }
+        ],
+        "maxFacingDeg": 0
+      }
+    },
+    "EM-F-03": {
+      "pass": true,
+      "viewport": [
+        1100,
+        740
+      ],
+      "detail": {
+        "states": [
+          {
+            "step": "orbit stopped, 0s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01659999999999991,
+            "simSpin": 0.01659999999999991,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 0.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01659999999999991,
+            "simSpin": 0.3665999999999999,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 1s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01659999999999991,
+            "simSpin": 0.5332999999999998,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 1.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01659999999999991,
+            "simSpin": 0.6332999999999999,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "orbit stopped, 2s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01659999999999991,
+            "simSpin": 0.7333,
+            "orbitButton": "false",
+            "spinButton": "true"
+          },
+          {
+            "step": "spin stopped, 0s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.01659999999999991,
+            "simSpin": 0.7333,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 0.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.11659999999999991,
+            "simSpin": 0.7333,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 1s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.2665999999999999,
+            "simSpin": 0.7333,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 1.5s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.36659999999999987,
+            "simSpin": 0.7333,
+            "orbitButton": "true",
+            "spinButton": "false"
+          },
+          {
+            "step": "spin stopped, 2s",
+            "moonFacingDeg": 0,
+            "simOrbit": 0.46659999999999985,
+            "simSpin": 0.7333,
+            "orbitButton": "true",
+            "spinButton": "false"
+          }
+        ],
+        "maxFacingDeg": 0
+      }
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "SwiftShader software WebGL; viewport and touch input emulated. Actual phones, Safari, hardware GPU, screen reader and students are not measured.",
+    "Replay is measured using performance.now() in page on the real click and passive transition observer, not accelerated clocks.",
+    "IndexedDB reads are private test-context read-only; all writes go through actual UI."
+  ]
+}

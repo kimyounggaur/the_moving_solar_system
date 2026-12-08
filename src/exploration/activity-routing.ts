@@ -1,7 +1,7 @@
 import type { InstrumentId } from './types';
 import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 
-export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'marsSeasons' | 'marsMoons' | 'phobosTransit' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
+export type ClassroomId = 'earth' | 'moonPhases' | 'marsSunset' | 'marsSeasons' | 'marsMoons' | 'phobosTransit' | 'deimosLighting' | 'deimosSameSol' | 'ioVolcano' | 'titanRain' | 'jupiterMagnetic';
 export interface ObservationActivity {
   id: string;
   bodyId: string;
@@ -40,5 +40,7 @@ export function otherLessons(bodyId: string): ObservationActivity[] {
     {id:'mars-seasons',bodyId:'mars',label:MARS_SEASONS_TEXT.entry,instrument:'optical',featureId:'spectral',lesson:'marsSeasons'},
     {id:'mars-moons',bodyId:'mars',label:'포보스는 왜 서쪽에서 뜰까?',instrument:'optical',featureId:'spectral',lesson:'marsMoons'},
     {id:'phobos-transit',bodyId:'mars',label:'태양 앞을 지나는 포보스',instrument:'optical',featureId:'spectral',lesson:'phobosTransit'},
+    {id:'deimos-lighting',bodyId:'mars',label:'같은 지형, 다른 빛',instrument:'optical',featureId:'spectral',lesson:'deimosLighting'},
+    {id:'deimos-same-sol',bodyId:'mars',label:'한 솔 뒤, 같은 현지 시각',instrument:'optical',featureId:'spectral',lesson:'deimosSameSol'},
   ] : [];
 }

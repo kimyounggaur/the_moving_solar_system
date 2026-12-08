@@ -29,6 +29,8 @@ describe('representative observation entry', () => {
       {id:'mars-seasons',bodyId:'mars',label:'화성의 계절 보기',instrument:'optical',featureId:'spectral',lesson:'marsSeasons'},
       {id:'mars-moons',bodyId:'mars',label:'포보스는 왜 서쪽에서 뜰까?',instrument:'optical',featureId:'spectral',lesson:'marsMoons'},
       {id:'phobos-transit',bodyId:'mars',label:'태양 앞을 지나는 포보스',instrument:'optical',featureId:'spectral',lesson:'phobosTransit'},
+      {id:'deimos-lighting',bodyId:'mars',label:'같은 지형, 다른 빛',instrument:'optical',featureId:'spectral',lesson:'deimosLighting'},
+      {id:'deimos-same-sol',bodyId:'mars',label:'한 솔 뒤, 같은 현지 시각',instrument:'optical',featureId:'spectral',lesson:'deimosSameSol'},
     ]);
   });
   it('does not add additional lessons for the other thirteen catalog bodies', () => {
@@ -38,6 +40,6 @@ describe('representative observation entry', () => {
     expect(otherLessons('unknown')).toEqual([]);
   });
   it('keeps native-only bodies in their original viewing mode', () => {
-    for(const id of ['pluto','charon','comet','unknown'])expect(recommendedActivity(id)).toBeNull();
+    for(const id of ['pluto','charon','comet','phobos','deimos','unknown'])expect(recommendedActivity(id)).toBeNull();
   });
 });

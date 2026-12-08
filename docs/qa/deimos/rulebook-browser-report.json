@@ -1,0 +1,893 @@
+{
+  "url": "http://127.0.0.1:4199",
+  "browser": "158.0.8127.0",
+  "sourceCommit": "8e2484f18d7686f287a95959a3906ace0792820f",
+  "workingTreeDirty": true,
+  "servedIndexSha256": "c5a79945881ae9a2174a177ca95ca4c5eef50453aac5f8f6c4f5ba32caa85a37",
+  "startedAt": "2026-12-08T06:48:36.070Z",
+  "results": {
+    "integrated-search": {
+      "verified": [
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 5
+        },
+        {
+          "query": "WARP",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 1
+        },
+        {
+          "query": "카이퍼벨트",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 7
+        },
+        {
+          "query": "아로코스 목표 지정",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "Shift+1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Shift + 1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "방향키 수동 조종",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Enceladus",
+          "chapter": "icy-moons",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "플레어",
+          "chapter": "sun-earth",
+          "section": null,
+          "count": 1
+        },
+        {
+          "query": "자력계",
+          "chapter": "field-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "분광기",
+          "chapter": "optical-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "동주기 자전",
+          "chapter": "moon-phases",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "화성 극관",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "화성의 계절",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "목성 오로라",
+          "chapter": "jupiter-lesson",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "포보스",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 7
+        },
+        {
+          "query": "Phobos",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "화성의 위성",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 10
+        },
+        {
+          "query": "포보스 목표 지정",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 4
+        },
+        {
+          "query": "스틱니",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 4
+        },
+        {
+          "query": "Stickney",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 1
+        },
+        {
+          "query": "충돌구 촬영",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 5
+        },
+        {
+          "query": "포보스 사진",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 3
+        },
+        {
+          "query": "서쪽에서 뜨는 달",
+          "chapter": "phobos-exploration",
+          "section": "포보스는 왜 서쪽에서 뜰까?",
+          "count": 2
+        },
+        {
+          "query": "데이모스와 비교",
+          "chapter": "phobos-exploration",
+          "section": "포보스는 왜 서쪽에서 뜰까?",
+          "count": 2
+        },
+        {
+          "query": "데이모스",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 6
+        },
+        {
+          "query": "Deimos",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "deimos",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "화성의 바깥 위성",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 5
+        },
+        {
+          "query": "데이모스 목표 지정",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "데이모스 촬영",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 5
+        },
+        {
+          "query": "화성 가장자리",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 4
+        },
+        {
+          "query": "화성 배경 사진",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 2
+        },
+        {
+          "query": "데이모스 일지",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 4
+        },
+        {
+          "query": "같은 지형 다른 빛",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 4
+        },
+        {
+          "query": "데이모스 그림자",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "하이라이즈",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "HiRISE",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "한 솔 뒤",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 5
+        },
+        {
+          "query": "같은 현지 시각",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 1
+        },
+        {
+          "query": "데이모스 뜨는 방향",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 2
+        },
+        {
+          "query": "화성의 두 달",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 11
+        },
+        {
+          "query": "포보스 태양면 통과",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "일면통과",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "화성 일식",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        }
+      ],
+      "missionTitles": 12,
+      "unknownRejected": true,
+      "typoSuggestionMarked": true,
+      "keyboardActivation": true,
+      "mobileSearchLayouts": 3,
+      "pageErrors": []
+    },
+    "deimos-lesson-entries": {
+      "cases": [
+        {
+          "lesson": "lighting",
+          "state": {
+            "light": "B",
+            "feedback": "정답 표식이 숨겨졌어요. 같은 지형을 다시 찾아보세요.",
+            "marker": "false"
+          },
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교"
+        },
+        {
+          "lesson": "same-sol",
+          "sol": 2,
+          "readout": "데이모스 · 지평선 아래 · -50.4°",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교"
+        }
+      ],
+      "recordsUnchanged": true,
+      "focusRestored": true,
+      "pageErrors": []
+    },
+    "chapters": {
+      "chapters": 19,
+      "sections": 61,
+      "figures": 121,
+      "uniqueImages": 89,
+      "lazyFigures": 102,
+      "chapterList": [
+        {
+          "id": "nasa-observation",
+          "title": "실제 우주 관측 자료",
+          "sections": 1,
+          "figures": 2
+        },
+        {
+          "id": "start",
+          "title": "태양계 탐사 시작",
+          "sections": 2,
+          "figures": 5
+        },
+        {
+          "id": "flight",
+          "title": "우주선 조종과 시점",
+          "sections": 4,
+          "figures": 5
+        },
+        {
+          "id": "sun-earth",
+          "title": "태양 활동과 지구 자기권",
+          "sections": 4,
+          "figures": 8
+        },
+        {
+          "id": "rings-comet",
+          "title": "고리·왜행성·혜성 관측",
+          "sections": 4,
+          "figures": 7
+        },
+        {
+          "id": "kuiper-navigation",
+          "title": "카이퍼 벨트와 아로코스 항법",
+          "sections": 5,
+          "figures": 8
+        },
+        {
+          "id": "icy-moons",
+          "title": "얼음 위성 탐사",
+          "sections": 2,
+          "figures": 6
+        },
+        {
+          "id": "optical-tools",
+          "title": "탐사 장비 · 빛과 지형",
+          "sections": 4,
+          "figures": 9
+        },
+        {
+          "id": "field-tools",
+          "title": "탐사 장비 · 자기장·입자·중력",
+          "sections": 3,
+          "figures": 7
+        },
+        {
+          "id": "moon-phases",
+          "title": "달의 모양과 동주기 자전",
+          "sections": 3,
+          "figures": 4
+        },
+        {
+          "id": "mars-seasons",
+          "title": "화성의 계절과 극관",
+          "sections": 3,
+          "figures": 5
+        },
+        {
+          "id": "phobos-exploration",
+          "title": "화성의 두 위성과 포보스 탐사",
+          "sections": 4,
+          "figures": 10
+        },
+        {
+          "id": "deimos-exploration",
+          "title": "데이모스 직접 탐사 · 화성의 바깥 위성",
+          "sections": 4,
+          "figures": 11
+        },
+        {
+          "id": "mars-io",
+          "title": "화성과 이오 탐구 수업",
+          "sections": 3,
+          "figures": 6
+        },
+        {
+          "id": "jupiter-lesson",
+          "title": "목성의 자전과 오로라 탐구",
+          "sections": 2,
+          "figures": 4
+        },
+        {
+          "id": "titan-lesson",
+          "title": "타이탄의 비와 호수 탐구",
+          "sections": 2,
+          "figures": 3
+        },
+        {
+          "id": "journal",
+          "title": "관측일지와 기록 읽기",
+          "sections": 3,
+          "figures": 4
+        },
+        {
+          "id": "missions",
+          "title": "열두 관측 미션 완성하기",
+          "sections": 5,
+          "figures": 13
+        },
+        {
+          "id": "classroom",
+          "title": "수업 활용과 문제 해결",
+          "sections": 3,
+          "figures": 4
+        }
+      ],
+      "assets": [
+        {
+          "path": "/remaster/vesta-numisia/preview.png",
+          "bytes": 961397,
+          "type": "image/png"
+        },
+        {
+          "path": "/remaster/moon-lunar-far-side/image.webp",
+          "bytes": 2039926,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-exploration.webp",
+          "bytes": 80654,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-laboratory.webp",
+          "bytes": 105558,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/instrument-workflow.webp",
+          "bytes": 58570,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/lunar_crater.webp",
+          "bytes": 23818,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/jupiter_optical_globe.webp",
+          "bytes": 24788,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/flight-steering.webp",
+          "bytes": 41446,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-cockpit.webp",
+          "bytes": 89574,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/flight-views.webp",
+          "bytes": 57014,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/solar-activity.webp",
+          "bytes": 71290,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/solar_channel_comparison.webp",
+          "bytes": 52432,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/solar-wind.webp",
+          "bytes": 49944,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/solar_wind_flow.webp",
+          "bytes": 60382,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/earth-magnetosphere.webp",
+          "bytes": 54726,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/earth_magnetosphere.webp",
+          "bytes": 78542,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/earth-inclination.webp",
+          "bytes": 43312,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/earth-pressure.webp",
+          "bytes": 48766,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/saturn-rings.webp",
+          "bytes": 54246,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/saturn_ring_scene.webp",
+          "bytes": 54230,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/water_ice_chunk.webp",
+          "bytes": 15160,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/neptune-arcs.webp",
+          "bytes": 45754,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/neptune_ring_scene.webp",
+          "bytes": 41138,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/pluto-charon.webp",
+          "bytes": 42182,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/comet-tails.webp",
+          "bytes": 37072,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/kuiper-flight-hud.webp",
+          "bytes": 64222,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/kuiper-warp-map.webp",
+          "bytes": 54902,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/kuiper-arrokoth.webp",
+          "bytes": 46340,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/enceladus-plume.webp",
+          "bytes": 72606,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/enceladus_plume.webp",
+          "bytes": 76306,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/enceladus_south_pole.webp",
+          "bytes": 20926,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/europa-plume.webp",
+          "bytes": 53198,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/europa_globe.webp",
+          "bytes": 19226,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/europa_ice_cutaway.webp",
+          "bytes": 24578,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/optical_camera.webp",
+          "bytes": 40114,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/optical-focus.webp",
+          "bytes": 87436,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/thermal_imager.webp",
+          "bytes": 55360,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/io-thermal.webp",
+          "bytes": 39336,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/radar_altimeter.webp",
+          "bytes": 62374,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/radar-echo.webp",
+          "bytes": 47158,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/venus_radar_terrain.webp",
+          "bytes": 28554,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/spectrometer.webp",
+          "bytes": 47416,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/spectrum.webp",
+          "bytes": 47658,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/magnetometer.webp",
+          "bytes": 28672,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/jupiter_magnetic_environment.webp",
+          "bytes": 72090,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/particle_detector.webp",
+          "bytes": 48852,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/particle-sampling.webp",
+          "bytes": 44702,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/gravity_explorer.webp",
+          "bytes": 51428,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/gravity_drop_rig.webp",
+          "bytes": 43780,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/gravity-drop.webp",
+          "bytes": 47458,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/moon-phases.webp",
+          "bytes": 49758,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/moon-sky.webp",
+          "bytes": 54920,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/moon-tidal-lock.webp",
+          "bytes": 55884,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-seasons-caps.webp",
+          "bytes": 57778,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-seasons-length.webp",
+          "bytes": 58188,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-seasons-earth.webp",
+          "bytes": 64018,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-frost-flight.webp",
+          "bytes": 59540,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-target-occluded.webp",
+          "bytes": 67410,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-braking-hud.webp",
+          "bytes": 89322,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-stickney-rim.webp",
+          "bytes": 15206,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-stickney-floor.webp",
+          "bytes": 22024,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-sky-west.webp",
+          "bytes": 33268,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-sky-overhead.webp",
+          "bytes": 32898,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-sky-deimos.webp",
+          "bytes": 33894,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-transit-max.webp",
+          "bytes": 26624,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-target-occluded.webp",
+          "bytes": 67126,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-mars-only.webp",
+          "bytes": 64370,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-limb-photo.webp",
+          "bytes": 12908,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-saved-journal.webp",
+          "bytes": 16200,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-light-a.webp",
+          "bytes": 53824,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-light-b.webp",
+          "bytes": 50024,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-light-hirise.webp",
+          "bytes": 51890,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-sol-visible.webp",
+          "bytes": 38126,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-sol-below.webp",
+          "bytes": 37798,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-sol-prediction.webp",
+          "bytes": 60736,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-sunset.webp",
+          "bytes": 35326,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/io-volcano.webp",
+          "bytes": 63350,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/io_hotspot_terrain.webp",
+          "bytes": 24426,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/io-tide.webp",
+          "bytes": 48238,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/io_globe.webp",
+          "bytes": 41472,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/jupiter-rotation.webp",
+          "bytes": 55992,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/jupiter-footprints.webp",
+          "bytes": 44682,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/sources/hubble-io-footprint-1998.webp",
+          "bytes": 69656,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/titan_globe.webp",
+          "bytes": 15724,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/titan-rain.webp",
+          "bytes": 45460,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/titan-radar.webp",
+          "bytes": 43330,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-field-journal.webp",
+          "bytes": 99160,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/observation_reticle.webp",
+          "bytes": 22670,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/radar_echo_visual.webp",
+          "bytes": 42090,
+          "type": "image/webp"
+        }
+      ],
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "finishedAt": "2026-12-08T06:48:56.529Z",
+  "casesPassed": 3,
+  "casesFailed": 0,
+  "exitCode": 0
+}

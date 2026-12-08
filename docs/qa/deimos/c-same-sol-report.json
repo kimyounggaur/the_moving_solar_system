@@ -1,0 +1,107 @@
+{
+  "url": "http://127.0.0.1:4320/",
+  "browser": "158.0.8127.0",
+  "altitudes": [
+    {
+      "n": 0,
+      "alt": 90,
+      "seen": true,
+      "orbit": "<circle cx=\"265\" cy=\"126\" r=\"11\" fill=\"none\" stroke=\"#f5f6f8\" stroke-width=\"1\"></circle><path d=\"M265 119 L272 126 L265 133 L258 126 Z\" fill=\"#94c7ef\"></path>"
+    },
+    {
+      "n": 1,
+      "alt": 14.4017,
+      "seen": true,
+      "orbit": "<circle cx=\"201.02754350485526\" cy=\"222.652680635134\" r=\"11\" fill=\"none\" stroke=\"#f5f6f8\" stroke-width=\"1\"></circle><path d=\"M201.02754350485526 215.652680635134 L208.02754350485526 222.652680635134 L201.02754350485526 229.652680635134 L194.02754350485526 222.652680635134 Z\" fill=\"#94c7ef\"></path>"
+    },
+    {
+      "n": 2,
+      "alt": -50.373,
+      "seen": false,
+      "orbit": "<circle cx=\"87.06208240081506\" cy=\"201.5318487546446\" r=\"11\" fill=\"none\" stroke=\"#f5f6f8\" stroke-width=\"1\"></circle><path d=\"M87.06208240081506 194.5318487546446 L94.06208240081506 201.5318487546446 L87.06208240081506 208.5318487546446 L80.06208240081506 201.5318487546446 Z\" fill=\"#94c7ef\"></path>"
+    },
+    {
+      "n": 3,
+      "alt": -70.1984,
+      "seen": false,
+      "orbit": "<circle cx=\"61.97315006744739\" cy=\"88.3737233797867\" r=\"11\" fill=\"none\" stroke=\"#f5f6f8\" stroke-width=\"1\"></circle><path d=\"M61.97315006744739 81.3737233797867 L68.97315006744739 88.3737233797867 L61.97315006744739 95.3737233797867 L54.97315006744739 88.3737233797867 Z\" fill=\"#94c7ef\"></path>"
+    },
+    {
+      "n": 4,
+      "alt": -8.0903,
+      "seen": false,
+      "orbit": "<circle cx=\"156.33218711819987\" cy=\"21.064080750850138\" r=\"11\" fill=\"none\" stroke=\"#f5f6f8\" stroke-width=\"1\"></circle><path d=\"M156.33218711819987 14.064080750850138 L163.33218711819987 21.064080750850138 L156.33218711819987 28.064080750850138 L149.33218711819987 21.064080750850138 Z\" fill=\"#94c7ef\"></path>"
+    },
+    {
+      "n": 5,
+      "alt": 64.0566,
+      "seen": true,
+      "orbit": "<circle cx=\"255.16053845491956\" cy=\"81.62126724466125\" r=\"11\" fill=\"none\" stroke=\"#f5f6f8\" stroke-width=\"1\"></circle><path d=\"M255.16053845491956 74.62126724466125 L262.16053845491956 81.62126724466125 L255.16053845491956 88.62126724466125 L248.16053845491956 81.62126724466125 Z\" fill=\"#94c7ef\"></path>"
+    }
+  ],
+  "errors": [],
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "touchTarget": 44
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "touchTarget": 44
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "touchTarget": 44
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "touchTarget": 44
+    }
+  ],
+  "nativeRoute": true,
+  "records": [
+    {
+      "id": "ae021f39-aadf-4971-8d12-aabeb7b47dde",
+      "featureId": "deimos-same-sol",
+      "kind": "same-sol-comparison",
+      "modelVersion": "mars-moons-same-sol-v1",
+      "initialPhaseRadians": {
+        "phobos": 0,
+        "deimos": 0
+      },
+      "observer": {
+        "latitudeDegrees": 0,
+        "longitudeDegrees": 0,
+        "horizon": "flat"
+      },
+      "solIndex": 2,
+      "localMeanSolarTime": "20:00",
+      "elapsedHours": 49.3194,
+      "prediction": "visible",
+      "reason": "relative-speed",
+      "phobos": {
+        "moon": "phobos",
+        "altitudeDegrees": -74.29723860430616,
+        "visible": false
+      },
+      "deimos": {
+        "moon": "deimos",
+        "altitudeDegrees": -50.37301817252529,
+        "visible": false
+      }
+    }
+  ],
+  "finished": true,
+  "durationHours": 59.644,
+  "reloaded": true,
+  "baselineCommit": "8e2484f18d7686f287a95959a3906ace0792820f",
+  "buildIndexSha256": "495c0b4957d5787774772f90f912981f0c19d7cf5009ba9faf52e3cbfaae541b",
+  "recordedAtUtc": "2026-12-08T06:47:43.774167+00:00",
+  "limitations": [
+    "Software-rendered Chromium, responsive viewport simulation. Physical Android GPU/touch hardware and real screen-reader speech were not measured."
+  ]
+}

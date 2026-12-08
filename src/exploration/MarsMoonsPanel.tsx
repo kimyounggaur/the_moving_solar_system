@@ -3,19 +3,21 @@ import type {Observation} from './types';
 import { isSessionObservation } from './journal';
 import { phobosPhotoOf } from './phobos-native-capture';
 import {
-  MARS_MOONS, MARS_EQUATOR_KM, MARS_SPIN_HOURS, MARS_MOONS_VERSION,
+  MARS_MOONS, MARS_SPIN_HOURS, MARS_MOONS_VERSION,
   MARS_SKY_MAX_HOURS, MOON_DIRECTION, marsMoonSample, moonEventTime,
   riseDirection, visibilityHours, type MarsMoon, type SkyDirection,
-  type MarsMoonsMeasurement, type MoonRiseObservation,
+  MARS_SOL_HOURS, MARS_SOL_MAX_INDEX, sameSolHours, sameSolSample, marsLocalSolarTime, sameSolComparisonRecord,
+  type SolVisibilityPrediction, type MarsMoonsMeasurement, type MoonRiseObservation,
 } from './marsMoons';
 import { buildTransitShape, transitEvents, phobosTransitOffset, coveredFraction, SUN_RADIUS_ARCMIN } from './phobosTransit';
+import { OrbitDiagram, SkyDiagram } from './MarsMoonDiagrams';
 import './marsMoons.css';
 
 export type MarsMoonsPanelProps={
-  lesson:'marsMoons'|'phobosTransit';
+  lesson:'marsMoons'|'phobosTransit'|'deimosSameSol';
   onExit:()=>void;
   returnLabel:string;
-  onOpenRulebook:(trigger:HTMLButtonElement)=>void;
+  onOpenRulebook:(trigger:HTMLButtonElement,context?:'mars-moons'|'deimos-sol'|'phobos-transit')=>void;
   onOpenJournal:()=>void;
   onSave:(data:MarsMoonsMeasurement,id:string)=>Promise<{persistent:boolean}>;
   onFlight?:()=>void;
@@ -86,67 +88,9 @@ function SourceLinks({transit=false}:{transit?:boolean}){
   </details>;
 }
 
-function OrbitDiagram({time,selected,enlarge}:{time:number;selected:MarsMoon;enlarge:boolean}){
-  const cx=160,cy=126,R=105;
-  const scale=R/MARS_MOONS.deimos.orbitKm;
-  const sample=marsMoonSample(selected,time);
-  const point=(angle:number,r:number)=>[cx+Math.cos(angle)*r,cy-Math.sin(angle)*r] as const;
-  const observer=point(sample.observerAngle,MARS_EQUATOR_KM*scale);
-  const chosen=point(sample.orbitAngle,MARS_MOONS[selected].orbitKm*scale);
-  return <figure className="mars-moons-figure">
-    <svg viewBox="0 0 320 253" role="img" aria-label="화성 북극 위에서 바라본 두 위성의 순행 궤도와 적도 관측자의 위치" data-testid="mars-moons-orbit">
-      <rect x="0" y="0" width="320" height="253" rx="12" fill="#081019"/>
-
-      <circle cx={cx} cy={cy} r={MARS_EQUATOR_KM*scale} fill="#b75e3d" stroke="#f3b98e"/>
-      <circle cx={cx} cy={cy} r={MARS_MOONS.phobos.orbitKm*scale} fill="none" stroke="#f0d4a9" strokeWidth="1.5"/>
-      <circle cx={cx} cy={cy} r={R} fill="none" stroke="#94c7ef" strokeWidth="1.5" strokeDasharray="5 4"/>
-      {[R,MARS_MOONS.phobos.orbitKm*scale].map(r=><path key={r} d={`M${cx+5} ${cy-r-3} L${cx-2} ${cy-r} L${cx+5} ${cy-r+3}`} stroke="#f5f6f8" fill="none" strokeWidth="1.6"/>)}
-
-      <line x1={observer[0]} y1={observer[1]} x2={chosen[0]} y2={chosen[1]} stroke={sample.visible?'#f7efc7':'#7b8a95'} strokeDasharray={sample.visible?'none':'3 4'} />
-      <circle cx={observer[0]} cy={observer[1]} r="3" fill="#ffdf89" stroke="#704c29"/>
-      <line x1={observer[0]} y1={observer[1]} x2={observer[0]} y2={observer[1]-14} stroke="#fce6ab" strokeWidth="1.5"/>
-      <path d={`M${observer[0]} ${observer[1]-14} l10 4 -10 4 Z`} fill="#fce6ab"/>
-      {MOONS.map(id=>{
-        const s=marsMoonSample(id,time);
-        const [x,y]=point(s.orbitAngle,MARS_MOONS[id].orbitKm*scale);
-        const size=enlarge?7:4;
-        return <g key={id} data-moon={id} data-selected={selected===id}>
-          {selected===id&&<circle cx={x} cy={y} r={size+4} fill="none" stroke="#f5f6f8" strokeWidth="1"/>}
-          {id==='phobos'?<circle cx={x} cy={y} r={size} fill="#f0d4a9"/>:<path d={`M${x} ${y-size} L${x+size} ${y} L${x} ${y+size} L${x-size} ${y} Z`} fill="#94c7ef"/>}
-        </g>
-      })}
-      <text x="12" y="15" fill="#cfd9e5" fontSize="10">북극에서 본 순행 방향 ↺</text>
-      <text x="160" y="150" fill="#f6cbad" fontSize="10" textAnchor="middle">화성</text>
-      <g fontSize="10.5" fill="#d6e2ed"><circle cx="15" cy="237" r="4" fill="#f0d4a9"/><text x="23" y="241">포보스</text>
-      <path d="M86 233l4 4 -4 4 -4 -4Z" fill="#94c7ef"/><text x="93" y="241">데이모스</text>
-      <path d="M158 244v-12l9 4 -9 4" fill="#fce6ab"/><text x="176" y="241">적도 관측자</text></g>
-    </svg>
-    <figcaption>북극 위에서 본 공전과 자전 · 위성 표식 크기는 가독성을 위해 늘렸습니다.</figcaption>
-  </figure>;
-}
-function SkyDiagram({time,selected,enlarge}:{time:number;selected:MarsMoon;enlarge:boolean}){
-  const s=marsMoonSample(selected,time);
-  const rad=s.altitude*Math.PI/180;
-  const x=160+(s.direction==='west'?-1:s.direction==='east'?1:0)*139*Math.cos(rad);
-  const y=141-115*Math.sin(rad);
-  const r=enlarge?9:5;
-  return <figure className="mars-moons-figure">
-    <svg viewBox="0 0 320 176" role="img" aria-label={`화성 적도 하늘 · ${MARS_MOONS[selected].name} ${s.visible?s.altitude.toFixed(1)+'도':'지평선 아래'}`} data-testid="mars-moons-sky" data-altitude={s.altitude.toFixed(4)} data-visible={s.visible}>
-      <rect width="320" height="176" rx="12" fill="#081019"/>
-      <path d="M21 141 A139 115 0 0 1 299 141" fill="none" stroke="#668598" strokeDasharray="4 5"/>
-      <path d="M15 142 Q57 135 100 142 T177 142 T250 140 T305 142 v18 H15Z" fill="#8b482f"/>
-      <line x1="160" y1="26" x2="160" y2="142" stroke="#6b889a" strokeDasharray="3 5"/>
-      <line x1="9" x2="311" y1="142" y2="142" stroke="#f4baa0"/>
-      {s.visible&&(selected==='phobos'?<circle data-testid="mars-moons-visible-marker" cx={x} cy={y} r={r} fill="#f0d4a9"/>:<path data-testid="mars-moons-visible-marker" d={`M${x} ${y-r}l${r} ${r} -${r} ${r} -${r} -${r}Z`} fill="#94c7ef"/>)}
-      {!s.visible&&<text x="160" y="95" textAnchor="middle" fill="#d4e1ea" fontSize="15">지평선 아래</text>}
-      <g fill="#dce7ed" fontSize="10.5"><text x="160" y="17" textAnchor="middle">머리 위 · 90°</text><text x="14" y="169">서쪽</text><text x="306" y="169" textAnchor="end">동쪽</text></g>
-    </svg>
-    <figcaption>같은 모형 시각에 적도 관측자가 보는 하늘 · 위성 표식 확대</figcaption>
-  </figure>;
-}
-
-function SkyLesson({journalOpen,reducedMotion,onSave}:Pick<MarsMoonsPanelProps,'journalOpen'|'reducedMotion'|'onSave'>){
-  const [selected,setSelected]=useState<MarsMoon>('phobos');
+type SkyMode='continuous'|'sol';
+function SkyLesson({journalOpen,reducedMotion,onSave,lesson,mode,setMode}:Pick<MarsMoonsPanelProps,'journalOpen'|'reducedMotion'|'onSave'|'lesson'>&{mode:SkyMode;setMode:(mode:SkyMode)=>void}){
+  const [selected,setSelected]=useState<MarsMoon>(lesson==='deimosSameSol'?'deimos':'phobos');
   const [time,setTime]=useState(()=>moonEventTime('phobos',0,'rise'));
   const [playing,setPlaying]=useState(false);
   const [enlarge,setEnlarge]=useState(true);
@@ -156,14 +100,28 @@ function SkyLesson({journalOpen,reducedMotion,onSave}:Pick<MarsMoonsPanelProps,'
   const [observations,setObservations]=useState<Partial<Record<MarsMoon,MoonRiseObservation>>>({});
   const [reason,setReason]=useState('');
   const [feedback,setFeedback]=useState('먼저 위성이 어느 쪽에서 뜨는지 예측하세요.');
+  const [sol,setSol]=useState(0);
+  const [solVisited,setSolVisited]=useState<Set<number>>(()=>new Set());
+  const [solPrediction,setSolPrediction]=useState<SolVisibilityPrediction|null>(null);
+  const [solRevealed,setSolRevealed]=useState(false);
+  const [solReason,setSolReason]=useState('');
+  const [solFeedback,setSolFeedback]=useState('0솔과 1솔에서 데이모스를 관측하세요.');
+  const hasOpenedSol=useRef(lesson==='deimosSameSol');
   const state=useSave(onSave);
-  const blocked=journalOpen||state.busy;
-  const sample=marsMoonSample(selected,time);
+  const solState=useSave(onSave);
+  const blocked=journalOpen||state.busy||solState.busy;
+  const displayedTime=mode==='sol'?sameSolHours(sol):time;
+  const sample=marsMoonSample(selected,displayedTime);
   const {min,max}=bounds;
   const complete=Boolean(observations.phobos&&observations.deimos&&reason==='relative-speed');
-  usePlayback(time,setTime,selected==='phobos'?600/3600:7200/3600,playing,max,()=>setPlaying(false),blocked);
+  usePlayback(time,setTime,selected==='phobos'?600/3600:7200/3600,playing&&mode==='continuous',max,()=>setPlaying(false),blocked);
   useEffect(()=>{if(blocked||document.hidden)setPlaying(false);},[blocked]);
   useEffect(()=>{const change=()=>{if(document.hidden)setPlaying(false);};document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change);},[]);
+  useEffect(()=>{
+    if(mode==='sol'&&selected==='deimos'&&focusView!=='orbit'&&sol<=1){
+      setSolVisited(previous=>previous.has(sol)?previous:new Set([...previous,sol]));
+    }
+  },[mode,selected,focusView,sol]);
   function seek(value:number){
     setPlaying(false);
     setBounds(previous=>value<previous.min||value>previous.max?{min:Math.min(previous.min,Math.floor(value-4)),max:Math.max(previous.max,Math.ceil(value+4))}:previous);
@@ -190,20 +148,90 @@ function SkyLesson({journalOpen,reducedMotion,onSave}:Pick<MarsMoonsPanelProps,'
       setFeedback(MARS_MOONS[selected].name+' · '+eventDirection+' '+Math.max(0,eventSample.altitude).toFixed(0)+'°. '+(kind==='zenith'?'천정을 지나가요.':'지평선 아래로 사라져요.'));
     }
   }
+  function switchMode(next:SkyMode,fromRise=false){
+    if(blocked||next===mode)return;
+    setPlaying(false);
+    if(next==='sol'){
+      if(!hasOpenedSol.current){setSelected('deimos');hasOpenedSol.current=true;}
+    }else{
+      const targetTime=fromRise?moonEventTime(selected,sameSolHours(sol),'rise'):sameSolHours(sol);
+      seek(targetTime);
+      if(fromRise)recordRise(targetTime);
+    }
+    setMode(next);
+  }
+  function advanceSol(){
+    if(sol>=MARS_SOL_MAX_INDEX||blocked)return;
+    if(sol===1&&!solPrediction){
+      setSolFeedback(solVisited.has(0)&&solVisited.has(1)?'2솔의 데이모스가 보일지 먼저 예측하세요.':'0솔과 1솔에서 데이모스를 먼저 관측하세요.');
+      return;
+    }
+    if(sol===1){
+      setSolRevealed(true);
+      setSolFeedback('2솔의 데이모스는 지평선 아래에 있어요. 예측과 모형 결과를 비교하고 이유를 선택하세요.');
+    }
+    setSol(Math.min(MARS_SOL_MAX_INDEX,sol+1));
+  }
   const direction=sample.direction==='zenith'?'머리 위':MOON_DIRECTION[sample.direction];
   const locked=state.status!=='ready';
+  const solLocked=solState.status!=='ready';
+  const solComplete=solRevealed&&solPrediction!==null&&solReason==='relative-speed';
   return <>
-    <p className="mars-moons-lead">같은 방향으로 공전해도 뜨는 쪽이 서로 달라요. 화성의 자전과 위성의 공전 속도를 비교해 보세요.</p>
-    <div className="mars-moons-row" aria-label="위성 선택">{MOONS.map(id=><button key={id} type="button" data-testid={`mars-moons-select-${id}`} aria-pressed={selected===id} onClick={()=>{setPlaying(false);setSelected(id);}}>{MARS_MOONS[id].name} 비교</button>)}
+    <div className="mars-moons-row" aria-label="시간 모형 선택" data-mode={mode}>
+      <button type="button" data-testid="mars-moons-continuous-mode" aria-pressed={mode==='continuous'} onClick={()=>switchMode('continuous')} disabled={blocked}>연속 시간 · 뜨는 방향</button>
+      <button type="button" data-testid="mars-moons-sol-mode" aria-pressed={mode==='sol'} onClick={()=>switchMode('sol')} disabled={blocked}>같은 시각 비교</button>
+    </div>
+    <p className="mars-moons-lead">{mode==='sol'?'오늘 머리 위에서 본 데이모스가 내일 같은 시각에도 그 자리에 있을까요?':'같은 방향으로 공전해도 뜨는 쪽이 서로 달라요. 화성의 자전과 위성의 공전 속도를 비교해 보세요.'}</p>
+    <div className="mars-moons-row" aria-label="위성 선택">{MOONS.map(id=><button key={id} type="button" data-testid={`mars-moons-select-${id}`} aria-pressed={selected===id} onClick={()=>{setPlaying(false);setSelected(id);}}>{mode==='sol'&&id==='phobos'?'포보스와 비교':MARS_MOONS[id].name+' 비교'}</button>)}
       <button type="button" aria-pressed={enlarge} onClick={()=>setEnlarge(v=>!v)}>위성 표식 확대</button></div>
     <div className="mars-moons-view-buttons" aria-label="그림 선택">{(['both','orbit','sky'] as const).map(view=><button key={view} aria-pressed={focusView===view} onClick={()=>setFocusView(view)}>{view==='both'?'두 그림':view==='orbit'?'궤도':'하늘'}</button>)}</div>
-    <div className="mars-moons-diagrams" data-view={focusView}>
-      {focusView!=='sky'&&<OrbitDiagram time={time} selected={selected} enlarge={enlarge}/>}
-      {focusView!=='orbit'&&<SkyDiagram time={time} selected={selected} enlarge={enlarge}/>}
+    {mode==='sol'&&<div className="mars-moons-box mars-moons-sol-nav">
+        <div className="mars-moons-row">
+          <strong data-testid="mars-moons-sol" data-sol-index={sol}>{sol}솔 · 20:00</strong>
+          <span>{MARS_MOONS[selected].name} · {sample.visible?direction+' '+sample.altitude.toFixed(1)+'°':'지평선 아래 '+sample.altitude.toFixed(1)+'°'}</span>
+        </div>
+        <div role="group" aria-label="솔 단위 이동" className="mars-moons-row">
+          <button type="button" data-testid="mars-moons-sol-prev" disabled={sol===0||blocked} onClick={()=>setSol(s=>Math.max(0,s-1))}>한 솔 전</button>
+          <button type="button" data-testid="mars-moons-sol-next" disabled={sol===MARS_SOL_MAX_INDEX||blocked} onClick={advanceSol}>한 솔 뒤</button>
+          <button type="button" data-testid="mars-moons-sol-reset" disabled={blocked} onClick={()=>setSol(0)}>처음</button>
+          <button type="button" data-testid="mars-moons-sol-rise" disabled={blocked} onClick={()=>switchMode('continuous',true)}>뜨는 순간부터 보기</button>
+        </div>
+        {sol===1&&!solPrediction&&<p>2솔의 결과를 보기 전에 아래에서 데이모스가 보일지 예측하세요.</p>}
+      </div>}
+    <div className="mars-moons-diagrams" data-view={focusView} data-mode={mode}>
+      {focusView!=='sky'&&<OrbitDiagram time={displayedTime} selected={selected} enlarge={enlarge}/>}
+      {focusView!=='orbit'&&<SkyDiagram time={displayedTime} selected={selected} enlarge={enlarge}/>}
     </div>
-    <div className="mars-moons-status"><strong data-testid="mars-moons-readout">{MARS_MOONS[selected].name} · {sample.visible?direction+' '+sample.altitude.toFixed(1)+'°':'지평선 아래'}</strong>
-      <span>모형 시간 {time.toFixed(2)}시간 · 지평선 위 약 {visibilityHours(selected).toFixed(2)}시간</span>
+    <div className="mars-moons-status" aria-live={mode==='sol'?'polite':'off'}><strong data-testid="mars-moons-readout">{MARS_MOONS[selected].name} · {sample.visible?direction+' '+sample.altitude.toFixed(1)+'°':'지평선 아래'+(mode==='sol'?' · '+sample.altitude.toFixed(1)+'°':'')}</strong>
+      <span data-testid="mars-moons-local-solar-time">모형 현지 평균 태양시 {marsLocalSolarTime(displayedTime)}</span>
+      <span>모형 시간 {displayedTime.toFixed(2)}시간 · 지평선 위 약 {visibilityHours(selected).toFixed(2)}시간</span>
       <span>화성 자전 {MARS_SPIN_HOURS.toFixed(2)}시간 · {MARS_MOONS[selected].name} 공전 {MARS_MOONS[selected].periodHours.toFixed(2)}시간</span></div>
+    {mode==='sol'?<>
+      <div className="mars-moons-box">
+        <p>0~5솔의 밤에서 밤으로 건너뛰는 표본 관측입니다. 한 솔(평균 태양일)은 {MARS_SOL_HOURS}시간, 항성 자전 주기는 {MARS_SPIN_HOURS}시간이에요. 뜨고 지는 순서는 연속 시간으로 확인하세요.</p>
+        <p>기준: 적도 · 평탄한 지평선 · 0솔 20:00에 두 위성이 천정(초기 위상 0°)인 원궤도 모형. 실제 날짜 예측이 아니며, 보임은 밝기가 아닌 기하학적으로 지평선 위라는 뜻입니다.</p>
+      </div>
+      <div className="mars-moons-box">
+        <h3>2솔의 데이모스는 같은 시각에 보일까요?</h3>
+        <div className="mars-moons-row">{[0,1].map(n=><span key={n} className="mars-moons-check">{n}솔 · {solVisited.has(n)?'관측 완료':'데이모스 관측 필요'}</span>)}</div>
+        <div className="mars-moons-row">{(['visible','hidden'] as const).map(answer=>
+          <button type="button" key={answer} data-testid={`mars-moons-sol-predict-${answer}`} aria-pressed={solPrediction===answer}
+            disabled={blocked||solLocked||solRevealed||!solVisited.has(0)||!solVisited.has(1)}
+            onClick={()=>{setSolPrediction(answer);setSolFeedback('한 솔 뒤 버튼으로 2솔의 모형 결과를 확인하세요.');}}>{answer==='visible'?'보인다':'지평선 아래에 있다'}</button>)}</div>
+        {solRevealed&&<p data-testid="mars-moons-sol-result">예측: {solPrediction==='visible'?'보인다':'지평선 아래'} · 실제 모형: {sameSolSample('deimos',2).altitude.toFixed(1)}° (지평선 아래)</p>}
+        <h3>같은 시각에도 위치가 달라지는 이유는?</h3>
+        <div className="mars-moons-answers">
+          <button type="button" data-testid="mars-moons-sol-reason-relative-speed" aria-pressed={solReason==='relative-speed'} disabled={blocked||!solRevealed||solLocked}
+            onClick={()=>{setSolReason('relative-speed');setSolFeedback('맞아요. 데이모스의 공전이 화성 자전보다 느리므로 같은 태양시에도 관측자와 위성의 상대 위치가 달라져요.');}}>화성의 자전과 데이모스의 공전 속도가 다르다</button>
+          <button type="button" data-testid="mars-moons-sol-reason-opposite" aria-pressed={solReason==='opposite'} disabled={blocked||!solRevealed||solLocked}
+            onClick={()=>{setSolReason('opposite');setSolFeedback('한 솔은 평균 태양일이에요. 위성의 공전 주기는 같지 않으니 궤도 그림의 상대 위치를 비교하세요.');}}>두 위성도 한 솔마다 한 바퀴씩 공전한다</button>
+        </div>
+        <p role="status">{solFeedback}</p>
+        <button className="mars-moons-primary" type="button" data-testid="mars-moons-sol-save" disabled={!solComplete||blocked||solState.status==='saved'}
+          onClick={()=>{if(solPrediction)void solState.save(sameSolComparisonRecord(solPrediction));}}>{solState.status==='saved'?'저장 완료':solState.status==='saving'?'저장 중':solState.status==='session'||solState.status==='failed'?'다시 저장':'2솔 비교 일지에 저장'}</button>
+        {solState.notice&&<p role="status">{solState.notice}</p>}
+      </div>
+    </>:<>
     <div className="mars-moons-box">
       <div className="mars-moons-row">
         <button type="button" data-testid="mars-moons-rise" onClick={()=>event('rise')}>뜨는 순간</button>
@@ -228,6 +256,7 @@ function SkyLesson({journalOpen,reducedMotion,onSave}:Pick<MarsMoonsPanelProps,'
       <button className="mars-moons-primary" type="button" data-testid="mars-moons-save" disabled={!complete||state.busy||state.status==='saved'} onClick={()=>{setPlaying(false);if(observations.phobos&&observations.deimos)void state.save({kind:'rise-comparison',modelVersion:MARS_MOONS_VERSION,phobos:observations.phobos,deimos:observations.deimos,reason:'relative-speed'});}}>{state.status==='saved'?'저장 완료':state.status==='saving'?'저장 중':state.status==='session'||state.status==='failed'?'다시 저장':'비교 결과 일지에 저장'}</button>
       {state.notice&&<p role="status">{state.notice}</p>}
     </div>
+    </>}
     <SourceLinks/>
   </>;
 }
@@ -336,7 +365,8 @@ export function MarsMoonsPanel(props:MarsMoonsPanelProps) {
   const root=useRef<HTMLElement>(null);
   const exit=useRef<HTMLButtonElement>(null);
   const transit=props.lesson==='phobosTransit';
-  const title=transit?'태양 앞을 지나는 포보스':'포보스는 왜 서쪽에서 뜰까?';
+  const [mode,setMode]=useState<SkyMode>(props.lesson==='deimosSameSol'?'sol':'continuous');
+  const title=transit?'태양 앞을 지나는 포보스':mode==='sol'?'한 솔 뒤, 같은 현지 시각':'포보스는 왜 서쪽에서 뜰까?';
   useEffect(()=>{exit.current?.focus();},[]);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
@@ -346,12 +376,12 @@ export function MarsMoonsPanel(props:MarsMoonsPanelProps) {
     document.addEventListener('keydown',key);
     return()=>document.removeEventListener('keydown',key);
   },[props.journalOpen,props.onExit]);
-  return <section ref={root} className="mars-moons-panel" aria-label={title} data-testid={transit?'phobos-transit-panel':'mars-moons-panel'}>
+  return <section ref={root} className="mars-moons-panel" aria-label={title} data-testid={transit?'phobos-transit-panel':'mars-moons-panel'} data-lesson={props.lesson}>
     <header className="mars-moons-head"><div><strong>{title}</strong><small>화성 적도 관측 · 교육용 재현</small></div>
-      <button type="button" data-testid="mars-moons-guide" onClick={e=>props.onOpenRulebook(e.currentTarget)}>롤북</button>
+      <button type="button" data-testid="mars-moons-guide" onClick={e=>props.onOpenRulebook(e.currentTarget,transit?'phobos-transit':mode==='sol'?'deimos-sol':'mars-moons')}>롤북</button>
       <button type="button" data-testid="mars-moons-journal" onClick={props.onOpenJournal}>일지</button>
       <button type="button" ref={exit} data-testid="mars-moons-close" aria-label={props.returnLabel} onClick={props.onExit}>닫기</button>
     </header>
-    <div className="mars-moons-scroll">{transit?<TransitLesson {...props}/>:<SkyLesson {...props}/>}</div>
+    <div className="mars-moons-scroll">{transit?<TransitLesson {...props}/>:<SkyLesson {...props} mode={mode} setMode={setMode}/>}</div>
   </section>;
 }

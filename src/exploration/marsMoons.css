@@ -38,3 +38,13 @@
 @media(max-width:650px) and (orientation:portrait){.mars-moons-panel .mars-moons-diagrams{grid-template-columns:1fr}.mars-moons-figure svg{max-height:250px}.mars-moons-transit svg{max-height:260px}}
 @media(max-height:480px) and (orientation:landscape){.mars-moons-panel .mars-moons-diagrams{grid-template-columns:repeat(2,minmax(0,1fr))}.mars-moons-panel .mars-moons-figure svg{max-height:225px}}
 @media(max-width:360px){.mars-moons-head button{padding:4px}.mars-moons-head small{display:none}.mars-moons-panel button{font-size:12px}}
+.mars-moons-panel .mars-moons-diagrams[data-mode=sol]{grid-template-columns:minmax(0,1fr)}
+.mars-moons-panel .mars-moons-diagrams[data-mode=sol] .mars-moons-figure svg{max-height:250px}
+.mars-moons-panel .mars-moons-diagrams[data-mode=sol] .mars-moons-figure svg[data-testid=mars-moons-sky]{max-height:185px}
+.mars-moons-journal-preview{min-width:0;border:1px solid #344c5c;border-radius:9px;padding:10px}
+.mars-moons-journal-preview .mars-moons-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mars-moons-journal-preview .mars-moons-replay-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;align-items:start}
+.mars-moons-journal-preview .mars-moons-figure svg{max-height:220px}
+.mars-moons-journal-preview .mars-moons-figure svg[data-testid=journal-mars-moons-sky]{max-height:176px}
+.mars-moons-panel .mars-moons-sol-nav{position:sticky;top:0;z-index:1}
+.mars-moons-panel .mars-moons-diagrams[data-mode=sol] .mars-moons-figure{width:100%;max-width:440px;margin-inline:auto}

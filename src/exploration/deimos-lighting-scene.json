@@ -1,0 +1,119 @@
+{
+  "version": "deimos-lighting-v1-orthographic-voltaire-example",
+  "nativeShapeVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+  "shapeProduct": "SHAPE-M2DEIMOS-200202",
+  "referenceFeature": {
+    "name": "Voltaire",
+    "catalog": "IAU/USGS 6431",
+    "latitudeDeg": 22.0,
+    "westLongitudeDeg": 3.5,
+    "coordinateSystem": "planetographic",
+    "diameterKm": 1.9
+  },
+  "camera": {
+    "projection": "orthographic",
+    "positionDirection": [
+      -0.949282604180066,
+      0.3090169943749474,
+      -0.05806061133492793
+    ],
+    "right": [
+      -0.06104853953485687,
+      0.0,
+      0.9981347984218669
+    ],
+    "up": [
+      0.3084406153893693,
+      0.9510565162951534,
+      0.01886503619804162
+    ],
+    "widthKm": 5.6,
+    "angleLatDeg": 18.0,
+    "angleWestDeg": 3.5,
+    "imageSize": [
+      720,
+      720
+    ]
+  },
+  "material": {
+    "albedoLinear": [
+      0.69,
+      0.64,
+      0.59
+    ],
+    "ambient": 0.035,
+    "lightEnergy": 0.78,
+    "gamma": 2.2,
+    "shadowStepPixels": 2.2,
+    "shadowBiasKm": 0.014
+  },
+  "lights": {
+    "A": [
+      -0.7807200583588265,
+      0.39036002917941326,
+      0.48795003647426655
+    ],
+    "B": [
+      0.7807200583588265,
+      0.39036002917941326,
+      0.48795003647426655
+    ]
+  },
+  "candidates": [
+    {
+      "id": "voltaire-region",
+      "label": "중앙 충돌구",
+      "latDeg": 22.0,
+      "westDeg": 3.5,
+      "bodyFixedKm": [
+        -6.470758560347141,
+        2.619241572942953,
+        -0.3957685479120069
+      ],
+      "screenUV": [
+        0.5,
+        0.4129043169059545
+      ],
+      "radiusUV": 0.16964285714285715,
+      "reference": true
+    },
+    {
+      "id": "southwest-basin",
+      "label": "왼쪽 아래 낮은 분지",
+      "latDeg": 8.0,
+      "westDeg": 18.0,
+      "bodyFixedKm": [
+        -6.972321505606285,
+        1.030323505934781,
+        -2.2654445856397536
+      ],
+      "screenUV": [
+        0.17221981611808795,
+        0.7166765974612761
+      ],
+      "radiusUV": 0.07857142857142858,
+      "reference": false
+    },
+    {
+      "id": "northeast-ridge",
+      "label": "오른쪽 위 능선",
+      "latDeg": 35.0,
+      "westDeg": 348.0,
+      "bodyFixedKm": [
+        -5.838858895075528,
+        4.179750591636248,
+        1.2410877708136787
+      ],
+      "screenUV": [
+        0.7848619107213258,
+        0.10756232649701158
+      ],
+      "radiusUV": 0.08214285714285716,
+      "reference": false
+    }
+  ],
+  "assets": {
+    "light-a.webp": "1a0faea079885f787bdcf965d82f7af5698f1da2d66a6ca47de64e9b79dacf29",
+    "light-b.webp": "752e7a604cdcdedb06595fc57f6e1101c3910f188ec22a4d1d2fbfa17a82688d"
+  }
+}

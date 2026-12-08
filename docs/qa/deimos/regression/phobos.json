@@ -1,0 +1,411 @@
+{
+  "commit": "8e2484f18d7686f287a95959a3906ace0792820f",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4322",
+  "baseline": false,
+  "results": {
+    "baseline": {
+      "target": "mars",
+      "views": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "firstDirectionKey": "ArrowRight",
+      "classes": [
+        "mars-sunset",
+        "mars-seasons"
+      ],
+      "journal": true,
+      "search": [
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "heading": "카이퍼 벨트 입구까지 워프",
+          "count": 5
+        },
+        {
+          "query": "화성",
+          "chapter": "mars-seasons",
+          "heading": "화성의 오늘과 양쪽 극관",
+          "count": 22
+        },
+        {
+          "query": "아로코스",
+          "chapter": "kuiper-navigation",
+          "heading": "아로코스에 가까이 접근하고 광학 촬영하기",
+          "count": 8
+        }
+      ]
+    },
+    "flight": {
+      "assigned": {
+        "before": "moon",
+        "browsed": "moon",
+        "after": "phobos"
+      },
+      "samples": [
+        {
+          "t": 0,
+          "distance": 0.20709911077086193,
+          "equatorError": -1.5265566588595902e-16,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 4,
+          "distance": 0.20709911077086143,
+          "equatorError": 3.469446951953614e-17,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 8,
+          "distance": 0.20709911077086166,
+          "equatorError": -7.112366251504909e-17,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 12,
+          "distance": 0.2070991107708618,
+          "equatorError": 9.020562075079397e-17,
+          "speed": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "keys": [
+        {
+          "key": "ArrowUp",
+          "axis": "forward",
+          "first": 1,
+          "target": "phobos"
+        },
+        {
+          "key": "ArrowDown",
+          "axis": "forward",
+          "first": -1,
+          "target": "phobos"
+        },
+        {
+          "key": "ArrowLeft",
+          "axis": "turn",
+          "first": -1,
+          "target": "phobos"
+        },
+        {
+          "key": "ArrowRight",
+          "axis": "turn",
+          "first": 1,
+          "target": "phobos"
+        }
+      ]
+    },
+    "photo": {
+      "assetRequests": 2,
+      "storageFailureRecovered": true,
+      "reloaded": true,
+      "first": {
+        "id": "afc0c766-78c9-48b3-bb84-0c95fd59c1ea",
+        "bodyId": "phobos",
+        "featureId": "stickney-rim",
+        "scenario": "phobos-stickney-v1",
+        "phobos": {
+          "stage": "rim",
+          "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "coordinateVersion": "phobos-local-v1",
+          "ruleVersion": "stickney-composition-v1",
+          "viewpoint": [
+            -0.5651353097294093,
+            0.26352692282061796,
+            -0.7817772333892441
+          ],
+          "shipDirection": [
+            -0.5651353097294093,
+            0.26352692282061796,
+            -0.7817772333892441
+          ],
+          "shipLocal": [
+            -0.06877435108543484,
+            0.02295153835555208,
+            -0.09030723203388523
+          ],
+          "cameraLocal": [
+            -0.06877435108543484,
+            0.02295153835555208,
+            -0.09030723203388523
+          ],
+          "visibleRim": 16,
+          "visibleFloor": 5,
+          "litRim": 10,
+          "frameRatio": 0.36583611581960307,
+          "captureSize": [
+            1280,
+            720
+          ],
+          "cameraFov": 50,
+          "cameraQuaternion": [
+            0,
+            0.9438689616120559,
+            0,
+            -0.3303201224651316
+          ],
+          "projectionMatrix": [
+            1.2062851427866268,
+            0,
+            0,
+            0,
+            0,
+            2.1445069205095586,
+            0,
+            0,
+            0,
+            0,
+            -1.0000013333342221,
+            -1,
+            0,
+            0,
+            -0.004000002666668444,
+            0
+          ],
+          "modelMatrix": [
+            0.9063077870366499,
+            0.42261826174069944,
+            0,
+            0,
+            -0.42261826174069944,
+            0.9063077870366499,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            6.937695536779998,
+            0.08752386620202608,
+            0,
+            1
+          ],
+          "mode": "continuous-flight"
+        },
+        "photoBytes": 329595
+      },
+      "second": {
+        "id": "e6cb3c45-e343-4dd1-b93d-dc329207bc1a",
+        "bodyId": "phobos",
+        "featureId": "stickney-floor",
+        "scenario": "phobos-stickney-v1",
+        "phobos": {
+          "stage": "floor",
+          "modelVersion": "thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "coordinateVersion": "phobos-local-v1",
+          "ruleVersion": "stickney-composition-v1",
+          "viewpoint": [
+            -0.843686931975578,
+            0.39341767746550277,
+            -0.3652600332246686
+          ],
+          "shipDirection": [
+            -0.843686931975578,
+            0.39341767746550277,
+            -0.3652600332246686
+          ],
+          "shipLocal": [
+            -0.0924512389763592,
+            0.033992252500367304,
+            -0.05490327001989651
+          ],
+          "cameraLocal": [
+            -0.0924512389763592,
+            0.033992252500367304,
+            -0.05490327001989651
+          ],
+          "visibleRim": 16,
+          "visibleFloor": 5,
+          "litRim": 10,
+          "frameRatio": 0.36949317690276456,
+          "directionAngle": 30.000000000000245,
+          "shipAngle": 30.000000000000245,
+          "baselineId": "afc0c766-78c9-48b3-bb84-0c95fd59c1ea",
+          "captureSize": [
+            1280,
+            720
+          ],
+          "cameraFov": 50,
+          "cameraQuaternion": [
+            0,
+            -0.826214267979157,
+            0,
+            0.5633560005783783
+          ],
+          "projectionMatrix": [
+            1.2062851427866268,
+            0,
+            0,
+            0,
+            0,
+            2.1445069205095586,
+            0,
+            0,
+            0,
+            0,
+            -1.0000013333342221,
+            -1,
+            0,
+            0,
+            -0.004000002666668444,
+            0
+          ],
+          "modelMatrix": [
+            0.9063077870366499,
+            0.42261826174069944,
+            0,
+            0,
+            -0.42261826174069944,
+            0.9063077870366499,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            6.937695536779998,
+            0.08752386620202608,
+            0,
+            1
+          ],
+          "mode": "continuous-flight"
+        },
+        "photoBytes": 637059
+      },
+      "secondFixture": {
+        "positionLocal": [
+          -0.09245123897635926,
+          0.03399225250036772,
+          -0.05490327001989651
+        ],
+        "lookAtLocal": [
+          -0.02073784975843524,
+          0.0005517499157996438,
+          -0.02385616719579975
+        ],
+        "time": 0,
+        "angle": 30,
+        "distance": 0.085
+      }
+    },
+    "sky": {
+      "snapshots": [
+        {
+          "moon": "phobos",
+          "rise": -2.122,
+          "peak": 0,
+          "set": 2.122,
+          "visibilityHours": 4.244,
+          "direction": "west"
+        },
+        {
+          "moon": "deimos",
+          "rise": -29.822,
+          "peak": 0,
+          "set": 29.822,
+          "visibilityHours": 59.644,
+          "direction": "east"
+        }
+      ],
+      "observationId": "b7abf4fd-720f-43e3-b00a-56b12e3ea8c0",
+      "backTarget": "mars"
+    },
+    "transit": {
+      "times": [
+        -15.6702908553416,
+        0.10470914465841,
+        15.8797091446584
+      ],
+      "fractions": [
+        0,
+        32.8,
+        0
+      ],
+      "photoId": null,
+      "observationId": "43762372-ecc8-4637-9ebd-18542deec534"
+    },
+    "search": [
+      {
+        "query": "포보스",
+        "chapter": "phobos-exploration",
+        "heading": "포보스에 직접 접근하기",
+        "count": 6
+      },
+      {
+        "query": "Phobos",
+        "chapter": "phobos-exploration",
+        "heading": "포보스에 직접 접근하기",
+        "count": 2
+      },
+      {
+        "query": "화성의 위성",
+        "chapter": "phobos-exploration",
+        "heading": "포보스에 직접 접근하기",
+        "count": 10
+      },
+      {
+        "query": "스틱니",
+        "chapter": "phobos-exploration",
+        "heading": "스틱니 충돌구 촬영하기",
+        "count": 4
+      },
+      {
+        "query": "Stickney",
+        "chapter": "phobos-exploration",
+        "heading": "스틱니 충돌구 촬영하기",
+        "count": 1
+      },
+      {
+        "query": "서쪽에서 뜨는 달",
+        "chapter": "phobos-exploration",
+        "heading": "포보스는 왜 서쪽에서 뜰까?",
+        "count": 2
+      },
+      {
+        "query": "데이모스",
+        "chapter": "phobos-exploration",
+        "heading": "포보스는 왜 서쪽에서 뜰까?",
+        "count": 6
+      },
+      {
+        "query": "태양면 통과",
+        "chapter": "phobos-exploration",
+        "heading": "태양 앞을 지나는 포보스",
+        "count": 1
+      },
+      {
+        "query": "워프",
+        "chapter": "kuiper-navigation",
+        "heading": "카이퍼 벨트 입구까지 워프",
+        "count": 5
+      }
+    ]
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-08T06:44:19.958Z",
+  "buildIndexSha256": "88f944db5a836aa00daaf52cb5e6d2c6ffd133d094b5307525e698956303ed40",
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-08T06:45:29.994Z"
+}

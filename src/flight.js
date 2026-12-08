@@ -408,7 +408,7 @@ export function createFlight({ reduceMotion = false } = {}) {
     if (!target) { clearance = Infinity; relativeSpeed = 0; clearArrival(); return; }
     clearance = position.distanceTo(target.center) - safetyRadius(target);
     relativeSpeed = delta.subVectors(velocity, target.speed).length();
-    const range = target.id === 'phobos' ? .12 : Math.max(0.03, 0.5 * target.radius);
+    const range = ['phobos', 'deimos'].includes(target.id) ? .12 : Math.max(0.03, 0.5 * target.radius);
     if (parked || anchorId || clearance > 1.35 * range || relativeSpeed > 1.35 * 0.08) clearArrival();
     else if (clearance <= range && relativeSpeed <= 0.08) {
       dwell += dt;

@@ -139,7 +139,7 @@ cases.flight=async context=>{
   const samples=[];
   const initial=await step(p,2);
   const moon=initial.targets.find(t=>t.id==='phobos');
-  assert.equal(moon.parentId,'mars');assert.ok(!initial.targets.find(t=>t.id==='deimos'),'Comparison-only Deimos was added to native flight');
+  assert.equal(moon.parentId,'mars');assert.equal(initial.targets.find(t=>t.id==='deimos')?.parentId,'mars','Integrated Deimos target missing');
   for(const t of [0,4,8,12]){
     await p.evaluate(t=>window.__seek(t),t);
     const s=await state(p),m=s.targets.find(t=>t.id==='mars'),b=s.targets.find(t=>t.id==='phobos');

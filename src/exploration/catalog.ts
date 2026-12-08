@@ -7,6 +7,10 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('deimos-nasa','데이모스의 크기·모양과 화성 궤도','NASA','https://science.nasa.gov/mars/moons/deimos/','실제 작은 불규칙 위성의 자료. 앱의 비행 사진은 교육용 3D 모형 촬영이다.'),
+  source('deimos-pds','바이킹 데이모스 형상과 표면 지도','NASA / PDS','https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1','형상 제품 SHAPE-M2DEIMOS-200202와 모자이크 SHAPE-M2DEIMOSM-200202. 조명 수업은 5° 형상에 설명용 지형을 추가한 고정 구도이다.'),
+  source('deimos-voltaire','볼테르 충돌구 위치와 지름','IAU / USGS','https://planetarynames.wr.usgs.gov/Feature/6431','볼테르 충돌구 중심 22°N, 3.5°W, 지름 1.90 km. 공개 지도 좌표에 대응한 설명용 지형이며 정밀 지형 재구성이 아니다.'),
+  source('deimos-hirise','HiRISE 데이모스 조명 비교','NASA/JPL-Caltech/University of Arizona','https://hirise.lpl.arizona.edu/releases/deimos/','ESP_012065_9000과 ESP_012068_9000, 2009-02-21의 색 강조 영상. 5시간 35분 간격이며 조명 방향이 다르다.','public_observation','2009-02-21'),
   source('phobos-nasa','포보스의 실제 형상과 스틱니 충돌구','NASA','https://science.nasa.gov/mars/moons/phobos/','포보스는 불규칙한 몸체와 대표 충돌구 스틱니를 지닌다. 앱의 직접 촬영은 교육 모형이며 실제 탐사 사진과 구분한다.'),
   source('phobos-pds','포보스 형상과 표면 지도 자료','NASA / PDS','https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1','소천체 형상과 표면 모자이크 자료. 앱 내 사진의 형상 버전과 실제 자료의 차이를 확인할 수 있다.'),
   source('arrokoth-nh','아로코스 · 실제 탐사 자료 · 색 강조 합성','NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko','https://science.nasa.gov/resource/enhanced-color-composite-image-of-kuiper-belt-object-arrokoth-2014-mu69/','뉴허라이즌스 관측일 2019-01-01, 게시일 2019-05-17. 원본 색 강조 합성 자료. 게임 모형 사진과 구별하세요.','public_observation','2019-01-01'),

@@ -49,6 +49,10 @@ const destinations = {
   mars: ['mars-seasons', '화성의 오늘과 양쪽 극관'],
   marsLength: ['mars-seasons', '화성의 계절 길이와 지구 비교'],
   marsRecord: ['mars-seasons', '화성의 두 계절 기록과 일반 비행 극지방'],
+  deimos: ['deimos-exploration', '데이모스에 직접 접근하기'],
+  deimosPhoto: ['deimos-exploration', '화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기'],
+  deimosLight: ['deimos-exploration', '조명 전환과 실제 관측 사진 비교'],
+  deimosSol: ['deimos-exploration', '같은 시각의 하늘과 두 위성 비교'],
   phobos: ['phobos-exploration', '포보스에 직접 접근하기'],
   stickney: ['phobos-exploration', '스틱니 충돌구 촬영하기'],
   marsMoons: ['phobos-exploration', '포보스는 왜 서쪽에서 뜰까?'],
@@ -281,6 +285,23 @@ const controls = [
     ['mars-season-record','이 솔 기록하기',['화성 계절 기록','미션 풀기','관측일지 열기','북극관 끝','10도 차이','화성의 극관 비교']],
     ['mars-polar-native','화성 극지방 관측',['극지방','행성 표면 극지','계절 서리 3D','화성 극관 3D','공전 위치','Mars polar region']],
   ]),
+  ...group(D.deimos, [
+    ['deimos-english','Deimos'],
+    ['deimos-target','데이모스 목표 지정',['화성의 바깥 위성','화성의 위성','데이모스 항법','데이모스 직접 비행','Deimos target']],
+    ['deimos-brake','데이모스 기준 상대속도',['데이모스 감속','데이모스 안전 경계까지','데이모스 정밀 조종','화성 밖으로 돌아 접근','화성에서 먼 바깥쪽으로 돌아 접근','relative speed Deimos']],
+  ]),
+  ...group(D.deimosPhoto, [
+    ['deimos-optical','데이모스 촬영',['데이모스 셔터','데이모스 광학','화성 가장자리','화성 배경 사진','두 배경 사진','데이모스 사진','촬영 가능']],
+    ['deimos-journal','데이모스 일지',['데이모스 관측일지','저장한 사진 열기','데이모스 미리보기','데이모스 다시 촬영','데이모스 일지에 저장']],
+  ]),
+  ...group(D.deimosLight, [
+    ['deimos-light-lesson','같은 지형, 다른 빛',['같은 지형 다른 빛','데이모스 그림자','데이모스 조명','볼테르 충돌구','Voltaire','빛 A','빛 B','조명 전환']],
+    ['deimos-hirise','하이라이즈',['HiRISE','실제 관측과 비교','데이모스 실제 사진','ESP_012065_9000','ESP_012068_9000']],
+  ]),
+  ...group(D.deimosSol, [
+    ['deimos-sol-lesson','한 솔 뒤, 같은 현지 시각',['한 솔 뒤','한 솔 전','같은 현지 시각','데이모스 뜨는 방향','같은 시각 비교','현지 평균 태양시','2솔 뒤']],
+    ['deimos-two-moons','화성의 두 달',['데이모스와 포보스 비교','데이모스 지평선 아래','뜨는 순간부터 보기','데이모스 공전','화성의 두 위성 비교']],
+  ]),
   ...group(D.phobos, [
     ['phobos-target','포보스 목표 지정',['화성의 위성','포보스 항법','포보스 직접 비행','포보스 목표','Phobos target']],
     ['phobos-brake','포보스 기준 상대속도',['포보스 감속','안전 경계까지','화성 뒤편','포보스 정밀 비행','relative speed Phobos']],
@@ -292,7 +313,7 @@ const controls = [
   ]),
   ...group(D.marsMoons, [
     ['mars-moons-lesson','포보스는 왜 서쪽에서 뜰까?',['서쪽에서 뜨는 달','화성의 두 달','화성 두 위성','Mars moons']],
-    ['mars-moons-deimos','데이모스',['Deimos','데이모스와 비교','동쪽에서 뜨는 위성']],
+    ['mars-moons-deimos','데이모스와 비교',['데이모스','Deimos','동쪽에서 뜨는 위성']],
     ['mars-moons-sky','화성 지표 하늘',['뜨는 순간','머리 위','지는 순간','지평선 아래','위성 출현 방향','위성 표식 확대']],
   ]),
   ...group(D.phobosTransit, [
@@ -374,7 +395,7 @@ const controls = [
 
 const bodyDestinations: Record<string, Destination> = {
   sun: D.solar, mercury: D.select, venus: D.radar, earth: D.field, moon: D.moon,
-  mars: D.mars, phobos: D.phobos, jupiter: D.jupiter, saturn: D.saturn, uranus: D.select,
+  mars: D.mars, phobos: D.phobos, deimos: D.deimos, jupiter: D.jupiter, saturn: D.saturn, uranus: D.select,
   neptune: D.neptune, pluto: D.pluto, charon: D.pluto, comet: D.comet,
   io: D.io, europa: D.europa, ganymede: D.select, callisto: D.select,
   titan: D.titan, enceladus: D.enceladus, arrokoth: D.arrokoth,
@@ -389,6 +410,7 @@ const nativeBodies: readonly (readonly [id: string, label: string, aliases: read
   ['earth','지구',['Earth'],['Shift+4','시프트 4','쉬프트 4']],
   ['mars','화성',['Mars','붉은 행성'],['5','숫자 5']],
   ['phobos','포보스',['Phobos','화성의 위성']],
+  ['deimos','데이모스',['Deimos','화성의 바깥 위성']],
   ['jupiter','목성',['Jupiter'],['6','숫자 6']],
   ['saturn','토성',['Saturn'],['7','숫자 7']],
   ['uranus','천왕성',['Uranus'],['8','숫자 8']],
@@ -432,6 +454,7 @@ const nativeHighlights: readonly (readonly [bodyId: string, id: string, label: s
   ['mars','surface','붉은 표면',D.spectrum,['붉은 사막','산화철']],
   ['mars','polar','극지방',D.marsRecord],
   ['phobos','default','포보스 전체 보기',D.phobos],
+  ['deimos','default','데이모스 전체 보기',D.deimos],
   ['jupiter','bands','구름띠',D.select,['암모니아 구름','cloud bands']],
   ['jupiter','surface','밝은 면의 구름띠',D.select,['표면 관찰','대적점','Great Red Spot']],
   ['saturn','rings','고리의 층',D.saturn],
@@ -520,6 +543,8 @@ const activities = observationBodies.flatMap(body => {
   return [ ...(recommended ? [recommended] : []), ...otherLessons(body.id) ].map(activity =>
     feature(activity.id === 'mars-moons' ? D.marsMoons :
       activity.id === 'phobos-transit' ? D.phobosTransit :
+      activity.id === 'deimos-same-sol' ? D.deimosSol :
+      activity.id === 'deimos-lighting' ? D.deimosLight :
       activity.lesson === 'marsSeasons' ? D.mars : recommendedDestinations[body.id] ?? D.select,
       ['activity-' + activity.id, activity.label, [body.name, ...(bodyAliases.get(body.id) ?? []), '추천 활동', '관측 수업']]));
 });

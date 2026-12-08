@@ -1,0 +1,201 @@
+{
+  "fixture": {
+    "time": 0,
+    "positionWorld": [
+      6.7643076515471225,
+      4.861451818895375e-17,
+      -0.6472672052939525
+    ],
+    "lookAtWorld": [
+      6.75,
+      4.861451818895375e-17,
+      -0.5180569459984689
+    ],
+    "velocityLocal": [
+      0,
+      0,
+      0
+    ]
+  },
+  "tangent": {
+    "time": 0,
+    "distance": 0.13,
+    "side": -1,
+    "alpha": 0.14528226759231247,
+    "a": 3.141592653589793,
+    "center": [
+      6.75,
+      4.861451818895375e-17,
+      -0.5180569459984689
+    ],
+    "theta": 2.9963103859974805
+  },
+  "jitter": 0.035,
+  "tries": 2,
+  "failures": {
+    "화성 배경과 우주 배경 · 촬영할 수 있어요.": 2
+  },
+  "snapshot": {
+    "simulation": 0,
+    "viewMode": 1,
+    "position": [
+      6.7643076515471225,
+      4.861451818895375e-17,
+      -0.6472672052939525
+    ],
+    "velocity": [
+      0,
+      0,
+      0
+    ],
+    "fov": 50,
+    "viewQuaternion": [
+      0,
+      0.9984801128474519,
+      0,
+      0.05511319486420449
+    ],
+    "mars": {
+      "id": "mars",
+      "parentId": "sun",
+      "center": [
+        6.75,
+        0,
+        0
+      ],
+      "radius": 0.075,
+      "velocity": [
+        0,
+        0,
+        0
+      ]
+    },
+    "deimos": {
+      "id": "deimos",
+      "parentId": "mars",
+      "center": [
+        6.75,
+        4.861451818895375e-17,
+        -0.5180569459984689
+      ],
+      "radius": 0.02490824047717812,
+      "velocity": [
+        0,
+        0,
+        0
+      ]
+    },
+    "deimosQuaternion": [
+      -0.15304591873303092,
+      0.6903455270798546,
+      0.15304591873303094,
+      0.6903455270798549
+    ],
+    "approach": {
+      "surfaceDistance": 0.1050917595228219,
+      "clearance": 0.09209175952282192,
+      "relativeSpeed": 0,
+      "signedClosing": 0,
+      "brakeDistance": 0,
+      "availableBrake": 0.30489880329982916,
+      "warning": null
+    },
+    "reading": false,
+    "assessment": {
+      "reason": "화성 배경과 우주 배경 · 촬영할 수 있어요.",
+      "metrics": {
+        "marsBackground": 11,
+        "spaceBackground": 21,
+        "occluded": 0,
+        "marsRun": 11,
+        "spaceRun": 21,
+        "litMarsRun": 2,
+        "litDeimosRun": 15,
+        "frameRatio": 0.3074095557736006
+      },
+      "evidence": {
+        "marsBackground": 11,
+        "spaceBackground": 21,
+        "occluded": 0,
+        "marsRun": 11,
+        "spaceRun": 21,
+        "litMarsRun": 2,
+        "litDeimosRun": 15,
+        "frameRatio": 0.3074095557736006,
+        "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+        "coordinateVersion": "deimos-local-v1",
+        "ruleVersion": "deimos-limb-composition-v1",
+        "mode": "continuous-flight",
+        "captureSize": [
+          1280,
+          720
+        ],
+        "cameraFov": 50,
+        "cameraQuaternion": [
+          0,
+          0.9984801128474519,
+          0,
+          0.05511319486420449
+        ],
+        "projectionMatrix": [
+          1.2062851427866268,
+          0,
+          0,
+          0,
+          0,
+          2.1445069205095586,
+          0,
+          0,
+          0,
+          0,
+          -1.0000013333342221,
+          -1,
+          0,
+          0,
+          -0.004000002666668444,
+          0
+        ],
+        "modelMatrix": [
+          2.0124075451303235e-16,
+          9.384010496231708e-17,
+          -1,
+          0,
+          -0.42261826174069944,
+          0.9063077870366499,
+          0,
+          0,
+          0.9063077870366499,
+          0.42261826174069944,
+          2.220446049250313e-16,
+          0,
+          6.75,
+          4.861451818895375e-17,
+          -0.5180569459984689,
+          1
+        ],
+        "cameraLocal": [
+          0.1292102592954837,
+          -0.0060466748264365044,
+          0.012967136011363678
+        ],
+        "shipLocal": [
+          0.1292102592954837,
+          -0.0060466748264365044,
+          0.012967136011363678
+        ],
+        "marsLocal": [
+          -0.5180569459984689,
+          0,
+          0
+        ],
+        "marsCenter": [
+          6.75,
+          0,
+          0
+        ],
+        "marsRadius": 0.075,
+        "relativeSpeed": 0
+      }
+    }
+  }
+}

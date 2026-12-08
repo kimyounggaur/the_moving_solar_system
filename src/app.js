@@ -12,9 +12,10 @@ import { warmCockpitAssets } from './intro-prewarm.js';
 import { initExtras } from './ui-extras.js';
 import { createShipView } from './ship-view.js';
 import { createShipUI } from './ship-ui.js';
-import { createFlight } from './flight.js';
+import { createFlight, FLIGHT_SPEED_PROFILES } from './flight.js';
 import { createFlightBodies, minorMoonConfig, orbitAngularSpeed } from './flight-bodies.js';
 import { createPhobosModel, phobosOccludedByMars } from './phobos-model.js';
+import { createDeimosModel } from './deimos-model.js';
 import { applyMinorMoonMotion } from './minor-moon-motion.js';
 import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
@@ -1177,14 +1178,15 @@ for (const mc of MOONS_MINOR) {
   if (mappedIce) mat.color.setHex(0xdce7ed);
   else if (mc.tex) track(() => get(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
   const phobosModel = mc.id === 'phobos' ? createPhobosModel(mc.R * K, { onChange: invalidateScene }) : null;
-  const mo = phobosModel?.mesh ?? new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
+  const deimosModel = mc.id === 'deimos' ? createDeimosModel(mc.R * K, { onChange: invalidateScene }) : null;
+  const mo = phobosModel?.mesh ?? deimosModel?.mesh ?? new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
     mappedIce ? 64 : 32, mappedIce ? 48 : 24), mat);
-  if (phobosModel) mat.dispose();
+  if (phobosModel || deimosModel) mat.dispose();
   mo.position.x = mc.D * K;
   drv.add(mo);
   mo.userData.bodyId = mc.id;
   const cfg = minorMoonConfig(mc);
-  nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null, ...(phobosModel ? { phobosModel } : {}) };
+  nodes[mc.id] = { cfg, body: mo, holder: drv, orbit: null, ...(phobosModel ? { phobosModel } : {}), ...(deimosModel ? { deimosModel } : {}) };
   minorMoons.push({ drv, mo, cfg, initialPhase: mc.orbitPhase ?? (mc.tidallyLocked ? phaseFor(mc.id) : 0) });
 }
 
@@ -1639,12 +1641,82 @@ function updatePhobosOptics(now) {
   } else if (phobosWasActive && !activeGoal) {
     phobosOptics?.update(false, shipView.mode, now);
     phobosBrake = false;
-    if (flight.targetId !== 'arrokoth') {
+    if (!['arrokoth','deimos'].includes(flight.targetId)) {
       flight.setSpeedProfile(null);
       shipView.setMaxFov(65);
     }
   }
   phobosWasActive = activeGoal;
+}
+let deimosOptics = null, deimosOpticsLoading = null, deimosBrake = false;
+let deimosOpticsFailed = false, deimosWasActive = false, deimosPreviousFov = null;
+function deimosOpticalInputs() {
+  if (!flight || !shipView || flight.targetId !== 'deimos' || contextLost || document.hidden) return null;
+  const target = flightBodies.byId.get('deimos'), mars = flightBodies.byId.get('mars'), metrics = flight.approachMetrics;
+  if (!target || !mars || !metrics) return null;
+  return {
+    renderer, scene, camera: activeCamera(), model: nodes.deimos.deimosModel,
+    ship: flight.position, center: target.center, sun: flightBodies.byId.get('sun').center,
+    mars: nodes.mars.body, marsCenter: mars.center, marsRadius: mars.radius,
+    radius: target.radius, time: simOrbit, mode: shipView.mode, targetId: flight.targetId,
+    transitioning: shipView.transitioning, clearance: metrics.clearance, relativeSpeed: metrics.relativeSpeed,
+    precisionMaxSpeed: FLIGHT_SPEED_PROFILES.precision.forward, zoom: 50 / shipView.cockpitFov,
+    exclude: [shipView.ship, ...orbitLines],
+    obstacles: Object.entries(nodes).filter(([id, node]) => id !== 'deimos' && id !== 'mars' && node.body?.isMesh).map(([, node]) => node.body),
+  };
+}
+function changeDeimosOptical(open) {
+  if (!shipView) return;
+  if (open) {
+    if (deimosPreviousFov === null) deimosPreviousFov = shipView.cockpitFov;
+    if (activeCamera().aspect < 1) shipView.setCockpitFov(Math.max(shipView.cockpitFov, 100));
+  } else if (deimosPreviousFov !== null) {
+    shipView.setCockpitFov(deimosPreviousFov);
+    deimosPreviousFov = null;
+  }
+  shipUI?.update(shipView.mode, shipView.cockpitFov);
+  invalidateScene();
+}
+function prepareDeimosOptics() {
+  if (deimosOptics || deimosOpticsLoading || deimosOpticsFailed) return;
+  deimosOpticsLoading = import('./exploration/deimos-native-ui.tsx').then(({createDeimosNativeUI}) => {
+    if (!flight || !shipView) return;
+    deimosOptics = createDeimosNativeUI({
+      getInputs: deimosOpticalInputs,
+      onEnterCockpit: () => { changeView(1); focusFlight(); },
+      onPauseChange: paused => pauseKuiper('deimos-dialog', paused),
+      onFocusFlight: focusFlight,
+      onOpenHelp: trigger => void openNativeRulebook(trigger, 'deimos-photo'),
+      onShutter: () => shipView?.shutter(performance.now()),
+      onBrakeChange: active => { deimosBrake = active; },
+      onPrecisionChange: active => flight?.setSpeedProfile(active ? 'precision' : null),
+      onOpticalChange: changeDeimosOptical,
+      onRetryModel: () => nodes.deimos.deimosModel.retry(),
+    });
+    invalidateScene();
+  }).catch(error => {
+    deimosOpticsFailed = true;
+    console.warn('데이모스 광학 장비 준비 실패', error);
+    showStatus('광학 장비를 준비하지 못했어요. 데이모스 목표를 다시 지정해 주세요.');
+  }).finally(() => { deimosOpticsLoading = null; });
+}
+function updateDeimosOptics(now) {
+  if (!flight || !shipView) return;
+  const activeGoal = !captureMode && flight.targetId === 'deimos';
+  if (explorationEnabled && activeGoal) {
+    prepareDeimosOptics();
+    const model = nodes.deimos.deimosModel;
+    deimosOptics?.update(true, shipView.mode, now, flight.speedProfile === 'precision', model.state === 'failed');
+    shipView.setOptical(Boolean(deimosOptics?.opticalOpen));
+  } else if (deimosWasActive && !activeGoal) {
+    deimosOptics?.update(false, shipView.mode, now);
+    deimosBrake = false;
+    if (!['arrokoth','phobos'].includes(flight.targetId)) {
+      flight.setSpeedProfile(null);
+      shipView.setMaxFov(65);
+    }
+  }
+  deimosWasActive = activeGoal;
 }
 function openKuiperJournal() {
   if (!explorationEnabled) return;
@@ -1703,7 +1775,7 @@ function updateKuiper(view, now, force = false) {
     opticalControlsReady: !!kuiperOptics, opticalOpen: !!kuiperOptics?.opticalOpen, opticalEligible: kuiperOpticalEligible, departure: nav.departure});
   if (!nav.active || !explorationEnabled) {
     kuiperAssessment = null; kuiperOpticalEligible = false;
-    if (flight.targetId !== 'phobos' || !explorationEnabled) shipView.setOptical(false);
+    if (!['phobos','deimos'].includes(flight.targetId) || !explorationEnabled) shipView.setOptical(false);
     kuiperOptics?.update({active: false, mode: shipView.mode, eligible: false, assessment: null, progress: 0, completed: false, sessionId: nav.sessionId});
     return;
   }
@@ -1812,7 +1884,7 @@ function loadExploration() {
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
-  if (kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
+  if (kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if ((!explorationEnabled && intent?.activityId !== 'kuiper-map') || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
   if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
@@ -1842,6 +1914,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
     explorationCleanup = mountExploration(host, {
       initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
       initialActivityId: intent?.activityId,
+      initialReferenceRecordId: typeof intent?.recordId === 'string' ? intent.recordId : undefined,
       canKuiperObserve: explorationEnabled,
       onKuiperFlightTarget: flight && !captureMode ? () => {
         explorationReturnFocus = document.getElementById('viewport');
@@ -1873,7 +1946,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
 }
 
 async function openNativeRulebook(trigger, requestedSection) {
-  if (kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
+  if (kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
   const openedAt = performance.now();
@@ -1896,7 +1969,7 @@ async function openNativeRulebook(trigger, requestedSection) {
     if (!openRulebook({
       returnFocus: trigger, onClose: resume,
       sectionId: requestedSection ?? (kuiperNavigation.state.active || (warpAtEntry && kuiperNavigation.state.travelMode === 'warp')
-        ? 'kuiper-navigation' : currentId === 'phobos' || flight?.targetId === 'phobos' ? 'phobos' : undefined),
+        ? 'kuiper-navigation' : currentId === 'deimos' || flight?.targetId === 'deimos' ? 'deimos' : currentId === 'phobos' || flight?.targetId === 'phobos' ? 'phobos' : undefined),
     })) resume();
   } catch (error) {
     console.warn('롤북 준비 실패', error);
@@ -2223,7 +2296,7 @@ function resumeManualDirection(repeat) {
   if (kuiperPauses.has('map')) kuiperUI?.closeMap();
   if (kuiperPauses.size) return false;
 
-  const leavingObservation = shipView.mode === 4 || focused || camAnim || currentHl || observationKey || phobosReading ||
+  const leavingObservation = shipView.mode === 4 || focused || camAnim || currentHl || observationKey || phobosReading || deimosReading ||
     windState.overviewActive || magnetosphereState.active || europaObservation?.active ||
     cometObservation?.active || enceladusObservation?.active;
   if (leavingObservation) {
@@ -2231,7 +2304,7 @@ function resumeManualDirection(repeat) {
     // Keep the actual navigation target. The observation camera may have been
     // looking at a different body or highlight without retargeting the ship.
     const target = flight.targetId;
-    phobosReading = false;
+    phobosReading = deimosReading = false;
     const selectionChanged = currentId !== target;
     currentId = target;
     currentHl = null; observationKey = null;
@@ -2271,6 +2344,7 @@ function useOriginalView(error) {
   shipUI?.clearInput();
   warpController?.interrupt(); warpUI?.dispose(); warpUI = warpController = null; warpPauseAt = null; warpAtEntry = false; warpPreviewEntry = null;
   phobosOptics?.dispose(); phobosOptics = null; phobosBrake = false; phobosWasActive = false;
+  deimosOptics?.dispose(); deimosOptics = null; deimosBrake = false; deimosWasActive = false;
   kuiperNavigation.cancel(); kuiperOptics?.dispose(); kuiperUI?.dispose(); kuiperWorld?.dispose();
   kuiperOptics = null; kuiperUI = null; kuiperWorld = null; kuiperPauses.clear();
   if (currentId === 'arrokoth') { currentId = null; focused = null; syncUI(null); }
@@ -2305,7 +2379,7 @@ function startShipViews() {
       canvas: renderer.domElement, setMode: changeView, zoomBy: zoomCockpit,
       getMode: () => shipView?.mode ?? 4,
       getMaxFov: () => shipView?.maxFov ?? 65,
-      onInputCleared: () => { shipView?.clearThrust(); kuiperUI?.clearInput(); phobosOptics?.clearInput(); },
+      onInputCleared: () => { shipView?.clearThrust(); kuiperUI?.clearInput(); phobosOptics?.clearInput(); deimosOptics?.clearInput(); },
       onManualDirection: resumeManualDirection,
       resetZoom() {
         if (shipView?.mode !== 1) return;
@@ -2428,44 +2502,49 @@ function observeBody(n, preset) {
   flyCamTo(p.clone().add(off), p);
 }
 
-let phobosReading = false;
-function selectPhobosTarget() {
-  if (!flight || captureMode || !nodes.phobos || kuiperPauses.has('phobos-dialog')) return;
-  phobosOpticsFailed = false;
+let phobosReading = false, deimosReading = false;
+function selectMarsMoonTarget(id) {
+  if (!flight || captureMode || !nodes[id] || kuiperPauses.size) return;
+  if (id === 'phobos') phobosOpticsFailed = false;
+  if (id === 'deimos') deimosOpticsFailed = false;
   suspendKuiper();
   const previousVelocity = flight.velocity.clone();
-  flight.setTarget('phobos');
+  flight.setTarget(id);
   flight.setSpeedProfile('precision');
   shipView?.setMaxFov(120);
   flight.velocity.copy(previousVelocity);
-  phobosReading = false;
-  currentId = 'phobos';
+  phobosReading = deimosReading = false;
+  currentId = id;
   currentHl = null;
   observationKey = null;
   clearStatus();
-  syncUI(nodes.phobos.cfg);
+  syncUI(nodes[id].cfg);
   foldTargetCard(true);
-  notifySelection(nodes.phobos.cfg);
+  notifySelection(nodes[id].cfg);
   if (isFlightView()) focusFlight();
 }
+function selectPhobosTarget() { selectMarsMoonTarget('phobos'); }
+function selectDeimosTarget() { selectMarsMoonTarget('deimos'); }
 document.addEventListener('solar:phobos-target', selectPhobosTarget);
+document.addEventListener('solar:deimos-target', selectDeimosTarget);
 
 function select(id, preset, { deferDetail = false } = {}) {
-  if (kuiperPauses.has('phobos-dialog')) return;
-  if (id === 'phobos' && flight && !captureMode) {
-    phobosReading = flight.targetId !== id;
+  if ((kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (['phobos', 'deimos'].includes(id) && flight && !captureMode) {
+    phobosReading = id === 'phobos' && flight.targetId !== id;
+    deimosReading = id === 'deimos' && flight.targetId !== id;
     currentId = id;
     currentHl = null;
     if (preset) {
       if (isFlightView()) changeView(4, false, false);
-      observeBody(nodes.phobos, preset);
+      observeBody(nodes[id], preset);
       setSolo(id);
     }
-    syncUI(nodes.phobos.cfg);
-    notifySelection(nodes.phobos.cfg, preset);
+    syncUI(nodes[id].cfg);
+    notifySelection(nodes[id].cfg, preset);
     return;
   }
-  phobosReading = false;
+  phobosReading = deimosReading = false;
   if (id === 'arrokoth') return selectArrokoth();
   delete statusEl.dataset.introNotice;
   const n = nodes[id];
@@ -2746,7 +2825,10 @@ function syncUI(cfg) {
   const phobosTarget = document.getElementById('phobos-flight-target');
   phobosTarget.hidden = cfg?.id !== 'phobos' || captureMode || !flight;
   phobosTarget.onclick = selectPhobosTarget;
-  primary.hidden = !phobosTarget.hidden || !(recommendation || nativeHighlight);
+  const deimosTarget = document.getElementById('deimos-flight-target');
+  deimosTarget.hidden = cfg?.id !== 'deimos' || captureMode || !flight;
+  deimosTarget.onclick = selectDeimosTarget;
+  primary.hidden = !phobosTarget.hidden || !deimosTarget.hidden || !(recommendation || nativeHighlight);
   primary.textContent = ringCloseup?.title ?? recommendation?.label ?? nativeHighlight?.title ?? '';
   primary.onclick = () => {
     if (currentId !== cfg?.id) return;
@@ -3177,7 +3259,7 @@ navSettings.onclick = () => {
 const remasterEntry = document.getElementById('remaster-open');
 remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0';
 async function launchRemaster(trigger) {
-  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
+  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   remasterActive = true;
   shipUI?.clearInput();
   const restore = () => { remasterActive = false; shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
@@ -3217,7 +3299,7 @@ document.addEventListener('solar:observe-activity', event => {
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
 addEventListener('keydown', event => {
-  if (remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp') || kuiperPauses.has('phobos-dialog')) return;
+  if (remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -3562,6 +3644,13 @@ function updateFlightHUD(view, now, force = false) {
     phobosOccluded: flight.targetId === 'phobos' && phobosOccludedByMars(
       view.getWorldPosition(new THREE.Vector3()), flightBodies.byId.get('phobos').center,
       flightBodies.byId.get('mars').center, flightBodies.byId.get('mars').radius),
+    deimosApproach: flight.targetId === 'deimos' ? flight.approachMetrics : null,
+    deimosOccluded: flight.targetId === 'deimos' && phobosOccludedByMars(
+      view.getWorldPosition(new THREE.Vector3()), flightBodies.byId.get('deimos').center,
+      flightBodies.byId.get('mars').center, flightBodies.byId.get('mars').radius),
+    deimosInside: flight.targetId === 'deimos' &&
+      flight.position.clone().sub(flightBodies.byId.get('deimos').center)
+        .dot(flightBodies.byId.get('deimos').center.clone().sub(flightBodies.byId.get('mars').center)) < 0,
   });
 }
 function frame(now, _xrFrame, frozenIntroFrame = false) {
@@ -3633,7 +3722,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       const orbitRate = playing && orbitPlaying ? timeScale : 0;
       const previousTarget = flight.targetId;
       let input = shipUI.readInput();
-      if ((kuiperBrake && kuiperNavigation.state.active) || (phobosBrake && flight.targetId === 'phobos')) input = {...input, brake: true};
+      if ((kuiperBrake && kuiperNavigation.state.active) || (phobosBrake && flight.targetId === 'phobos') || (deimosBrake && flight.targetId === 'deimos')) input = {...input, brake: true};
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
       if (recovery === 'recovered') { shipUI.clearInput(); input = {}; }
@@ -3672,8 +3761,10 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   const view = activeCamera();
   view.updateMatrixWorld();
   nodes.phobos.phobosModel.update(view, innerHeight);
+  nodes.deimos.deimosModel.update(view, innerHeight);
   updateKuiper(view, now);
   updatePhobosOptics(now);
+  updateDeimosOptics(now);
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
@@ -3728,12 +3819,14 @@ window.addEventListener('pageshow', resetFrameClock);
 renderer.domElement.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   contextLost = true;
+  deimosOptics?.invalidateAssessment();
   shipUI?.setCockpitRendered(false);
   renderer.setAnimationLoop(null);
   resetFrameClock();
 });
 renderer.domElement.addEventListener('webglcontextrestored', () => {
   contextLost = false;
+  deimosOptics?.invalidateAssessment();
   resetFrameClock();
   if (captureMode) renderStill(simOrbit);
   else if (exploring && !explorationActive && !nativeRulebookActive) renderer.setAnimationLoop(frame);
@@ -3900,6 +3993,13 @@ window.__dbgState = () => ({
   yawRate: flight?.yawRate ?? null, clearance: flight?.clearance ?? null,
   canObserve: flight?.canObserve ?? false, relativeSpeed: flight?.relativeSpeed ?? null,
   surfaceDistance: flight?.targetId ? Math.max(0, flight.position.distanceTo(flightBodies.byId.get(flight.targetId).center) - flightBodies.byId.get(flight.targetId).radius) : null,
+  deimos: { lod: nodes.deimos.deimosModel.lod, ready: nodes.deimos.deimosModel.ready,
+    state: nodes.deimos.deimosModel.state, version: nodes.deimos.deimosModel.version,
+    quaternion: nodes.deimos.body.getWorldQuaternion(new THREE.Quaternion()).toArray(),
+    center: flightBodies?.byId.get('deimos')?.center.toArray(),
+    velocity: flightBodies?.byId.get('deimos')?.velocity.toArray(),
+    radius: nodes.deimos.deimosModel.radius,
+    approach: flight?.targetId === 'deimos' ? flight.approachMetrics : null, reading: deimosReading, opticalOpen: Boolean(deimosOptics?.opticalOpen), opticalAssessment: deimosOptics?.assessment ?? null },
   phobos: { lod: nodes.phobos.phobosModel.lod, ready: nodes.phobos.phobosModel.ready,
     state: nodes.phobos.phobosModel.state, version: nodes.phobos.phobosModel.version,
     quaternion: nodes.phobos.body.getWorldQuaternion(new THREE.Quaternion()).toArray(),
@@ -3977,6 +4077,33 @@ if (import.meta.env.DEV || import.meta.env.VITE_PHOBOS_QA === '1') {
     const view = activeCamera();
     view.updateMatrixWorld();
     nodes.phobos.phobosModel.update(view, innerHeight);
+    invalidateScene();
+    return true;
+  };
+}
+// Deterministic local/world fixtures never ship in production builds.
+if (import.meta.env.DEV || import.meta.env.VITE_DEIMOS_QA === '1') {
+  window.__deimosQA = ({ positionLocal, positionWorld, lookAtLocal = [0, 0, 0], lookAtWorld,
+    velocityLocal = [0, 0, 0], time } = {}) => {
+    const coords = positionWorld ?? positionLocal;
+    if (!flight || !shipView || !Array.isArray(coords) || coords.length !== 3 || !coords.every(Number.isFinite)) return false;
+    if (Number.isFinite(time)) { setPlaying(false); simOrbit = time; applySceneTime(); }
+    const bodies = flightBodies.sample(playing && orbitPlaying ? timeScale : 0);
+    const moon = nodes.deimos.body;
+    const position = positionWorld ? new THREE.Vector3(...positionWorld) : moon.localToWorld(new THREE.Vector3(...positionLocal));
+    const aim = lookAtWorld ? new THREE.Vector3(...lookAtWorld) : moon.localToWorld(new THREE.Vector3(...lookAtLocal));
+    const forward = aim.sub(position).normalize();
+    const velocity = new THREE.Vector3(...velocityLocal).applyQuaternion(moon.getWorldQuaternion(new THREE.Quaternion()));
+    if (!flight.arriveAtWaypoint({position, forward, bodies})) return false;
+    flight.velocity.copy(velocity).add(flightBodies.byId.get('deimos').velocity);
+    selectDeimosTarget();
+    changeView(1, true, false);
+    flight.setSpeedProfile('precision');
+    resetMotionSamples = true;
+    shipView.update(performance.now(), flight, {});
+    const view = activeCamera();
+    view.updateMatrixWorld();
+    nodes.deimos.deimosModel.update(view, innerHeight);
     invalidateScene();
     return true;
   };

@@ -1,0 +1,21 @@
+{
+  "url": "http://127.0.0.1:4331/",
+  "browser": "158.0.8127.0",
+  "results": {
+    "desktop": {
+      "passed": true,
+      "projectionDeltaPx": 0,
+      "switches": 20,
+      "attemptsB": 2,
+      "storedRecordId": "b3e775d2-1975-4b9a-b1e6-57dc3e67d248"
+    },
+    "mobile": {
+      "passed": true,
+      "horizontalOverflow": 0,
+      "keyboard": true,
+      "externalImageFailure": true,
+      "landscape": true
+    }
+  },
+  "errors": []
+}

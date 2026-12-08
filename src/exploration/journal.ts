@@ -164,7 +164,7 @@ export async function retryObservation(id: string, withoutPhoto = false): Promis
   const original = recordsInSession.get(id);
   // An Arrokoth direction record is photographic evidence. Keep its only
   // in-session PNG intact even if a generic caller asks for metadata alone.
-  if (withoutPhoto && original?.instrument === 'optical' && (original.bodyId === 'arrokoth'||original.bodyId==='phobos')) return { persistent: false };
+  if (withoutPhoto && original?.instrument === 'optical' && (original.bodyId === 'arrokoth'||original.bodyId==='phobos'||original.bodyId==='deimos')) return { persistent: false };
   const status = await storeObservation(id, (r) => r && (withoutPhoto ? { ...r, photo: undefined } : r));
   if (!status.persistent && original) recordsInSession.set(id, original);
   return status;
