@@ -7705,5 +7705,27 @@
         "bytes": 858408
       }
     ]
+  },
+  {
+    "id": "mars-2020-perseverance",
+    "bodyId": "mars",
+    "title": "퍼서비어런스 화성 탐사 로버",
+    "description": "Mars 2020 Perseverance(퍼서비어런스)의 여섯 알루미늄 바퀴, 카메라 마스트, 암석을 조사하는 로봇 팔을 관측해 보세요. NASA 제공 원본을 바탕으로 교육용 형상·재질과 관절을 개선한 모형입니다.",
+    "kind": "mission",
+    "scienceClass": "NASA 원본 기반 교육용 3D 모형",
+    "source": "https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/",
+    "credit": "NASA/Jet Propulsion Laboratory 원본 · 움직이는 태양계 교육용 가공",
+    "sourceSha": "10db7c03a5e63a5a3b3e7baa6243aa4918ba045fa8ff0a731d0217491adc727f",
+    "model": "/remaster/mars-2020-perseverance/web.glb",
+    "preview": "/remaster/mars-2020-perseverance/preview.png",
+    "triangles": 94107,
+    "bytes": 11291740,
+    "modelSha": "1b60575d4bcddd182f788af2c5a18a787349d7fc2da9ca2fd40304661539fb53",
+    "mobileModel": "/remaster/mars-2020-perseverance/mobile.glb",
+    "mobileModelSha": "d6ee1c73ef137186cc2c25567e274d30ba13e48e3aabb2b15d8957de3a003035",
+    "mobileBytes": 5013124,
+    "licenseStatus": "교육용 가공 모델; NASA 이용 안내 및 원본 출처 참조",
+    "physicalUnitsVerified": false,
+    "draco": false
   }
 ]

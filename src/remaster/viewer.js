@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createTicketGate } from './registry.js';
 
 function disposeObject(obj) {
@@ -32,7 +33,8 @@ export function createViewer(host, onStatus) {
   const gate=createTicketGate(), draco=new DRACOLoader().setDecoderPath('/remaster/draco/');
   draco.setWorkerLimit(1);
   const loader=new GLTFLoader().setDRACOLoader(draco);
-  let model=null, destroyed=false, abort=null;
+  let model=null, destroyed=false, abort=null, roverEnvironment=null;
+  let mixer=null, clips=[], activeAction=null, frameId=null, previousFrame=null;
   function render(){if(!destroyed) renderer.render(scene,camera);}
   function resize(){if(destroyed)return;const w=Math.max(host.clientWidth,1), h=Math.max(host.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
   const ro=new ResizeObserver(resize); ro.observe(host);
@@ -41,7 +43,45 @@ export function createViewer(host, onStatus) {
   function rotate(delta){ const offset=camera.position.clone().sub(controls.target);offset.applyAxisAngle(new THREE.Vector3(0,1,0),delta);camera.position.copy(controls.target).add(offset);controls.update();render();}
   function zoom(f){ const offset=camera.position.clone().sub(controls.target);offset.setLength(THREE.MathUtils.clamp(offset.length()*f,controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(offset);controls.update();render();}
   function light(deg){const r=deg*Math.PI/180;sun.position.set(Math.cos(r)*4,3,Math.sin(r)*4);render();}
-  function clear(){if(model){scene.remove(model);disposeObject(model);model=null;}}
+  function pauseMotion(){
+    if(frameId!==null)cancelAnimationFrame(frameId);
+    frameId=null;previousFrame=null;
+  }
+  function resetMotion(){
+    pauseMotion();activeAction?.stop();activeAction=null;render();
+  }
+  function playMotion(name){
+    const clip=clips.find(clip=>clip.name===name);
+    if(!mixer || !clip)return false;
+    if(activeAction?.getClip()!==clip){
+      resetMotion();activeAction=mixer.clipAction(clip).reset().play();
+    }
+    if(frameId===null){
+      const frame=time=>{
+        if(previousFrame!==null)mixer.update(Math.min((time-previousFrame)/1000,.1));
+        previousFrame=time;render();frameId=requestAnimationFrame(frame);
+      };
+      frameId=requestAnimationFrame(frame);
+    }
+    return true;
+  }
+  function clear(){
+    pauseMotion();mixer?.stopAllAction();
+    if(mixer)mixer.uncacheRoot(mixer.getRoot());
+    mixer=null;clips=[];activeAction=null;
+    if(model){scene.remove(model);disposeObject(model);model=null;}
+    scene.environment=null;
+  }
+  function setRoverEnvironment(asset){
+    if(asset.id!=='mars-2020-perseverance')return;
+    if(!roverEnvironment){
+      const generator=new THREE.PMREMGenerator(renderer), room=new RoomEnvironment();
+      try { roverEnvironment=generator.fromScene(room,.04,.1,100,{size:128}); }
+      catch { return; }
+      finally {room.dispose();generator.dispose();}
+    }
+    scene.environment=roverEnvironment.texture;
+  }
   async function load(asset){
     const ticket=gate.next();abort?.abort();abort=new AbortController();clear();onStatus('loading');render();
     try {
@@ -54,18 +94,21 @@ export function createViewer(host, onStatus) {
       const span=Math.max(size.x,size.y,size.z);
       if(!Number.isFinite(span)||span<=0){disposeObject(gltf.scene);throw new Error('Invalid geometry');}
       model=new THREE.Group();const scale=2.8/span;model.add(gltf.scene);model.scale.setScalar(scale);model.position.copy(center).multiplyScalar(-scale);scene.add(model);
+      setRoverEnvironment(asset);
+      if(asset.id==='mars-2020-perseverance' && gltf.animations.length){mixer=new THREE.AnimationMixer(gltf.scene);clips=gltf.animations;}
       reset();onStatus('ready');render();
     }catch(error){if(gate.valid(ticket)&&!destroyed){clear();onStatus('error');render();}}
   }
-  function destroy(){destroyed=true;gate.cancel();abort?.abort();ro.disconnect();controls.dispose();clear();draco.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}
+  function destroy(){destroyed=true;gate.cancel();abort?.abort();ro.disconnect();controls.dispose();clear();roverEnvironment?.dispose();roverEnvironment=null;draco.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}
   renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     // forceContextLoss() can notify after another model's viewer is already active.
     if (destroyed) return;
     gate.cancel();
+    pauseMotion();
     abort?.abort();
     onStatus('error');
   });
   light(40);reset();resize();
-  return {load,destroy,reset,rotate,zoom,light};
+  return {load,destroy,reset,rotate,zoom,light,playMotion,pauseMotion,resetMotion};
 }

@@ -4,7 +4,7 @@
 // Lucian UX/UI Prompt #439 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#439
 // Lucian UX/UI Prompt #440 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#440
 import catalog from './catalog.json';
-import { selectAssets, validateAsset } from './registry.js';
+import { selectAssets, validateAsset, modelForQuality } from './registry.js';
 import { createViewer } from './viewer.js';
 import './panel.css';
 
@@ -59,9 +59,23 @@ export function openRemaster({ bodyId, trigger, onClose }) {
         <p data-status role="status"></p>
         <div class="remaster-controls"><button data-left aria-label="왼쪽 회전">↶</button><button data-right aria-label="오른쪽 회전">↷</button>
           <button data-zoom-in aria-label="확대">＋</button><button data-zoom-out aria-label="축소">−</button><button data-reset>초기화</button>
-          <label data-light-label>전시 조명 <input data-light type="range" min="0" max="360" value="40"></label></div>
+          <label data-light-label>전시 조명 <input data-light type="range" min="0" max="360" value="40"></label>
+          <label data-quality-label hidden>3D 품질 <select data-quality aria-label="3D 품질"><option value="auto">자동</option><option value="web">고화질</option><option value="mobile">데이터 절약</option></select></label></div>
+        <div class="remaster-motion" data-motion-wrap hidden>
+          <label>교육용 모션 <select data-motion aria-label="교육용 모션"><option value="drive_cycle">바퀴 주행</option><option value="mast_scan">마스트 관찰</option><option value="arm_inspect">로봇 팔 관측</option><option value="suspension_demo">현가장치</option></select></label>
+          <button type="button" data-motion-play>재생</button><button type="button" data-motion-reset>자세 초기화</button>
+        </div>
         <button data-retry hidden>다시 불러오기</button>
         <div data-info hidden><p data-description></p><p data-credit></p><a data-source target="_blank" rel="noopener noreferrer">원본 자료 보기 ↗</a>
+          <details data-rover-parts hidden><summary>퍼서비어런스 과학 장비 7종</summary><ul>
+            <li><strong>Mastcam-Z</strong> · 마스트의 두 카메라로 지형을 입체로 보고 암석을 확대합니다.</li>
+            <li><strong>SuperCam</strong> · 마스트 머리에서 암석의 빛을 분석합니다.</li>
+            <li><strong>PIXL</strong> · 로봇 팔 끝에서 암석의 화학 원소 분포를 살펴봅니다.</li>
+            <li><strong>SHERLOC / WATSON</strong> · 팔 끝에서 광물·유기물을 조사하고 암석 표면을 촬영합니다.</li>
+            <li><strong>MEDA</strong> · 여러 센서로 바람·온도·먼지를 기록합니다.</li>
+            <li><strong>RIMFAX</strong> · 차체 뒤쪽 아래의 레이더로 땅속 층을 살펴봅니다.</li>
+            <li><strong>MOXIE</strong> · 차체 앞쪽 오른편 내부에서 화성 대기로 산소를 만드는 기술을 시험했습니다.</li>
+          </ul><a href="https://science.nasa.gov/mission/mars-2020-perseverance/science-instruments/" target="_blank" rel="noopener noreferrer">NASA 공식 장비 설명 ↗</a></details>
           <p class="remaster-note">표시 크기·조명은 전시용이며 실제 위치나 물리적 크기를 나타내지 않습니다. NASA의 후원·인증을 의미하지 않습니다.</p>
           <label class="remaster-memo">관측 메모 <textarea data-memo maxlength="300" rows="2" placeholder="무엇을 발견했나요?" aria-describedby="remaster-storage"></textarea></label>
           <p class="remaster-note" id="remaster-storage">이 브라우저에만 최대 100개를 보관합니다.</p>
@@ -79,7 +93,7 @@ export function openRemaster({ bodyId, trigger, onClose }) {
   const adaptBrowser = () => { browser.open = !narrow.matches; };
   adaptBrowser();
   narrow.addEventListener('change', adaptBrowser);
-  let current = null, viewer = null, closed = false, imageZoom = 1;
+  let current = null, viewer = null, closed = false, imageZoom = 1, motionPlaying = false;
   let image = q('[data-preview]');
 
   function records() {
@@ -111,7 +125,7 @@ export function openRemaster({ bodyId, trigger, onClose }) {
     q('[data-skeleton]').hidden = phase !== 'loading';
     viewport.setAttribute('aria-busy', String(phase === 'loading'));
     q('[data-retry]').hidden = phase !== 'error';
-    for (const button of q('.remaster-controls').querySelectorAll('button,input')) {
+    for (const button of dialog.querySelectorAll('.remaster-controls button,.remaster-controls input,.remaster-motion button,[data-motion]')) {
       button.disabled = phase !== 'ready';
     }
   }
@@ -127,6 +141,11 @@ export function openRemaster({ bodyId, trigger, onClose }) {
     q('[data-reference]').hidden = asset?.kind !== 'reference';
     q('.remaster-controls').hidden = !asset || asset.kind === 'reference';
     for (const key of ['left', 'right', 'light-label']) q('[data-' + key + ']').hidden = !model;
+    q('[data-quality-label]').hidden = !asset?.mobileModel;
+    q('[data-motion-wrap]').hidden = asset?.id!=='mars-2020-perseverance';
+    q('[data-rover-parts]').hidden = asset?.id!=='mars-2020-perseverance';
+    motionPlaying = false;
+    q('[data-motion-play]').textContent = '재생';
     viewport.hidden = !asset;
     q('[data-info]').hidden = !asset;
     q('[data-badge]').hidden = !asset;
@@ -200,7 +219,7 @@ export function openRemaster({ bodyId, trigger, onClose }) {
       try {
         viewer ??= createViewer(q('[data-canvas]'), modelStatus);
         viewer.light(Number(q('[data-light]').value));
-        void viewer.load(asset);
+        void viewer.load(modelForQuality(asset,q('[data-quality]').value,narrow.matches || navigator.connection?.saveData));
       } catch {
         modelStatus('error');
       }
@@ -268,6 +287,17 @@ export function openRemaster({ bodyId, trigger, onClose }) {
   q('[data-zoom-out]').onclick = () => zoom(0.8);
   q('[data-reset]').onclick = () => current?.kind === 'image' ? zoom(1 / imageZoom) : viewer?.reset();
   q('[data-light]').oninput = e => viewer?.light(Number(e.target.value));
+  q('[data-quality]').onchange = () => { if(current?.mobileModel) select(current); };
+  function resetMotion(){
+    viewer?.resetMotion();motionPlaying=false;q('[data-motion-play]').textContent='재생';
+  }
+  q('[data-motion]').onchange=resetMotion;
+  q('[data-motion-reset]').onclick=resetMotion;
+  q('[data-motion-play]').onclick=()=>{
+    if(motionPlaying){viewer?.pauseMotion();motionPlaying=false;}
+    else{motionPlaying=viewer?.playMotion(q('[data-motion]').value)===true;}
+    q('[data-motion-play]').textContent=motionPlaying?'일시정지':'재생';
+  };
   memo.oninput = () => feedback();
   q('[data-dismiss]').onclick = () => { feedback(); q('[data-save]').focus(); };
   q('[data-save]').onclick = event => {
