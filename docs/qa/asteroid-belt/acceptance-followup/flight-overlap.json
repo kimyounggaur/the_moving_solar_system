@@ -1,0 +1,144 @@
+{
+  "conditions": {
+    "view": [
+      1440,
+      900
+    ],
+    "dpr": 1,
+    "path": "/?capture&t=3 (solar activity on)",
+    "backend": "ANGLE SwiftShader",
+    "sampling": "same fixed sim 3s; two equal consecutive RGBA hashes"
+  },
+  "runs": {
+    "baseline": {
+      "errors": [],
+      "views": {
+        "home": {
+          "visible": null,
+          "groupVisible": null,
+          "parentVisible": null,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 38,
+          "hash": "a281a9b153e613da9bea0ad03525976e047cabf9bcaf5b48759a33358c95a731"
+        },
+        "saturnClose": {
+          "visible": null,
+          "groupVisible": null,
+          "parentVisible": null,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 9,
+          "hash": "2900eb10ea8679cfb20ab8aec49ddef9a75f7e209ec3151c759e4983d931a970"
+        },
+        "sun": {
+          "visible": null,
+          "groupVisible": null,
+          "parentVisible": null,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 8,
+          "hash": "acdd314bbb63567380b5ae341006a24e79d6cc5445cac8e289a1e0effa5d7644"
+        },
+        "cometTails": {
+          "visible": null,
+          "groupVisible": null,
+          "parentVisible": null,
+          "cometActive": true,
+          "orbital": 3,
+          "calls": 11,
+          "hash": "125502bc85bf5f15908fb2d1624581a779aa714b488fd070b96588c9609ac04e"
+        },
+        "homeAfterComet": {
+          "visible": null,
+          "groupVisible": null,
+          "parentVisible": null,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 38,
+          "hash": "a281a9b153e613da9bea0ad03525976e047cabf9bcaf5b48759a33358c95a731"
+        }
+      }
+    },
+    "candidate": {
+      "errors": [],
+      "views": {
+        "home": {
+          "visible": true,
+          "groupVisible": true,
+          "parentVisible": true,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 41,
+          "hash": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5"
+        },
+        "saturnClose": {
+          "visible": false,
+          "groupVisible": false,
+          "parentVisible": true,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 9,
+          "hash": "2900eb10ea8679cfb20ab8aec49ddef9a75f7e209ec3151c759e4983d931a970"
+        },
+        "sun": {
+          "visible": false,
+          "groupVisible": false,
+          "parentVisible": true,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 8,
+          "hash": "acdd314bbb63567380b5ae341006a24e79d6cc5445cac8e289a1e0effa5d7644"
+        },
+        "cometTails": {
+          "visible": false,
+          "groupVisible": false,
+          "parentVisible": false,
+          "cometActive": true,
+          "orbital": 3,
+          "calls": 11,
+          "hash": "125502bc85bf5f15908fb2d1624581a779aa714b488fd070b96588c9609ac04e"
+        },
+        "homeAfterComet": {
+          "visible": true,
+          "groupVisible": true,
+          "parentVisible": true,
+          "cometActive": false,
+          "orbital": 3,
+          "calls": 41,
+          "hash": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5"
+        }
+      },
+      "orbitToggle": {
+        "before": {
+          "orbit": "true",
+          "belt": true
+        },
+        "after": {
+          "orbit": "false",
+          "belt": true
+        },
+        "restored": "true"
+      },
+      "windOverview": {
+        "windEnabled": true,
+        "overviewActive": true,
+        "visible": true,
+        "belt": {
+          "beltPoints": 1200,
+          "trojanPoints": 160,
+          "marks": 2,
+          "visible": true,
+          "simSeconds": 3
+        }
+      }
+    }
+  },
+  "hashComparison": {
+    "home": false,
+    "saturnClose": true,
+    "sun": true,
+    "cometTails": true,
+    "homeAfterComet": false
+  }
+}

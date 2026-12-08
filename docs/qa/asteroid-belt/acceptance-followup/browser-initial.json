@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-08T16:14:48.855Z",
+  "browser": "158.0.8127.0",
+  "viewport": [
+    1280,
+    720
+  ],
+  "results": {
+    "Q1-1": {
+      "status": "pass"
+    },
+    "Q1-2": {
+      "status": "pass"
+    },
+    "Q1-4": {
+      "status": "pass"
+    },
+    "Q1-5": {
+      "status": "pass"
+    },
+    "Q1-6": {
+      "status": "pass"
+    },
+    "Q1-8": {
+      "status": "pass"
+    },
+    "Q1-9": {
+      "status": "pass"
+    },
+    "Q1-10": {
+      "status": "pass"
+    },
+    "Q2-1": {
+      "status": "pass"
+    },
+    "Q2-2": {
+      "status": "pass"
+    },
+    "Q2-3": {
+      "status": "pass"
+    },
+    "Q2-4": {
+      "status": "fail",
+      "error": "data-au\n\n'3.4000' !== '2.8251'\n"
+    },
+    "Q2-5": {
+      "status": "pass"
+    },
+    "Q2-6": {
+      "status": "fail",
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('belt-record-pick').filter({ hasText: '2.51 AU' }).first()\u001b[22m\n"
+    },
+    "Q3-1": {
+      "status": "pass"
+    },
+    "Q3-2": {
+      "status": "pass"
+    },
+    "Q3-3": {
+      "status": "fail",
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('belt-screen').getByRole('button', { name: '떨어뜨리기', exact: true })\u001b[22m\n"
+    },
+    "Q3-4": {
+      "status": "pass"
+    },
+    "Q3-5": {
+      "status": "pass"
+    },
+    "Q4-1": {
+      "status": "pass"
+    },
+    "Q4-2": {
+      "status": "pass"
+    },
+    "Q4-3": {
+      "status": "pass"
+    },
+    "Q4-4": {
+      "status": "pass"
+    },
+    "Q5-1": {
+      "status": "pass"
+    },
+    "Q5-2": {
+      "status": "pass"
+    },
+    "Q5-3": {
+      "status": "pass"
+    },
+    "Q5-4": {
+      "status": "pass"
+    },
+    "Q5-5": {
+      "status": "pass"
+    },
+    "Q7-5": {
+      "status": "pass"
+    },
+    "Q7-4": {
+      "status": "pass"
+    },
+    "Q7-6": {
+      "status": "pass"
+    },
+    "Q1-3": {
+      "status": "pass"
+    },
+    "Q3-6": {
+      "status": "pass"
+    },
+    "Q1-7": {
+      "status": "pass"
+    },
+    "Q7-1": {
+      "status": "pass"
+    },
+    "Q7-2": {
+      "status": "pass"
+    },
+    "Q7-3": {
+      "status": "pass"
+    },
+    "Q6-1": {
+      "status": "pass"
+    },
+    "Q6-2": {
+      "status": "pass"
+    },
+    "Q6-3": {
+      "status": "pass"
+    }
+  },
+  "errors": [],
+  "summary": {
+    "pass": 37,
+    "fail": 3,
+    "expected": 40,
+    "errors": 0
+  }
+}

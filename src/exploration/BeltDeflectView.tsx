@@ -137,7 +137,16 @@ export function BeltDeflectView({reduced,suspended,busy,onRecord}: BeltLessonPro
     else {setPassProgress(0);setAnimation('pass');}
   }
   useEffect(() => {
-    if (!animation || reduced || suspended) return;
+    if (!animation) return;
+    if (suspended) { setAnimation(null); return; }
+    // If motion preferences change while an experiment is running,
+    // reach its equivalent static result rather than leave a partial measurement.
+    if (reduced) {
+      if (animation==='lap') completeLap();
+      else if (animation==='impact') finishImpact();
+      else { setPassProgress(3.4); setAnimation(null); }
+      return;
+    }
     let timer = 0;
     let previous = performance.now();
     let passed = 0;
@@ -150,7 +159,7 @@ export function BeltDeflectView({reduced,suspended,busy,onRecord}: BeltLessonPro
     };
     const tick=(now:number)=>{
       if (document.hidden) {stopOnHidden();return;}
-      passed = Math.min(limit, passed + Math.min(.1, (now-previous)/1000));
+      passed = Math.min(limit, passed + Math.min(.1, Math.max(0,(now-previous)/1000)));
       previous=now;
       if (animation==='lap') setHours(passed);
       else if (animation==='pass') setPassProgress(passed);
@@ -166,9 +175,6 @@ export function BeltDeflectView({reduced,suspended,busy,onRecord}: BeltLessonPro
     document.addEventListener('visibilitychange',stopOnHidden);
     return()=>{cancelAnimationFrame(timer);document.removeEventListener('visibilitychange',stopOnHidden);};
   },[animation,measureHours,reduced,suspended]);
-  useEffect(()=>{
-    if (reduced || suspended) {cancelAnimationFrame(animationId.current);setAnimation(null);}
-  },[reduced,suspended]);
 
   async function record() {
     if(disabled || animation || timedLaps===0)return;

@@ -68,3 +68,34 @@ npm run preview -- --port 4197 --strictPort
 다른 터미널에서 `PLAYWRIGHT_MODULE`, `CHROMIUM_EXECUTABLE`을 설치 환경에 맞추고 `QA_URL=http://127.0.0.1:4197 node scripts/asteroid-belt-browser-qa.mjs`를 실행한다. 기준 해시 비교는 `scripts/asteroid-belt-baseline-qa.mjs --compare docs/qa/asteroid-belt/stage6/report.json`를 사용한다.
 
 GitHub 초기 소스 커밋과 동일한 Vercel 브랜치 미리보기 배포가 READY 상태임을 확인했다. main 병합과 운영 공개는 이 개발 인수에 포함하지 않았다.
+
+## Astra62 동일 설계 재검수 및 보완 · 2026-12-09 (KST)
+
+재첨부 문서의 SHA-256은 `5b2db6fdc2848c14c56e893da428294050c177a62f844324db3995ba8bd6d5a1`로 저장소의 설계 원문과 일치한다. PR #42는 main `7b827c051abbc69f02ebf632b9c1f1b2a49b837a` 및 운영 배포에 반영되어 있었다. 같은 기능을 중복 생성하지 않고 W61·W70~W72의 인수 조건과 오류 복구를 다시 확인했다.
+
+- W72: 베스타/세레스 분광 스캔, 2 m 낙하의 프레임 경과 시간 최대 0.1초. 실제 지연 프레임을 주입해 수정 전 분광이 한 프레임으로 끝나는 실패를 재현하고 수정 후 계속 진행하는지 확인했다.
+- W50/W72: 측정·DART 충돌·아포피스 통과 도중 동작 줄이기 선택 시 해당 정적 결과로 전환. 실제 브라우저의 미디어 설정을 전환해 715분/682분, 충돌 후 기록 횟수 초기화, 최근접점 확인. [6개 검사 결과](qa/asteroid-belt/acceptance-followup/motion.txt).
+- W11/W71: 일반 비행 및 탐사의 소행성대 모듈, 공통 롤북 모듈 요청 실패를 주입했다. 기존에는 소행성대 두 진입점 모두 네트워크가 회복돼도 React.lazy의 실패 캐시로 재진입하지 못했다. 롤북은 오류 뒤 버튼 포커스와 오류 문구 해제에 문제가 있었다. 실패한 ESM 진입 URL은 다음 요청에서 재시도 번호를 붙이고, 성공한 로딩을 공통으로 공유한다. 돌아가기·원래 비행 상태·포커스 복귀, 같은 페이지에서 재시도, 롤북 성공 후 안내 정리와 정상 닫기를 확인했다. 전체 앱을 강제 새로고침하지 않는다. [오류 주입 전후 및 W70 결과](qa/asteroid-belt/acceptance-followup/module-and-journal.json).
+- W70: 새 프로필에서 공통 일지의 5개 미션별 수업 진입, 실제 두 기록 작성, 공통 일지의 결론 저장, 소행성대 일지로 복귀하여 답변·설명·두 기록 ID·완료 상태 일치를 확인했다.
+- 전체 자동 검사: Node 298/298, Vitest 305/305 (새 재시도 로더 2개 포함), 총 603/603. 타입 검사와 운영 빌드 성공. [Q0 재검수](qa/asteroid-belt/acceptance-followup/fixed-scene.json)에서 기존 stage7 여섯 장면 해시 및 반복 해시가 모두 동일하며 오류 0건.
+
+### W61 일반 비행 성능 보완 기록
+
+[원시 측정값](qa/asteroid-belt/acceptance-followup/flight-performance.json)과 [투명 레이어·가시성 검수](qa/asteroid-belt/acceptance-followup/flight-overlap.json): 소행성대 최초 구현 전 `e26bfd36`과 이번 보완 직전 운영과 동일한 소스 트리 `48d4cde`를 비교했다. 이번 보완은 일반 비행 점군 렌더 코드를 바꾸지 않으며 위 Q0의 장면 해시도 일치한다.
+
+| 장면 | draw calls 전→후 | GPU 동기화 포함 처리 시간 중앙값 전→후 |
+|---|---:|---:|
+| 홈 | 38→41 | 98.4→102.2 ms |
+| 위에서 보기 | 39→42 | 74.3→74.6 ms |
+| 화성 단독 | 5→5 | 48.1→48.3 ms |
+
+Chromium 158.0.8127.0 / ANGLE SwiftShader, 1440×900/DPR1, 고정 캡처 후 12회 준비·30회 측정. `__seek`와 1픽셀 readPixels의 동기화 시간을 포함한 소프트웨어 렌더 측정으로 실제 GPU FPS가 아니다. 토성 고리·태양 광구·혜성 꼬리 캔버스 해시 및 렌더 호출 수가 전후 동일했다. 홈에서 단독·혜성 화면으로 이동 시 띠 숨김, 홈 복귀 시 다시 동일 해시, 궤도선 끄기 및 태양풍 전체 보기에서 가시성 유지 확인. 기존 전후 이미지 쌍은 위 Q0 절을 참조한다.
+
+추가 검수 재현: 앞의 preview 명령에 이어 `QA_URL`과 `PLAYWRIGHT_MODULE`, `CHROMIUM_EXECUTABLE` 환경을 설정하고 `node scripts/asteroid-belt-motion-qa.mjs`, `node scripts/asteroid-belt-extra-qa.mjs`를 실행한다. 두 버전의 preview URL과 커밋을 `QA_BASELINE_URL`, `QA_URL`, `QA_BASELINE_COMMIT`, `QA_COMMIT`으로 지정하여 `node scripts/asteroid-belt-flight-performance-qa.mjs` 및 `node scripts/asteroid-belt-flight-overlap-qa.mjs`를 실행한다. 실물 Android/iOS GPU·Safari·실제 스크린리더는 아직 미검증이다.
+
+### 후속 통합 및 회귀 실행
+
+- [최종 Q1~Q7](qa/asteroid-belt/acceptance-followup/browser.json) 40/40, 오류 0. [첫 재실행](qa/asteroid-belt/acceptance-followup/browser-initial.json)에서 37/40으로, Q2-4 입력값 누락·Q2-6 근거 선택 실패·Q3-3 단추 이름 대기 실패가 있었다. 실제 범위 입력의 가까운 프리셋에서 키보드 한 단계씩 확인하고 기록 트랜잭션 종료를 기다리며, 동작 줄이기 해제 뒤 바뀐 ‘다시’ 단추의 낙하 실행을 검증하도록 검사 스크립트를 수정했다. 동일 빌드의 다시 실행에서 세 사례까지 모두 합격했다.
+- [패널 UI·UX](qa/asteroid-belt/acceptance-followup/panel-regression.json) 7/7. [롤북 기존 회귀](qa/asteroid-belt/acceptance-followup/rulebook-regression.json) 12/13. 유일 실패는 이전 main에서도 확인한 화성 수업의 스크롤 기대값 0/실제 157이며 새 실패가 아니다. 두 검사의 pageerror 0.
+
+- [카이퍼 벨트 기존 회귀](qa/asteroid-belt/acceptance-followup/kuiper-regression.txt): 실제 두 아로코스 촬영·저장 및 미션, 3:2 공명, 고정 관측점, 320px 가로 넘침 없음 모두 통과.

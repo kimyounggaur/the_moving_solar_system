@@ -1,3 +1,4 @@
+import { loadRulebook } from './load-rulebook';
 // Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 import { KuiperScreen } from './KuiperScreen';
 import { BELT_MISSION_VIEW, type BeltView } from './asteroid-belt-routing';
@@ -898,7 +899,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       if(mounted.current)setRulebookOpen(false);
     };
     try {
-      const {openRulebook}=await import('../rulebook/dialog');
+      const {openRulebook}=await loadRulebook();
       if(!mounted.current){resume();return;}
       if(!openRulebook({returnFocus:trigger,onClose:resume,sectionId}))resume();
     }catch{

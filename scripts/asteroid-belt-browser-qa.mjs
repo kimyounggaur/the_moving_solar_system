@@ -64,6 +64,7 @@ async function journal(mission) {
 async function record(scope=screen(), name='기록') {
   await click(name,scope);
   await eventual(()=>by('belt-notice').innerText().then(t=>t.includes('기록')||t.includes('저장')),true,'observation saved');
+  await eventual(()=>by('belt-back').isEnabled(),true,'record transaction unlocked');
 }
 async function submit() {
   await by('belt-answer-1').check();
@@ -85,11 +86,18 @@ async function finishMeeting(a) {
   await click('만남 10',by('belt-meeting'));
 }
 async function slider(a) {
-  // Native keyboard adjusts the actual controlled range input, allowing React onChange.
-  const range=by('belt-meeting').getByRole('slider');
-  await range.focus();
-  await range.press('Home');
-  for(let i=0;i<Math.round((a-2)*100);i++)await range.press('ArrowRight');
+  // Start from a nearby preset, then use the actual range control to test snapping.
+  // Check each key step rather than flooding React with 51–82 consecutive presses.
+  const scope=by('belt-meeting');
+  const range=scope.getByRole('slider');
+  const preset=[2.50,2.74,2.83,2.96,3.28].reduce((best,n)=>Math.abs(n-a)<Math.abs(best-a)?n:best);
+  await scope.getByRole('button',{name:new RegExp('^'+preset.toFixed(2).replace('.','\\.')+' AU')}).click();
+  await eventual(()=>range.inputValue().then(Number),preset,'preset range value');
+  const direction=a>=preset?1:-1;
+  for(let i=1;i<=Math.round(Math.abs(a-preset)*100);i++){
+    await range.press(direction===1?'ArrowRight':'ArrowLeft');
+    await eventual(()=>range.inputValue().then(Number),Number((preset+direction*i/100).toFixed(2)),'range key step');
+  }
 }
 async function closeBelt() {
   for(let i=0;i<2 && await screen().isVisible();i++) {
@@ -181,7 +189,7 @@ try {
     await click('베스타 재기');await attr(by('belt-spectrum'),'data-measured','hed,vesta');assert.match(await by('belt-spectrum').innerText(),/0.9 μm/);await record(by('belt-spectrum'),'베스타 기록');
     await click('세레스 재기');await attr(by('belt-spectrum'),'data-measured','hed,vesta,ceres');assert.match(await by('belt-spectrum').innerText(),/깊은 골 없음/);await record(by('belt-spectrum'),'세레스 기록');await shot('worlds');
   });
-  await check('Q3-3',async()=>{await page.emulateMedia({reducedMotion:'no-preference'});await click('떨어뜨리기');await attr(by('belt-drop'),'data-state','done');for(const time of ['0.64','1.57','3.75','3.98'])assert.ok((await by('belt-drop').innerText()).includes(time));});
+  await check('Q3-3',async()=>{await page.emulateMedia({reducedMotion:'no-preference'});await click('다시',by('belt-drop'));await attr(by('belt-drop'),'data-state','falling');await attr(by('belt-drop'),'data-state','done');for(const time of ['0.64','1.57','3.75','3.98'])assert.ok((await by('belt-drop').innerText()).includes(time));});
   await check('Q3-4',async()=>{await journal('vesta-meteorite');await complete();await picks(['HED 운석','세레스']);assert.match(await by('belt-evidence-status').innerText(),/베스타를 재어 기록/);});
   await check('Q3-5',async()=>{
     await tab('worlds');await click('NASA 실제 관측 자료에서 베스타 지형 보기');await screen().waitFor({state:'hidden'});

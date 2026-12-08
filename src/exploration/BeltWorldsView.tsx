@@ -41,10 +41,11 @@ function SpectraView({ reduced,suspended,busy,onRecord }:{
     if(!active)return;
     if(suspended){setActive(null);setFraction(0);return;}
     if(reduced){finish(active);return;}
-    const start=performance.now();
-    let frame=0;
+    let elapsed=0, last=performance.now(), frame=0;
     const tick=(now:number)=>{
-      const progress=Math.min(1,(now-start)/SCAN_MS.spectrometer);
+      elapsed+=Math.min(100,Math.max(0,now-last));
+      last=now;
+      const progress=Math.min(1,elapsed/SCAN_MS.spectrometer);
       if(progress>=1)finish(active);
       else {setFraction(progress);frame=requestAnimationFrame(tick);}
     };
@@ -139,7 +140,7 @@ function DropView({reduced,suspended}:{reduced:boolean;suspended:boolean}) {
     if(state!=='falling'||suspended||reduced)return;
     let frame=0,last=performance.now();
     const tick=(now:number)=>{
-      const time=Math.min(lastDrop,elapsedRef.current+(now-last)/1000);last=now;elapsedRef.current=time;setElapsed(time);
+      const time=Math.min(lastDrop,elapsedRef.current+Math.min(.1,Math.max(0,(now-last)/1000)));last=now;elapsedRef.current=time;setElapsed(time);
       if(time>=lastDrop)setState('done');else frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);

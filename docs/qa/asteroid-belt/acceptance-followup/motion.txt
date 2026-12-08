@@ -1,0 +1,16 @@
+PASS W72 spectrum long-frame cap {
+  before: 25.083333333333332,
+  after: 54.355583333333286,
+  state: undefined,
+  measured: 'hed'
+}
+PASS W72 drop long-frame cap {
+  before: 30.005965649999013,
+  after: 34.320370865973416,
+  state: 'falling',
+  measured: undefined
+}
+PASS W50 reduced motion settles in-progress pre-impact lap
+PASS W50 reduced motion settles in-progress impact and clears measurement
+PASS W50 reduced motion settles in-progress post-impact lap
+PASS W50 reduced motion settles at Apophis closest point

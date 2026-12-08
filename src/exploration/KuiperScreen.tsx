@@ -1,3 +1,4 @@
+import { loadRulebook } from './load-rulebook';
 import { useState,useEffect,useRef } from 'react';
 import * as THREE from 'three';
 import { distribution, NEPTUNE, auToU, plutoLine, arrokothPoint, evidencePair } from '../kuiper-data.js';
@@ -78,7 +79,7 @@ export function KuiperScreen({onBack,canObserve=true,initialObserve=false,initia
      if(live.current)setGuideOpen(false);
    };
    try{
-     const {openRulebook,closeRulebook}=await import('../rulebook/dialog');
+     const {openRulebook,closeRulebook}=await loadRulebook();
      if(!live.current){resume();return;}
      if(openRulebook({returnFocus:trigger,onClose:resume,sectionId:'kuiper-navigation'}))guideClose.current=closeRulebook;
      else resume();
