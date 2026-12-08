@@ -24,7 +24,7 @@ function readRecords() {
   return records;
 }
 
-export function openRemaster({ bodyId, trigger, onClose }) {
+export function openRemaster({ bodyId, trigger, onClose, initialAssetId }) {
   const entries = selectAssets(catalog.filter(validateAsset), bodyId);
   const dialog = document.createElement('dialog');
   dialog.className = 'remaster-dialog';
@@ -332,6 +332,8 @@ export function openRemaster({ bodyId, trigger, onClose }) {
   dialog.showModal();
   records();
   fill();
+  const initialAsset = initialAssetId && entries.find(asset => asset.id === initialAssetId);
+  if (initialAsset) select(initialAsset);
   q('[data-close]').focus();
   return dialog;
 }

@@ -183,7 +183,7 @@
   grid-template-columns:repeat(auto-fit,minmax(min(100%, 8.5rem),1fr));
   gap:var(--exploration-gap);
 }
-.exploration-target-card .exploration-primary,.exploration-other-activities,.exploration-other-activities details,.exploration-secondary-lessons,.exploration-secondary-lessons > * { grid-column:1 / -1; }
+.exploration-target-card .exploration-primary,.exploration-target-card .exploration-rover-exhibit,.exploration-other-activities,.exploration-other-activities details,.exploration-secondary-lessons,.exploration-secondary-lessons > * { grid-column:1 / -1; }
 .exploration-other-activities summary { display:flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .exploration-other-activities summary::after { content:"▾"; margin-inline-start:6px; }
 .exploration-other-activities details[open] summary::after { content:"▴"; }
