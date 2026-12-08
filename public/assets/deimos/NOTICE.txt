@@ -1,0 +1,36 @@
+Deimos shape and detail map · NASA PDS Thomas Small Body Optical Shape Models V2.1
+
+Archive: EAR-A-5-DDR-SHAPE-MODELS-V2.1
+https://sbnarchive.psi.edu/pds3/non_mission/EAR_A_5_DDR_SHAPE_MODELS_V2_1/data/
+https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1
+P.C. Thomas, 1993. Gravity, tides, and topography on small satellites and asteroids. Icarus 105, 326–344.
+D.P. Simonelli, P.C. Thomas, B.T. Carcich & J. Veverka, 1993. Generation and use of numerical shape models for irregular solar system objects. Icarus 103, 49–61.
+NASA Planetary Data System; NASA/JPL Viking Orbiter imagery.
+Shape product: SHAPE-M2DEIMOS-200202 (m2deimos.tab and .lbl).
+Mosaic product: SHAPE-M2DEIMOSM-200202 (m2deimosm.fit and .lbl).
+SHA256 source checksums are recorded in src/deimos-shape-grid.json; retrieved 2026-12-08 KST.
+NASA public scientific data; preserve author, data and image credits.
+NASA usage policy https://www.nasa.gov/nasa-brand-center/images-and-media/
+No NASA logos or claims of endorsement are used.
+
+Reproduce with scripts/prepare-deimos-shape.py and the four source files.
+Shape data: 5-degree planetocentric latitude and west-positive longitude, radial distances in km.
+Body axes: +Y north, -X sub-Mars (0°), -Z west at 0°. Source coordinate conversion:
+[x,y,z] = r[-cos(lat)cos(west), sin(lat), -cos(lat)sin(west)].
+The game scales each point by game bounding radius / 8.7068 km (max source radius).
+The duplicate longitude seam is identical and dropped; pole sample radii are averaged.
+High geometry samples native 5-degree source directions; low geometry samples coarser 10-degree
+directions. No extra artificial terrain is inserted. The source label identifies uncertainty
+of approximately 400 m in much of the 200° to 355° longitude region.
+Map: original high-pass cylindrical Viking mosaic, 1440×720, 4 pixels/degree.
+Rows north-to-south; zero longitude centered; column order +180°W to −180°W.
+Orientation cross-check: the archived mosaic shows Swift near 12.5°N, 358.2°W;
+USGS https://planetarynames.wr.usgs.gov/Feature/5789. USGS uses planetographic
+coordinates; source shape coordinates are planetocentric. This image comparison confirms
+orientation, not a precise control-network registration.
+The derived texture preserves quarter contrast, substitutes neutral gray for missing coverage,
+and stores as WebP. It is not calibrated albedo or a precise prediction of surface illumination.
+Directional shadows in the lighting lesson use the geometry without the high-pass image.
+Educational radius and time are game values; the relative Mars-centered orbital distances and
+moon size ratios are scaled consistently from source quantities.
+Physical orbital period and approximate axes: https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html

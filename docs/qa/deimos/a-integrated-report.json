@@ -1,0 +1,3947 @@
+{
+  "commit": "8e2484f18d7686f287a95959a3906ace0792820f",
+  "browser": "158.0.8127.0",
+  "url": "http://127.0.0.1:4325",
+  "baseline": false,
+  "results": {
+    "flight": {
+      "assigned": {
+        "before": "moon",
+        "browsed": "moon",
+        "after": "deimos"
+      },
+      "samples": [
+        {
+          "t": 0,
+          "distance": 0.5180569459984689,
+          "equatorError": 4.405971639768364e-17,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 4,
+          "distance": 0.5180569459984689,
+          "equatorError": -1.249000902703301e-16,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 8,
+          "distance": 0.5180569459984687,
+          "equatorError": 5.551115123125783e-17,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 12,
+          "distance": 0.5180569459984689,
+          "equatorError": 1.3877787807814457e-17,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "keys": [
+        {
+          "key": "ArrowUp",
+          "value": 1
+        },
+        {
+          "key": "ArrowDown",
+          "value": -1
+        },
+        {
+          "key": "ArrowLeft",
+          "value": -1
+        },
+        {
+          "key": "ArrowRight",
+          "value": 1
+        }
+      ],
+      "views": [
+        2,
+        3,
+        4,
+        1
+      ]
+    },
+    "probe": {
+      "fixture": {
+        "time": 0,
+        "positionWorld": [
+          6.7643076515471225,
+          4.861451818895375e-17,
+          -0.6472672052939525
+        ],
+        "lookAtWorld": [
+          6.75,
+          4.861451818895375e-17,
+          -0.5180569459984689
+        ],
+        "velocityLocal": [
+          0,
+          0,
+          0
+        ]
+      },
+      "tangent": {
+        "time": 0,
+        "distance": 0.13,
+        "side": -1,
+        "alpha": 0.14528226759231247,
+        "a": 3.141592653589793,
+        "center": [
+          6.75,
+          4.861451818895375e-17,
+          -0.5180569459984689
+        ],
+        "theta": 2.9963103859974805
+      },
+      "jitter": 0.035,
+      "tries": 2,
+      "failures": {
+        "화성 배경과 우주 배경 · 촬영할 수 있어요.": 2
+      },
+      "snapshot": {
+        "simulation": 0,
+        "viewMode": 1,
+        "position": [
+          6.7643076515471225,
+          4.861451818895375e-17,
+          -0.6472672052939525
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "fov": 50,
+        "viewQuaternion": [
+          0,
+          0.9984801128474519,
+          0,
+          0.05511319486420449
+        ],
+        "mars": {
+          "id": "mars",
+          "parentId": "sun",
+          "center": [
+            6.75,
+            0,
+            0
+          ],
+          "radius": 0.075,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimos": {
+          "id": "deimos",
+          "parentId": "mars",
+          "center": [
+            6.75,
+            4.861451818895375e-17,
+            -0.5180569459984689
+          ],
+          "radius": 0.02490824047717812,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimosQuaternion": [
+          -0.15304591873303092,
+          0.6903455270798546,
+          0.15304591873303094,
+          0.6903455270798549
+        ],
+        "approach": {
+          "surfaceDistance": 0.1050917595228219,
+          "clearance": 0.09209175952282192,
+          "relativeSpeed": 0,
+          "signedClosing": 0,
+          "brakeDistance": 0,
+          "availableBrake": 0.30489880329982916,
+          "warning": null
+        },
+        "reading": false,
+        "assessment": {
+          "reason": "화성 배경과 우주 배경 · 촬영할 수 있어요.",
+          "metrics": {
+            "marsBackground": 11,
+            "spaceBackground": 21,
+            "occluded": 0,
+            "marsRun": 11,
+            "spaceRun": 21,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.3074095557736006
+          },
+          "evidence": {
+            "marsBackground": 11,
+            "spaceBackground": 21,
+            "occluded": 0,
+            "marsRun": 11,
+            "spaceRun": 21,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.3074095557736006,
+            "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+            "coordinateVersion": "deimos-local-v1",
+            "ruleVersion": "deimos-limb-composition-v1",
+            "mode": "continuous-flight",
+            "captureSize": [
+              1280,
+              720
+            ],
+            "cameraFov": 50,
+            "cameraQuaternion": [
+              0,
+              0.9984801128474519,
+              0,
+              0.05511319486420449
+            ],
+            "projectionMatrix": [
+              1.2062851427866268,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              2.0124075451303235e-16,
+              9.384010496231708e-17,
+              -1,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0.9063077870366499,
+              0.42261826174069944,
+              2.220446049250313e-16,
+              0,
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689,
+              1
+            ],
+            "cameraLocal": [
+              0.1292102592954837,
+              -0.0060466748264365044,
+              0.012967136011363678
+            ],
+            "shipLocal": [
+              0.1292102592954837,
+              -0.0060466748264365044,
+              0.012967136011363678
+            ],
+            "marsLocal": [
+              -0.5180569459984689,
+              0,
+              0
+            ],
+            "marsCenter": [
+              6.75,
+              0,
+              0
+            ],
+            "marsRadius": 0.075,
+            "relativeSpeed": 0
+          }
+        }
+      }
+    },
+    "photo": {
+      "assetRequests": 2,
+      "storageFailureRecovered": true,
+      "reloaded": true,
+      "photoBytes": 82921,
+      "stored": {
+        "id": "f6b81b04-a4ef-4aec-9878-d7e135bed61c",
+        "bodyId": "deimos",
+        "featureId": "mars-limb",
+        "scenario": "deimos-mars-limb-v1",
+        "measurement": {
+          "title": "화성 가장자리와 데이모스",
+          "kind": "education_model",
+          "summary": "앱 내 교육용 모형 촬영 · 데이모스 직접 비행 · 두 배경 관측",
+          "unit": "",
+          "labels": [],
+          "values": [],
+          "sourceIds": [
+            "deimos-nasa",
+            "deimos-pds",
+            "deimos-hirise"
+          ],
+          "scenario": "deimos-mars-limb-v1",
+          "quality": "valid",
+          "deimos": {
+            "marsBackground": 11,
+            "spaceBackground": 21,
+            "occluded": 0,
+            "marsRun": 11,
+            "spaceRun": 21,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.3074095557736006,
+            "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+            "coordinateVersion": "deimos-local-v1",
+            "ruleVersion": "deimos-limb-composition-v1",
+            "mode": "continuous-flight",
+            "captureSize": [
+              1280,
+              720
+            ],
+            "cameraFov": 50.00000000000001,
+            "cameraQuaternion": [
+              0,
+              0.9984801128474519,
+              0,
+              0.05511319486420449
+            ],
+            "projectionMatrix": [
+              1.2062851427866266,
+              0,
+              0,
+              0,
+              0,
+              2.144506920509558,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              2.0124075451303235e-16,
+              9.384010496231708e-17,
+              -1,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0.9063077870366499,
+              0.42261826174069944,
+              2.220446049250313e-16,
+              0,
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689,
+              1
+            ],
+            "cameraLocal": [
+              0.1292102592954837,
+              -0.0060466748264365044,
+              0.012967136011363678
+            ],
+            "shipLocal": [
+              0.1292102592954837,
+              -0.0060466748264365044,
+              0.012967136011363678
+            ],
+            "marsLocal": [
+              -0.5180569459984689,
+              0,
+              0
+            ],
+            "marsCenter": [
+              6.75,
+              0,
+              0
+            ],
+            "marsRadius": 0.075,
+            "relativeSpeed": 0
+          },
+          "details": [
+            {
+              "label": "화성 배경",
+              "value": "11/32"
+            },
+            {
+              "label": "우주 배경",
+              "value": "21/32"
+            },
+            {
+              "label": "가려짐",
+              "value": "0/32"
+            },
+            {
+              "label": "화성 낮 구간",
+              "value": "2"
+            },
+            {
+              "label": "위성 낮 구간",
+              "value": "15"
+            },
+            {
+              "label": "지형",
+              "value": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1"
+            },
+            {
+              "label": "판정",
+              "value": "deimos-limb-composition-v1"
+            }
+          ]
+        },
+        "photoBytes": 82921
+      },
+      "cases": {
+        "occluded": {
+          "simulation": 0,
+          "viewMode": 1,
+          "position": [
+            6.75,
+            -3.9882044608984756e-17,
+            0.425
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "fov": 50,
+          "viewQuaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "mars": {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.75,
+              0,
+              0
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimos": {
+            "id": "deimos",
+            "parentId": "mars",
+            "center": [
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689
+            ],
+            "radius": 0.02490824047717812,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimosQuaternion": [
+            -0.15304591873303092,
+            0.6903455270798546,
+            0.15304591873303094,
+            0.6903455270798549
+          ],
+          "approach": {
+            "surfaceDistance": 0.9181487055212907,
+            "clearance": 0.9051487055212907,
+            "relativeSpeed": 0,
+            "signedClosing": 0,
+            "brakeDistance": 0,
+            "availableBrake": 0.6106867305830944,
+            "warning": null
+          },
+          "reading": false,
+          "assessment": {
+            "evidence": null,
+            "reason": "화성 또는 다른 천체 뒤편 · 가림을 피해 접근하세요."
+          }
+        },
+        "marsOnly": {
+          "simulation": 0,
+          "viewMode": 1,
+          "position": [
+            6.75,
+            4.861451818895375e-17,
+            -0.9480569459984689
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "fov": 33.51600230178197,
+          "viewQuaternion": [
+            0,
+            -1,
+            0,
+            6.123233995736766e-17
+          ],
+          "mars": {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.75,
+              0,
+              0
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimos": {
+            "id": "deimos",
+            "parentId": "mars",
+            "center": [
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689
+            ],
+            "radius": 0.02490824047717812,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimosQuaternion": [
+            -0.15304591873303092,
+            0.6903455270798546,
+            0.15304591873303094,
+            0.6903455270798549
+          ],
+          "approach": {
+            "surfaceDistance": 0.40509175952282195,
+            "clearance": 0.39209175952282194,
+            "relativeSpeed": 0,
+            "signedClosing": 0,
+            "brakeDistance": 0,
+            "availableBrake": 0.730795573524825,
+            "warning": null
+          },
+          "reading": false,
+          "assessment": {
+            "evidence": null,
+            "reason": "오른쪽으로 기수를 돌려 짧게 전진한 뒤 데이모스를 다시 조준하세요. 줌만으로 겹침은 바뀌지 않아요.",
+            "metrics": {
+              "marsBackground": 32,
+              "spaceBackground": 0,
+              "occluded": 0,
+              "marsRun": 32,
+              "spaceRun": 0,
+              "litMarsRun": 17,
+              "litDeimosRun": 0,
+              "frameRatio": 0.1420562085057669
+            }
+          }
+        },
+        "spaceOnly": {
+          "simulation": 0,
+          "viewMode": 1,
+          "position": [
+            6.8174257277941415,
+            4.861451818895375e-17,
+            -0.6292044661301852
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "fov": 50.00000000000001,
+          "viewQuaternion": [
+            0,
+            0.9630630623407086,
+            0,
+            0.2692759513119144
+          ],
+          "mars": {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.75,
+              0,
+              0
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimos": {
+            "id": "deimos",
+            "parentId": "mars",
+            "center": [
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689
+            ],
+            "radius": 0.02490824047717812,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimosQuaternion": [
+            -0.15304591873303092,
+            0.6903455270798546,
+            0.15304591873303094,
+            0.6903455270798549
+          ],
+          "approach": {
+            "surfaceDistance": 0.10509175952282168,
+            "clearance": 0.0920917595228217,
+            "relativeSpeed": 0,
+            "signedClosing": 0,
+            "brakeDistance": 0,
+            "availableBrake": 0.3048988032998291,
+            "warning": null
+          },
+          "reading": false,
+          "assessment": {
+            "evidence": null,
+            "reason": "오른쪽으로 기수를 돌려 짧게 전진한 뒤 데이모스를 다시 조준하세요. 줌만으로 겹침은 바뀌지 않아요.",
+            "metrics": {
+              "marsBackground": 0,
+              "spaceBackground": 32,
+              "occluded": 0,
+              "marsRun": 0,
+              "spaceRun": 32,
+              "litMarsRun": 0,
+              "litDeimosRun": 13,
+              "frameRatio": 0.319150061676785
+            }
+          }
+        },
+        "fast": {
+          "simulation": 0,
+          "viewMode": 1,
+          "position": [
+            6.76382717443351,
+            0.001030386495286457,
+            -0.6529517338284334
+          ],
+          "velocity": [
+            -0.0009486824299977884,
+            0.0020344560364960874,
+            -0.01122386933884866
+          ],
+          "fov": 50.00000000000001,
+          "viewQuaternion": [
+            0,
+            0.9984801128474519,
+            0,
+            0.05511319486420449
+          ],
+          "mars": {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.75,
+              0,
+              0
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimos": {
+            "id": "deimos",
+            "parentId": "mars",
+            "center": [
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689
+            ],
+            "radius": 0.02490824047717812,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimosQuaternion": [
+            -0.15304591873303092,
+            0.6903455270798546,
+            0.15304591873303094,
+            0.6903455270798549
+          ],
+          "approach": {
+            "surfaceDistance": 0.11069727649331812,
+            "clearance": 0.09769727649331814,
+            "relativeSpeed": 0.011446145755361015,
+            "signedClosing": -0.011083768457635253,
+            "brakeDistance": 0,
+            "availableBrake": 0.3067370470964307,
+            "warning": null
+          },
+          "reading": false,
+          "assessment": {
+            "evidence": null,
+            "reason": "데이모스와 속도를 맞추고 감속하세요."
+          }
+        },
+        "zoom": {
+          "simulation": 0,
+          "viewMode": 1,
+          "position": [
+            6.7643076515471225,
+            4.861451818895375e-17,
+            -0.6472672052939525
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "fov": 42.60718944831057,
+          "viewQuaternion": [
+            0,
+            0.9984801128474519,
+            0,
+            0.05511319486420449
+          ],
+          "mars": {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.75,
+              0,
+              0
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimos": {
+            "id": "deimos",
+            "parentId": "mars",
+            "center": [
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689
+            ],
+            "radius": 0.02490824047717812,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimosQuaternion": [
+            -0.15304591873303092,
+            0.6903455270798546,
+            0.15304591873303094,
+            0.6903455270798549
+          ],
+          "approach": {
+            "surfaceDistance": 0.1050917595228219,
+            "clearance": 0.09209175952282192,
+            "relativeSpeed": 0,
+            "signedClosing": 0,
+            "brakeDistance": 0,
+            "availableBrake": 0.30489880329982916,
+            "warning": null
+          },
+          "reading": false,
+          "assessment": {
+            "reason": "화성 배경과 우주 배경 · 촬영할 수 있어요.",
+            "metrics": {
+              "marsBackground": 11,
+              "spaceBackground": 21,
+              "occluded": 0,
+              "marsRun": 11,
+              "spaceRun": 21,
+              "litMarsRun": 2,
+              "litDeimosRun": 15,
+              "frameRatio": 0.36759899835794385
+            },
+            "evidence": {
+              "marsBackground": 11,
+              "spaceBackground": 21,
+              "occluded": 0,
+              "marsRun": 11,
+              "spaceRun": 21,
+              "litMarsRun": 2,
+              "litDeimosRun": 15,
+              "frameRatio": 0.36759899835794385,
+              "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+              "coordinateVersion": "deimos-local-v1",
+              "ruleVersion": "deimos-limb-composition-v1",
+              "mode": "continuous-flight",
+              "captureSize": [
+                1280,
+                720
+              ],
+              "cameraFov": 42.60718944831057,
+              "cameraQuaternion": [
+                0,
+                0.9984801128474519,
+                0,
+                0.05511319486420449
+              ],
+              "projectionMatrix": [
+                1.4424704824368146,
+                0,
+                0,
+                0,
+                0,
+                2.564391968776559,
+                0,
+                0,
+                0,
+                0,
+                -1.0000013333342221,
+                -1,
+                0,
+                0,
+                -0.004000002666668444,
+                0
+              ],
+              "modelMatrix": [
+                2.0124075451303235e-16,
+                9.384010496231708e-17,
+                -1,
+                0,
+                -0.42261826174069944,
+                0.9063077870366499,
+                0,
+                0,
+                0.9063077870366499,
+                0.42261826174069944,
+                2.220446049250313e-16,
+                0,
+                6.75,
+                4.861451818895375e-17,
+                -0.5180569459984689,
+                1
+              ],
+              "cameraLocal": [
+                0.1292102592954837,
+                -0.0060466748264365044,
+                0.012967136011363678
+              ],
+              "shipLocal": [
+                0.1292102592954837,
+                -0.0060466748264365044,
+                0.012967136011363678
+              ],
+              "marsLocal": [
+                -0.5180569459984689,
+                0,
+                0
+              ],
+              "marsCenter": [
+                6.75,
+                0,
+                0
+              ],
+              "marsRadius": 0.075,
+              "relativeSpeed": 0
+            }
+          }
+        },
+        "mixed": {
+          "simulation": 0,
+          "viewMode": 1,
+          "position": [
+            6.7643076515471225,
+            4.861451818895375e-17,
+            -0.6472672052939525
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "fov": 50.00000000000001,
+          "viewQuaternion": [
+            0,
+            0.9984801128474519,
+            0,
+            0.05511319486420449
+          ],
+          "mars": {
+            "id": "mars",
+            "parentId": "sun",
+            "center": [
+              6.75,
+              0,
+              0
+            ],
+            "radius": 0.075,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimos": {
+            "id": "deimos",
+            "parentId": "mars",
+            "center": [
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689
+            ],
+            "radius": 0.02490824047717812,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          },
+          "deimosQuaternion": [
+            -0.15304591873303092,
+            0.6903455270798546,
+            0.15304591873303094,
+            0.6903455270798549
+          ],
+          "approach": {
+            "surfaceDistance": 0.1050917595228219,
+            "clearance": 0.09209175952282192,
+            "relativeSpeed": 0,
+            "signedClosing": 0,
+            "brakeDistance": 0,
+            "availableBrake": 0.30489880329982916,
+            "warning": null
+          },
+          "reading": false,
+          "assessment": {
+            "reason": "화성 배경과 우주 배경 · 촬영할 수 있어요.",
+            "metrics": {
+              "marsBackground": 11,
+              "spaceBackground": 21,
+              "occluded": 0,
+              "marsRun": 11,
+              "spaceRun": 21,
+              "litMarsRun": 2,
+              "litDeimosRun": 15,
+              "frameRatio": 0.3074095557736006
+            },
+            "evidence": {
+              "marsBackground": 11,
+              "spaceBackground": 21,
+              "occluded": 0,
+              "marsRun": 11,
+              "spaceRun": 21,
+              "litMarsRun": 2,
+              "litDeimosRun": 15,
+              "frameRatio": 0.3074095557736006,
+              "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+              "coordinateVersion": "deimos-local-v1",
+              "ruleVersion": "deimos-limb-composition-v1",
+              "mode": "continuous-flight",
+              "captureSize": [
+                1280,
+                720
+              ],
+              "cameraFov": 50.00000000000001,
+              "cameraQuaternion": [
+                0,
+                0.9984801128474519,
+                0,
+                0.05511319486420449
+              ],
+              "projectionMatrix": [
+                1.2062851427866266,
+                0,
+                0,
+                0,
+                0,
+                2.144506920509558,
+                0,
+                0,
+                0,
+                0,
+                -1.0000013333342221,
+                -1,
+                0,
+                0,
+                -0.004000002666668444,
+                0
+              ],
+              "modelMatrix": [
+                2.0124075451303235e-16,
+                9.384010496231708e-17,
+                -1,
+                0,
+                -0.42261826174069944,
+                0.9063077870366499,
+                0,
+                0,
+                0.9063077870366499,
+                0.42261826174069944,
+                2.220446049250313e-16,
+                0,
+                6.75,
+                4.861451818895375e-17,
+                -0.5180569459984689,
+                1
+              ],
+              "cameraLocal": [
+                0.1292102592954837,
+                -0.0060466748264365044,
+                0.012967136011363678
+              ],
+              "shipLocal": [
+                0.1292102592954837,
+                -0.0060466748264365044,
+                0.012967136011363678
+              ],
+              "marsLocal": [
+                -0.5180569459984689,
+                0,
+                0
+              ],
+              "marsCenter": [
+                6.75,
+                0,
+                0
+              ],
+              "marsRadius": 0.075,
+              "relativeSpeed": 0
+            }
+          }
+        }
+      }
+    },
+    "manual-desktop": {
+      "fixtureCalls": 1,
+      "input": "keyboard",
+      "start": {
+        "simulation": 0,
+        "viewMode": 1,
+        "position": [
+          6.75,
+          4.861451818895375e-17,
+          -0.8880569459984688
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "fov": 50,
+        "viewQuaternion": [
+          0,
+          -1,
+          0,
+          6.123233995736766e-17
+        ],
+        "mars": {
+          "id": "mars",
+          "parentId": "sun",
+          "center": [
+            6.75,
+            0,
+            0
+          ],
+          "radius": 0.075,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimos": {
+          "id": "deimos",
+          "parentId": "mars",
+          "center": [
+            6.75,
+            4.861451818895375e-17,
+            -0.5180569459984689
+          ],
+          "radius": 0.02490824047717812,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimosQuaternion": [
+          -0.15304591873303092,
+          0.6903455270798546,
+          0.15304591873303094,
+          0.6903455270798549
+        ],
+        "approach": {
+          "surfaceDistance": 0.3450917595228219,
+          "clearance": 0.3320917595228219,
+          "relativeSpeed": 0,
+          "signedClosing": 0,
+          "brakeDistance": 0,
+          "availableBrake": 0.601784331157792,
+          "warning": null
+        },
+        "reading": false,
+        "assessment": {
+          "evidence": null,
+          "reason": "데이모스에 접근하거나 확대해 더 크게 보이게 하세요."
+        }
+      },
+      "reached": {
+        "simulation": 0,
+        "viewMode": 1,
+        "position": [
+          6.7637997801436445,
+          4.861451818895375e-17,
+          -0.6517326898352943
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "fov": 50,
+        "viewQuaternion": [
+          0,
+          0.998865765794311,
+          0,
+          0.047614933835350454
+        ],
+        "mars": {
+          "id": "mars",
+          "parentId": "sun",
+          "center": [
+            6.75,
+            0,
+            0
+          ],
+          "radius": 0.075,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimos": {
+          "id": "deimos",
+          "parentId": "mars",
+          "center": [
+            6.75,
+            4.861451818895375e-17,
+            -0.5180569459984689
+          ],
+          "radius": 0.02490824047717812,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimosQuaternion": [
+          -0.15304591873303092,
+          0.6903455270798546,
+          0.15304591873303094,
+          0.6903455270798549
+        ],
+        "approach": {
+          "surfaceDistance": 0.10947791365464271,
+          "clearance": 0.09647791365464273,
+          "relativeSpeed": 0,
+          "signedClosing": 0,
+          "brakeDistance": 0,
+          "availableBrake": 0.3063128601253772,
+          "warning": null
+        },
+        "reading": false,
+        "assessment": {
+          "reason": "화성 배경과 우주 배경 · 촬영할 수 있어요.",
+          "metrics": {
+            "marsBackground": 12,
+            "spaceBackground": 20,
+            "occluded": 0,
+            "marsRun": 12,
+            "spaceRun": 20,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.29694873568320973
+          },
+          "evidence": {
+            "marsBackground": 12,
+            "spaceBackground": 20,
+            "occluded": 0,
+            "marsRun": 12,
+            "spaceRun": 20,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.29694873568320973,
+            "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+            "coordinateVersion": "deimos-local-v1",
+            "ruleVersion": "deimos-limb-composition-v1",
+            "mode": "continuous-flight",
+            "captureSize": [
+              1280,
+              720
+            ],
+            "cameraFov": 50,
+            "cameraQuaternion": [
+              0,
+              0.9988657657943109,
+              0,
+              0.04761493383535045
+            ],
+            "projectionMatrix": [
+              1.2062851427866268,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              2.0124075451303235e-16,
+              9.384010496231708e-17,
+              -1,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0.9063077870366499,
+              0.42261826174069944,
+              2.220446049250313e-16,
+              0,
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689,
+              1
+            ],
+            "cameraLocal": [
+              0.13367574383682546,
+              -0.005832039096711039,
+              0.012506848203578613
+            ],
+            "shipLocal": [
+              0.13367574383682546,
+              -0.005832039096711039,
+              0.012506848203578613
+            ],
+            "marsLocal": [
+              -0.5180569459984689,
+              0,
+              0
+            ],
+            "marsCenter": [
+              6.75,
+              0,
+              0
+            ],
+            "marsRadius": 0.075,
+            "relativeSpeed": 0
+          }
+        }
+      },
+      "log": [
+        {
+          "key": "ArrowLeft",
+          "n": 2,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.141592653589793,
+          "headingAfter": -3.1234121405481847,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 2,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.1234121405481847,
+          "headingAfter": -3.1117766122015555,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.1117766122015555,
+          "headingAfter": -3.1088677301148984,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.1088677301148984,
+          "headingAfter": -3.105958848028241,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.105958848028241,
+          "headingAfter": -3.1030499659415836,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.1030499659415836,
+          "headingAfter": -3.100141083854926,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.100141083854926,
+          "headingAfter": -3.0972322017682683,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.0972322017682683,
+          "headingAfter": -3.0943233196816107,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "settled": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "headingBefore": -3.0943233196816107,
+          "headingAfter": -3.0914144375949535,
+          "relativeSpeed": 0,
+          "clearance": 0.3320917595228219
+        },
+        {
+          "key": "ArrowUp",
+          "n": 90,
+          "before": [
+            6.75,
+            4.861451818895375e-17,
+            -0.8880569459984688
+          ],
+          "after": [
+            6.754245884335521,
+            4.861451818895375e-17,
+            -0.8035118869847123
+          ],
+          "settled": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "headingBefore": -3.0914144375949535,
+          "headingAfter": -3.0914144375949535,
+          "relativeSpeed": 0,
+          "clearance": 0.24375744020727041
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "after": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "settled": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "headingBefore": -3.0914144375949535,
+          "headingAfter": -3.088505555508296,
+          "relativeSpeed": 0,
+          "clearance": 0.24375744020727041
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "after": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "settled": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "headingBefore": -3.088505555508296,
+          "headingAfter": -3.0855966734216387,
+          "relativeSpeed": 0,
+          "clearance": 0.24375744020727041
+        },
+        {
+          "key": "ArrowUp",
+          "n": 90,
+          "before": [
+            6.754437938321472,
+            4.861451818895375e-17,
+            -0.799687662325521
+          ],
+          "after": [
+            6.759082164215086,
+            4.861451818895375e-17,
+            -0.7168358076469551
+          ],
+          "settled": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "headingBefore": -3.0855966734216387,
+          "headingAfter": -3.0855966734216387,
+          "relativeSpeed": 0,
+          "clearance": 0.15605864544451814
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "after": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "settled": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "headingBefore": -3.0855966734216387,
+          "headingAfter": -3.082687791334981,
+          "relativeSpeed": 0,
+          "clearance": 0.15605864544451814
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "after": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "settled": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "headingBefore": -3.082687791334981,
+          "headingAfter": -3.079778909248324,
+          "relativeSpeed": 0,
+          "clearance": 0.15605864544451814
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "after": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "settled": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "headingBefore": -3.079778909248324,
+          "headingAfter": -3.0768700271616667,
+          "relativeSpeed": 0,
+          "clearance": 0.15605864544451814
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "after": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "settled": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "headingBefore": -3.0768700271616667,
+          "headingAfter": -3.0739611450750095,
+          "relativeSpeed": 0,
+          "clearance": 0.15605864544451814
+        },
+        {
+          "key": "ArrowUp",
+          "n": 49,
+          "before": [
+            6.759364576436108,
+            4.861451818895375e-17,
+            -0.7117976426585475
+          ],
+          "after": [
+            6.76207957276734,
+            4.861451818895375e-17,
+            -0.6717149113311924
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.0739611450750095,
+          "headingAfter": -3.0739611450750095,
+          "relativeSpeed": 5.293955920339377e-23,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.0739611450750095,
+          "headingAfter": -3.071052262988352,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.071052262988352,
+          "headingAfter": -3.0681433809016943,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.0681433809016943,
+          "headingAfter": -3.065234498815037,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.065234498815037,
+          "headingAfter": -3.06232561672838,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.06232561672838,
+          "headingAfter": -3.0594167346417227,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.0594167346417227,
+          "headingAfter": -3.0565078525550655,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "settled": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "headingBefore": -3.0565078525550655,
+          "headingAfter": -3.053598970468408,
+          "relativeSpeed": 0,
+          "clearance": 0.1107232520713416
+        },
+        {
+          "key": "ArrowUp",
+          "n": 14,
+          "before": [
+            6.762455452301452,
+            4.861451818895375e-17,
+            -0.6661656300287002
+          ],
+          "after": [
+            6.762911095227228,
+            4.861451818895375e-17,
+            -0.6610008692783395
+          ],
+          "settled": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "headingBefore": -3.053598970468408,
+          "headingAfter": -3.053598970468408,
+          "relativeSpeed": 0,
+          "clearance": 0.10276322493488041
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "after": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "settled": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "headingBefore": -3.053598970468408,
+          "headingAfter": -3.0506900883817503,
+          "relativeSpeed": 0,
+          "clearance": 0.10276322493488041
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "after": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "settled": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "headingBefore": -3.0506900883817503,
+          "headingAfter": -3.0477812062950926,
+          "relativeSpeed": 0,
+          "clearance": 0.10276322493488041
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "after": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "settled": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "headingBefore": -3.0477812062950926,
+          "headingAfter": -3.0448723242084355,
+          "relativeSpeed": 0,
+          "clearance": 0.10276322493488041
+        },
+        {
+          "key": "ArrowUp",
+          "n": 8,
+          "before": [
+            6.763166050672221,
+            4.861451818895375e-17,
+            -0.6581109223464201
+          ],
+          "after": [
+            6.763331232820745,
+            4.861451818895375e-17,
+            -0.6564084183862563
+          ],
+          "settled": [
+            6.763418882056755,
+            4.861451818895375e-17,
+            -0.6555050328040728
+          ],
+          "headingBefore": -3.0448723242084355,
+          "headingAfter": -3.0448723242084355,
+          "relativeSpeed": 0,
+          "clearance": 0.10019332708153553
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.763418882056755,
+            4.861451818895375e-17,
+            -0.6555050328040728
+          ],
+          "after": [
+            6.763418882056755,
+            4.861451818895375e-17,
+            -0.6555050328040728
+          ],
+          "settled": [
+            6.763418882056755,
+            4.861451818895375e-17,
+            -0.6555050328040728
+          ],
+          "headingBefore": -3.0448723242084355,
+          "headingAfter": -3.041963442121778,
+          "relativeSpeed": 0,
+          "clearance": 0.10019332708153553
+        },
+        {
+          "key": "ArrowUp",
+          "n": 6,
+          "before": [
+            6.763418882056755,
+            4.861451818895375e-17,
+            -0.6555050328040728
+          ],
+          "after": [
+            6.7635157141656865,
+            4.861451818895375e-17,
+            -0.6545363258276466
+          ],
+          "settled": [
+            6.7635649915576765,
+            4.861451818895375e-17,
+            -0.654043355531671
+          ],
+          "headingBefore": -3.041963442121778,
+          "headingAfter": -3.041963442121778,
+          "relativeSpeed": 0,
+          "clearance": 0.09875306558160216
+        },
+        {
+          "key": "ArrowUp",
+          "n": 5,
+          "before": [
+            6.7635649915576765,
+            4.861451818895375e-17,
+            -0.654043355531671
+          ],
+          "after": [
+            6.763632905098511,
+            4.861451818895375e-17,
+            -0.6533639494800346
+          ],
+          "settled": [
+            6.7636662352622645,
+            4.861451818895375e-17,
+            -0.6530305150179588
+          ],
+          "headingBefore": -3.041963442121778,
+          "headingAfter": -3.041963442121778,
+          "relativeSpeed": 0,
+          "clearance": 0.09775542569804577
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.7636662352622645,
+            4.861451818895375e-17,
+            -0.6530305150179588
+          ],
+          "after": [
+            6.7636662352622645,
+            4.861451818895375e-17,
+            -0.6530305150179588
+          ],
+          "settled": [
+            6.7636662352622645,
+            4.861451818895375e-17,
+            -0.6530305150179588
+          ],
+          "headingBefore": -3.041963442121778,
+          "headingAfter": -3.0390545600351206,
+          "relativeSpeed": 0,
+          "clearance": 0.09775542569804577
+        },
+        {
+          "key": "ArrowUp",
+          "n": 4,
+          "before": [
+            6.7636662352622645,
+            4.861451818895375e-17,
+            -0.6530305150179588
+          ],
+          "after": [
+            6.763711674347603,
+            4.861451818895375e-17,
+            -0.6525889257288766
+          ],
+          "settled": [
+            6.763733026101952,
+            4.861451818895375e-17,
+            -0.6523814236202062
+          ],
+          "headingBefore": -3.0390545600351206,
+          "headingAfter": -3.0390545600351206,
+          "relativeSpeed": 0,
+          "clearance": 0.09711642872911738
+        },
+        {
+          "key": "ArrowUp",
+          "n": 4,
+          "before": [
+            6.763733026101952,
+            4.861451818895375e-17,
+            -0.6523814236202062
+          ],
+          "after": [
+            6.76377843822648,
+            4.861451818895375e-17,
+            -0.6519400963435492
+          ],
+          "settled": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "headingBefore": -3.0390545600351206,
+          "headingAfter": -3.0390545600351206,
+          "relativeSpeed": 0,
+          "clearance": 0.09647791365464273
+        },
+        {
+          "key": "ArrowRight",
+          "n": 8,
+          "before": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "after": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "settled": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "headingBefore": -3.0390545600351206,
+          "headingAfter": 3.0579622935984054,
+          "relativeSpeed": 0,
+          "clearance": 0.09647791365464273
+        },
+        {
+          "key": "ArrowRight",
+          "n": 1,
+          "before": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "after": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "settled": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "headingBefore": 3.0579622935984054,
+          "headingAfter": 3.055053411511748,
+          "relativeSpeed": 0,
+          "clearance": 0.09647791365464273
+        },
+        {
+          "key": "ArrowRight",
+          "n": 1,
+          "before": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "after": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "settled": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "headingBefore": 3.055053411511748,
+          "headingAfter": 3.05214452942509,
+          "relativeSpeed": 0,
+          "clearance": 0.09647791365464273
+        },
+        {
+          "key": "ArrowRight",
+          "n": 1,
+          "before": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "after": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "settled": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "headingBefore": 3.05214452942509,
+          "headingAfter": 3.0492356473384326,
+          "relativeSpeed": 0,
+          "clearance": 0.09647791365464273
+        },
+        {
+          "key": "ArrowRight",
+          "n": 1,
+          "before": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "after": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "settled": [
+            6.7637997801436445,
+            4.861451818895375e-17,
+            -0.6517326898352943
+          ],
+          "headingBefore": 3.0492356473384326,
+          "headingAfter": 3.046326765251775,
+          "relativeSpeed": 0,
+          "clearance": 0.09647791365464273
+        }
+      ],
+      "stored": {
+        "id": "fe4437cb-ac2b-42c9-bf14-a07d838335a4",
+        "bodyId": "deimos",
+        "featureId": "mars-limb",
+        "scenario": "deimos-mars-limb-v1",
+        "measurement": {
+          "title": "화성 가장자리와 데이모스",
+          "kind": "education_model",
+          "summary": "앱 내 교육용 모형 촬영 · 데이모스 직접 비행 · 두 배경 관측",
+          "unit": "",
+          "labels": [],
+          "values": [],
+          "sourceIds": [
+            "deimos-nasa",
+            "deimos-pds",
+            "deimos-hirise"
+          ],
+          "scenario": "deimos-mars-limb-v1",
+          "quality": "valid",
+          "deimos": {
+            "marsBackground": 12,
+            "spaceBackground": 20,
+            "occluded": 0,
+            "marsRun": 12,
+            "spaceRun": 20,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.29694873568320973,
+            "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+            "coordinateVersion": "deimos-local-v1",
+            "ruleVersion": "deimos-limb-composition-v1",
+            "mode": "continuous-flight",
+            "captureSize": [
+              1280,
+              720
+            ],
+            "cameraFov": 50,
+            "cameraQuaternion": [
+              0,
+              0.9988657657943109,
+              0,
+              0.04761493383535045
+            ],
+            "projectionMatrix": [
+              1.2062851427866268,
+              0,
+              0,
+              0,
+              0,
+              2.1445069205095586,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              2.0124075451303235e-16,
+              9.384010496231708e-17,
+              -1,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0.9063077870366499,
+              0.42261826174069944,
+              2.220446049250313e-16,
+              0,
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689,
+              1
+            ],
+            "cameraLocal": [
+              0.13367574383682546,
+              -0.005832039096711039,
+              0.012506848203578613
+            ],
+            "shipLocal": [
+              0.13367574383682546,
+              -0.005832039096711039,
+              0.012506848203578613
+            ],
+            "marsLocal": [
+              -0.5180569459984689,
+              0,
+              0
+            ],
+            "marsCenter": [
+              6.75,
+              0,
+              0
+            ],
+            "marsRadius": 0.075,
+            "relativeSpeed": 0
+          },
+          "details": [
+            {
+              "label": "화성 배경",
+              "value": "12/32"
+            },
+            {
+              "label": "우주 배경",
+              "value": "20/32"
+            },
+            {
+              "label": "가려짐",
+              "value": "0/32"
+            },
+            {
+              "label": "화성 낮 구간",
+              "value": "2"
+            },
+            {
+              "label": "위성 낮 구간",
+              "value": "15"
+            },
+            {
+              "label": "지형",
+              "value": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1"
+            },
+            {
+              "label": "판정",
+              "value": "deimos-limb-composition-v1"
+            }
+          ]
+        },
+        "photoBytes": 80470
+      }
+    },
+    "mobile": {
+      "layouts": [
+        {
+          "width": 320,
+          "height": 568,
+          "controls": {
+            "deimos-native-optical": {
+              "x": 236,
+              "y": 154,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-shutter": {
+              "x": 236,
+              "y": 202,
+              "width": 76,
+              "height": 44
+            },
+            "flight-pad": {
+              "x": 8,
+              "y": 424,
+              "width": 132,
+              "height": 132
+            },
+            "deimos-native-brake": {
+              "x": 236,
+              "y": 58,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-precision": {
+              "x": 236,
+              "y": 106,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-journal": {
+              "x": 236,
+              "y": 250,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-help": {
+              "x": 236,
+              "y": 298,
+              "width": 76,
+              "height": 44
+            }
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "controls": {
+            "deimos-native-optical": {
+              "x": 306,
+              "y": 154,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-shutter": {
+              "x": 306,
+              "y": 202,
+              "width": 76,
+              "height": 44
+            },
+            "flight-pad": {
+              "x": 8,
+              "y": 700,
+              "width": 132,
+              "height": 132
+            },
+            "deimos-native-brake": {
+              "x": 306,
+              "y": 58,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-precision": {
+              "x": 306,
+              "y": 106,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-journal": {
+              "x": 306,
+              "y": 250,
+              "width": 76,
+              "height": 44
+            },
+            "deimos-native-help": {
+              "x": 306,
+              "y": 298,
+              "width": 76,
+              "height": 44
+            }
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "controls": {
+            "deimos-native-optical": {
+              "x": 736,
+              "y": 154,
+              "width": 100,
+              "height": 44
+            },
+            "deimos-native-shutter": {
+              "x": 736,
+              "y": 202,
+              "width": 100,
+              "height": 44
+            },
+            "flight-pad": {
+              "x": 8,
+              "y": 246,
+              "width": 132,
+              "height": 132
+            },
+            "deimos-native-brake": {
+              "x": 736,
+              "y": 58,
+              "width": 100,
+              "height": 44
+            },
+            "deimos-native-precision": {
+              "x": 736,
+              "y": 106,
+              "width": 100,
+              "height": 44
+            },
+            "deimos-native-journal": {
+              "x": 736,
+              "y": 231,
+              "width": 100,
+              "height": 44
+            },
+            "deimos-native-help": {
+              "x": 736,
+              "y": 144,
+              "width": 100,
+              "height": 44
+            }
+          }
+        }
+      ],
+      "combined": {
+        "forward": 0,
+        "turn": 1,
+        "lift": 1
+      },
+      "partial": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 1
+      },
+      "simultaneousSteerAndBrake": true,
+      "rotationAndBlurCleared": true
+    },
+    "manual-mobile": {
+      "fixtureCalls": 1,
+      "input": "emulated touchscreen",
+      "start": {
+        "simulation": 0,
+        "viewMode": 1,
+        "position": [
+          6.972526870575374,
+          4.861451818895375e-17,
+          -0.8136610594203405
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "fov": 100,
+        "viewQuaternion": [
+          0,
+          0.9484012959384147,
+          0,
+          0.31707251830194216
+        ],
+        "mars": {
+          "id": "mars",
+          "parentId": "sun",
+          "center": [
+            6.75,
+            0,
+            0
+          ],
+          "radius": 0.075,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimos": {
+          "id": "deimos",
+          "parentId": "mars",
+          "center": [
+            6.75,
+            4.861451818895375e-17,
+            -0.5180569459984689
+          ],
+          "radius": 0.02490824047717812,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimosQuaternion": [
+          -0.15304591873303092,
+          0.6903455270798546,
+          0.15304591873303094,
+          0.6903455270798549
+        ],
+        "approach": {
+          "surfaceDistance": 0.3450917595228218,
+          "clearance": 0.33209175952282177,
+          "relativeSpeed": 0,
+          "signedClosing": 0,
+          "brakeDistance": 0,
+          "availableBrake": 0.6017843311577917,
+          "warning": null
+        },
+        "reading": false,
+        "assessment": {
+          "evidence": null,
+          "reason": "데이모스에 접근하거나 확대해 더 크게 보이게 하세요."
+        }
+      },
+      "reached": {
+        "simulation": 0,
+        "viewMode": 1,
+        "position": [
+          6.767440342046337,
+          4.861451818895375e-17,
+          -0.6500532401104441
+        ],
+        "velocity": [
+          0,
+          0,
+          0
+        ],
+        "fov": 100,
+        "viewQuaternion": [
+          0,
+          0.9981497118480969,
+          0,
+          0.06080421644558251
+        ],
+        "mars": {
+          "id": "mars",
+          "parentId": "sun",
+          "center": [
+            6.75,
+            0,
+            0
+          ],
+          "radius": 0.075,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimos": {
+          "id": "deimos",
+          "parentId": "mars",
+          "center": [
+            6.75,
+            4.861451818895375e-17,
+            -0.5180569459984689
+          ],
+          "radius": 0.02490824047717812,
+          "velocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "deimosQuaternion": [
+          -0.15304591873303092,
+          0.6903455270798546,
+          0.15304591873303094,
+          0.6903455270798549
+        ],
+        "approach": {
+          "surfaceDistance": 0.10823524299080195,
+          "clearance": 0.09523524299080197,
+          "relativeSpeed": 0,
+          "signedClosing": 0,
+          "brakeDistance": 0,
+          "availableBrake": 0.30589444732855714,
+          "warning": null
+        },
+        "reading": false,
+        "assessment": {
+          "reason": "화성 배경과 우주 배경 · 촬영할 수 있어요.",
+          "metrics": {
+            "marsBackground": 11,
+            "spaceBackground": 21,
+            "occluded": 0,
+            "marsRun": 11,
+            "spaceRun": 21,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.25352711701112046
+          },
+          "evidence": {
+            "marsBackground": 11,
+            "spaceBackground": 21,
+            "occluded": 0,
+            "marsRun": 11,
+            "spaceRun": 21,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.25352711701112046,
+            "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+            "coordinateVersion": "deimos-local-v1",
+            "ruleVersion": "deimos-limb-composition-v1",
+            "mode": "continuous-flight",
+            "captureSize": [
+              390,
+              844
+            ],
+            "cameraFov": 100,
+            "cameraQuaternion": [
+              0,
+              0.9981497118480969,
+              0,
+              0.06080421644558251
+            ],
+            "projectionMatrix": [
+              1.8158976633682675,
+              0,
+              0,
+              0,
+              0,
+              0.8390996311772799,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              2.0124075451303235e-16,
+              9.384010496231708e-17,
+              -1,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0.9063077870366499,
+              0.42261826174069944,
+              2.220446049250313e-16,
+              0,
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689,
+              1
+            ],
+            "cameraLocal": [
+              0.13199629411197522,
+              -0.00737060703978587,
+              0.015806317805177272
+            ],
+            "shipLocal": [
+              0.13199629411197522,
+              -0.00737060703978587,
+              0.015806317805177272
+            ],
+            "marsLocal": [
+              -0.5180569459984689,
+              0,
+              0
+            ],
+            "marsCenter": [
+              6.75,
+              0,
+              0
+            ],
+            "marsRadius": 0.075,
+            "relativeSpeed": 0
+          }
+        }
+      },
+      "log": [
+        {
+          "key": "ArrowRight",
+          "n": 10,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.496310385997481,
+          "headingAfter": 2.1821511206385007,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 2,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.1821511206385007,
+          "headingAfter": 2.19378664898513,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 2,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.19378664898513,
+          "headingAfter": 2.205422177331759,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 2,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.205422177331759,
+          "headingAfter": 2.2170577056783882,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.2170577056783882,
+          "headingAfter": 2.219966587765046,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.219966587765046,
+          "headingAfter": 2.2228754698517035,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.2228754698517035,
+          "headingAfter": 2.225784351938361,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.225784351938361,
+          "headingAfter": 2.2286932340250187,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.2286932340250187,
+          "headingAfter": 2.2316021161116764,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.2316021161116764,
+          "headingAfter": 2.234510998198334,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "settled": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "headingBefore": 2.234510998198334,
+          "headingAfter": 2.2374198802849916,
+          "relativeSpeed": 0,
+          "clearance": 0.33209175952282177
+        },
+        {
+          "key": "ArrowUp",
+          "n": 90,
+          "before": [
+            6.972526870575374,
+            4.861451818895375e-17,
+            -0.8136610594203405
+          ],
+          "after": [
+            6.90594256978239,
+            4.861451818895375e-17,
+            -0.7612743235822841
+          ],
+          "settled": [
+            6.903025752086687,
+            4.861451818895375e-17,
+            -0.7589794499214881
+          ],
+          "headingBefore": 2.2374198802849916,
+          "headingAfter": 2.2374198802849916,
+          "relativeSpeed": 0,
+          "clearance": 0.24750467741238297
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.903025752086687,
+            4.861451818895375e-17,
+            -0.7589794499214881
+          ],
+          "after": [
+            6.903025752086687,
+            4.861451818895375e-17,
+            -0.7589794499214881
+          ],
+          "settled": [
+            6.903025752086687,
+            4.861451818895375e-17,
+            -0.7589794499214881
+          ],
+          "headingBefore": 2.2374198802849916,
+          "headingAfter": 2.240328762371649,
+          "relativeSpeed": 0,
+          "clearance": 0.24750467741238297
+        },
+        {
+          "key": "ArrowUp",
+          "n": 90,
+          "before": [
+            6.903025752086687,
+            4.861451818895375e-17,
+            -0.7589794499214881
+          ],
+          "after": [
+            6.837842616741302,
+            4.861451818895375e-17,
+            -0.7073874273669061
+          ],
+          "settled": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "headingBefore": 2.240328762371649,
+          "headingAfter": 2.240328762371649,
+          "relativeSpeed": 0,
+          "clearance": 0.16649549872812433
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "after": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "settled": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "headingBefore": 2.240328762371649,
+          "headingAfter": 2.243237644458306,
+          "relativeSpeed": 0,
+          "clearance": 0.16649549872812433
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "after": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "settled": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "headingBefore": 2.243237644458306,
+          "headingAfter": 2.246146526544963,
+          "relativeSpeed": 0,
+          "clearance": 0.16649549872812433
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "after": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "settled": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "headingBefore": 2.246146526544963,
+          "headingAfter": 2.2490554086316203,
+          "relativeSpeed": 0,
+          "clearance": 0.16649549872812433
+        },
+        {
+          "key": "ArrowUp",
+          "n": 68,
+          "before": [
+            6.834045940436045,
+            4.861451818895375e-17,
+            -0.7043823830631113
+          ],
+          "after": [
+            6.787758526870955,
+            4.861451818895375e-17,
+            -0.6670846305623656
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.2490554086316203,
+          "headingAfter": 2.2490554086316203,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.2490554086316203,
+          "headingAfter": 2.2519642907182775,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.2519642907182775,
+          "headingAfter": 2.2548731728049347,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.2548731728049347,
+          "headingAfter": 2.257782054891592,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.257782054891592,
+          "headingAfter": 2.260690936978249,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.260690936978249,
+          "headingAfter": 2.2635998190649063,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.2635998190649063,
+          "headingAfter": 2.2665087011515634,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "settled": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "headingBefore": 2.2665087011515634,
+          "headingAfter": 2.2694175832382206,
+          "relativeSpeed": 0,
+          "clearance": 0.1114753618589718
+        },
+        {
+          "key": "ArrowUp",
+          "n": 19,
+          "before": [
+            6.78348325824619,
+            4.861451818895375e-17,
+            -0.6636396787113285
+          ],
+          "after": [
+            6.776163457510386,
+            4.861451818895375e-17,
+            -0.657491527589191
+          ],
+          "settled": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "headingBefore": 2.2694175832382206,
+          "headingAfter": 2.2694175832382206,
+          "relativeSpeed": 0,
+          "clearance": 0.09986258847308621
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "after": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "settled": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "headingBefore": 2.2694175832382206,
+          "headingAfter": 2.272326465324878,
+          "relativeSpeed": 0,
+          "clearance": 0.09986258847308621
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "after": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "settled": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "headingBefore": 2.272326465324878,
+          "headingAfter": 2.275235347411535,
+          "relativeSpeed": 0,
+          "clearance": 0.09986258847308621
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "after": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "settled": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "headingBefore": 2.275235347411535,
+          "headingAfter": 2.278144229498192,
+          "relativeSpeed": 0,
+          "clearance": 0.09986258847308621
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "after": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "settled": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "headingBefore": 2.278144229498192,
+          "headingAfter": 2.2810531115848494,
+          "relativeSpeed": 0,
+          "clearance": 0.09986258847308621
+        },
+        {
+          "key": "ArrowUp",
+          "n": 8,
+          "before": [
+            6.7720652680763935,
+            4.861451818895375e-17,
+            -0.6540493180432269
+          ],
+          "after": [
+            6.770750452917508,
+            4.861451818895375e-17,
+            -0.6529186095370869
+          ],
+          "settled": [
+            6.770085793024538,
+            4.861451818895375e-17,
+            -0.652347018473815
+          ],
+          "headingBefore": 2.2810531115848494,
+          "headingAfter": 2.2810531115848494,
+          "relativeSpeed": 0,
+          "clearance": 0.0978756416549009
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.770085793024538,
+            4.861451818895375e-17,
+            -0.652347018473815
+          ],
+          "after": [
+            6.770085793024538,
+            4.861451818895375e-17,
+            -0.652347018473815
+          ],
+          "settled": [
+            6.770085793024538,
+            4.861451818895375e-17,
+            -0.652347018473815
+          ],
+          "headingBefore": 2.2810531115848494,
+          "headingAfter": 2.2839619936715065,
+          "relativeSpeed": 0,
+          "clearance": 0.0978756416549009
+        },
+        {
+          "key": "ArrowUp",
+          "n": 6,
+          "before": [
+            6.770085793024538,
+            4.861451818895375e-17,
+            -0.652347018473815
+          ],
+          "after": [
+            6.769334962046879,
+            4.861451818895375e-17,
+            -0.6516975135403259
+          ],
+          "settled": [
+            6.7689771574629445,
+            4.861451818895375e-17,
+            -0.6513879953539351
+          ],
+          "headingBefore": 2.2839619936715065,
+          "headingAfter": 2.2839619936715065,
+          "relativeSpeed": 0,
+          "clearance": 0.09676655756463506
+        },
+        {
+          "key": "ArrowUp",
+          "n": 5,
+          "before": [
+            6.7689771574629445,
+            4.861451818895375e-17,
+            -0.6513879953539351
+          ],
+          "after": [
+            6.7684482501614065,
+            4.861451818895375e-17,
+            -0.6509304650815708
+          ],
+          "settled": [
+            6.768208684065847,
+            4.861451818895375e-17,
+            -0.6507232288784931
+          ],
+          "headingBefore": 2.2839619936715065,
+          "headingAfter": 2.2839619936715065,
+          "relativeSpeed": 0,
+          "clearance": 0.09600179943250323
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.768208684065847,
+            4.861451818895375e-17,
+            -0.6507232288784931
+          ],
+          "after": [
+            6.768208684065847,
+            4.861451818895375e-17,
+            -0.6507232288784931
+          ],
+          "settled": [
+            6.768208684065847,
+            4.861451818895375e-17,
+            -0.6507232288784931
+          ],
+          "headingBefore": 2.2839619936715065,
+          "headingAfter": 2.286870875758164,
+          "relativeSpeed": 0,
+          "clearance": 0.09600179943250323
+        },
+        {
+          "key": "ArrowUp",
+          "n": 4,
+          "before": [
+            6.768208684065847,
+            4.861451818895375e-17,
+            -0.6507232288784931
+          ],
+          "after": [
+            6.767863592086573,
+            4.861451818895375e-17,
+            -0.6504229482671455
+          ],
+          "settled": [
+            6.767717172634611,
+            4.861451818895375e-17,
+            -0.6502955418793156
+          ],
+          "headingBefore": 2.286870875758164,
+          "headingAfter": 2.286870875758164,
+          "relativeSpeed": 0,
+          "clearance": 0.09551193958079701
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 1,
+          "before": [
+            6.767717172634611,
+            4.861451818895375e-17,
+            -0.6502955418793156
+          ],
+          "after": [
+            6.767717172634611,
+            4.861451818895375e-17,
+            -0.6502955418793156
+          ],
+          "settled": [
+            6.767717172634611,
+            4.861451818895375e-17,
+            -0.6502955418793156
+          ],
+          "headingBefore": 2.286870875758164,
+          "headingAfter": 2.289779757844822,
+          "relativeSpeed": 0,
+          "clearance": 0.09551193958079701
+        },
+        {
+          "key": "ArrowUp",
+          "n": 3,
+          "before": [
+            6.767717172634611,
+            4.861451818895375e-17,
+            -0.6502955418793156
+          ],
+          "after": [
+            6.767516462663702,
+            4.861451818895375e-17,
+            -0.6501198662746631
+          ],
+          "settled": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "headingBefore": 2.289779757844822,
+          "headingAfter": 2.289779757844822,
+          "relativeSpeed": 0,
+          "clearance": 0.09523524299080197
+        },
+        {
+          "key": "ArrowLeft",
+          "n": 28,
+          "before": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "after": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "settled": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "headingBefore": 2.289779757844822,
+          "headingAfter": 3.0228180436824434,
+          "relativeSpeed": 0,
+          "clearance": 0.09523524299080197
+        },
+        {
+          "key": "ArrowRight",
+          "n": 1,
+          "before": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "after": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "settled": [
+            6.767440342046337,
+            4.861451818895375e-17,
+            -0.6500532401104441
+          ],
+          "headingBefore": 3.0228180436824434,
+          "headingAfter": 3.019909161595786,
+          "relativeSpeed": 0,
+          "clearance": 0.09523524299080197
+        }
+      ],
+      "stored": {
+        "id": "8be79907-bf61-487f-87b1-b3c8faac9862",
+        "bodyId": "deimos",
+        "featureId": "mars-limb",
+        "scenario": "deimos-mars-limb-v1",
+        "measurement": {
+          "title": "화성 가장자리와 데이모스",
+          "kind": "education_model",
+          "summary": "앱 내 교육용 모형 촬영 · 데이모스 직접 비행 · 두 배경 관측",
+          "unit": "",
+          "labels": [],
+          "values": [],
+          "sourceIds": [
+            "deimos-nasa",
+            "deimos-pds",
+            "deimos-hirise"
+          ],
+          "scenario": "deimos-mars-limb-v1",
+          "quality": "valid",
+          "deimos": {
+            "marsBackground": 11,
+            "spaceBackground": 21,
+            "occluded": 0,
+            "marsRun": 11,
+            "spaceRun": 21,
+            "litMarsRun": 2,
+            "litDeimosRun": 15,
+            "frameRatio": 0.25352711701112046,
+            "modelVersion": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+            "coordinateVersion": "deimos-local-v1",
+            "ruleVersion": "deimos-limb-composition-v1",
+            "mode": "continuous-flight",
+            "captureSize": [
+              390,
+              844
+            ],
+            "cameraFov": 100,
+            "cameraQuaternion": [
+              0,
+              0.9981497118480969,
+              0,
+              0.06080421644558251
+            ],
+            "projectionMatrix": [
+              1.8158976633682675,
+              0,
+              0,
+              0,
+              0,
+              0.8390996311772799,
+              0,
+              0,
+              0,
+              0,
+              -1.0000013333342221,
+              -1,
+              0,
+              0,
+              -0.004000002666668444,
+              0
+            ],
+            "modelMatrix": [
+              2.0124075451303235e-16,
+              9.384010496231708e-17,
+              -1,
+              0,
+              -0.42261826174069944,
+              0.9063077870366499,
+              0,
+              0,
+              0.9063077870366499,
+              0.42261826174069944,
+              2.220446049250313e-16,
+              0,
+              6.75,
+              4.861451818895375e-17,
+              -0.5180569459984689,
+              1
+            ],
+            "cameraLocal": [
+              0.13199629411197522,
+              -0.00737060703978587,
+              0.015806317805177272
+            ],
+            "shipLocal": [
+              0.13199629411197522,
+              -0.00737060703978587,
+              0.015806317805177272
+            ],
+            "marsLocal": [
+              -0.5180569459984689,
+              0,
+              0
+            ],
+            "marsCenter": [
+              6.75,
+              0,
+              0
+            ],
+            "marsRadius": 0.075,
+            "relativeSpeed": 0
+          },
+          "details": [
+            {
+              "label": "화성 배경",
+              "value": "11/32"
+            },
+            {
+              "label": "우주 배경",
+              "value": "21/32"
+            },
+            {
+              "label": "가려짐",
+              "value": "0/32"
+            },
+            {
+              "label": "화성 낮 구간",
+              "value": "2"
+            },
+            {
+              "label": "위성 낮 구간",
+              "value": "15"
+            },
+            {
+              "label": "지형",
+              "value": "thomas-pds-v2.1-shape-m2deimos-200202:mesh-1"
+            },
+            {
+              "label": "판정",
+              "value": "deimos-limb-composition-v1"
+            }
+          ]
+        },
+        "photoBytes": 27923
+      }
+    },
+    "search": [
+      {
+        "query": "데이모스",
+        "chapter": "deimos-exploration",
+        "heading": "데이모스에 직접 접근하기",
+        "count": 6
+      },
+      {
+        "query": "Deimos",
+        "chapter": "deimos-exploration",
+        "heading": "데이모스에 직접 접근하기",
+        "count": 2
+      },
+      {
+        "query": "화성의 바깥 위성",
+        "chapter": "deimos-exploration",
+        "heading": "데이모스에 직접 접근하기",
+        "count": 5
+      },
+      {
+        "query": "데이모스 목표 지정",
+        "chapter": "deimos-exploration",
+        "heading": "데이모스에 직접 접근하기",
+        "count": 2
+      },
+      {
+        "query": "데이모스 촬영",
+        "chapter": "deimos-exploration",
+        "heading": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+        "count": 5
+      },
+      {
+        "query": "화성 가장자리",
+        "chapter": "deimos-exploration",
+        "heading": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+        "count": 4
+      },
+      {
+        "query": "화성 배경 사진",
+        "chapter": "deimos-exploration",
+        "heading": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+        "count": 2
+      },
+      {
+        "query": "데이모스 일지",
+        "chapter": "deimos-exploration",
+        "heading": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+        "count": 4
+      },
+      {
+        "query": "같은 지형 다른 빛",
+        "chapter": "deimos-exploration",
+        "heading": "조명 전환과 실제 관측 사진 비교",
+        "count": 4
+      },
+      {
+        "query": "데이모스 그림자",
+        "chapter": "deimos-exploration",
+        "heading": "조명 전환과 실제 관측 사진 비교",
+        "count": 1
+      },
+      {
+        "query": "하이라이즈",
+        "chapter": "deimos-exploration",
+        "heading": "조명 전환과 실제 관측 사진 비교",
+        "count": 1
+      },
+      {
+        "query": "HiRISE",
+        "chapter": "deimos-exploration",
+        "heading": "조명 전환과 실제 관측 사진 비교",
+        "count": 1
+      },
+      {
+        "query": "한 솔 뒤",
+        "chapter": "deimos-exploration",
+        "heading": "같은 시각의 하늘과 두 위성 비교",
+        "count": 5
+      },
+      {
+        "query": "같은 현지 시각",
+        "chapter": "deimos-exploration",
+        "heading": "같은 시각의 하늘과 두 위성 비교",
+        "count": 1
+      },
+      {
+        "query": "데이모스 뜨는 방향",
+        "chapter": "deimos-exploration",
+        "heading": "같은 시각의 하늘과 두 위성 비교",
+        "count": 2
+      },
+      {
+        "query": "화성의 두 달",
+        "chapter": "deimos-exploration",
+        "heading": "같은 시각의 하늘과 두 위성 비교",
+        "count": 11
+      },
+      {
+        "query": "워프",
+        "chapter": "kuiper-navigation",
+        "heading": "카이퍼 벨트 입구까지 워프",
+        "count": 5
+      }
+    ],
+    "lifecycle": {
+      "visibilityRestored": true,
+      "contextLostAndRestored": true,
+      "shipPositionPreserved": true,
+      "pngAfterRestore": 82952,
+      "unsavedDiscard": true
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "startedAt": "2026-12-08T06:48:00.449Z",
+  "buildIndexSha256": "75621552aacddb7ed0f4465ddb67f27a8d65f7242a4992a53d7b1867f2f17901",
+  "limitations": [
+    "Software WebGL Chromium / simulated mobile input. Physical Android GPU, Safari and real screen-reader speech remain unmeasured."
+  ],
+  "finishedAt": "2026-12-08T06:48:48.598Z"
+}

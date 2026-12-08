@@ -1,0 +1,75 @@
+#deimos-native-optics[hidden],#deimos-native-frame[hidden],#deimos-native-optics [hidden],.deimos-native-preview [hidden]{display:none!important}
+#deimos-native-optics {
+  display:grid;gap:4px;width:100%;min-width:0;
+  color:var(--native-text,#e9f3f7);pointer-events:auto;
+}
+#deimos-native-actions{display:grid;gap:4px}
+#deimos-native-optics[data-open="false"] #deimos-native-message{display:none}
+#ui #native-rail #deimos-native-optics button {
+  font-size:13px;min-height:44px;padding:4px;word-break:keep-all;white-space:normal
+}
+#ui #native-rail #deimos-native-optics button:disabled{opacity:.52}
+#ui #native-rail #deimos-native-brake[aria-pressed="true"],#ui #native-rail #deimos-native-precision[aria-pressed="true"],#ui #native-rail #deimos-native-shutter:not(:disabled),#ui #native-rail #deimos-native-optical[aria-pressed="true"] {
+  color:#e9fbfc;background:#244858;border-color:#a2dfdf
+}
+#deimos-native-message {
+  margin:0;padding:5px;border-radius:6px;background:rgba(12,22,28,.94);font:500 12px/1.35 system-ui,sans-serif;
+  overflow-wrap:anywhere;white-space:pre-line;text-align:left
+}
+#deimos-native-recent{margin:0;padding:4px;background:#111c24;border:1px solid #516a79;border-radius:6px}
+#deimos-native-recent img{display:block;width:100%;max-height:70px;object-fit:contain;background:#05080b}
+#deimos-native-recent figcaption{font-size:11px;text-align:center}
+#deimos-native-frame{pointer-events:none;position:fixed;inset:4%;color:#b5c8d2a8}
+#deimos-native-frame[data-ready="true"]{color:#a7e9de}
+#deimos-native-frame span{position:absolute;width:17px;height:17px;border:0 solid currentColor}
+#deimos-native-frame span:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
+#deimos-native-frame span:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
+#deimos-native-frame span:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+#deimos-native-frame span:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+#ui:has(#panel.open) #deimos-native-frame,#ui:has(#kbd-help.show) #deimos-native-frame,#ui:has(#selector:not(.hidden)) #deimos-native-frame{visibility:hidden}
+.deimos-native-preview{width:min(92vw,640px);max-height:92dvh;overflow:auto;padding:16px;box-sizing:border-box;background:#111c24;color:#edf5f7;border:1px solid #506575;border-radius:12px;overscroll-behavior:contain}
+.deimos-native-preview::backdrop{background:#080b10b8}
+.deimos-native-preview h2{margin:0 0 10px;font-size:1.15rem}
+.deimos-native-preview figure{margin:0}
+.deimos-native-preview img{display:block;width:100%;max-height:43dvh;object-fit:contain;background:#060a0f;border-radius:6px}
+.deimos-native-preview figcaption{margin-top:6px;color:#c7d4db;font-size:14px}
+.deimos-native-preview button{min-height:44px;padding:7px 10px;color:#ebf6fb;background:#182832;border:1px solid #627a8b;border-radius:6px;font:600 14px/1.35 system-ui,sans-serif}
+.deimos-native-preview button:focus-visible{outline:2px solid #f4d595;outline-offset:2px}
+.deimos-native-preview button:disabled{opacity:.45}
+.deimos-native-preview .primary{background:#244858;border-color:#92d6df}
+.deimos-preview-actions,.deimos-exit-confirm{display:flex;flex-wrap:wrap;gap:8px}
+.deimos-exit-confirm p{width:100%;margin:0}
+@media(max-width:720px),(max-height:480px){
+  #ui #native-rail:has(#deimos-native-optics[data-open="true"]:not([hidden])) #deimos-native-optics{order:-1}
+  #deimos-native-recent img{max-height:50px}
+  #deimos-native-optics #deimos-native-message{font-size:11px}
+  .deimos-native-preview{padding:10px}
+}
+
+/* Keep the native camera and touch flight surfaces unobscured while optics are open. */
+#ui:has(#deimos-native-optics[data-open="true"]:not([hidden])) .caption{visibility:hidden}
+#ui:has(#deimos-native-optics[data-open="true"]:not([hidden])) #native-rail :is(#wind-toolbar-row,#exploration-open,#exploration-shortcut){display:none!important}
+@media(max-width:720px),(max-height:500px){
+  #ui #native-rail:has(#deimos-native-optics:not([hidden])){
+    max-height:calc(100dvh - var(--native-top) - 115px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain
+  }
+  #ui #native-rail:has(#deimos-native-optics:not([hidden])) #ship-view-choices{
+    position:fixed;top:var(--native-top);right:calc(var(--native-edge) + var(--native-tool-width) + 7px)
+  }
+  #ui #native-rail:has(#deimos-native-optics:not([hidden])) #deimos-native-message{
+    position:fixed;left:max(8px,env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));
+    width:calc(100vw - var(--native-tool-width) - 32px);max-width:235px;box-sizing:border-box
+  }
+  #ui #native-rail #deimos-native-optics[data-open="true"] #deimos-native-message{font-size:12px}
+  #ui #native-rail #deimos-native-recent{
+    position:fixed;left:max(8px,env(safe-area-inset-left));bottom:calc(236px + env(safe-area-inset-bottom));width:72px
+  }
+}
+@media(max-height:500px) and (orientation:landscape){
+  #ui #native-rail:has(#deimos-native-optics:not([hidden])) #deimos-native-message{
+    left:calc(145px + env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:260px
+  }
+  #ui #native-rail #deimos-native-recent{
+    left:calc(145px + env(safe-area-inset-left));bottom:calc(68px + env(safe-area-inset-bottom));width:86px
+  }
+}

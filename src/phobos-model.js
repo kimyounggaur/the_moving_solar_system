@@ -1,79 +1,17 @@
 import {
-  Color, Mesh, MeshStandardMaterial, Raycaster, Sphere, SphereGeometry, SRGBColorSpace,
+  Color, Mesh, MeshStandardMaterial, Raycaster, SRGBColorSpace,
   TextureLoader, Vector3,
 } from 'three';
 import grid from './phobos-shape-grid.json' with { type: 'json' };
+import { createPdsGeometry, createPdsShape, pdsDirection } from './pds-moon-shape.js';
 
 export const PHOBOS_MAX_RADIUS_KM = grid.maxRadiusKm;
 export const PHOBOS_MODEL_VERSION = 'thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1';
 const RAD = Math.PI / 180;
-const shape = grid.radiusDecimeter;
-const poleRadius = [0, 90].map(row =>
-  shape.slice(row * 180, (row + 1) * 180).reduce((sum, radius) => sum + radius, 0) / 180);
-
-function direction(latitude, west) {
-  const phi = latitude * RAD, w = west * RAD;
-  return new Vector3(-Math.cos(phi) * Math.cos(w), Math.sin(phi), -Math.cos(phi) * Math.sin(w));
-}
-
-function rawRadius(row, col) {
-  return row === 0 ? poleRadius[0] : row === 90 ? poleRadius[1] :
-    shape[row * 180 + ((col % 180) + 180) % 180];
-}
-
-/** Body axes: +Y north, -X sub-Mars, -Z west at prime meridian.
- * NASA PDS shape longitudes are west-positive. The seam is at 180°W.
- */
-export function phobosShapeDirection(unit, radius = PHOBOS_MAX_RADIUS_KM) {
-  const lat = (Math.asin(Math.max(-1, Math.min(1, unit.y))) / RAD + 90) / 2;
-  const lon = Math.atan2(-unit.z, -unit.x) / RAD / 2;
-  const row = Math.min(89, Math.floor(lat)), col = Math.floor(lon);
-  const ty = lat - row, tx = lon - col;
-  const lower = rawRadius(row, col) * (1 - tx) + rawRadius(row, col + 1) * tx;
-  const upper = rawRadius(row + 1, col) * (1 - tx) + rawRadius(row + 1, col + 1) * tx;
-  return unit.clone().multiplyScalar(((1 - ty) * lower + ty * upper) * grid.unitKm / PHOBOS_MAX_RADIUS_KM * radius);
-}
-
-/** The same archived shape serves flight geometry and the classroom silhouette.
- * radius is the bounding sphere radius, not the mean radius.
- */
+const direction = pdsDirection;
+export const phobosShapeDirection = createPdsShape(grid, grid.radiusDecimeter);
 export function createPhobosGeometry(radius, longitudeSegments = 180, latitudeSegments = 90) {
-  const geometry = new SphereGeometry(1, longitudeSegments, latitudeSegments);
-  geometry.rotateY(Math.PI);
-  const pos = geometry.getAttribute('position');
-  const unit = new Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    unit.fromBufferAttribute(pos, i).normalize();
-    const point = phobosShapeDirection(unit, radius);
-    pos.setXYZ(i, point.x, point.y, point.z);
-  }
-  geometry.computeVertexNormals();
-  // SphereGeometry duplicates the longitude seam and pole vertices for UVs.
-  // Share normals there so those duplicates do not form a visible ridge.
-  const normals = geometry.getAttribute('normal');
-  for (let row = 0; row <= latitudeSegments; row++) {
-    const start = row * (longitudeSegments + 1);
-    if (row === 0 || row === latitudeSegments) {
-      unit.set(0, 0, 0);
-      for (let i = 0; i <= longitudeSegments; i++) {
-        unit.x += normals.getX(start + i);
-        unit.y += normals.getY(start + i);
-        unit.z += normals.getZ(start + i);
-      }
-      unit.normalize();
-      for (let i = 0; i <= longitudeSegments; i++) normals.setXYZ(start + i, unit.x, unit.y, unit.z);
-    } else {
-      const end = start + longitudeSegments;
-      unit.set(normals.getX(start) + normals.getX(end), normals.getY(start) + normals.getY(end),
-        normals.getZ(start) + normals.getZ(end)).normalize();
-      normals.setXYZ(start, unit.x, unit.y, unit.z);
-      normals.setXYZ(end, unit.x, unit.y, unit.z);
-    }
-  }
-  normals.needsUpdate = true;
-  geometry.boundingSphere = new Sphere(new Vector3(), radius);
-  geometry.computeBoundingBox();
-  return geometry;
+  return createPdsGeometry(phobosShapeDirection, radius, longitudeSegments, latitudeSegments);
 }
 
 const craterAxis = direction(1, 49);

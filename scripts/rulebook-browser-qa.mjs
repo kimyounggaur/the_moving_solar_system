@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration'];
+const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -301,8 +301,11 @@ async function integratedSearch(page) {
     ['충돌구 촬영','phobos-exploration','스틱니 충돌구 촬영하기',true],
     ['포보스 사진','phobos-exploration','스틱니 충돌구 촬영하기',true],
     ['서쪽에서 뜨는 달','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
-    ['Deimos','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
-    ['화성의 두 달','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
+    ['데이모스와 비교','phobos-exploration','포보스는 왜 서쪽에서 뜰까?',true],
+    ...['데이모스','Deimos','deimos','화성의 바깥 위성','데이모스 목표 지정'].map(query => [query,'deimos-exploration','데이모스에 직접 접근하기',true]),
+    ...['데이모스 촬영','화성 가장자리','화성 배경 사진','데이모스 일지'].map(query => [query,'deimos-exploration','화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기',true]),
+    ...['같은 지형 다른 빛','데이모스 그림자','하이라이즈','HiRISE'].map(query => [query,'deimos-exploration','조명 전환과 실제 관측 사진 비교',true]),
+    ...['한 솔 뒤','같은 현지 시각','데이모스 뜨는 방향','화성의 두 달'].map(query => [query,'deimos-exploration','같은 시각의 하늘과 두 위성 비교',true]),
     ['포보스 태양면 통과','phobos-exploration','태양 앞을 지나는 포보스',true],
     ['일면통과','phobos-exploration','태양 앞을 지나는 포보스',true],
     ['화성 일식','phobos-exploration','태양 앞을 지나는 포보스',true],
@@ -692,6 +695,57 @@ async function recentLessonEntries(page) {
   return {lessons:results,missions:missions.length,missionIds:missions};
 }
 
+async function deimosLessonEntries(page) {
+  await start(page);
+  const screen=by(page,'exploration-screen');
+  const select=screen.getByRole('combobox',{name:'천체 선택'});
+  if(!await select.isVisible()) await by(page,'exploration-target-toggle').click();
+  await select.selectOption('mars');
+  const cases=[];
+  await by(page,'lesson-deimos-lighting').click();
+  const lighting=by(page,'deimos-lighting-panel');
+  await visible(lighting);
+  await by(page,'deimos-light-candidate-voltaire-region').click();
+  await by(page,'deimos-light-b').click();
+  await attr(lighting,'data-light','B');
+  const lightState=await lighting.evaluate(el=>({light:el.dataset.light, feedback:el.querySelector('[data-testid="deimos-light-feedback"]').textContent,
+    marker:el.querySelector('[data-testid="deimos-light-position"]').dataset.revealed}));
+  const lightHelp=lighting.getByRole('button',{name:'롤북',exact:true});
+  await page.setViewportSize({width:390,height:844});
+  await lightHelp.click();
+  await visible(modal(page));
+  await attr(by(page,'rulebook-chapter-deimos-exploration'),'aria-current','page');
+  await eventually(()=>page.evaluate(()=>document.activeElement?.textContent),'조명 전환과 실제 관측 사진 비교','Lighting contextual destination');
+  await closeGuide(page,lightHelp);
+  assert.deepEqual(await lighting.evaluate(el=>({light:el.dataset.light,feedback:el.querySelector('[data-testid="deimos-light-feedback"]').textContent,
+    marker:el.querySelector('[data-testid="deimos-light-position"]').dataset.revealed})),lightState,'Guide must not change lighting state');
+  cases.push({lesson:'lighting',state:lightState,chapter:'deimos-exploration',section:'조명 전환과 실제 관측 사진 비교'});
+  await by(page,'deimos-light-exit').click();
+  await page.setViewportSize({width:1280,height:900});
+  await by(page,'lesson-deimos-same-sol').click();
+  const sky=by(page,'mars-moons-panel');
+  await visible(sky);
+  await by(page,'mars-moons-sol-next').click();
+  await attr(by(page,'mars-moons-sol'),'data-sol-index','1');
+  assert.match(await by(page,'mars-moons-readout').textContent(),/14\.4°/);
+  await by(page,'mars-moons-sol-predict-hidden').click();
+  await by(page,'mars-moons-sol-next').click();
+  await attr(by(page,'mars-moons-sol'),'data-sol-index','2');
+  assert.match(await by(page,'mars-moons-readout').textContent(),/지평선 아래/);
+  const state=await by(page,'mars-moons-readout').textContent();
+  await page.setViewportSize({width:390,height:844});
+  const solHelp=await openGuide(page,'mars-moons-guide');
+  await attr(by(page,'rulebook-chapter-deimos-exploration'),'aria-current','page');
+  await eventually(()=>page.evaluate(()=>document.activeElement?.textContent),'같은 시각의 하늘과 두 위성 비교','Same-sol contextual destination');
+  await page.keyboard.press('ArrowUp');
+  await closeGuide(page,solHelp);
+  await attr(by(page,'mars-moons-sol'),'data-sol-index','2');
+  assert.equal(await by(page,'mars-moons-readout').textContent(),state,'Guide changed same-sol example');
+  cases.push({lesson:'same-sol',sol:2,readout:state,chapter:'deimos-exploration',section:'같은 시각의 하늘과 두 위성 비교'});
+  assert.equal((await rows(page)).length,0,'Opening contextual help must not save a record');
+  return {cases,recordsUnchanged:true,focusRestored:true};
+}
+
 async function kuiperEntry(page) {
   await start(page);
   const screen=by(page,'exploration-screen');
@@ -802,7 +856,7 @@ async function kuiperNativeEntry(page) {
 }
 
 const tests={native,chapters,search,'integrated-search':integratedSearch,layouts,zoom,exploration,classroom,'lesson-entries':lessonEntries,
-  'recent-lesson-entries':recentLessonEntries,'kuiper-entry':kuiperEntry,'kuiper-native-entry':kuiperNativeEntry};
+  'recent-lesson-entries':recentLessonEntries,'deimos-lesson-entries':deimosLessonEntries,'kuiper-entry':kuiperEntry,'kuiper-native-entry':kuiperNativeEntry};
 const sections=(process.env.QA_SECTIONS || Object.keys(tests).join(',')).split(',');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const response=await fetch(base);
@@ -816,7 +870,7 @@ try {
   for(const section of sections){
     assert.ok(tests[section],'Unknown QA_SECTIONS '+section);
     const context=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:section==='recent-lesson-entries'?'no-preference':'reduce'});
-    if(['exploration','lesson-entries','recent-lesson-entries','kuiper-entry'].includes(section)){
+    if(['exploration','lesson-entries','recent-lesson-entries','deimos-lesson-entries','kuiper-entry'].includes(section)){
       await context.addInitScript(()=>{
         const getContext=HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext=function(kind,...args){

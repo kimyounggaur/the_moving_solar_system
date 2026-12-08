@@ -94,9 +94,8 @@ describe('rulebook integrated search', () => {
     ['충돌구 촬영', '스틱니 충돌구 촬영하기'],
     ['포보스 사진', '스틱니 충돌구 촬영하기'],
     ['서쪽에서 뜨는 달', '포보스는 왜 서쪽에서 뜰까?'],
-    ['데이모스', '포보스는 왜 서쪽에서 뜰까?'],
-    ['DEIMOS', '포보스는 왜 서쪽에서 뜰까?'],
-    ['화성의 두 달', '포보스는 왜 서쪽에서 뜰까?'],
+    ['데이모스와 비교', '포보스는 왜 서쪽에서 뜰까?'],
+    ['동쪽에서 뜨는 위성', '포보스는 왜 서쪽에서 뜰까?'],
     ['포보스 태양면 통과', '태양 앞을 지나는 포보스'],
     ['일면통과', '태양 앞을 지나는 포보스'],
     ['화성 일식', '태양 앞을 지나는 포보스'],
@@ -108,6 +107,48 @@ describe('rulebook integrated search', () => {
       approximate: false,
     });
     expect(first.matchedFeatures.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['데이모스', '데이모스에 직접 접근하기'],
+    ['Deimos', '데이모스에 직접 접근하기'],
+    ['deimos', '데이모스에 직접 접근하기'],
+    ['ＤＥＩＭＯＳ', '데이모스에 직접 접근하기'],
+    ['화성의 바깥 위성', '데이모스에 직접 접근하기'],
+    ['데이모스 목표 지정', '데이모스에 직접 접근하기'],
+    ['데이모스 촬영', '화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기'],
+    ['화성 가장자리', '화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기'],
+    ['화성 배경 사진', '화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기'],
+    ['데이모스 일지', '화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기'],
+    ['같은 지형 다른 빛', '조명 전환과 실제 관측 사진 비교'],
+    ['데이모스 그림자', '조명 전환과 실제 관측 사진 비교'],
+    ['하이라이즈', '조명 전환과 실제 관측 사진 비교'],
+    ['HiRISE', '조명 전환과 실제 관측 사진 비교'],
+    ['한 솔 뒤', '같은 시각의 하늘과 두 위성 비교'],
+    ['같은 현지 시각', '같은 시각의 하늘과 두 위성 비교'],
+    ['데이모스 뜨는 방향', '같은 시각의 하늘과 두 위성 비교'],
+    ['화성의 두 달', '같은 시각의 하늘과 두 위성 비교'],
+  ])('ranks Deimos query "%s" at the exact section', (query, sectionTitle) => {
+    const [first] = searchRulebook(query);
+    expect(first).toMatchObject({ chapterId: 'deimos-exploration', sectionTitle, approximate: false });
+    expect(first.matchedFeatures.length).toBeGreaterThan(0);
+  });
+
+  it('preserves the pre-existing two-moon guide alongside Deimos-specific navigation', () => {
+    expect(destinations('화성의 위성')).toEqual(expect.arrayContaining([
+      {chapterId:'phobos-exploration',sectionTitle:'포보스에 직접 접근하기'},
+      {chapterId:'deimos-exploration',sectionTitle:'데이모스에 직접 접근하기'},
+    ]));
+    for (const query of ['데이모스','Deimos']) {
+      expect(destinations(query)).toEqual(expect.arrayContaining([
+        {chapterId:'phobos-exploration',sectionTitle:'포보스는 왜 서쪽에서 뜰까?'},
+        {chapterId:'deimos-exploration',sectionTitle:'데이모스에 직접 접근하기'},
+      ]));
+    }
+    expect(destinations('화성의 두 달')).toEqual(expect.arrayContaining([
+      {chapterId:'phobos-exploration',sectionTitle:'포보스는 왜 서쪽에서 뜰까?'},
+      {chapterId:'deimos-exploration',sectionTitle:'같은 시각의 하늘과 두 위성 비교'},
+    ]));
   });
 
   it('ranks the exact Warp feature and guide section ahead of incidental mentions', () => {

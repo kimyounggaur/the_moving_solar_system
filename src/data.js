@@ -2,6 +2,8 @@
 // 크기와 궤도 거리는 실제 비율이 아니라 화면 표시에 맞춰 조정한 값입니다.
 
 import { PLUTO_CONFIG } from './pluto-system.js';
+import deimosShape from './deimos-shape-grid.json' with { type: 'json' };
+import phobosShape from './phobos-shape-grid.json' with { type: 'json' };
 
 export const K = 1 / 8;
 export const SHORTCUT_ORDER = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon'];
@@ -227,6 +229,37 @@ export const MOONS_MINOR = [
       { t: 'NASA · 포보스 형상 및 모자이크', u: 'https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1' },
       { t: 'USGS · 스틱니', u: 'https://planetarynames.wr.usgs.gov/Feature/5707' },
       { t: '형상 자료와 사용 방법', u: './assets/phobos/NOTICE.txt' },
+    ],
+  },
+  {
+    id: 'deimos', cn: '데이모스', en: 'Deimos', of: 'mars',
+    R: .32 * deimosShape.maxRadiusKm / phobosShape.maxRadiusKm,
+    D: .6 * 23459 / 3396.2, T: 12 * 1.26244 / .31891,
+    orbitFrame: 'mars-equator', tidallyLocked: true, orbitPhase: Math.PI / 2, tex: null,
+    tiers: [], dia: '약 15.6 × 12.0 × 10.2 킬로미터',
+    brief: '화성에서 더 멀리 도는 작은 위성입니다. 불규칙하고 부드러운 지형과 화성의 밝은 가장자리를 함께 관찰해요.',
+    intro: '데이모스는 화성의 두 위성 중 작고 바깥쪽에 있는 위성입니다. 포보스보다 공전이 느리고 화성에서 보면 동쪽에서 떠서 서쪽으로 이동합니다. NASA PDS의 M2 형상과 바이킹 모자이크로 실제 관측 자료 기반 장면을 재구성했습니다.',
+    facts: [
+      '화성 중심에서 23,459 km · 지표 위 약 20,063 km',
+      '항성 공전 주기 · 1.26244 지구일 (약 30시간 18분)',
+      '궤도 이심률 약 0.0005 · 화성 적도면 순행 원궤도로 단순화',
+      '세 축의 반길이 · 약 7.8 · 6.0 · 5.1 km',
+      '동주기 자전 · 평균적으로 같은 면이 화성을 향함',
+      '비행 모형의 크기와 시간은 교육용 비율로 조정합니다.',
+    ],
+    highlights: [
+      { id: 'default', title: '데이모스 전체 보기', desc: '화성 바깥쪽 위성의 비대칭 형상을 관찰합니다.', camDir: 'default' },
+    ],
+    sources: [
+      'NASA PDS · Thomas Small Body Optical Shape Models V2.1 (SHAPE-M2DEIMOS-200202 · SHAPE-M2DEIMOSM-200202)',
+      '형상은 관측 자료 기반, 크기·시간과 표면 색은 교육용으로 조정함',
+    ],
+    more: [
+      { t: 'NASA · 데이모스', u: 'https://science.nasa.gov/mars/moons/deimos/' },
+      { t: 'NASA · 화성 물리량과 궤도', u: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html' },
+      { t: 'NASA PDS · 형상 및 모자이크', u: 'https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1' },
+      { t: 'HiRISE · 실제 데이모스 사진', u: 'https://hirise.lpl.arizona.edu/releases/deimos/' },
+      { t: '형상 자료와 사용 방법', u: './assets/deimos/NOTICE.txt' },
     ],
   },
   { id: 'io', cn: '이오', of: 'jupiter', R: 0.26, D: 7.3, T: 3, tex: 'io' },

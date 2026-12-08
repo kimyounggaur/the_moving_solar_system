@@ -2,6 +2,11 @@ import type { Measurement } from './types';
 
 export const MARS_EQUATOR_KM = 3396.2;
 export const MARS_SPIN_HOURS = 24.6229;
+/** Mean solar day is intentionally different from the sidereal rotation period above. */
+export const MARS_SOL_HOURS = 24.6597;
+export const MARS_SOL_START_LOCAL_TIME = '20:00';
+export const MARS_SOL_MAX_INDEX = 5;
+export const MARS_SAME_SOL_VERSION = 'mars-moons-same-sol-v1';
 export const MARS_MOONS_VERSION = 'mars-moons-v1';
 export const MARS_MOONS_SOURCES = ['nssdc-mars','mars-moons-spirit'] as const;
 export const PHOBOS_TRANSIT_SOURCES = ['phobos-nasa','phobos-pds','nssdc-mars','phobos-transit-2024'] as const;
@@ -47,9 +52,68 @@ export type MarsMoonComparison = {
 export type MarsTransitRecord = {
   kind:'solar-transit';modelVersion:typeof MARS_MOONS_VERSION;firstContactSeconds:number;lastContactSeconds:number;maxCoveredFraction:number;photoId?:string;
 };
-export type MarsMoonsMeasurement=MarsMoonComparison|MarsTransitRecord;
+export type SolVisibilityPrediction='visible'|'hidden';
+export type MarsSolObservation={moon:MarsMoon;altitudeDegrees:number;visible:boolean};
+export type MarsSameSolRecord={
+  kind:'same-sol-comparison';modelVersion:typeof MARS_SAME_SOL_VERSION;
+  initialPhaseRadians:{phobos:0;deimos:0};observer:{latitudeDegrees:0;longitudeDegrees:0;horizon:'flat'};
+  solIndex:2;localMeanSolarTime:typeof MARS_SOL_START_LOCAL_TIME;
+  elapsedHours:number;prediction:SolVisibilityPrediction;reason:'relative-speed';
+  phobos:MarsSolObservation;deimos:MarsSolObservation;
+};
+export type MarsMoonsMeasurement=MarsMoonComparison|MarsTransitRecord|MarsSameSolRecord;
+
+export function sameSolHours(index:number){
+  return index*MARS_SOL_HOURS;
+}
+/** A Martian clock has 24 displayed hours over one mean solar day. */
+export function marsLocalSolarTime(timeHours:number){
+  const minutes=20*60+Math.round(timeHours/MARS_SOL_HOURS*24*60);
+  const wrapped=((minutes%1440)+1440)%1440;
+  return String(Math.floor(wrapped/60)).padStart(2,'0')+':'+String(wrapped%60).padStart(2,'0');
+}
+export function sameSolSample(moon:MarsMoon,index:number){
+  return marsMoonSample(moon,sameSolHours(index));
+}
+export function sameSolComparisonRecord(prediction:SolVisibilityPrediction):MarsSameSolRecord{
+  const observe=(moon:MarsMoon):MarsSolObservation=>{
+    const s=sameSolSample(moon,2);
+    return {moon,altitudeDegrees:s.altitude,visible:s.visible};
+  };
+  return {
+    kind:'same-sol-comparison',modelVersion:MARS_SAME_SOL_VERSION,
+    initialPhaseRadians:{phobos:0,deimos:0},observer:{latitudeDegrees:0,longitudeDegrees:0,horizon:'flat'},
+    solIndex:2,localMeanSolarTime:MARS_SOL_START_LOCAL_TIME,elapsedHours:sameSolHours(2),prediction,reason:'relative-speed',
+    phobos:observe('phobos'),deimos:observe('deimos'),
+  };
+}
 
 export function moonComparisonMeasurement(data:MarsMoonsMeasurement):Measurement|null {
+  if(data.kind==='same-sol-comparison'){
+    const records=[data.phobos,data.deimos];
+    if(data.modelVersion!==MARS_SAME_SOL_VERSION||data.reason!=='relative-speed'||
+      data.solIndex!==2||data.localMeanSolarTime!==MARS_SOL_START_LOCAL_TIME||
+      !Number.isFinite(data.elapsedHours)||Math.abs(data.elapsedHours-sameSolHours(2))>1e-6||
+      data.initialPhaseRadians?.phobos!==0||data.initialPhaseRadians?.deimos!==0||
+      data.observer?.latitudeDegrees!==0||data.observer?.longitudeDegrees!==0||data.observer?.horizon!=='flat'||
+      !['visible','hidden'].includes(data.prediction)||records.some((r,i)=>{
+        const moon=(['phobos','deimos'] as const)[i];
+        const actual=sameSolSample(moon,2);
+        return !r||r.moon!==moon||!Number.isFinite(r.altitudeDegrees)||
+          Math.abs(r.altitudeDegrees-actual.altitude)>1e-6||r.visible!==actual.visible;
+      }))return null;
+    const predictionLabel=data.prediction==='visible'?'보인다':'지평선 아래';
+    return {kind:'education_model',title:'한 솔 뒤, 같은 현지 시각',summary:'화성의 평균 태양일마다 하늘을 표본 관측했다. 데이모스와 화성의 상대적인 공전·자전 속도 때문에 같은 현지 시각의 고도가 달라진다.',unit:'°',
+      labels:records.map(r=>MARS_MOONS[r.moon].name+' · 2솔 고도'),values:records.map(r=>r.altitudeDegrees),sourceIds:MARS_MOONS_SOURCES,
+      details:[
+        {label:'모형 조건',value:'화성 적도 · 원궤도 · 평탄한 지평선 · 0솔 두 위성 천정'},
+        {label:'모형 현지 평균 태양시',value:'2솔 '+data.localMeanSolarTime+' · '+data.elapsedHours.toFixed(4)+'시간 경과'},
+        {label:'데이모스 예측',value:predictionLabel},
+        ...records.map(r=>({label:MARS_MOONS[r.moon].name+' 실제 모형 결과',value:r.altitudeDegrees.toFixed(1)+'° · '+(r.visible?'지평선 위':'지평선 아래')})),
+        {label:'이유',value:'데이모스 공전이 화성 자전보다 느려 같은 태양시에도 위치가 달라진다.'},
+        {label:'모형 버전',value:data.modelVersion},
+      ],scenario:MARS_SAME_SOL_VERSION,marsMoons:data};
+  }
   if(data.modelVersion!==MARS_MOONS_VERSION)return null;
   if(data.kind==='rise-comparison'){
     const records=[data.phobos,data.deimos];

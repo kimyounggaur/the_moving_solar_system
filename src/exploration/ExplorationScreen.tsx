@@ -17,6 +17,7 @@ import { isMarsSunsetMeasurement, type MarsSunsetMeasurement } from './marsSunse
 import { measureMarsSeasons, type MarsSeasonsMeasurement } from './marsSeasons';
 import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
 import { moonComparisonMeasurement, type MarsMoonsMeasurement } from './marsMoons';
+import { deimosLightingMeasurement, type DeimosLightingMeasurement } from './deimosLighting';
 import type { IoVolcanoMeasurement } from './ioVolcano';
 import { isTitanRainMeasurement, titanRecordId, type TitanRainMeasurement } from './titanRain';
 import { isJupiterMagneticMeasurement, jupiterRecordId, measureJupiterFootprint, JUPITER_HUBBLE_SOURCE_ID, type JupiterMagneticMeasurement } from './jupiterMagnetic';
@@ -29,6 +30,7 @@ import './exploration.css';
 const MoonPhasesPanel=lazy(()=>import('./MoonPhasesPanel').then(module=>({default:module.MoonPhasesPanel})));
 const MarsSunsetPanel=lazy(()=>import('./MarsSunsetPanel').then(module=>({default:module.MarsSunsetPanel})));
 const MarsSeasonsPanel=lazy(()=>import('./MarsSeasonsPanel').then(module=>({default:module.MarsSeasonsPanel})));
+const DeimosLightingPanel=lazy(()=>import('./DeimosLightingPanel').then(module=>({default:module.DeimosLightingPanel})));
 const MarsMoonsPanel=lazy(()=>import('./MarsMoonsPanel').then(module=>({default:module.MarsMoonsPanel})));
 const IoVolcanoPanel=lazy(()=>import('./IoVolcanoPanel').then(module=>({default:module.IoVolcanoPanel})));
 const TitanRainPanel=lazy(()=>import('./TitanRainPanel').then(module=>({default:module.TitanRainPanel})));
@@ -51,7 +53,7 @@ const controls = [
 const modeValues: CameraMode[] = [1,2,3,4];
 const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instruments[0] ?? 'optical';
 
-export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, onFirstViewReady, onKuiperFlightTarget }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void; onKuiperFlightTarget?:()=>void }) {
+export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onKuiperFlightTarget }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; initialReferenceRecordId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void; onKuiperFlightTarget?:()=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
   const [kuiperOpen,setKuiperOpen]=useState(false);
   const [kuiperDirect,setKuiperDirect]=useState(false);
@@ -88,6 +90,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     return activity&&activity.id===initialActivityId?{activity,enterLesson:Boolean(activity.lesson),fromCard:true}:null;
   });
   const directActivity=useRef(false);
+  const nativeLightingEntry=useRef(initialActivityId==='deimos-lighting');
+  const [journalLightingRequest,setJournalLightingRequest]=useState(false);
+  const [lightingReference,setLightingReference]=useState<string|undefined>(initialReferenceRecordId);
   const [journalActivity,setJournalActivity]=useState<JournalActivity>();
   const [jupiterResumePhase,setJupiterResumePhase]=useState<{phase:'A'|'B';key:number}>();
   const [titanInitialComparison,setTitanInitialComparison]=useState<string|undefined>();
@@ -99,11 +104,13 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const [journal,setJournal] = useState(false);
   const [rulebookOpen,setRulebookOpen]=useState(false);
   const rulebookPending=useRef(false);
-  const [classroom,setClassroom] = useState<'moonPhases'|'marsSunset'|'marsSeasons'|'marsMoons'|'phobosTransit'|'ioVolcano'|'titanRain'|'jupiterMagnetic'|null>(null);
+  const [classroom,setClassroom] = useState<'moonPhases'|'marsSunset'|'marsSeasons'|'marsMoons'|'phobosTransit'|'deimosSameSol'|'deimosLighting'|'ioVolcano'|'titanRain'|'jupiterMagnetic'|null>(null);
   const moonPhases=classroom==='moonPhases';
   const marsSunset=classroom==='marsSunset';
   const marsSeasons=classroom==='marsSeasons';
-  const marsMoonLesson=classroom==='marsMoons'||classroom==='phobosTransit';
+  const marsMoonLesson=classroom==='marsMoons'||classroom==='phobosTransit'||classroom==='deimosSameSol';
+  const deimosLighting=classroom==='deimosLighting';
+  const marsSatelliteLesson=marsMoonLesson||deimosLighting;
   const ioVolcano=classroom==='ioVolcano';
   const titanRain=classroom==='titanRain';
   const jupiterMagnetic=classroom==='jupiterMagnetic';
@@ -558,11 +565,11 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       return response;
     } finally {saving.current=false;}
   }
-  function beginMarsMoonLesson(lesson:'marsMoons'|'phobosTransit',trigger:HTMLButtonElement) {
+  function beginMarsMoonLesson(lesson:'marsMoons'|'phobosTransit'|'deimosSameSol'|'deimosLighting',trigger:HTMLButtonElement) {
     const flight=controller.current;
-    if(!flight||!controllerReady||classroomOpen||marsMoonsEntry.current||body.id!=='mars'||saving.current||phase.current==='scanning')return;
+    if(!flight||!controllerReady||classroomOpen||marsMoonsEntry.current||(lesson!=='deimosLighting'&&body.id!=='mars')||saving.current||phase.current==='scanning')return;
     const sample=flight.sample();
-    if(sample.bodyId!=='mars')return;
+    if(lesson!=='deimosLighting'&&sample.bodyId!=='mars')return;
     releaseKeys();
     marsMoonsEntry.current={world:sample,settings:{...settings}};
     marsMoonsTrigger.current=trigger;
@@ -572,6 +579,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
   function endMarsMoonLesson() {
     if(saving.current)return;
+    if(deimosLighting&&nativeLightingEntry.current){nativeLightingEntry.current=false;leave();return;}
     marsMoonsEntry.current=null;
     setClassroom(null);
     controller.current?.setPaused(paused||journal||rulebookOpen||document.hidden);
@@ -585,10 +593,26 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(!entry||!measurement||!id.trim()||saving.current)throw new Error('유효한 화성 위성 관측을 먼저 완료해 주세요.');
     saving.current=true;
     try {
-      const featureId=data.kind==='rise-comparison'?'mars-moons':'phobos-transit';
+      const featureId=data.kind==='rise-comparison'?'mars-moons':data.kind==='same-sol-comparison'?'deimos-same-sol':'phobos-transit';
       const record:Observation={
         id,createdAt:new Date().toISOString(),bodyId:'mars',featureId,instrument:'optical',
         world:{...entry.world,bodyId:'mars',featureId,viewKind:'fixed'},settings:entry.settings,
+        measurement,evidenceIds:measurement.sourceIds,
+      };
+      const response=await saveObservation(record);
+      await reloadJournal();
+      return response;
+    } finally {saving.current=false;}
+  }
+  async function saveDeimosLighting(data:DeimosLightingMeasurement,id:string) {
+    const entry=marsMoonsEntry.current;
+    const measurement=deimosLightingMeasurement(data);
+    if(!entry||!measurement||!id.trim()||saving.current)throw new Error('두 조명에서 같은 지형을 먼저 찾고 근거를 기록해 주세요.');
+    saving.current=true;
+    try {
+      const record:Observation={
+        id,createdAt:new Date().toISOString(),bodyId:'mars',featureId:'deimos-lighting',instrument:'optical',
+        world:{...entry.world,bodyId:'mars',featureId:'deimos-lighting',viewKind:'fixed'},settings:entry.settings,
         measurement,evidenceIds:measurement.sourceIds,
       };
       const response=await saveObservation(record);
@@ -769,7 +793,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   function prepareActivity(activity:ObservationActivity,options:{comparisonId?:string; reference?:Observation; enterLesson?:boolean; fromCard?:boolean; trigger?:HTMLButtonElement; phase?:'A'|'B'; channel?:'optical'|'radar'}={}) {
     const flight=controller.current;
     if(!flight||!controllerReady||saving.current)return;
-    if((activity.lesson==='marsMoons'||activity.lesson==='phobosTransit')&&activity.bodyId===body.id&&flight.sample().bodyId===body.id&&options.trigger){
+    if((activity.lesson==='marsMoons'||activity.lesson==='phobosTransit'||activity.lesson==='deimosSameSol'||activity.lesson==='deimosLighting')&&activity.bodyId===body.id&&flight.sample().bodyId===body.id&&options.trigger){
       // This classroom owns a separate clock. Preserve the survey's current
       // ship/tool/card state before entering, instead of using the auto-approach path.
       directActivity.current=false;
@@ -796,7 +820,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const request=pendingActivity, flight=controller.current;
     if(!request||!flight||!controllerReady||classroomOpen||journal||saving.current)return;
     const {activity}=request;
-    if((activity.lesson==='marsMoons'||activity.lesson==='phobosTransit')&&body.id==='mars'&&flight.sample().bodyId==='mars'){
+    if((activity.lesson==='marsMoons'||activity.lesson==='phobosTransit'||activity.lesson==='deimosSameSol'||activity.lesson==='deimosLighting')&&body.id==='mars'&&flight.sample().bodyId==='mars'){
       const trigger=root.current?.querySelector<HTMLButtonElement>('[data-testid="lesson-'+activity.id+'"]')??root.current?.querySelector<HTMLButtonElement>('[data-testid="'+activity.id+'-enter"]');
       if(!trigger)return;
       setPendingActivity(null);directActivity.current=false;
@@ -807,7 +831,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     }
     setPendingActivity(null);
     directActivity.current=request.fromCard&&request.enterLesson;
-    const triggers={earth:'earth-lesson-enter',moonPhases:'moon-phases-enter',marsSunset:'mars-sunset-enter',marsSeasons:'mars-seasons-enter',marsMoons:'mars-moons-enter',phobosTransit:'phobos-transit-enter',ioVolcano:'io-volcano-enter',titanRain:'titan-rain-enter',jupiterMagnetic:'jupiter-magnetic-enter'};
+    const triggers={earth:'earth-lesson-enter',moonPhases:'moon-phases-enter',marsSunset:'mars-sunset-enter',marsSeasons:'mars-seasons-enter',marsMoons:'mars-moons-enter',phobosTransit:'phobos-transit-enter',deimosSameSol:'deimos-same-sol-enter',deimosLighting:'deimos-lighting-enter',ioVolcano:'io-volcano-enter',titanRain:'titan-rain-enter',jupiterMagnetic:'jupiter-magnetic-enter'};
     const entry=activity.lesson&&root.current?.querySelector<HTMLButtonElement>('[data-testid="'+triggers[activity.lesson]+'"]');
     const trigger=request.fromCard?recommendationButton.current??entry:entry??request.trigger;
     if(request.enterLesson&&activity.lesson&&trigger){
@@ -815,7 +839,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       else if(activity.lesson==='moonPhases')beginMoonPhases(trigger);
       else if(activity.lesson==='marsSunset')beginMarsSunset(trigger);
       else if(activity.lesson==='marsSeasons')beginMarsSeasons(trigger);
-      else if(activity.lesson==='marsMoons'||activity.lesson==='phobosTransit')beginMarsMoonLesson(activity.lesson,trigger);
+      else if(activity.lesson==='marsMoons'||activity.lesson==='phobosTransit'||activity.lesson==='deimosSameSol'||activity.lesson==='deimosLighting')beginMarsMoonLesson(activity.lesson,trigger);
       else if(activity.lesson==='ioVolcano')beginIoVolcano(trigger);
       else if(activity.lesson==='titanRain')void beginTitanRain(trigger,request.comparisonId);
       else if(activity.lesson==='jupiterMagnetic')void beginJupiterMagnetic(trigger,request.comparisonId);
@@ -830,15 +854,15 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }, [notice]);
   const exitMarsMoonLoading=useEffectEvent(()=>endMarsMoonLesson());
   useEffect(()=>{
-    if(!marsMoonLesson)return;
+    if(!marsSatelliteLesson)return;
     const key=(event:KeyboardEvent)=>{
-      if(!event.defaultPrevented&&event.key==='Escape'&&!root.current?.querySelector('[data-testid="mars-moons-panel"],[data-testid="phobos-transit-panel"]')){
+      if(!event.defaultPrevented&&event.key==='Escape'&&!root.current?.querySelector('[data-testid="mars-moons-panel"],[data-testid="phobos-transit-panel"],[data-testid="deimos-lighting-panel"]')){
         event.preventDefault();exitMarsMoonLoading();
       }
     };
     window.addEventListener('keydown',key);
     return()=>window.removeEventListener('keydown',key);
-  },[marsMoonLesson]);
+  },[marsSatelliteLesson]);
   const exitMarsSeasonsLoading=useEffectEvent(()=>endMarsSeasons());
   useEffect(()=>{
     if(!marsSeasons)return;
@@ -895,6 +919,24 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(journalTrigger.current===titanTrigger.current&&titanTrigger.current){restoreClassroomFocus.current=titanTrigger.current;return;}
     requestAnimationFrame(()=>{if(journalTrigger.current?.isConnected)journalTrigger.current.focus();else journalButton.current?.focus();});
   }
+  function openLightingFromJournal(recordId?:string) {
+    if(saving.current)return;
+    setLightingReference(recordId);closeJournal();
+    if(deimosLighting)return;
+    if(moonPhases)endMoonPhases();else if(marsSunset)endMarsSunset();else if(marsSeasons)endMarsSeasons();
+    else if(marsMoonLesson)endMarsMoonLesson();else if(ioVolcano)endIoVolcano();
+    else if(titanRain)endTitanRain();else if(jupiterMagnetic)endJupiterMagnetic();
+    setJournalLightingRequest(true);
+  }
+  const startLightingFromJournal=useEffectEvent(()=>{
+    if(!journalLightingRequest||journal||classroomOpen||!controllerReady)return;
+    const trigger=journalTrigger.current instanceof HTMLButtonElement&&journalTrigger.current.isConnected
+      ?journalTrigger.current:journalButton.current;
+    if(!trigger)return;
+    setJournalLightingRequest(false);directActivity.current=false;
+    beginMarsMoonLesson('deimosLighting',trigger);
+  });
+  useEffect(()=>{startLightingFromJournal();},[journalLightingRequest,journal,classroomOpen,controllerReady]);
   function observeFromJournal(mission:MissionId,siteId?:string,pressure?:'normal'|'high',comparisonId?:string,reference?:Observation,nextPhase?:'A'|'B') {
     if(saving.current)return;
     if(mission==='arrokoth-shape'){closeJournal();releaseKeys();controller.current?.setSuspended?.(true);setKuiperView(siteId==='arrokoth_side'?'side':'end');setKuiperDirect(true);setKuiperOpen(true);return;}
@@ -911,7 +953,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(moonPhases&&mission==='moon-phases'){closeJournal();return;}
     if(marsSeasons&&mission==='mars-seasons'){closeJournal();return;}
     closeJournal();
-    if(moonPhases)endMoonPhases();else if(marsSunset)endMarsSunset();else if(marsSeasons)endMarsSeasons();else if(marsMoonLesson)endMarsMoonLesson();else if(ioVolcano)endIoVolcano();else if(titanRain)endTitanRain();else if(jupiterMagnetic)endJupiterMagnetic();
+    if(moonPhases)endMoonPhases();else if(marsSunset)endMarsSunset();else if(marsSeasons)endMarsSeasons();else if(marsSatelliteLesson)endMarsMoonLesson();else if(ioVolcano)endIoVolcano();else if(titanRain)endTitanRain();else if(jupiterMagnetic)endJupiterMagnetic();
     if(mission==='moon-phases'){prepareActivity(recommendedActivity('moon')!,{});return;}
     if(mission==='mars-seasons'){prepareActivity(otherLessons('mars')[0],{});return;}
     if(mission==='jupiter-io-footprint'||mission==='titan-cycle'){
@@ -1232,7 +1274,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       </div>
     </section>}
     {panel&&<div className="exploration-instrument-slot" inert={cameraOpen} hidden={cameraOpen}><InstrumentPanel instrument={instrument} body={body} world={world} settings={settings} availability={can} status={status} progress={progress}
-      returnLabel={returnLabel} saving={busy} records={records} photo={result?.photo} resultId={result?.id} onOpenRecord={id=>{openJournal();setJournalRecord(id);}} result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={()=>closeTools()} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onMarsSeasons={beginMarsSeasons} onMarsMoons={trigger=>beginMarsMoonLesson('marsMoons',trigger)} onPhobosTransit={trigger=>beginMarsMoonLesson('phobosTransit',trigger)} onMoonPhases={beginMoonPhases} onIoVolcano={beginIoVolcano} onTitanRain={trigger=>void beginTitanRain(trigger)} onJupiterMagnetic={trigger=>void beginJupiterMagnetic(trigger)} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/></div>}
+      returnLabel={returnLabel} saving={busy} records={records} photo={result?.photo} resultId={result?.id} onOpenRecord={id=>{openJournal();setJournalRecord(id);}} result={result?.measurement??null} onInstrument={selectTool} onSettings={changeSettings} onAim={aim} onApproach={featureId=>approach(featureId ?? world.featureId ?? undefined)} onScan={scan} onSave={()=>void save()} onClose={()=>closeTools()} onReplay={replay} onJournal={()=>openJournal()} onMarsSunset={beginMarsSunset} onMarsSeasons={beginMarsSeasons} onMarsMoons={trigger=>beginMarsMoonLesson('marsMoons',trigger)} onPhobosTransit={trigger=>beginMarsMoonLesson('phobosTransit',trigger)} onDeimosLighting={trigger=>beginMarsMoonLesson('deimosLighting',trigger)} onDeimosSameSol={trigger=>beginMarsMoonLesson('deimosSameSol',trigger)} onMoonPhases={beginMoonPhases} onIoVolcano={beginIoVolcano} onTitanRain={trigger=>void beginTitanRain(trigger)} onJupiterMagnetic={trigger=>void beginJupiterMagnetic(trigger)} onEarthEnter={beginEarthLesson} onEarthExit={endEarthLesson} onEarthTrace={traceEarthLesson} onEarthPressure={()=>enterPressure()} onPressureChange={changePressure} onReturnInclination={returnToInclination} onEarthCompare={m=>openJournal(m)} busy={busy||!controllerReady}/></div>}
     {panel&&body.id==='europa'&&instrument==='optical'&&settings.hypothesis&&<span className="exploration-hypothesis" role="status">{hypothesisPlaying?T.hypothesis:'가설 보기 켜짐 · 분출 위치와 빈도 미확인'}</span>}
     {notice&&<div className="exploration-notice" data-tone={notice===T.saved?'success':notice===T.sessionSaved?'warning':notice===T.failed?'error':undefined} role="status" data-testid="exploration-notice">{notice}</div>}
     <footer className="exploration-controls">
@@ -1248,10 +1290,15 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <MarsSeasonsPanel onOpenRulebook={trigger=>void openGuide(trigger,'mars-seasons')} onExit={endMarsSeasons} onSave={saveMarsSeasons} records={records} onJournal={()=>openJournal('mars-seasons')} onOpenJournal={()=>openJournal()} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} reducedMotion={reduced}/>
     </Suspense>}
     {marsMoonLesson&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>화성의 위성과 하늘을 준비하고 있어요.</p><button onClick={endMarsMoonLesson}>{returnLabel}</button></div>}>
-      <MarsMoonsPanel lesson={classroom==='phobosTransit'?'phobosTransit':'marsMoons'} onExit={endMarsMoonLesson}
-        onOpenRulebook={trigger=>void openGuide(trigger,classroom==='phobosTransit'?'phobos-transit':'mars-moons')}
+      <MarsMoonsPanel lesson={classroom==='phobosTransit'?'phobosTransit':classroom==='deimosSameSol'?'deimosSameSol':'marsMoons'} onExit={endMarsMoonLesson}
+        onOpenRulebook={(trigger,context)=>void openGuide(trigger,context??(classroom==='phobosTransit'?'phobos-transit':classroom==='deimosSameSol'?'deimos-sol':'mars-moons'))}
         onOpenJournal={()=>openJournal()} onFlight={()=>{if(saving.current)return;leave();document.dispatchEvent(new Event('solar:phobos-target'));}}
         onSave={saveMarsMoonLesson} records={records} journalOpen={journal||rulebookOpen} returnLabel={panel?'탐사 장비로 돌아가기':'화성 관측 카드로 돌아가기'} reducedMotion={reduced}/>
+    </Suspense>}
+    {deimosLighting&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>데이모스의 지형을 준비하고 있어요.</p><button onClick={endMarsMoonLesson}>{returnLabel}</button></div>}>
+      <DeimosLightingPanel onExit={endMarsMoonLesson} onOpenRulebook={trigger=>void openGuide(trigger,'deimos-light')}
+        onOpenJournal={id=>{openJournal();if(id)setJournalRecord(id);}} onSave={saveDeimosLighting} records={records} journalOpen={journal||rulebookOpen}
+        referenceRecordId={lightingReference} returnLabel={nativeLightingEntry.current?'비행으로 돌아가기':panel?'탐사 장비로 돌아가기':body.name+' 관측 카드로 돌아가기'} />
     </Suspense>}
     {moonPhases&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>지구와 달의 자리를 준비하고 있어요.</p><button onClick={()=>endMoonPhases()}>{returnLabel}</button></div>}>
       <MoonPhasesPanel onOpenRulebook={trigger=>void openGuide(trigger,'moon-phases')} onExit={()=>endMoonPhases()} onSave={saveMoonPhases} records={records} onJournal={()=>openJournal('moon-phases')} onOpenJournal={()=>openJournal()} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} reducedMotion={reduced}/>
@@ -1268,7 +1315,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <JupiterMagneticPanel onOpenRulebook={trigger=>void openGuide(trigger,'jupiter-lesson')} onExit={()=>endJupiterMagnetic()} onJournal={id=>openJournal('jupiter-io-footprint',id,{bodyId:'jupiter',comparisonId:id})} onOpenJournal={(id,phase,view)=>openJournal(null,id,{bodyId:'jupiter',comparisonId:id,phase,view})} journalOpen={journal||rulebookOpen} returnLabel={returnLabel} resumePhase={jupiterResumePhase} onSave={saveJupiterMagnetic} onLink={linkJupiterSource} onRetry={retryJupiterRecord} records={records} reducedMotion={reduced} forceFallback={fallback} initialComparisonId={jupiterInitialComparison}/>
     </Suspense>}
     </div>
-    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
+    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} onDeimosLighting={openLightingFromJournal} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
   </main>{kuiperOpen&&<KuiperScreen onFlightTarget={onKuiperFlightTarget} initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
 }
