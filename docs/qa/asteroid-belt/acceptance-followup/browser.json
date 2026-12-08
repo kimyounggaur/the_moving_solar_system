@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-08T16:16:47.931Z",
+  "browser": "158.0.8127.0",
+  "viewport": [
+    1280,
+    720
+  ],
+  "results": {
+    "Q1-1": {
+      "status": "pass"
+    },
+    "Q1-2": {
+      "status": "pass"
+    },
+    "Q1-4": {
+      "status": "pass"
+    },
+    "Q1-5": {
+      "status": "pass"
+    },
+    "Q1-6": {
+      "status": "pass"
+    },
+    "Q1-8": {
+      "status": "pass"
+    },
+    "Q1-9": {
+      "status": "pass"
+    },
+    "Q1-10": {
+      "status": "pass"
+    },
+    "Q2-1": {
+      "status": "pass"
+    },
+    "Q2-2": {
+      "status": "pass"
+    },
+    "Q2-3": {
+      "status": "pass"
+    },
+    "Q2-4": {
+      "status": "pass"
+    },
+    "Q2-5": {
+      "status": "pass"
+    },
+    "Q2-6": {
+      "status": "pass"
+    },
+    "Q3-1": {
+      "status": "pass"
+    },
+    "Q3-2": {
+      "status": "pass"
+    },
+    "Q3-3": {
+      "status": "pass"
+    },
+    "Q3-4": {
+      "status": "pass"
+    },
+    "Q3-5": {
+      "status": "pass"
+    },
+    "Q4-1": {
+      "status": "pass"
+    },
+    "Q4-2": {
+      "status": "pass"
+    },
+    "Q4-3": {
+      "status": "pass"
+    },
+    "Q4-4": {
+      "status": "pass"
+    },
+    "Q5-1": {
+      "status": "pass"
+    },
+    "Q5-2": {
+      "status": "pass"
+    },
+    "Q5-3": {
+      "status": "pass"
+    },
+    "Q5-4": {
+      "status": "pass"
+    },
+    "Q5-5": {
+      "status": "pass"
+    },
+    "Q7-5": {
+      "status": "pass"
+    },
+    "Q7-4": {
+      "status": "pass"
+    },
+    "Q7-6": {
+      "status": "pass"
+    },
+    "Q1-3": {
+      "status": "pass"
+    },
+    "Q3-6": {
+      "status": "pass"
+    },
+    "Q1-7": {
+      "status": "pass"
+    },
+    "Q7-1": {
+      "status": "pass"
+    },
+    "Q7-2": {
+      "status": "pass"
+    },
+    "Q7-3": {
+      "status": "pass"
+    },
+    "Q6-1": {
+      "status": "pass"
+    },
+    "Q6-2": {
+      "status": "pass"
+    },
+    "Q6-3": {
+      "status": "pass"
+    }
+  },
+  "errors": [],
+  "summary": {
+    "pass": 40,
+    "fail": 0,
+    "expected": 40,
+    "errors": 0
+  }
+}

@@ -1,7 +1,13 @@
-import React, { lazy, Suspense, type ReactNode } from 'react';
+import React, { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { BeltView } from './asteroid-belt-routing';
 
-const AsteroidBeltScreen = lazy(() => import('./AsteroidBeltScreen').then(module => ({ default: module.AsteroidBeltScreen })));
+import beltUrl from 'virtual:asteroid-belt-entry-url';
+import { retryableImport, retryEntry } from './retryable-import';
+
+const loadBelt = retryableImport(
+  () => import('./AsteroidBeltScreen'),
+  attempt => retryEntry<typeof import('./AsteroidBeltScreen')>(beltUrl, attempt),
+);
 
 class BeltLoadBoundary extends React.Component<{ onBack: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -21,6 +27,8 @@ export function BeltEntry(props: {
   onBack: () => void;
   onOpenArchive?: (bodyId: 'vesta') => void;
 }) {
+  // A new lazy wrapper on re-entry releases React's cached rejection.
+  const [AsteroidBeltScreen] = useState(() => lazy(() => loadBelt().then(module => ({ default: module.AsteroidBeltScreen }))));
   return <BeltLoadBoundary onBack={props.onBack}>
     <Suspense fallback={<div className="mars-sunset-loading" role="status"><p>소행성대를 준비하고 있어요.</p><button onClick={props.onBack}>돌아가기</button></div>}>
       <AsteroidBeltScreen {...props}/>

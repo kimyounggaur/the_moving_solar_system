@@ -1,3 +1,4 @@
+import { loadRulebook } from './exploration/load-rulebook.ts';
 import explorationModuleUrl from 'virtual:exploration-entry-url';
 // SOLAR SYSTEM · UI 薄适配层（场景/算法全部复用现有实现）
 import * as THREE from 'three';
@@ -1974,7 +1975,7 @@ async function openNativeRulebook(trigger, requestedSection) {
     if (exploring && !contextLost && !captureMode) renderer.setAnimationLoop(frame);
   };
   try {
-    const { openRulebook } = await import('./rulebook/dialog.ts');
+    const { openRulebook } = await loadRulebook();
     if (!openRulebook({
       returnFocus: trigger, onClose: resume,
       sectionId: requestedSection ?? (kuiperNavigation.state.active || (warpAtEntry && kuiperNavigation.state.travelMode === 'warp')

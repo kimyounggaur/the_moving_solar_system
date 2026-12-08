@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-08T16:14:03.796Z",
+  "base": "http://127.0.0.1:4235",
+  "browser": "158.0.8127.0",
+  "results": {
+    "W72-belt-load-native": {
+      "pageerrors": [],
+      "httpErrors": [],
+      "checks": {
+        "injected": true,
+        "errorWithBack": true,
+        "originFocused": true,
+        "backgroundRestored": true,
+        "hostClosed": true,
+        "reenterWithoutReload": true,
+        "reloadRecovery": true
+      },
+      "injection": {
+        "filename": "AsteroidBeltScreen",
+        "aborted": [
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js",
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js"
+        ],
+        "succeeded": [
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js?retry=1",
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js"
+        ]
+      },
+      "retryState": {
+        "failure": [],
+        "screen": true
+      },
+      "status": "pass"
+    },
+    "W72-belt-load-survey": {
+      "pageerrors": [],
+      "httpErrors": [],
+      "checks": {
+        "injected": true,
+        "errorWithBack": true,
+        "originFocused": true,
+        "backgroundRestored": true,
+        "otherControlUsable": true,
+        "reenterWithoutReload": true,
+        "reloadRecovery": true
+      },
+      "injection": {
+        "filename": "AsteroidBeltScreen",
+        "aborted": [
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js",
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js"
+        ],
+        "succeeded": [
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js?retry=1",
+          "http://127.0.0.1:4235/assets/AsteroidBeltScreen-BKAYU4Xg.js"
+        ]
+      },
+      "retryState": {
+        "failure": [],
+        "screen": true
+      },
+      "status": "pass"
+    },
+    "W72-rulebook-module-load": {
+      "pageerrors": [],
+      "httpErrors": [],
+      "checks": {
+        "injected": true,
+        "retryNotice": true,
+        "backgroundRestored": true,
+        "triggerEnabled": true,
+        "triggerFocused": true,
+        "lessonUsable": true,
+        "retryWithoutReload": true,
+        "returnToNative": true,
+        "reloadRecovery": true,
+        "noticeCleared": true,
+        "nestedDialogSuspended": true
+      },
+      "injection": {
+        "filename": "dialog",
+        "aborted": [
+          "http://127.0.0.1:4235/assets/dialog-CB8cDtEA.js",
+          "http://127.0.0.1:4235/assets/dialog-CB8cDtEA.js"
+        ],
+        "succeeded": [
+          "http://127.0.0.1:4235/assets/dialog-CB8cDtEA.js?retry=1",
+          "http://127.0.0.1:4235/assets/dialog-CB8cDtEA.js"
+        ]
+      },
+      "focusAfterFailure": {
+        "tag": "BUTTON",
+        "id": "",
+        "testId": "belt-rulebook-open"
+      },
+      "retryState": {
+        "notice": "",
+        "beltInert": true
+      },
+      "status": "pass"
+    },
+    "W70-common-journal-reverse-and-five-routes": {
+      "pageerrors": [],
+      "httpErrors": [],
+      "checks": {
+        "allFiveRoutes": true,
+        "allFiveReverseConclusions": true
+      },
+      "paths": {
+        "belt-crossing": {
+          "view": "map",
+          "route": true,
+          "evidenceCount": 2,
+          "reverseConclusion": true,
+          "answer": true,
+          "explanation": true,
+          "recordIds": true
+        },
+        "kirkwood-gap": {
+          "view": "gaps",
+          "route": true,
+          "evidenceCount": 2,
+          "reverseConclusion": true,
+          "answer": true,
+          "explanation": true,
+          "recordIds": true
+        },
+        "vesta-meteorite": {
+          "view": "worlds",
+          "route": true,
+          "evidenceCount": 2,
+          "reverseConclusion": true,
+          "answer": true,
+          "explanation": true,
+          "recordIds": true
+        },
+        "jupiter-trojans": {
+          "view": "trojans",
+          "route": true,
+          "evidenceCount": 2,
+          "reverseConclusion": true,
+          "answer": true,
+          "explanation": true,
+          "recordIds": true
+        },
+        "dimorphos-deflection": {
+          "view": "deflect",
+          "route": true,
+          "evidenceCount": 2,
+          "reverseConclusion": true,
+          "answer": true,
+          "explanation": true,
+          "recordIds": true
+        }
+      },
+      "status": "pass"
+    }
+  },
+  "build": {
+    "directory": "dist",
+    "index_sha256": "44dabbd168bd568c206fe4b1d22cfb216f762cb8d2fb80c800a6a4f90151617b",
+    "journalPreview": "http://127.0.0.1:4237"
+  },
+  "baseline": {
+    "date": "2026-12-08T16:13:56.706Z",
+    "base": "http://127.0.0.1:4234",
+    "browser": "158.0.8127.0",
+    "results": {
+      "W72-belt-load-native": {
+        "pageerrors": [],
+        "httpErrors": [],
+        "checks": {
+          "injected": true,
+          "errorWithBack": true,
+          "originFocused": true,
+          "backgroundRestored": true,
+          "hostClosed": true,
+          "reenterWithoutReload": false,
+          "reloadRecovery": true
+        },
+        "injection": {
+          "filename": "AsteroidBeltScreen",
+          "aborted": [
+            "http://127.0.0.1:4234/assets/AsteroidBeltScreen-Bov5ha4s.js",
+            "http://127.0.0.1:4234/assets/AsteroidBeltScreen-Bov5ha4s.js"
+          ],
+          "succeeded": [
+            "http://127.0.0.1:4234/assets/AsteroidBeltScreen-Bov5ha4s.js"
+          ]
+        },
+        "retryState": {
+          "failure": [
+            "소행성대를 준비하지 못했어요. 돌아간 뒤 다시 열어 주세요.\n\n돌아가기"
+          ],
+          "screen": false
+        },
+        "status": "fail"
+      },
+      "W72-belt-load-survey": {
+        "pageerrors": [],
+        "httpErrors": [],
+        "checks": {
+          "injected": true,
+          "errorWithBack": true,
+          "originFocused": true,
+          "backgroundRestored": true,
+          "otherControlUsable": true,
+          "reenterWithoutReload": false,
+          "reloadRecovery": true
+        },
+        "injection": {
+          "filename": "AsteroidBeltScreen",
+          "aborted": [
+            "http://127.0.0.1:4234/assets/AsteroidBeltScreen-Bov5ha4s.js",
+            "http://127.0.0.1:4234/assets/AsteroidBeltScreen-Bov5ha4s.js"
+          ],
+          "succeeded": [
+            "http://127.0.0.1:4234/assets/AsteroidBeltScreen-Bov5ha4s.js"
+          ]
+        },
+        "retryState": {
+          "failure": [
+            "소행성대를 준비하지 못했어요. 돌아간 뒤 다시 열어 주세요.\n\n돌아가기"
+          ],
+          "screen": false
+        },
+        "status": "fail"
+      },
+      "W72-rulebook-module-load": {
+        "pageerrors": [],
+        "httpErrors": [],
+        "checks": {
+          "injected": true,
+          "retryNotice": true,
+          "backgroundRestored": true,
+          "triggerEnabled": true,
+          "triggerFocused": false,
+          "lessonUsable": true,
+          "retryWithoutReload": true,
+          "returnToNative": true,
+          "reloadRecovery": true
+        },
+        "injection": {
+          "filename": "dialog",
+          "aborted": [
+            "http://127.0.0.1:4234/assets/dialog-BwHSBF80.js",
+            "http://127.0.0.1:4234/assets/dialog-BwHSBF80.js"
+          ],
+          "succeeded": [
+            "http://127.0.0.1:4234/assets/dialog-BwHSBF80.js",
+            "http://127.0.0.1:4234/assets/dialog-BwHSBF80.js"
+          ]
+        },
+        "focusAfterFailure": {
+          "tag": "BODY",
+          "id": "",
+          "testId": null
+        },
+        "retryState": {
+          "notice": "롤북을 준비하지 못했어요. 다시 눌러 주세요.",
+          "beltInert": true
+        },
+        "status": "fail"
+      },
+      "W70-common-journal-reverse-and-five-routes": {
+        "pageerrors": [],
+        "httpErrors": [],
+        "checks": {
+          "allFiveRoutes": true,
+          "allFiveReverseConclusions": true
+        },
+        "paths": {
+          "belt-crossing": {
+            "view": "map",
+            "route": true,
+            "evidenceCount": 2,
+            "reverseConclusion": true,
+            "answer": true,
+            "explanation": true,
+            "recordIds": true
+          },
+          "kirkwood-gap": {
+            "view": "gaps",
+            "route": true,
+            "evidenceCount": 2,
+            "reverseConclusion": true,
+            "answer": true,
+            "explanation": true,
+            "recordIds": true
+          },
+          "vesta-meteorite": {
+            "view": "worlds",
+            "route": true,
+            "evidenceCount": 2,
+            "reverseConclusion": true,
+            "answer": true,
+            "explanation": true,
+            "recordIds": true
+          },
+          "jupiter-trojans": {
+            "view": "trojans",
+            "route": true,
+            "evidenceCount": 2,
+            "reverseConclusion": true,
+            "answer": true,
+            "explanation": true,
+            "recordIds": true
+          },
+          "dimorphos-deflection": {
+            "view": "deflect",
+            "route": true,
+            "evidenceCount": 2,
+            "reverseConclusion": true,
+            "answer": true,
+            "explanation": true,
+            "recordIds": true
+          }
+        },
+        "status": "pass"
+      }
+    },
+    "journalPreview": "http://127.0.0.1:4236"
+  },
+  "sourceBaseCommit": "7b827c051abbc69f02ebf632b9c1f1b2a49b837a",
+  "candidateWorkingTree": true
+}

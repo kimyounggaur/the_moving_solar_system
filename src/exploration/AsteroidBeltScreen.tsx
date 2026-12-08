@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { loadRulebook } from './load-rulebook';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { BeltMapView } from './BeltMapView';
 import { BeltGapsView } from './BeltGapsView';
 import { BeltWorldsView } from './BeltWorldsView';
@@ -37,6 +38,13 @@ export function AsteroidBeltScreen({onBack,initialView='map',onOpenArchive}:{
   const live = useRef(true);
   const guidePending = useRef(false);
   const closeGuide = useRef<(()=>void)|null>(null);
+  const guideRetryFocus = useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    if(!guideOpen && guideRetryFocus.current){
+      guideRetryFocus.current.focus({preventScroll:true});
+      guideRetryFocus.current=null;
+    }
+  },[guideOpen]);
 
   async function refresh() {
     const [savedRecords,savedConclusions] = await Promise.all([listObservations(), listConclusions()]);
@@ -96,16 +104,18 @@ export function AsteroidBeltScreen({onBack,initialView='map',onOpenArchive}:{
   async function openGuide(trigger:HTMLButtonElement) {
     if(lock.current||guidePending.current)return;
     guidePending.current=true;setGuideOpen(true);
+    setNotice(current=>current===F.rulebookFailed?'':current);
     const resume=()=>{
       guidePending.current=false;closeGuide.current=null;
       if(live.current)setGuideOpen(false);
     };
     try{
-      const {openRulebook,closeRulebook}=await import('../rulebook/dialog');
+      const {openRulebook,closeRulebook}=await loadRulebook();
       if(!live.current){resume();return;}
       if(openRulebook({returnFocus:trigger,onClose:resume,sectionId:'asteroid-belt'}))closeGuide.current=closeRulebook;
       else resume();
     }catch{
+      if(live.current)guideRetryFocus.current=trigger;
       resume();
       if(live.current)setNotice(F.rulebookFailed);
     }

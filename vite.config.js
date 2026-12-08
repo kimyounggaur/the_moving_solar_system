@@ -1,19 +1,28 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
-const mountPath = normalizePath(fileURLToPath(new URL('./src/exploration/mount.tsx', import.meta.url)));
-const entryUrlModule = 'virtual:exploration-entry-url';
+const entryPaths = {
+  'virtual:exploration-entry-url': './src/exploration/mount.tsx',
+  'virtual:asteroid-belt-entry-url': './src/exploration/AsteroidBeltScreen.tsx',
+  'virtual:rulebook-entry-url': './src/rulebook/dialog.ts',
+};
+const absolutePaths = Object.fromEntries(Object.entries(entryPaths).map(([id, path]) =>
+  [id, normalizePath(fileURLToPath(new URL(path, import.meta.url)))],
+));
+const mountPath = absolutePaths['virtual:exploration-entry-url'];
 
 function explorationEntryUrl() {
   let building = false;
   return {
-    name: 'exploration-entry-url',
+    name: 'retryable-entry-urls',
     configResolved(config) { building = config.command === 'build'; },
-    resolveId(id) { if (id === entryUrlModule) return '\0' + id; },
+    resolveId(id) { if (Object.hasOwn(entryPaths, id)) return '\0' + id; },
     load(id) {
-      if (id !== '\0' + entryUrlModule) return;
-      if (!building) return "export default import.meta.env.BASE_URL + 'src/exploration/mount.tsx'";
-      const ref = this.emitFile({ type: 'chunk', id: mountPath, preserveSignature: 'strict' });
+      if (!id.startsWith('\0')) return;
+      const entry = id.slice(1);
+      if (!Object.hasOwn(entryPaths, entry)) return;
+      if (!building) return `export default import.meta.env.BASE_URL + ${JSON.stringify(entryPaths[entry].slice(2))}`;
+      const ref = this.emitFile({ type: 'chunk', id: absolutePaths[entry], preserveSignature: 'strict' });
       return 'export default import.meta.ROLLUP_FILE_URL_' + ref + ';';
     },
   };
