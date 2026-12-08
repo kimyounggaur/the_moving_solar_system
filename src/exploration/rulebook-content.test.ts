@@ -44,7 +44,8 @@ describe('in-game illustrated field guide', () => {
     for (const figure of figures) {
       expect(figure.alt.trim(), figure.src).not.toBe('');
       expect(figure.caption.trim(), figure.src).not.toBe('');
-      expect(figure.src).toMatch(/^\/(rulebook|exploration|remaster)\//);
+      expect(figure.src).toMatch(/^\/(rulebook|exploration|remaster|assets\/intro)\//);
+      if (figure.src.startsWith('/assets/intro/')) expect(Object.keys(import.meta.glob('/public/assets/intro/*.{jpg,webp,png}')), figure.src).toContain('/public' + figure.src);
       if (figure.src.startsWith('/rulebook/')) expect(Object.keys(import.meta.glob('/public/rulebook/**/*.webp')), figure.src).toContain('/public' + figure.src);
       if (figure.src.startsWith('/remaster/')) expect(Object.keys(import.meta.glob('/public/remaster/**/*.{png,webp}')), figure.src).toContain('/public' + figure.src);
     }
