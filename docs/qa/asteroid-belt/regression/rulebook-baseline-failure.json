@@ -1,0 +1,22 @@
+{
+  "url": "http://127.0.0.1:4216",
+  "browser": "158.0.8127.0",
+  "sourceCommit": "e26bfd36dcd8a1608bfde5b1b9ac44be78fdf3de",
+  "workingTreeDirty": true,
+  "servedIndexSha256": "c5a79945881ae9a2174a177ca95ca4c5eef50453aac5f8f6c4f5ba32caa85a37",
+  "startedAt": "2026-12-08T14:04:41.727Z",
+  "results": {},
+  "failures": {
+    "lesson-entries": {
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n157 !== 0\n\n    at Object.lessonEntries [as lesson-entries] (file:///tmp/belt-git/scripts/rulebook-browser-qa.mjs:589:14)\n    at async file:///tmp/belt-git/scripts/rulebook-browser-qa.mjs:887:20",
+      "pageErrors": []
+    }
+  },
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "finishedAt": "2026-12-08T14:04:46.335Z",
+  "casesPassed": 0,
+  "casesFailed": 1,
+  "exitCode": 1
+}

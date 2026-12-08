@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-08T14:02:26.546Z",
+  "browser": "158.0.8127.0",
+  "viewport": [
+    1280,
+    720
+  ],
+  "results": {
+    "Q1-1": {
+      "status": "pass"
+    },
+    "Q1-2": {
+      "status": "pass"
+    },
+    "Q1-4": {
+      "status": "pass"
+    },
+    "Q1-5": {
+      "status": "pass"
+    },
+    "Q1-6": {
+      "status": "pass"
+    },
+    "Q1-8": {
+      "status": "pass"
+    },
+    "Q1-9": {
+      "status": "pass"
+    },
+    "Q1-10": {
+      "status": "pass"
+    },
+    "Q2-1": {
+      "status": "pass"
+    },
+    "Q2-2": {
+      "status": "pass"
+    },
+    "Q2-3": {
+      "status": "pass"
+    },
+    "Q2-4": {
+      "status": "pass"
+    },
+    "Q2-5": {
+      "status": "pass"
+    },
+    "Q2-6": {
+      "status": "pass"
+    },
+    "Q3-1": {
+      "status": "pass"
+    },
+    "Q3-2": {
+      "status": "pass"
+    },
+    "Q3-3": {
+      "status": "pass"
+    },
+    "Q3-4": {
+      "status": "pass"
+    },
+    "Q3-5": {
+      "status": "pass"
+    },
+    "Q4-1": {
+      "status": "pass"
+    },
+    "Q4-2": {
+      "status": "pass"
+    },
+    "Q4-3": {
+      "status": "pass"
+    },
+    "Q4-4": {
+      "status": "pass"
+    },
+    "Q5-1": {
+      "status": "pass"
+    },
+    "Q5-2": {
+      "status": "pass"
+    },
+    "Q5-3": {
+      "status": "pass"
+    },
+    "Q5-4": {
+      "status": "pass"
+    },
+    "Q5-5": {
+      "status": "pass"
+    },
+    "Q7-5": {
+      "status": "pass"
+    },
+    "Q7-4": {
+      "status": "pass"
+    },
+    "Q7-6": {
+      "status": "pass"
+    },
+    "Q1-3": {
+      "status": "pass"
+    },
+    "Q3-6": {
+      "status": "pass"
+    },
+    "Q1-7": {
+      "status": "pass"
+    },
+    "Q7-1": {
+      "status": "pass"
+    },
+    "Q7-2": {
+      "status": "pass"
+    },
+    "Q7-3": {
+      "status": "pass",
+      "initialAttempt": {
+        "status": "fail",
+        "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('journal-dialog').getByRole('button', { name: '소행성대에서 기록하기', exact: true })\u001b[22m\n"
+      },
+      "retest": {
+        "reason": "The valid pair from previous cases intentionally hid the next-observation button. Retested on a fresh profile before any evidence was saved.",
+        "views": [
+          "map",
+          "gaps",
+          "worlds",
+          "trojans",
+          "deflect"
+        ],
+        "errors": [],
+        "completedPairRetest": {
+          "previousComplete": true,
+          "deselectedEvidence": true,
+          "view": "gaps",
+          "errors": []
+        }
+      }
+    },
+    "Q6-1": {
+      "status": "pass"
+    },
+    "Q6-2": {
+      "status": "pass"
+    },
+    "Q6-3": {
+      "status": "pass"
+    }
+  },
+  "errors": [],
+  "summary": {
+    "pass": 40,
+    "fail": 0,
+    "expected": 40,
+    "errors": 0,
+    "initialRun": {
+      "pass": 39,
+      "fail": 1
+    },
+    "focusedRetest": {
+      "pass": 1,
+      "fail": 0
+    }
+  },
+  "commit": "ea957c19b53c15dee094e9e15a58ed26d366e9d9",
+  "githubSourceCommit": "f7a2f1a5c460c0069f6b6684d5b9b91bed2ec0ea",
+  "verifiedSourceTree": "5ca4d877a5a490e0c2024a57f6523584110ed924"
+}

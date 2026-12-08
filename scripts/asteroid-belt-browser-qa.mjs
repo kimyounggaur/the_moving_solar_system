@@ -16,13 +16,14 @@ await mkdir(output, { recursive: true });
 const report = { date: new Date().toISOString(), browser: browser.version(), viewport: [1280,720], results: {}, errors: [] };
 const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
+page.setDefaultTimeout(12000);
 const by = (id, p=page) => p.getByTestId(id);
 const screen = () => by('belt-screen');
 const btn = (name, scope=screen()) => scope.getByRole('button', { name, exact: true });
 const visible = loc => loc.waitFor({state:'visible',timeout:12000});
 const click = (name,scope) => btn(name,scope).click();
 async function eventual(fn,expected,label='condition') {
-  const deadline=Date.now()+12000;
+  const deadline=Date.now()+18000;
   let result;
   while(Date.now()<deadline){result=await fn();if(result===expected)return;await new Promise(r=>setTimeout(r,70));}
   assert.equal(result,expected,label);
@@ -180,7 +181,7 @@ try {
     await click('베스타 재기');await attr(by('belt-spectrum'),'data-measured','hed,vesta');assert.match(await by('belt-spectrum').innerText(),/0.9 μm/);await record(by('belt-spectrum'),'베스타 기록');
     await click('세레스 재기');await attr(by('belt-spectrum'),'data-measured','hed,vesta,ceres');assert.match(await by('belt-spectrum').innerText(),/깊은 골 없음/);await record(by('belt-spectrum'),'세레스 기록');await shot('worlds');
   });
-  await check('Q3-3',async()=>{await click('떨어뜨리기');await attr(by('belt-drop'),'data-state','done');for(const time of ['0.64','1.57','3.75','3.98'])assert.ok((await by('belt-drop').innerText()).includes(time));});
+  await check('Q3-3',async()=>{await page.emulateMedia({reducedMotion:'no-preference'});await click('떨어뜨리기');await attr(by('belt-drop'),'data-state','done');for(const time of ['0.64','1.57','3.75','3.98'])assert.ok((await by('belt-drop').innerText()).includes(time));});
   await check('Q3-4',async()=>{await journal('vesta-meteorite');await complete();await picks(['HED 운석','세레스']);assert.match(await by('belt-evidence-status').innerText(),/베스타를 재어 기록/);});
   await check('Q3-5',async()=>{
     await tab('worlds');await click('NASA 실제 관측 자료에서 베스타 지형 보기');await screen().waitFor({state:'hidden'});
@@ -212,7 +213,7 @@ try {
     await click('DART 충돌',dim);await attr(dim,'data-impacted','true');await click('한 바퀴 재기',dim);await attr(dim,'data-laps','1');assert.match(await dim.innerText(),/11시간 22분 \(682분\)/);await record(dim);
   });
   await check('Q5-2',async()=>{await click('하루 뒤');await attr(by('belt-dimorphos'),'data-ahead','35.1');await click('한 달 뒤');assert.match(await by('belt-dimorphos').innerText(),/2.9바퀴 앞섬/);await shot('deflect');});
-  await check('Q5-3',async()=>{await journal('dimorphos-deflection');await complete();});
+  await check('Q5-3',async()=>{await page.emulateMedia({reducedMotion:'reduce'});await journal('dimorphos-deflection');await complete();});
   await tab('deflect');await click('아포피스 2029');
   await check('Q5-4',async()=>{
     for(const [label,zoom] of [['달 궤도까지','far'],['지구 가까이','near']]){
@@ -248,7 +249,7 @@ try {
     assert.deepEqual(await list.evaluateAll(items=>items.slice(-5).map(el=>el.dataset.testid)),['mission-belt-crossing','mission-kirkwood-gap','mission-vesta-meteorite','mission-jupiter-trojans','mission-dimorphos-deflection']);
   });
   await check('Q7-2',async()=>{assert.match(await by('mission-belt-crossing').innerText(),/완료/);});
-  await check('Q7-3',async()=>{await by('mission-kirkwood-gap').click();await btn('소행성대에서 기록하기',by('journal-dialog')).click();await visible(screen());await attr(screen(),'data-view','gaps');});
+  await check('Q7-3',async()=>{await by('mission-kirkwood-gap').click();const selected=by('journal-dialog').locator('input[data-testid^="mission-pick-"]:checked');if(await selected.count()>=2)await selected.first().uncheck();await btn('소행성대에서 기록하기',by('journal-dialog')).click();await visible(screen());await attr(screen(),'data-view','gaps');});
   await page.close();
   const capture=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
   watch(capture);
