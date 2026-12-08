@@ -39,14 +39,23 @@ try {
           await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
           await page.waitForSelector('#introGo.show',{timeout:60000});
           const readySeen=await page.evaluate(()=>performance.now());
-          if (!baseline) await page.waitForFunction(()=>window.__intro?.state().phase==='still',null,{timeout:30000});
+          if (!baseline) await page.waitForFunction(()=>['idle','still'].includes(window.__intro?.state()?.phase),null,{timeout:45000});
           const snapshot = () => page.evaluate(()=>window.__intro?.state?.());
           const settled = await snapshot();
+          let idleAfter;
           if (!baseline) {
             await page.waitForTimeout(2050);
-            assert.equal((await snapshot()).drawCount,settled.drawCount,'Decoration kept drawing after settling');
-            assert.equal((await snapshot()).rafPending,false);
+            idleAfter = await snapshot();
             assert.equal(settled.revisiting,cache==='warm');
+            // Software WebGL can legitimately lower quality, then use a static
+            // poster; preserve its tier and timing as measured evidence.
+            if (idleAfter.phase === 'idle') {
+              assert.ok(idleAfter.drawCount>settled.drawCount,'Visible idle should continue drawing');
+              assert.equal(idleAfter.rafPending,true);
+            } else {
+              assert.equal(idleAfter.phase,'still');
+              assert.equal(idleAfter.rafPending,false);
+            }
           }
           const beforeClick=await page.evaluate(()=>performance.now());
           await page.locator('#introGo').click();
@@ -54,7 +63,7 @@ try {
           const sample=await page.evaluate(()=>({
             now:performance.now(), times:window.__introFrameProbe,
             resources:performance.getEntriesByType('resource')
-              .filter(e=>/moon\.webp|lunar-horizon\.webp/.test(e.name))
+              .filter(e=>/\/assets\/(system\/tex\/|intro\/)/.test(e.name))
               .map(e=>({name:new URL(e.name).pathname,transferBytes:e.transferSize,encodedBytes:e.encodedBodySize})),
             state:window.__intro?.state?.(),
             devicePixelRatio, mode:window.__dbgState().viewMode,body:window.__dbgState().currentId,
@@ -63,12 +72,13 @@ try {
           assert.equal(sample.mode,1);assert.equal(sample.body,'moon');
           assert.deepEqual(errors,[]);
           const start=sample.state?.events['first-visible']??0;
-          const end=cache==='warm'||baseline?start:Math.min(start+3600,sample.state?.events['entry-accepted']??Infinity);
+          const end=sample.state?.events['entry-accepted']??beforeClick;
           const relevant=sample.times.filter(t=>t>=start && t<=end);
           const intervals=relevant.slice(1).map((t,i)=>+(t-relevant[i]).toFixed(2));
           report.runs.push({viewport,cache,repeat,dpr:sample.devicePixelRatio,renderer:sample.renderer,readySeen,beforeClick,
             destinationSeen:sample.now,events:sample.state?.events,drawCountAtRest:settled?.drawCount,
-            qualityAtRest:settled?.lastMotion?.quality,decorationFailed:settled?.decorationFailed,
+            qualityAtRest:settled?.lastMotion?.quality,decorationFailed:settled?.decorationFailed, phaseAtRest:settled?.phase,
+            drawCountAfterIdle:idleAfter?.drawCount,qualityAfterIdle:idleAfter?.lastMotion?.quality,phaseAfterIdle:idleAfter?.phase,
             p95Ms:percentile95(intervals),p95AfterWarmupMs:percentile95(intervals.filter((_,i)=>relevant[i]>=start+500)),
             frameIntervalsMs:intervals,resources:sample.resources});
           await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');

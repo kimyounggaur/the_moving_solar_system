@@ -5,21 +5,16 @@ import { createIntroMotion, INTRO_CRATER, projectIntroMoon, sampleIntroCommon } 
 
 const close = (a, b, epsilon = 0.001) => assert.ok(Math.abs(a - b) <= epsilon, `${a} differs from ${b}`);
 
-test('image-space crater, independent clock and portrait anchors survive resizing and large type', () => {
+test('original image-space crater first frame and B vista stay deterministic', () => {
   assert.deepEqual([INTRO_CRATER.u * 2048, INTRO_CRATER.row * 1024], [971, 219]);
-  const first = sampleIntroCommon(-20, 1280, 720), last = sampleIntroCommon(3600, 1280, 720);
-  close(first.anchor.x / 1280, .67); close(first.radius / 1280, .88);
-  close(last.anchor.y / 720, .48); close(last.radius / 1280, .43);
+  const first = sampleIntroCommon(-20, 1280, 720), last = sampleIntroCommon(8000, 1280, 720);
+  close(first.anchor.x / 1280, .67); close(first.anchor.y / 720, .60);
+  assert.equal(first.dither, .5);
+  close(last.center.x / 1280, .865); close(last.center.y / 720, .845);
+  assert.equal(last.dither, 0);
   assert.deepEqual(sampleIntroCommon(20000, 1280, 720), last);
   const panel = { left: 0, right: 320, top: 140, bottom: 568 };
-  assert.ok(sampleIntroCommon(3600, 320, 568, panel).anchor.y < panel.top);
-  let prev = sampleIntroCommon(0, 320, 568, panel);
-  for (let ms = 10; ms <= 3600; ms += 10) {
-    const next = sampleIntroCommon(ms, 320, 568, panel);
-    assert.ok(next.radius <= prev.radius);
-    assert.ok(Math.hypot(next.anchor.x - prev.anchor.x, next.anchor.y - prev.anchor.y) < 1);
-    prev = next;
-  }
+  assert.ok(sampleIntroCommon(0, 320, 568, panel).anchor.y < panel.top);
 });
 
 test('horizontal limb extent agrees with sampled tangents even with an off-axis center and shifted frustum', () => {
@@ -57,7 +52,7 @@ test('branch starts at the frozen pose, preserves shared texture and matches a l
   const landing = { center: { x: 615, y: 341 }, diameter: common.diameter / 3, fov: 50 };
   assert.deepEqual(motion.render({ commonMs, route: 'pilot', branchMs: 0, landing }), common);
   assert.deepEqual(motion.render({ commonMs, route: 'survey', branchMs: 100 }), common);
-  const final = motion.render({ commonMs, route: 'pilot', branchMs: 600, landing });
+  const final = motion.render({ commonMs, route: 'pilot', branchMs: 700, landing });
   close(final.center.x, landing.center.x); close(final.center.y, landing.center.y);
   close(final.diameter, landing.diameter); close(final.fov, landing.fov);
   const reticle = motion.render({ commonMs, route: 'survey', branchMs: 600 });
@@ -85,5 +80,20 @@ test('slow-frame resolution and failed shaders restore the main render target an
   assert.throws(() => motion.render({ commonMs: 645 }), /셰이더/);
   assert.equal(target, sharedTarget);
   assert.equal(renderer.debug.onShaderError, originalError);
+  motion.dispose();
+});
+
+
+test('close phone horizon stays live even when the complete disc straddles the camera plane', () => {
+  const renderer = { domElement: { clientWidth:390, clientHeight:844 },
+    debug: { onShaderError:null }, getContext:()=>({isContextLost:()=>false}), getRenderTarget:()=>null,
+    getPixelRatio:()=>1, render:()=>{} };
+  const motion = createIntroMotion({renderer, texture:new THREE.Texture({width:2048,height:1024})});
+  const panelRect = {left:24,right:366,top:436,bottom:820};
+  for (const ms of [2050,2100,2300,2500,2750,3000,3300,4900,8000]) {
+    const at = motion.render({commonMs:ms,spinMs:ms,panelRect,allowDegrade:false});
+    assert.ok(at && Number.isFinite(at.center.x)&&Number.isFinite(at.center.y)&&Number.isFinite(at.diameter));
+    if (ms===2300) assert.ok(at.clipped&&Number.isFinite(at.horizonY));
+  }
   motion.dispose();
 });

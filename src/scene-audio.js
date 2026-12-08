@@ -22,6 +22,7 @@ const CUES = Object.freeze({
   pair: { duration: .270, peak: .14, notes: [[523.251, 0, .155], [783.991, .1, .170]] },
 });
 const PRIORITIES = { switch: 1, target: 2, observation: 2, pair: 2, 'arrival-ready': 3, 'anchor-off': 3, 'anchor-on': 4 };
+const INTRO_RISE = Object.freeze({ pilot: 1.15, survey: .70 });
 
 export function createSceneAudio({ captureMode = false, contextFactory, loadSettings, saveSettings } = {}) {
   let settings;
@@ -221,8 +222,39 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     gain.setValueAtTime(peak, start + Math.max(.008, duration - .040));
     gain.linearRampToValueAtTime(0, start + duration);
   }
+  function risingIntroPad(voice, output, start, rise) {
+    // Filtered low fifths and breath open up into the app's existing E–B cue.
+    // Use the same bounded voices, master volume and mute/suspend cleanup as
+    // every other effect; there are no separate contexts or downloaded sounds.
+    const ramp = (parameter, value, at) => {
+      if (parameter.exponentialRampToValueAtTime) parameter.exponentialRampToValueAtTime(value, at);
+      else parameter.linearRampToValueAtTime(value, at);
+    };
+    const filter = context.createBiquadFilter(); filter.type = 'lowpass'; filter.Q.value = .8;
+    filter.frequency.setValueAtTime(160, start); ramp(filter.frequency, 2600, start + rise);
+    const pad = context.createGain();
+    pad.gain.setValueAtTime(.0001, start);
+    ramp(pad.gain, .075, start + rise * .85);
+    ramp(pad.gain, .0008, start + rise + .35);
+    voice.nodes.push(filter, pad); filter.connect(pad); pad.connect(output);
+    for (const [frequency, type, detune] of [[82.41, 'sawtooth', -6], [123.47, 'sawtooth', 5], [164.81, 'triangle', 0], [246.94, 'triangle', 4]]) {
+      const oscillator = context.createOscillator(); oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency * Math.pow(2, detune / 1200), start);
+      addVoiceSource(voice, oscillator, filter, start, start + rise + .45);
+    }
+    const noise = context.createBufferSource(); noise.buffer = noiseBuffer; noise.loop = true;
+    const band = context.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = 1.2;
+    band.frequency.setValueAtTime(300, start); ramp(band.frequency, 3200, start + rise);
+    const air = context.createGain(); air.gain.setValueAtTime(.0001, start);
+    ramp(air.gain, .025, start + rise * .8);
+    ramp(air.gain, .0005, start + rise + .25);
+    voice.nodes.push(band, air); band.connect(air); air.connect(output);
+    addVoiceSource(voice, noise, band, start, start + rise + .25);
+  }
   function playCue(name, options = {}) {
-    const definition = CUES[name];
+    const rise = name === 'startup' && Object.hasOwn(INTRO_RISE, options.introRoute) ? INTRO_RISE[options.introRoute] : 0;
+    const definition = rise ? { duration: rise + .45, peak: CUES.startup.peak,
+      notes: [[329.628, rise - .12, .145], [493.883, rise - .03, .160]] } : CUES[name];
     if (!definition || !active()) return false;
     const now = context.currentTime;
     if (now - (cooldowns.get(name) ?? -Infinity) < .070) return false;
@@ -243,7 +275,8 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     cooldowns.set(name, now);
     if (actionKey !== null) { actions.set(actionKey, true); if (actions.size > 64) actions.delete(actions.keys().next().value); }
     const output = context.createGain(); output.gain.value = 1; output.connect(graph.cues);
-    const voice = { sources: new Set(), nodes: [output], gain: output, priority, timer: null, pending: null };
+    const voice = { sources: new Set(), nodes: [output], gain: output, priority, timer: null, pending: null,
+      introEndsAt: rise ? now + definition.duration : 0 };
     voices.add(voice); maxVoices = Math.max(maxVoices, voices.size); counts[name]++;
     // Notes overlap briefly; normalize their sum as well as chords to the cue peak.
     const level = definition.peak / (definition.chord || definition.notes.length > 1 ? 2 : 1) * (definition.noise ? .8 : 1);
@@ -255,6 +288,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
       noteEnvelope(envelope.gain, now + offset, duration, level); envelope.connect(output);
       addVoiceSource(voice, oscillator, envelope, now + offset, now + offset + duration);
     }
+    if (rise) risingIntroPad(voice, output, now, rise);
     if (definition.noise) {
       const source = context.createBufferSource(); source.buffer = noiseBuffer;
       const filter = context.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 650; filter.Q.value = .7;
@@ -264,6 +298,17 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     }
     voice.timer = setTimeout(() => cleanupVoice(voice), Math.ceil(definition.duration * 1000) + 40);
     return true;
+  }
+
+  function playIntroCue(route) {
+    if (!Object.hasOwn(INTRO_RISE, route)) return false;
+    return playCue('startup', { introRoute: route });
+  }
+  // Allows the survey handoff to finish the chosen entrance sound before
+  // suspending the shared flight audio context, without delaying its UI.
+  function introCueRemaining() {
+    if (!active()) return 0;
+    return Math.max(0, ...[...voices].map(voice => (voice.introEndsAt - context.currentTime) * 1000));
   }
 
   function createLoop(kind) {
@@ -353,6 +398,6 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
   return {
     get settings() { return Object.freeze({ ...settings }); }, get state() { return getState(); }, getState,
     subscribe(listener) { listeners.add(listener); listener(getState()); return () => listeners.delete(listener); },
-    unlockFromGesture, setEnabled, setVolume, playCue, setThrust, setSolarDemo, suspend, resume, reset, dispose,
+    unlockFromGesture, setEnabled, setVolume, playCue, playIntroCue, introCueRemaining, setThrust, setSolarDemo, suspend, resume, reset, dispose,
   };
 }

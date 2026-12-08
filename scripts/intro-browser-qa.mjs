@@ -20,6 +20,7 @@ const report = { url: base, browser: browser.version(), timestamp: new Date().to
   results: {}, failures: {}, limitations: ['Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks.'] };
 const pilot = '#introGo', survey = '#intro-exploration';
 const mountChunk = /\/(?:mount-[^/?]+\.js|src\/exploration\/mount\.tsx)(?:\?|$)/;
+const COMMON_MS=8000, PILOT_MS=1200;
 const introKey = 'movingSolarSystem.intro.v1';
 const audioKey = 'movingSolarSystem.audio.v1';
 const state = p => p.evaluate(() => window.__intro.state());
@@ -31,15 +32,21 @@ const shot = (p, name) => p.screenshot({ path: join(out, name+'.png'), timeout: 
 const wait = (page, predicate, arg, timeout = 35000) => page.waitForFunction(predicate,arg,{polling:50,timeout});
 const ready = page => wait(page, () => Boolean(window.__intro?.state?.().ready) &&
   document.querySelector('#introGo.show:enabled') !== null);
-const settled = p => wait(p, () => window.__intro?.state?.().phase === 'still');
+const settled = p => wait(p, () => ['idle','still'].includes(window.__intro?.state?.().phase));
+const liveIdle = p => wait(p, () => window.__intro?.state?.().phase === 'idle' && window.__intro.state().drawCount>0);
+const seek = async (p,ms) => {
+  await p.evaluate(t => window.__dissolveTo(t/8000),ms);
+  await wait(p,t=>Math.abs(window.__intro.state().commonMs-t)<1,ms);
+  return state(p);
+};
 const introGone = p => p.locator('#intro').waitFor({state:'detached',timeout:35000});
 const screenReady = p => p.locator('[data-testid="exploration-screen"][data-ready="true"]').waitFor({timeout:35000});
 const cases = {};
 let contexts = [];
 let errors = [];
 async function tab(options = {}) {
-  const { width=660, height=440, dpr=1, reduced='no-preference', init, initArg, url=base, route, startup=()=>{} } = options;
-  const ctx = await browser.newContext({viewport:{width,height}, deviceScaleFactor:dpr, reducedMotion:reduced});
+  const { width=660, height=440, dpr=1, reduced='no-preference', touch=false, init, initArg, url=base, route, startup=()=>{} } = options;
+  const ctx = await browser.newContext({viewport:{width,height}, deviceScaleFactor:dpr, reducedMotion:reduced, hasTouch:touch, isMobile:touch});
   contexts.push(ctx);
   const p = await ctx.newPage();
   p.setDefaultTimeout(18000);
@@ -86,22 +93,32 @@ function holdAsset(pattern, gate) {
   return async p=>{await p.route(pattern,async route=>{await gate.done;await route.continue().catch(()=>{});});};
 }
 cases.A01 = async () => {
-  const p=await tab();
-  await ready(p);await settled(p);
+  const p=await tab({width:480,height:320});
+  await ready(p);await liveIdle(p);
   const atRest=await state(p);
-  assert.equal(atRest.commonMs,3600);
-  assert.equal(atRest.rafPending,false);
+  assert.equal(atRest.commonMs,COMMON_MS);
+  assert.equal(atRest.rafPending,true);
   assert.equal((await game(p)).audio.contextCount,0);
+  await p.waitForTimeout(1000);
+  const moving=await state(p);
+  assert.ok(moving.drawCount>atRest.drawCount,'Idle must continue painting while visible');
+  assert.ok(moving.spinMs>atRest.spinMs,'Idle Moon clock must progress');
+  await wait(p,()=>window.__intro.state().spinMs>=12000);
+  await wait(p,()=>Array.from(document.querySelectorAll('#intro-labels span')).every(el=>Number(getComputedStyle(el).opacity)<=.01));
+  const labelsFaded=true;
   const frames=[];
-  for(const [name,at] of [['000',0],['060',600],['240',2400],['360',3600]]) {
-    await p.evaluate(t => window.__dissolveTo(t/3600),at);
+  for(const [name,at] of [['000',0],['060',600],['240',2400],['330',3300],['465',4650],['800',8000]]) {
+    await seek(p,at);
     frames.push(await shot(p,'A01-'+name));
   }
   assert.ok(frames.some(b=>!b.equals(frames.at(-1))),'Common keyframes are identical');
-  await p.waitForTimeout(2100);
-  const final=await state(p);assert.equal(final.rafPending,false);
+  const frozen=await state(p);
+  await p.waitForTimeout(1000);
+  const final=await state(p);
+  assert.equal(final.rafPending,false,'QA seek freezes only the sampled shot');
+  assert.equal(final.drawCount,frozen.drawCount);
   assert.equal(await p.locator('#intro').count(),1);
-  return {duration:atRest.commonMs,events:atRest.events,frameBytes:frames.map(x=>x.length),autoAudio:false};
+  return {duration:atRest.commonMs,events:atRest.events,visibleIdleFrames:[atRest.drawCount,moving.drawCount],frameBytes:frames.map(x=>x.length),autoAudio:false,labelsFaded};
 };
 cases.A02 = async () => {
   const evidence=[];
@@ -125,8 +142,8 @@ cases.A02 = async () => {
   assert.equal((await state(broken)).ready,false);assert.equal(await broken.locator(pilot).isEnabled(),false);
   gate.proceed();await ready(broken);
   evidence.push({decorationFailureBeforeGameReady:true});
-  assert.ok(evidence[0].atReady<3600,'Fast gate should open during common motion');
-  assert.equal(evidence[1].before,3600,'Slow gate must hold a static ending');
+  assert.ok(evidence[0].atReady<COMMON_MS,'Fast gate should open during common motion');
+  assert.ok(evidence[1].before>=0 && evidence[1].before<3300,'Slow texture gate must hold the pre-sunrise act: '+JSON.stringify(evidence[1]));
   return evidence;
 };
 cases.A03 = async () => {
@@ -142,7 +159,7 @@ cases.A03 = async () => {
     await p.locator(id).click();await introGone(p);
     if(id===pilot)await checkPilot(p);else await screenReady(p);
     const result=await state(p), clicked=await p.evaluate(()=>window.__qaAtClick);
-    assert.ok(clicked<3600,'Entry must be early: '+clicked);
+    assert.ok(clicked<COMMON_MS,'Entry must be early: '+clicked);
     assert.ok(Math.abs(result.commonMs-clicked)<130,'Branch must not seek common to a different keyframe');
     evidence.push({route:result.route,clicked,held:result.commonMs,events:result.events});
     await p.context().close();
@@ -159,11 +176,11 @@ cases.A04 = async () => {
   await p.locator(pilot).click();await introGone(p);
   const final=await state(p);await checkPilot(p);
   const t=final.events;assert.ok(t['interactive']>=t['entry-accepted']);
-  assert.equal(final.branchMs,750);assert.equal(final.phase,'published');
+  assert.equal(final.branchMs,PILOT_MS);assert.equal(final.phase,'published');
   assert.equal(await p.locator('#cockpit-frame:not([hidden])').count(),1);
   const traces=await p.evaluate(()=>window.__qaTiming);const gaps=traces.slice(1).map((v,i)=>v-traces[i]);
   const elapsed=t.interactive-t['entry-accepted'];
-  const targetMs=750+2*1000/60;
+  const targetMs=PILOT_MS+2*1000/60;
   return {branchMs:final.branchMs,clock:t,elapsed,frameGapsMs:gaps,targetAt60HzMs:targetMs,
     meets60HzWallClockTarget:elapsed<=targetMs,device:'Chromium with software WebGL'};
 };
@@ -279,6 +296,7 @@ cases.A08 = async () => {
   for(const problem of ['import','mount','static']){
     let attempts=0, allowRetry=false;
     const requests = [];
+    const history = [];
     const p=await tab({
       init: kind => {
         if(kind!=='static')return;
@@ -292,6 +310,7 @@ cases.A08 = async () => {
         await p.route(mountChunk,async route=>{
           attempts++;
           requests.push(route.request().url());
+          history.push({url:route.request().url(), allowed:allowRetry});
           if(problem==='import'&&!allowRetry)return route.abort();
           if(problem==='mount') {
             const original=await route.fetch();
@@ -325,15 +344,25 @@ cases.A08 = async () => {
       assert.equal(await p.evaluate(() => performance.timeOrigin), documentStart);
       assert.equal(await p.getByTestId('exploration-screen').count(), 1);
       if (problem === 'import') {
-        assert.equal(attempts, 2);
-        assert.notEqual(requests[0], requests[1]);
+        // Vite can first issue a modulepreload request, then the native ESM
+        // request for the same denied URL. Chromium 158 produces two fetches
+        // before its first failed import. Count logical attempts by URL/phase,
+        // not a browser-dependent total network request count.
+        const denied=history.filter(x=>!x.allowed), recovered=history.filter(x=>x.allowed);
+        assert.ok(denied.length>=1&&denied.length<=2,JSON.stringify(history));
+        assert.equal(new Set(denied.map(x=>x.url)).size,1);
+        assert.equal(new URL(denied[0].url).searchParams.has('retry'),false);
+        assert.equal(recovered.length,1,JSON.stringify(history));
+        const original=new URL(denied[0].url), retry=new URL(recovered[0].url);
+        assert.equal(retry.pathname,original.pathname);
+        assert.equal(retry.searchParams.get('retry'),'1');
         await p.getByTestId('recommend-observation').click();
         await p.getByTestId('moon-phases-panel').waitFor({state:'visible',timeout:35000});
       } else {
         assert.equal(attempts, 1);
       }
     }
-    assert.deepEqual(await recordIds(p),[]);results.push({problem,attempts,records:0});
+    assert.deepEqual(await recordIds(p),[]);results.push({problem,attempts,history,records:0});
     await p.context().close();
   }
   return results;
@@ -355,7 +384,7 @@ cases.A10 = async () => {
   await p.reload({waitUntil:'domcontentloaded'});await ready(p);assert.equal((await state(p)).revisiting,false);
   await clickEntry(p,pilot);assert.deepEqual(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),introKey),{seen:true});
   await p.reload({waitUntil:'domcontentloaded'});await ready(p);const repeat=await state(p);
-  assert.equal(repeat.revisiting,true);assert.equal(repeat.staticMode,false);
+  assert.equal(repeat.revisiting,true);assert.equal(repeat.staticMode,false);assert.equal(repeat.commonMs,COMMON_MS);assert.ok(['idle','still'].includes(repeat.phase));
   await wait(p,previous=>window.__intro.state().spinMs>previous && window.__intro.state().drawCount>0,repeat.spinMs);
   await shot(p,'A10-return');await clickEntry(p,pilot);await checkPilot(p);
   const broken=await tab({init: key=>localStorage.setItem(key,'{broken'),initArg:introKey});
@@ -368,9 +397,10 @@ cases.A10 = async () => {
 };
 cases.A11 = async () => {
   const p=await tab({reduced:'reduce'});await ready(p);assert.equal((await state(p)).staticMode,true);
-  await shot(p,'A11-reduced');await clickEntry(p,pilot);const end=await state(p);assert.equal(end.drawCount,0);
+  await shot(p,'A11-reduced');await clickEntry(p,pilot);const end=await state(p);assert.ok(end.drawCount<=1);assert.equal(end.branchMs,PILOT_MS);
   const midway=await tab();await ready(midway);await midway.emulateMedia({reducedMotion:'reduce'});
   await wait(midway,()=>window.__intro.state().staticMode&&window.__intro.state().phase==='still');
+  const stopped=await state(midway);await midway.waitForTimeout(750);assert.equal((await state(midway)).drawCount,stopped.drawCount);
   await midway.emulateMedia({reducedMotion:'no-preference'});
   await clickEntry(midway,survey);await screenReady(midway);
   return {modeBefore:true,draws:end.drawCount,midplay:true,surveyFirstView:true};
@@ -385,6 +415,18 @@ cases.A12 = async () => {
     assert.equal(audio.contextCount,expected);assert.equal(audio.cueCounts.startup||0,expected);
     results.push({enabled,volume,synthetic,dest,cues:audio.cueCounts.startup||0});await p.context().close();
   }
+  const sound=await tab();await ready(sound);
+  const toggle=sound.locator('#intro-sound');
+  assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+  assert.equal((await game(sound)).audio.contextCount,0);
+  await toggle.click();
+  await wait(sound,()=>document.querySelector('#intro-sound')?.getAttribute('aria-pressed')==='true');
+  assert.equal(await sound.evaluate(key=>JSON.parse(localStorage.getItem(key)).enabled,audioKey),true);
+  await clickEntry(sound,pilot);
+  let clickedAudio=(await game(sound)).audio;
+  assert.equal(clickedAudio.contextCount,1);
+  assert.equal(clickedAudio.cueCounts.startup||0,1);
+  results.push({introToggle:true,contextCount:clickedAudio.contextCount,startup:clickedAudio.cueCounts.startup});
   return results;
 };
 cases.A13 = async () => {
@@ -426,7 +468,7 @@ cases.A14 = async () => {
   const h=await tab();await ready(h);
   await h.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
   const held=(await state(h)).commonMs;await h.waitForTimeout(10000);
-  assert.equal((await state(h)).commonMs,held);
+  const hidden=await state(h);assert.equal(hidden.commonMs,held);assert.equal(hidden.rafPending,false);
   const after=await h.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));return window.__intro.state().commonMs;});
   assert.equal(after,held);await clickEntry(h,pilot);await checkPilot(h);
   return {rotation:[640,360,360,640],publication:rotated.publications,emulatedHiddenMs:10000,commonBefore:held,after};
@@ -451,7 +493,7 @@ cases.A16 = async () => {
   const evidence=[];
   for(const failure of ['texture+poster','shader','renderer']){
     const p=await tab({route:async p=>{
-      if(failure==='texture+poster')await p.route(/\/(?:system\/tex\/moon\.webp|intro\/lunar-horizon\.webp)(?:$|\?)/,r=>r.abort());
+      if(failure==='texture+poster')await p.route(/\/(?:system\/tex\/moon\.webp|intro\/(?:lunar-horizon\.webp|poster-[lp]\.jpg))(?:$|\?)/,r=>r.abort());
     },init:kind=>{
       if(kind==='renderer'){
         const get=HTMLCanvasElement.prototype.getContext;
@@ -518,12 +560,188 @@ cases.A17 = async () => {
   return {modes:[1,2,3,4],rulebook:true,explicitPhotoCount:1,revisitCount:1,preservedPhotoBytes:baseline.photo,notePreserved:true};
 };
 cases.A18 = async () => {
-  const p=await tab();await settled(p);const a=await state(p);await p.waitForTimeout(2200);const b=await state(p);
-  assert.equal(a.rafPending,false);assert.equal(b.rafPending,false);assert.equal(a.drawCount,b.drawCount);
-  const assets=await p.evaluate(()=>performance.getEntriesByType('resource').filter(x=>/lunar-horizon\.webp|\/moon\.webp/.test(x.name))
+  const p=await tab({width:480,height:320});await ready(p);await liveIdle(p);
+  const a=await state(p);await p.waitForTimeout(1000);const b=await state(p);
+  assert.equal(a.rafPending,true);assert.equal(b.rafPending,true);assert.ok(b.drawCount>a.drawCount);
+  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+  const hidden=await state(p);await p.waitForTimeout(1000);const stillHidden=await state(p);
+  assert.equal(stillHidden.drawCount,hidden.drawCount);assert.equal(stillHidden.rafPending,false);
+  assert.equal(stillHidden.spinMs,hidden.spinMs);
+  await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+  await wait(p,n=>window.__intro.state().drawCount>n,hidden.drawCount);
+  const resumed=await state(p);
+  const assets=await p.evaluate(()=>performance.getEntriesByType('resource')
+    .filter(x=>/\/assets\/(?:system\/tex\/|intro\/)/.test(x.name))
     .map(x=>({file:new URL(x.name).pathname,transfer:x.transferSize,body:x.encodedBodySize})));
   assert.equal(assets.filter(x=>x.file.endsWith('/moon.webp')).length,1);
-  return {stationarySamples:[a.drawCount,b.drawCount],idleMs:2200,assets};
+  assert.ok(assets.filter(x=>x.file.includes('/intro/')).every(x=>/poster-[lp]\.jpg$/.test(x.file)),'Unexpected new decoration assets: '+JSON.stringify(assets));
+  assert.ok(!assets.some(x=>x.file.includes('/intro/tex/')),'Scene must borrow existing texture objects');
+  return {visibleSamples:[a.drawCount,b.drawCount],hiddenSamples:[hidden.drawCount,stillHidden.drawCount],resumed:resumed.drawCount,assets};
+};
+cases.B01 = async () => {
+  const results=[];
+  for(const [width,height,portrait] of [[1280,720,false],[390,664,true],[390,844,true]]){
+    const p=await tab({width,height});await ready(p);
+    await wait(p,()=>Boolean(window.__intro.state().lastMotion));
+    const readings=[];
+    const sunrise=portrait?3550:3300, earthrise=portrait?4800:4650;
+    for(const ms of [0,2300,3100,sunrise,earthrise,4900,8000]){
+      const s=await seek(p,ms), m=s.lastMotion;
+      assert.ok(m&&Number.isFinite(m.sunHidden)&&Number.isFinite(m.earthHidden),'Missing keyframe analytics '+JSON.stringify(m));
+      if(ms===0||ms===2300||ms===3100)assert.ok(m.sunHidden>.95||!m.sunOnScreen,'Sun exposed before signal at '+ms+': '+JSON.stringify(m));
+      if(ms===sunrise){assert.ok(m.sunOnScreen&&m.sunHidden<1,'Sun not emerging at '+ms+': '+JSON.stringify(m));assert.ok(m.earthHidden>=.5||!m.earthOnScreen,'Earth appeared before Sun');}
+      if(ms===4900)assert.ok(m.earthOnScreen&&m.earthHidden<.5,'Earth not emerged after 4.9s');
+      if(ms===8000){
+        assert.equal(m.stack,portrait);
+        if(portrait){const top=await p.locator('.intro-center').evaluate(el=>el.getBoundingClientRect().top);
+          assert.ok(m.horizonY<top,'Horizon must lie above title '+JSON.stringify({horizon:m.horizonY,title:top}));
+          assert.ok(m.sunCenter.y<m.horizonY,'Sun above horizon');
+        }
+      }
+      const labels=await p.evaluate(()=>Array.from(document.querySelectorAll('#intro-labels span')).filter(el=>Number(getComputedStyle(el).opacity)>.1).map(el=>({name:el.textContent,rect:el.getBoundingClientRect().toJSON()})));
+      for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+        const a=labels[i].rect,b=labels[j].rect;
+        assert.ok(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1,'Visible labels overlap '+JSON.stringify({a:labels[i],b:labels[j]}));
+      }
+      if(ms===8000&&!portrait)assert.ok(labels.length>0,'Desktop idle labels should appear until 12s');
+      readings.push({ms,labels:labels.map(x=>x.name),stack:m.stack,sunHidden:m.sunHidden,sunOnScreen:m.sunOnScreen,earthHidden:m.earthHidden,earthOnScreen:m.earthOnScreen,horizonY:m.horizonY,sunCenter:m.sunCenter,earthCenter:m.earthCenter});
+      if([0,sunrise,earthrise,8000].includes(ms))await shot(p,'B01-'+width+'x'+height+'-'+ms);
+    }
+    results.push({width,height,readings});await p.context().close();
+  }
+  return results;
+};
+// Sample the bright 5% of actual pixels beneath each text line, as in the
+// design acceptance. Text is temporarily hidden without changing its layout.
+// CSS uses an animated gradient for the sunrise title; #ffd9a0 is its darkest
+// declared fill so it is a conservative substitute when color is transparent.
+async function contrast(p,name){
+  const selectors=['.intro-brand-en','.intro-title','.intro-purpose','#introStatus'];
+  const metrics=await p.evaluate(list=>list.map(selector=>{
+    const el=document.querySelector(selector),style=getComputedStyle(el);
+    const rects=[];
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      if(!walker.currentNode.textContent.trim())continue;
+      const range=document.createRange();range.selectNodeContents(walker.currentNode);
+      for(const r of range.getClientRects())rects.push({x:r.x,y:r.y,w:r.width,h:r.height});
+    }
+    return {selector,rects,rgb:style.color.match(/[\d.]+/g)?.map(Number)??[]};
+  }),selectors);
+  const hidden=await p.addStyleTag({content:selectors.map(x=>'#intro '+x).join(',')+'{visibility:hidden!important}'});
+  const bytes=await shot(p,name+'-background');await hidden.evaluate(el=>el.remove());
+  return p.evaluate(async({bytes,metrics})=>{
+    const image=await createImageBitmap(new Blob([Uint8Array.from(atob(bytes),x=>x.charCodeAt(0))],{type:'image/png'}));
+    const canvas=new OffscreenCanvas(image.width,image.height);const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);image.close();
+    const {data,width,height}=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
+    const lum=(r,g,b)=>.2126*linear(r)+.7152*linear(g)+.0722*linear(b);
+    return metrics.map(m=>{
+      const values=[];
+      for(const r of m.rects)for(let y=Math.max(0,Math.floor(r.y));y<Math.min(height,Math.ceil(r.y+r.h));y++)for(let x=Math.max(0,Math.floor(r.x));x<Math.min(width,Math.ceil(r.x+r.w));x++){
+        const i=(y*width+x)*4;values.push(lum(data[i],data[i+1],data[i+2]));
+      }
+      values.sort((a,b)=>a-b);
+      const bg=values[Math.min(values.length-1,Math.ceil(values.length*.95)-1)];
+      const fg=lum(...(m.rgb[3]===0&&m.selector==='.intro-title'?[255,217,160]:m.rgb.slice(0,3)));
+      return {selector:m.selector,pixels:values.length,backgroundP95:bg,foreground:fg,ratio:(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)};
+    });
+  },{bytes:bytes.toString('base64'),metrics});
+}
+cases.B02 = async () => {
+  const results=[];
+  for(const [width,height] of [[1280,720],[390,664],[390,844],[360,640],[320,568]]){
+    const p=await tab({width,height});await ready(p);await wait(p,()=>Boolean(window.__intro.state().lastMotion));
+    for(const ms of [0,width>height?3300:3550,width>height?4650:4800,8000]){
+      await seek(p,ms);await p.waitForTimeout(200); // Allow the designed scrim fade to settle at this shot.
+      const lines=await contrast(p,`B02-${width}x${height}-${ms}`);
+      for(const line of lines){assert.ok(line.pixels>0,'Empty text bounding rectangle '+JSON.stringify(line));assert.ok(line.ratio>=4.5,'Text contrast below 4.5:1 '+JSON.stringify({width,height,ms,...line}));}
+      results.push({width,height,ms,lines});
+    }
+    await p.context().close();
+  }
+  return results;
+};
+cases.B03 = async () => {
+  const reference=process.env.QA_REFERENCE_URL;
+  if(!reference)return {skipped:'Set QA_REFERENCE_URL to the previous deployed build for matching first shots'};
+  const results=[];
+  for(const [width,height] of [[1280,720],[390,844]]){
+    const images=[], assets=[];
+    for(const [name,url] of [['reference',reference],['candidate',base]]){
+      const p=await tab({width,height,url});await ready(p);await wait(p,()=>Boolean(window.__intro.state().lastMotion));
+      await p.evaluate(()=>window.__dissolveTo(0));
+      const s=await state(p);assert.equal(s.commonMs,0);
+      await p.addStyleTag({content:'#intro .intro-scroll,#intro-sound,#intro-labels{visibility:hidden!important}'});
+      await p.waitForTimeout(250);
+      images.push(await shot(p,`B03-${width}x${height}-${name}`));
+      assets.push(await p.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(x=>/\/assets\/(system\/tex|intro)\//.test(x)).sort()));
+      await p.context().close();
+    }
+    // The older and newer star fields differ by design; compare the entire
+    // scene without labels/controls. Mean channel delta is 0..255.
+    const p=await tab({width:320,height:568,reduced:'reduce'});
+    const metric=await p.evaluate(async images=>{
+      const decode=async str=>{
+        const image=await createImageBitmap(new Blob([Uint8Array.from(atob(str),x=>x.charCodeAt(0))],{type:'image/png'}));
+        const canvas=new OffscreenCanvas(image.width,image.height),ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);image.close();
+        return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      };
+      const [a,b]=await Promise.all(images.map(decode));let delta=0;
+      for(let i=0;i<a.length;i+=4)for(let c=0;c<3;c++)delta+=Math.abs(a[i+c]-b[i+c]);
+      return delta/(a.length*.75);
+    },images.map(b=>b.toString('base64')));
+    await p.context().close();
+    // The design measured 1.4–5.7 in its prototype; use a small tolerance
+    // for the exact integrated textures and short-screen contrast shade.
+    assert.ok(metric<=10,'First scene departed from the previous lunar shot: '+JSON.stringify({width,height,meanAbsoluteChannelDelta:metric}));
+    const oldTextures=assets[0].filter(x=>x.includes('/system/tex/')), newTextures=assets[1].filter(x=>x.includes('/system/tex/'));
+    assert.deepEqual(newTextures,oldTextures,'Initial shared solar textures changed');
+    const extra=assets[1].filter(x=>!assets[0].includes(x));
+    assert.ok(extra.every(x=>/\/intro\/poster-[lp]\.jpg$/.test(x)),'Unexpected new artwork requests: '+JSON.stringify(extra));
+    results.push({width,height,meanAbsoluteChannelDelta:metric,reusedTextureRequests:newTextures.length,newArtworkRequests:extra});
+  }
+  return results;
+};
+cases.B04 = async () => {
+  // Real uninterrupted first-visit on a touch viewport: no QA seek, verifies
+  // crossing the close horizon as well as the complete eight-second timeline.
+  const p=await tab({width:390,height:844,touch:true});await ready(p);
+  const evidence=[];
+  for(const t of [2300,3300,4900,8000]){
+    await wait(p,t=>window.__intro?.state().commonMs>=t,t,45000);
+    const s=await state(p);
+    assert.equal(s.decorationFailed,false,'Portrait live scene failed before '+t);
+    assert.ok(s.lastMotion&&s.lastMotion.stack,'Expected living portrait horizon');
+    evidence.push({targetMs:t,commonMs:s.commonMs,quality:s.lastMotion.quality,sunHidden:s.lastMotion.sunHidden,earthHidden:s.lastMotion.earthHidden,frames:s.drawCount});
+  }
+  await liveIdle(p);
+  const idle=await state(p);
+  await p.waitForTimeout(1200);
+  const moving=await state(p);assert.ok(moving.drawCount>idle.drawCount);
+  await shot(p,'B04-phone-idle');
+  await clickEntry(p,pilot);await checkPilot(p);
+  return {evidence,idle:[idle.drawCount,moving.drawCount],pilotMs:(await state(p)).branchMs,touch:true};
+};
+cases.B05 = async () => {
+  // The Moon's optical center may be outside the near-plane tangent solution
+  // while its horizon is visible. Both entry paths must still work at 2.3s.
+  const evidence=[];
+  for(const [route,button,duration] of [['pilot',pilot,PILOT_MS],['survey',survey,750]]){
+    const p=await tab({width:390,height:844,touch:true});await ready(p);
+    await wait(p,()=>Boolean(window.__intro.state().lastMotion));
+    const before=await seek(p,2300);
+    assert.equal(before.lastMotion.clipped,true);
+    await clickEntry(p,button);
+    if(route==='pilot')await checkPilot(p);else await screenReady(p);
+    const after=await state(p);
+    assert.equal(after.route,route);assert.equal(after.commonMs,2300);
+    assert.equal(after.branchMs,duration);assert.equal(after.publications,1);
+    assert.equal(after.decorationFailed,false);
+    evidence.push({route,commonMs:after.commonMs,clipped:before.lastMotion.clipped,branchMs:after.branchMs,publications:after.publications,decorationFailed:after.decorationFailed});
+    await p.context().close();
+  }
+  return evidence;
 };
 const selection=(process.env.QA_SECTIONS||Object.keys(cases).join(',')).split(',');
 try{

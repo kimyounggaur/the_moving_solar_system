@@ -21,7 +21,11 @@
 
   <section id="intro" aria-labelledby="intro-title">
     <canvas id="introBg" aria-hidden="true"></canvas>
+    <div id="intro-vignette" aria-hidden="true"></div>
+    <div id="intro-shade" aria-hidden="true"></div>
+    <div id="intro-labels" aria-hidden="true"></div>
     <div id="intro-reticle" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+    <div id="intro-flash" aria-hidden="true"></div>
     <div class="intro-scroll">
       <div class="intro-stack">
         <div class="intro-center">
@@ -46,6 +50,10 @@
         </div>
       </div>
     </div>
+    <button id="intro-sound" type="button" aria-pressed="false" aria-label="소리 꺼짐 · 켜기" title="소리 켜기">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="audio-wave" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="audio-slash" d="m16 9 5 6m0-6-5 6"/></svg>
+      <span id="intro-sound-label">소리 꺼짐</span>
+    </button>
   </section>
 
   <div id="ui" inert>

@@ -1,0 +1,49 @@
+{
+  "url": "http://127.0.0.1:4311",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-08T16:43:16.390Z",
+  "results": {
+    "A08": [
+      {
+        "problem": "import",
+        "attempts": 3,
+        "history": [
+          {
+            "url": "http://127.0.0.1:4311/assets/mount-4aV7Y1ZI.js",
+            "allowed": false
+          },
+          {
+            "url": "http://127.0.0.1:4311/assets/mount-4aV7Y1ZI.js",
+            "allowed": false
+          },
+          {
+            "url": "http://127.0.0.1:4311/assets/mount-4aV7Y1ZI.js?retry=1",
+            "allowed": true
+          }
+        ],
+        "records": 0
+      },
+      {
+        "problem": "mount",
+        "attempts": 1,
+        "history": [
+          {
+            "url": "http://127.0.0.1:4311/assets/mount-4aV7Y1ZI.js",
+            "allowed": false
+          }
+        ],
+        "records": 0
+      },
+      {
+        "problem": "static",
+        "attempts": 0,
+        "history": [],
+        "records": 0
+      }
+    ]
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

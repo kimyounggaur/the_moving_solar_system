@@ -172,6 +172,16 @@ const errorText = document.getElementById('error-text');
 let readyResolver;
 window.__ready = new Promise((r) => { readyResolver = r; });
 let booted = false, pendingAssets = 0;
+// The intro borrows the promises already used by native materials. A failed
+// image is not fetched again just for decoration (the native retry owns it).
+const introTextureKeys = new Set(['sun', 'moon', 'earth_day', 'earth_night', 'earth_clouds',
+  'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn_ring', 'uranus', 'neptune']);
+const introTextures = {};
+function getSharedIntroTexture(id, quality = 'standard', options) {
+  const promise = get(id, quality, options);
+  if (!captureMode && quality === 'standard' && introTextureKeys.has(id)) introTextures[id] = promise;
+  return promise;
+}
 const loadErrors = [];
 window.__loadErrors = loadErrors;
 
@@ -225,7 +235,7 @@ const uSunDir = { value: new THREE.Vector3(1, 0, 0) };
 
 /* ================= 太阳 ================= */
 const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(12 * K, 64, 48), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-track(() => get('sun', 'standard').then((t) => { sunMesh.material.map = t; sunMesh.material.needsUpdate = true; }), '태양');
+track(() => getSharedIntroTexture('sun', 'standard').then((t) => { sunMesh.material.map = t; sunMesh.material.needsUpdate = true; }), '태양');
 scene.add(sunMesh);
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -1052,7 +1062,7 @@ for (const cfg of BODIES) {
   orbit.add(holder);
 
   const mat = new THREE.MeshStandardMaterial({ roughness: cfg.type === 'gas' ? 0.75 : 0.92, metalness: 0 });
-  track(() => get(cfg.texStd, 'standard').then((t) => {
+  track(() => getSharedIntroTexture(cfg.texStd, 'standard').then((t) => {
     mat.map = t;
     if (cfg.bump) { mat.bumpMap = t; mat.bumpScale = cfg.bump; }
     mat.needsUpdate = true;
@@ -1060,9 +1070,9 @@ for (const cfg of BODIES) {
 
   let body;
   if (cfg.type === 'earth') {
-    track(() => get(cfg.night).then((t) => { earthNight(mat, t, uSunDir); mat.needsUpdate = true; }), '지구 밤 불빛');
+    track(() => getSharedIntroTexture(cfg.night).then((t) => { earthNight(mat, t, uSunDir); mat.needsUpdate = true; }), '지구 밤 불빛');
     body = new THREE.Mesh(new THREE.SphereGeometry(cfg.R * K, 96, 64), mat);
-    track(() => get(cfg.clouds, 'standard', { srgb: false }).then((t) => {
+    track(() => getSharedIntroTexture(cfg.clouds, 'standard', { srgb: false }).then((t) => {
       const cl = makeClouds(cfg.R * K, t);
       holder.add(cl);
       nodes.earth.clouds = cl;
@@ -1086,7 +1096,7 @@ for (const cfg of BODIES) {
     tiltG.rotation.z = THREE.MathUtils.degToRad(27);
     holder.remove(body);
     tiltG.add(body);
-    track(() => get('saturn_ring', 'standard', { ext: 'webp' }).then((t) => {
+    track(() => getSharedIntroTexture('saturn_ring', 'standard', { ext: 'webp' }).then((t) => {
       const ring = makeSaturnRing(cfg.R * K, t);
       tiltG.add(ring);
       nodes.saturn.ring = ring;
@@ -4245,7 +4255,16 @@ function publishIntroDestination(route, { failedSurvey } = {}) {
     document.body.classList.add('survey-active');
     delete host.dataset.introPending;
     host.inert = false;
-    audio.suspend();
+    // A chosen intro cue may still be finishing when the survey is ready.
+    // Keep that short tail without delaying the actual view handoff; never
+    // suspend a later flight or a different survey after the user has left.
+    const startedAt = explorationStart;
+    const remaining = audio.introCueRemaining?.() ?? 0;
+    if (remaining > 0 && !document.hidden) {
+      setTimeout(() => {
+        if (explorationActive && explorationStart === startedAt) audio.suspend();
+      }, Math.min(1500, remaining + 25));
+    } else audio.suspend();
     stage.focus?.focus({ preventScroll: true });
     return;
   }
@@ -4265,19 +4284,35 @@ function publishIntroDestination(route, { failedSurvey } = {}) {
 }
 
 let intro = { finish: () => {} };
+let introSoundGesture = 0;
 if (captureMode) {
   document.getElementById('intro')?.remove();
   for (const id of ['experience', 'ui']) document.getElementById(id).inert = false;
 } else {
   intro = startIntro({
     ready: window.__ready, rendererCanvas: renderer.domElement,
-    createMotion: async () => createIntroMotion({ renderer, texture: await get(nodes.moon.cfg.texStd, 'standard') }),
-    onGesture() {
+    createMotion: async () => createIntroMotion({ renderer,
+      texture: await introTextures.moon, textures: { ...introTextures } }),
+    onGesture(route) {
       if (audio.settings.enabled && audio.settings.volume > 0) {
         audio.unlockFromGesture().then(unlocked => {
-          if (unlocked && !document.hidden) audio.playCue('startup');
+          if (!unlocked || document.hidden) return;
+          audio.playIntroCue(route);
         });
       }
+    },
+    onIntroSoundState: () => audio.settings.enabled && audio.settings.volume > 0,
+    onIntroSoundToggle(event) {
+      if (!event.isTrusted) return;
+      const id = ++introSoundGesture;
+      if (audio.settings.enabled && audio.settings.volume > 0) {
+        audio.setEnabled(false);
+        return;
+      }
+      audio.setEnabled(true);
+      return audio.unlockFromGesture().then(unlocked => {
+        if (unlocked && id === introSoundGesture && audio.getState().active && !document.hidden) audio.playCue('sound-on');
+      });
     },
     prepare: prepareIntroDestination, getLanding: introLanding,
     renderPilotFrame: renderIntroCockpit, publish: publishIntroDestination,
