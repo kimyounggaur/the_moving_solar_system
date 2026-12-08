@@ -111,6 +111,10 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const [journal,setJournal] = useState(false);
   const [rulebookOpen,setRulebookOpen]=useState(false);
   const rulebookPending=useRef(false);
+  const [roverOpen,setRoverOpen]=useState(false);
+  const roverPending=useRef(false);
+  const roverDialog=useRef<HTMLDialogElement|null>(null);
+  const roverTrigger=useRef<HTMLButtonElement|null>(null);
   const [classroom,setClassroom] = useState<'moonPhases'|'marsSunset'|'marsSeasons'|'marsMoons'|'phobosTransit'|'deimosSameSol'|'deimosLighting'|'ioVolcano'|'titanRain'|'jupiterMagnetic'|null>(null);
   const moonPhases=classroom==='moonPhases';
   const marsSunset=classroom==='marsSunset';
@@ -250,8 +254,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
-    next.setSuspended?.(classroomOpen||beltOpen);
+    next.setPaused(paused||journal||rulebookOpen||roverOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+    next.setSuspended?.(classroomOpen||beltOpen||roverOpen);
   });
 
   useEffect(() => {
@@ -279,7 +283,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     return ()=>{
       // This ref is a generation counter, not a React-owned element. Cleanup must invalidate its current generation.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      alive=false; mounted.current=false; token.current++; clearTimeout(timer.current); clearTimeout(hypothesisTimer.current); clearTimeout(shiftTimer.current); keyboard.clear(); activeKeys.current.clear();
+      alive=false; mounted.current=false; roverDialog.current?.close(); roverDialog.current=null; token.current++; clearTimeout(timer.current); clearTimeout(hypothesisTimer.current); clearTimeout(shiftTimer.current); keyboard.clear(); activeKeys.current.clear();
       controller.current?.dispose(); controller.current=null;thrustInstrument?.dispose();
     };
   },[fallback,gl,reduced]);
@@ -288,8 +292,14 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
-  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen,beltOpen,fallback]);
+    controller.current?.setPaused(paused||journal||rulebookOpen||roverOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+  },[paused,journal,rulebookOpen,roverOpen,classroomOpen,kuiperOpen,beltOpen,fallback]);
+  useLayoutEffect(()=>{
+    if(!roverOpen&&roverTrigger.current){
+      roverTrigger.current.focus({preventScroll:true});
+      roverTrigger.current=null;
+    }
+  },[roverOpen]);
   useLayoutEffect(()=>{
     if(classroomOpen||journal||panel||!restoreCardFocus.current)return;
     let frame=0,attempts=0;
@@ -332,7 +342,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+      controller.current?.setPaused(paused||journal||rulebookOpen||roverOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
     };
     const focusChanged=(event:FocusEvent)=>{
       if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="slider"],[role="dialog"]'))releaseKeys();
@@ -343,7 +353,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focusChanged);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen,beltOpen]);
+  },[paused,journal,rulebookOpen,roverOpen,classroomOpen,kuiperOpen,beltOpen]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -907,6 +917,33 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       if(mounted.current)setNotice('롤북을 준비하지 못했어요. 다시 눌러 주세요.');
     }
   }
+  async function openRover(trigger:HTMLButtonElement) {
+    if(roverPending.current||saving.current||phase.current==='scanning')return;
+    roverPending.current=true;
+    releaseKeys();
+    controller.current?.setPaused(true);
+    controller.current?.setSuspended?.(true);
+    setRoverOpen(true);
+    const resume=()=>{
+      roverPending.current=false;
+      roverDialog.current=null;
+      if(mounted.current){
+        controller.current?.setSuspended?.(classroomOpen||beltOpen);
+        roverTrigger.current=trigger;setRoverOpen(false);
+      }
+    };
+    try {
+      const {openRemaster}=await import('../remaster/panel.js');
+      if(!mounted.current){resume();return;}
+      roverDialog.current=openRemaster({bodyId:'mars',trigger,onClose:resume,initialAssetId:'mars-2020-perseverance'});
+    }catch{
+      resume();
+      if(mounted.current){
+        setNotice('퍼서비어런스 전시를 열지 못했어요. 다시 눌러 주세요.');
+        trigger.focus({preventScroll:true});
+      }
+    }
+  }
   function openJournal(mission:MissionId|null=null,comparisonId?:string,activity?:JournalActivity) {
     if(saving.current)return;
     setCameraOpen(false);setJournalActivity(activity??(classroomOpen?{bodyId:body.id,comparisonId}:undefined));
@@ -1015,7 +1052,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     setPendingActivity(null);releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function canPilot() {
-    return !fallback&&controllerReady&&!paused&&!journal&&!rulebookOpen&&!needsTargetChoice&&!cameraOpen&&!pressureLocked&&
+    return !fallback&&controllerReady&&!paused&&!journal&&!rulebookOpen&&!roverOpen&&!needsTargetChoice&&!cameraOpen&&!pressureLocked&&
       !moonEntry.current&&!sunsetEntry.current&&!marsSeasonsEntry.current&&!marsMoonsEntry.current&&!ioEntry.current&&!titanEntry.current&&!jupiterEntry.current&&world.mode!==4;
   }
   // Pointer/focused control input remains independent from physical keys.
@@ -1121,7 +1158,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     if(kuiperOpen||beltOpen)return;
     if(event.key==='Tab'||event.ctrlKey||event.metaKey||event.altKey){releaseKeys();return;}
     if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing) return;
-    if (journal||rulebookOpen||classroomOpen||marsSeasonsEntry.current) return;
+    if (journal||rulebookOpen||roverOpen||classroomOpen||marsSeasonsEntry.current) return;
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="slider"],[role="dialog"]'));
     if(editable)return;
     if(event.code.startsWith('Arrow')){
@@ -1238,7 +1275,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     };
   },[onFirstViewReady,controllerReady,fallback,preview,failedPreview]);
   return <><main inert={kuiperOpen||beltOpen} className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
-    <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen} aria-hidden={classroomOpen||journal||rulebookOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
+    <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen||roverOpen} aria-hidden={classroomOpen||journal||rulebookOpen||roverOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
@@ -1281,6 +1318,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <header><div><strong ref={cardHeading} role="heading" aria-level={2} aria-label={body.name+' 관측 카드'} tabIndex={-1}>{body.name}</strong><small>여기서 해볼 관측</small></div><button type="button" data-testid="exploration-target-toggle" aria-expanded={showTargetCard} onClick={()=>{releaseKeys();setShowTargetCard(value=>!value);}}>{showTargetCard?'접기':'펼치기'}</button></header>
       <div hidden={!showTargetCard}>
       {recommended&&<button type="button" ref={recommendationButton} data-testid="recommend-observation" className="exploration-primary" disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>{cardLessonFocus.current=null;prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter,trigger:event.currentTarget});}}>{incompleteJupiter?'위치 '+nextJupiterPhase+' 관측 이어하기':recommended.label}</button>}
+      {body.id==='mars'&&import.meta.env.VITE_NASA_REMASTER_ENABLED!=='0'&&<button type="button" data-testid="mars-rover-exhibit" className="exploration-rover-exhibit" disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>void openRover(event.currentTarget)}>퍼서비어런스 3D 보기</button>}
       {additionalLessons.length>0&&<div className="exploration-secondary-lessons">
         <small>{MARS_SEASONS_TEXT.otherLessonsLabel}</small>
         {additionalLessons.map(lesson=><button key={lesson.id} type="button" data-testid={`lesson-${lesson.id}`} disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>{cardLessonFocus.current=lesson.id;prepareActivity(lesson,{fromCard:true,trigger:event.currentTarget});}}>{lesson.label}</button>)}
