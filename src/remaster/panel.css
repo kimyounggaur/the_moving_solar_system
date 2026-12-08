@@ -75,9 +75,11 @@
 @keyframes remaster-shimmer { from { background-position:160% 0; } to { background-position:-60% 0; } }
 .remaster-dialog [data-status] { margin:8px 0; }
 .remaster-dialog [data-status][data-phase=error] { color:var(--rm-error); }
-.remaster-controls { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-.remaster-controls label { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
+:is(.remaster-controls,.remaster-motion) { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+:is(.remaster-controls,.remaster-motion) label { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
 .remaster-controls input[type=range] { min-height:44px; max-width:100%; accent-color:var(--rm-info); }
+:is(.remaster-controls,.remaster-motion) select { width:auto; max-width:100%; }
+.remaster-motion { margin-top:10px; }
 .remaster-dialog a { color:var(--rm-info); overflow-wrap:anywhere; }
 .remaster-dialog [data-info] { margin:16px 0; overflow-wrap:anywhere; }
 .remaster-memo { display:grid; gap:4px; margin-top:16px; }
