@@ -1,5 +1,7 @@
 // Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 import { KuiperScreen } from './KuiperScreen';
+import { BELT_MISSION_VIEW, type BeltView } from './asteroid-belt-routing';
+import { BeltEntry } from './BeltEntry';
 import React, { lazy, Suspense } from 'react';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { FLIGHT_TEXT as T } from './flight-text';
@@ -26,6 +28,7 @@ import { latestIncompleteJupiterComparison, jupiterMagneticOf } from './jupiterM
 import { createThrusterInstrument } from '../ship-instruments.mjs';
 import { createFlightKeyboard, isManualDirectionKey } from '../ui-extras.js';
 import './exploration.css';
+
 
 const MoonPhasesPanel=lazy(()=>import('./MoonPhasesPanel').then(module=>({default:module.MoonPhasesPanel})));
 const MarsSunsetPanel=lazy(()=>import('./MarsSunsetPanel').then(module=>({default:module.MarsSunsetPanel})));
@@ -59,6 +62,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const [kuiperDirect,setKuiperDirect]=useState(false);
   const [kuiperView,setKuiperView]=useState<'end'|'side'>('end');
   const kuiperButton=useRef<HTMLButtonElement>(null);
+  const [beltOpen,setBeltOpen]=useState(false);
+  const [beltView,setBeltView]=useState<BeltView>('map');
+  const beltButton=useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const thrustHost = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
@@ -243,8 +249,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
-    next.setSuspended?.(classroomOpen);
+    next.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+    next.setSuspended?.(classroomOpen||beltOpen);
   });
 
   useEffect(() => {
@@ -281,8 +287,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
-  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen,fallback]);
+    controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen,beltOpen,fallback]);
   useLayoutEffect(()=>{
     if(classroomOpen||journal||panel||!restoreCardFocus.current)return;
     let frame=0,attempts=0;
@@ -325,7 +331,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||document.hidden);
+      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
     };
     const focusChanged=(event:FocusEvent)=>{
       if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="slider"],[role="dialog"]'))releaseKeys();
@@ -336,7 +342,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focusChanged);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen]);
+  },[paused,journal,rulebookOpen,classroomOpen,kuiperOpen,beltOpen]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -937,8 +943,21 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     beginMarsMoonLesson('deimosLighting',trigger);
   });
   useEffect(()=>{startLightingFromJournal();},[journalLightingRequest,journal,classroomOpen,controllerReady]);
+  function closeBelt() {
+    setBeltOpen(false);
+    controller.current?.setSuspended?.(classroomOpen);
+    void reloadJournal();
+    requestAnimationFrame(()=>{
+      const trigger=classroomOpen&&journalTrigger.current?.isConnected?journalTrigger.current:beltButton.current;
+      trigger?.focus({preventScroll:true});
+    });
+  }
   function observeFromJournal(mission:MissionId,siteId?:string,pressure?:'normal'|'high',comparisonId?:string,reference?:Observation,nextPhase?:'A'|'B') {
     if(saving.current)return;
+    if(Object.hasOwn(BELT_MISSION_VIEW,mission)){
+      setJournal(false);releaseKeys();controller.current?.setSuspended?.(true);
+      setBeltView(BELT_MISSION_VIEW[mission as keyof typeof BELT_MISSION_VIEW]);setBeltOpen(true);return;
+    }
     if(mission==='arrokoth-shape'){closeJournal();releaseKeys();controller.current?.setSuspended?.(true);setKuiperView(siteId==='arrokoth_side'?'side':'end');setKuiperDirect(true);setKuiperOpen(true);return;}
     const flight=controller.current;
     if(!flight)return;
@@ -1098,7 +1117,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     }
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
-    if(kuiperOpen)return;
+    if(kuiperOpen||beltOpen)return;
     if(event.key==='Tab'||event.ctrlKey||event.metaKey||event.altKey){releaseKeys();return;}
     if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing) return;
     if (journal||rulebookOpen||classroomOpen||marsSeasonsEntry.current) return;
@@ -1217,7 +1236,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       cancelAnimationFrame(frame);
     };
   },[onFirstViewReady,controllerReady,fallback,preview,failedPreview]);
-  return <><main inert={kuiperOpen} className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
+  return <><main inert={kuiperOpen||beltOpen} className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
     <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen} aria-hidden={classroomOpen||journal||rulebookOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
@@ -1247,6 +1266,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <button ref={cameraButton} data-testid="exploration-camera-toggle" data-mode={world.mode} aria-controls="exploration-camera-chooser" aria-expanded={cameraOpen} disabled={!controllerReady||pressureLocked} onClick={()=>{releaseKeys();setCameraOpen(value=>!value);}}><span>시점</span><small>{T.cameraNames[world.mode-1]}</small></button>
       <button ref={toolsButton} data-testid="open-instruments" aria-expanded={panel} disabled={!controllerReady||busy||needsTargetChoice} onClick={()=>panel?closeTools():openTools()}>{T.tools} <kbd>I</kbd></button>
       <button ref={kuiperButton} disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setKuiperDirect(false);setKuiperOpen(true);}}>아로코스·카이퍼 벨트</button>
+      <button ref={beltButton} data-testid="exploration-belt-open" disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setBeltView('map');setBeltOpen(true);}}>소행성대</button>
       <button ref={journalButton} data-testid="exploration-journal-open" disabled={busy} onClick={()=>openJournal()}>{T.journal}</button>
       {!fallback&&<div ref={thrustHost} data-testid="exploration-thruster-instrument" className="exploration-thruster-host" hidden={world.mode!==1||cameraOpen}/>}
     </nav>
@@ -1317,5 +1337,5 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     </div>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} onDeimosLighting={openLightingFromJournal} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
-  </main>{kuiperOpen&&<KuiperScreen onFlightTarget={onKuiperFlightTarget} initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}</>;
+  </main>{kuiperOpen&&<KuiperScreen onFlightTarget={onKuiperFlightTarget} initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}{beltOpen&&<BeltEntry initialView={beltView} onBack={closeBelt}/> }</>;
 }

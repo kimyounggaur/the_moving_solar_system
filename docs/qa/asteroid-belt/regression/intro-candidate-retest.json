@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:4218",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-08T14:05:09.697Z",
+  "results": {},
+  "failures": {
+    "A01": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at cases.A01 (file:///tmp/belt-work/scripts/intro-browser-qa.mjs:93:10)\n    at async file:///tmp/belt-work/scripts/intro-browser-qa.mjs:534:20",
+    "A08": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n3 !== 2\n\n    at cases.A08 (file:///tmp/belt-work/scripts/intro-browser-qa.mjs:328:16)\n    at async file:///tmp/belt-work/scripts/intro-browser-qa.mjs:534:20",
+    "A18": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at cases.A18 (file:///tmp/belt-work/scripts/intro-browser-qa.mjs:522:10)\n    at async file:///tmp/belt-work/scripts/intro-browser-qa.mjs:534:20"
+  },
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

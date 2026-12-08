@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration'];
+const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -196,7 +196,7 @@ async function chapters(page) {
       assert.ok(figureCount>=3,'Not enough explanatory illustrations in '+ids[n]);
       await screenshot(page,'chapter-'+ids[n]);
     }
-    if(ids[n]==='missions')assert.equal(title,'열두 관측 미션 완성하기');
+    if(ids[n]==='missions')assert.equal(title,'열일곱 관측 미션 완성하기');
     if(title.includes('목성')||n===0)await screenshot(page,'chapter-'+n);
     chapterList.push({id:ids[n],title,sections:sectionCount,figures:figureCount});
   }
@@ -309,6 +309,17 @@ async function integratedSearch(page) {
     ['포보스 태양면 통과','phobos-exploration','태양 앞을 지나는 포보스',true],
     ['일면통과','phobos-exploration','태양 앞을 지나는 포보스',true],
     ['화성 일식','phobos-exploration','태양 앞을 지나는 포보스',true],
+    ['소행성대','asteroid-belt','소행성대 화면 열기와 띠 지도'],
+    ['asteroid belt','asteroid-belt','소행성대 화면 열기와 띠 지도'],
+    ['커크우드 틈','asteroid-belt','빈 줄과 목성의 박자'],
+    ['궤도 공명','asteroid-belt','빈 줄과 목성의 박자'],
+    ['궤도 공명','kuiper-navigation','카이퍼 벨트 분포 지도와 모형 탐구'],
+    ['세레스','asteroid-belt','세레스와 베스타, 운석의 고향'],
+    ['베스타','asteroid-belt','세레스와 베스타, 운석의 고향'],
+    ['트로이 소행성','asteroid-belt','목성의 트로이 소행성'],
+    ['라그랑주점','asteroid-belt','목성의 트로이 소행성'],
+    ['DART','asteroid-belt','소행성의 길 바꾸기'],
+    ['아포피스','asteroid-belt','소행성의 길 바꾸기'],
   ];
   const verified=[];
   for(const [query,chapter,section,top] of cases){
@@ -336,6 +347,8 @@ async function integratedSearch(page) {
     '같은 물체는 어디서 먼저 닿을까?','두 지점 비교 · 자기장 기울기','압력 전후 비교 · 자기권 경계',
     '타이탄의 호수에는 무엇이 흐를까?','이오가 움직이면 목성의 어느 빛점이 달라질까?',
     '달의 모양은 왜 날마다 달라질까?','화성의 극관은 왜 커졌다 작아질까?',
+    '소행성대는 정말 빽빽할까?','소행성대의 빈 줄은 왜 생겼을까?','운석의 고향은 어디일까?',
+    '트로이 소행성은 왜 목성과 부딪히지 않을까?','소행성의 길을 사람이 바꿀 수 있을까?',
   ];
   const missionTitle=await by(page,'rulebook-chapter-missions').locator('.rb-chapter-name').textContent();
   for(const query of missionTitles){
@@ -690,8 +703,8 @@ async function recentLessonEntries(page) {
   await journal.getByRole('button',{name:'관측 미션',exact:true}).click();
   await visible(by(page,'mission-arrokoth-shape'));
   const missions=await journal.locator('button[data-testid^="mission-"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.testid));
-  assert.equal(missions.length,12,'Mission count must match rulebook');
-  for(const id of ['mission-moon-phases','mission-mars-seasons','mission-arrokoth-shape'])assert.ok(missions.includes(id),'Missing live '+id);
+  assert.equal(missions.length,17,'Mission count must match rulebook');
+  for(const id of ['mission-moon-phases','mission-mars-seasons','mission-arrokoth-shape','mission-belt-crossing','mission-kirkwood-gap','mission-vesta-meteorite','mission-jupiter-trojans','mission-dimorphos-deflection'])assert.ok(missions.includes(id),'Missing live '+id);
   return {lessons:results,missions:missions.length,missionIds:missions};
 }
 

@@ -1,0 +1,1858 @@
+{
+  "url": "http://127.0.0.1:4208",
+  "browser": "158.0.8127.0",
+  "sourceCommit": "e26bfd36dcd8a1608bfde5b1b9ac44be78fdf3de",
+  "workingTreeDirty": true,
+  "servedIndexSha256": "4ce211b686998f0122f64958fe2b28b35b061d67643295aa1cb7b7eccb10571d",
+  "startedAt": "2026-12-08T14:02:23.622Z",
+  "results": {
+    "native": {
+      "target": "earth",
+      "mode": 2,
+      "frozen": true,
+      "escapeAndFocusRestored": true,
+      "neutralInput": true,
+      "pageErrors": []
+    },
+    "chapters": {
+      "chapters": 20,
+      "sections": 67,
+      "figures": 129,
+      "uniqueImages": 94,
+      "lazyFigures": 109,
+      "chapterList": [
+        {
+          "id": "nasa-observation",
+          "title": "실제 우주 관측 자료",
+          "sections": 1,
+          "figures": 2
+        },
+        {
+          "id": "start",
+          "title": "태양계 탐사 시작",
+          "sections": 2,
+          "figures": 5
+        },
+        {
+          "id": "flight",
+          "title": "우주선 조종과 시점",
+          "sections": 4,
+          "figures": 5
+        },
+        {
+          "id": "sun-earth",
+          "title": "태양 활동과 지구 자기권",
+          "sections": 4,
+          "figures": 8
+        },
+        {
+          "id": "rings-comet",
+          "title": "고리·왜행성·혜성 관측",
+          "sections": 4,
+          "figures": 7
+        },
+        {
+          "id": "asteroid-belt",
+          "title": "소행성대와 트로이 소행성",
+          "sections": 5,
+          "figures": 5
+        },
+        {
+          "id": "kuiper-navigation",
+          "title": "카이퍼 벨트와 아로코스 항법",
+          "sections": 5,
+          "figures": 8
+        },
+        {
+          "id": "icy-moons",
+          "title": "얼음 위성 탐사",
+          "sections": 2,
+          "figures": 6
+        },
+        {
+          "id": "optical-tools",
+          "title": "탐사 장비 · 빛과 지형",
+          "sections": 4,
+          "figures": 9
+        },
+        {
+          "id": "field-tools",
+          "title": "탐사 장비 · 자기장·입자·중력",
+          "sections": 3,
+          "figures": 7
+        },
+        {
+          "id": "moon-phases",
+          "title": "달의 모양과 동주기 자전",
+          "sections": 3,
+          "figures": 4
+        },
+        {
+          "id": "mars-seasons",
+          "title": "화성의 계절과 극관",
+          "sections": 3,
+          "figures": 5
+        },
+        {
+          "id": "phobos-exploration",
+          "title": "화성의 두 위성과 포보스 탐사",
+          "sections": 4,
+          "figures": 10
+        },
+        {
+          "id": "deimos-exploration",
+          "title": "데이모스 직접 탐사 · 화성의 바깥 위성",
+          "sections": 4,
+          "figures": 11
+        },
+        {
+          "id": "mars-io",
+          "title": "화성과 이오 탐구 수업",
+          "sections": 3,
+          "figures": 6
+        },
+        {
+          "id": "jupiter-lesson",
+          "title": "목성의 자전과 오로라 탐구",
+          "sections": 2,
+          "figures": 4
+        },
+        {
+          "id": "titan-lesson",
+          "title": "타이탄의 비와 호수 탐구",
+          "sections": 2,
+          "figures": 3
+        },
+        {
+          "id": "journal",
+          "title": "관측일지와 기록 읽기",
+          "sections": 3,
+          "figures": 4
+        },
+        {
+          "id": "missions",
+          "title": "열일곱 관측 미션 완성하기",
+          "sections": 6,
+          "figures": 16
+        },
+        {
+          "id": "classroom",
+          "title": "수업 활용과 문제 해결",
+          "sections": 3,
+          "figures": 4
+        }
+      ],
+      "assets": [
+        {
+          "path": "/remaster/vesta-numisia/preview.png",
+          "bytes": 961397,
+          "type": "image/png"
+        },
+        {
+          "path": "/remaster/moon-lunar-far-side/image.webp",
+          "bytes": 2039926,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-exploration.webp",
+          "bytes": 80654,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-laboratory.webp",
+          "bytes": 105558,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/instrument-workflow.webp",
+          "bytes": 58570,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/lunar_crater.webp",
+          "bytes": 23818,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/jupiter_optical_globe.webp",
+          "bytes": 24788,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/flight-steering.webp",
+          "bytes": 41446,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-cockpit.webp",
+          "bytes": 89574,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/flight-views.webp",
+          "bytes": 57014,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/solar-activity.webp",
+          "bytes": 71290,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/solar_channel_comparison.webp",
+          "bytes": 52432,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/solar-wind.webp",
+          "bytes": 49944,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/solar_wind_flow.webp",
+          "bytes": 60382,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/earth-magnetosphere.webp",
+          "bytes": 54726,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/earth_magnetosphere.webp",
+          "bytes": 78542,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/earth-inclination.webp",
+          "bytes": 43312,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/earth-pressure.webp",
+          "bytes": 48766,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/saturn-rings.webp",
+          "bytes": 54246,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/saturn_ring_scene.webp",
+          "bytes": 54230,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/water_ice_chunk.webp",
+          "bytes": 15160,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/neptune-arcs.webp",
+          "bytes": 45754,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/neptune_ring_scene.webp",
+          "bytes": 41138,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/pluto-charon.webp",
+          "bytes": 42182,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/comet-tails.webp",
+          "bytes": 37072,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/asteroid-belt-map.webp",
+          "bytes": 91720,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/asteroid-belt-gaps.webp",
+          "bytes": 41292,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/asteroid-belt-worlds.webp",
+          "bytes": 50362,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/asteroid-belt-trojans.webp",
+          "bytes": 73292,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/asteroid-belt-deflect.webp",
+          "bytes": 68630,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/kuiper-flight-hud.webp",
+          "bytes": 64222,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/kuiper-warp-map.webp",
+          "bytes": 54902,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/kuiper-arrokoth.webp",
+          "bytes": 46340,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/enceladus-plume.webp",
+          "bytes": 72606,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/enceladus_plume.webp",
+          "bytes": 76306,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/enceladus_south_pole.webp",
+          "bytes": 20926,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/europa-plume.webp",
+          "bytes": 53198,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/europa_globe.webp",
+          "bytes": 19226,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/europa_ice_cutaway.webp",
+          "bytes": 24578,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/optical_camera.webp",
+          "bytes": 40114,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/optical-focus.webp",
+          "bytes": 87436,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/thermal_imager.webp",
+          "bytes": 55360,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/io-thermal.webp",
+          "bytes": 39336,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/radar_altimeter.webp",
+          "bytes": 62374,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/radar-echo.webp",
+          "bytes": 47158,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/venus_radar_terrain.webp",
+          "bytes": 28554,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/spectrometer.webp",
+          "bytes": 47416,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/spectrum.webp",
+          "bytes": 47658,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/magnetometer.webp",
+          "bytes": 28672,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/jupiter_magnetic_environment.webp",
+          "bytes": 72090,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/particle_detector.webp",
+          "bytes": 48852,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/particle-sampling.webp",
+          "bytes": 44702,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/gravity_explorer.webp",
+          "bytes": 51428,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/gravity_drop_rig.webp",
+          "bytes": 43780,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/gravity-drop.webp",
+          "bytes": 47458,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/moon-phases.webp",
+          "bytes": 49758,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/moon-sky.webp",
+          "bytes": 54920,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/moon-tidal-lock.webp",
+          "bytes": 55884,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-seasons-caps.webp",
+          "bytes": 57778,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-seasons-length.webp",
+          "bytes": 58188,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-seasons-earth.webp",
+          "bytes": 64018,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-frost-flight.webp",
+          "bytes": 59540,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-target-occluded.webp",
+          "bytes": 67410,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-braking-hud.webp",
+          "bytes": 89322,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-stickney-rim.webp",
+          "bytes": 15206,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-stickney-floor.webp",
+          "bytes": 22024,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-sky-west.webp",
+          "bytes": 33268,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-sky-overhead.webp",
+          "bytes": 32898,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-sky-deimos.webp",
+          "bytes": 33894,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/phobos-transit-max.webp",
+          "bytes": 26624,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-target-occluded.webp",
+          "bytes": 67126,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-mars-only.webp",
+          "bytes": 64370,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-limb-photo.webp",
+          "bytes": 12908,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-saved-journal.webp",
+          "bytes": 16200,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-light-a.webp",
+          "bytes": 53824,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-light-b.webp",
+          "bytes": 50024,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-light-hirise.webp",
+          "bytes": 51890,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-sol-visible.webp",
+          "bytes": 38126,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-sol-below.webp",
+          "bytes": 37798,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/deimos-sol-prediction.webp",
+          "bytes": 60736,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/mars-sunset.webp",
+          "bytes": 35326,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/io-volcano.webp",
+          "bytes": 63350,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/io_hotspot_terrain.webp",
+          "bytes": 24426,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/io-tide.webp",
+          "bytes": 48238,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/io_globe.webp",
+          "bytes": 41472,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/jupiter-rotation.webp",
+          "bytes": 55992,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/jupiter-footprints.webp",
+          "bytes": 44682,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/sources/hubble-io-footprint-1998.webp",
+          "bytes": 69656,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/titan_globe.webp",
+          "bytes": 15724,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/titan-rain.webp",
+          "bytes": 45460,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/titan-radar.webp",
+          "bytes": 43330,
+          "type": "image/webp"
+        },
+        {
+          "path": "/rulebook/cover-field-journal.webp",
+          "bytes": 99160,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/observation_reticle.webp",
+          "bytes": 22670,
+          "type": "image/webp"
+        },
+        {
+          "path": "/exploration/previews/radar_echo_visual.webp",
+          "bytes": 42090,
+          "type": "image/webp"
+        }
+      ],
+      "pageErrors": []
+    },
+    "search": {
+      "searchTerm": "토성",
+      "found": 8,
+      "multiTerm": 4,
+      "recentSearches": [
+        {
+          "query": "동주기 자전",
+          "chapter": "moon-phases",
+          "matches": 3
+        },
+        {
+          "query": "화성의 계절",
+          "chapter": "mars-seasons",
+          "matches": 3
+        },
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "matches": 5
+        },
+        {
+          "query": "아로코스",
+          "chapter": "kuiper-navigation",
+          "matches": 5
+        }
+      ],
+      "keyboardTyping": true,
+      "keyboardNavigation": true,
+      "focusTrap": true,
+      "emptyResult": true,
+      "pageErrors": []
+    },
+    "integrated-search": {
+      "verified": [
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 5
+        },
+        {
+          "query": "WARP",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 1
+        },
+        {
+          "query": "카이퍼벨트",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 7
+        },
+        {
+          "query": "아로코스 목표 지정",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "Shift+1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Shift + 1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "방향키 수동 조종",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Enceladus",
+          "chapter": "icy-moons",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "플레어",
+          "chapter": "sun-earth",
+          "section": null,
+          "count": 1
+        },
+        {
+          "query": "자력계",
+          "chapter": "field-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "분광기",
+          "chapter": "optical-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "동주기 자전",
+          "chapter": "moon-phases",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "화성 극관",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "화성의 계절",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "목성 오로라",
+          "chapter": "jupiter-lesson",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "포보스",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 7
+        },
+        {
+          "query": "Phobos",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "화성의 위성",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 10
+        },
+        {
+          "query": "포보스 목표 지정",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 4
+        },
+        {
+          "query": "스틱니",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 4
+        },
+        {
+          "query": "Stickney",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 1
+        },
+        {
+          "query": "충돌구 촬영",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 5
+        },
+        {
+          "query": "포보스 사진",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 3
+        },
+        {
+          "query": "서쪽에서 뜨는 달",
+          "chapter": "phobos-exploration",
+          "section": "포보스는 왜 서쪽에서 뜰까?",
+          "count": 2
+        },
+        {
+          "query": "데이모스와 비교",
+          "chapter": "phobos-exploration",
+          "section": "포보스는 왜 서쪽에서 뜰까?",
+          "count": 2
+        },
+        {
+          "query": "데이모스",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 6
+        },
+        {
+          "query": "Deimos",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "deimos",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "화성의 바깥 위성",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 5
+        },
+        {
+          "query": "데이모스 목표 지정",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "데이모스 촬영",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 5
+        },
+        {
+          "query": "화성 가장자리",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 4
+        },
+        {
+          "query": "화성 배경 사진",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 2
+        },
+        {
+          "query": "데이모스 일지",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 4
+        },
+        {
+          "query": "같은 지형 다른 빛",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 4
+        },
+        {
+          "query": "데이모스 그림자",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "하이라이즈",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "HiRISE",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "한 솔 뒤",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 5
+        },
+        {
+          "query": "같은 현지 시각",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 1
+        },
+        {
+          "query": "데이모스 뜨는 방향",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 2
+        },
+        {
+          "query": "화성의 두 달",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 11
+        },
+        {
+          "query": "포보스 태양면 통과",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "일면통과",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "화성 일식",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "소행성대",
+          "chapter": "asteroid-belt",
+          "section": "소행성대 화면 열기와 띠 지도",
+          "count": 6
+        },
+        {
+          "query": "asteroid belt",
+          "chapter": "asteroid-belt",
+          "section": "소행성대 화면 열기와 띠 지도",
+          "count": 1
+        },
+        {
+          "query": "커크우드 틈",
+          "chapter": "asteroid-belt",
+          "section": "빈 줄과 목성의 박자",
+          "count": 2
+        },
+        {
+          "query": "궤도 공명",
+          "chapter": "asteroid-belt",
+          "section": "빈 줄과 목성의 박자",
+          "count": 2
+        },
+        {
+          "query": "궤도 공명",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 분포 지도와 모형 탐구",
+          "count": 2
+        },
+        {
+          "query": "세레스",
+          "chapter": "asteroid-belt",
+          "section": "세레스와 베스타, 운석의 고향",
+          "count": 1
+        },
+        {
+          "query": "베스타",
+          "chapter": "asteroid-belt",
+          "section": "세레스와 베스타, 운석의 고향",
+          "count": 3
+        },
+        {
+          "query": "트로이 소행성",
+          "chapter": "asteroid-belt",
+          "section": "목성의 트로이 소행성",
+          "count": 6
+        },
+        {
+          "query": "라그랑주점",
+          "chapter": "asteroid-belt",
+          "section": "목성의 트로이 소행성",
+          "count": 1
+        },
+        {
+          "query": "DART",
+          "chapter": "asteroid-belt",
+          "section": "소행성의 길 바꾸기",
+          "count": 2
+        },
+        {
+          "query": "아포피스",
+          "chapter": "asteroid-belt",
+          "section": "소행성의 길 바꾸기",
+          "count": 1
+        }
+      ],
+      "missionTitles": 17,
+      "unknownRejected": true,
+      "typoSuggestionMarked": true,
+      "keyboardActivation": true,
+      "mobileSearchLayouts": 3,
+      "pageErrors": []
+    },
+    "layouts": {
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            221,
+            4,
+            44,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              320,
+              568
+            ],
+            "modal": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 568
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 115
+            },
+            "article": {
+              "x": 0,
+              "y": 115,
+              "width": 320,
+              "height": 392
+            },
+            "footer": {
+              "x": 0,
+              "y": 507,
+              "width": 320,
+              "height": 61
+            },
+            "widths": [
+              320,
+              320,
+              320,
+              320
+            ],
+            "headerWidths": [
+              320,
+              320
+            ],
+            "renderedFont": "16.002px"
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            291,
+            4,
+            44,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              390,
+              844
+            ],
+            "modal": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 844
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 115
+            },
+            "article": {
+              "x": 0,
+              "y": 115,
+              "width": 390,
+              "height": 668
+            },
+            "footer": {
+              "x": 0,
+              "y": 783,
+              "width": 390,
+              "height": 61
+            },
+            "widths": [
+              390,
+              390,
+              390,
+              390
+            ],
+            "headerWidths": [
+              390,
+              390
+            ],
+            "renderedFont": "16.002px"
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            745,
+            4,
+            44,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              844,
+              390
+            ],
+            "modal": {
+              "x": 0,
+              "y": 0,
+              "width": 844,
+              "height": 390
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 844,
+              "height": 59
+            },
+            "article": {
+              "x": 255,
+              "y": 59,
+              "width": 589,
+              "height": 276
+            },
+            "footer": {
+              "x": 0,
+              "y": 335,
+              "width": 844,
+              "height": 55
+            },
+            "widths": [
+              844,
+              844,
+              589,
+              589
+            ],
+            "headerWidths": [
+              844,
+              844
+            ],
+            "renderedFont": "16.002px"
+          }
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1109,
+            8,
+            51,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              1280,
+              720
+            ],
+            "modal": {
+              "x": 20,
+              "y": 16,
+              "width": 1240,
+              "height": 688
+            },
+            "header": {
+              "x": 21,
+              "y": 17,
+              "width": 1238,
+              "height": 78
+            },
+            "article": {
+              "x": 276,
+              "y": 95,
+              "width": 983,
+              "height": 543
+            },
+            "footer": {
+              "x": 21,
+              "y": 638,
+              "width": 1238,
+              "height": 65
+            },
+            "widths": [
+              1238,
+              1238,
+              983,
+              983
+            ],
+            "headerWidths": [
+              1238,
+              1238
+            ],
+            "renderedFont": "16.002px"
+          }
+        }
+      ],
+      "enlargedText": {
+        "viewport": [
+          390,
+          844
+        ],
+        "modal": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 187.84375
+        },
+        "article": {
+          "x": 0,
+          "y": 187.84375,
+          "width": 390,
+          "height": 573.96875
+        },
+        "footer": {
+          "x": 0,
+          "y": 761.8125,
+          "width": 390,
+          "height": 82.1875
+        },
+        "widths": [
+          390,
+          390,
+          390,
+          390
+        ],
+        "headerWidths": [
+          390,
+          390
+        ],
+        "renderedFont": "32.004px"
+      },
+      "pageErrors": []
+    },
+    "zoom": {
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "fit": {
+            "x": 0,
+            "y": 89.59375,
+            "width": 320,
+            "height": 416.21875,
+            "scrollWidth": 320,
+            "scrollHeight": 416,
+            "clientWidth": 320,
+            "clientHeight": 416,
+            "img": [
+              12,
+              208.90625,
+              295.984375,
+              177.59375
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 0,
+            "y": 89.59375,
+            "width": 320,
+            "height": 416.21875,
+            "scrollWidth": 1224,
+            "scrollHeight": 744,
+            "clientWidth": 320,
+            "clientHeight": 416,
+            "img": [
+              12,
+              101.59375,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "fit": {
+            "x": 0,
+            "y": 57,
+            "width": 844,
+            "height": 297.40625,
+            "scrollWidth": 844,
+            "scrollHeight": 297,
+            "clientWidth": 844,
+            "clientHeight": 297,
+            "img": [
+              194.15625,
+              69,
+              455.671875,
+              273.40625
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 0,
+            "y": 57,
+            "width": 844,
+            "height": 297.40625,
+            "scrollWidth": 1224,
+            "scrollHeight": 744,
+            "clientWidth": 844,
+            "clientHeight": 297,
+            "img": [
+              12,
+              69,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "fit": {
+            "x": 21,
+            "y": 86,
+            "width": 1238,
+            "height": 569.40625,
+            "scrollWidth": 1238,
+            "scrollHeight": 569,
+            "clientWidth": 1238,
+            "clientHeight": 569,
+            "img": [
+              185.5,
+              98,
+              909,
+              545.40625
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 21,
+            "y": 86,
+            "width": 1238,
+            "height": 569.40625,
+            "scrollWidth": 1238,
+            "scrollHeight": 744,
+            "clientWidth": 1238,
+            "clientHeight": 569,
+            "img": [
+              33,
+              98,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        }
+      ],
+      "pageErrors": []
+    },
+    "exploration": {
+      "target": "moon",
+      "feature": "crater",
+      "mode": "1",
+      "inert": true,
+      "focusRestored": true,
+      "recordsUnchanged": true,
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            260,
+            58,
+            52,
+            44
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            330,
+            58,
+            52,
+            44
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            784,
+            4,
+            52,
+            44
+          ]
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1212,
+            14,
+            52,
+            44
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "classroom": {
+      "chapter": "jupiter",
+      "group": "49aeafc1-013c-4bc3-b87b-17a5ba27aff9",
+      "phase": "A",
+      "view": "uv",
+      "records": [
+        {
+          "id": "jupiter:49aeafc1-013c-4bc3-b87b-17a5ba27aff9:A",
+          "bodyId": "jupiter",
+          "phase": "A",
+          "group": "49aeafc1-013c-4bc3-b87b-17a5ba27aff9",
+          "scenario": "jupiter-io-footprint-v1"
+        }
+      ],
+      "escapeAndFocusRestored": true,
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            95,
+            57,
+            79,
+            44
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            114,
+            57,
+            98,
+            44
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            601,
+            5,
+            50,
+            44
+          ]
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1033,
+            14,
+            50,
+            44
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "recent-lesson-entries": {
+      "lessons": [
+        {
+          "body": "moon",
+          "chapter": "moon-phases",
+          "initial": "0.0",
+          "paused": "0.1",
+          "view": "face",
+          "records": [
+            {
+              "id": "151333c7-f811-4ec5-aacb-e4ee32c406e5",
+              "bodyId": "moon",
+              "scenario": "moon-phases-v1",
+              "moonDay": 0
+            }
+          ],
+          "focusRestored": true,
+          "viewports": [
+            {
+              "width": 320,
+              "height": 568,
+              "launchRect": [
+                222,
+                8,
+                44,
+                44
+              ],
+              "header": {
+                "width": 308,
+                "scrollWidth": 308,
+                "titleWidth": 142.515625,
+                "titleScrollWidth": 143,
+                "titleHeight": 33.390625,
+                "titleX": 6,
+                "titleY": 13.296875
+              }
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "launchRect": [
+                286,
+                10,
+                44,
+                44
+              ],
+              "header": {
+                "width": 370,
+                "scrollWidth": 370,
+                "titleWidth": 192.515625,
+                "titleScrollWidth": 193,
+                "titleHeight": 35.28125,
+                "titleX": 10,
+                "titleY": 14.359375
+              }
+            },
+            {
+              "width": 844,
+              "height": 390,
+              "launchRect": [
+                324,
+                5,
+                44,
+                44
+              ],
+              "header": {
+                "width": 413,
+                "scrollWidth": 413,
+                "titleWidth": 229.515625,
+                "titleScrollWidth": 230,
+                "titleHeight": 35.171875,
+                "titleX": 7,
+                "titleY": 9.40625
+              }
+            },
+            {
+              "width": 1280,
+              "height": 720,
+              "launchRect": [
+                540,
+                10,
+                44,
+                44
+              ],
+              "header": {
+                "width": 476,
+                "scrollWidth": 476,
+                "titleWidth": 292.515625,
+                "titleScrollWidth": 293,
+                "titleHeight": 42.671875,
+                "titleX": 160,
+                "titleY": 10.65625
+              }
+            }
+          ]
+        },
+        {
+          "body": "mars",
+          "chapter": "mars-seasons",
+          "initial": "0.0",
+          "paused": "0.9",
+          "view": "earth",
+          "records": [
+            {
+              "id": "151333c7-f811-4ec5-aacb-e4ee32c406e5",
+              "bodyId": "moon",
+              "scenario": "moon-phases-v1",
+              "moonDay": 0
+            },
+            {
+              "id": "883167a3-4e53-4c9e-8b78-69bf9fdb547c",
+              "bodyId": "mars",
+              "scenario": "mars-seasons-v1",
+              "marsSol": 0
+            }
+          ],
+          "focusRestored": true,
+          "viewports": [
+            {
+              "width": 320,
+              "height": 568,
+              "launchRect": [
+                222,
+                8,
+                44,
+                44
+              ],
+              "header": {
+                "width": 308,
+                "scrollWidth": 308,
+                "titleWidth": 142.515625,
+                "titleScrollWidth": 143,
+                "titleHeight": 47.5625,
+                "titleX": 6,
+                "titleY": 6.21875
+              }
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "launchRect": [
+                286,
+                10,
+                44,
+                44
+              ],
+              "header": {
+                "width": 370,
+                "scrollWidth": 370,
+                "titleWidth": 192.515625,
+                "titleScrollWidth": 193,
+                "titleHeight": 35.28125,
+                "titleX": 10,
+                "titleY": 14.359375
+              }
+            },
+            {
+              "width": 844,
+              "height": 390,
+              "launchRect": [
+                324,
+                5,
+                44,
+                44
+              ],
+              "header": {
+                "width": 413,
+                "scrollWidth": 413,
+                "titleWidth": 229.515625,
+                "titleScrollWidth": 230,
+                "titleHeight": 35.171875,
+                "titleX": 7,
+                "titleY": 9.40625
+              }
+            },
+            {
+              "width": 1280,
+              "height": 720,
+              "launchRect": [
+                540,
+                10,
+                44,
+                44
+              ],
+              "header": {
+                "width": 476,
+                "scrollWidth": 476,
+                "titleWidth": 292.515625,
+                "titleScrollWidth": 293,
+                "titleHeight": 42.671875,
+                "titleX": 160,
+                "titleY": 10.65625
+              }
+            }
+          ]
+        }
+      ],
+      "missions": 17,
+      "missionIds": [
+        "mission-arrokoth-shape",
+        "mission-rings",
+        "mission-magnetosphere",
+        "mission-io",
+        "mission-ice",
+        "mission-gravity",
+        "mission-earth-inclination",
+        "mission-earth-pressure",
+        "mission-titan-cycle",
+        "mission-jupiter-io-footprint",
+        "mission-moon-phases",
+        "mission-mars-seasons",
+        "mission-belt-crossing",
+        "mission-kirkwood-gap",
+        "mission-vesta-meteorite",
+        "mission-jupiter-trojans",
+        "mission-dimorphos-deflection"
+      ],
+      "pageErrors": []
+    },
+    "deimos-lesson-entries": {
+      "cases": [
+        {
+          "lesson": "lighting",
+          "state": {
+            "light": "B",
+            "feedback": "정답 표식이 숨겨졌어요. 같은 지형을 다시 찾아보세요.",
+            "marker": "false"
+          },
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교"
+        },
+        {
+          "lesson": "same-sol",
+          "sol": 2,
+          "readout": "데이모스 · 지평선 아래 · -50.4°",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교"
+        }
+      ],
+      "recordsUnchanged": true,
+      "focusRestored": true,
+      "pageErrors": []
+    },
+    "kuiper-entry": {
+      "chapter": "kuiper-navigation",
+      "mapState": [
+        [
+          "위에서 보기",
+          "false"
+        ],
+        [
+          "옆에서 보기",
+          "true"
+        ],
+        [
+          "명왕성 궤도",
+          "false"
+        ],
+        [
+          "상세 1200점",
+          "false"
+        ]
+      ],
+      "replayPaused": "해왕성 0회 · 명왕성 0회",
+      "pendingPhotoPreserved": true,
+      "focusRestored": true,
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            171,
+            63,
+            44,
+            44
+          ],
+          "header": {
+            "width": 320,
+            "scrollWidth": 320
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            241,
+            63,
+            44,
+            44
+          ],
+          "header": {
+            "width": 390,
+            "scrollWidth": 390
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            644,
+            20,
+            56,
+            45
+          ],
+          "header": {
+            "width": 844,
+            "scrollWidth": 844
+          }
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1080,
+            22,
+            56,
+            45
+          ],
+          "header": {
+            "width": 1280,
+            "scrollWidth": 1280
+          }
+        }
+      ],
+      "recordsUnchanged": true,
+      "pageErrors": []
+    },
+    "kuiper-native-entry": {
+      "chapter": "kuiper-navigation",
+      "warpArrived": true,
+      "arrival": {
+        "active": false,
+        "sessionId": "27e04c0b-5c5f-4237-ba21-06a75f6ab781",
+        "historyUnchanged": true,
+        "focusRestored": true
+      },
+      "selected": {
+        "active": true,
+        "sessionId": "27e04c0b-5c5f-4237-ba21-06a75f6ab781",
+        "historyUnchanged": true,
+        "focusRestored": true
+      },
+      "pageErrors": []
+    }
+  },
+  "failures": {
+    "lesson-entries": {
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n157 !== 0\n\n    at Object.lessonEntries [as lesson-entries] (file:///tmp/belt-work/scripts/rulebook-browser-qa.mjs:602:14)\n    at async file:///tmp/belt-work/scripts/rulebook-browser-qa.mjs:900:20",
+      "pageErrors": []
+    }
+  },
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "finishedAt": "2026-12-08T14:04:26.292Z",
+  "casesPassed": 12,
+  "casesFailed": 1,
+  "exitCode": 1
+}

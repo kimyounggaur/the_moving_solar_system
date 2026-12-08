@@ -219,11 +219,21 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all twelve actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(12);
+  it('keeps all seventeen actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(17);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
     }
+  });
+
+  it.each(['소행성대','커크우드 틈','트로이 소행성','라그랑주점','DART','아포피스','세레스'])(
+    'finds the asteroid belt chapter for "%s"',
+    query=>expect(destinations(query).some(result=>result.chapterId==='asteroid-belt')).toBe(true),
+  );
+  it('preserves current resonance and NASA results alongside asteroid lessons',()=>{
+    expect(destinations('궤도 공명').map(result=>result.chapterId)).toEqual(expect.arrayContaining(['kuiper-navigation','asteroid-belt']));
+    expect(destinations('베스타').map(result=>result.chapterId)).toContain('asteroid-belt');
+    if(import.meta.env.VITE_NASA_REMASTER_ENABLED!=='0')expect(destinations('베스타').map(result=>result.chapterId)).toContain('nasa-observation');
   });
 
   it.each(['', '  ', '오르트 구름', 'Oort cloud', 'xyz_없는_검색_0123456789', '?!...'])(

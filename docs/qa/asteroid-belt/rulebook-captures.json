@@ -1,0 +1,35 @@
+{
+  "address": "http://127.0.0.1:4197",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "captures": [
+    {
+      "name": "map",
+      "description": "과장 지도 1,200점 · 0년 횡단 결과",
+      "asset": "public/rulebook/asteroid-belt-map.webp"
+    },
+    {
+      "name": "gaps",
+      "description": "거리별 70칸 그래프와 공명 자리",
+      "asset": "public/rulebook/asteroid-belt-gaps.webp"
+    },
+    {
+      "name": "worlds",
+      "description": "HED 운석·베스타·세레스 교육용 스펙트럼",
+      "asset": "public/rulebook/asteroid-belt-worlds.webp"
+    },
+    {
+      "name": "trojans",
+      "description": "별 고정 반 바퀴 뒤 · 60° 부근 삼각형",
+      "asset": "public/rulebook/asteroid-belt-trojans.webp"
+    },
+    {
+      "name": "deflect",
+      "description": "DART 충돌 하루 뒤 두 궤도 및 시간 비교",
+      "asset": "public/rulebook/asteroid-belt-deflect.webp"
+    }
+  ],
+  "errors": []
+}

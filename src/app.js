@@ -40,6 +40,7 @@ import { createNeptuneRings } from './neptune-rings.js';
 import { createAxisFrame } from './axis-frame.js';
 import { createMarsFrost } from './mars-frost.js';
 import { capEdgeDeg, lsFromGeometry } from './mars.js';
+import { createAsteroidBeltFlight } from './asteroid-belt-flight.js';
 import { fitNeptuneView, applyNeptuneViewOffset } from './neptune-camera.js';
 import './neptune-ui.css';
 import { createSaturnRingDetail } from './saturn-ring-detail.js';
@@ -1127,6 +1128,8 @@ for (const cfg of BODIES) {
   hitMeshes.push(hit);
 }
 
+const asteroidBeltFlight = createAsteroidBeltFlight({ parent: sysGroup, invalidate: invalidateScene });
+
 const cometSystem = createCometSystem();
 const cometCfg = BODIES.find(cfg => cfg.id === 'comet');
 const cometRoot = new THREE.Group();
@@ -1925,6 +1928,12 @@ async function openExploration(intent = null, origin = null, stage = null) {
         onConclusion: (ids, persistent) => kuiperNavigation.complete(ids, persistent),
         onRecordRetry: (record, persistent) => kuiperNavigation.recordPhoto(record, persistent),
       } : undefined,
+      onBeltArchive: !captureMode && import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' &&
+        intent?.activityId?.startsWith('belt-') ? bodyId => {
+          const trigger = launcher instanceof HTMLElement && launcher.isConnected ? launcher : document.getElementById('exploration-open');
+          closeExploration();
+          void launchRemaster(trigger, bodyId);
+        } : undefined,
       onBack: closeExploration,
       onFirstViewReady: stage?.ready,
       onFirstViewError: stage?.fail,
@@ -2234,6 +2243,7 @@ function setSolo(id) {
     if (n.cfg.system === 'pluto-charon') n.body.visible = wideView || !id || ['pluto', 'charon'].includes(id);
   }
   for (const ol of orbitLines) ol.visible = (!id || wideView) && showOrbits;
+  asteroidBeltFlight.setVisible(!id || wideView);
   sunMesh.visible = wideView || !isMoon;
   sunGlow.visible = wideView || !isMoon;
   labLayer.style.display = id && !wideView && !focused?.pair ? 'none' : '';
@@ -2847,6 +2857,10 @@ function syncUI(cfg) {
   const kuiperEntry = document.getElementById('kuiper-open');
   kuiperEntry.hidden = cfg?.id !== 'neptune' || captureMode;
   kuiperEntry.onclick = () => void openExploration({bodyId:'neptune',activityId:'kuiper-map'}, kuiperEntry);
+  const beltEntry = document.getElementById('belt-open');
+  beltEntry.hidden = !explorationEnabled || captureMode || !['mars','jupiter'].includes(cfg?.id);
+  beltEntry.textContent = cfg?.id === 'jupiter' ? '트로이 소행성 보기' : '소행성대 보기';
+  beltEntry.onclick = () => void openExploration({bodyId:cfg?.id,activityId:cfg?.id === 'jupiter' ? 'belt-trojans' : 'belt-map'},beltEntry);
   extra.hidden = !cfg || cfg.id === 'arrokoth';
   moonDisclosures.get(currentId)?.();
   for (const button of planetList.querySelectorAll('button[data-id]')) {
@@ -3258,12 +3272,12 @@ navSettings.onclick = () => {
 };
 const remasterEntry = document.getElementById('remaster-open');
 remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0';
-async function launchRemaster(trigger) {
+async function launchRemaster(trigger, bodyId = currentId) {
   if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   remasterActive = true;
   shipUI?.clearInput();
   const restore = () => { remasterActive = false; shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
-  try { const { openRemaster } = await import('./remaster/panel.js'); openRemaster({bodyId: currentId,trigger,onClose:restore}); }
+  try { const { openRemaster } = await import('./remaster/panel.js'); openRemaster({bodyId,trigger,onClose:restore}); }
   catch(error) { restore(); showStatus('실제 관측 자료를 열지 못했어요.'); }
 }
 remasterEntry.onclick = () => void launchRemaster(remasterEntry);
@@ -3564,6 +3578,7 @@ function applySceneTime() {
   marsSceneLs = lsFromGeometry(marsAxis.axisWorld(_v), nodes.mars.holder.getWorldPosition(_v2));
   marsFrost.setEdges(capEdgeDeg(marsSceneLs, 'north'), capEdgeDeg(marsSceneLs, 'south'));
   updateMagnetosphereAnchor();
+  asteroidBeltFlight.update(simOrbit);
 }
 
 
@@ -3916,6 +3931,7 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  asteroidBelt: asteroidBeltFlight.debug(),
   moonFacingDeg: nodes.moon?.body && nodes.earth?.body ? (() => {
     const moon = nodes.moon.body;
     const direction = nodes.earth.body.getWorldPosition(new THREE.Vector3())

@@ -1,0 +1,144 @@
+{
+  "commit": "ea957c19b53c15dee094e9e15a58ed26d366e9d9",
+  "date": "2026-12-08T14:02:26.877Z",
+  "browser": "158.0.8127.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "graphicsBackend": "ANGLE SwiftShader",
+  "check": {
+    "node": 298,
+    "vitest": 303,
+    "failed": 0
+  },
+  "hashes": {
+    "home": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5",
+    "top": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83",
+    "mars": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+    "jupiter": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1",
+    "saturn": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatedHashes": {
+    "home": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5",
+    "top": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83",
+    "mars": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+    "jupiter": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1",
+    "saturn": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+  },
+  "repeatable": true,
+  "asteroidBelt": {
+    "home": {
+      "beltPoints": 1200,
+      "trojanPoints": 160,
+      "marks": 2,
+      "visible": true,
+      "simSeconds": 3
+    },
+    "top": {
+      "beltPoints": 1200,
+      "trojanPoints": 160,
+      "marks": 2,
+      "visible": true,
+      "simSeconds": 3
+    },
+    "mars": {
+      "beltPoints": 1200,
+      "trojanPoints": 160,
+      "marks": 2,
+      "visible": false,
+      "simSeconds": 3
+    },
+    "jupiter": {
+      "beltPoints": 1200,
+      "trojanPoints": 160,
+      "marks": 2,
+      "visible": false,
+      "simSeconds": 3
+    },
+    "saturn": {
+      "beltPoints": 1200,
+      "trojanPoints": 160,
+      "marks": 2,
+      "visible": false,
+      "simSeconds": 3
+    },
+    "sun": {
+      "beltPoints": 1200,
+      "trojanPoints": 160,
+      "marks": 2,
+      "visible": false,
+      "simSeconds": 3
+    }
+  },
+  "limitations": [
+    "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
+    "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+  ],
+  "errors": [],
+  "seek": {
+    "first": [
+      3.99190354347229,
+      0.339916467666626,
+      -6.567942142486572
+    ],
+    "later": [
+      -7.151134014129639,
+      -0.345293790102005,
+      2.816814422607422
+    ],
+    "returned": [
+      3.99190354347229,
+      0.339916467666626,
+      -6.567942142486572
+    ]
+  },
+  "compare": {
+    "path": "docs/qa/asteroid-belt/stage6/report.json",
+    "results": {
+      "home": {
+        "same": true,
+        "pass": true,
+        "expected": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5",
+        "actual": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5"
+      },
+      "top": {
+        "same": true,
+        "pass": true,
+        "expected": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83",
+        "actual": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83"
+      },
+      "mars": {
+        "same": true,
+        "pass": true,
+        "expected": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+        "actual": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b"
+      },
+      "jupiter": {
+        "same": true,
+        "pass": true,
+        "expected": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1",
+        "actual": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1"
+      },
+      "saturn": {
+        "same": true,
+        "pass": true,
+        "expected": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91",
+        "actual": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91"
+      },
+      "sun": {
+        "same": true,
+        "pass": true,
+        "expected": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+        "actual": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+      }
+    }
+  },
+  "githubSourceCommit": "f7a2f1a5c460c0069f6b6684d5b9b91bed2ec0ea",
+  "verifiedSourceTree": "5ca4d877a5a490e0c2024a57f6523584110ed924"
+}

@@ -11,6 +11,8 @@ import { jupiterFootprint, jupiterRecordId, makeJupiterMeasurement, type Jupiter
 import { JOURNAL_LABELS as T } from './journal-texts';
 import { buildMoonPhasesMeasurement, measureMoonPhases } from './moonPhases';
 import { buildMarsSeasonsMeasurement, measureMarsSeasons } from './marsSeasons';
+import { beltObservation, buildBeltCrossing, buildBeltGaps, buildBeltSpectra, buildBeltTrojans, buildBeltDeflect, type AsteroidBeltMeasurement } from './asteroidBelt';
+import { BELT_JOURNAL } from './asteroid-belt-texts';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
 function observation(bodyId: string, featureId: string, instrument: InstrumentId, settings: Settings = DEFAULT_SETTINGS): Observation {
@@ -72,6 +74,11 @@ function arrokothObservation(view:'end'|'side'):Observation {
   return {...r,id:'arrokoth-'+view,bodyId:'arrokoth',featureId:'arrokoth_'+view,
     photo:new Blob(['photo']),measurement:{...r.measurement,kind:'education_model',scenario:'arrokoth-shape-v1',arrokoth:{view,modelVersion:'arrokoth-v1',captureMode:'webgl',axisAlignment:view==='end'?1:0,centerSeparationOverWidth:view==='end'?0:.5,frameValid:true,frameRatio:.5,margins:[.2,.2,.2,.2],cameraPosition:[3,0,0]}}};
 }
+function beltRecord(data:AsteroidBeltMeasurement|null,id:string):Observation {
+  const record=data&&beltObservation(data,id,'2026-12-08T00:00:00Z');
+  if(!record)throw new Error('Invalid belt fixture: '+id);
+  return record;
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
   'arrokoth-shape':[arrokothObservation('end'),arrokothObservation('side')],
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
@@ -85,6 +92,11 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'jupiter-io-footprint':[jupiterObservation('A'),jupiterObservation('B')],
   'moon-phases':[moonObservation(7.4),moonObservation(14.8)],
   'mars-seasons':[marsSeasonsObservation(193.4),marsSeasonsObservation(514.7)],
+  'belt-crossing':[beltRecord(buildBeltCrossing('exaggerated',0,1440),'belt1'),beltRecord(buildBeltCrossing('true',0,1440),'belt2')],
+  'kirkwood-gap':[beltRecord(buildBeltGaps(2.50),'gap1'),beltRecord(buildBeltGaps(2.74),'gap2')],
+  'vesta-meteorite':[beltRecord(buildBeltSpectra('hed'),'spec1'),beltRecord(buildBeltSpectra('vesta'),'spec2')],
+  'jupiter-trojans':[beltRecord(buildBeltTrojans('fixed',0),'trojan1'),beltRecord(buildBeltTrojans('fixed',5.93),'trojan2')],
+  'dimorphos-deflection':[beltRecord(buildBeltDeflect(false,1),'deflect1'),beltRecord(buildBeltDeflect(true,1),'deflect2')],
 };
 
 describe('evidence before interpretation',()=>{
@@ -97,6 +109,13 @@ describe('evidence before interpretation',()=>{
       expect(validateMission(mission.id,[a,b],(mission.answer+1)%mission.options.length).ok).toBe(false);
     });
   }
+  it('shares belt evidence and interpretation with the regional journal',()=>{
+    const [a,b]=pairs['belt-crossing'];
+    expect(missionEvidence('belt-crossing',[a,b]).ok).toBe(true);
+    expect(validateMission('belt-crossing',[a,b],0).reason).toBe(BELT_JOURNAL.review['belt-crossing'][0]);
+    expect(validateMission('belt-crossing',[a,b],1).reason).toContain(BELT_JOURNAL.explain['belt-crossing']);
+    expect(missionEvidence('kirkwood-gap',[pairs['kirkwood-gap'][0],beltRecord(buildBeltGaps(2.51),'gap3')]).reason).toBe(BELT_JOURNAL.gapsNotSpread);
+  });
   it('requires actual ring pictures and a separately attached composition source',()=>{
     const [a,b]=pairs.rings;
     expect(missionEvidence('rings',[{...a,photo:undefined},b]).ok).toBe(false);

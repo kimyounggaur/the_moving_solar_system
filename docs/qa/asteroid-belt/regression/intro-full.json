@@ -1,0 +1,563 @@
+{
+  "url": "http://127.0.0.1:4202",
+  "browser": "158.0.8127.0",
+  "timestamp": "2026-12-08T14:00:28.381Z",
+  "results": {
+    "A02": [
+      {
+        "delay": 800,
+        "before": 1066.7,
+        "atReady": 1133.3000000000002
+      },
+      {
+        "delay": 5000,
+        "before": 3600,
+        "atReady": 3600
+      },
+      {
+        "decorationFailureBeforeGameReady": true
+      }
+    ],
+    "A03": [
+      {
+        "route": "pilot",
+        "clicked": 1733.308,
+        "held": 1733.308,
+        "events": {
+          "first-visible": 196.6000000005588,
+          "boot-ready": 261.20000000018626,
+          "entry-accepted": 1994.2000000001863,
+          "destination-ready": 2020.9000000003725,
+          "interactive": 2767.2000000001863
+        }
+      },
+      {
+        "route": "survey",
+        "clicked": 1566.5819999999999,
+        "held": 1566.5819999999999,
+        "events": {
+          "first-visible": 330.70000000018626,
+          "boot-ready": 390.80000000074506,
+          "entry-accepted": 1959.5,
+          "destination-ready": 2794.9000000003725,
+          "interactive": 2813.5
+        }
+      }
+    ],
+    "A04": {
+      "branchMs": 750,
+      "clock": {
+        "first-visible": 379.90000000037253,
+        "boot-ready": 433.80000000074506,
+        "entry-accepted": 4222.300000000745,
+        "destination-ready": 4289.700000000186,
+        "interactive": 5001.800000000745
+      },
+      "elapsed": 779.5,
+      "frameGapsMs": [
+        49.90000000000009,
+        16.600000000000364,
+        33.399999999999636,
+        33.30000000000018,
+        66.69999999999982,
+        50,
+        50,
+        433.3000000000002,
+        33.399999999999636,
+        33.30000000000018,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.600000000000364
+      ],
+      "targetAt60HzMs": 783.3333333333334,
+      "meets60HzWallClockTarget": true,
+      "device": "Chromium with software WebGL"
+    },
+    "A05": [
+      {
+        "width": 640,
+        "height": 360,
+        "dpr": 1,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936802,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 320.00000000000006,
+            "y": 180
+          },
+          "diameter": 229.37982967936813,
+          "fov": 50,
+          "anchor": {
+            "x": 288.3534664312168,
+            "y": 143.83253306424774
+          },
+          "quality": "full",
+          "spinAngle": 0.3909397898127138
+        },
+        "error": {
+          "center": 0,
+          "diameter": 1.1368683772161603e-13,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 48185,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            41564,
+            41564
+          ],
+          "radius": 123.86510802685874
+        }
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "dpr": 2,
+        "position": [
+          5.4315,
+          0,
+          0
+        ],
+        "native": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385584,
+          "fov": 50
+        },
+        "composite": {
+          "center": {
+            "x": 160.00000000000014,
+            "y": 284
+          },
+          "diameter": 361.9103979385585,
+          "fov": 50,
+          "anchor": {
+            "x": 110.0688025914755,
+            "y": 226.9357743902575
+          },
+          "quality": "full",
+          "spinAngle": 0.3839445101707206
+        },
+        "error": {
+          "center": 0,
+          "diameter": 1.1368683772161603e-13,
+          "fov": 0
+        },
+        "pixel": {
+          "pixels": 109182,
+          "meanAbsoluteChannelDelta": 0,
+          "illuminated": [
+            98248,
+            98248
+          ],
+          "radius": 195.43161488682154
+        }
+      }
+    ],
+    "A06": {
+      "target": "달",
+      "records": 0,
+      "focus": "exploration-open"
+    },
+    "A07": [
+      {
+        "cancel": false,
+        "events": {
+          "first-visible": 146,
+          "boot-ready": 302.59999999962747,
+          "entry-accepted": 569.5,
+          "destination-ready": 4104.200000000186,
+          "interactive": 4222
+        }
+      },
+      {
+        "cancel": true,
+        "events": {
+          "first-visible": 147,
+          "boot-ready": 249.5,
+          "entry-accepted": 410.5,
+          "destination-ready": 8464.5,
+          "interactive": 8710.100000000559
+        }
+      }
+    ],
+    "A09": {
+      "selections": 1,
+      "publications": 1,
+      "input": {
+        "forward": 0,
+        "turn": 0,
+        "lift": 0
+      }
+    },
+    "A10": {
+      "abandonRetainsFirstVisit": true,
+      "seenAfterEntry": true,
+      "returnMoonRotates": true,
+      "corruptAndDenied": true
+    },
+    "A11": {
+      "modeBefore": true,
+      "draws": 0,
+      "midplay": true,
+      "surveyFirstView": true
+    },
+    "A12": [
+      {
+        "enabled": false,
+        "volume": 30,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "enabled": true,
+        "volume": 0,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 0
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": false,
+        "dest": "#introGo",
+        "cues": 1
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": false,
+        "dest": "#intro-exploration",
+        "cues": 1
+      },
+      {
+        "enabled": true,
+        "volume": 28,
+        "synthetic": true,
+        "dest": "#introGo",
+        "cues": 0
+      }
+    ],
+    "A13": [
+      {
+        "width": 320,
+        "height": 568,
+        "scale": 1,
+        "widths": [
+          320,
+          320,
+          320
+        ],
+        "boxes": [
+          [
+            19.1875,
+            286.234375,
+            300.8125,
+            388.875
+          ],
+          [
+            19.1875,
+            399.75,
+            300.8125,
+            502.390625
+          ],
+          [
+            19.1875,
+            522.390625,
+            231.96875,
+            544
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "scale": 2,
+        "widths": [
+          320,
+          320,
+          320
+        ],
+        "boxes": [
+          [
+            19.1875,
+            362.5625,
+            300.8125,
+            556.0625
+          ],
+          [
+            19.1875,
+            577.8125,
+            300.8125,
+            771.3125
+          ],
+          [
+            19.1875,
+            811.3125,
+            300.8125,
+            897.6875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scale": 1,
+        "widths": [
+          390,
+          390,
+          390
+        ],
+        "boxes": [
+          [
+            23.390625,
+            562.234375,
+            366.609375,
+            664.875
+          ],
+          [
+            23.390625,
+            675.75,
+            366.609375,
+            778.390625
+          ],
+          [
+            23.390625,
+            798.390625,
+            236.171875,
+            820
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scale": 2,
+        "widths": [
+          390,
+          390,
+          390
+        ],
+        "boxes": [
+          [
+            23.390625,
+            430.3125,
+            366.609375,
+            551.09375
+          ],
+          [
+            23.390625,
+            572.84375,
+            366.609375,
+            693.625
+          ],
+          [
+            23.390625,
+            733.625,
+            366.609375,
+            820
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "scale": 1,
+        "widths": [
+          844,
+          844,
+          844
+        ],
+        "boxes": [
+          [
+            37.96875,
+            160.34375,
+            405.96875,
+            230.984375
+          ],
+          [
+            37.96875,
+            238.171875,
+            405.96875,
+            330.5625
+          ],
+          [
+            37.96875,
+            340.953125,
+            250.75,
+            362.5625
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "scale": 2,
+        "widths": [
+          844,
+          844,
+          844
+        ],
+        "boxes": [
+          [
+            37.96875,
+            311.484375,
+            417.765625,
+            429.046875
+          ],
+          [
+            37.96875,
+            443.4375,
+            417.765625,
+            561
+          ],
+          [
+            37.96875,
+            581.796875,
+            417.765625,
+            668.171875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scale": 1,
+        "widths": [
+          1280,
+          1280,
+          1280
+        ],
+        "boxes": [
+          [
+            71.671875,
+            333.578125,
+            439.671875,
+            414.46875
+          ],
+          [
+            71.671875,
+            425.34375,
+            439.671875,
+            527.984375
+          ],
+          [
+            71.671875,
+            547.984375,
+            284.453125,
+            569.59375
+          ]
+        ],
+        "font": "18.88px",
+        "live": "polite"
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "scale": 2,
+        "widths": [
+          1280,
+          1280,
+          1280
+        ],
+        "boxes": [
+          [
+            71.671875,
+            376.609375,
+            532.46875,
+            514.671875
+          ],
+          [
+            71.671875,
+            536.421875,
+            532.46875,
+            696.234375
+          ],
+          [
+            71.671875,
+            736.234375,
+            497.4375,
+            779.421875
+          ]
+        ],
+        "font": "37.76px",
+        "live": "polite"
+      }
+    ],
+    "A14": {
+      "rotation": [
+        640,
+        360,
+        360,
+        640
+      ],
+      "publication": 1,
+      "emulatedHiddenMs": 10000,
+      "commonBefore": 0,
+      "after": 0
+    },
+    "A15": {
+      "captures": [
+        "?capture",
+        "?t=12"
+      ],
+      "disabled": "not run; set QA_DISABLED_URL to a separately built disabled-feature app"
+    },
+    "A16": [
+      "texture+poster",
+      "shader",
+      "renderer"
+    ],
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 299782,
+      "notePreserved": true
+    }
+  },
+  "failures": {
+    "A01": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at cases.A01 (file:///tmp/belt-impl/scripts/intro-browser-qa.mjs:93:10)\n    at async file:///tmp/belt-impl/scripts/intro-browser-qa.mjs:534:20",
+    "A08": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n3 !== 2\n\n    at cases.A08 (file:///tmp/belt-impl/scripts/intro-browser-qa.mjs:328:16)\n    at async file:///tmp/belt-impl/scripts/intro-browser-qa.mjs:534:20",
+    "A18": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at cases.A18 (file:///tmp/belt-impl/scripts/intro-browser-qa.mjs:522:10)\n    at async file:///tmp/belt-impl/scripts/intro-browser-qa.mjs:534:20"
+  },
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

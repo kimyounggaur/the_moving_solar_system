@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { KuiperScreen, type KuiperFlightJournal } from './KuiperScreen';
 import { ExplorationScreen } from './ExplorationScreen';
+import { beltViewOf } from './asteroid-belt-routing';
+import { BeltEntry } from './BeltEntry';
 
 export interface MountExplorationOptions {
   onBack: () => void;
@@ -13,11 +15,12 @@ export interface MountExplorationOptions {
   onFirstViewError?: (error: unknown) => void;
   onKuiperFlightTarget?: () => void;
   kuiperFlight?: KuiperFlightJournal;
+  onBeltArchive?: (bodyId:'vesta')=>void;
 }
 
 /** Mount only while the original application's scene is suspended. The caller
  * owns the host and uses the returned cleanup before resuming its own scene. */
-export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onFirstViewError, canKuiperObserve=true, onKuiperFlightTarget, kuiperFlight }: MountExplorationOptions) {
+export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onFirstViewError, canKuiperObserve=true, onKuiperFlightTarget, kuiperFlight, onBeltArchive }: MountExplorationOptions) {
   let disposed = false;
   let awaitingFirstView = true;
   const root = createRoot(container, onFirstViewError ? {
@@ -41,7 +44,8 @@ export function mountExploration(container: HTMLElement, { onBack, initialTarget
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = typeof WebGL2RenderingContext !== 'undefined';
   container.classList.add('exploration-mount');
-  root.render(initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
+  const beltView=beltViewOf(initialActivityId);
+  root.render(beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
   return () => {
     if(disposed)return;
     disposed=true;
