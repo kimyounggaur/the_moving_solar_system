@@ -4,6 +4,7 @@ import { defineConfig, normalizePath } from 'vite';
 const entryPaths = {
   'virtual:exploration-entry-url': './src/exploration/mount.tsx',
   'virtual:asteroid-belt-entry-url': './src/exploration/AsteroidBeltScreen.tsx',
+  'virtual:jupiter-system-entry-url': './src/exploration/JupiterSystemScreen.tsx',
   'virtual:mars-surface-entry-url': './src/exploration/mars-surface/SurfaceScreen.tsx',
   'virtual:rulebook-entry-url': './src/rulebook/dialog.ts',
 };

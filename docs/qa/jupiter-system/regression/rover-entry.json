@@ -1,0 +1,51 @@
+{
+  "url": "http://127.0.0.1:4196/",
+  "browser": "143.0.7499.0",
+  "renderer": "SwiftShader software emulation",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 820,
+      "requests": [
+        "/remaster/mars-2020-perseverance/web.glb",
+        "/remaster/mars-2020-perseverance/web.glb",
+        "/remaster/mars-2020-perseverance/web.glb"
+      ],
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "name": "classroom",
+      "width": 1920,
+      "height": 1080,
+      "requests": [
+        "/remaster/mars-2020-perseverance/web.glb"
+      ],
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "requests": [
+        "/remaster/mars-2020-perseverance/mobile.glb"
+      ],
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "name": "mobile-landscape",
+      "width": 844,
+      "height": 390,
+      "requests": [
+        "/remaster/mars-2020-perseverance/mobile.glb"
+      ],
+      "errors": [],
+      "status": "pass"
+    }
+  ],
+  "disabled": "not run",
+  "errors": []
+}

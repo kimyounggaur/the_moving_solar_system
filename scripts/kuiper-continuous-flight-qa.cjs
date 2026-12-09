@@ -38,7 +38,7 @@ const write = () => {
 async function journalRecords(page) {
   return page.evaluate(async () => {
     const db = await new Promise((res, rej) => {
-      const req = indexedDB.open("solar-exploration", 2);
+      const req = indexedDB.open("solar-exploration");
       req.onsuccess = () => res(req.result);
       req.onerror = () => rej(req.error);
     });

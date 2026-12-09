@@ -1,0 +1,59 @@
+{
+  "address": "http://127.0.0.1:4196/",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "reducedMotion": "reduce",
+  "captures": [
+    {
+      "name": "resonance",
+      "description": "정확한 박자 · 열 번의 만남과 최소 벌어짐",
+      "state": {
+        "meetings": 10,
+        "spread": 0,
+        "tight": 60
+      },
+      "asset": "public/rulebook/jupiter-system-resonance.webp"
+    },
+    {
+      "name": "light",
+      "description": "다섯 달 뒤 · 예보보다 14분 35초 늦게 관측",
+      "state": {
+        "day": 150,
+        "delaySeconds": 875
+      },
+      "asset": "public/rulebook/jupiter-system-light.webp"
+    },
+    {
+      "name": "winds",
+      "description": "적도와 중위도의 구름 표시 한 바퀴 측정",
+      "state": {
+        "seconds": 35741,
+        "leadSeconds": 310.629
+      },
+      "asset": "public/rulebook/jupiter-system-winds.webp"
+    },
+    {
+      "name": "shape",
+      "description": "실제 하루 길이 · 견줄 원과 두 지름",
+      "state": {
+        "hours": 9.925,
+        "eqKm": 142984,
+        "polarKm": 133708
+      },
+      "asset": "public/rulebook/jupiter-system-shape.webp"
+    },
+    {
+      "name": "ring",
+      "description": "170° · 먼지 밝기 131",
+      "state": {
+        "phaseDeg": 170,
+        "dust": 130.91,
+        "ice": 0.0006
+      },
+      "asset": "public/rulebook/jupiter-system-ring.webp"
+    }
+  ],
+  "errors": []
+}

@@ -37,7 +37,7 @@ const near=(a,b,tol=.0001,msg='numeric mismatch')=>assert.ok(Math.abs(a-b)<=tol+
 async function focusIs(loc){await eventually(()=>loc.evaluate(el=>document.activeElement===el),'Focus did not return to entry control');}
 async function rows(p,store='observations'){
   return p.evaluate(store=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open('solar-exploration',2);
+    const request=indexedDB.open('solar-exploration');
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains(store)){db.close();resolve([]);return;}
       const read=db.transaction(store,'readonly').objectStore(store).getAll();

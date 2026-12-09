@@ -16,6 +16,7 @@ export type JupiterMagneticPanelProps = {
   onExit: () => void;
   onOpenJournal?: (comparisonId: string, phase?: JupiterPhase, view?: View) => void;
   onOpenRulebook?: (trigger: HTMLButtonElement) => void;
+  onOpenJovian?: (trigger: HTMLButtonElement) => void;
   journalOpen?: boolean;
   returnLabel?: string;
   resumePhase?: { phase: JupiterPhase; key: number };
@@ -86,7 +87,7 @@ function TextScene({ view, phase, angle, axes, marks }: { view: View; phase: Jup
   </div>;
 }
 
-export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetry, records, reducedMotion, forceFallback, initialComparisonId, onOpenJournal, onOpenRulebook, journalOpen = false, returnLabel = '탐사 장비로 돌아가기', resumePhase }: JupiterMagneticPanelProps) {
+export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetry, records, reducedMotion, forceFallback, initialComparisonId, onOpenJournal, onOpenRulebook, onOpenJovian, journalOpen = false, returnLabel = '탐사 장비로 돌아가기', resumePhase }: JupiterMagneticPanelProps) {
   const [initial] = useState(() => initialState(records, initialComparisonId));
   const [comparisonId, setComparisonId] = useState(initial.id);
   const [view, setView] = useState<View>(initial.view);
@@ -427,6 +428,7 @@ export function JupiterMagneticPanel({ onExit, onJournal, onSave, onLink, onRetr
             <button data-testid="jupiter-axes" type="button" aria-pressed={showAxes} onClick={() => setShowAxes(old => !old)}>자전축·자기축 보기 · {showAxes ? '켜짐' : '꺼짐'}</button>
             {showAxes && <div className="jm-guide jm-axes"><span><i className="jm-axis-spin"/>자전축 · 흰 점선</span><span><i className="jm-axis-mag"/>자기축 · 청록 실선</span><p>약 10° · 근접 모형</p></div>}
             <button className={angle === 180 ? 'jm-primary' : undefined} data-testid="jupiter-uv" type="button" onClick={openUv}>북극 자외선 보기</button>
+            {onOpenJovian&&<button type="button" data-testid="jupiter-rotation-open-jovian" onClick={event=>onOpenJovian(event.currentTarget)}>구름으로 잰 하루 보기</button>}
             <details className="jm-info"><summary>자기장 과학 자료</summary>{JUPITER_SOURCE_IDS.filter(id => id !== JUPITER_HUBBLE_SOURCE_ID).map(id => {
               const source = SOURCES[id]; return source && <div className="jm-source-info" key={id}><strong>{source.title}</strong><p>{source.description}</p><a href={source.url} target="_blank" rel="noreferrer">원자료 열기 ↗</a></div>;
             })}</details>

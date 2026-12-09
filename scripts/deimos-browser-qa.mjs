@@ -86,7 +86,7 @@ async function queryGuide(p,query,expectedChapter,expectedHeading=null){
 }
 async function rows(p){
   return p.evaluate(()=>new Promise((resolve,reject)=>{
-    const q=indexedDB.open('solar-exploration',2);q.onerror=()=>reject(q.error);q.onsuccess=()=>{
+    const q=indexedDB.open('solar-exploration');q.onerror=()=>reject(q.error);q.onsuccess=()=>{
       const db=q.result;if(!db.objectStoreNames.contains('observations')){db.close();resolve([]);return;}
       const read=db.transaction('observations','readonly').objectStore('observations').getAll();
       read.onsuccess=()=>{db.close();resolve(read.result.map(({id,bodyId,featureId,measurement,photo})=>({id,bodyId,featureId,scenario:measurement?.scenario,measurement,photoBytes:photo?.size??0})));};

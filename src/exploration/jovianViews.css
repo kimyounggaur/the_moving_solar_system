@@ -1,0 +1,27 @@
+.jovian-course-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; align-items: start; }
+.jovian-course-grid > * { min-width: 0; }
+.jovian-view-figure { margin: 0; }
+.jovian-light-grid { grid-template-areas: "orbit" "settings" "eclipse" "measure"; }
+.jovian-course-orbit { grid-area: orbit; }
+.jovian-course-settings { grid-area: settings; }
+.jovian-course-eclipse { grid-area: eclipse; }
+.jovian-course-measure { grid-area: measure; }
+.jovian-ring-grid { grid-template-areas: "orbit" "settings" "comparison" "record"; }
+.jovian-course-comparison { grid-area: comparison; }
+.jovian-course-record { grid-area: record; }
+.jovian-figure-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; align-items: start; }
+.jovian-figure-pair figure { text-align:center; min-width:0; }
+.jovian-figure-pair figcaption { font-size: 12px; }
+.jovian-wind-disk { width:100%; max-width:280px; margin:0 auto; aspect-ratio:1; display:block; background:#0b1421; border-radius:8px; }
+.jovian-measure-readouts { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.jovian-scale-bars { display:grid; gap:10px; }
+.jovian-scale-bars .jovian-bar-track { height:10px; }
+.jovian-log-ticks { position:relative; height:19px; margin:0 1em; font-size:10px; color:#bac7d8; font-variant-numeric:tabular-nums; }
+.jovian-log-ticks > span { position:absolute; transform:translateX(-50%); }
+.jovian-shape-transition { transition: rx .25s, ry .25s, r .25s; }
+.jovian-shape-rounded { color:#f9db96; }
+@media (min-width:600px) {
+  .jovian-course-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .jovian-light-grid { grid-template-areas:"orbit settings" "eclipse measure"; }
+  .jovian-ring-grid { grid-template-areas:"orbit settings" "comparison record"; }
+}

@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt'];
+const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -111,7 +111,7 @@ async function readState(page) {
 async function rows(page) {
   // Read only the records in this test context; the app UI creates them.
   return page.evaluate(()=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open('solar-exploration',2);
+    const request=indexedDB.open('solar-exploration');
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{
       const db=request.result;
@@ -196,7 +196,7 @@ async function chapters(page) {
       assert.ok(figureCount>=3,'Not enough explanatory illustrations in '+ids[n]);
       await screenshot(page,'chapter-'+ids[n]);
     }
-    if(ids[n]==='missions')assert.equal(title,'열일곱 관측 미션 완성하기');
+    if(ids[n]==='missions')assert.equal(title,'스물두 관측 미션 완성하기');
     if(title.includes('목성')||n===0)await screenshot(page,'chapter-'+n);
     chapterList.push({id:ids[n],title,sections:sectionCount,figures:figureCount});
   }
@@ -320,6 +320,11 @@ async function integratedSearch(page) {
     ['라그랑주점','asteroid-belt','목성의 트로이 소행성'],
     ['DART','asteroid-belt','소행성의 길 바꾸기'],
     ['아포피스','asteroid-belt','소행성의 길 바꾸기'],
+    ['목성계','jupiter-system','세 위성의 박자'],
+    ['뢰머','jupiter-system','빛이 오는 시간'],
+    ['편평도','jupiter-system','납작한 목성'],
+    ['목성의 고리','jupiter-system','숨은 고리 찾기'],
+    ['미션 20','missions','미션 18~22 · 목성계'],
   ];
   const verified=[];
   for(const [query,chapter,section,top] of cases){
@@ -349,6 +354,8 @@ async function integratedSearch(page) {
     '달의 모양은 왜 날마다 달라질까?','화성의 극관은 왜 커졌다 작아질까?',
     '소행성대는 정말 빽빽할까?','소행성대의 빈 줄은 왜 생겼을까?','운석의 고향은 어디일까?',
     '트로이 소행성은 왜 목성과 부딪히지 않을까?','소행성의 길을 사람이 바꿀 수 있을까?',
+    '세 위성은 왜 한 줄로 서지 않을까?','이오는 왜 예보보다 늦게 나타날까?','목성의 하루는 몇 시간일까?',
+    '목성은 왜 납작할까?','목성의 고리는 왜 숨어 있을까?',
   ];
   const missionTitle=await by(page,'rulebook-chapter-missions').locator('.rb-chapter-name').textContent();
   for(const query of missionTitles){
@@ -703,8 +710,8 @@ async function recentLessonEntries(page) {
   await journal.getByRole('button',{name:'관측 미션',exact:true}).click();
   await visible(by(page,'mission-arrokoth-shape'));
   const missions=await journal.locator('button[data-testid^="mission-"]').evaluateAll(buttons=>buttons.map(button=>button.dataset.testid));
-  assert.equal(missions.length,17,'Mission count must match rulebook');
-  for(const id of ['mission-moon-phases','mission-mars-seasons','mission-arrokoth-shape','mission-belt-crossing','mission-kirkwood-gap','mission-vesta-meteorite','mission-jupiter-trojans','mission-dimorphos-deflection'])assert.ok(missions.includes(id),'Missing live '+id);
+  assert.equal(missions.length,22,'Mission count must match rulebook');
+  for(const id of ['mission-moon-phases','mission-mars-seasons','mission-arrokoth-shape','mission-belt-crossing','mission-kirkwood-gap','mission-vesta-meteorite','mission-jupiter-trojans','mission-dimorphos-deflection','mission-laplace-resonance','mission-light-travel-time','mission-jupiter-cloud-day','mission-jupiter-oblate','mission-jupiter-ring-glow'])assert.ok(missions.includes(id),'Missing live '+id);
   return {lessons:results,missions:missions.length,missionIds:missions};
 }
 

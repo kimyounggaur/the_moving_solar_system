@@ -4,6 +4,8 @@ import { KuiperScreen, type KuiperFlightJournal } from './KuiperScreen';
 import { ExplorationScreen } from './ExplorationScreen';
 import { beltViewOf } from './asteroid-belt-routing';
 import { BeltEntry } from './BeltEntry';
+import { JupiterSystemEntry } from './JupiterSystemEntry';
+import { jovianViewOf } from './jupiter-system-routing';
 
 export interface MountExplorationOptions {
   onBack: () => void;
@@ -45,7 +47,8 @@ export function mountExploration(container: HTMLElement, { onBack, initialTarget
   const gl = typeof WebGL2RenderingContext !== 'undefined';
   container.classList.add('exploration-mount');
   const beltView=beltViewOf(initialActivityId);
-  root.render(beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
+  const jovianView=jovianViewOf(initialActivityId);
+  root.render(jovianView ? <JupiterSystemEntry onBack={onBack} initialView={jovianView}/> : beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
   return () => {
     if(disposed)return;
     disposed=true;

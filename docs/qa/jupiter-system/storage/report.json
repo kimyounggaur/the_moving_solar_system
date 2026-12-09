@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-09T06:48:30.410Z",
+  "browser": "143.0.7499.0",
+  "origin": "http://127.0.0.1:4210",
+  "passed": true,
+  "result": {
+    "count": 106,
+    "oldPreserved": true,
+    "oldNoteSaved": true,
+    "storedOldVersion": "2026-12-08.v6",
+    "oldSnapshotPreserved": true,
+    "newVersion": "2026-12-09.v7",
+    "marsVersion": "2026-12-09.mars-surface-v1",
+    "missionValid": true,
+    "firstSaved": true,
+    "secondSaved": false,
+    "pendingRecord": true,
+    "pendingConclusion": false,
+    "blockedDespiteRestore": true,
+    "recoveredRecord": true,
+    "recoveredConclusion": true,
+    "pendingCleared": true,
+    "durable": {
+      "stores": [
+        "conclusions",
+        "observations",
+        "surfaceDrafts",
+        "surfaceRuns"
+      ],
+      "version": 3,
+      "measurement": {
+        "version": 1,
+        "lesson": "light",
+        "modelVersion": "jovian-moons-v1",
+        "day": 150,
+        "distanceAU": 5.9571,
+        "lightSeconds": 2972.6,
+        "delaySeconds": 874.9,
+        "eclipses": 84
+      },
+      "catalogVersion": "2026-12-09.v7",
+      "sourceIds": [
+        "nssdc-jupiter",
+        "nssdc-jovian-satellites",
+        "imcce-jovian-phenomena",
+        "roemer-light-speed"
+      ],
+      "conclusion": {
+        "id": "light-travel-time",
+        "answer": 1,
+        "explanation": "거리 증가에 따른 시간 지연",
+        "recordIds": [
+          "jovian-near",
+          "jovian-far"
+        ],
+        "completed": true,
+        "updatedAt": "2026-12-09T02:00:00Z"
+      }
+    }
+  }
+}

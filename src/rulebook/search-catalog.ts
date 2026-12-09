@@ -34,6 +34,11 @@ const destinations = {
   beltWorlds: ['asteroid-belt','세레스와 베스타, 운석의 고향'],
   beltTrojans: ['asteroid-belt','목성의 트로이 소행성'],
   beltDeflect: ['asteroid-belt','소행성의 길 바꾸기'],
+  jovian: ['jupiter-system','세 위성의 박자'],
+  jovianLight: ['jupiter-system','빛이 오는 시간'],
+  jovianWinds: ['jupiter-system','목성의 하루 재기'],
+  jovianShape: ['jupiter-system','납작한 목성'],
+  jovianRing: ['jupiter-system','숨은 고리 찾기'],
   navigation: ['kuiper-navigation', '해왕성 너머 카이퍼 벨트와 연속 항해'],
   warp: ['kuiper-navigation', '카이퍼 벨트 입구까지 워프'],
   arrokoth: ['kuiper-navigation', '아로코스에 가까이 접근하고 광학 촬영하기'],
@@ -78,6 +83,7 @@ const destinations = {
   mission3: ['missions', '미션 7~9 · 압력, 타이탄, 오로라'],
   mission4: ['missions', '미션 10~12 · 아로코스, 달, 화성'],
   mission5: ['missions','미션 13~17 · 소행성대'],
+  mission6: ['missions','미션 18~22 · 목성계'],
   classroom: ['classroom', '과학 수업에서 활용하기'],
   disabled: ['classroom', '관측 버튼이 비활성화되어 있어요'],
   trouble: ['classroom', '화면이 느리거나 자료가 열리지 않아요'],
@@ -236,6 +242,21 @@ const controls = [
   ]),
   ...group(D.beltDeflect, [
     ['belt-deflect','소행성의 길 바꾸기',['행성 방어','DART','다트','Hera','헤라','디모르포스','디디모스','아포피스','Apophis','지구 근접 소행성','정지 궤도']],
+  ]),
+  ...group(D.jovian, [
+    ['jovian-resonance','목성계 수업 보기',['목성계','세 위성의 박자 보기','갈릴레이 위성','세 위성의 박자','라플라스 공명','Laplace resonance','만나는 자리','바퀴 세기','박자 흐트러뜨리기','목성 쪽 표시','조석 고정']],
+  ]),
+  ...group(D.jovianLight, [
+    ['jovian-light','빛이 오는 시간',['빛의 속도','뢰머','Roemer','이오의 식','위성의 그림자','그림자 길잡이','충','합','칼리스토의 그림자']],
+  ]),
+  ...group(D.jovianWinds, [
+    ['jovian-winds','목성의 하루 재기',['목성의 하루','구름으로 잰 하루','구름으로 잰 하루 보기','차등 자전','차등자전','differential rotation','제트 기류','대적점 재기','적도의 띠','흐르는 띠']],
+  ]),
+  ...group(D.jovianShape, [
+    ['jovian-shape','납작한 목성',['편평도','납작한 정도','적도 지름','극 지름','원과 견주기','하루 길이']],
+  ]),
+  ...group(D.jovianRing, [
+    ['jovian-ring','숨은 고리 찾기',['목성의 고리','먼지 고리','주 고리','메티스','아드라스테아','아말테아','테베','보는 각','고리 강조','고리 보기']],
   ]),
   ...group(D.voyage, [
     ['kuiper-voyage-record','이번 비행',['직접 항해 기록','연속 항해 완료','워프 후 관측','아로코스 비행 이어하기','아로코스 관측 이어하기','항해 완료']],
@@ -397,7 +418,7 @@ const controls = [
     ['resume-observe','관측 이어하기',['새 비교 시작','레이더 비교 이어하기','광학 경로 관측 이어하기','이 묶음의 북극 지도 보기','이 묶음의 타이탄 유역 보기','새 고정 관측에서 두 압력 기록 시작']],
   ]),
   ...group(D.missions, [
-    ['mission-tab','관측 미션',['미션','미션 풀기','17개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
+    ['mission-tab','관측 미션',['미션','미션 풀기','22개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
     ['mission-pair','비교할 기록 두 개 선택',['선택 지우기','두 근거에 알맞은 해석','관측한 근거로 설명하기','두 기록 비교하기','기록 비교']],
     ['mission-submit','결론 저장',['저장한 결론','결론 저장 다시 시도','다시 비교','결론 작성 전','완료','미션 완료','conclusion']],
   ]),
@@ -418,7 +439,7 @@ const bodyDestinations: Record<string, Destination> = {
   sun: D.solar, mercury: D.select, venus: D.radar, earth: D.field, moon: D.moon,
   mars: D.mars, phobos: D.phobos, deimos: D.deimos, jupiter: D.jupiter, saturn: D.saturn, uranus: D.select,
   neptune: D.neptune, pluto: D.pluto, charon: D.pluto, comet: D.comet,
-  io: D.io, europa: D.europa, ganymede: D.select, callisto: D.select,
+  io: D.io, europa: D.europa, ganymede: D.jovian, callisto: D.jovian,
   titan: D.titan, enceladus: D.enceladus, arrokoth: D.arrokoth,
 };
 
@@ -477,7 +498,9 @@ const nativeHighlights: readonly (readonly [bodyId: string, id: string, label: s
   ['phobos','default','포보스 전체 보기',D.phobos],
   ['deimos','default','데이모스 전체 보기',D.deimos],
   ['jupiter','bands','구름띠',D.select,['암모니아 구름','cloud bands']],
-  ['jupiter','surface','밝은 면의 구름띠',D.select,['표면 관찰','대적점','Great Red Spot']],
+  ['jupiter','surface','밝은 면의 구름띠',D.select,['표면 관찰']],
+  ['jupiter','great-red-spot','대적점 보기',D.jovianWinds,['대적점','Great Red Spot']],
+  ['jupiter','ring','고리 보기',D.jovianRing,['목성의 고리','먼지 고리','Jupiter ring']],
   ['saturn','rings','고리의 층',D.saturn],
   ['saturn','ring-close','고리 입자 확대',D.saturn],
   ['saturn','tilt','기울어진 고리와 극지방',D.saturn],
@@ -577,6 +600,8 @@ const missionDestinations: Record<string, Destination> = {
   'moon-phases': D.mission4, 'mars-seasons': D.mission4,
   'belt-crossing':D.mission5,'kirkwood-gap':D.mission5,'vesta-meteorite':D.mission5,
   'jupiter-trojans':D.mission5,'dimorphos-deflection':D.mission5,
+  'laplace-resonance':D.mission6,'light-travel-time':D.mission6,'jupiter-cloud-day':D.mission6,
+  'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
 const missionAliases: Record<string, readonly string[]> = {
   'arrokoth-shape': ['아로코스 미션','두 사진 비교','미션 10'], rings: ['토성 고리 미션','미션 1'],
@@ -590,6 +615,11 @@ const missionAliases: Record<string, readonly string[]> = {
   'vesta-meteorite':['운석 미션','베스타 미션','미션 15'],
   'jupiter-trojans':['트로이 미션','미션 16'],
   'dimorphos-deflection':['길 바꾸기 미션','DART 미션','미션 17'],
+  'laplace-resonance':['세 위성 미션','박자 미션','미션 18'],
+  'light-travel-time':['빛의 시간 미션','이오의 식 미션','미션 19'],
+  'jupiter-cloud-day':['목성의 하루 미션','미션 20'],
+  'jupiter-oblate':['납작한 목성 미션','편평도 미션','미션 21'],
+  'jupiter-ring-glow':['목성 고리 미션','미션 22'],
 };
 const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission.id], [
   'mission-' + mission.id, mission.title, [...missionAliases[mission.id], mission.prompt],

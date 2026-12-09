@@ -273,3 +273,47 @@ test('a pilot near Jupiter or Saturn can match and observe their moving moons', 
     assert.ok(anchorStep && anchorStep <= 2400, id + ' must acquire a ten-second observation');
   }
 });
+
+
+// At the faster 6-second period Io is harder to intercept at 1× from
+// outside its local velocity reference. The existing user-controlled time
+// slider permits a real approach at 0.5× and restoration of 1× after arrival.
+test('a pilot can approach Io at half time and keep its 6-second orbit at normal time after observing', () => {
+  const parent = { id:'jupiter', parentId:'sun', radius:.75, center:v(), velocity:v() };
+  const satellite = { id:'io', parentId:'jupiter', radius:.0325, orbitRadius:.9125, center:v(), velocity:v() };
+  const bodies = [...staticSystem(), parent, satellite];
+  let simTime=0, speed=.5;
+  const hostRate=2*Math.PI/150, moonRate=hostRate+2*Math.PI/6;
+  // Real initial Io phase is π (on Jupiter's Sun side).
+  const sample = () => {
+    sampleOrbit(parent,null,9.75,hostRate,simTime);
+    sampleOrbit(satellite,parent,.9125,moonRate,simTime+Math.PI/moonRate);
+    parent.velocity.multiplyScalar(speed);
+    satellite.velocity.multiplyScalar(speed);
+  };
+  const f=createFlight();
+  sample(); f.spawn(bodies); f.setTarget('io');
+  f.position.copy(satellite.center).add(v(.10,.03,.40));
+  f.velocity.copy(parent.velocity);
+  assert.ok(f.position.distanceTo(satellite.center)>6*satellite.radius);
+  let acquireStep=0;
+  const offset=v();
+  for(let i=1;i<=3600;i++){
+    simTime+=STEP*speed;
+    sample();
+    f.update(STEP,bodies,acquireStep?{}:flightAxes(f,satellite));
+    assert.ok(f.position.distanceTo(satellite.center)>=satellite.radius+.013-1e-7);
+    if(!acquireStep&&f.canObserve){
+      assert.equal(f.toggleObserve(),true);
+      acquireStep=i;
+      offset.subVectors(f.position,satellite.center);
+      speed=1;
+    }
+    if(acquireStep&&i-acquireStep>=1200){
+      close(f.position.clone().sub(satellite.center).distanceTo(offset),0,1e-4);
+      assert.equal(f.anchorId,'io');
+      break;
+    }
+  }
+  assert.ok(acquireStep&&acquireStep<=2400, 'Io must acquire a ten-second observation');
+});
