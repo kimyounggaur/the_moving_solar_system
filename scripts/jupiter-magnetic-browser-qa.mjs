@@ -53,7 +53,7 @@ function approxPair(a,b,tol=.0001){assert.equal(a.length,b.length);a.forEach((x,
 
 async function rows(page,store='observations') {
   return page.evaluate(store=>new Promise((resolve,reject)=>{
-    const open=indexedDB.open('solar-exploration',2);
+    const open=indexedDB.open('solar-exploration');
     open.onerror=()=>reject(open.error);
     open.onsuccess=()=>{
       const db=open.result;
@@ -477,9 +477,9 @@ async function regression({page,requests}){
   }
   await page.getByTestId('exploration-journal-open').click();await visible(journal(page));
   await journal(page).getByRole('button',{name:'관측 미션',exact:true}).click();
-  assert.equal(await journal(page).locator('button[data-testid^="mission-"]').count(),9);
+  assert.equal(await journal(page).locator('button[data-testid^="mission-"]').count(),22);
   assert.ok(!requests.some(r=>r.includes('/hubble-io-footprint-1998.')),'Photo loaded before lesson');
-  return {cameraModes:4,legacyTools:5,missions:9,noEarlyPhoto:true};
+  return {cameraModes:4,legacyTools:5,missions:22,noEarlyPhoto:true};
 }
 const runners={
   webgl:[{},env=>functional(env,'webgl',false)],

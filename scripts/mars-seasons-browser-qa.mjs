@@ -97,7 +97,7 @@ async function focusIs(loc) {
 }
 async function rows(p, store = 'observations') {
   return p.evaluate(store=>new Promise((resolve,reject)=>{
-    const request = indexedDB.open('solar-exploration', 2);
+    const request = indexedDB.open('solar-exploration');
     request.onerror = ()=>reject(request.error);
     request.onsuccess = ()=>{
       const db = request.result;

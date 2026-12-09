@@ -44,7 +44,7 @@ const hidden = locator => locator.waitFor({ state: 'hidden', timeout: 30000 });
 const screenshot = (page, name) => page.screenshot({ path: output + '/' + name + '.png', animations: 'disabled', timeout: 30000 });
 async function rows(page) {
   return page.evaluate(() => new Promise((resolve, reject) => {
-    const open = indexedDB.open('solar-exploration', 2);
+    const open = indexedDB.open('solar-exploration');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const db = open.result;

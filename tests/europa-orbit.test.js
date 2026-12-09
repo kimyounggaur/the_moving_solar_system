@@ -27,7 +27,7 @@ test('actual minor-moon motion helper maintains the Europa map facing Jupiter at
  applyMinorMoonMotion(fixture,3);assert.equal(drv.rotation.y,angle);assert.equal(mo.rotation.y,0);
 });
 test('other unlocked moons retain their original additional spin',()=>{
- const cfg=minorMoonConfig(MOONS_MINOR.find(m=>m.id==='io'));
+ const cfg=minorMoonConfig(MOONS_MINOR.find(m=>m.id==='titan'));
  const drv=new Group(), mo=new Object3D();
  applyMinorMoonMotion({cfg,drv,mo,initialPhase:0},1.25);
  assert.equal(drv.rotation.y,mo.rotation.y);

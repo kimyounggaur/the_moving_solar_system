@@ -10,7 +10,7 @@ describe('in-game illustrated field guide', () => {
     expect(ids).toEqual(expect.arrayContaining([
       'start','flight','sun-earth','rings-comet','icy-moons','optical-tools',
       'field-tools','mars-io','jupiter-lesson','titan-lesson','journal','missions',
-      'moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt',
+      'moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
     ]));
     const sections = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections);
     expect(sections.length).toBeGreaterThanOrEqual(30);
@@ -20,9 +20,10 @@ describe('in-game illustrated field guide', () => {
     expect(MISSIONS.map(mission => mission.id)).toEqual(expect.arrayContaining([
       'arrokoth-shape', 'moon-phases', 'mars-seasons',
       'belt-crossing','kirkwood-gap','vesta-meteorite','jupiter-trojans','dimorphos-deflection',
+      'laplace-resonance','light-travel-time','jupiter-cloud-day','jupiter-oblate','jupiter-ring-glow',
     ]));
-    expect(MISSIONS).toHaveLength(17);
-    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('열일곱 관측 미션 완성하기');
+    expect(MISSIONS).toHaveLength(22);
+    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('스물두 관측 미션 완성하기');
     for (const id of ['moon-phases', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
       const chapter = RULEBOOK_CHAPTERS.find(chapter => chapter.id === id);
       expect(chapter, id).toBeDefined();
@@ -35,6 +36,14 @@ describe('in-game illustrated field guide', () => {
     const chapter=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='asteroid-belt')!;
     expect(chapter.sections).toHaveLength(5);
     expect(chapter.sections.map(section=>section.illustrations[0].src)).toEqual(['map','gaps','worlds','trojans','deflect'].map(name=>'/rulebook/asteroid-belt-'+name+'.webp'));
+  });
+  it('describes the five Jovian views with their own captured illustrations',()=>{
+    const chapter=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='jupiter-system')!;
+    expect(chapter.sections.map(section=>section.title)).toEqual(['세 위성의 박자','빛이 오는 시간','목성의 하루 재기','납작한 목성','숨은 고리 찾기']);
+    expect(chapter.sections.map(section=>section.illustrations[0].src)).toEqual(['resonance','light','winds','shape','ring'].map(name=>'/rulebook/jupiter-system-'+name+'.webp'));
+    const mission=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='missions')!.sections.find(section=>section.title==='미션 18~22 · 목성계')!;
+    expect(mission.paragraphs).toHaveLength(5);
+    expect(mission.paragraphs.map(paragraph=>paragraph[0])).toEqual(['⑱','⑲','⑳','㉑','㉒']);
   });
   it('uses described local illustrations for deployment', () => {
     const figures = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections.flatMap(section => section.illustrations));

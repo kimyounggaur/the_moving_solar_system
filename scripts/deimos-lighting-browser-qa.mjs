@@ -44,7 +44,7 @@ async function markerCenter(p){
 }
 async function stored(p){
   return p.evaluate(()=>new Promise((resolve,reject)=>{
-    const request=indexedDB.open('solar-exploration',2);
+    const request=indexedDB.open('solar-exploration');
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>{
       const db=request.result,query=db.transaction('observations').objectStore('observations').getAll();

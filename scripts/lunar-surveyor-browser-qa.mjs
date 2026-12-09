@@ -94,7 +94,7 @@ async function rows(p){
   return p.evaluate(async()=>{
     if(!(await indexedDB.databases()).some(x=>x.name==='solar-exploration'))return [];
     return new Promise((resolve,reject)=>{
-      const open=indexedDB.open('solar-exploration',2);
+      const open=indexedDB.open('solar-exploration');
       open.onerror=()=>reject(open.error);
       open.onsuccess=()=>{
         const db=open.result;if(!db.objectStoreNames.contains('observations')){db.close();return resolve([]);}

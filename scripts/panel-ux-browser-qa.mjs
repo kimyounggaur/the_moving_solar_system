@@ -33,7 +33,7 @@ const attr = (loc, key, value) => waitValue(() => loc.getAttribute(key, {timeout
 async function previousRows(page, store='observations') {
   // Read-only access to this case's private test database. App UI performs all writes.
   return page.evaluate(store => new Promise((resolve,reject) => {
-    const request = indexedDB.open('solar-exploration', 2);
+    const request = indexedDB.open('solar-exploration');
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const database = request.result;
@@ -340,8 +340,8 @@ async function oldProfile(page) {
   assert.equal(after.id,record.id);assert.equal(after.bodyId,'moon');assert.equal(after.instrument,'optical');
   await by(page,'journal-back').click();
   await journal(page).getByRole('button',{name:'관측 미션',exact:true}).click();
-  assert.equal(await journal(page).locator('button[data-testid^="mission-"]').count(),9);
-  return {previousRecordPersisted:true,oldPhotoRecord:true,oldNoteRestored:true,missions:17};
+  assert.equal(await journal(page).locator('button[data-testid^="mission-"]').count(),22);
+  return {previousRecordPersisted:true,oldPhotoRecord:true,oldNoteRestored:true,missions:22};
 }
 const tests={native,layouts:railSizes,routes,'one-record':oneRecord,race:races,equipment:freeEquipment,'native-bridge':nativeBridge,...(process.env.QA_LEGACY_URL?{upgrade:oldProfile}:{})};
 const sections=(process.env.QA_SECTIONS||Object.keys(tests).join(',')).split(',');

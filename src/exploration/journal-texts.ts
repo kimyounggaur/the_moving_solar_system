@@ -1,5 +1,6 @@
 import type { EvidenceKind, InstrumentId, Mission } from './types';
 import { BELT_MISSION_COPY } from './asteroid-belt-texts';
+import { JOVIAN_MISSION_COPY } from './jupiter-system-texts';
 
 export const MISSION_COPY = [
   {id:'arrokoth-shape',title:'점 하나의 정체',prompt:'두 덩이가 좁은 목으로 이어져 있다는 근거는 어느 사진에 있나요?',options:['끝에서 찍은 사진. 하나로 겹쳐 보이는 윤곽이 근거예요.','옆에서 찍은 사진. 두 불룩한 부분 사이가 잘록하게 이어져 있어요.','두 덩이가 완전히 떨어져 있어요.'],answer:1},
@@ -57,6 +58,7 @@ export const MISSION_COPY = [
     options: ['화성이 태양에서 멀어져 햇빛이 약해질 때 북극관이 커졌다.', '북반구가 태양 반대쪽으로 기울 때 이산화탄소가 얼어 북극관이 커졌다.', '여름에 녹은 극관의 물이 겨울에 다시 얼어 북극관이 커졌다.'],
     answer: 1 },
   ...BELT_MISSION_COPY,
+  ...JOVIAN_MISSION_COPY,
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {

@@ -50,7 +50,7 @@ const enabled=loc=>eventually(()=>loc.isEnabled(),'Control must be enabled: '+lo
 const textIncludes=(loc,value)=>eventually(async()=>(await loc.textContent())?.includes(value),'Missing text '+value);
 async function rows(page, store='observations') {
   return page.evaluate(store=>new Promise((resolve,reject)=>{
-    const open=indexedDB.open('solar-exploration',2);
+    const open=indexedDB.open('solar-exploration');
     open.onerror=()=>reject(open.error);
     open.onsuccess=()=>{
       const db=open.result;

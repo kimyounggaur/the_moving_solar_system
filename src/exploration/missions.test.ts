@@ -12,6 +12,8 @@ import { JOURNAL_LABELS as T } from './journal-texts';
 import { buildMoonPhasesMeasurement, measureMoonPhases } from './moonPhases';
 import { buildMarsSeasonsMeasurement, measureMarsSeasons } from './marsSeasons';
 import { beltObservation, buildBeltCrossing, buildBeltGaps, buildBeltSpectra, buildBeltTrojans, buildBeltDeflect, type AsteroidBeltMeasurement } from './asteroidBelt';
+import { buildJovianResonance, buildJovianLight, buildJovianWinds, buildJovianShape, buildJovianRing, jovianObservation, type JupiterSystemMeasurement } from './jupiterSystem';
+import { JOVIAN_JOURNAL } from './jupiter-system-texts';
 import { BELT_JOURNAL } from './asteroid-belt-texts';
 import type { EarthLessonWorld, InstrumentId, MissionId, Observation, PressureLevel, Settings, Vec3, WorldSample } from './types';
 
@@ -79,6 +81,11 @@ function beltRecord(data:AsteroidBeltMeasurement|null,id:string):Observation {
   if(!record)throw new Error('Invalid belt fixture: '+id);
   return record;
 }
+function jovianRecord(data:JupiterSystemMeasurement|null,id:string):Observation {
+  const record=data&&jovianObservation(data,id,'2026-12-09T00:00:00Z');
+  if(!record)throw new Error('Invalid Jovian fixture: '+id);
+  return record;
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
   'arrokoth-shape':[arrokothObservation('end'),arrokothObservation('side')],
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
@@ -97,6 +104,11 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'vesta-meteorite':[beltRecord(buildBeltSpectra('hed'),'spec1'),beltRecord(buildBeltSpectra('vesta'),'spec2')],
   'jupiter-trojans':[beltRecord(buildBeltTrojans('fixed',0),'trojan1'),beltRecord(buildBeltTrojans('fixed',5.93),'trojan2')],
   'dimorphos-deflection':[beltRecord(buildBeltDeflect(false,1),'deflect1'),beltRecord(buildBeltDeflect(true,1),'deflect2')],
+  'laplace-resonance':[jovianRecord(buildJovianResonance('locked'),'jovian-a1'),jovianRecord(buildJovianResonance('disturbed'),'jovian-a2')],
+  'light-travel-time':[jovianRecord(buildJovianLight(0),'jovian-b1'),jovianRecord(buildJovianLight(150),'jovian-b2')],
+  'jupiter-cloud-day':[jovianRecord(buildJovianWinds('equator'),'jovian-c1'),jovianRecord(buildJovianWinds('midlat'),'jovian-c2')],
+  'jupiter-oblate':[jovianRecord(buildJovianShape(9.925),'jovian-d1'),jovianRecord(buildJovianShape(50),'jovian-d2')],
+  'jupiter-ring-glow':[jovianRecord(buildJovianRing(10),'jovian-e1'),jovianRecord(buildJovianRing(170),'jovian-e2')],
 };
 
 describe('evidence before interpretation',()=>{
@@ -115,6 +127,13 @@ describe('evidence before interpretation',()=>{
     expect(validateMission('belt-crossing',[a,b],0).reason).toBe(BELT_JOURNAL.review['belt-crossing'][0]);
     expect(validateMission('belt-crossing',[a,b],1).reason).toContain(BELT_JOURNAL.explain['belt-crossing']);
     expect(missionEvidence('kirkwood-gap',[pairs['kirkwood-gap'][0],beltRecord(buildBeltGaps(2.51),'gap3')]).reason).toBe(BELT_JOURNAL.gapsNotSpread);
+  });
+  it('shares Jovian evidence and interpretation with the regional journal',()=>{
+    const [a,b]=pairs['laplace-resonance'];
+    expect(missionEvidence('laplace-resonance',[a,b]).ok).toBe(true);
+    expect(validateMission('laplace-resonance',[a,b],0).reason).toBe(JOVIAN_JOURNAL.review['laplace-resonance'][0]);
+    expect(validateMission('laplace-resonance',[a,b],1).reason).toContain(JOVIAN_JOURNAL.explain['laplace-resonance']);
+    expect(missionEvidence('light-travel-time',[pairs['light-travel-time'][0],jovianRecord(buildJovianLight(119),'jovian-b3')]).reason).toBe(JOVIAN_JOURNAL.lightNeedFar);
   });
   it('requires actual ring pictures and a separately attached composition source',()=>{
     const [a,b]=pairs.rings;

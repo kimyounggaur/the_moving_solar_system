@@ -38,6 +38,8 @@ import { createSceneAudio } from './scene-audio.js';
 import { createAudioEvents } from './audio-events.js';
 import { createAudioUI } from './audio-ui.js';
 import { createNeptuneRings } from './neptune-rings.js';
+import { createJupiterSystemFlight } from './jupiter-system-flight.js';
+import { JOVIAN_LESSON_VIEWS, JOVIAN_LESSON_LABELS } from './exploration/jupiter-system-routing.ts';
 import { createAxisFrame } from './axis-frame.js';
 import { createMarsFrost } from './mars-frost.js';
 import { capEdgeDeg, lsFromGeometry } from './mars.js';
@@ -1272,6 +1274,21 @@ async function loadEnceladusMaps({ retry = false } = {}) {
 const neptuneRings = createNeptuneRings({ radius: nodes.neptune.cfg.R * K,
   holder: nodes.neptune.holder, body: nodes.neptune.body, tilt: TILTS.neptune });
 const neptuneRingNode = { cfg: nodes.neptune.cfg, body: neptuneRings.frame };
+const jupiterSystemFlight = createJupiterSystemFlight({
+  jupiter: nodes.jupiter,
+  moons: minorMoons.filter(moon => moon.cfg.of === 'jupiter')
+    .map(moon => ({ id: moon.cfg.id, mesh: moon.mo, radius: moon.cfg.R * K, mapYaw: moon.cfg.mapYaw ?? 0 })),
+  radius: nodes.jupiter.cfg.R * K,
+  invalidate: invalidateScene,
+  features: { shadows: true, bandFlow: true, ring: true },
+});
+const jovianToggles = { circle: false, marks: false, guides: false, ringEmphasis: false };
+const JOVIAN_TOGGLE = {
+  circle: ['원과 견주기', on => jupiterSystemFlight.setCompareCircle(on)],
+  marks: ['목성 쪽 표시', on => jupiterSystemFlight.setFacingMarks(on)],
+  guides: ['그림자 길잡이', on => jupiterSystemFlight.setShadowGuides(on)],
+  ringEmphasis: ['고리 강조', on => jupiterSystemFlight.setRingEmphasis(on)],
+};
 const marsAxis = createAxisFrame({ holder: nodes.mars.holder, body: nodes.mars.body,
   tiltDeg: TILTS.mars, name: 'mars-axis' });
 nodes.mars.equator = marsAxis.frame;
@@ -1362,9 +1379,15 @@ function updatePlutoVisuals(view) {
 
 /* ================= 纹理质量 ================= */
 let quality = 'high';
+function updateJovianBandQuality() {
+  jupiterSystemFlight.setBandFlow(quality !== 'standard' && !windMotionQuery.matches);
+}
+updateJovianBandQuality();
+windMotionQuery.addEventListener('change', updateJovianBandQuality);
 let surfaceRequest = 0;
 function setSurfaceQuality(value) {
   quality = value;
+  updateJovianBandQuality();
   solarActivity.setOptions({ quality });
   const control = document.getElementById('qSel');
   if (control) control.value = quality;
@@ -2062,6 +2085,7 @@ function camOffset(dirKey, d, p, up = new THREE.Vector3(0, 1, 0)) {
     case 'polar': return up.multiplyScalar(d * 0.95).add(side.multiplyScalar(d * 0.3)).add(toSun.multiplyScalar(d * 0.1));
     case 'limb': return side.multiplyScalar(d * 0.95).add(up.multiplyScalar(d * 0.10)).add(toSun.multiplyScalar(d * 0.15));
     case 'nightside': return toSun.multiplyScalar(-d * 0.85).add(side.multiplyScalar(d * 0.4)).add(up.multiplyScalar(d * 0.25));
+    case 'south-lit': return toSun.multiplyScalar(d * 0.84).add(up.multiplyScalar(-d * 0.36)).add(side.multiplyScalar(d * 0.2));
     case 'detail': return toSun.multiplyScalar(d * 0.55).add(side.multiplyScalar(d * 0.7)).add(up.multiplyScalar(d * 0.35));
     default: return toSun.multiplyScalar(d * 0.62).add(side.multiplyScalar(d * 0.66)).add(up.multiplyScalar(d * 0.34));
   }
@@ -2145,6 +2169,28 @@ function refitObservationViews() {
 function updateNeptuneVisuals(view) {
   const visible = !currentId || currentId === 'neptune' || isFlightView() || windState.overviewActive;
   neptuneRings.update(view, innerHeight, { visible: visible && isInView(nodes.neptune.body) });
+}
+function updateJupiterSystem(view) {
+  jupiterSystemFlight.update({ camera: view, spinSeconds: simSpin, quiet: Boolean(europaObservation?.active) });
+  const line = document.getElementById('jupiter-system-status');
+  if (!line) return;
+  const { active, casting, eclipsed } = jupiterSystemFlight.status();
+  const key = active && jovianToggles.guides ? casting.join() + '|' + eclipsed.join() : 'off';
+  if (line.dataset.statusKey === key) return;
+  line.dataset.statusKey = key;
+  const names = ids => ids.map(id => nodes[id].cfg.cn).join(', ') || '없음';
+  line.textContent = key === 'off' ? '' : `구름 위에 그림자를 드리운 위성 · ${names(casting)} / 목성의 그림자 속 · ${names(eclipsed)}`;
+}
+function toggleJovian(button) {
+  const key = button.dataset.jovianToggle;
+  const [label, apply] = JOVIAN_TOGGLE[key];
+  jovianToggles[key] = !jovianToggles[key];
+  apply(jovianToggles[key]);
+  button.setAttribute('aria-pressed', String(jovianToggles[key]));
+  button.textContent = `${label} · ${jovianToggles[key] ? '켜짐' : '꺼짐'}`;
+  invalidateScene();
+  switchCue();
+  if (captureMode) window.__render();
 }
 function updateSaturnVisuals(view) {
   if (!saturnDetail) return;
@@ -2872,6 +2918,9 @@ function syncUI(cfg) {
   beltEntry.hidden = !explorationEnabled || captureMode || !['mars','jupiter'].includes(cfg?.id);
   beltEntry.textContent = cfg?.id === 'jupiter' ? '트로이 소행성 보기' : '소행성대 보기';
   beltEntry.onclick = () => void openExploration({bodyId:cfg?.id,activityId:cfg?.id === 'jupiter' ? 'belt-trojans' : 'belt-map'},beltEntry);
+  const jovianEntry = document.getElementById('jovian-open');
+  jovianEntry.hidden = !explorationEnabled || captureMode || !['jupiter','io','europa','ganymede','callisto'].includes(cfg?.id);
+  jovianEntry.onclick = () => void openExploration({bodyId:'jupiter',activityId:'jovian-resonance'},jovianEntry);
   extra.hidden = !cfg || cfg.id === 'arrokoth';
   moonDisclosures.get(currentId)?.();
   for (const button of planetList.querySelectorAll('button[data-id]')) {
@@ -3099,6 +3148,33 @@ function renderDetailsPanel(cfg) {
       button.type = 'button'; button.className = 'chip'; button.dataset.activity = activity.id;
       button.textContent = activity.label;
       button.onclick = () => void openExploration({bodyId:'mars',activityId:activity.id},button);
+      lessons.append(button);
+    }
+    panelBody.append(lessons);
+  }
+  if (cfg.id === 'jupiter') {
+    const section = document.createElement('section');
+    section.id = 'jupiter-system-info';
+    section.innerHTML = `<p>목성은 빨리 돌아 위아래가 6.5% 눌려 있습니다. 네 위성은 늘 같은 면을 목성으로 향합니다.</p>
+      ${Object.entries(JOVIAN_TOGGLE).map(([key, [label]]) => `<button type="button" class="chip" data-jovian-toggle="${key}" aria-pressed="${jovianToggles[key]}">${label} · ${jovianToggles[key] ? '켜짐' : '꺼짐'}</button>`).join('')}
+      <p class="kv" id="jupiter-system-status"></p>
+      <p class="kv">위성의 크기와 궤도, 도는 시간은 화면용으로 조정했습니다. 안쪽 세 위성의 박자(1 : 2 : 4)는 실제 비율에 가깝습니다.</p>
+      <p class="kv">그림자와 식은 실제보다 자주 일어납니다. 고리는 이오 궤도 안쪽으로 줄여 그렸고, 해 쪽을 바라볼 때 희미한 고리가 밝아집니다. 적도의 띠는 차이를 열 배 키워 흘립니다.</p>`;
+    panelBody.append(section);
+    for (const button of section.querySelectorAll('[data-jovian-toggle]')) button.onclick = event => toggleJovian(event.currentTarget);
+    updateJupiterSystem(activeCamera());
+  }
+  if (cfg.id === 'jupiter' && explorationEnabled && !captureMode) {
+    const lessons = document.createElement('section');
+    lessons.id = 'native-jovian-lessons';
+    const heading = document.createElement('h3');
+    heading.textContent = '목성계 수업';
+    lessons.append(heading);
+    for (const view of JOVIAN_LESSON_VIEWS) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'chip'; button.dataset.activity = 'jovian-' + view;
+      button.textContent = JOVIAN_LESSON_LABELS[view];
+      button.onclick = () => void openExploration({bodyId:'jupiter',activityId:'jovian-'+view},button);
       lessons.append(button);
     }
     panelBody.append(lessons);
@@ -3794,6 +3870,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
+  updateJupiterSystem(view);
   updateSaturnVisuals(view);
   updateWindVisuals(view, dt);
   updateCometVisuals(view);
@@ -3892,6 +3969,7 @@ window.__render = () => {
   updateSolarVisuals(view);
   updatePlutoVisuals(view);
   updateNeptuneVisuals(view);
+  updateJupiterSystem(view);
   updateSaturnVisuals(view);
   updateWindVisuals(view);
   updateCometVisuals(view);
@@ -3943,6 +4021,7 @@ window.__screenPosOf = (id) => {
 };
 window.__dbgState = () => ({
   asteroidBelt: asteroidBeltFlight.debug(),
+  jupiterSystem: jupiterSystemFlight.debug(),
   moonFacingDeg: nodes.moon?.body && nodes.earth?.body ? (() => {
     const moon = nodes.moon.body;
     const direction = nodes.earth.body.getWorldPosition(new THREE.Vector3())
@@ -4074,6 +4153,7 @@ function renderStill(t = simOrbit) {
   updateSolarVisuals(camera);
   updatePlutoVisuals(camera);
   updateNeptuneVisuals(camera);
+  updateJupiterSystem(camera);
   updateSaturnVisuals(camera);
   updateWindVisuals(camera);
   updateCometVisuals(camera);

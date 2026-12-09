@@ -75,7 +75,7 @@ async function recordIds(p) {
   return p.evaluate(async () => {
     if(!(await indexedDB.databases()).some(x=>x.name==='solar-exploration'))return [];
     return new Promise((resolve,reject)=>{
-      const open=indexedDB.open('solar-exploration',2);open.onerror=()=>reject(open.error);
+      const open=indexedDB.open('solar-exploration');open.onerror=()=>reject(open.error);
       open.onsuccess=()=>{const db=open.result;
         if(!db.objectStoreNames.contains('observations')){db.close();return resolve([]);}
         const rows=db.transaction('observations').objectStore('observations').getAllKeys();
@@ -542,7 +542,7 @@ cases.A17 = async () => {
   await p.getByRole('textbox').first().fill('달 크레이터 관측 검수');
   await p.getByRole('button',{name:'메모 저장',exact:true}).click();
   const stored=async()=>p.evaluate(id=>new Promise((resolve,reject)=>{
-    const open=indexedDB.open('solar-exploration',2);
+    const open=indexedDB.open('solar-exploration');
     open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;
       const q=db.transaction('observations').objectStore('observations').get(id);
       q.onerror=()=>{db.close();reject(q.error);};

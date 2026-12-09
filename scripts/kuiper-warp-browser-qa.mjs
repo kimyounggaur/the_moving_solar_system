@@ -204,7 +204,7 @@ async function records(p) {
   return p.evaluate(async () => {
     if (!(await indexedDB.databases()).some(row => row.name === 'solar-exploration')) return [];
     return new Promise((resolve, reject) => {
-      const open = indexedDB.open('solar-exploration', 2);
+      const open = indexedDB.open('solar-exploration');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
         const db = open.result;

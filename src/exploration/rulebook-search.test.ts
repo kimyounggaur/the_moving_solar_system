@@ -45,11 +45,19 @@ describe('rulebook integrated search', () => {
     expect(missing).toEqual([]);
   });
 
-  it('finds every indexed feature by its own label, aliases and shortcuts', () => {
+  it.each(RULEBOOK_CHAPTERS.map(chapter=>chapter.id))('finds every indexed label, alias and shortcut in %s', chapterId => {
     const missing: string[] = [];
-    for (const feature of RULEBOOK_SEARCH_FEATURES) {
+    // Several features intentionally share aliases. Search each distinct literal
+    // once, then still verify every feature-to-section pair separately.
+    const resultsByQuery = new Map<string, ReturnType<typeof searchRulebook>>();
+    for (const feature of RULEBOOK_SEARCH_FEATURES.filter(feature=>feature.chapterId===chapterId)) {
       for (const query of new Set([feature.label, ...(feature.aliases ?? []), ...(feature.shortcuts ?? [])])) {
-        const hit = searchRulebook(query).find(result =>
+        let results = resultsByQuery.get(query);
+        if (!results) {
+          results = searchRulebook(query);
+          resultsByQuery.set(query, results);
+        }
+        const hit = results.find(result =>
           result.chapterId === feature.chapterId && result.sectionTitle === feature.sectionTitle);
         if (!hit) missing.push(`${feature.id}: "${query}" → ${feature.chapterId}/${feature.sectionTitle}`);
       }
@@ -219,8 +227,8 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all seventeen actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(17);
+  it('keeps all twenty-two actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(22);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
     }
@@ -230,6 +238,28 @@ describe('rulebook integrated search', () => {
     'finds the asteroid belt chapter for "%s"',
     query=>expect(destinations(query).some(result=>result.chapterId==='asteroid-belt')).toBe(true),
   );
+  it.each([
+    ['목성계','세 위성의 박자'],
+    ['갈릴레이 위성','세 위성의 박자'],
+    ['뢰머','빛이 오는 시간'],
+    ['편평도','납작한 목성'],
+    ['목성의 고리','숨은 고리 찾기'],
+    ['메티스','숨은 고리 찾기'],
+    ['Laplace resonance','세 위성의 박자'],
+    ['그림자 길잡이','빛이 오는 시간'],
+    ['목성 대적점 보기','목성의 하루 재기'],
+    ['목성 고리 보기','숨은 고리 찾기'],
+  ])('finds the Jovian chapter for "%s"', (query,sectionTitle)=>{
+    expect(destinations(query)).toContainEqual({chapterId:'jupiter-system',sectionTitle});
+  });
+  it.each(['차등 자전','차등자전','differential rotation'])('ranks Jovian cloud rotation for "%s"',query=>{
+    expect(searchRulebook(query)[0]).toMatchObject({chapterId:'jupiter-system',sectionTitle:'목성의 하루 재기',approximate:false});
+  });
+  it('finds mission 18–22 while retaining established mission numbers',()=>{
+    for (let n=18;n<=22;n++) expect(destinations('미션 '+n)[0]).toEqual({chapterId:'missions',sectionTitle:'미션 18~22 · 목성계'});
+    expect(destinations('미션 9')[0]).toEqual({chapterId:'missions',sectionTitle:'미션 7~9 · 압력, 타이탄, 오로라'});
+    expect(destinations('미션 16')[0]).toEqual({chapterId:'missions',sectionTitle:'미션 13~17 · 소행성대'});
+  });
   it('preserves current resonance and NASA results alongside asteroid lessons',()=>{
     expect(destinations('궤도 공명').map(result=>result.chapterId)).toEqual(expect.arrayContaining(['kuiper-navigation','asteroid-belt']));
     expect(destinations('베스타').map(result=>result.chapterId)).toContain('asteroid-belt');

@@ -35,7 +35,7 @@ const shot=async(name)=>{
 };
 async function rows(){
   return page.evaluate(()=>new Promise((resolve,reject)=>{
-    const q=indexedDB.open('solar-exploration',2);q.onerror=()=>reject(q.error);
+    const q=indexedDB.open('solar-exploration');q.onerror=()=>reject(q.error);
     q.onsuccess=()=>{const db=q.result;const r=db.transaction('observations','readonly').objectStore('observations').getAll();
       r.onsuccess=()=>{db.close();resolve(r.result);};r.onerror=()=>{db.close();reject(r.error);};};
   }));

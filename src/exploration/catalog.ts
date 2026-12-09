@@ -1,3 +1,4 @@
+import { JOVIAN_SOURCE_ROWS } from './jupiter-system-texts';
 import type { Body, Feature, InstrumentId, Settings, SourceCard, Vec3 } from './types';
 import { earthMagneticSite } from './earthMagnetic';
 import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
@@ -92,6 +93,7 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source("dart-dlr-hera-2026","Hera, 목적지에 닿다","DLR","https://www.dlr.de/en/latest/news/2026/asteroid-defence-hera-spacecraft-reaches-its-destination","충돌구 사진, 6개월 관측, 원래 주기 11시간 55분과 미리 예상한 변화 10분.","public_observation","2026-11-25"),
   source("apophis-nasa","아포피스","NASA","https://science.nasa.gov/solar-system/asteroids/apophis-facts/","2029년 4월 13일의 근접 거리와 크기, 맨눈 관측, 100년 동안 충돌 위험이 없다는 것, OSIRIS-APEX."),
   source("apophis-esa-2029","아포피스의 2029년 근접","ESA","https://www.esa.int/ESA_Multimedia/Images/2021/03/Earth_s_gravity_will_alter_Apophis_orbit_during_2029_flyby","달보다 열 배 가깝고 정지 궤도보다 안쪽을 지난다는 것, 지구의 중력에 궤도가 바뀐다는 것."),
+  ...JOVIAN_SOURCE_ROWS.map(row => source(...row)),
 ].map(card=>[card.id,card]));
 
 export const IO_VOLCANO_SOURCE_IDS=['io-jiram','io-tvashtar','io-chors-patera'] as const;

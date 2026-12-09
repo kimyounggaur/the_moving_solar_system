@@ -147,7 +147,7 @@ async function acquire(page, save = true) {
 }
 async function rows(page, store = 'observations') {
   return page.evaluate(store => new Promise((resolve, reject) => {
-    const open = indexedDB.open('solar-exploration', 2);
+    const open = indexedDB.open('solar-exploration');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const db = open.result;
@@ -377,7 +377,7 @@ async function hypothesis({ page }) {
   assert.ok(record.settings.hypothesis && record.photoSize > 0);
   const matches = await page.evaluate(async plume => {
     const photo = await new Promise((resolve, reject) => {
-      const open = indexedDB.open('solar-exploration', 2);
+      const open = indexedDB.open('solar-exploration');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
         const db = open.result, read = db.transaction('observations', 'readonly').objectStore('observations').getAll();

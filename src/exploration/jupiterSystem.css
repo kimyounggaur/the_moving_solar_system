@@ -1,0 +1,105 @@
+.jovian-screen {
+  position: fixed; inset: 0; z-index: 1010; overflow: auto; overscroll-behavior: contain;
+  background: #060911; color: #e7eaf1; font: 15px/1.65 system-ui, sans-serif;
+  box-sizing: border-box; isolation: isolate;
+}
+.jovian-screen *, .jovian-screen *::before, .jovian-screen *::after { box-sizing: border-box; }
+.jovian-screen p, .jovian-screen h1, .jovian-screen h2, .jovian-screen h3,
+.jovian-screen figure, .jovian-screen dl, .jovian-screen fieldset { margin: 0; }
+.jovian-screen p, .jovian-screen figcaption, .jovian-screen small { color: #bac7d8; overflow-wrap: anywhere; }
+.jovian-screen h1 { font-size: clamp(20px,3vw,28px); line-height: 1.35; letter-spacing: -.02em; }
+.jovian-screen h2 { font-size: 18px; line-height: 1.4; }
+.jovian-screen h3 { font-size: 15px; line-height: 1.5; }
+.jovian-screen header {
+  position: sticky; top: 0; z-index: 2; background: #0c1320; border-bottom: 1px solid #293a50;
+  display: flex; gap: 12px; align-items: center; padding: 12px clamp(12px,3vw,28px); flex-wrap: wrap;
+  padding-top: max(12px,env(safe-area-inset-top));
+}
+.jovian-heading { flex: 1; min-width: 0; }
+.jovian-heading h1:focus { outline: none; }
+.jovian-header-actions, .jovian-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.jovian-screen button, .jovian-screen input, .jovian-screen textarea, .jovian-screen select { font: inherit; }
+.jovian-screen button {
+  background: #152033; border: 1px solid #3b4d65; border-radius: 8px; color: #e7eaf1;
+  padding: 8px 12px; min-width: 44px; min-height: 44px; line-height: 1.35;
+  cursor: pointer; white-space: normal; overflow-wrap: anywhere; touch-action: manipulation;
+}
+.jovian-screen button[aria-pressed=true], .jovian-screen button[aria-selected=true], .jovian-screen button.primary {
+  background: #254d69; border-color: #7ed4e7; color: #f0f6fa;
+}
+.jovian-screen button:disabled { opacity: .48; cursor: default; }
+.jovian-screen button:focus-visible, .jovian-screen a:focus-visible, .jovian-screen textarea:focus-visible,
+.jovian-screen input:focus-visible, .jovian-screen summary:focus-visible, .jovian-screen select:focus-visible {
+  outline: 3px solid #f9db96; outline-offset: 2px;
+}
+@media (hover:hover) { .jovian-screen button:not(:disabled):hover { border-color:#7ed4e7; } }
+.jovian-screen .jovian-tabs {
+  display:flex; gap: 6px; overflow-x:auto; padding: 10px 14px 12px; border-bottom:1px solid #293a50; background:#0c1320;
+}
+.jovian-tabs button { flex-shrink: 0; }
+.jovian-content { width:100%; max-width: 1056px; margin:0 auto; padding: 16px; min-width:0; }
+.jovian-layout { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:16px; min-width:0; }
+.jovian-stack, .jovian-journal { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.jovian-card {
+  display:flex; flex-direction:column; gap:10px; border:1px solid #273a50;
+  background:#111a28; border-radius:12px; padding:14px; min-width:0;
+}
+.jovian-card > *, .jovian-stack > * { min-width:0; }
+.jovian-map-chart { width:100%; max-width:520px; aspect-ratio:1; background:#0b1120; border:1px solid #34445e; border-radius:12px; overflow:hidden; }
+.jovian-chart { position:relative; margin-inline:auto; min-width:0; }
+.jovian-chart canvas, .jovian-map-chart > svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.jovian-screen svg { max-width:100%; height:auto; display:block; }
+.jovian-screen svg text:not([fill]) { fill:#d8e3ef; }
+.jovian-screen svg.jovian-chart { width:100%; max-width:520px; }
+.jovian-map-chart > svg { height:100%; }
+.jovian-caption { font-size: 13px; }
+.jovian-readout { padding:10px 12px; background:#0b1421; border-radius:8px; border:1px solid #354c61; color:#e7eaf1 !important; font-variant-numeric:tabular-nums; }
+.jovian-big-number { color:#f9db96; font-size:clamp(18px,3vw,26px); line-height:1.35; }
+.jovian-bar-track { width:100%; height:7px; background:#0b1421; border-radius:5px; overflow:hidden; }
+.jovian-bar-track > div { height:100%; min-width:2px; border-radius:5px; background:#d6bda0; }
+.jovian-result { display:flex; flex-direction:column; gap:8px; padding:10px; background:#0b1421; border:1px solid #4a677c; border-radius:10px; }
+.jovian-result dl { display:grid; gap:8px; font-variant-numeric:tabular-nums; }
+.jovian-result dl div { display:flex; gap:6px 12px; flex-wrap:wrap; justify-content:space-between; border-bottom:1px solid #233649; padding-bottom:6px; }
+.jovian-screen dt { color:#bac7d8; }
+.jovian-screen dd { margin:0; font-weight:600; color:#e7eaf1; }
+.jovian-strip { width:100%; }
+.jovian-strip text { font:9px system-ui,sans-serif; }
+.jovian-screen details > summary { cursor:pointer; min-height:44px; display:list-item; padding:6px; font-weight:600; }
+.jovian-screen details > p { margin-top:8px; }
+.jovian-screen input[type=range] { width:100%; min-height:44px; accent-color:#7ed4e7; }
+.jovian-screen textarea { width:100%; background:#0b1421; border:1px solid #51637a; border-radius:8px; color:#eef4fc; padding:10px; resize:vertical; min-height:76px; }
+.jovian-record-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:8px; }
+.jovian-record { padding:4px; border:1px solid #354c61; border-radius:8px; display:flex; flex-direction:column; gap:8px; }
+.jovian-record-choice { text-align:left; display:flex; flex-direction:column; gap:5px; width:100%; flex:1; align-items:flex-start; }
+.jovian-record-choice span { font-size:13px; color:#c9d6e4; }
+.jovian-answers { display:flex; flex-direction:column; gap:8px; border:0; padding:0; min-width:0; }
+.jovian-answers legend { font-weight:600; padding:0 0 8px; }
+.jovian-answers label { display:flex; align-items:center; gap:10px; padding:8px; min-height:44px; background:#152033; border:1px solid #354c61; border-radius:8px; }
+.jovian-answers input { margin:0; width:18px; height:18px; accent-color:#7ed4e7; flex-shrink:0; }
+.jovian-notice { position:sticky; bottom:0; z-index:2; padding:10px 16px max(10px,env(safe-area-inset-bottom)); background:#193047; border-top:1px solid #668298; color:#f4e3ad !important; text-align:center; }
+.jovian-notice:empty { display:none; }
+.jovian-screen a { color:#a4dcff; }
+.jovian-screen table { border-collapse:collapse; width:100%; table-layout:fixed; }
+.jovian-screen th,.jovian-screen td { border-bottom:1px solid #354c61; padding:6px; text-align:left; word-break:break-word; }
+@media (min-width:601px) and (max-width:1023px) { .jovian-map-chart { max-width:520px; } }
+@media (min-width:601px) {
+  .jovian-layout { grid-template-columns:minmax(0,520px) minmax(0,1fr); }
+  .jovian-full-width { grid-column:1/-1; }
+}
+@media (max-width:600px) {
+  .jovian-screen header { padding-inline:12px; gap:8px; }
+  .jovian-heading { flex-basis:calc(100% - 120px); }
+  .jovian-header-actions { flex-basis:100%; justify-content:flex-end; }
+  .jovian-content { padding:10px; }
+  .jovian-card { padding:12px; }
+}
+@media (prefers-reduced-motion:reduce) { .jovian-screen *, .jovian-screen *::before, .jovian-screen *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+
+.jovian-screen details.jovian-card:not([open]) > :not(summary) { display:none; }
+.jovian-screen details.jovian-card[open] > :not(summary) { margin-top:8px; }
+.jovian-screen .jovian-tap-row { gap:8px; display:flex; flex-wrap:wrap; align-items:center; }
+.jovian-screen .jovian-lesson-modes { margin-bottom:4px; }
+.jovian-screen .jovian-orbit { max-width:520px; width:100%; margin:0 auto; }
+.jovian-screen .jovian-heading h1:focus-visible { outline:3px solid #f9db96; outline-offset:3px; }
+.jovian-screen .jovian-rulebook-fallback { position:fixed; inset:0; z-index:1011; background:#060911; color:#e7eaf1; }
+.jovian-screen [hidden] { display:none !important; }

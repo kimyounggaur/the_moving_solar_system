@@ -148,7 +148,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
 
 export function observationAtCapture(record: Observation): Observation {
   return { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-    sourceCatalogVersion: record.measurement?.marsSurface ? '2026-12-09.mars-surface-v1' : '2026-12-08.v6',
+    sourceCatalogVersion: record.measurement?.marsSurface ? '2026-12-09.mars-surface-v1' : '2026-12-09.v7',
     sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
   };
 }

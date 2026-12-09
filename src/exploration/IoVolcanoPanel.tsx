@@ -10,6 +10,7 @@ type Props = {
   onJournal: () => void;
   onOpenJournal?: () => void;
   onOpenRulebook?: (trigger: HTMLButtonElement) => void;
+  onOpenJovian?: (trigger: HTMLButtonElement) => void;
   journalOpen?: boolean;
   returnLabel?: string;
   onSave: (data: IoVolcanoMeasurement, id: string) => Promise<{ persistent: boolean }>;
@@ -107,7 +108,7 @@ function TidalModel({ phase, onPhase }: { phase: number; onPhase: (value: number
   </div>;
 }
 
-export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, onOpenRulebook, journalOpen=false, returnLabel='탐사 장비로 돌아가기', onSave, reducedMotion, forceFallback }: Props) {
+export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, onOpenRulebook, onOpenJovian, journalOpen=false, returnLabel='탐사 장비로 돌아가기', onSave, reducedMotion, forceFallback }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -534,6 +535,7 @@ export function IoVolcanoPanel({ onExit, onJournal, onOpenJournal, onOpenRuleboo
         <p>이 규칙적인 중력 작용으로 이오의 궤도는 조금 찌그러져 있어요. 목성과의 거리가 달라지면 이오의 양쪽을 잡아당기는 힘의 차이도 변해요.</p>
         <p>암석이 반복해서 변형되며 에너지 일부가 내부의 열이 되고, 화산 활동을 이어가게 해요.</p>
         <p className="io-tide-note">궤도와 표면은 변형을 보기 쉽게 확대했어요. 공전 위치와 개별 분출 시각은 독립된 모형이에요.</p>
+        {onOpenJovian&&<button type="button" data-testid="io-tide-open-jovian" onClick={event=>onOpenJovian(event.currentTarget)}>세 위성의 박자 보기</button>}
         <button type="button" data-testid="io-volcano-return" className="io-volcano-primary" onClick={()=>setTide(false)}>분출 관측으로</button>
         {onOpenJournal&&<button type="button" data-testid="io-tide-open-journal" onClick={onOpenJournal}>관측일지 열기</button>}
         <SourcesPanel tidal/>
