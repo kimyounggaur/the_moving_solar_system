@@ -1,0 +1,628 @@
+{
+  "date": "2026-12-09T06:58:00.928Z",
+  "url": "http://127.0.0.1:4193",
+  "browser": "143.0.7499.0",
+  "results": {
+    "desktop": {
+      "off": {
+        "calls": 11,
+        "triangles": 66240,
+        "memory": {
+          "geometries": 47,
+          "textures": 23
+        },
+        "programs": 20,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "on": {
+        "calls": 13,
+        "triangles": 66272,
+        "memory": {
+          "geometries": 49,
+          "textures": 23
+        },
+        "programs": 22,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "end": {
+        "calls": 11,
+        "triangles": 66240,
+        "memory": {
+          "geometries": 49,
+          "textures": 23
+        },
+        "programs": 22,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "routeDuration": 10,
+      "replayDuration": 6,
+      "manualPause": true,
+      "restored": true,
+      "onlyExplicitReplay": true,
+      "directSelection": true,
+      "liveOrbitWhileLocalPaused": true
+    },
+    "regression": {
+      "cometTails": {
+        "currentId": "comet",
+        "stats": {
+          "calls": 11,
+          "triangles": 15004,
+          "memory": {
+            "geometries": 45,
+            "textures": 17
+          },
+          "programs": 25,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "enceladusPlume": {
+        "currentId": "enceladus",
+        "stats": {
+          "calls": 4,
+          "triangles": 7296,
+          "memory": {
+            "geometries": 47,
+            "textures": 18
+          },
+          "programs": 28,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "enceladusERing": {
+        "currentId": "enceladus",
+        "stats": {
+          "calls": 6,
+          "triangles": 18688,
+          "memory": {
+            "geometries": 48,
+            "textures": 18
+          },
+          "programs": 29,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "enceladusInterior": {
+        "currentId": "enceladus",
+        "stats": {
+          "calls": 4,
+          "triangles": 8392,
+          "memory": {
+            "geometries": 51,
+            "textures": 18
+          },
+          "programs": 30,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "saturnClose": {
+        "currentId": "saturn",
+        "stats": {
+          "calls": 10,
+          "triangles": 29476,
+          "memory": {
+            "geometries": 54,
+            "textures": 19
+          },
+          "programs": 32,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "neptuneRings": {
+        "currentId": "neptune",
+        "stats": {
+          "calls": 3,
+          "triangles": 6400,
+          "memory": {
+            "geometries": 54,
+            "textures": 19
+          },
+          "programs": 32,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "pair": {
+        "currentId": "pluto",
+        "stats": {
+          "calls": 4,
+          "triangles": 13872,
+          "memory": {
+            "geometries": 57,
+            "textures": 21
+          },
+          "programs": 34,
+          "pixelRatio": 1,
+          "glError": 0,
+          "lost": false
+        }
+      },
+      "magnetosphere": {
+        "calls": 6,
+        "triangles": 18154,
+        "memory": {
+          "geometries": 62,
+          "textures": 21
+        },
+        "programs": 35,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "cameraModes": true
+    },
+    "mobile": [
+      {
+        "config": {
+          "width": 320,
+          "height": 568,
+          "dpr": 1,
+          "mobile": true
+        },
+        "layout": {
+          "width": 320,
+          "height": 568,
+          "rects": {
+            "europa-route": {
+              "x": 174,
+              "y": 61,
+              "right": 310,
+              "bottom": 105,
+              "w": 136,
+              "h": 44
+            },
+            "europa-hypothesis-toggle": {
+              "x": 174,
+              "y": 109,
+              "right": 310,
+              "bottom": 153,
+              "w": 136,
+              "h": 44
+            },
+            "europa-replay": {
+              "x": 174,
+              "y": 157,
+              "right": 310,
+              "bottom": 201,
+              "w": 136,
+              "h": 44
+            },
+            "europa-facts": {
+              "x": 174,
+              "y": 205,
+              "right": 310,
+              "bottom": 249,
+              "w": 136,
+              "h": 44
+            },
+            "europa-exit": {
+              "x": 174,
+              "y": 253,
+              "right": 310,
+              "bottom": 297,
+              "w": 136,
+              "h": 44
+            },
+            "europa-hypothesis-caption": {
+              "x": 18,
+              "y": 500.484375,
+              "right": 302,
+              "bottom": 550,
+              "w": 284,
+              "h": 49.515625
+            },
+            "europa-copy": {
+              "x": 10,
+              "y": 458.796875,
+              "right": 310,
+              "bottom": 558,
+              "w": 300,
+              "h": 99.203125
+            },
+            "time-toolbar": null,
+            "ship-views": {
+              "x": 0,
+              "y": 0,
+              "right": 0,
+              "bottom": 0,
+              "w": 0,
+              "h": 0
+            }
+          }
+        },
+        "frame": {
+          "eyeDistance": 0.042625000000000246,
+          "near": 0.002,
+          "hostHits": 9,
+          "moonHits": 6,
+          "hostLocal": [
+            -1.0250000000000004,
+            0,
+            0
+          ],
+          "hostVisible": true,
+          "moonVisible": true,
+          "hostDistance": 1.0250000000000004,
+          "example": [
+            10.781811792632936,
+            0.02073890791794282,
+            0.01699557014333375
+          ]
+        },
+        "activeParticles": 60
+      },
+      {
+        "config": {
+          "width": 390,
+          "height": 844,
+          "dpr": 2,
+          "mobile": true
+        },
+        "layout": {
+          "width": 390,
+          "height": 844,
+          "rects": {
+            "europa-route": {
+              "x": 244,
+              "y": 61,
+              "right": 380,
+              "bottom": 105,
+              "w": 136,
+              "h": 44
+            },
+            "europa-hypothesis-toggle": {
+              "x": 244,
+              "y": 109,
+              "right": 380,
+              "bottom": 153,
+              "w": 136,
+              "h": 44
+            },
+            "europa-replay": {
+              "x": 244,
+              "y": 157,
+              "right": 380,
+              "bottom": 201,
+              "w": 136,
+              "h": 44
+            },
+            "europa-facts": {
+              "x": 244,
+              "y": 205,
+              "right": 380,
+              "bottom": 249,
+              "w": 136,
+              "h": 44
+            },
+            "europa-exit": {
+              "x": 244,
+              "y": 253,
+              "right": 380,
+              "bottom": 297,
+              "w": 136,
+              "h": 44
+            },
+            "europa-hypothesis-caption": {
+              "x": 18,
+              "y": 776.484375,
+              "right": 372,
+              "bottom": 826,
+              "w": 354,
+              "h": 49.515625
+            },
+            "europa-copy": {
+              "x": 10,
+              "y": 734.796875,
+              "right": 380,
+              "bottom": 834,
+              "w": 370,
+              "h": 99.203125
+            },
+            "time-toolbar": null,
+            "ship-views": {
+              "x": 0,
+              "y": 0,
+              "right": 0,
+              "bottom": 0,
+              "w": 0,
+              "h": 0
+            }
+          }
+        },
+        "frame": {
+          "eyeDistance": 0.03795000000000038,
+          "near": 0.002,
+          "hostHits": 9,
+          "moonHits": 6,
+          "hostLocal": [
+            -1.0250000000000004,
+            0,
+            0
+          ],
+          "hostVisible": true,
+          "moonVisible": true,
+          "hostDistance": 1.0250000000000004,
+          "example": [
+            10.781811792632936,
+            0.02073890791794282,
+            0.01699557014333375
+          ]
+        },
+        "activeParticles": 60
+      },
+      {
+        "config": {
+          "width": 844,
+          "height": 390,
+          "dpr": 2,
+          "mobile": true
+        },
+        "layout": {
+          "width": 844,
+          "height": 390,
+          "rects": {
+            "europa-route": {
+              "x": 686,
+              "y": 61,
+              "right": 834,
+              "bottom": 105,
+              "w": 148,
+              "h": 44
+            },
+            "europa-hypothesis-toggle": {
+              "x": 686,
+              "y": 109,
+              "right": 834,
+              "bottom": 153,
+              "w": 148,
+              "h": 44
+            },
+            "europa-replay": {
+              "x": 686,
+              "y": 157,
+              "right": 834,
+              "bottom": 201,
+              "w": 148,
+              "h": 44
+            },
+            "europa-facts": {
+              "x": 686,
+              "y": 205,
+              "right": 834,
+              "bottom": 249,
+              "w": 148,
+              "h": 44
+            },
+            "europa-exit": {
+              "x": 686,
+              "y": 253,
+              "right": 834,
+              "bottom": 297,
+              "w": 148,
+              "h": 44
+            },
+            "europa-hypothesis-caption": {
+              "x": 18,
+              "y": 339,
+              "right": 622,
+              "bottom": 373,
+              "w": 604,
+              "h": 34
+            },
+            "europa-copy": {
+              "x": 10,
+              "y": 298.3125,
+              "right": 630,
+              "bottom": 380,
+              "w": 620,
+              "h": 81.6875
+            },
+            "time-toolbar": null,
+            "ship-views": {
+              "x": 0,
+              "y": 0,
+              "right": 0,
+              "bottom": 0,
+              "w": 0,
+              "h": 0
+            }
+          }
+        },
+        "frame": {
+          "eyeDistance": 0.04812499999999956,
+          "near": 0.002,
+          "hostHits": 13,
+          "moonHits": 2,
+          "hostLocal": [
+            -1.0250000000000004,
+            0,
+            0
+          ],
+          "hostVisible": true,
+          "moonVisible": true,
+          "hostDistance": 1.0250000000000004,
+          "example": [
+            10.781811792632936,
+            0.02073890791794282,
+            0.01699557014333375
+          ]
+        },
+        "activeParticles": 60
+      },
+      {
+        "config": {
+          "width": 390,
+          "height": 844,
+          "dpr": 3,
+          "mobile": true,
+          "reduced": true
+        },
+        "layout": {
+          "width": 390,
+          "height": 844,
+          "rects": {
+            "europa-route": {
+              "x": 244,
+              "y": 61,
+              "right": 380,
+              "bottom": 105,
+              "w": 136,
+              "h": 44
+            },
+            "europa-hypothesis-toggle": {
+              "x": 244,
+              "y": 109,
+              "right": 380,
+              "bottom": 153,
+              "w": 136,
+              "h": 44
+            },
+            "europa-replay": {
+              "x": 244,
+              "y": 157,
+              "right": 380,
+              "bottom": 201,
+              "w": 136,
+              "h": 44
+            },
+            "europa-facts": {
+              "x": 244,
+              "y": 205,
+              "right": 380,
+              "bottom": 249,
+              "w": 136,
+              "h": 44
+            },
+            "europa-exit": {
+              "x": 244,
+              "y": 253,
+              "right": 380,
+              "bottom": 297,
+              "w": 136,
+              "h": 44
+            },
+            "europa-hypothesis-caption": {
+              "x": 18,
+              "y": 776.484375,
+              "right": 372,
+              "bottom": 826,
+              "w": 354,
+              "h": 49.515625
+            },
+            "europa-copy": {
+              "x": 10,
+              "y": 734.796875,
+              "right": 380,
+              "bottom": 834,
+              "w": 370,
+              "h": 99.203125
+            },
+            "time-toolbar": null,
+            "ship-views": {
+              "x": 0,
+              "y": 0,
+              "right": 0,
+              "bottom": 0,
+              "w": 0,
+              "h": 0
+            }
+          }
+        },
+        "frame": {
+          "eyeDistance": 0.03795000000000038,
+          "near": 0.002,
+          "hostHits": 9,
+          "moonHits": 6,
+          "hostLocal": [
+            -1.0250000000000004,
+            0,
+            0
+          ],
+          "hostVisible": true,
+          "moonVisible": true,
+          "hostDistance": 1.0250000000000004,
+          "example": [
+            10.781811792632936,
+            0.02073890791794282,
+            0.01699557014333375
+          ]
+        },
+        "activeParticles": 45
+      }
+    ],
+    "lifecycle": {
+      "cycles": 20,
+      "before": {
+        "calls": 15,
+        "triangles": 6018,
+        "memory": {
+          "geometries": 49,
+          "textures": 23
+        },
+        "programs": 22,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "after": {
+        "calls": 15,
+        "triangles": 6018,
+        "memory": {
+          "geometries": 49,
+          "textures": 23
+        },
+        "programs": 22,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "restored": {
+        "calls": 13,
+        "triangles": 66272,
+        "memory": {
+          "geometries": 20,
+          "textures": 9
+        },
+        "programs": 11,
+        "pixelRatio": 1,
+        "glError": 0,
+        "lost": false
+      },
+      "continuousLocalClock": true
+    }
+  },
+  "failures": {},
+  "errors": [],
+  "limitations": [
+    "Chromium SwiftShader (software WebGL); mobile viewport/DPR/touch and reduced motion are emulated.",
+    "Controlled callback clock; native render for screenshots and resource accounting.",
+    "Frame timing measures JS and software draw submission, not physical device GPU completion."
+  ],
+  "initialLegacyTestFailure": {
+    "reason": "Original runner targeted hidden time/menu controls from before the native panel migration; pinned main 16a5da7 also contains closed #native-menu and CSS hiding .native-menu-items. Adapted trusted click path to native menu, time drawer and activities without changing any scientific assertions.",
+    "initialDate": "2026-12-09T06:54:39.859Z",
+    "initialFailures": {
+      "desktop": "locator.click: Timeout 8000ms exceeded.",
+      "regression": "locator.click: Timeout 8000ms exceeded.",
+      "mobile": "locator.tap: Timeout 8000ms exceeded.",
+      "lifecycle": "locator.click: Timeout 8000ms exceeded."
+    }
+  }
+}

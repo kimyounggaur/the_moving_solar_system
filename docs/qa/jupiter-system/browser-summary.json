@@ -1,0 +1,286 @@
+{
+  "summary": {
+    "pass": 48,
+    "fail": 0,
+    "expected": 48,
+    "unexpectedErrors": 0
+  },
+  "initial": {
+    "pass": 42,
+    "fail": 6,
+    "expected": 48,
+    "errors": 0
+  },
+  "retest": {
+    "pass": 14,
+    "fail": 0,
+    "expected": 14,
+    "errors": 0
+  },
+  "initialReport": "browser/report.json",
+  "retestReport": "browser-retest/report.json",
+  "resolvedFailures": {
+    "Q1-14": "QA originally entered native data summary instead of activities. Clicked #native-data-activities to exercise existing user route and all five lesson destinations.",
+    "Q2-3": "QA initially looked for comparison and facing marker controls in data summary. Retested through activities.",
+    "Q7-3": "QA initially looked for shadow guide and ring emphasis in data summary. Retested through activities.",
+    "Q7-7": "QA initially looked for exact accessible name in data summary; highlight has title plus caption. Retested actual ring highlight control in activities and measured camera side.",
+    "Q6-2": "QA selected 170° record by matching its 10° scattering detail. Retested with full exact record names, valid/invalid angular boundaries.",
+    "Q8-6": "Product lacked spaced/unspaced Korean differential-rotation search aliases. Added 차등 자전 / 차등자전 / differential rotation and tested all 45 original+new lesson terms to exact sections, five mission search destinations and four legacy search destinations."
+  },
+  "intentionalAssetFailures": [
+    "http://127.0.0.1:4196/assets/system/tex/jupiter.webp"
+  ],
+  "results": {
+    "Q1-1": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-2": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-4": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-5": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-6": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-7": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-8": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-9": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-12": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-13": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-14": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q3-1": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q3-2": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q3-3": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q3-4": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q3-5": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q3-6": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q4-1": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q4-2": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q4-3": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q4-4": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q5-1": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q5-2": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q5-3": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q6-1": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q6-2": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q6-3": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q8-5": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q8-4": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q8-6": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q1-3": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-10": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q4-5": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q1-11": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q8-1": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q8-2": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q8-3": {
+      "status": "pass",
+      "evidence": "browser/report.json"
+    },
+    "Q2-1": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q2-2": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q2-3": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q2-4": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-1": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-2": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-3": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-4": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-6": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-7": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    },
+    "Q7-5": {
+      "status": "pass",
+      "evidence": "browser-retest/report.json"
+    }
+  },
+  "limitations": [
+    "Chromium SwiftShader headless software GPU, viewport emulation, no physical Android/iOS/Safari or screen-reader testing.",
+    "48 distinct Q1–Q8 cases verified across two runs. First run exercised a pre-alias-fix build; focused retest on final alternate preview verified changed search plus the originally failing locator and evidence cases. Q0 fixed scene hashes and GPU timing have separate reports.",
+    "Map fallback intentionally returns HTTP 503 once. All other same-origin HTTP >=400, pageerror, and Three shader/VALIDATE_STATUS console errors were zero."
+  ],
+  "builds": {
+    "initial": {
+      "baseCommit": "a7dce1a",
+      "servedDirectory": "jupiter-repo/dist",
+      "build": "initial integration before differential-rotation search aliases",
+      "observedAssetNames": [
+        "app-CO3ChFRH.js",
+        "JupiterSystemScreen-ok0qOlUZ.js",
+        "dialog-BfVznHBu.js",
+        "ExplorationScreen-CbCh2qHR.js"
+      ]
+    },
+    "retest": {
+      "baseCommit": "a7dce1a",
+      "servedDirectory": "alternate final preview build",
+      "build": "final candidate after search alias correction",
+      "observedAssetNames": [
+        "app-C_1rW1mE.js",
+        "JupiterSystemScreen-Cdtnvhnb.js",
+        "dialog-PywV-4Lg.js",
+        "ExplorationScreen-DITDNe3x.js"
+      ]
+    }
+  },
+  "viewportsVerified": [
+    {
+      "width": 1280,
+      "height": 720,
+      "checks": "interactive classroom, storage, all five modules"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "checks": "resonance, local journal, five-tab ring, no horizontal page clipping"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "checks": "resonance and local journal, min 44px visible buttons"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "checks": "fixed-time Three scene, shadow/flow/ring toggles, reduced-motion"
+    }
+  ],
+  "flightVerification": [
+    "Native entry suppressed in capture mode. Polar scale .9351, Io/Europa/Ganymede/Callisto angle errors <= 1° at 0/3/6/12 seconds.",
+    "3 seconds: shadows true, four active shadow occluders, eclipsed io, band lead .0219±.0001, ring true.",
+    "6 and 12 seconds: exact casting/eclipse arrays. Compare circle/facing markers hidden during Europa observation and restored on return.",
+    "Clicked actual shadow guide and ring emphasis buttons in activities; read Io/Europa names in visible status.",
+    "Standard quality disables flow and High restores; reduced motion flow false while shadow/ring true.",
+    "Europa observation suppresses all three layers and exits cleanly; ring highlight places camera on Jupiter nightside."
+  ]
+}

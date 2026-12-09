@@ -1,0 +1,229 @@
+{
+  "commit": "16a5da7+flight-stage2-isolated-candidate",
+  "date": "2026-12-09T06:41:32.537Z",
+  "browser": "143.0.7499.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "graphicsBackend": "ANGLE SwiftShader",
+  "check": {
+    "node": null,
+    "vitest": null,
+    "failed": null
+  },
+  "hashes": {
+    "home": "cd46cb0e09bcac07a84dfb1078436c499342d262471c2e78de25b085f71c0145",
+    "top": "0443b933969d739915862d3393e89950de2a7bc16e875eb951dae11fcd599518",
+    "mars": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+    "jupiter": "eb754eeae4401d39924c1d7ac0fb7c9106af5da63af13f3bd757a837bb297ba7",
+    "saturn": "77fff11c510ac92516e27f8ce7efe0a68e8c2cd0131629c14178dd45cd267767",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+    "europa": "662cb1c6b372235458a249430021b9587fe7f0348fdf3338d805a91a84082c0b",
+    "europaFissures": "83a3c9d736e31f0576bd5cb0cc0239d21f972352a4ac62543192f3cf8b3271cc"
+  },
+  "repeatedHashes": {
+    "home": "cd46cb0e09bcac07a84dfb1078436c499342d262471c2e78de25b085f71c0145",
+    "top": "0443b933969d739915862d3393e89950de2a7bc16e875eb951dae11fcd599518",
+    "mars": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+    "jupiter": "eb754eeae4401d39924c1d7ac0fb7c9106af5da63af13f3bd757a837bb297ba7",
+    "saturn": "77fff11c510ac92516e27f8ce7efe0a68e8c2cd0131629c14178dd45cd267767",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+    "europa": "662cb1c6b372235458a249430021b9587fe7f0348fdf3338d805a91a84082c0b",
+    "europaFissures": "83a3c9d736e31f0576bd5cb0cc0239d21f972352a4ac62543192f3cf8b3271cc"
+  },
+  "repeatable": true,
+  "jupiterSystem": {
+    "home": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "top": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "mars": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "jupiter": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "saturn": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "sun": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "europa": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    },
+    "europaFissures": {
+      "version": "jupiter-system-flight-v1",
+      "polarScale": 0.9351,
+      "compareCircle": false,
+      "facingMarks": false,
+      "shadows": false,
+      "casting": [],
+      "eclipsed": [],
+      "shadowCount": 0,
+      "bandFlow": false,
+      "bandLead": 0,
+      "ring": false,
+      "ringEmphasis": false,
+      "guides": false
+    }
+  },
+  "limitations": [
+    "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
+    "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+  ],
+  "errors": [],
+  "compare": {
+    "path": "docs/qa/jupiter-system/baseline/report.json",
+    "results": {
+      "home": {
+        "same": false,
+        "pass": true,
+        "expected": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5",
+        "actual": "cd46cb0e09bcac07a84dfb1078436c499342d262471c2e78de25b085f71c0145"
+      },
+      "top": {
+        "same": false,
+        "pass": true,
+        "expected": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83",
+        "actual": "0443b933969d739915862d3393e89950de2a7bc16e875eb951dae11fcd599518"
+      },
+      "mars": {
+        "same": true,
+        "pass": true,
+        "expected": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+        "actual": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b"
+      },
+      "jupiter": {
+        "same": false,
+        "pass": true,
+        "expected": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1",
+        "actual": "eb754eeae4401d39924c1d7ac0fb7c9106af5da63af13f3bd757a837bb297ba7"
+      },
+      "saturn": {
+        "same": false,
+        "pass": false,
+        "expected": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91",
+        "actual": "77fff11c510ac92516e27f8ce7efe0a68e8c2cd0131629c14178dd45cd267767"
+      },
+      "sun": {
+        "same": true,
+        "pass": true,
+        "expected": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+        "actual": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7"
+      },
+      "europa": {
+        "same": true,
+        "pass": true,
+        "expected": "662cb1c6b372235458a249430021b9587fe7f0348fdf3338d805a91a84082c0b",
+        "actual": "662cb1c6b372235458a249430021b9587fe7f0348fdf3338d805a91a84082c0b"
+      },
+      "europaFissures": {
+        "same": false,
+        "pass": true,
+        "expected": "a875c13838e05102c9b2ba33559b1fbcb2701090927f6af75e9865835abc024e",
+        "actual": "83a3c9d736e31f0576bd5cb0cc0239d21f972352a4ac62543192f3cf8b3271cc"
+      }
+    }
+  },
+  "reviewedAllowance": {
+    "view": "saturn",
+    "reason": "목성과 갈릴레이 위성의 배경 픽셀만 변경. 1,440×900의 원시 RGBA 비교에서 변경 픽셀 19,653개, x=0–141·y=499–871 범위. 토성 중심은 (720,450), x>200에는 변화 없음. 두 캡처의 SHA-256은 원 보고서 기대/실제 값과 동일. 원안의 배경 변화 허용 조건을 충족한다.",
+    "evidence": [
+      "saturn-difference.json",
+      "saturn-background-difference.png"
+    ],
+    "originalGatePassed": false,
+    "reviewedPass": true
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "url": "http://127.0.0.1:4196/",
+  "browser": "143.0.7499.0",
+  "timestamp": "2026-12-09T06:54:50.485Z",
+  "results": {
+    "A04": {
+      "branchMs": 1200,
+      "clock": {
+        "first-visible": 601.5,
+        "boot-ready": 1877.7000000001863,
+        "entry-accepted": 9545.100000000559,
+        "destination-ready": 9594,
+        "interactive": 10762.400000000373
+      },
+      "elapsed": 1217.2999999998137,
+      "frameGapsMs": [
+        233.29999999999927,
+        33.399999999999636,
+        483.3000000000011,
+        316.6999999999989,
+        33.30000000000109,
+        16.600000000000364,
+        133.29999999999927,
+        150.10000000000036,
+        16.600000000000364,
+        16.599999999998545,
+        16.700000000000728,
+        16.700000000000728
+      ],
+      "targetAt60HzMs": 1233.3333333333333,
+      "meets60HzWallClockTarget": true,
+      "device": "Chromium with software WebGL"
+    },
+    "A07": [
+      {
+        "cancel": false,
+        "events": {
+          "first-visible": 407.1000000005588,
+          "boot-ready": 981.6000000005588,
+          "entry-accepted": 1683.4000000003725,
+          "destination-ready": 6233.700000000186,
+          "interactive": 6251.600000000559
+        }
+      },
+      {
+        "cancel": true,
+        "events": {
+          "first-visible": 327.09999999962747,
+          "boot-ready": 849.5999999996275,
+          "entry-accepted": 1324,
+          "destination-ready": 9550.899999999441,
+          "interactive": 10080.299999999814
+        }
+      }
+    ],
+    "A08": [
+      {
+        "problem": "import",
+        "attempts": 2,
+        "history": [
+          {
+            "url": "http://127.0.0.1:4196/assets/mount-CI2EIOtQ.js",
+            "allowed": false
+          },
+          {
+            "url": "http://127.0.0.1:4196/assets/mount-CI2EIOtQ.js?retry=1",
+            "allowed": true
+          }
+        ],
+        "records": 0
+      },
+      {
+        "problem": "mount",
+        "attempts": 1,
+        "history": [
+          {
+            "url": "http://127.0.0.1:4196/assets/mount-CI2EIOtQ.js",
+            "allowed": false
+          }
+        ],
+        "records": 0
+      },
+      {
+        "problem": "static",
+        "attempts": 0,
+        "history": [],
+        "records": 0
+      }
+    ],
+    "A17": {
+      "modes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rulebook": true,
+      "explicitPhotoCount": 1,
+      "revisitCount": 1,
+      "preservedPhotoBytes": 297162,
+      "notePreserved": true
+    },
+    "B05": [
+      {
+        "route": "pilot",
+        "commonMs": 2300,
+        "clipped": true,
+        "branchMs": 1200,
+        "publications": 1,
+        "decorationFailed": false
+      },
+      {
+        "route": "survey",
+        "commonMs": 2300,
+        "clipped": true,
+        "branchMs": 750,
+        "publications": 1,
+        "decorationFailed": false
+      }
+    ]
+  },
+  "failures": {},
+  "limitations": [
+    "Browser emulation; requires separate physical GPU/device, OS screen-reader and classroom checks."
+  ]
+}

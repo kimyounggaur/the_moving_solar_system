@@ -1,0 +1,21 @@
+{
+  "url": "http://127.0.0.1:4196/",
+  "browser": "143.0.7499.0",
+  "renderer": "SwiftShader software emulation",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 820,
+      "touch": false,
+      "requests": [],
+      "errors": [],
+      "status": "pass",
+      "approachCancel": true,
+      "targetCancel": true,
+      "briefCancel": true
+    }
+  ],
+  "errors": [],
+  "disabled": "not run"
+}

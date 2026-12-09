@@ -1,0 +1,1519 @@
+{
+  "generatedAt": "2026-12-09T06:51:58.316Z",
+  "conditions": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "capture": "?capture&t=3&solar=off",
+    "backend": "ANGLE SwiftShader",
+    "simSecondsSampling": "3 + i/60; fixed 1x simulation at 60 simulated samples/second; identical absolute timestamps in each view",
+    "warmups": 12,
+    "frames": 30,
+    "launchArgs": [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu-watchdog",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--num-raster-threads=2"
+    ],
+    "timing": "performance.now() around synchronous window.__seek(t). cpuSubmissionMs includes scene updates + render submission + QA hook; syncedMs adds full GPU pipeline completion via 1x1 readPixels, not display FPS. RAF disabled as in existing baseline capture. Software renderer, headless, shared host; do not extrapolate to real mobile GPU."
+  },
+  "runs": {
+    "baseline": {
+      "commit": "16a5da7+stage2-isolated",
+      "url": "http://127.0.0.1:4266",
+      "browser": "143.0.7499.0",
+      "views": {
+        "home": {
+          "samples": [
+            {
+              "simSeconds": 3,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7000000001862645,
+              "syncedMs": 147.79999999981374
+            },
+            {
+              "simSeconds": 3.0166666666666666,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 152.79999999981374
+            },
+            {
+              "simSeconds": 3.033333333333333,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.199999999254942,
+              "syncedMs": 153.5
+            },
+            {
+              "simSeconds": 3.05,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 197.09999999962747
+            },
+            {
+              "simSeconds": 3.066666666666667,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 4.8999999994412065,
+              "syncedMs": 185.3999999994412
+            },
+            {
+              "simSeconds": 3.0833333333333335,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 3.5,
+              "syncedMs": 216.90000000037253
+            },
+            {
+              "simSeconds": 3.1,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.2999999998137355,
+              "syncedMs": 183.70000000018626
+            },
+            {
+              "simSeconds": 3.1166666666666667,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 176.79999999981374
+            },
+            {
+              "simSeconds": 3.1333333333333333,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7000000001862645,
+              "syncedMs": 192.29999999981374
+            },
+            {
+              "simSeconds": 3.15,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 200.29999999981374
+            },
+            {
+              "simSeconds": 3.1666666666666665,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 321.1000000005588
+            },
+            {
+              "simSeconds": 3.183333333333333,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.699999999254942,
+              "syncedMs": 299.59999999962747
+            },
+            {
+              "simSeconds": 3.2,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 217.09999999962747
+            },
+            {
+              "simSeconds": 3.216666666666667,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.1000000005587935,
+              "syncedMs": 217.30000000074506
+            },
+            {
+              "simSeconds": 3.2333333333333334,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 3.2000000001862645,
+              "syncedMs": 240
+            },
+            {
+              "simSeconds": 3.25,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 3,
+              "syncedMs": 233.80000000074506
+            },
+            {
+              "simSeconds": 3.2666666666666666,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.3999999994412065,
+              "syncedMs": 247.59999999962747
+            },
+            {
+              "simSeconds": 3.283333333333333,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7000000001862645,
+              "syncedMs": 405.70000000018626
+            },
+            {
+              "simSeconds": 3.3,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 3.7000000001862645,
+              "syncedMs": 484.5
+            },
+            {
+              "simSeconds": 3.3166666666666664,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 3.5,
+              "syncedMs": 431
+            },
+            {
+              "simSeconds": 3.3333333333333335,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 359.90000000037253
+            },
+            {
+              "simSeconds": 3.35,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 346.79999999981374
+            },
+            {
+              "simSeconds": 3.3666666666666667,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.2999999998137355,
+              "syncedMs": 355.59999999962747
+            },
+            {
+              "simSeconds": 3.3833333333333333,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 327.20000000018626
+            },
+            {
+              "simSeconds": 3.4,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 362.70000000018626
+            },
+            {
+              "simSeconds": 3.4166666666666665,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 258.09999999962747
+            },
+            {
+              "simSeconds": 3.4333333333333336,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.2999999998137355,
+              "syncedMs": 205.59999999962747
+            },
+            {
+              "simSeconds": 3.45,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 186.29999999981374
+            },
+            {
+              "simSeconds": 3.466666666666667,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 238.90000000037253
+            },
+            {
+              "simSeconds": 3.4833333333333334,
+              "drawCalls": 41,
+              "triangles": 125474,
+              "cpuSubmissionMs": 2.300000000745058,
+              "syncedMs": 537.5
+            }
+          ],
+          "drawCalls": {
+            "min": 41,
+            "median": 41,
+            "p95": 41,
+            "max": 41,
+            "mean": 41
+          },
+          "cpuSubmissionMs": {
+            "min": 1.7999999998137355,
+            "median": 2.3500000000931323,
+            "p95": 3.7000000001862645,
+            "max": 4.8999999994412065,
+            "mean": 2.5899999999441206
+          },
+          "syncedMs": {
+            "min": 147.79999999981374,
+            "median": 236.3500000005588,
+            "p95": 484.5,
+            "max": 537.5,
+            "mean": 269.42999999998136
+          },
+          "triangles": {
+            "min": 125474,
+            "median": 125474,
+            "p95": 125474,
+            "max": 125474,
+            "mean": 125474
+          }
+        },
+        "top": {
+          "samples": [
+            {
+              "simSeconds": 3,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 8.300000000745058,
+              "syncedMs": 534.5
+            },
+            {
+              "simSeconds": 3.0166666666666666,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.3999999994412065,
+              "syncedMs": 497.29999999981374
+            },
+            {
+              "simSeconds": 3.033333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 385.20000000018626
+            },
+            {
+              "simSeconds": 3.05,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 9.299999999813735,
+              "syncedMs": 346
+            },
+            {
+              "simSeconds": 3.066666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.599999999627471,
+              "syncedMs": 426.3999999994412
+            },
+            {
+              "simSeconds": 3.0833333333333335,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.3999999994412065,
+              "syncedMs": 343.5
+            },
+            {
+              "simSeconds": 3.1,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.3999999994412065,
+              "syncedMs": 287.79999999981374
+            },
+            {
+              "simSeconds": 3.1166666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 437.79999999981374
+            },
+            {
+              "simSeconds": 3.1333333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 529.2999999998137
+            },
+            {
+              "simSeconds": 3.15,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 359.29999999981374
+            },
+            {
+              "simSeconds": 3.1666666666666665,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 7.6000000005587935,
+              "syncedMs": 335.5
+            },
+            {
+              "simSeconds": 3.183333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 6.1000000005587935,
+              "syncedMs": 626.3000000007451
+            },
+            {
+              "simSeconds": 3.2,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.599999999627471,
+              "syncedMs": 412.69999999925494
+            },
+            {
+              "simSeconds": 3.216666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 5.5,
+              "syncedMs": 484.70000000018626
+            },
+            {
+              "simSeconds": 3.2333333333333334,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 5.7999999998137355,
+              "syncedMs": 403.29999999981374
+            },
+            {
+              "simSeconds": 3.25,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 10,
+              "syncedMs": 373.09999999962747
+            },
+            {
+              "simSeconds": 3.2666666666666666,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 6.7999999998137355,
+              "syncedMs": 394.90000000037253
+            },
+            {
+              "simSeconds": 3.283333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 5.5,
+              "syncedMs": 353.59999999962747
+            },
+            {
+              "simSeconds": 3.3,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 5.2999999998137355,
+              "syncedMs": 282.5
+            },
+            {
+              "simSeconds": 3.3166666666666664,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 285.20000000018626
+            },
+            {
+              "simSeconds": 3.3333333333333335,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 420.59999999962747
+            },
+            {
+              "simSeconds": 3.35,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.1000000005587935,
+              "syncedMs": 387.29999999981374
+            },
+            {
+              "simSeconds": 3.3666666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.6000000005587935,
+              "syncedMs": 319.1000000005588
+            },
+            {
+              "simSeconds": 3.3833333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.2999999998137355,
+              "syncedMs": 316.79999999981374
+            },
+            {
+              "simSeconds": 3.4,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 260.40000000037253
+            },
+            {
+              "simSeconds": 3.4166666666666665,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.5,
+              "syncedMs": 276.1000000005588
+            },
+            {
+              "simSeconds": 3.4333333333333336,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.800000000745058,
+              "syncedMs": 348.70000000018626
+            },
+            {
+              "simSeconds": 3.45,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.6000000005587935,
+              "syncedMs": 368.90000000037253
+            },
+            {
+              "simSeconds": 3.466666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 312.79999999981374
+            },
+            {
+              "simSeconds": 3.4833333333333334,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 309.8999999994412
+            }
+          ],
+          "drawCalls": {
+            "min": 42,
+            "median": 42,
+            "p95": 42,
+            "max": 42,
+            "mean": 42
+          },
+          "cpuSubmissionMs": {
+            "min": 1.7999999998137355,
+            "median": 3.0499999998137355,
+            "p95": 9.299999999813735,
+            "max": 10,
+            "mean": 4.073333333308498
+          },
+          "syncedMs": {
+            "min": 260.40000000037253,
+            "median": 364.10000000009313,
+            "p95": 534.5,
+            "max": 626.3000000007451,
+            "mean": 380.64999999996894
+          },
+          "triangles": {
+            "min": 125858,
+            "median": 125858,
+            "p95": 125858,
+            "max": 125858,
+            "mean": 125858
+          }
+        },
+        "jupiter": {
+          "samples": [
+            {
+              "simSeconds": 3,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 4,
+              "syncedMs": 196.29999999981374
+            },
+            {
+              "simSeconds": 3.0166666666666666,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 175.29999999981374
+            },
+            {
+              "simSeconds": 3.033333333333333,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 169.29999999981374
+            },
+            {
+              "simSeconds": 3.05,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.5,
+              "syncedMs": 184.59999999962747
+            },
+            {
+              "simSeconds": 3.066666666666667,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 218.5
+            },
+            {
+              "simSeconds": 3.0833333333333335,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 179.5
+            },
+            {
+              "simSeconds": 3.1,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 170.69999999925494
+            },
+            {
+              "simSeconds": 3.1166666666666667,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 170.6000000005588
+            },
+            {
+              "simSeconds": 3.1333333333333333,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.3999999994412065,
+              "syncedMs": 178.3999999994412
+            },
+            {
+              "simSeconds": 3.15,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.300000000745058,
+              "syncedMs": 190.40000000037253
+            },
+            {
+              "simSeconds": 3.1666666666666665,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.400000000372529,
+              "syncedMs": 183.20000000018626
+            },
+            {
+              "simSeconds": 3.183333333333333,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 217.90000000037253
+            },
+            {
+              "simSeconds": 3.2,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 211.59999999962747
+            },
+            {
+              "simSeconds": 3.216666666666667,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.7000000001862645,
+              "syncedMs": 266.90000000037253
+            },
+            {
+              "simSeconds": 3.2333333333333334,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.3999999994412065,
+              "syncedMs": 219
+            },
+            {
+              "simSeconds": 3.25,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.7000000001862645,
+              "syncedMs": 173.59999999962747
+            },
+            {
+              "simSeconds": 3.2666666666666666,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.3999999994412065,
+              "syncedMs": 154.19999999925494
+            },
+            {
+              "simSeconds": 3.283333333333333,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.6000000005587935,
+              "syncedMs": 202.1000000005588
+            },
+            {
+              "simSeconds": 3.3,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 180.70000000018626
+            },
+            {
+              "simSeconds": 3.3166666666666664,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.400000000372529,
+              "syncedMs": 260.09999999962747
+            },
+            {
+              "simSeconds": 3.3333333333333335,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 2.1000000005587935,
+              "syncedMs": 183.80000000074506
+            },
+            {
+              "simSeconds": 3.35,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 271.79999999981374
+            },
+            {
+              "simSeconds": 3.3666666666666667,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 330.79999999981374
+            },
+            {
+              "simSeconds": 3.3833333333333333,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 193
+            },
+            {
+              "simSeconds": 3.4,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 158.59999999962747
+            },
+            {
+              "simSeconds": 3.4166666666666665,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 177.20000000018626
+            },
+            {
+              "simSeconds": 3.4333333333333336,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 2.7000000001862645,
+              "syncedMs": 203.6000000005588
+            },
+            {
+              "simSeconds": 3.45,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.5,
+              "syncedMs": 175.90000000037253
+            },
+            {
+              "simSeconds": 3.466666666666667,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.400000000372529,
+              "syncedMs": 192.5
+            },
+            {
+              "simSeconds": 3.4833333333333334,
+              "drawCalls": 11,
+              "triangles": 31488,
+              "cpuSubmissionMs": 1.400000000372529,
+              "syncedMs": 150.70000000018626
+            }
+          ],
+          "drawCalls": {
+            "min": 11,
+            "median": 11,
+            "p95": 11,
+            "max": 11,
+            "mean": 11
+          },
+          "cpuSubmissionMs": {
+            "min": 1.300000000745058,
+            "median": 1.650000000372529,
+            "p95": 2.7999999998137355,
+            "max": 4,
+            "mean": 1.8133333333147068
+          },
+          "syncedMs": {
+            "min": 150.70000000018626,
+            "median": 184.20000000018626,
+            "p95": 271.79999999981374,
+            "max": 330.79999999981374,
+            "mean": 198.02666666666045
+          },
+          "triangles": {
+            "min": 31488,
+            "median": 31488,
+            "p95": 31488,
+            "max": 31488,
+            "mean": 31488
+          }
+        }
+      },
+      "errors": [],
+      "glInfo": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "drawingBufferWidth": 1440,
+        "drawingBufferHeight": 900,
+        "quality": "high"
+      }
+    },
+    "candidate": {
+      "commit": "a7dce1a+final-candidate-2026-12-09T06:48Z",
+      "url": "http://127.0.0.1:4267",
+      "browser": "143.0.7499.0",
+      "views": {
+        "home": {
+          "samples": [
+            {
+              "simSeconds": 3,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.3999999994412065,
+              "syncedMs": 156.70000000018626
+            },
+            {
+              "simSeconds": 3.0166666666666666,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 297.80000000074506
+            },
+            {
+              "simSeconds": 3.033333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.7999999998137355,
+              "syncedMs": 160.59999999962747
+            },
+            {
+              "simSeconds": 3.05,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 182.5
+            },
+            {
+              "simSeconds": 3.066666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 182.79999999981374
+            },
+            {
+              "simSeconds": 3.0833333333333335,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.6000000005587935,
+              "syncedMs": 181.29999999981374
+            },
+            {
+              "simSeconds": 3.1,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 3.8999999994412065,
+              "syncedMs": 193.09999999962747
+            },
+            {
+              "simSeconds": 3.1166666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 5.900000000372529,
+              "syncedMs": 189.5
+            },
+            {
+              "simSeconds": 3.1333333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.5,
+              "syncedMs": 204.40000000037253
+            },
+            {
+              "simSeconds": 3.15,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 207
+            },
+            {
+              "simSeconds": 3.1666666666666665,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 199.09999999962747
+            },
+            {
+              "simSeconds": 3.183333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.6000000005587935,
+              "syncedMs": 214.20000000018626
+            },
+            {
+              "simSeconds": 3.2,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 208.6000000005588
+            },
+            {
+              "simSeconds": 3.216666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 7.3999999994412065,
+              "syncedMs": 229.59999999962747
+            },
+            {
+              "simSeconds": 3.2333333333333334,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 238.59999999962747
+            },
+            {
+              "simSeconds": 3.25,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.7000000001862645,
+              "syncedMs": 282.40000000037253
+            },
+            {
+              "simSeconds": 3.2666666666666666,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.900000000372529,
+              "syncedMs": 251.40000000037253
+            },
+            {
+              "simSeconds": 3.283333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.699999999254942,
+              "syncedMs": 327.19999999925494
+            },
+            {
+              "simSeconds": 3.3,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 5.099999999627471,
+              "syncedMs": 345.29999999981374
+            },
+            {
+              "simSeconds": 3.3166666666666664,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 8.900000000372529,
+              "syncedMs": 312.30000000074506
+            },
+            {
+              "simSeconds": 3.3333333333333335,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 292.09999999962747
+            },
+            {
+              "simSeconds": 3.35,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 297.29999999981374
+            },
+            {
+              "simSeconds": 3.3666666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 286.59999999962747
+            },
+            {
+              "simSeconds": 3.3833333333333333,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2999999998137355,
+              "syncedMs": 263
+            },
+            {
+              "simSeconds": 3.4,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 240.90000000037253
+            },
+            {
+              "simSeconds": 3.4166666666666665,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2999999998137355,
+              "syncedMs": 212.59999999962747
+            },
+            {
+              "simSeconds": 3.4333333333333336,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 190.3999999994412
+            },
+            {
+              "simSeconds": 3.45,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.900000000372529,
+              "syncedMs": 198.90000000037253
+            },
+            {
+              "simSeconds": 3.466666666666667,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 17.700000000186265,
+              "syncedMs": 209.79999999981374
+            },
+            {
+              "simSeconds": 3.4833333333333334,
+              "drawCalls": 42,
+              "triangles": 125858,
+              "cpuSubmissionMs": 1.7000000001862645,
+              "syncedMs": 154.40000000037253
+            }
+          ],
+          "drawCalls": {
+            "min": 42,
+            "median": 42,
+            "p95": 42,
+            "max": 42,
+            "mean": 42
+          },
+          "cpuSubmissionMs": {
+            "min": 1.599999999627471,
+            "median": 2.25,
+            "p95": 8.900000000372529,
+            "max": 17.700000000186265,
+            "mean": 3.4299999999813737
+          },
+          "syncedMs": {
+            "min": 154.40000000037253,
+            "median": 211.1999999997206,
+            "p95": 327.19999999925494,
+            "max": 345.29999999981374,
+            "mean": 230.34666666664805
+          },
+          "triangles": {
+            "min": 125858,
+            "median": 125858,
+            "p95": 125858,
+            "max": 125858,
+            "mean": 125858
+          }
+        },
+        "top": {
+          "samples": [
+            {
+              "simSeconds": 3,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.699999999254942,
+              "syncedMs": 268.3999999994412
+            },
+            {
+              "simSeconds": 3.0166666666666666,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 151.09999999962747
+            },
+            {
+              "simSeconds": 3.033333333333333,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 152
+            },
+            {
+              "simSeconds": 3.05,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.3999999994412065,
+              "syncedMs": 143.20000000018626
+            },
+            {
+              "simSeconds": 3.066666666666667,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 5.099999999627471,
+              "syncedMs": 128.5
+            },
+            {
+              "simSeconds": 3.0833333333333335,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 4.099999999627471,
+              "syncedMs": 146.70000000018626
+            },
+            {
+              "simSeconds": 3.1,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 3.5,
+              "syncedMs": 152.20000000018626
+            },
+            {
+              "simSeconds": 3.1166666666666667,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 160.59999999962747
+            },
+            {
+              "simSeconds": 3.1333333333333333,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 132.79999999981374
+            },
+            {
+              "simSeconds": 3.15,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 3.2000000001862645,
+              "syncedMs": 125.70000000018626
+            },
+            {
+              "simSeconds": 3.1666666666666665,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 120.70000000018626
+            },
+            {
+              "simSeconds": 3.183333333333333,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 142
+            },
+            {
+              "simSeconds": 3.2,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.5,
+              "syncedMs": 195
+            },
+            {
+              "simSeconds": 3.216666666666667,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.8999999994412065,
+              "syncedMs": 149.29999999981374
+            },
+            {
+              "simSeconds": 3.2333333333333334,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 5.2999999998137355,
+              "syncedMs": 156.90000000037253
+            },
+            {
+              "simSeconds": 3.25,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 130
+            },
+            {
+              "simSeconds": 3.2666666666666666,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 139.09999999962747
+            },
+            {
+              "simSeconds": 3.283333333333333,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 3.2000000001862645,
+              "syncedMs": 149.79999999981374
+            },
+            {
+              "simSeconds": 3.3,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 3,
+              "syncedMs": 153.70000000018626
+            },
+            {
+              "simSeconds": 3.3166666666666664,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 4.7999999998137355,
+              "syncedMs": 144.79999999981374
+            },
+            {
+              "simSeconds": 3.3333333333333335,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.6000000005587935,
+              "syncedMs": 139
+            },
+            {
+              "simSeconds": 3.35,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 153.79999999981374
+            },
+            {
+              "simSeconds": 3.3666666666666667,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 149.80000000074506
+            },
+            {
+              "simSeconds": 3.3833333333333333,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2,
+              "syncedMs": 143.29999999981374
+            },
+            {
+              "simSeconds": 3.4,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 2.400000000372529,
+              "syncedMs": 143.1000000005588
+            },
+            {
+              "simSeconds": 3.4166666666666665,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 5.5,
+              "syncedMs": 161.29999999981374
+            },
+            {
+              "simSeconds": 3.4333333333333336,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 6.599999999627471,
+              "syncedMs": 164.79999999981374
+            },
+            {
+              "simSeconds": 3.45,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 3,
+              "syncedMs": 129.70000000018626
+            },
+            {
+              "simSeconds": 3.466666666666667,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 1.8999999994412065,
+              "syncedMs": 158.69999999925494
+            },
+            {
+              "simSeconds": 3.4833333333333334,
+              "drawCalls": 43,
+              "triangles": 126242,
+              "cpuSubmissionMs": 4.2999999998137355,
+              "syncedMs": 140.8999999994412
+            }
+          ],
+          "drawCalls": {
+            "min": 43,
+            "median": 43,
+            "p95": 43,
+            "max": 43,
+            "mean": 43
+          },
+          "cpuSubmissionMs": {
+            "min": 1.7999999998137355,
+            "median": 2.6499999999068677,
+            "p95": 5.5,
+            "max": 6.599999999627471,
+            "mean": 3.0499999998758236
+          },
+          "syncedMs": {
+            "min": 120.70000000018626,
+            "median": 148,
+            "p95": 195,
+            "max": 268.3999999994412,
+            "mean": 150.896666666617
+          },
+          "triangles": {
+            "min": 126242,
+            "median": 126242,
+            "p95": 126242,
+            "max": 126242,
+            "mean": 126242
+          }
+        },
+        "jupiter": {
+          "samples": [
+            {
+              "simSeconds": 3,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 4.5,
+              "syncedMs": 105.5
+            },
+            {
+              "simSeconds": 3.0166666666666666,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 5.099999999627471,
+              "syncedMs": 115
+            },
+            {
+              "simSeconds": 3.033333333333333,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 143.79999999981374
+            },
+            {
+              "simSeconds": 3.05,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.7000000001862645,
+              "syncedMs": 132.40000000037253
+            },
+            {
+              "simSeconds": 3.066666666666667,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.7000000001862645,
+              "syncedMs": 102.40000000037253
+            },
+            {
+              "simSeconds": 3.0833333333333335,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.800000000745058,
+              "syncedMs": 106.5
+            },
+            {
+              "simSeconds": 3.1,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 141.29999999981374
+            },
+            {
+              "simSeconds": 3.1166666666666667,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.3999999994412065,
+              "syncedMs": 178
+            },
+            {
+              "simSeconds": 3.1333333333333333,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 139.29999999981374
+            },
+            {
+              "simSeconds": 3.15,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 147.09999999962747
+            },
+            {
+              "simSeconds": 3.1666666666666665,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 3.2000000001862645,
+              "syncedMs": 122.1000000005588
+            },
+            {
+              "simSeconds": 3.183333333333333,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 110.79999999981374
+            },
+            {
+              "simSeconds": 3.2,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.900000000372529,
+              "syncedMs": 116.59999999962747
+            },
+            {
+              "simSeconds": 3.216666666666667,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.300000000745058,
+              "syncedMs": 112.6000000005588
+            },
+            {
+              "simSeconds": 3.2333333333333334,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 128.20000000018626
+            },
+            {
+              "simSeconds": 3.25,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 111.8999999994412
+            },
+            {
+              "simSeconds": 3.2666666666666666,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.7999999998137355,
+              "syncedMs": 105.40000000037253
+            },
+            {
+              "simSeconds": 3.283333333333333,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.2999999998137355,
+              "syncedMs": 115.79999999981374
+            },
+            {
+              "simSeconds": 3.3,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.5,
+              "syncedMs": 108.80000000074506
+            },
+            {
+              "simSeconds": 3.3166666666666664,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 3.7999999998137355,
+              "syncedMs": 207.59999999962747
+            },
+            {
+              "simSeconds": 3.3333333333333335,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 3.900000000372529,
+              "syncedMs": 117.79999999981374
+            },
+            {
+              "simSeconds": 3.35,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.2999999998137355,
+              "syncedMs": 106.79999999981374
+            },
+            {
+              "simSeconds": 3.3666666666666667,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.2000000001862645,
+              "syncedMs": 119.30000000074506
+            },
+            {
+              "simSeconds": 3.3833333333333333,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.7999999998137355,
+              "syncedMs": 122.19999999925494
+            },
+            {
+              "simSeconds": 3.4,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 3.400000000372529,
+              "syncedMs": 126.20000000018626
+            },
+            {
+              "simSeconds": 3.4166666666666665,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.2999999998137355,
+              "syncedMs": 117.79999999981374
+            },
+            {
+              "simSeconds": 3.4333333333333336,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.3999999994412065,
+              "syncedMs": 119.59999999962747
+            },
+            {
+              "simSeconds": 3.45,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.599999999627471,
+              "syncedMs": 103.20000000018626
+            },
+            {
+              "simSeconds": 3.466666666666667,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 2.099999999627471,
+              "syncedMs": 107.3999999994412
+            },
+            {
+              "simSeconds": 3.4833333333333334,
+              "drawCalls": 12,
+              "triangles": 31872,
+              "cpuSubmissionMs": 1.2999999998137355,
+              "syncedMs": 117.29999999981374
+            }
+          ],
+          "drawCalls": {
+            "min": 12,
+            "median": 12,
+            "p95": 12,
+            "max": 12,
+            "mean": 12
+          },
+          "cpuSubmissionMs": {
+            "min": 1.2999999998137355,
+            "median": 1.9500000001862645,
+            "p95": 4.5,
+            "max": 5.099999999627471,
+            "mean": 2.2799999999192853
+          },
+          "syncedMs": {
+            "min": 102.40000000037253,
+            "median": 117.54999999981374,
+            "p95": 178,
+            "max": 207.59999999962747,
+            "mean": 123.6233333333085
+          },
+          "triangles": {
+            "min": 31872,
+            "median": 31872,
+            "p95": 31872,
+            "max": 31872,
+            "mean": 31872
+          }
+        }
+      },
+      "errors": [],
+      "glInfo": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "drawingBufferWidth": 1440,
+        "drawingBufferHeight": 900,
+        "quality": "high"
+      },
+      "guideBudget": {
+        "before": 12,
+        "after": 13,
+        "delta": 1,
+        "casting": [
+          "io",
+          "europa"
+        ],
+        "guides": true
+      }
+    }
+  }
+}

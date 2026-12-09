@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-09T06:49:18.643Z",
+  "browser": "143.0.7499.0",
+  "renderer": "ANGLE SwiftShader",
+  "viewport": [
+    1280,
+    720
+  ],
+  "results": {
+    "Q1-14": {
+      "status": "pass",
+      "seconds": 8.228
+    },
+    "Q6-2": {
+      "status": "pass",
+      "seconds": 2.21
+    },
+    "Q8-6": {
+      "status": "pass",
+      "seconds": 9.576
+    },
+    "Q2-1": {
+      "status": "pass",
+      "seconds": 0.219
+    },
+    "Q2-2": {
+      "status": "pass",
+      "seconds": 0.109
+    },
+    "Q2-3": {
+      "status": "pass",
+      "seconds": 9.53
+    },
+    "Q2-4": {
+      "status": "pass",
+      "seconds": 0.181
+    },
+    "Q7-1": {
+      "status": "pass",
+      "seconds": 1.632
+    },
+    "Q7-2": {
+      "status": "pass",
+      "seconds": 0.593
+    },
+    "Q7-3": {
+      "status": "pass",
+      "seconds": 1.248
+    },
+    "Q7-4": {
+      "status": "pass",
+      "seconds": 0.075
+    },
+    "Q7-6": {
+      "status": "pass",
+      "seconds": 0.147
+    },
+    "Q7-7": {
+      "status": "pass",
+      "seconds": 4.237
+    },
+    "Q7-5": {
+      "status": "pass",
+      "seconds": 2.389
+    }
+  },
+  "errors": [],
+  "expectedAssetErrors": [],
+  "groups": [
+    "entry",
+    "ring",
+    "search",
+    "flight"
+  ],
+  "summary": {
+    "pass": 14,
+    "fail": 0,
+    "expected": 14,
+    "errors": 0
+  }
+}

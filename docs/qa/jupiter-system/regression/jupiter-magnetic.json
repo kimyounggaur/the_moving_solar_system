@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-09T06:46:43.520Z",
+  "url": "http://127.0.0.1:4193",
+  "browser": "143.0.7499.0",
+  "results": {
+    "webgl": {
+      "mode": "webgl",
+      "pair": {
+        "comparisonId": "0a9ccaae-f6db-4146-8a3a-d228e6f4446a",
+        "ids": [
+          "jupiter:0a9ccaae-f6db-4146-8a3a-d228e6f4446a:A",
+          "jupiter:0a9ccaae-f6db-4146-8a3a-d228e6f4446a:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "0a9ccaae-f6db-4146-8a3a-d228e6f4446a",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "webgl"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "0a9ccaae-f6db-4146-8a3a-d228e6f4446a",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "webgl"
+          }
+        ]
+      },
+      "firstFlight": {
+        "body": "jupiter",
+        "camera": "2",
+        "tool": "instrument-tool-magnetometer"
+      },
+      "missionRestored": true,
+      "journalResumeSameGroup": true,
+      "focusRestored": true,
+      "geometry": {
+        "cx": 542.64,
+        "cy": 355,
+        "radius": 328,
+        "spot": [
+          735.4643638276891,
+          261.2422825613357
+        ],
+        "box": {
+          "x": 13,
+          "y": 73.109375,
+          "width": 952,
+          "height": 713.890625
+        }
+      },
+      "mapStability": {
+        "compared": 313177,
+        "unchanged": 313177,
+        "fraction": 1
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "2d": {
+      "mode": "2d",
+      "pair": {
+        "comparisonId": "8e8e9a73-59c3-4efd-9c7e-f0a924c31300",
+        "ids": [
+          "jupiter:8e8e9a73-59c3-4efd-9c7e-f0a924c31300:A",
+          "jupiter:8e8e9a73-59c3-4efd-9c7e-f0a924c31300:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "8e8e9a73-59c3-4efd-9c7e-f0a924c31300",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "8e8e9a73-59c3-4efd-9c7e-f0a924c31300",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "firstFlight": {
+        "body": "jupiter",
+        "camera": "2",
+        "tool": "instrument-tool-magnetometer"
+      },
+      "missionRestored": true,
+      "journalResumeSameGroup": true,
+      "focusRestored": true,
+      "geometry": {
+        "cx": 542.64,
+        "cy": 355,
+        "radius": 328,
+        "spot": [
+          735.4643638276891,
+          261.2422825613357
+        ],
+        "box": {
+          "x": 13,
+          "y": 73.109375,
+          "width": 952,
+          "height": 713.890625
+        }
+      },
+      "mapStability": {
+        "compared": 313177,
+        "unchanged": 313177,
+        "fraction": 1
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "storage": {
+      "pair": {
+        "comparisonId": "5c519973-8f9d-41f9-a0a3-ace5948db3d9",
+        "ids": [
+          "jupiter:5c519973-8f9d-41f9-a0a3-ace5948db3d9:A",
+          "jupiter:5c519973-8f9d-41f9-a0a3-ace5948db3d9:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "5c519973-8f9d-41f9-a0a3-ace5948db3d9",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "5c519973-8f9d-41f9-a0a3-ace5948db3d9",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "recovery": true,
+      "partialReload": true,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "mobile": {
+      "viewports": [
+        [
+          320,
+          568
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          844,
+          390
+        ]
+      ],
+      "pair": {
+        "comparisonId": "810ad37a-f5fc-4ded-9a41-88660e89930f",
+        "ids": [
+          "jupiter:810ad37a-f5fc-4ded-9a41-88660e89930f:A",
+          "jupiter:810ad37a-f5fc-4ded-9a41-88660e89930f:B"
+        ],
+        "data": [
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "810ad37a-f5fc-4ded-9a41-88660e89930f",
+            "phaseId": "A",
+            "ioLongitudeDeg": 35,
+            "targetLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "selectedLonLatDeg": [
+              25.930585803244924,
+              57.31551438206117
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          },
+          {
+            "modelVersion": "jupiter-tilted-dipole-v1",
+            "mapId": "jupiter-north-aeqd-40-v1",
+            "channel": "uv-reconstruction",
+            "comparisonId": "810ad37a-f5fc-4ded-9a41-88660e89930f",
+            "phaseId": "B",
+            "ioLongitudeDeg": 115,
+            "targetLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "selectedLonLatDeg": [
+              91.59756686806242,
+              68.08281231213164
+            ],
+            "inputMethod": "candidate",
+            "renderMode": "2d"
+          }
+        ]
+      },
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "keyboard": {
+      "keyboardCandidates": true,
+      "modalEscape": true,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "regression": {
+      "cameraModes": 4,
+      "legacyTools": 5,
+      "missions": 22,
+      "noEarlyPhoto": true,
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering (SwiftShader); mobile viewport and touch emulated. Physical GPU, screen reader, OS scaling and student comprehension need independent verification."
+  ],
+  "initialLegacyTestFailure": {
+    "reason": "The old regression runner expected 9 common missions. The updated application correctly rendered 22. The pinned main already declared 17 missions.",
+    "observed": {
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n22 !== 9\n\n    at Array.regression (file:///workspace/scratch/116415fb50fd/jupiter-repo/scripts/jupiter-magnetic-browser-qa.mjs:480:10)\n    at async file:///workspace/scratch/116415fb50fd/jupiter-repo/scripts/jupiter-magnetic-browser-qa.mjs:501:20",
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "rerunDate": "2026-12-09T06:53:48.992Z",
+    "rerun": "Jupiter magnetic regression section with the count updated to 22 per W81. Passed with no page or same-origin HTTP errors."
+  }
+}

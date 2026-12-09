@@ -1,0 +1,54 @@
+{
+  "commit": "16a5da75aaa39b58c41c8312e04c32d547cc5a7b",
+  "date": "2026-12-09T06:36:51.995Z",
+  "browser": "143.0.7499.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "capture": "?capture&t=3&solar=off",
+  "graphicsBackend": "ANGLE SwiftShader",
+  "check": {
+    "node": 310,
+    "vitest": 305,
+    "failed": 0
+  },
+  "hashes": {
+    "home": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5",
+    "top": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83",
+    "mars": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+    "jupiter": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1",
+    "saturn": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+    "europa": "662cb1c6b372235458a249430021b9587fe7f0348fdf3338d805a91a84082c0b",
+    "europaFissures": "a875c13838e05102c9b2ba33559b1fbcb2701090927f6af75e9865835abc024e"
+  },
+  "repeatedHashes": {
+    "home": "4a672a2ea06943792d6c62c57d1492fac995dee596ec175df47cdc087e6eefb5",
+    "top": "3e259ed3dd633df3cad6d962153d79a3de577778f7ceffbdd67bcf43bc183c83",
+    "mars": "2f3d2fad9caef08585ad47b8b1ced84b321c60c1d88016b26de9c018d3a3bf6b",
+    "jupiter": "8f78fd558a82a66d83286ebede0836713eb7bb5242735846775d87665a037cd1",
+    "saturn": "0d4cd74b5ea8b7a7a6782c76a228b1c61e893447c04a0044302368161c62ef91",
+    "sun": "d19537687a907cb6d3e6b2ff5df5ecd6dab0008548522987792e5ce1c3c861f7",
+    "europa": "662cb1c6b372235458a249430021b9587fe7f0348fdf3338d805a91a84082c0b",
+    "europaFissures": "a875c13838e05102c9b2ba33559b1fbcb2701090927f6af75e9865835abc024e"
+  },
+  "repeatable": true,
+  "jupiterSystem": {
+    "home": null,
+    "top": null,
+    "mars": null,
+    "jupiter": null,
+    "saturn": null,
+    "sun": null,
+    "europa": null,
+    "europaFissures": null
+  },
+  "limitations": [
+    "Chromium SwiftShader software GPU; hashes are comparable only with identical renderer, browser, texture and capture settings.",
+    "Previous acceptance documents used different capture viewport/graphics environments; those hashes are reference only.",
+    "Unit tests are run independently by npm run check; counts must be supplied through QA_*_TESTS variables."
+  ],
+  "errors": []
+}

@@ -1,0 +1,184 @@
+{
+  "url": "http://127.0.0.1:4196/",
+  "browser": "143.0.7499.0",
+  "results": {
+    "routes": {
+      "lessons": [
+        {
+          "body": "moon",
+          "name": "달의 모양이 바뀌는 까닭 보기"
+        },
+        {
+          "body": "jupiter",
+          "name": "이오의 오로라 발자국 찾기"
+        },
+        {
+          "body": "mars",
+          "name": "푸른 노을 보기"
+        },
+        {
+          "body": "io",
+          "name": "화산 분출 보기"
+        },
+        {
+          "body": "titan",
+          "name": "메테인 빗물길 따라가기"
+        },
+        {
+          "body": "earth",
+          "name": "지구 자기장 측정하기"
+        }
+      ],
+      "ordinary": [
+        [
+          "sun",
+          "particle",
+          "wind"
+        ],
+        [
+          "mercury",
+          "thermal",
+          "day"
+        ],
+        [
+          "venus",
+          "radar",
+          "radar"
+        ],
+        [
+          "europa",
+          "optical",
+          "fissure"
+        ],
+        [
+          "saturn",
+          "optical",
+          "ring_overview"
+        ],
+        [
+          "enceladus",
+          "optical",
+          "plume"
+        ],
+        [
+          "uranus",
+          "spectrometer",
+          "spectral"
+        ],
+        [
+          "neptune",
+          "optical",
+          "ring_overview"
+        ]
+      ],
+      "verifiedBodies": 14,
+      "emptyRecords": true,
+      "pageErrors": []
+    },
+    "layouts": {
+      "layouts": [
+        {
+          "width": 320,
+          "height": 568,
+          "rects": [
+            [
+              240,
+              118,
+              72,
+              53
+            ],
+            [
+              240,
+              179,
+              72,
+              44
+            ],
+            [
+              240,
+              366,
+              72,
+              44
+            ]
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "rects": [
+            [
+              310,
+              118,
+              72,
+              53
+            ],
+            [
+              310,
+              179,
+              72,
+              44
+            ],
+            [
+              310,
+              366,
+              72,
+              44
+            ]
+          ]
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "rects": [
+            [
+              756,
+              60,
+              80,
+              53
+            ],
+            [
+              756,
+              121,
+              80,
+              44
+            ],
+            [
+              756,
+              308,
+              80,
+              44
+            ]
+          ]
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "rects": [
+            [
+              1160,
+              80,
+              104,
+              53
+            ],
+            [
+              1160,
+              141,
+              104,
+              44
+            ],
+            [
+              1160,
+              309,
+              104,
+              44
+            ]
+          ]
+        }
+      ],
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering. Touch layout emulation does not test physical devices, screen-readers or student learning."
+  ]
+}

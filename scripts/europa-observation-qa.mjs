@@ -24,6 +24,17 @@ const eu=async page=>(await state(page)).europa;
 const near=(a,b,t=.002)=>assert.ok(Math.abs(a-b)<=t,`${a} not within ${t} of ${b}`);
 const tap=async(page,s)=>await page.evaluate(()=>navigator.maxTouchPoints>0)?page.locator(s).tap({timeout:8000}):page.locator(s).click({timeout:8000});
 const key=async(page,k)=>{await page.locator('#viewport').focus();await page.keyboard.press(k);};
+async function menuChoice(page,selector){
+ if(!await page.locator('#native-menu').evaluate(el=>el.open))await tap(page,'#native-menu summary');
+ await tap(page,selector);
+}
+async function toggleWorld(page){
+ const opened=!await page.locator('#pp').isVisible();
+ if(opened)await menuChoice(page,'#flight-tools-toggle');
+ await tap(page,'#pp');
+ if(opened)await tap(page,'#native-time-close');
+}
+
 async function fresh({width=1100,height=740,dpr=1,mobile=false,reduced=false,url=address,prepare,errors=report.errors}={}){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,hasTouch:mobile,isMobile:mobile,
   reducedMotion:reduced?'reduce':'no-preference'});
@@ -48,12 +59,7 @@ async function fresh({width=1100,height=740,dpr=1,mobile=false,reduced=false,url
 async function resetClock(page){await page.evaluate(()=>{document.dispatchEvent(new Event('visibilitychange'));window.qaTime=performance.now();});}
 async function step(page,count=1){return page.evaluate(count=>{for(let i=0;i<count;i++){window.qaTime+=1000/60;window.qaFrame(window.qaTime);}return window.__dbgState();},count);}
 async function pauseWorld(page){
- if(await page.locator('#pp').getAttribute('aria-pressed')==='true'){
-  const needsTools=!(await page.locator('#pp').isVisible());
-  if(needsTools)await tap(page,'#flight-tools-toggle');
-  await tap(page,'#pp');
-  if(needsTools)await tap(page,'#flight-tools-toggle');
- }
+ if(await page.locator('#pp').getAttribute('aria-pressed')==='true')await toggleWorld(page);
  await resetClock(page);
 }
 async function selectEuropa(page){
@@ -64,7 +70,10 @@ async function selectEuropa(page){
 }
 async function enter(page,preset='europa-fissures'){
  if((await state(page)).currentId!=='europa')await selectEuropa(page);
- if(!(await page.locator('#panel.open').isVisible()))await tap(page,'#details');
+ if(!await page.locator(`[data-hl="${preset}"]`).isVisible()){
+  if(await page.locator('#native-data-activities').isVisible())await tap(page,'#native-data-activities');
+  else await tap(page,'#native-activities');
+ }
  await tap(page,`[data-hl="${preset}"]`);
  await resetClock(page);await step(page,50);
  assert.equal((await eu(page)).active,true);
@@ -143,7 +152,7 @@ async function safePose(page,framed=true){
 }
 async function quality(page,value){
  if(await page.locator('#panel.open').isVisible())await closeInfo(page);
- await tap(page,'#navSettings');await page.locator('#qSel').selectOption(value);
+ await menuChoice(page,'#navSettings');await page.locator('#qSel').selectOption(value);
  await page.waitForLoadState('networkidle',{timeout:30000}).catch(()=>{});
  await closeInfo(page);await step(page,2);
 }
@@ -208,13 +217,13 @@ async function desktop(){
   await resetClock(page);await step(page,100);await tap(page,'#europa-replay');
   const fixedTime=(await eu(page)).localTime, oldPose=await safePose(page);
   const oldEye=(await eu(page)).camera.localEye;
-  await tap(page,'#pp');await resetClock(page);await step(page,120);
+  await toggleWorld(page);await resetClock(page);await step(page,120);
   near((await eu(page)).localTime,fixedTime,1e-8);
   const movingPose=await safePose(page);
   const newEye=(await eu(page)).camera.localEye;
   oldEye.forEach((value,i)=>near(value,newEye[i],1e-6));
   assert.ok(Math.hypot(...movingPose.example.map((v,i)=>v-oldPose.example[i]))>.01,'surface anchor must follow real orbit');
-  await tap(page,'#pp');await exit(page);
+  await toggleWorld(page);await exit(page);
   report.results.desktop={off,on,end,routeDuration:10,replayDuration:6,manualPause:true,restored:true,onlyExplicitReplay:true,directSelection:true,liveOrbitWhileLocalPaused:true};
  }finally{await context.close();}
 }
@@ -305,7 +314,7 @@ async function textures(){
   let unblock,seen=false;const gate=new Promise(resolve=>unblock=resolve);
   await page.route('**/assets/europa/4k_europa.webp',async route=>{seen=true;await gate;await route.continue();});
   if(await page.locator('#panel.open').isVisible())await closeInfo(page);
-  await tap(page,'#navSettings');await page.locator('#qSel').selectOption('ultra');
+  await menuChoice(page,'#navSettings');await page.locator('#qSel').selectOption('ultra');
   for(let i=0;i<100&&!seen;i++)await page.waitForTimeout(50);
   assert.equal(seen,true);await page.locator('#qSel').selectOption('standard');unblock();
   await page.waitForLoadState('networkidle');await closeInfo(page);await step(page,2);
