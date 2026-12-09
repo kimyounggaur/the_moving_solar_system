@@ -324,3 +324,11 @@
    image or the controls' pointer target area. */
 .exploration-thruster-host { flex:none; min-width:0; pointer-events:none; }
 .exploration-thruster-host[hidden] { display:none; }
+
+.exploration-target-card .exploration-surface-entry {grid-column:1 / -1;display:grid;gap:5px}
+.exploration-surface-entry > button {width:100%;border-color:#c99b65;background:#3a2b21;color:#fff0dd;min-height:48px}
+.exploration-surface-entry > small {line-height:1.4}
+.exploration-surface-approach {display:grid;gap:6px;border:1px solid #a57d50;border-radius:8px;padding:8px}
+.exploration-surface-approach p {font-size:.9rem;margin:0}
+.exploration-surface-loading {position:fixed;inset:0;z-index:1000;background:#15171a;color:white;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+.exploration-surface-loading button {padding:12px 20px;min-height:48px;background:#292d32;border:1px solid #7a818a;border-radius:8px;color:white}

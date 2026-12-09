@@ -4,6 +4,7 @@ import { defineConfig, normalizePath } from 'vite';
 const entryPaths = {
   'virtual:exploration-entry-url': './src/exploration/mount.tsx',
   'virtual:asteroid-belt-entry-url': './src/exploration/AsteroidBeltScreen.tsx',
+  'virtual:mars-surface-entry-url': './src/exploration/mars-surface/SurfaceScreen.tsx',
   'virtual:rulebook-entry-url': './src/rulebook/dialog.ts',
 };
 const absolutePaths = Object.fromEntries(Object.entries(entryPaths).map(([id, path]) =>
@@ -40,7 +41,10 @@ export default defineConfig({
       output: {
         // Lazy lessons must share their dependencies without importing the failed entry again.
         onlyExplicitManualChunks: true,
-        manualChunks(id) { if (id === mountPath) return 'survey-entry'; },
+        manualChunks(id) {
+          if (id === mountPath) return 'survey-entry';
+          if (/\/mars-surface\/(drive|terrain)\.ts$/.test(id)) return 'mars-surface-physics';
+        },
       },
     },
   },

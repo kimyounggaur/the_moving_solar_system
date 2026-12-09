@@ -19,16 +19,21 @@ const pendingConclusions = new Set<string>();
 const unavailableReads = new Set<string>();
 const dbName = 'solar-exploration';
 
+export function markJournalReadUnavailable(store: string, unavailable: boolean): void {
+  if (unavailable) unavailableReads.add(store);
+  else unavailableReads.delete(store);
+}
+
 export function journalReadUnavailable(): boolean {
   return unavailableReads.size > 0;
 }
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(dbName, 2);
+    const request = indexedDB.open(dbName, 3);
     let blocked = false;
     request.onupgradeneeded = () => {
-      for (const name of ['observations', 'conclusions']) {
+      for (const name of ['observations', 'conclusions', 'surfaceRuns', 'surfaceDrafts']) {
         if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name, { keyPath: 'id' });
       }
     };
@@ -39,12 +44,15 @@ function openDatabase(): Promise<IDBDatabase> {
     };
     request.onsuccess = () => {
       if (blocked) request.result.close();
-      else resolve(request.result);
+      else {
+        request.result.onversionchange = () => request.result.close();
+        resolve(request.result);
+      }
     };
   });
 }
 
-async function transact<T>(stores: string[], mode: IDBTransactionMode, operation: (tx: IDBTransaction, result: (value: T) => void) => void): Promise<T> {
+export async function transact<T>(stores: string[], mode: IDBTransactionMode, operation: (tx: IDBTransaction, result: (value: T) => void) => void): Promise<T> {
   const db = await openDatabase();
   try {
     return await new Promise<T>((resolve, reject) => {
@@ -111,7 +119,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
         // retain the first stored measurement and merge pending evidence/notes.
         const titan = stored?.measurement?.titanRain;
         if (stored && cached && pendingRecords.has(id)
-          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored))) {
+          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored) || Boolean(stored.measurement?.marsSurface))) {
           previous = {
             ...stored,
             ...(cached.note !== undefined && {note:cached.note}),
@@ -138,13 +146,23 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
   }
 }
 
+export function observationAtCapture(record: Observation): Observation {
+  return { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
+    sourceCatalogVersion: record.measurement?.marsSurface ? '2026-12-09.mars-surface-v1' : '2026-12-08.v6',
+    sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
+  };
+}
+
+// Surface transactions persist records before updating the shared journal cache.
+export function cachePersistedObservation(record: Observation): void {
+  recordsInSession.set(record.id, record);
+  pendingRecords.delete(record.id);
+}
+
 export function saveObservation(record: Observation): Promise<SaveStatus> {
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
-    : { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-      sourceCatalogVersion: '2026-12-08.v6',
-      sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
-    });
+    : observationAtCapture(record));
 }
 
 export function updateObservationNote(id: string, note: string): Promise<SaveStatus> {
@@ -164,7 +182,7 @@ export async function retryObservation(id: string, withoutPhoto = false): Promis
   const original = recordsInSession.get(id);
   // An Arrokoth direction record is photographic evidence. Keep its only
   // in-session PNG intact even if a generic caller asks for metadata alone.
-  if (withoutPhoto && original?.instrument === 'optical' && (original.bodyId === 'arrokoth'||original.bodyId==='phobos'||original.bodyId==='deimos')) return { persistent: false };
+  if (withoutPhoto && original?.instrument === 'optical' && (original.bodyId === 'arrokoth'||original.bodyId==='phobos'||original.bodyId==='deimos'||original.measurement?.marsSurface?.kind==='opticalPhoto')) return { persistent: false };
   const status = await storeObservation(id, (r) => r && (withoutPhoto ? { ...r, photo: undefined } : r));
   if (!status.persistent && original) recordsInSession.set(id, original);
   return status;
