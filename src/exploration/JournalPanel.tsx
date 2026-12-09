@@ -24,6 +24,8 @@ import { MarsSameSolRecordPreview } from './MarsMoonDiagrams';
 import { BELT_BODY_ID, beltRecordName } from './asteroidBelt';
 import { anyAsteroidBeltOf, beltMissionRecords, suggestedBeltRecords, isBeltMissionId } from './asteroidBeltComparison';
 import { BELT_JOURNAL } from './asteroid-belt-texts';
+import { SurfaceRecordDetail, surfaceInstrumentName, surfaceRecordName } from './mars-surface/SurfaceRecordDetail';
+import { listSurfaceRuns, type SurfaceRun } from './mars-surface/storage';
 import './journal.css';
 
 type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel, comparisonId?: string, reference?: Observation, phase?: 'A'|'B') => void;
@@ -127,6 +129,7 @@ function featureName(record: Observation) {
   return getFeature(record.bodyId, record.featureId)?.name ?? record.featureId ?? T.dataUnknown;
 }
 function place(record: Observation) {
+  if(record.measurement?.marsSurface)return '화성 표면 · '+surfaceRecordName(record);
   if(record.bodyId===BELT_BODY_ID)return BELT_JOURNAL.place+' · '+featureName(record);
   return [BODY_BY_ID[record.bodyId]?.name ?? (record.bodyId==='arrokoth'?'아로코스':record.bodyId==='phobos'?'포보스':record.bodyId==='deimos'?'데이모스':record.bodyId), featureName(record)].join(' · ');
 }
@@ -138,6 +141,7 @@ function isMarsSeasonsClassroomRecord(record: Observation) {
     || record.measurement?.scenario===MARS_SEASONS_SCENARIO || record.measurement?.marsSeasons!==undefined);
 }
 function instrumentName(record: Observation) {
+  if(record.measurement?.marsSurface)return surfaceInstrumentName(record);
   return isJupiterClassroomRecord(record)?'북극 자외선 재현':T.instrumentNames[record.instrument]??T.dataUnknown;
 }
 function date(value: string | undefined) {
@@ -294,6 +298,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const m = record.measurement;
+  const surfaceRecord=record.bodyId==='mars'&&m?.marsSurface!==undefined;
   const sunset=isMarsSunsetMeasurement(m?.marsSunset)?m.marsSunset:null;
   const ioVolcano=ioVolcanoOf(record);
   const titan=titanRainOf(record);
@@ -318,6 +323,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
   if(ioClassroomRecord)viewLabel=ioVolcano?(ioVolcano.renderMode==='2d'?'화산 재현 · 간소화 보기':'화산 재현 · 3D 관측'):T.dataUnknown;
   if(titanClassroomRecord)viewLabel=titan?(titan.renderMode==='webgl'?'타이탄 유역 · 3D 관측':titan.renderMode==='2d'?'타이탄 유역 · 간소화 보기':'타이탄 유역 · 텍스트 관측'):T.dataUnknown;
   if(jupiterClassroomRecord)viewLabel=jupiter?('북극 자외선 재현 · '+(jupiter.renderMode==='webgl'?'3D 관측':jupiter.renderMode==='2d'?'간소화 보기':'텍스트 관측')):T.dataUnknown;
+  if(surfaceRecord)viewLabel='예제로 분화구 · 교육용 표면 관측';
   const providedSources=Array.isArray(m?.sourceIds)?m.sourceIds:[];
   const evidenceIds=Array.isArray(record.evidenceIds)?record.evidenceIds:[];
   const sourceIds=[...new Set([...providedSources,...evidenceIds])].filter(id=>typeof id==='string');
@@ -337,7 +343,8 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
   return <article className="journal-detail">
     <h3>{place(record)}</h3>
     <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown} · {isSessionObservation(record.id)?T.memory:T.saved}</p>
-    {!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    {!surfaceRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
+    {surfaceRecord&&<SurfaceRecordDetail record={record}/>}
     <PhobosPair record={record} records={records}/>
     {marsMoonsClassroomRecord&&m?.marsMoons?.kind==='same-sol-comparison'&&<MarsSameSolRecordPreview record={m.marsMoons}/>}
     {record.bodyId==='deimos'&&record.photo?.size&&!isSessionObservation(record.id)&&onDeimosLighting&&<button className="journal-next" type="button" data-testid="journal-deimos-lighting" onClick={()=>onDeimosLighting(record.id)}>같은 지형, 다른 빛</button>}
@@ -366,7 +373,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
     <dl className="journal-values">
       <dt>{T.viewKind}</dt><dd>{viewLabel}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      {!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord&&<><dt>{['phobos','deimos'].includes(record.bodyId)?'안전 경계까지':T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!surfaceRecord&&!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord&&<><dt>{['phobos','deimos'].includes(record.bodyId)?'안전 경계까지':T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
       <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
       {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}
@@ -398,8 +405,8 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
     {isSessionObservation(record.id) && <div className="journal-storage"><strong>{T.memory}</strong>
       <p>새로고침 전에 이 기기에 저장을 다시 시도하세요.</p>
       <button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id))}>{T.retry}</button>
-      {record.photo && ((['arrokoth','phobos','deimos'].includes(record.bodyId))&&record.instrument==='optical'
-        ? <small>{record.bodyId==='deimos'?'데이모스 촬영 미션에는 사진이 필요해요.':record.bodyId==='phobos'?'스틱니 촬영 미션에는 사진이 필요해요.':'아로코스 모양 미션에는 사진이 필요해요.'}</small>
+      {record.photo && ((['arrokoth','phobos','deimos'].includes(record.bodyId)||surfaceRecord)&&record.instrument==='optical'
+        ? <small>{surfaceRecord?'화성 표면 관측에는 원본 사진이 필요해요.':record.bodyId==='deimos'?'데이모스 촬영 미션에는 사진이 필요해요.':record.bodyId==='phobos'?'스틱니 촬영 미션에는 사진이 필요해요.':'아로코스 모양 미션에는 사진이 필요해요.'}</small>
         : <><button type="button" disabled={busy} onClick={() => void save(() => retryObservation(record.id,true))}>{T.metadataOnly}</button>
           {record.bodyId==='saturn'&&record.instrument==='optical'&&<small>토성 고리 미션에는 사진이 필요해요.</small>}</>)}
     </div>}
@@ -586,13 +593,16 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
   const [missionId,setMissionId] = useState<MissionId|null>(initialMission??null);
   const [missionView,setMissionView] = useState(Boolean(initialMission));
   const [conclusions,setConclusions] = useState<MissionConclusion[]>([]);
+  const [surfaceRuns,setSurfaceRuns]=useState<SurfaceRun[]>([]);
+  const [surfaceOnly,setSurfaceOnly]=useState(false);
+  const displayedRecords=surfaceOnly?records.filter(item=>item.measurement?.marsSurface):records;
   const [ready,setReady] = useState(false);
   const [readAttempt,setReadAttempt]=useState(0);
   const [readError,setReadError]=useState(false);
   const reloadRef=useRef(onReload);
   useLayoutEffect(()=>{reloadRef.current=onReload;},[onReload]);
   const detail = records.find(r=>r.id===detailId);
-  const screen=detailId?'record/'+detailId:missionId?'mission/'+missionId:missionView?'missions':'records';
+  const screen=detailId?'record/'+detailId:missionId?'mission/'+missionId:missionView?'missions':surfaceOnly?'surface-records':'records';
   const partial=React.useMemo(()=>unfinishedRecord(records,activeActivity),[records,activeActivity]);
   const jupiter=partial&&jupiterMagneticOf(partial);
   const titan=partial&&titanRainOf(partial);
@@ -604,9 +614,10 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
   }, []);
   useEffect(()=>{
     let current=true;
-    void Promise.all([listConclusions(),reloadRef.current()]).then(([items])=>{
+    void Promise.all([listConclusions(),reloadRef.current(),listSurfaceRuns()]).then(([items,,runs])=>{
       if(!current)return;
       setConclusions(items);
+      setSurfaceRuns(runs);
       setReadError(journalReadUnavailable());
     }).catch(()=>{if(current)setReadError(true);}).finally(()=>{if(current)setReady(true);});
     return ()=>{current=false;};
@@ -635,7 +646,7 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
     else (onReturnToActivity??onClose)();
   }
   function switchTab(missions:boolean) {
-    remember();setMissionView(missions);setMissionId(null);
+    remember();setMissionView(missions);setMissionId(null);setSurfaceOnly(false);
   }
   const backLabel=detailId?(missionId?'비교 중인 미션으로':'관측 기록으로'):missionId?'관측 미션 목록으로':returnLabel;
   return <dialog ref={dialog} className="discovery-journal" data-testid="journal-dialog" aria-labelledby="journal-heading"
@@ -644,7 +655,8 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
       <button type="button" ref={back} data-testid="journal-back" onClick={goBack}>{backLabel}</button></header>
     {(detailId||missionId)&&onReturnToActivity&&<button className="journal-origin" type="button" data-testid="journal-return-activity" onClick={onReturnToActivity}>{returnLabel}</button>}
     {!detailId && <nav aria-label={T.title}>
-      <button type="button" aria-pressed={!missionView} onClick={()=>switchTab(false)}>{T.observations} ({records.length})</button>
+      <button type="button" aria-pressed={!missionView&&!surfaceOnly} onClick={()=>switchTab(false)}>{T.observations} ({records.length})</button>
+      {(import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'||records.some(item=>item.measurement?.marsSurface)||surfaceRuns.some(run=>run.conclusion))&&<button type="button" aria-pressed={!missionView&&surfaceOnly} data-testid="journal-surface-filter" onClick={()=>{remember();setMissionView(false);setMissionId(null);setSurfaceOnly(true);}}>화성 표면 ({records.filter(item=>item.measurement?.marsSurface).length})</button>}
       <button type="button" aria-pressed={missionView} onClick={()=>switchTab(true)}>{T.missions}</button>
     </nav>}
     {!ready&&<p role="status">{T.loading}</p>}
@@ -655,9 +667,17 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
     {ready&&detailId&&!detail&&<p role="status">이 기록을 찾을 수 없어요. 관측 기록에서 다시 선택하세요.</p>}
     <div hidden={Boolean(detailId)||!ready}>
       {!missionView ? <div className="journal-records">
-        {!records.length && <div className="journal-empty"><p>{readError?'이 탭에서 확인할 수 있는 기록이 없어요.':T.noRecords}</p>
+        {surfaceOnly&&surfaceRuns.filter(run=>run.conclusion).map(run=><details key={run.id} className="journal-prior journal-surface-conclusion" data-testid={'journal-surface-conclusion-'+run.id}>
+          <summary>탐구 결과 · {date(run.conclusion?.completedAt)}</summary>
+          <h4>내가 본 것</h4><p className="journal-free-text">{run.conclusion?.observed}</p>
+          <h4>내 해석</h4><p className="journal-free-text">{run.conclusion?.interpretation}</p>
+          {run.conclusion?.question&&<><h4>더 확인할 것</h4><p className="journal-free-text">{run.conclusion.question}</p></>}
+          <h4>연결된 관측 증거</h4>
+          {run.conclusion?.recordIds.map(id=>{const item=records.find(r=>r.id===id);return item?<button key={id} type="button" onClick={()=>showDetail(id)}>{place(item)} {id===run.conclusion?.citedRecordId?' · 지목한 근거':''}</button>:<p key={id}>관측 기록을 읽을 수 없어요.</p>;})}
+        </details>)}
+        {!displayedRecords.length && <div className="journal-empty"><p>{readError?'이 탭에서 확인할 수 있는 기록이 없어요.':T.noRecords}</p>
           {onStartObservation&&<button className="journal-next" type="button" data-testid="journal-start-observation" onClick={onStartObservation}>첫 관측 시작</button>}</div>}
-        {records.map(r=><article className="journal-row" key={r.id}><button data-testid={'journal-record-'+r.id} type="button" onClick={()=>showDetail(r.id)}>
+        {displayedRecords.map(r=><article className="journal-row" key={r.id}><button data-testid={'journal-record-'+r.id} type="button" onClick={()=>showDetail(r.id)}>
           <strong>{place(r)}</strong><small>{instrumentName(r)} · {date(r.createdAt)}</small>
           <span className="journal-tag">{T.kinds[r.measurement?.kind] ?? T.dataUnknown}</span>
           <small>{isSessionObservation(r.id)?T.memory:T.saved}</small>

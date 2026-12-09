@@ -138,3 +138,7 @@
 .phobos-photo-pair figure{margin:0;min-width:0}
 .phobos-photo-pair figcaption{font-size:.84rem;color:#b2c6cf}
 @media(max-width:380px){.phobos-photo-pair{grid-template-columns:1fr}}
+.discovery-journal .journal-surface-detail {
+  display:grid; gap:.5rem; min-width:0;
+}
+.discovery-journal .journal-surface-conclusion button { margin:.35rem 0; width:100%; }

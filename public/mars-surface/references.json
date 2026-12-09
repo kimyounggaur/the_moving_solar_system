@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "file": "kodiak-reference.jpg",
+      "source": "https://science.nasa.gov/resource/perseverance-captures-image-of-kodiak/",
+      "sourceImage": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/mars/resources/detail_files/2/6/26413_Sol0057_zcam08103_Z110_R0E_web.jpg?w=768&h=1024&fit=clip",
+      "credit": "NASA/JPL-Caltech/ASU/MSSS",
+      "observedAt": "2021-04-18",
+      "retrievedAt": "2026-12-09",
+      "description": "Enhanced-color Kodiak Mastcam-Z observation. Re-encoded to JPEG quality 90; entire reference image retained. Original size/scale available in source page.",
+      "width": 768, "height": 1024,
+      "sha256": "09a7e6a75b6bb24c2526c4681147c10c9898dde7fcf8f0b5ec8537a48d62b3a1"
+    },
+    {
+      "file": "radar-reference.jpg",
+      "source": "https://science.nasa.gov/resource/perseverances-traverse-seen-from-above-and-below/",
+      "sourceImage": "https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/detail_files/2/6/26429_PIA25025-web.jpg",
+      "credit": "NASA/JPL-Caltech/University of Arizona/USGS/FFI",
+      "publishedAt": "2021-12-15",
+      "retrievedAt": "2026-12-09",
+      "description": "Artuby ridge and South Séítah annotated orbital view and radargram. Re-encoded to JPEG quality 90; entire reference image retained. The source coordinates and axis are independent of the classroom C survey.",
+      "width": 888, "height": 458,
+      "sha256": "91b34d29b5b0ece4798e4213e88f502dd0971bd997f42dd2cb483f624fd72193"
+    }
+  ]
+}

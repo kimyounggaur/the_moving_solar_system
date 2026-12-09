@@ -1,3 +1,5 @@
+import surfaceEntryUrl from 'virtual:mars-surface-entry-url';
+import {retryableImport,retryEntry} from './retryable-import';
 import { loadRulebook } from './load-rulebook';
 // Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 import { KuiperScreen } from './KuiperScreen';
@@ -29,6 +31,7 @@ import { latestIncompleteJupiterComparison, jupiterMagneticOf } from './jupiterM
 import { createThrusterInstrument } from '../ship-instruments.mjs';
 import { createFlightKeyboard, isManualDirectionKey } from '../ui-extras.js';
 import './exploration.css';
+import './mars-surface/surface.css';
 
 
 const MoonPhasesPanel=lazy(()=>import('./MoonPhasesPanel').then(module=>({default:module.MoonPhasesPanel})));
@@ -39,6 +42,10 @@ const MarsMoonsPanel=lazy(()=>import('./MarsMoonsPanel').then(module=>({default:
 const IoVolcanoPanel=lazy(()=>import('./IoVolcanoPanel').then(module=>({default:module.IoVolcanoPanel})));
 const TitanRainPanel=lazy(()=>import('./TitanRainPanel').then(module=>({default:module.TitanRainPanel})));
 const JupiterMagneticPanel=lazy(()=>import('./JupiterMagneticPanel').then(module=>({default:module.JupiterMagneticPanel})));
+const loadSurface=retryableImport(
+  ()=>retryEntry<typeof import('./mars-surface/SurfaceScreen')>(surfaceEntryUrl,0),
+  attempt=>retryEntry<typeof import('./mars-surface/SurfaceScreen')>(surfaceEntryUrl,attempt),
+);
 const sunsetSources=['mars-sunset-curiosity','mars-sunset-perseverance','mars-sunset-comparison','sunset-scattering'] as const;
 
 type ScanStatus = 'ready' | 'scanning' | 'result' | 'saved';
@@ -112,6 +119,16 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const [rulebookOpen,setRulebookOpen]=useState(false);
   const rulebookPending=useRef(false);
   const [roverOpen,setRoverOpen]=useState(false);
+  const [surfaceEntry,setSurfaceEntry]=useState<{world:WorldSample;settings:Settings}|null>(null);
+  const [surfaceApproach,setSurfaceApproach]=useState<'prompt'|'approaching'|null>(null);
+  const [surfaceFrozen,setSurfaceFrozen]=useState(false);
+  const [surfaceError,setSurfaceError]=useState(false);
+  const [SurfaceView,setSurfaceView]=useState<typeof import('./mars-surface/SurfaceScreen').default|null>(null);
+  const surfaceTrigger=useRef<HTMLButtonElement|null>(null);
+  const surfaceActive=useRef(false);
+  const surfaceFrozenRef=useRef(false);
+  const surfaceGeneration=useRef(0);
+  const surfaceOpen=surfaceEntry!==null;
   const roverPending=useRef(false);
   const roverDialog=useRef<HTMLDialogElement|null>(null);
   const roverTrigger=useRef<HTMLButtonElement|null>(null);
@@ -254,8 +271,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
         next.setInstrument(panel?instrument:null,settings);
       }
     }
-    next.setPaused(paused||journal||rulebookOpen||roverOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
-    next.setSuspended?.(classroomOpen||beltOpen||roverOpen);
+    next.setPaused(paused||journal||rulebookOpen||roverOpen||surfaceFrozen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+    next.setSuspended?.(classroomOpen||beltOpen||roverOpen||surfaceFrozen);
   });
 
   useEffect(() => {
@@ -292,8 +309,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     controller.current?.setInstrument(panel?instrument:null,settings);
   },[panel,instrument,settings,fallback]);
   useEffect(()=>{
-    controller.current?.setPaused(paused||journal||rulebookOpen||roverOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
-  },[paused,journal,rulebookOpen,roverOpen,classroomOpen,kuiperOpen,beltOpen,fallback]);
+    controller.current?.setPaused(paused||journal||rulebookOpen||roverOpen||surfaceFrozen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+  },[paused,journal,rulebookOpen,roverOpen,surfaceFrozen,classroomOpen,kuiperOpen,beltOpen,fallback]);
   useLayoutEffect(()=>{
     if(!roverOpen&&roverTrigger.current){
       roverTrigger.current.focus({preventScroll:true});
@@ -342,7 +359,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     const visibility=()=>{
       releaseKeys();
       if(document.hidden && phase.current==='scanning') invalidate(T.cancelled);
-      controller.current?.setPaused(paused||journal||rulebookOpen||roverOpen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
+      controller.current?.setPaused(paused||journal||rulebookOpen||roverOpen||surfaceFrozen||classroomOpen||kuiperOpen||beltOpen||document.hidden);
     };
     const focusChanged=(event:FocusEvent)=>{
       if(event.target instanceof HTMLElement&&event.target.closest('button,a,summary,input,select,textarea,[contenteditable],[role="slider"],[role="dialog"]'))releaseKeys();
@@ -353,7 +370,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focusChanged);window.removeEventListener('blur',releaseKeys);window.removeEventListener('orientationchange',releaseKeys);};
   // The listeners own only current pause/journal state and refs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[paused,journal,rulebookOpen,roverOpen,classroomOpen,kuiperOpen,beltOpen]);
+  },[paused,journal,rulebookOpen,roverOpen,surfaceFrozen,classroomOpen,kuiperOpen,beltOpen]);
 
   const reloadJournal = async () => {
     const items=await listObservations();
@@ -361,7 +378,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   };
   function chooseTarget(id:string) {
     if (!BODY_BY_ID[id] || saving.current || !controller.current) return;
-    setPendingActivity(null);directActivity.current=false;cardLessonFocus.current=null;setNeedsTargetChoice(false);
+    setSurfaceApproach(null);setPendingActivity(null);directActivity.current=false;cardLessonFocus.current=null;setNeedsTargetChoice(false);
     setCameraOpen(false);setShowTargetCard(true);setOtherActivities(false);
     invalidate(); stopHypothesis(); releaseKeys(); endEarthLesson(); releaseGlobalView();
     setSettings(old=>({...old,hypothesis:false,globalField:false,zoom:1,earthLesson:undefined}));
@@ -386,6 +403,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     controller.current?.aim(featureId);
   }
   function openTools() {
+    setSurfaceApproach(null);
     if(!controller.current||saving.current||needsTargetChoice)return;
     setPendingActivity(null);setCameraOpen(false);
     setShowTargetCard(false);setPanel(true); setNotice(''); releaseKeys();
@@ -808,6 +826,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
 
   function prepareActivity(activity:ObservationActivity,options:{comparisonId?:string; reference?:Observation; enterLesson?:boolean; fromCard?:boolean; trigger?:HTMLButtonElement; phase?:'A'|'B'; channel?:'optical'|'radar'}={}) {
+    setSurfaceApproach(null);
     const flight=controller.current;
     if(!flight||!controllerReady||saving.current)return;
     if((activity.lesson==='marsMoons'||activity.lesson==='phobosTransit'||activity.lesson==='deimosSameSol'||activity.lesson==='deimosLighting')&&activity.bodyId===body.id&&flight.sample().bodyId===body.id&&options.trigger){
@@ -900,6 +919,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   },[jupiterMagnetic,jupiterRecordsReady]);
   async function openGuide(trigger:HTMLButtonElement, sectionId?:string) {
     if(rulebookPending.current||saving.current||phase.current==='scanning')return;
+    setSurfaceApproach(null);
     rulebookPending.current=true;
     releaseKeys();
     controller.current?.setPaused(true);
@@ -917,8 +937,83 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       if(mounted.current)setNotice('롤북을 준비하지 못했어요. 다시 눌러 주세요.');
     }
   }
+  function loadSurfaceView() {
+    const generation=++surfaceGeneration.current;
+    setSurfaceError(false);
+    void loadSurface().then(module=>{
+      if(mounted.current&&surfaceActive.current&&generation===surfaceGeneration.current)setSurfaceView(()=>module.default);
+    }).catch(()=>{
+      if(mounted.current&&surfaceActive.current&&generation===surfaceGeneration.current)setSurfaceError(true);
+    });
+  }
+  function openSurface(sample:WorldSample) {
+    if(surfaceActive.current||!controller.current||sample.bodyId!=='mars'||saving.current||roverPending.current||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||panel||cameraOpen)return;
+    surfaceActive.current=true;
+    setSurfaceApproach(null);
+    releaseKeys();
+    setSurfaceEntry({world:sample,settings:{...settings}});
+    if(!SurfaceView)loadSurfaceView();
+  }
+  function requestSurface(trigger:HTMLButtonElement) {
+    if(!controller.current||surfaceActive.current||saving.current||phase.current==='scanning')return;
+    const sample=controller.current.sample();
+    if(sample.bodyId!=='mars')return;
+    surfaceTrigger.current=trigger;
+    releaseKeys();
+    if(fallback||sample.available)openSurface(sample);
+    else setSurfaceApproach('prompt');
+  }
+  function confirmSurfaceApproach() {
+    if(controller.current?.sample().bodyId!=='mars'){setSurfaceApproach(null);return;}
+    setSurfaceApproach('approaching');
+    approach();
+  }
+  useEffect(()=>{
+    if(!surfaceApproach||world.bodyId==='mars')return;
+    setSurfaceApproach(null);
+  },[world.bodyId,surfaceApproach]);
+  const finishSurfaceApproach=useEffectEvent(()=>{
+    if(surfaceApproach!=='approaching')return;
+    const sample=controller.current?.sample();
+    if(sample?.bodyId==='mars'&&sample.available)openSurface(sample);
+  });
+  useEffect(()=>{finishSurfaceApproach();},[world,surfaceApproach]);
+  function beginSurface():WorldSample {
+    const sample=controller.current?.sample()??surfaceEntry!.world;
+    releaseKeys();
+    surfaceFrozenRef.current=true;
+    controller.current?.setPaused(true);
+    controller.current?.setSuspended?.(true);
+    setSurfaceFrozen(true);
+    return sample;
+  }
+  function closeSurface() {
+    if(!surfaceActive.current)return;
+    releaseKeys();
+    surfaceActive.current=false;
+    ++surfaceGeneration.current;
+    if(surfaceFrozenRef.current){
+      surfaceFrozenRef.current=false;
+      controller.current?.setSuspended?.(classroomOpen||beltOpen||roverOpen);
+      controller.current?.setPaused(paused||journal||rulebookOpen||classroomOpen||kuiperOpen||beltOpen||roverOpen||document.hidden);
+    }
+    setSurfaceFrozen(false);
+    setSurfaceEntry(null);
+    void reloadJournal();
+  }
+  useLayoutEffect(()=>{
+    if(!surfaceOpen&&!surfaceApproach&&surfaceTrigger.current){
+      if(!journal&&!rulebookOpen&&!classroomOpen&&!kuiperOpen&&!beltOpen&&!panel&&!cameraOpen)surfaceTrigger.current.focus({preventScroll:true});
+      surfaceTrigger.current=null;
+    }
+  },[surfaceOpen,surfaceApproach]);
+  const surfaceLoadingRef=useRef<HTMLButtonElement>(null);
+  useLayoutEffect(()=>{
+    if(surfaceOpen&&!SurfaceView)surfaceLoadingRef.current?.focus({preventScroll:true});
+  },[surfaceOpen,SurfaceView,surfaceError]);
   async function openRover(trigger:HTMLButtonElement) {
-    if(roverPending.current||saving.current||phase.current==='scanning')return;
+    if(roverPending.current||surfaceActive.current||saving.current||phase.current==='scanning')return;
+    setSurfaceApproach(null);
     roverPending.current=true;
     releaseKeys();
     controller.current?.setPaused(true);
@@ -946,6 +1041,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   }
   function openJournal(mission:MissionId|null=null,comparisonId?:string,activity?:JournalActivity) {
     if(saving.current)return;
+    setSurfaceApproach(null);
     setCameraOpen(false);setJournalActivity(activity??(classroomOpen?{bodyId:body.id,comparisonId}:undefined));
     setJournalRecord(undefined);setJournalMission(mission);
     setJournalComparison(comparisonId);
@@ -1052,7 +1148,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     setPendingActivity(null);releaseKeys(); invalidate(); stopHypothesis(); onBack();
   }
   function canPilot() {
-    return !fallback&&controllerReady&&!paused&&!journal&&!rulebookOpen&&!roverOpen&&!needsTargetChoice&&!cameraOpen&&!pressureLocked&&
+    return !fallback&&controllerReady&&!paused&&!journal&&!rulebookOpen&&!roverOpen&&!surfaceOpen&&!surfaceApproach&&!needsTargetChoice&&!cameraOpen&&!pressureLocked&&
       !moonEntry.current&&!sunsetEntry.current&&!marsSeasonsEntry.current&&!marsMoonsEntry.current&&!ioEntry.current&&!titanEntry.current&&!jupiterEntry.current&&world.mode!==4;
   }
   // Pointer/focused control input remains independent from physical keys.
@@ -1155,10 +1251,11 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     }
   }
   const handleKey = useEffectEvent((event:KeyboardEvent) => {
-    if(kuiperOpen||beltOpen)return;
+    if(kuiperOpen||beltOpen||surfaceActive.current)return;
     if(event.key==='Tab'||event.ctrlKey||event.metaKey||event.altKey){releaseKeys();return;}
     if (root.current?.closest('[inert]') || event.defaultPrevented || event.isComposing) return;
-    if (journal||rulebookOpen||roverOpen||classroomOpen||marsSeasonsEntry.current) return;
+    if (journal||rulebookOpen||roverOpen||surfaceOpen||classroomOpen||marsSeasonsEntry.current) return;
+    if(surfaceApproach){if(event.key==='Escape'){event.preventDefault();setSurfaceApproach(null);surfaceTrigger.current?.focus();}return;}
     const editable=event.target instanceof HTMLElement && (event.target.isContentEditable||event.target.closest('textarea,input,select,[role="textbox"],[role="slider"],[role="dialog"]'));
     if(editable)return;
     if(event.code.startsWith('Arrow')){
@@ -1274,8 +1371,8 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       cancelAnimationFrame(frame);
     };
   },[onFirstViewReady,controllerReady,fallback,preview,failedPreview]);
-  return <><main inert={kuiperOpen||beltOpen} className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
-    <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen||roverOpen} aria-hidden={classroomOpen||journal||rulebookOpen||roverOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
+  return <><main inert={kuiperOpen||beltOpen||surfaceOpen} className={'exploration-screen'+(settings.earthLesson?' exploration-earth-lesson':'')} ref={root} data-testid="exploration-screen" data-ready={String(controllerReady)} data-static={fallback?'true':'false'} aria-label={T.title}>
+    <div className="exploration-flight-content" inert={classroomOpen||journal||rulebookOpen||roverOpen||surfaceOpen} aria-hidden={classroomOpen||journal||rulebookOpen||roverOpen||surfaceOpen||undefined} style={{visibility:classroomOpen?'hidden':'visible'}}>
     <canvas ref={canvas} className="exploration-canvas" aria-label="태양계 우주선 비행 화면" tabIndex={fallback?-1:0} hidden={fallback}/>
     {fallback&&<div className="exploration-static" data-testid="static-observation">
       {/* The existing app's textures are equirectangular. A circular CSS mask supplies an explicitly illustrative globe. */}
@@ -1301,10 +1398,10 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     </header>
     {!panel&&<div className="exploration-center-marker" aria-hidden="true"><span/><span/></div>}
     <nav className="exploration-right-rail" aria-label="탐사 도구">
-      <button ref={cameraButton} data-testid="exploration-camera-toggle" data-mode={world.mode} aria-controls="exploration-camera-chooser" aria-expanded={cameraOpen} disabled={!controllerReady||pressureLocked} onClick={()=>{releaseKeys();setCameraOpen(value=>!value);}}><span>시점</span><small>{T.cameraNames[world.mode-1]}</small></button>
+      <button ref={cameraButton} data-testid="exploration-camera-toggle" data-mode={world.mode} aria-controls="exploration-camera-chooser" aria-expanded={cameraOpen} disabled={!controllerReady||pressureLocked} onClick={()=>{releaseKeys();setSurfaceApproach(null);setCameraOpen(value=>!value);}}><span>시점</span><small>{T.cameraNames[world.mode-1]}</small></button>
       <button ref={toolsButton} data-testid="open-instruments" aria-expanded={panel} disabled={!controllerReady||busy||needsTargetChoice} onClick={()=>panel?closeTools():openTools()}>{T.tools} <kbd>I</kbd></button>
-      <button ref={kuiperButton} disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setKuiperDirect(false);setKuiperOpen(true);}}>아로코스·카이퍼 벨트</button>
-      <button ref={beltButton} data-testid="exploration-belt-open" disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setBeltView('map');setBeltOpen(true);}}>소행성대</button>
+      <button ref={kuiperButton} disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setSurfaceApproach(null);setKuiperDirect(false);setKuiperOpen(true);}}>아로코스·카이퍼 벨트</button>
+      <button ref={beltButton} data-testid="exploration-belt-open" disabled={busy} onClick={()=>{releaseKeys();controller.current?.setSuspended?.(true);setSurfaceApproach(null);setBeltView('map');setBeltOpen(true);}}>소행성대</button>
       <button ref={journalButton} data-testid="exploration-journal-open" disabled={busy} onClick={()=>openJournal()}>{T.journal}</button>
       {!fallback&&<div ref={thrustHost} data-testid="exploration-thruster-instrument" className="exploration-thruster-host" hidden={world.mode!==1||cameraOpen}/>}
     </nav>
@@ -1318,6 +1415,11 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <header><div><strong ref={cardHeading} role="heading" aria-level={2} aria-label={body.name+' 관측 카드'} tabIndex={-1}>{body.name}</strong><small>여기서 해볼 관측</small></div><button type="button" data-testid="exploration-target-toggle" aria-expanded={showTargetCard} onClick={()=>{releaseKeys();setShowTargetCard(value=>!value);}}>{showTargetCard?'접기':'펼치기'}</button></header>
       <div hidden={!showTargetCard}>
       {recommended&&<button type="button" ref={recommendationButton} data-testid="recommend-observation" className="exploration-primary" disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>{cardLessonFocus.current=null;prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter,trigger:event.currentTarget});}}>{incompleteJupiter?'위치 '+nextJupiterPhase+' 관측 이어하기':recommended.label}</button>}
+      {body.id==='mars'&&import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'&&<div className="exploration-surface-entry">
+        <button type="button" data-testid="mars-surface-entry" disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>requestSurface(event.currentTarget)}>{fallback?'경량 예제로 수업 열기':'화성 표면 주행'}</button>
+        <small>예제로 분화구에서 퍼서비어런스를 직접 운전해요.</small>
+        {surfaceApproach&&<div className="exploration-surface-approach" role="group" aria-label="화성으로 접근"><p role="status">{surfaceApproach==='approaching'?'관측 지점으로 접근하는 중…':'먼 곳이에요. 예제로 탐사 전에 화성으로 접근하세요.'}</p><button data-testid="mars-surface-approach" disabled={surfaceApproach==='approaching'} onClick={confirmSurfaceApproach}>화성으로 접근</button><button onClick={()=>setSurfaceApproach(null)}>취소</button></div>}
+      </div>}
       {body.id==='mars'&&import.meta.env.VITE_NASA_REMASTER_ENABLED!=='0'&&<button type="button" data-testid="mars-rover-exhibit" className="exploration-rover-exhibit" disabled={!controllerReady||busy||Boolean(pendingActivity)} onClick={event=>void openRover(event.currentTarget)}>퍼서비어런스 3D 보기</button>}
       {additionalLessons.length>0&&<div className="exploration-secondary-lessons">
         <small>{MARS_SEASONS_TEXT.otherLessonsLabel}</small>
@@ -1376,5 +1478,5 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     </div>
     {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} onDeimosLighting={openLightingFromJournal} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
-  </main>{kuiperOpen&&<KuiperScreen onFlightTarget={onKuiperFlightTarget} initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}{beltOpen&&<BeltEntry initialView={beltView} onBack={closeBelt}/> }</>;
+  </main>{surfaceEntry&&(SurfaceView?<SurfaceView world={surfaceEntry.world} settings={surfaceEntry.settings} onBegin={beginSurface} onBack={closeSurface} forceLightweight={fallback}/>:<section className="exploration-surface-loading" role="dialog" aria-modal="true" aria-label="화성 표면 주행"><h2>예제로 분화구</h2><p role="status">{surfaceError?'화성 표면 화면을 열지 못했어요.':'탐사 안내를 불러오는 중…'}</p>{surfaceError&&<button onClick={loadSurfaceView}>다시 시도</button>}<button ref={surfaceLoadingRef} onClick={closeSurface}>우주선으로 복귀</button></section>)}{kuiperOpen&&<KuiperScreen onFlightTarget={onKuiperFlightTarget} initialObserve={kuiperDirect} initialView={kuiperView} onBack={()=>{setKuiperOpen(false);controller.current?.setSuspended?.(false);void reloadJournal();requestAnimationFrame(()=>kuiperButton.current?.focus());}}/>}{beltOpen&&<BeltEntry initialView={beltView} onBack={closeBelt}/> }</>;
 }

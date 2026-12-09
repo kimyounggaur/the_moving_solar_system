@@ -597,5 +597,10 @@ const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission
 
 export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
   ...(import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' ? [feature(['nasa-observation','실제 자료와 3D 지형 전시'], ['nasa-observation','실제 우주 관측 자료',['NASA','베스타','누미시아','레아실비아','스노맨','Block Island','아폴로 8호','바이킹','스타더스트','스피처','테라','스위프트','수자쿠','TDRS']])] : []),
+  ...(import.meta.env.VITE_MARS_SURFACE_ENABLED !== '0' ? [
+    feature(['mars-surface','화성에서 주행 시작하고 복귀하기'],['mars-surface-start','화성 표면 주행',['예제로','화성 주행','로버','퍼서비어런스','Perseverance','Jezero','주행 수업','예제로 탐사 시작','우주선으로 복귀']]),
+    feature(['mars-surface','광학·암석·지하 탐사 장비'],['mars-surface-tools','표면 관측 장비',['지하 레이더','Mastcam-Z','SuperCam','RIMFAX','광학 관측','암석 분석','지하 탐사','20m 측선']]),
+    feature(['mars-surface','화성 표면 기록과 근거 설명'],['mars-surface-journal','화성 표면 탐사 일지',['표면 주행 일지','근거 설명','자유 주행','화성 표면 기록']]),
+  ] : []),
   ...controls, ...bodyFeatures, ...bodyShortcuts, ...highlights, ...instruments, ...points, ...activities, ...missions,
 ];

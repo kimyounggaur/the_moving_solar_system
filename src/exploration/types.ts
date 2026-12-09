@@ -1,3 +1,4 @@
+import type { SurfaceResult } from './mars-surface/instruments';
 import type { AsteroidBeltMeasurement } from './asteroidBelt';
 import type { DeimosLightingMeasurement } from './deimosLighting';
 import type { MarsMoonsMeasurement } from './marsMoons';
@@ -66,6 +67,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   titanRain?: TitanRainMeasurement;
   jupiterMagnetic?: JupiterMagneticMeasurement;
   asteroidBelt?: AsteroidBeltMeasurement;
+  marsSurface?: SurfaceResult;
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;

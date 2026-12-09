@@ -1,0 +1,86 @@
+.surface-tool-panel,.surface-tool-panel button,.surface-tool-panel input,.surface-tool-photo,.surface-tool-reference,.surface-tool-rock-chart,.surface-tool-radar {
+  box-sizing:border-box;
+}
+.surface-tool-panel {
+  display:grid;
+  gap:12px;
+  color:var(--exploration-text,#f1efea);
+  background:rgba(20,24,29,.97);
+  border:1px solid rgba(255,255,255,.19);
+  border-radius:12px;
+  padding:14px;
+  max-height:100%;
+  overflow:auto;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.surface-tool-panel button {
+  min-height:48px;
+  min-width:48px;
+  background:#242c35;
+  border:1px solid #687581;
+  color:#f5f3ef;
+  border-radius:7px;
+  padding:6px 10px;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+}
+.surface-tool-panel button:focus-visible,.surface-tool-panel input:focus-visible,.surface-tool-panel a:focus-visible {
+  outline:3px solid #ffe588;outline-offset:2px;
+}
+.surface-tool-panel button[aria-pressed=true],.surface-tool-panel button[data-testid="surface-instrument-save"]:enabled {
+  background:#f4eee1;color:#242028;border-color:#f4eee1;
+}
+.surface-tool-panel button:disabled {opacity:.5;cursor:default;}
+.surface-tool-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.surface-tool-header>div,.surface-tool-controls,.surface-tool-zoom,.surface-tool-aim-controls,.surface-tool-radar-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.surface-tool-panel p,.surface-tool-reference p,.surface-tool-rock-chart p,.surface-tool-radar p{font-size:14px;line-height:1.45;margin:0}
+.surface-tool-panel a,.surface-tool-reference a{color:#b7ddff;min-height:44px;display:inline-flex;align-items:center}
+.surface-tool-tag{display:inline-block;color:#ffe1a9;font-size:13px;font-weight:600;margin:2px 0}
+.surface-tool-photo-compare{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.surface-tool-reference{display:grid;gap:6px;align-content:start}
+.surface-tool-reference img{display:block;max-width:100%;max-height:360px;object-fit:contain;justify-self:center}
+.surface-tool-photo{display:grid;gap:8px;min-width:0}
+.surface-tool-image{position:relative;width:100%;background:#12161b;overflow:hidden;max-height:none}
+.surface-tool-image>img,.surface-tool-image>svg{position:absolute;width:100%;height:100%;inset:0;object-fit:fill;display:block}
+.surface-tool-image .surface-photo-editable{cursor:crosshair}
+.surface-tool-annotation-controls,.surface-tool-annotation-grid{display:grid;gap:6px}
+.surface-tool-annotation-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.surface-tool-annotation-grid label{display:grid;gap:4px}
+.surface-tool-panel input[type=range],.surface-tool-radar input[type=range]{width:100%;min-height:48px;accent-color:#e7c888}
+.surface-tool-rock-chart,.surface-tool-radar{display:grid;min-width:0;gap:8px;color:inherit}
+.surface-tool-chart-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.surface-tool-chart-legend span{display:inline-flex;align-items:center;gap:4px}
+.surface-tool-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.surface-tool-channel{display:grid;gap:8px;text-align:center;font-size:12px;min-width:0}
+.surface-tool-bar-pair{display:flex;gap:2px;align-items:stretch;justify-content:center;background:repeating-linear-gradient(to top,transparent 0%,transparent calc(20% - 1px),#4b5664 calc(20% - 1px),#4b5664 20%);height:105px}
+.surface-tool-bar-track{display:flex;align-items:flex-end;flex:1;max-width:38px;min-width:0}
+.surface-tool-bar{display:block;width:100%;background:#d8b073;border-radius:2px 2px 0 0;position:relative;color:#170c03}
+.surface-tool-bar-dark{background:repeating-linear-gradient(135deg,#b9d8e5 0 4px,#7f9dac 4px 7px);border:1px solid #c6e4ee}
+.surface-tool-bar>span{font-size:10px;font-weight:bold;display:block;position:absolute;bottom:4px;left:0;right:0;text-align:center}
+.surface-tool-rock-chart table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}
+.surface-tool-rock-chart th,.surface-tool-rock-chart td{border-bottom:1px solid #53626c;padding:5px 2px}
+.surface-tool-radar-controls progress{flex:1;min-width:65px;accent-color:#e6c182}
+.surface-tool-radar-frame{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;font-size:12px;align-items:start}
+.surface-tool-y-axis{display:grid;height:100%;max-height:230px;grid-template-rows:auto repeat(5,1fr);justify-items:end;align-content:stretch}
+.surface-tool-radar-plot{min-width:0;text-align:center;display:grid;gap:4px}
+.surface-tool-radar-plot canvas{width:100%;height:auto;max-height:230px;display:block;image-rendering:pixelated;background:#30353a}
+.surface-tool-x-axis{display:flex;justify-content:space-between}
+.surface-tool-strength,.surface-tool-missing{display:inline-block;height:12px;width:34px;border:1px solid #67727c;background:linear-gradient(to right,#171719,#efe0aa)}
+.surface-tool-missing{background:repeating-linear-gradient(135deg,#31373c 0 4px,#83919b 4px 5px)}
+.surface-tool-radar-select{display:grid;gap:4px}
+.surface-tool-message{padding:7px;border-left:3px solid #e3c28a;background:rgba(255,211,156,.08)}
+.surface-tool-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.surface-tool-track-map{display:grid;gap:4px;min-width:0}
+.surface-tool-track-map>svg{width:100%;height:auto;max-height:130px}
+.surface-tool-photo-tabs{display:none}
+@media(max-width:599px){
+  .surface-tool-photo-tabs{display:flex;gap:8px}
+  .surface-tool-photo-compare[data-compare="mine"] .surface-tool-nasa{display:none}
+  .surface-tool-photo-compare[data-compare="nasa"] .surface-tool-mine{display:none}
+}
+.surface-tool-y-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:end;grid-row:1;height:100%;max-height:none;align-self:stretch}
+.surface-tool-radar-frame canvas{width:100%;height:auto;max-height:230px;display:block;image-rendering:pixelated;background:#30353a;grid-column:2}
+.surface-tool-x-axis,.surface-tool-x-label{grid-column:2}
+.surface-tool-x-label{text-align:center}
