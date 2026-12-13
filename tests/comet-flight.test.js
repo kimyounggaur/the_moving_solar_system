@@ -35,7 +35,7 @@ test('comet is a procedural educational target with a nucleus-only physical radi
   assert.equal(definition.procedural, true);
   assert.equal(definition.texStd, undefined);
   assert.deepEqual(definition.tiers, []);
-  assert.deepEqual(definition.highlights.map(point => point.id), ['comet-nucleus', 'comet-tails']);
+  assert.deepEqual(definition.highlights.map(point => point.id), ['comet-nucleus', 'comet-tails', 'comet-today']);
   assert.equal(orbitAngularSpeed(definition), 0);
   const { registry, nodes, seek } = fixture();
   seek(90);
