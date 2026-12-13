@@ -2,12 +2,15 @@ import { JOVIAN_SOURCE_ROWS } from './jupiter-system-texts';
 import type { Body, Feature, InstrumentId, Settings, SourceCard, Vec3 } from './types';
 import { earthMagneticSite } from './earthMagnetic';
 import { MARS_SEASONS_TEXT } from './mars-seasons-texts';
+import { SKY_SOURCE_DATE } from '../real-orbits/source-date';
 
 const source = (id:string,title:string,provider:string,url:string,description:string,kind:SourceCard['kind']='public_observation',observedAt?:string):SourceCard => ({id,title,provider,url,description,kind,observedAt});
 
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('real-sky-sbdb','JPL 소천체 목록 · 혜성의 이름과 궤도','NASA / JPL','https://ssd.jpl.nasa.gov/tools/sbdb_query.html','소천체 목록에서 혜성의 이름과 종류, 궤도 값, 마지막 관측일을 확인한다. 표시한 날짜는 자료를 받은 날이다.','public_observation',SKY_SOURCE_DATE),
+  source('real-sky-horizons','JPL Horizons · 날짜별 궤도 값','NASA / JPL','https://ssd.jpl.nasa.gov/horizons/','대표 혜성과 행성의 궤도 값을 제공한다. 표시한 날짜는 자료를 받은 날이며 지도 위 위치와 속도는 앱에서 계산한다.','public_observation',SKY_SOURCE_DATE),
   source('deimos-nasa','데이모스의 크기·모양과 화성 궤도','NASA','https://science.nasa.gov/mars/moons/deimos/','실제 작은 불규칙 위성의 자료. 앱의 비행 사진은 교육용 3D 모형 촬영이다.'),
   source('deimos-pds','바이킹 데이모스 형상과 표면 지도','NASA / PDS','https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=EAR-A-5-DDR-SHAPE-MODELS-V2.1','형상 제품 SHAPE-M2DEIMOS-200202와 모자이크 SHAPE-M2DEIMOSM-200202. 조명 수업은 5° 형상에 설명용 지형을 추가한 고정 구도이다.'),
   source('deimos-voltaire','볼테르 충돌구 위치와 지름','IAU / USGS','https://planetarynames.wr.usgs.gov/Feature/6431','볼테르 충돌구 중심 22°N, 3.5°W, 지름 1.90 km. 공개 지도 좌표에 대응한 설명용 지형이며 정밀 지형 재구성이 아니다.'),
