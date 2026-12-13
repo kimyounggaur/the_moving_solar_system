@@ -128,14 +128,14 @@ function surfaceCamera(camera, aspect, view) {
   const offset = walking && (panel === 'sky' || panel === 'drop')
     ? (reduced ? 1 : smoothstep(panelTime, 0, panel === 'sky' ? 1.7 : .7)) : 0;
   const skyView = panel === 'sky';
-  const bearing = walking ? yaw : 285;
+  const bearing = walking ? 285 + THREE.MathUtils.euclideanModulo(yaw - 285 + 180, 360) - 180 : 285;
   const focus = skyView ? sky.azimuth + 1 : dropBearing;
   const delta = THREE.MathUtils.euclideanModulo(focus - bearing + 180, 360) - 180;
-  const lookYaw = azimuth + 180 + ground * (bearing - 285 + delta * offset);
+  const lookYaw = lerp(azimuth + 180 + ground * (bearing - 285), bearing + delta, offset);
   const startPitch = -Math.atan2(above + high * side * 3, distance + (1 - side) * 30) * 180 / Math.PI;
-  const endPitch = lerp(walking ? pitch : 2.7, skyView ? sky.elevation : -9.5, offset);
-  aim(camera, lookYaw, lerp(startPitch, endPitch, ground));
-  cameraLens(camera, aspect, lerp(fov(aspect), Math.max(5.4, 4.8 / aspect), skyView ? offset : 0), offset);
+  const endPitch = lerp(startPitch, walking ? pitch : 2.7, ground);
+  aim(camera, lookYaw, lerp(endPitch, skyView ? sky.elevation : -9.5, offset));
+  cameraLens(camera, aspect, lerp(fov(aspect), Math.max(5.4, 4.8 / aspect), skyView ? offset ** 2 : 0), offset);
 }
 
 function positionInOrbit(camera, aspect, vessel, globe, view) {

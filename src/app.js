@@ -21,6 +21,7 @@ import { applyMinorMoonMotion } from './minor-moon-motion.js';
 import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
 import { createFlightHUD } from './flight-hud.js';
+import { snapshot, dissolve } from './landing/landing-transition.js';
 import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
 import { createKuiperFlightWorld } from './kuiper-flight-world.js';
@@ -1623,30 +1624,53 @@ async function landOnMoon() {
       explorationActive || explorationLoading || nativeRulebookActive) return;
   const ui = document.getElementById('ui');
   const button = document.getElementById('flight-land');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cover = document.createElement('dialog');
+  cover.id = 'landing-loading';
+  cover.innerHTML = '<span role="status">고요의 바다로 갈 준비를 하고 있어요.</span><button>취소</button>';
+  document.body.append(cover);
+  let cancel;
+  const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
+  cover.oncancel = cover.querySelector('button').onclick = cancel;
+  cover.onkeydown = event => event.stopPropagation();
+  let first, final;
+  const ratio = renderer.getPixelRatio();
   pauseKuiper('landing', true);
   ui.inert = true;
   labLayer.hidden = true;
   document.body.classList.add('landing-active');
-  const ratio = renderer.getPixelRatio();
   try {
-    const [{ runLanding }, ship] = await Promise.all([
+    if (!reduced) {
+      renderFlightScene(activeCamera());
+      first = snapshot(renderer.domElement);
+      cover.prepend(first);
+    }
+    cover.showModal();
+    const assets = await Promise.race([cancelled, Promise.all([
       import('./landing/landing-ui.js'), shipView.requestExterior(),
-    ]);
-    await runLanding({
-      renderer, ship, audio, mobile: isMobile || matchMedia('(pointer: coarse)').matches,
+    ])]);
+    if (!assets) return;
+    const [{ runLanding }, ship] = assets;
+    cover.close();
+    final = await runLanding({
+      renderer, ship, first, reduced, audio, mobile: isMobile || matchMedia('(pointer: coarse)').matches,
       moonMap: nodes.moon.body.material.map, earthMap: nodes.earth.body.material.map,
       cloudMap: nodes.earth.clouds?.material.alphaMap,
     });
   } catch {
     showError('달 착륙을 시작할 수 없어요. 다시 시도해 주세요.', landOnMoon);
   } finally {
+    cover.remove();
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     document.body.classList.remove('landing-active');
     labLayer.hidden = false;
     ui.inert = false;
     pauseKuiper('landing', false);
     // Paint the original pose before the first simulation step on return.
-    if (!contextLost) renderFlightScene(activeCamera());
+    if (!contextLost) {
+      renderFlightScene(activeCamera());
+      dissolve(final, document.body);
+    }
     button.focus({ preventScroll: true });
   }
 }
@@ -2490,6 +2514,9 @@ function startShipViews() {
     });
     flightHUD = createFlightHUD({ onLand: landOnMoon, onObserve: () => {
       flight?.toggleObserve();
+      // The cockpit loads its near exterior only on demand. Warm the shared
+      // hull and its attached optical pod while the Moon is being followed.
+      if (flight?.anchorId === 'moon') void shipView.requestExterior();
       syncAudioEvents();
     } });
     if (!captureMode) {
