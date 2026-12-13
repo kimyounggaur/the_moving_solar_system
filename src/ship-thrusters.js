@@ -171,20 +171,25 @@ export function createShipThrusters({ ship, reduceMotion = false }) {
   for (const side of [-1, 1]) jet(side < 0 ? 'lift-left' : 'lift-right', [side * .274, -.082, .10], [0, -1, 0], .028, .52, true);
   for (const side of [-1, 1]) jet(side < 0 ? 'descent-left' : 'descent-right', [side * .274, .067, .10], [0, 1, 0], .028, .52, true);
 
-  function fire(plume, amount, now) {
+  function fire(plume, amount, now, transient) {
     plume.visible = amount > 0;
     if (!plume.visible) return;
     const pulse = reduceMotion ? 1 : 1 + .035 * Math.sin(now * .031 + plume.position.x * 9);
-    plume.scale.set(1, (.55 + .45 * amount) * pulse, 1);
+    const width = transient ? Math.min(1, Math.sqrt(amount * 2)) : 1;
+    plume.scale.set(width, (.55 + .45 * amount) * pulse, width);
   }
 
   function update(now, input = {}) {
     mixThrusterOutput(input, output);
+    renderPower(now, output);
+  }
+
+  function renderPower(now, power) {
     const instant = Number.isFinite(now) ? now : 0;
     time.value = reduceMotion ? 0 : instant / 1000;
     let firing = false;
     for (const plume of root.children) {
-      fire(plume, output[plume.name], instant);
+      fire(plume, power[plume.name], instant, power !== output);
       firing ||= plume.visible;
     }
     root.visible = firing;
@@ -192,6 +197,19 @@ export function createShipThrusters({ ship, reduceMotion = false }) {
 
   return {
     root, output, update,
+    // This transient override never feeds back into the flight HUD or controls.
+    drawWarp(now, main, reverse, draw) {
+      const previousTime = time.value;
+      try {
+        renderPower(now, {
+          'main-left': main, 'main-right': main,
+          'reverse-left': reverse, 'reverse-right': reverse,
+        });
+        draw();
+      } finally {
+        renderPower(previousTime * 1000, output);
+      }
+    },
     setPortsVisible(visible) { ports.visible = Boolean(visible); },
     dispose() {
       root.removeFromParent();

@@ -1,5 +1,7 @@
 // All sound is synthesized locally. The caller owns trusted gestures and supplies
 // effective flight/model state; this module never registers keyboard listeners.
+import { GATE_HZ, WARP_TIMES } from './warp-timeline.js';
+
 export const AUDIO_SETTINGS_KEY = 'movingSolarSystem.audio.v1';
 export const DEFAULT_AUDIO_SETTINGS = Object.freeze({ enabled: false, volume: 30 });
 
@@ -44,6 +46,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
   let disposed = false, suspended = false, generation = 0, contextCount = 0;
   let pendingUnlock = null, pendingSuspend = null;
   let engine = null, solar = null;
+  let warp = null, warpStarts = 0, warpRequest = 0, warpSuspendTimer = null;
   let engineStarts = 0, solarStarts = 0, maxVoices = 0;
   let thrustMagnitude = 0, solarTarget = null;
 
@@ -56,6 +59,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
       needsGesture: !captureMode && !disposed && settings.enabled && settings.volume > 0 && !active(),
       activeVoices: voices.size, maxVoices, pendingVoices: [...voices].filter(voice => voice.pending).length,
       cueCounts: Object.freeze({ ...counts }),
+      warp: Object.freeze({ active: !!warp && !warp.stopping, sources: warp?.sources.size ?? 0, starts: warpStarts }),
       engine: Object.freeze({ active: !!engine, sources: engine?.sources.size ?? 0, targetGain: engine && !engine.stopping ? thrustMagnitude : 0, starts: engineStarts }),
       solar: Object.freeze({ active: !!solar, sources: solar?.sources.size ?? 0, targetGain: solar && !solar.stopping ? solar.intensity : 0,
         starts: solarStarts, runId: solar?.runId ?? null, type: solar?.type ?? null,
@@ -119,6 +123,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     for (const source of voice.sources) { source.onended = null; stop(source, context.currentTime); disconnect(source); }
     for (const node of voice.nodes) disconnect(node);
     voice.sources.clear(); voices.delete(voice);
+    if (voice === warp) warp = null;
     const pending = voice.pending;
     if (pending && pending.generation === generation && active()) playCue(pending.name, pending.options);
   }
@@ -140,17 +145,19 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     for (const source of loop.sources) stop(source, context.currentTime + seconds);
     loop.timer = setTimeout(() => cleanupLoop(loop), Math.ceil(seconds * 1000) + 20);
   }
+  function fadeVoice(voice, fade) {
+    voice.pending = null;
+    if (!fade) return cleanupVoice(voice);
+    voice.stopping = true;
+    smooth(voice.gain.gain, 0, fade, true);
+    for (const source of voice.sources) stop(source, context.currentTime + fade);
+    clearTimer(voice.timer);
+    voice.timer = setTimeout(() => cleanupVoice(voice), Math.ceil(fade * 1000) + 20);
+  }
   function clearSounds(fade = 0) {
-    for (const voice of [...voices]) {
-      voice.pending = null;
-      if (!fade) cleanupVoice(voice);
-      else {
-        smooth(voice.gain.gain, 0, fade, true);
-        for (const source of voice.sources) stop(source, context.currentTime + fade);
-        clearTimer(voice.timer);
-        voice.timer = setTimeout(() => cleanupVoice(voice), Math.ceil(fade * 1000) + 20);
-      }
-    }
+    warpRequest++;
+    clearTimer(warpSuspendTimer); warpSuspendTimer = null;
+    for (const voice of [...voices]) fadeVoice(voice, fade);
     fadeLoop(engine, fade); fadeLoop(solar, fade);
     thrustMagnitude = 0; solarTarget = null;
     cooldowns.clear(); actions.clear();
@@ -158,6 +165,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
 
   // Creation and resume() deliberately occur before this method returns a Promise.
   function unlockFromGesture() {
+    clearTimer(warpSuspendTimer); warpSuspendTimer = null;
     if (disposed || captureMode || !settings.enabled || settings.volume === 0) return Promise.resolve(false);
     suspended = false;
     const currentGeneration = generation;
@@ -225,6 +233,86 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     gain.linearRampToValueAtTime(peak, start + Math.min(.008, duration / 4));
     gain.setValueAtTime(peak, start + Math.max(.008, duration - .040));
     gain.linearRampToValueAtTime(0, start + duration);
+  }
+
+  // One voice on the existing bus. Schedule all stages against a single audio
+  // clock sample, including gates that may fall between two rendered frames.
+  // The existing arrival cue stays conditional on the final safety check.
+  function scheduleWarp({ view, gates = [] }) {
+    if (warp?.stopping) cleanupVoice(warp);
+    if (!active() || voices.size >= 3 || warp) return false;
+    const now = context.currentTime;
+    const free = view === 4;
+    const { tunnel, brake, arrival, freeLaunch, freeArrival } = WARP_TIMES;
+    const launch = free ? freeLaunch : WARP_TIMES.launch;
+    const output = context.createGain(); output.connect(graph.cues);
+    const voice = { sources: new Set(), nodes: [output], gain: output, priority: 3, timer: null, pending: null };
+    warp = voice; voices.add(voice); warpStarts++;
+    maxVoices = Math.max(maxVoices, voices.size);
+
+    function sound(start, end, from, to, level, attack, release, air = false) {
+      const source = air ? context.createBufferSource() : context.createOscillator();
+      const envelope = context.createGain();
+      voice.nodes.push(envelope); envelope.connect(output);
+      let target = envelope;
+      if (air) {
+        source.buffer = noiseBuffer; source.loop = true;
+        target = context.createBiquadFilter(); target.type = 'bandpass'; target.Q.value = .8;
+        target.connect(envelope); voice.nodes.push(target);
+      }
+      const pitch = air ? target.frequency : source.frequency;
+      pitch.setValueAtTime(from, now + start);
+      if (to !== from) pitch.linearRampToValueAtTime(to, now + end);
+      envelope.gain.setValueAtTime(0, now + start);
+      envelope.gain.linearRampToValueAtTime(level, now + start + attack);
+      envelope.gain.setValueAtTime(level, now + end - release);
+      envelope.gain.linearRampToValueAtTime(0, now + end);
+      addVoiceSource(voice, source, target, now + start, now + end);
+      return pitch;
+    }
+    for (const hz of [82.41, 123.47, 164.81, 246.94]) {
+      sound(0, launch, hz, hz * 2 ** (3 / 12), .062, launch - .05, .05);
+    }
+    sound(0, launch, 180, 2000, .055, launch - .05, .05, true);
+    sound(launch, launch + .42, 110, 38, .157, .012, .36);
+    sound(launch, launch + .60, 1900, 320, .122, .025, .54, true);
+    if (!free) {
+      const slow = arrival - brake;
+      for (const hz of [55, 82.5]) {
+        const pitch = sound(tunnel, arrival, hz, hz, .06, .08, slow);
+        pitch.setValueAtTime(hz, now + brake);
+        pitch.linearRampToValueAtTime(hz * .6, now + arrival);
+      }
+      sound(tunnel, arrival, 460, 170, .12, .08, slow, true);
+      for (const [i, gate] of gates.entries()) {
+        const hz = gate.hz ?? GATE_HZ[GATE_HZ.length - gates.length + i];
+        sound(gate.time, gate.time + .2, hz, hz, .055, .008, .16);
+      }
+      sound(brake, arrival, 420, 150, .052, .03, .48);
+    }
+    voice.timer = setTimeout(() => cleanupVoice(voice), 1000 * (free ? freeArrival : arrival) + 40);
+    return true;
+  }
+  function startWarp(options = {}) {
+    if (options.reducedMotion || options.skipped || disposed) return false;
+    if (active()) return scheduleWarp(options);
+    // Some browsers complete gesture resume after the first transit frame.
+    // Ignore that resolution if the request has already ended.
+    if (!pendingUnlock) return false;
+    const request = ++warpRequest;
+    pendingUnlock.promise.then(ready => {
+      if (ready && request === warpRequest) scheduleWarp(options);
+    });
+    return true;
+  }
+  function stopWarp({ suspend: pause = false } = {}) {
+    warpRequest++;
+    clearTimer(warpSuspendTimer); warpSuspendTimer = null;
+    if (warp && !warp.stopping) fadeVoice(warp, .08);
+    if (pause && context && !disposed) {
+      if (warp) warpSuspendTimer = setTimeout(suspend, 80);
+      else suspend();
+    }
   }
   function risingIntroPad(voice, output, start, rise) {
     // Filtered low fifths and breath open up into the app's existing E–B cue.
@@ -402,6 +490,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
   return {
     get settings() { return Object.freeze({ ...settings }); }, get state() { return getState(); }, getState,
     subscribe(listener) { listeners.add(listener); listener(getState()); return () => listeners.delete(listener); },
+    wakeWarp: unlockFromGesture, startWarp, stopWarp,
     unlockFromGesture, setEnabled, setVolume, playCue, playIntroCue, introCueRemaining, setThrust, setSolarDemo, suspend, resume, reset, dispose,
   };
 }

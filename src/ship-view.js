@@ -145,8 +145,70 @@ export function createShipView({
     renderPose(instant);
   }
 
+  // The warp camera is a disposable view of the normal pose. Its FOV and
+  // local offsets never overwrite cockpit zoom, free controls or a view blend.
+  const warpEye = new THREE.PerspectiveCamera();
+  const offset = new THREE.Vector3(), yaw = new THREE.Quaternion();
+  const pitch = new THREE.Quaternion(), xAxis = new THREE.Vector3(1, 0, 0);
+  const yAxis = new THREE.Vector3(0, 1, 0);
+  function warpCamera(q, sample, weight) {
+    if (mode === 4) return camera;
+    const { angle, distance, height, shake, fov } = sample;
+    const preset = VIEWS[mode];
+    warpEye.copy(observation, false);
+    const azimuth = THREE.MathUtils.degToRad(mode === 1 ? sample.yaw : angle);
+    yaw.setFromAxisAngle(yAxis, azimuth);
+    offset.copy(preset.offset);
+    offset.z *= distance;
+    offset.y *= height;
+    const tilt = mode === 1 ? 0 : -Math.atan2(offset.y,
+      offset.z + (mode === 2 ? 3 : 9) * SHIP_LENGTH);
+    offset.applyQuaternion(yaw).applyQuaternion(q);
+    warpEye.position.copy(ship.position).add(offset).lerp(observation.position, 1 - weight);
+    if (mode !== 1) {
+      const arm = cameraArmFraction(ship.position, warpEye.position);
+      if (!Number.isFinite(arm)) throw new Error('워프 시점의 안전 거리를 계산할 수 없습니다.');
+      if (arm < 1) warpEye.position.lerp(ship.position, 1 - Math.max(0, arm));
+    }
+    // Lead the gaze slightly toward the Sun when rounding the nose.
+    if (mode !== 1) yaw.setFromAxisAngle(yAxis, azimuth + .45 * Math.sin(azimuth) *
+      Math.max(0, -Math.cos(azimuth)));
+    warpEye.quaternion.copy(q).multiply(yaw).multiply(pitch.setFromAxisAngle(xAxis, tilt + shake))
+      .slerp(observation.quaternion, 1 - weight);
+    warpEye.fov = THREE.MathUtils.lerp(observation.fov, fov, weight);
+    warpEye.updateProjectionMatrix();
+    warpEye.updateMatrixWorld();
+    return warpEye;
+  }
+
+  const originalPosition = new THREE.Vector3(), originalRotation = new THREE.Quaternion();
+  const originalAttitude = new THREE.Quaternion();
+  function drawWarpShip(now, q, sample, weight, draw) {
+    const visible = ship.visible;
+    originalPosition.copy(ship.position);
+    originalRotation.copy(ship.quaternion);
+    originalAttitude.copy(attitude.quaternion);
+    const length = ship.scale.z;
+    try {
+      ship.visible = mode !== 1 && !sample.hideShip;
+      ship.quaternion.copy(q);
+      attitude.quaternion.slerp(identity, weight);
+      ship.translateZ(-sample.jump * weight * SHIP_LENGTH);
+      ship.scale.z = length * THREE.MathUtils.lerp(1, sample.stretch, weight);
+      thrusters.drawWarp(now, sample.main * weight, sample.reverse * weight, draw);
+    } finally {
+      ship.position.copy(originalPosition);
+      ship.quaternion.copy(originalRotation);
+      attitude.quaternion.copy(originalAttitude);
+      ship.scale.z = length;
+      ship.visible = visible;
+      ship.updateMatrixWorld();
+    }
+  }
+  const identity = new THREE.Quaternion();
+
   return {
-    ship,
+    ship, warpCamera, drawWarpShip,
     get mode() { return mode; },
     get transitioning() { return transition !== null; },
     get activeCamera() { return mode === 4 ? camera : observation; },
@@ -167,8 +229,8 @@ export function createShipView({
       attitude.rotation.set(0, 0, 0);
       update(now, pose);
     },
-    renderCockpit(renderer) {
-      return !disposed && mode === 1 && Boolean(surveyor?.renderCockpit(renderer));
+    renderCockpit(renderer, shake = 0) {
+      return !disposed && mode === 1 && Boolean(surveyor?.renderCockpit(renderer, shake));
     },
     startAssets() { if (!disposed) surveyor?.startAssets(); },
     requestExterior() { return surveyor?.requestExterior(); },

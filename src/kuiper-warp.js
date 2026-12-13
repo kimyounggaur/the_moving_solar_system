@@ -1,13 +1,15 @@
+import { WARP_TIMES } from './warp-timeline.js';
+
 export const KUIPER_ENTRY_ID = 'kuiper-entry-35';
 export const WARP_PREPARE_MS = 5000;
-export const WARP_TRANSIT_MS = 3000;
+export const WARP_TRANSIT_MS = WARP_TIMES.arrival * 1000;
 
 let sequence = 0;
 
 function initialState() {
   return {
     phase: 'flying', destinationId: KUIPER_ENTRY_ID, requestId: null,
-    candidate: null, departure: null, reducedMotion: false,
+    candidate: null, departure: null, reducedMotion: false, skipped: false, durationMs: WARP_TRANSIT_MS,
     elapsedMs: 0, progress: 0, result: null, reason: null,
   };
 }
@@ -88,7 +90,7 @@ export function createKuiperWarp({
     return true;
   }
 
-  function beginWarp({ reducedMotion = false } = {}) {
+  function beginWarp({ reducedMotion = false, durationMs = WARP_TRANSIT_MS } = {}) {
     if (active) return active.id; // coalesce repeated clicks and key presses
     if (state.phase !== 'preview') return null;
     if (!hasCandidate(state.candidate)) {
@@ -101,12 +103,14 @@ export function createKuiperWarp({
       id: ++sequence, destinationId: KUIPER_ENTRY_ID,
       candidate: snapshotCandidate(state.candidate), departure: state.departure,
       reducedMotion: Boolean(reducedMotion), abort, signal: abort.signal,
-      startedAt: now(), preparedAt: null, preparationFailed: false,
+      durationMs: Number.isFinite(durationMs) && durationMs > 0 ? durationMs : WARP_TRANSIT_MS,
+      skipped: false, startedAt: now(), preparedAt: null, preparationFailed: false,
       transitStartedAt: null,
     };
     active = request;
     publish({
       phase: 'preparing', requestId: request.id, candidate: request.candidate,
+      durationMs: request.durationMs, skipped: false,
       reducedMotion: request.reducedMotion, elapsedMs: 0, progress: 0,
       result: null, reason: null,
     });
@@ -135,6 +139,16 @@ export function createKuiperWarp({
     return finish(reason === 'cancelled' ? 'cancelled' : 'interrupted', reason);
   }
 
+  // Fast-forward the presentation only. Even a skip during asynchronous
+  // preparation must wait for readiness, validation and a frame boundary.
+  function skipWarp(requestId = state.requestId) {
+    if (!active || committing || active.skipped || active.id !== requestId ||
+        !['preparing', 'transit'].includes(state.phase)) return false;
+    active.skipped = true;
+    publish({ skipped: true });
+    return true;
+  }
+
   function interrupt() {
     return cancelWarp('interrupted');
   }
@@ -156,16 +170,16 @@ export function createKuiperWarp({
     }
 
     if (state.phase !== 'transit') return state;
-    const elapsedMs = Math.min(WARP_TRANSIT_MS,
+    const elapsedMs = Math.min(request.durationMs,
       Math.max(state.elapsedMs, nowMs - request.transitStartedAt, 0));
-    if (!request.reducedMotion && elapsedMs < WARP_TRANSIT_MS) {
-      if (elapsedMs !== state.elapsedMs) publish({ elapsedMs, progress: elapsedMs / WARP_TRANSIT_MS });
+    if (!request.skipped && !request.reducedMotion && elapsedMs < request.durationMs) {
+      if (elapsedMs !== state.elapsedMs) publish({ elapsedMs, progress: elapsedMs / request.durationMs });
       return state;
     }
 
     // Notify the owner before the final check. A cancellation received here
     // still wins; once the synchronous commit begins, cancellation is late.
-    publish({ phase: 'commit', elapsedMs: request.reducedMotion ? 0 : WARP_TRANSIT_MS, progress: 1 });
+    publish({ phase: 'commit', elapsedMs: request.reducedMotion ? 0 : elapsedMs, progress: 1 });
     if (!stillActive(request)) return state;
     let safe = false;
     try {
@@ -192,7 +206,7 @@ export function createKuiperWarp({
 
   return {
     openPreview, setPreviewCandidate, closePreview,
-    beginWarp, cancelWarp, interrupt, tick,
+    beginWarp, cancelWarp, skipWarp, interrupt, tick,
     get state() { return state; },
   };
 }

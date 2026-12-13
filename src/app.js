@@ -27,6 +27,7 @@ import { createKuiperNavigation } from './kuiper-flight-navigation.js';
 import { createKuiperFlightWorld } from './kuiper-flight-world.js';
 import { createKuiperFlightUI } from './kuiper-flight-ui.js';
 import { resolveKuiperEntry, isKuiperEntrySafe, isAtKuiperEntry } from './kuiper-warp-destination.js';
+import { createWarpCinematic } from './warp-cinematic.js';
 import { createKuiperWarp } from './kuiper-warp.js';
 import { createKuiperWarpUI } from './kuiper-warp-ui.js';
 import { createSolarActivity, prominencePoint } from './solar-activity.js';
@@ -1631,7 +1632,9 @@ let kuiperOpticalEligible = false, kuiperOpticalAt = 0, kuiperFlightTime = 0;
 const kuiperNavigation = createKuiperNavigation();
 const kuiperPauses = new Set();
 let arrokothNode = null;
-let warpUI = null, warpController = null;
+let warpUI = null, warpController = null, cinematic = null, warpFrameAt = 0;
+let warpStyle = 'full';
+const simpleWarp = () => warpStyle === 'simple' || quality === 'standard';
 let warpAtEntry = false, warpPauseAt = null, lastFlightMode = 1;
 let warpPreviewEntry = null;
 const warpTarget = new THREE.Vector3(...arrokothPoint);
@@ -1666,8 +1669,10 @@ function updateWarpUI(state = warpController?.state) {
     sun: flightBodies.byId.get('sun').center, neptune: flightBodies.byId.get('neptune').center,
     target: flightBodies.byId.get('arrokoth')?.center ?? warpTarget, entry,
     atEntry: warpAtEntry, lastEntry, mode: shipView.mode, phase: state.phase, requestId: state.requestId,
-    elapsedMs: state.elapsedMs, reducedMotion: state.reducedMotion || windMotionQuery.matches,
-    lowQuality: quality === 'standard', result: state.result,
+    elapsedMs: state.elapsedMs, reducedMotion: state.reducedMotion || windMotionQuery.matches ||
+      (!cinematic?.active && cinematic?.immediate),
+    cinematic: cinematic?.hud ?? null,
+    lowQuality: simpleWarp(), result: state.result,
     message: state.reason ? warpMessages[state.reason] : null });
 }
 function releaseWarpPause() {
@@ -1711,6 +1716,10 @@ function publishWarpArrival() {
   updateKuiper(activeCamera(), performance.now(), true);
 }
 function createWarpControls() {
+  sunLight.layers.enable(1);
+  ambient.layers.enable(1);
+  cinematic = createWarpCinematic({ scene, renderer, shipView, flight,
+    sun: flightBodies.byId.get('sun').center, audio });
   warpController = createKuiperWarp({
     prepare: candidate => {
       if (!warpAvailable() || !candidate.position) return false;
@@ -1720,7 +1729,18 @@ function createWarpControls() {
       bodies: sampleWarpBodies()}),
     commit: warpCommit,
     onChange: state => {
+      // The frame updates transit UI after projecting the marker from this
+      // frame's camera. Avoid announcing the previous sample a second time.
+      if (state.phase === 'transit') {
+        cinematic.start(state);
+        return;
+      }
+      if (state.phase === 'preview' && state.result) {
+        cinematic.cancel(state.result === 'interrupted');
+        invalidateScene();
+      }
       if (state.phase === 'arrived') {
+        cinematic.arrive(state, warpFrameAt);
         try { publishWarpArrival(); }
         catch (error) { console.warn('워프 도착 화면 동기화 실패', error); invalidateScene(); }
         finally { releaseWarpPause(); }
@@ -1742,6 +1762,7 @@ function createWarpControls() {
   warpUI = createKuiperWarpUI({
     onOpen() {
       if (!warpAvailable() || kuiperPauses.size) return false;
+      cinematic.reset();
       warpPauseAt = performance.now();
       pauseKuiper('warp', true);
       const candidate = resolveWarpCandidate();
@@ -1750,6 +1771,7 @@ function createWarpControls() {
     },
     onClose() {
       warpController.interrupt();
+      cinematic.reset();
       warpController.closePreview();
       releaseWarpPause();
       updateWarpUI();
@@ -1760,9 +1782,18 @@ function createWarpControls() {
         const next = resolveWarpCandidate();
         if (next) { warpController.setPreviewCandidate(next); return; }
       }
-      warpController.beginWarp({ reducedMotion: windMotionQuery.matches });
+      void audio.wakeWarp();
+      warpController.beginWarp(cinematic.prepare(simpleWarp(), windMotionQuery.matches));
     },
     onCancel: () => warpController.cancelWarp(),
+    onSkip() {
+      if (warpController.skipWarp()) audio.stopWarp();
+    },
+    onReplay() {
+      if (!warpAvailable() || !warpAtEntry || windMotionQuery.matches) return;
+      cinematic.replay(simpleWarp());
+      focusFlight();
+    },
     onSelect: () => { if (warpAvailable()) selectArrokoth(); },
     onMap: () => {
       if (!warpAvailable()) return;
@@ -2636,7 +2667,9 @@ function zoomCockpit(factor) {
 function useOriginalView(error) {
   console.warn('우주선 시점 초기화 또는 갱신 실패', error);
   shipUI?.clearInput();
-  warpController?.interrupt(); warpUI?.dispose(); warpUI = warpController = null; warpPauseAt = null; warpAtEntry = false; warpPreviewEntry = null;
+  warpController?.interrupt(); warpUI?.dispose();
+  cinematic?.dispose(); cinematic = null;
+  warpUI = warpController = null; warpPauseAt = null; warpAtEntry = false; warpPreviewEntry = null;
   phobosOptics?.dispose(); phobosOptics = null; phobosBrake = false; phobosWasActive = false;
   deimosOptics?.dispose(); deimosOptics = null; deimosBrake = false; deimosWasActive = false;
   kuiperNavigation.cancel(); kuiperOptics?.dispose(); kuiperUI?.dispose(); kuiperWorld?.dispose();
@@ -3267,7 +3300,15 @@ function renderSettingsPanel() {
     <div class="row flight-quality"><label for="qSel">표면 그림 해상도</label>
       <select id="qSel"><option value="standard">표준</option>
       <option value="high">고화질</option><option value="ultra">최고 화질</option></select></div>
-    <p class="kv">고화질은 원본 자료가 있는 천체에서 제공해요.</p>`;
+    <p class="kv">고화질은 원본 자료가 있는 천체에서 제공해요.</p>
+    <div class="row flight-quality"><label for="warp-style">워프 연출</label>
+      <select id="warp-style" aria-describedby="warp-quality-hint">
+        <option value="full">화려하게</option><option value="simple">간단히</option>
+      </select></div>
+    <p class="kv" id="warp-quality-hint">표준 해상도에서는 간단히 보여 줘요. 동작 줄이기를 켜면 바로 도착해요.</p>`;
+  const style = panelBody.querySelector('#warp-style');
+  style.value = warpStyle;
+  style.onchange = () => { warpStyle = style.value; };
   panelBody.querySelector('#native-display-options').append(...displayControls);
   const q = panelBody.querySelector('#qSel');
   q.value = quality;
@@ -3968,11 +4009,12 @@ function updateLabels(view = activeCamera()) {
   }
 }
 
-function renderFlightScene(view) {
-  renderer.render(scene, view);
+function renderFlightScene(view, now) {
+  if (view === cinematic?.camera && cinematic.active) cinematic.draw(now);
+  else renderer.render(scene, view);
   // A newly loaded model must not replace the fallback halfway through the
   // intro handoff. Once published, the first successful foreground draw owns it.
-  const foreground = exploring && shipView?.mode === 1 && shipView.renderCockpit(renderer);
+  const foreground = exploring && shipView?.mode === 1 && shipView.renderCockpit(renderer, cinematic?.shake);
   shipUI?.setCockpitRendered(!!foreground);
 }
 
@@ -3999,16 +4041,31 @@ function updateFlightHUD(view, now, force = false) {
 }
 function frame(now, _xrFrame, frozenIntroFrame = false) {
   if (kuiperPauses.has('warp')) {
-    if (contextLost || document.hidden || explorationActive || nativeRulebookActive) warpController?.interrupt();
-    else { warpController?.tick(now); updateWarpUI(); }
-    // The commit runs at this frame boundary. Render the new pose before
-    // another physical step; there is never a swept move between the worlds.
-    if (!kuiperPauses.has('warp') && warpController?.state.phase === 'arrived') {
-      const view = activeCamera();
+    if (contextLost || document.hidden || explorationActive || nativeRulebookActive) {
+      warpController?.interrupt();
+      return;
+    }
+    warpFrameAt = now;
+    warpController.tick(now);
+    // The flight clock stays frozen. Only camera-dependent rendering can
+    // advance until the validated pose has been published at this boundary.
+    const drawing = cinematic.active;
+    const shotCamera = cinematic.sample(now, warpController.state);
+    updateWarpUI();
+    if (drawing || warpController.state.phase === 'arrived' || sceneNeedsRender) {
+      const view = shotCamera ?? activeCamera();
       view.updateMatrixWorld();
-      updateLabels(view);
-      updateFlightHUD(view, now, true);
-      renderFlightScene(view);
+      updateSolarVisuals(view);
+      updateSaturnVisuals(view);
+      updateNeptuneVisuals(view);
+      updatePlutoVisuals(view);
+      updateJupiterSystem(view);
+      if (!shotCamera || warpController.state.phase === 'arrived') {
+        updateLabels(view);
+        updateFlightHUD(view, now, true);
+      }
+      renderFlightScene(view, now);
+      sceneNeedsRender = false;
     }
     return;
   }
@@ -4077,6 +4134,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       const orbitRate = playing && orbitPlaying ? timeScale : 0;
       const previousTarget = flight.targetId;
       let input = shipUI.readInput();
+      if (input.forward || input.turn || input.lift || input.brake) cinematic?.release();
       if ((kuiperBrake && kuiperNavigation.state.active) || (phobosBrake && flight.targetId === 'phobos') || (deimosBrake && flight.targetId === 'deimos')) input = {...input, brake: true};
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
         resetMotionSamples || orbitRate !== lastOrbitRate);
@@ -4113,7 +4171,8 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   nodes.earth.body.getWorldPosition(_v);
   uSunDir.value.copy(_v).normalize().negate();
 
-  const view = activeCamera();
+  if (cinematic?.active) invalidateScene();
+  const view = cinematic?.sample(now, warpController?.state) ?? activeCamera();
   view.updateMatrixWorld();
   nodes.phobos.phobosModel.update(view, innerHeight);
   nodes.deimos.deimosModel.update(view, innerHeight);
@@ -4142,7 +4201,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
   if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || cometVisuals?.needsAnimation || cometObservation?.needsAnimation || europaObservation?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
-    renderFlightScene(view);
+    renderFlightScene(view, now);
     sceneNeedsRender = !staticFreeView;
     if (staticFreeView) {
       lastFreeWorld.copy(view.matrixWorld);
@@ -4155,7 +4214,10 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
 if (!captureMode) applySceneTime();
 
 function resetFrameClock(event) {
-  if (contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type)) warpController?.interrupt();
+  if (contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type)) {
+    warpController?.interrupt();
+    cinematic?.reset();
+  }
   invalidateScene();
   last = performance.now();
   resetMotionSamples = true;
@@ -4326,8 +4388,9 @@ window.__dbgState = () => ({
   cam: camera.position.toArray().map((x) => +x.toFixed(3)),
   tgt: controls.target.toArray().map((x) => +x.toFixed(3)),
   viewMode: shipView?.mode ?? 4, cockpitFov: shipView?.cockpitFov ?? camera.fov,
-  viewFov: activeCamera().fov, viewPosition: activeCamera().position.toArray(),
-  viewQuaternion: activeCamera().quaternion.toArray(),
+  viewFov: (cinematic?.camera ?? activeCamera()).fov,
+  viewPosition: (cinematic?.camera ?? activeCamera()).position.toArray(),
+  viewQuaternion: (cinematic?.camera ?? activeCamera()).quaternion.toArray(),
   shipPosition: shipView?.ship.position.toArray() ?? null, shipVisible: shipView?.ship.visible ?? false,
   cockpitReady: shipView?.cockpitReady ?? false,
   shipMaterialQuality: shipView?.materialQuality ?? null,
@@ -4335,7 +4398,7 @@ window.__dbgState = () => ({
   thrusterOutput: shipView ? { ...shipView.thrusterOutput } : null,
   targetId: flight?.targetId ?? currentId, anchorId: flight?.anchorId ?? null,
   warp: warpController ? {
-    ...warpController.state,
+    ...warpController.state, cinematic: cinematic?.debug(),
     departure: warpController.state.departure ? {...warpController.state.departure,
       position: warpController.state.departure.position?.toArray()} : null,
     candidate: warpController.state.candidate ? {...warpController.state.candidate,

@@ -1,6 +1,8 @@
 // Run against the production build (npm run build and npm run preview).
 // QA_SECTIONS accepts comma-separated KW IDs; QA_DISABLED_URL selects an optional
 // exploration-disabled production build. This harness never changes game poses.
+// QA_LOGIC_ONLY=1 requires named, stepped cases. It omits WebGL draws and
+// screenshots and cannot be used to pass timing or resource-count checks.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -10,6 +12,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const base = process.env.QA_URL || 'http://127.0.0.1:4173/';
 const out = process.env.QA_OUTPUT_DIR || '/tmp/kuiper-warp-browser-qa';
+const dpr = Number(process.env.QA_DPR ?? 1);
+const logicOnly = process.env.QA_LOGIC_ONLY === '1';
+const introTimeout = Number(process.env.QA_INTRO_TIMEOUT_MS ?? 35000);
+const captureTimeout = Number(process.env.QA_CAPTURE_TIMEOUT_MS ?? 30000);
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE || process.env.CHROMIUM_PATH || undefined,
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-watchdog', '--enable-webgl',
@@ -20,7 +26,8 @@ const report = {
   url: base, build: process.env.QA_COMMIT || null, timestamp: new Date().toISOString(),
   browser: browser.version(),
   environment: {
-    renderer: 'Chromium SwiftShader software WebGL', dpr: 1,
+    renderer: logicOnly ? 'State and DOM only, no rasterization or screenshots' : 'Chromium SwiftShader software WebGL',
+    dpr, logicOnly, introTimeout,
     timing: 'KW02 uses the real browser animation loop; other cases drive the existing frame callback where stated',
   },
   results: {}, failures: {}, pending: {
@@ -30,6 +37,7 @@ const report = {
     KW14: 'post-warp physical approach, two optical captures, conclusion: separate native flight run',
     KW15: 'original direct flight scenario: separate native flight run',
     KW20: 'existing real photo and conclusion persistence: separate native flight run',
+    KW25: '60 Hz luminance and flash analysis: separate WebGL frame capture',
   },
   limitations: [
     'Mobile is viewport/touch emulation; actual device performance, OS screen reader and classroom usability require physical checks.',
@@ -40,12 +48,14 @@ const sel = {
   open: '#kuiper-warp-open', dialog: '#kuiper-warp-dialog',
   destination: '#kuiper-warp-destination', start: '#kuiper-warp-start',
   cancel: '#kuiper-warp-cancel', close: '#kuiper-warp-close',
+  skip: '#kuiper-warp-skip', replay: '#kuiper-warp-replay',
+  au: '#kuiper-warp-au', gate: '#kuiper-warp-gate', caption: '#kuiper-warp-caption',
   arrival: '#kuiper-warp-arrival', status: '#kuiper-warp-status',
   target: '#kuiper-warp-target', map: '#kuiper-warp-map', resume: '#kuiper-warp-resume',
   fullMap: '#kuiper-navigation-map', mapClose: '#kuiper-map-close',
 };
 const state = p => p.evaluate(() => window.__dbgState());
-const shot = (p, name) => p.screenshot({ path: join(out, name + '.png'), scale: 'css', timeout: 30000 });
+const shot = (p, name) => logicOnly ? Promise.resolve() : p.screenshot({ path: join(out, name + '.png'), scale: 'css', timeout: captureTimeout });
 const distance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 const approx = (a, b, tolerance = 1e-8) => assert.ok(distance(a, b) <= tolerance, JSON.stringify({ a, b, tolerance }));
 const closeValue = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, JSON.stringify({ a, b, tolerance }));
@@ -63,18 +73,23 @@ let errors = [];
 
 async function tab({ stepped = true, reduced = 'reduce', width = 840, height = 560, touch = false, url = base, route } = {}) {
   const ctx = await browser.newContext({
-    viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: reduced,
+    viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: reduced,
     hasTouch: touch, isMobile: touch,
   });
   contexts.push(ctx);
   const p = await ctx.newPage();
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(Number(process.env.QA_ACTION_TIMEOUT_MS ?? 15000));
   p.on('pageerror', error => errors.push(error.message));
+  p.on('console', message => {
+    if (message.type() === 'error' && /Shader Error|VALIDATE_STATUS|GL_INVALID/.test(message.text())) {
+      errors.push(message.text());
+    }
+  });
   p.on('request', request => {
     const path = new URL(request.url()).pathname;
     if (path.includes('/assets/app-')) buildPaths.push(path);
   });
-  await p.addInitScript(stepped => {
+  await p.addInitScript(({ stepped, logicOnly }) => {
     localStorage.setItem('movingSolarSystem.intro.v1', JSON.stringify({ seen: true }));
     localStorage.setItem('movingSolarSystem.audio.v1', JSON.stringify({ enabled: false, volume: 0 }));
     if (!stepped) return;
@@ -94,16 +109,20 @@ async function tab({ stepped = true, reduced = 'reduce', width = 840, height = 5
       get: () => renderer,
       set(value) {
         renderer = value;
+        if (logicOnly) {
+          value.render = value.compile = () => {};
+          value.compileAsync = async () => {};
+        }
         value.setAnimationLoop = callback => { window.qaFrame = callback; };
       },
     });
-  }, stepped);
+  }, { stepped, logicOnly });
   if (route) await route(p);
   assert.equal((await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 })).status(), 200);
-  await wait(p, () => Boolean(window.__intro?.state().ready));
+  await wait(p, () => Boolean(window.__intro?.state().ready), undefined, introTimeout);
   if (touch) await p.locator('#introGo').tap();
   else await p.locator('#introGo').click();
-  await p.locator('#intro').waitFor({ state: 'detached', timeout: 35000 });
+  await p.locator('#intro').waitFor({ state: 'detached', timeout: introTimeout });
   await p.waitForLoadState('networkidle');
   if (stepped) {
     await p.evaluate(() => { window.qaTime = performance.now(); });
@@ -117,16 +136,21 @@ async function tab({ stepped = true, reduced = 'reduce', width = 840, height = 5
 async function step(p, count = 1, render = false, fps = 60) {
   return p.evaluate(({ count, render, fps }) => {
     const renderer = window.__renderer;
-    const original = renderer.render;
+    const original = renderer.render, clearDepth = renderer.clearDepth;
+    const skip = () => {};
     try {
       for (let i = 0; i < count; i++) {
-        renderer.render = render && i === count - 1 ? original : () => {};
+        // Skip the depth clears together with the corresponding GPU passes.
+        const draw = render && i === count - 1;
+        renderer.render = draw ? original : skip;
+        renderer.clearDepth = draw ? clearDepth : skip;
         window.qaTime += 1000 / fps;
         window.qaFrame?.(window.qaTime);
       }
       return window.__dbgState();
     } finally {
       renderer.render = original;
+      renderer.clearDepth = clearDepth;
     }
   }, { count, render, fps });
 }
@@ -143,10 +167,10 @@ async function finish(p, stepped = true) {
     await p.locator(sel.arrival).waitFor({ state: 'visible', timeout: 20000 });
   } else {
     // The preparation promise may settle after the button event task.
-    for (let i = 0; i < 10; ++i) {
+    for (let i = 0; i < 14; ++i) {
       await p.waitForTimeout(15);
       const s = await step(p, 40, true);
-      if (s.warp?.atEntry && await p.locator(sel.dialog).isVisible() === false) break;
+      if (s.warp?.atEntry && await p.locator(sel.arrival).isVisible()) break;
     }
     await p.locator(sel.arrival).waitFor({ state: 'visible' });
   }
@@ -164,17 +188,44 @@ async function closePreview(p, touch = false) {
   await click(p, sel.close, touch);
   await p.locator(sel.dialog).waitFor({ state: 'hidden' });
 }
+async function startTransit(p, touch = false) {
+  await click(p, sel.start, touch);
+  // The first frame after preparation defines t = 0, regardless of load time.
+  for (let i = 0; i < 100; ++i) {
+    const s = await step(p);
+    if (s.warp.phase === 'transit') {
+      assert.equal(s.warp.elapsedMs, 0);
+      return s;
+    }
+    assert.equal(s.warp.phase, 'preparing');
+    await p.waitForTimeout(20);
+  }
+  assert.fail('Warp failed to enter transit');
+}
+async function selectView(p, mode) {
+  await focus(p);
+  await p.keyboard.press(String(mode));
+  // Mode blending starts at performance.now(), even with the stepped renderer.
+  await p.evaluate(() => { window.qaTime = Math.max(window.qaTime, performance.now()); });
+  assert.equal((await step(p, 24, true)).viewMode, mode);
+}
 async function measureButtonFeedback(p) {
   await p.evaluate(() => {
     const dialog = document.getElementById('kuiper-warp-dialog');
     const buttons = new Set(['kuiper-warp-open', 'kuiper-warp-destination', 'kuiper-warp-start']);
     let pending = null;
     window.qaWarpButtonFeedback = [];
+    window.qaWarpPhases = {};
+    window.qaTransitPositions = [];
     document.addEventListener('click', event => {
       const id = event.target.closest('button')?.id;
       if (event.isTrusted && buttons.has(id)) pending = { id, startedAt: performance.now() };
     }, true);
     new MutationObserver(() => {
+      const snapshot = window.__dbgState();
+      const phase = snapshot.warp?.phase;
+      if (phase && !(phase in window.qaWarpPhases)) window.qaWarpPhases[phase] = performance.now();
+      if (phase === 'transit') window.qaTransitPositions.push(snapshot.shipPosition);
       if (!pending) return;
       window.qaWarpButtonFeedback.push({ id: pending.id, elapsedMs: performance.now() - pending.startedAt,
         phase: dialog.dataset.phase, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
@@ -238,24 +289,38 @@ cases.KW02 = async () => {
   const pre = await preview(p);
   const startTime = await p.evaluate(() => performance.now());
   await click(p, sel.start);
-  await wait(p, () => window.__dbgState().warp.phase === 'transit');
-  const transitStart = await p.evaluate(() => performance.now());
-  const during = await state(p);
-  approx(during.shipPosition, pre.shipPosition);
-  await shot(p, 'KW02-transit');
-  const arrived = await finish(p, false);
-  const durationMs = await p.evaluate(() => performance.now()) - transitStart;
+  // Sample in the page at each transit mutation. A separate host round trip
+  // after seeing 'transit' can arrive after the final commit on a busy GPU.
+  await wait(p, () => window.__dbgState().warp.phase === 'arrived');
+  const { positions, durationMs } = await p.evaluate(() => ({
+    positions: window.qaTransitPositions,
+    durationMs: window.qaWarpPhases.arrived - window.qaWarpPhases.transit,
+  }));
+  assert.ok(positions.length > 0);
+  for (const position of positions) approx(position, pre.shipPosition);
   assert.ok(durationMs >= 2600 && durationMs < 9000, String(durationMs));
+  const arrived = await finish(p, false);
+  assert.equal(arrived.warp.elapsedMs, 4000);
   assert.equal(arrived.targetId, pre.targetId);
   assert.equal(arrived.kuiper.outward, false);
   assert.equal(arrived.kuiper.approached, false);
   assert.equal(arrived.kuiper.completed, false);
-  await shot(p, 'KW02-arrived');
-  return { pre: pre.shipPosition, arrived: arrived.shipPosition, target: arrived.targetId,
+  const result = { pre: pre.shipPosition, arrived: arrived.shipPosition, target: arrived.targetId,
+    timing: arrived.warp.cinematic.timing, transitSamples: positions.length,
     durationMs, totalMs: await p.evaluate(() => performance.now()) - startTime, elapsedMs: arrived.warp.elapsedMs,
     events: events(arrived), records: (await records(p)).length,
     buttonFeedback: await p.evaluate(() => window.qaWarpButtonFeedback),
     note: 'Earth spawn; Neptune start is covered by separate actual native flight scenario.' };
+  console.log('KW02 before capture', JSON.stringify(result));
+  // Collect timing from the live loop. Once the controls are back and all
+  // assertions have passed, hold that frame for the final screenshot.
+  await p.evaluate(() => window.__renderer.setAnimationLoop(null));
+  await shot(p, 'KW02-arrived');
+  assert.equal(await p.locator('#ui > .caption').isVisible(), false);
+  await p.locator('#kuiper-warp-dismiss').click();
+  await p.locator('#ui > .caption').waitFor({ state: 'visible' });
+  assert.equal((await state(p)).targetId, pre.targetId);
+  return result;
 };
 cases.KW05 = async () => {
   const p = await tab({ reduced: 'no-preference' });
@@ -281,14 +346,15 @@ cases.KW06 = async () => {
   for (const stage of ['preparing', 'transit']) {
     const pre = await preview(p);
     const before = physics(pre);
-    await click(p, sel.start);
     if (stage === 'transit') {
-      await step(p, 1);
-      await step(p, 170);
-      const during = await state(p);
+      await startTransit(p);
+      const during = await step(p, 230);
       assert.equal(during.warp.phase, 'transit');
-      assert.ok(during.warp.elapsedMs > 2700 && during.warp.elapsedMs < 3000);
-    } else assert.equal((await state(p)).warp.phase, 'preparing');
+      assert.ok(during.warp.elapsedMs > 3700 && during.warp.elapsedMs < 4000);
+    } else {
+      await click(p, sel.start);
+      assert.equal((await state(p)).warp.phase, 'preparing');
+    }
     await click(p, sel.cancel);
     await step(p, 200);
     const after = await state(p);
@@ -477,9 +543,9 @@ cases.KW12 = async () => {
     await preview(p); await click(p, sel.start);
     const commit = await p.evaluate(fps => {
       const r = window.__renderer;
-      const realRender = r.render;
+      const realRender = r.render, clearDepth = r.clearDepth;
       try {
-        r.render = () => {};
+        r.render = r.clearDepth = () => {};
         for (let i = 0; i < fps * 6; ++i) {
           window.qaTime += 1000 / fps;
           window.qaFrame(window.qaTime);
@@ -487,9 +553,9 @@ cases.KW12 = async () => {
           if (s.warp.result === 'success') return s;
         }
         throw Error('warp did not commit under display frame fixture ' + fps);
-      } finally { r.render = realRender; }
+      } finally { r.render = realRender; r.clearDepth = clearDepth; }
     }, fps);
-    assert.equal(commit.warp.elapsedMs, 3000);
+    assert.equal(commit.warp.elapsedMs, 4000);
     assert.equal(warpCount(commit), 1);
     assert.ok(Math.hypot(...commit.shipVelocity) < 1e-7);
     const after = await step(p, 1, true, fps);
@@ -594,19 +660,29 @@ cases.KW18 = async () => {
   return { blockedHighModelRequests, mapWorks: true, disabled,
     note: blockedHighModelRequests ? 'high model request was actually blocked' : 'high model outside load range; no request occurred' };
 };
-cases.KW19 = async () => {
+// Compare the same post-flight state each time, after exercising every render
+// pass once. A first use may legitimately compile a shader or upload a texture.
+async function repeatedJourneys(skip) {
   const p = await tab({ reduced: 'no-preference' });
   await pauseOrbit(p);
-  const count = () => p.evaluate(() => ({
-    canvases: document.querySelectorAll('canvas').length,
-    dialogs: document.querySelectorAll('#kuiper-warp-dialog').length,
-    overlays: document.querySelectorAll('#kuiper-warp-dialog .kuiper-warp-effects').length,
-    pendingRaf: window.qaPendingRaf.size,
-  }));
+  await selectView(p, 2);
+  const count = () => p.evaluate(() => {
+    const info = window.__renderer.info;
+    let objects = 0;
+    window.__scene.traverse(() => { ++objects; });
+    return {
+      objects, ...info.memory, programs: info.programs.length,
+      visible: window.__dbgState().warp.cinematic.visible,
+      canvases: document.querySelectorAll('canvas').length,
+      elements: document.querySelectorAll('[id^=kuiper-warp-], #kuiper-warp-dialog *').length,
+      pendingRaf: window.qaPendingRaf.size,
+    };
+  });
   const cdp = await p.context().newCDPSession(p);
   const listeners = async () => {
     const all = [];
-    for (const expression of ['window', 'document', 'document.querySelector("#kuiper-warp-dialog")']) {
+    for (const expression of ['window', 'document', 'document.querySelector("#kuiper-warp-dialog")',
+      'document.querySelector("#kuiper-warp-skip")', 'document.querySelector("#kuiper-warp-replay")']) {
       const { result } = await cdp.send('Runtime.evaluate', { expression });
       const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId });
       all.push(listeners.length);
@@ -614,39 +690,351 @@ cases.KW19 = async () => {
     }
     return all;
   };
-  await preview(p); await click(p, sel.start); await finish(p);
-  await hold(p, 'ArrowUp', 100); await step(p);
+  const cycle = async cancel => {
+    await preview(p);
+    await startTransit(p);
+    const transit = await step(p, 128, true);
+    assert.ok(transit.warp.cinematic.visible > 0 && transit.warp.cinematic.streaks > 0);
+    if (cancel) {
+      await click(p, sel.cancel);
+      await step(p, 20, true);
+      await closePreview(p);
+      await step(p, 4, true);
+    } else {
+      if (skip) await click(p, sel.skip);
+      else await step(p, 110, true);
+      const completed = await step(p, skip ? 20 : 220, true);
+      assert.equal(completed.warp.atEntry, true);
+      assert.equal(completed.warp.cinematic.active, false);
+      assert.equal(warpCount(completed), 1);
+      await hold(p, 'ArrowUp', 100);
+      await step(p, 2, true);
+    }
+  };
+  await cycle(false);
+  await cycle(true);
   await p.waitForTimeout(250);
   const first = { ...await count(), listeners: await listeners() };
+  assert.equal(first.visible, 0);
   const samples = [];
-  let streakCycles = 0;
   for (let n = 1; n <= 20; ++n) {
-    await preview(p); await click(p, sel.start);
-    if (n % 4 === 0) {
-      await finish(p); await hold(p, 'ArrowUp', 100); await step(p);
-    } else {
-      if (n % 2 === 0) {
-        await step(p, 100);
-        if (await p.locator(sel.dialog + ' .kuiper-warp-effects').isVisible()) ++streakCycles;
-      }
-      await click(p, sel.cancel); await closePreview(p); await step(p, 4);
-    }
+    await cycle(n % 2 === 1);
+    if (n === 1 || n % 5 === 0) console.log(skip ? 'KW24' : 'KW19', n, '/ 20');
     if ([1, 10, 20].includes(n)) {
       await p.waitForTimeout(120);
-      const snapshot = { cycle: n, ...await count(), listeners: await listeners() };
-      samples.push(snapshot);
-      assert.deepEqual(snapshot.listeners, first.listeners);
-      assert.deepEqual([snapshot.canvases, snapshot.dialogs, snapshot.overlays],
-        [first.canvases, first.dialogs, first.overlays]);
-      assert.equal(snapshot.pendingRaf, first.pendingRaf);
+      const snapshot = { ...await count(), listeners: await listeners() };
+      samples.push({ cycle: n, ...snapshot });
+      assert.deepEqual(snapshot, first);
     }
   }
-  assert.ok(streakCycles > 0, 'normal movement streak layer exercised');
-  return { first, samples, cycles: 20, streakCycles };
+  return { first, samples, cycles: 20, cancellations: 10, skips: skip ? 10 : 0 };
+}
+cases.KW19 = () => repeatedJourneys(false);
+cases.KW24 = () => repeatedJourneys(true);
+
+cases.KW21 = async () => {
+  const results = [];
+  for (const mode of [1, 2, 3, 4]) {
+    const p = await tab({ reduced: 'no-preference' });
+    await selectView(p, mode);
+    if (mode === 1) {
+      await click(p, '#ship-view-toggle');
+      await click(p, '#cockpit-zoom [data-zoom="in"]');
+      await step(p, 2);
+      assert.ok((await state(p)).cockpitFov < 50);
+      if (await p.locator('#ship-view-choices').isVisible()) await click(p, '#ship-view-toggle');
+    }
+    const before = await preview(p);
+    await startTransit(p);
+    const peak = await step(p, mode === 4 ? 45 : 90, true);
+    approx(peak.shipPosition, before.shipPosition);
+    assert.equal(peak.simOrbit, before.simOrbit);
+    assert.equal(peak.simSpin, before.simSpin);
+    closeValue(peak.viewFov, mode === 4 ? before.viewFov : Math.min(86, before.viewFov * 1.72), 1e-4);
+    const after = await finish(p);
+    const idle = await step(p, 40, true);
+    assert.equal(idle.warp.cinematic.active, false);
+    assert.equal(idle.warp.cinematic.visible, 0);
+    assert.equal(idle.viewMode, mode);
+    assert.equal(idle.viewFov, before.viewFov);
+    assert.equal(idle.cockpitFov, before.cockpitFov);
+    assert.equal(after.warp.elapsedMs, mode === 4 ? 1500 : 4000);
+    results.push({ mode, before: before.viewFov, peak: peak.viewFov, after: idle.viewFov });
+    await p.context().close();
+  }
+  return results;
+};
+
+const hull = p => p.evaluate(() => {
+  const root = window.__scene.getObjectByName('Survey vessel');
+  const layers = [];
+  root.traverse(node => layers.push(node.layers.mask));
+  return {
+    position: root.position.toArray(), rotation: root.quaternion.toArray(),
+    scale: root.scale.toArray(), layers, visible: root.visible,
+    plumes: root.getObjectByName('Ship plasma thrusters').visible,
+    ui: ['panel', 'native-rail', 'flight-controls', 'kuiper-warp-preview'].map(id =>
+      document.getElementById(id).checkVisibility({ checkVisibilityCSS: true, checkOpacity: true })),
+  };
+});
+cases.KW22 = async () => {
+  const p = await tab({ reduced: 'no-preference' });
+  await selectView(p, 2);
+  const checks = [];
+  const before = await preview(p);
+  const original = await hull(p);
+  for (const frames of [30, 78, 150, 228]) {
+    await startTransit(p);
+    const inFlight = await step(p, frames, true);
+    closeValue(inFlight.warp.elapsedMs, frames * 1000 / 60, .01);
+    assert.equal(inFlight.warp.cinematic.active, true);
+    assert.ok(distance(inFlight.viewPosition, before.viewPosition) > 1e-5);
+    if (frames === 78) await p.keyboard.press('Escape');
+    else await click(p, sel.cancel);
+    // Remain on the frozen preview to compare the exact departure pose.
+    const restored = await step(p, 18, true);
+    assert.equal(restored.warp.result, 'cancelled');
+    assert.equal(restored.warp.cinematic.active, false);
+    assert.equal(restored.warp.cinematic.visible, 0);
+    assert.deepEqual(physics(restored), physics(before));
+    assert.equal(restored.viewFov, before.viewFov);
+    approx(restored.viewPosition, before.viewPosition);
+    approx(restored.viewQuaternion, before.viewQuaternion);
+    assert.deepEqual(restored.thrusterOutput, before.thrusterOutput);
+    assert.deepEqual(await hull(p), original);
+    assert.equal(await p.locator(sel.start).isVisible(), true);
+    checks.push({ cancelledAtMs: Math.round(inFlight.warp.elapsedMs), restoredMs: 300 });
+  }
+  return checks;
+};
+
+cases.KW23 = async () => {
+  const p = await tab({ reduced: 'no-preference' });
+  const before = await preview(p);
+  await startTransit(p);
+  const during = await step(p, 90, true);
+  assert.equal(warpCount(during), 0);
+  await click(p, sel.skip);
+  const committed = await step(p, 1, true);
+  assert.equal(committed.warp.phase, 'arrived');
+  assert.equal(committed.warp.cinematic.lookback, false);
+  approx(committed.shipPosition, before.warp.candidate.position);
+  const settled = await step(p, 20, true);
+  assert.equal(settled.warp.cinematic.active, false);
+  assert.equal(await p.locator(sel.arrival).isVisible(), true);
+  const after = await step(p, 300);
+  const all = [...after.kuiper.history, ...events(after)].filter(e => e.kind === 'warp');
+  assert.equal(all.length, 1);
+  assert.equal(all[0].requestId, during.warp.requestId);
+  assert.equal(after.kuiper.completed, false);
+  return { fromMs: during.warp.elapsedMs, committed: committed.shipPosition, events: all };
+};
+
+cases.KW26 = async () => {
+  const p = await tab({ reduced: 'no-preference' });
+  await selectView(p, 2);
+  const before = await preview(p);
+  await startTransit(p);
+  const looking = await step(p, 300, true);
+  assert.equal(looking.warp.phase, 'arrived');
+  assert.equal(looking.warp.paused, false);
+  assert.equal(looking.warp.cinematic.lookback, true);
+  assert.equal(await p.locator(sel.arrival).isVisible(), false);
+  assert.match(await p.locator(sel.caption).innerText(), /떠나온 태양계.*35 AU/);
+  await shot(p, 'KW26-lookback');
+  await p.keyboard.down('ArrowUp');
+  const first = await step(p);
+  assert.equal(first.input.forward, 1);
+  const after = await step(p, 17, true);
+  await p.keyboard.up('ArrowUp');
+  assert.equal(after.warp.cinematic.active, false);
+  assert.equal(after.viewFov, before.viewFov);
+  assert.ok(distance(after.shipPosition, looking.shipPosition) > .00001);
+  assert.equal(await p.locator(sel.arrival).isVisible(), true);
+  const text = await p.locator(sel.arrival).innerText();
+  assert.match(text, /4시간 51분/);
+  assert.match(text, /35분의 1.*1,225분의 1/);
+  await click(p, sel.replay);
+  const replay = await step(p, 90, true);
+  assert.equal(replay.warp.cinematic.lookback, true);
+  assert.equal(warpCount(replay), 1);
+  await p.mouse.click(420, 280);
+  const exited = await step(p, 18);
+  assert.equal(exited.warp.cinematic.active, false);
+  assert.equal(warpCount(exited), 1);
+  return { firstInput: first.input, moved: distance(after.shipPosition, looking.shipPosition),
+    restoredWithinMs: 300, replayInterrupted: true };
+};
+
+cases.KW27 = async () => {
+  const p = await tab({ reduced: 'no-preference' });
+  await preview(p);
+  await startTransit(p);
+  const muted = (await step(p, 130)).audio;
+  assert.equal(muted.contextCount, 0);
+  assert.deepEqual(muted.warp, { active: false, sources: 0, starts: 0 });
+  await click(p, sel.cancel);
+  await step(p, 20);
+  await closePreview(p);
+  await click(p, '#audio-toggle');
+  await wait(p, () => window.__dbgState().audio.active);
+  await preview(p);
+  await startTransit(p);
+  await wait(p, () => window.__dbgState().audio.warp.active, null, 2000);
+  const playing = (await step(p, 130)).audio;
+  assert.equal(playing.contextState, 'running');
+  assert.equal(playing.warp.starts, 1);
+  assert.ok(playing.warp.sources > 0);
+  await click(p, sel.cancel);
+  await step(p, 20);
+  await wait(p, () => {
+    const audio = window.__dbgState().audio;
+    return audio.contextState === 'suspended' && !audio.warp.active && !audio.warp.sources;
+  }, null, 2000);
+  const silenced = (await state(p)).audio;
+  await startTransit(p);
+  await click(p, sel.skip);
+  await step(p, 20);
+  await wait(p, () => window.__dbgState().audio.cueCounts['arrival-ready'] === 1, null, 2000);
+  assert.equal((await state(p)).audio.contextCount, 1);
+  return { muted: muted.warp, playing: playing.warp, cancelled: silenced.contextState, arrivalCues: 1 };
+};
+
+cases.KW28 = async () => {
+  const results = [];
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+    const p = await tab({ reduced: 'no-preference', touch: true, width, height });
+    await preview(p, true);
+    await startTransit(p, true);
+    const during = await step(p, 130, true);
+    assert.equal(during.warp.cinematic.portrait, width / height < .8);
+    assert.equal(during.warp.cinematic.streaks, 1960);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'kuiper-warp-cancel');
+    assert.match(await p.locator(sel.au).innerText(), /태양 거리.*AU/);
+    assert.match(await p.locator(sel.gate).innerText(), /목성 궤도 통과.*5\.2 AU/);
+    const layout = await p.evaluate(() => {
+      const visible = node => node.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true });
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const area = selector => { const r = box(selector); return r.width * r.height; };
+      return {
+        labels: [...document.querySelectorAll('.lbl')].filter(visible).length,
+        hud: [...document.querySelectorAll('#panel,#native-rail,#flight-controls')].filter(visible).length,
+        cardFraction: (area('.kuiper-warp-card') + area('#kuiper-warp-hud')) / (innerWidth * innerHeight),
+        buttons: ['#kuiper-warp-cancel', '#kuiper-warp-skip'].map(sel => {
+          const { left, top, right, bottom, width, height } = box(sel);
+          return { width, height, inside: left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight };
+        }),
+      };
+    });
+    assert.equal(layout.labels, 0);
+    assert.equal(layout.hud, 0);
+    assert.ok(layout.cardFraction > 0 && layout.cardFraction <= .265, JSON.stringify(layout));
+    assert.ok(layout.buttons.every(b => b.inside && b.width >= 44 && b.height >= 44), JSON.stringify(layout));
+    await shot(p, 'KW28-' + width + '-' + height);
+    await p.setViewportSize({ width: height, height: width });
+    const rotated = await step(p, 5, true);
+    assert.equal(rotated.warp.cinematic.portrait, during.warp.cinematic.portrait);
+    await click(p, sel.skip, true);
+    await step(p, 20, true);
+    assert.equal(await p.locator(sel.arrival).isVisible(), true);
+    results.push({ width, height, ...layout });
+    await p.context().close();
+  }
+  return results;
+};
+
+cases.KW29 = async () => {
+  const p = await tab({ reduced: 'no-preference' });
+  const settings = async (quality, style) => {
+    await click(p, '#native-menu summary');
+    await click(p, '#navSettings');
+    await p.locator('#qSel').selectOption(quality);
+    await p.locator('#warp-style').selectOption(style);
+    await click(p, '#close-panel');
+    await step(p, 2);
+  };
+  const cancel = async () => {
+    await click(p, sel.cancel);
+    await step(p, 20);
+    await closePreview(p);
+  };
+  const results = [];
+  for (const [quality, style] of [['standard', 'full'], ['high', 'simple']]) {
+    await settings(quality, style);
+    await preview(p);
+    await startTransit(p);
+    const s = await step(p, 130, true);
+    assert.equal(s.quality, quality);
+    assert.equal(s.warp.cinematic.simple, true);
+    assert.equal(s.warp.cinematic.streaks, 650);
+    assert.equal(s.warp.cinematic.gates, 0);
+    assert.equal(await p.locator(sel.gate).isVisible(), true);
+    results.push({ quality, style, streaks: s.warp.cinematic.streaks });
+    await cancel();
+  }
+  await settings('high', 'full');
+  // Feed 12 slow intervals using the same callback as the 30/60/120 Hz checks.
+  for (const simple of [false, true]) {
+    await preview(p);
+    await startTransit(p);
+    const s = await step(p, 24, true, 12);
+    assert.equal(s.warp.cinematic.simple, simple, 'keep current camera path after a downgrade');
+    assert.equal(s.warp.cinematic.lowStreaks, true);
+    assert.equal(s.warp.cinematic.streaks, 650);
+    results.push({ simulatedHz: 12, simple, streaks: s.warp.cinematic.streaks });
+    await cancel();
+  }
+  await preview(p);
+  await click(p, sel.start);
+  const instant = await step(p, 3);
+  assert.equal(instant.warp.elapsedMs, 0);
+  assert.equal(instant.warp.phase, 'arrived');
+  assert.equal(instant.warp.cinematic.active, false);
+  await p.context().close();
+  const reduced = await tab();
+  await preview(reduced);
+  await click(reduced, sel.start);
+  const accessible = await step(reduced, 3);
+  assert.equal(accessible.warp.phase, 'arrived');
+  assert.equal(accessible.warp.elapsedMs, 0);
+  assert.equal(accessible.warp.cinematic.active, false);
+  assert.equal(await reduced.locator(sel.replay).isVisible(), false);
+  return { results, adaptiveMs: instant.warp.elapsedMs, reducedMotionMs: accessible.warp.elapsedMs };
+};
+
+cases.KW30 = async () => {
+  const p = await tab({ reduced: 'no-preference' });
+  await selectView(p, 4);
+  const before = await preview(p);
+  await startTransit(p);
+  const leap = await step(p, 47, true);
+  assert.ok(leap.warp.cinematic.visible > 0);
+  assert.equal(leap.warp.cinematic.streaks, 0);
+  assert.equal(await p.locator(sel.au).isVisible(), false);
+  assert.equal(await p.locator(sel.gate).isVisible(), false);
+  await shot(p, 'KW30-launch');
+  const almost = await step(p, 42);
+  assert.equal(almost.warp.phase, 'transit');
+  approx(almost.shipPosition, before.shipPosition);
+  const arrived = await step(p, 2, true);
+  assert.equal(arrived.warp.phase, 'arrived');
+  assert.equal(arrived.warp.elapsedMs, 1500);
+  assert.equal(arrived.viewMode, 4);
+  assert.equal(arrived.warp.cinematic.lookback, false);
+  assert.equal(warpCount(arrived), 1);
+  approx(arrived.tgt, arrived.shipPosition, .002);
+  assert.equal(await p.locator(sel.replay).isVisible(), false);
+  const after = await step(p, 40, true);
+  assert.equal(after.warp.cinematic.active, false);
+  assert.equal(after.warp.cinematic.visible, 0);
+  return { preArrivalMs: almost.warp.elapsedMs, elapsedMs: arrived.warp.elapsedMs, center: arrived.tgt };
 };
 
 const selected = (process.env.QA_SECTIONS || Object.keys(cases).join(',')).split(',').map(s => s.trim()).filter(Boolean);
 try {
+  if (logicOnly && selected.some(id => ['KW02', 'KW19', 'KW24'].includes(id))) {
+    throw Error('Select stepped functional cases only. KW02, KW19 and KW24 require WebGL rendering.');
+  }
   for (const id of selected) {
     if (!cases[id]) throw new Error('Unknown browser acceptance case ' + id);
     errors = [];

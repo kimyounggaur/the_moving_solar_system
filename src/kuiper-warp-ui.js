@@ -4,7 +4,6 @@ import { mapProjection } from './kuiper-flight-ui.js';
 import './kuiper-warp-ui.css';
 
 const ACTIVE_PHASES = new Set(['preparing', 'transit', 'commit']);
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const KEY_CODES = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
   'Space', 'ShiftLeft', 'ShiftRight', 'Enter', 'NumpadEnter']);
 
@@ -77,30 +76,7 @@ function drawPreview(map, data, side) {
   write(document.getElementById('kuiper-warp-source-description'), radius >= auToU(29.9) ? '태양 거리 약 ' + uToAU(radius).toFixed(2) + ' AU' : '현재 위치' + (data.sourceName ? ' · ' + data.sourceName : ''));
 }
 
-function makeStreaks(svg) {
-  // A single lightweight layer, no RAF or new graphics context of its own.
-  const lines = Array.from({ length: 32 }, (_, index) => {
-    const angle = index * Math.PI * 2 / 32 + Math.sin(index * 12.7) * .045;
-    const start = 30 + ((index * 23) % 79);
-    const reach = 42 + ((index * 13) % 145);
-    const line = document.createElementNS(SVG_NS, 'line');
-    const x = Math.cos(angle), y = Math.sin(angle);
-    line.setAttribute('x1', (160 + x * start).toFixed(2));
-    line.setAttribute('y1', (160 + y * start).toFixed(2));
-    line.setAttribute('stroke-width', String(0.35 + index % 3 * 0.23));
-    svg.appendChild(line);
-    return { line, start, reach, x, y };
-  });
-  return function animate(amount) {
-    for (const { line, start, reach, x, y } of lines) {
-      const length = start + 1.5 + amount * reach;
-      line.setAttribute('x2', (160 + x * length).toFixed(2));
-      line.setAttribute('y2', (160 + y * length).toFixed(2));
-    }
-  };
-}
-
-export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelect, onMap, onResume, onFocusFlight = () => {} }) {
+export function createKuiperWarpUI({ onOpen, onClose, onStart, onSkip, onCancel, onReplay, onSelect, onMap, onResume, onFocusFlight = () => {} }) {
   const ui = document.getElementById('ui');
   const rail = document.getElementById('native-rail');
   const opener = document.createElement('button');
@@ -120,9 +96,11 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
   arrival.setAttribute('aria-label', '카이퍼 벨트 입구 도착');
   arrival.innerHTML = `
     <div class="kuiper-warp-arrival-head"><strong>카이퍼 벨트 입구 도착</strong><button type="button" id="kuiper-warp-dismiss" aria-label="도착 안내 닫기">×</button></div>
-    <p>태양 거리 약 35 AU</p>
+    <p>태양 거리 약 35 AU <span class="kuiper-warp-light-time">태양에서 여기까지 빛으로도 약 4시간 51분</span></p>
+    <p>실제로는 태양이 지구에서 볼 때의 35분의 1 크기, 1,225분의 1 밝기로 보여요.</p>
     <p class="kuiper-warp-direction">△ 아로코스 방향 · 수동 조종</p>
     <div class="kuiper-warp-arrival-actions">
+      <button type="button" id="kuiper-warp-replay" hidden>태양계 돌아보기</button>
       <button type="button" id="kuiper-warp-target">아로코스 목표 지정</button>
       <button type="button" id="kuiper-warp-map">분포 지도 보기</button>
       <button type="button" id="kuiper-warp-resume" hidden>조종 재개</button>
@@ -196,14 +174,27 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
       <div id="kuiper-warp-footer" hidden><button type="button" class="kuiper-warp-primary" id="kuiper-warp-start">워프 시작</button></div>
       <div class="kuiper-warp-jump" hidden>
         <span>카이퍼 벨트 입구 · 35 AU</span>
+        <button type="button" id="kuiper-warp-skip">건너뛰기</button>
         <button type="button" id="kuiper-warp-cancel">취소</button>
       </div>
     </div>
-    <div class="kuiper-warp-effects" aria-hidden="true" hidden>
-      <svg class="kuiper-warp-streaks" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice"></svg>
-      <div class="kuiper-warp-reticle"><span>◇</span></div>
-    </div>`;
+    <div id="kuiper-warp-reticle" aria-hidden="true" hidden>◇</div>`;
   document.body.appendChild(modal);
+
+  // This readout continues across the dialog boundary for the first 0.8 s
+  // after arrival. Only phase changes belong in the live status region.
+  const hud = document.createElement('div');
+  hud.id = 'kuiper-warp-hud';
+  hud.hidden = true;
+  hud.setAttribute('aria-hidden', 'true');
+  hud.innerHTML = `
+    <strong id="kuiper-warp-au" hidden></strong>
+    <div id="kuiper-warp-gate" hidden></div>
+    <div id="kuiper-warp-caption" hidden>
+      <strong>떠나온 태양계 · 태양 거리 35 AU</strong>
+      <small>모형의 크기와 거리는 보기 좋게 조정한 값이에요.</small>
+    </div>`;
+  document.body.appendChild(hud);
 
   const el = id => document.getElementById('kuiper-warp-' + id);
   const destination = el('destination');
@@ -211,6 +202,12 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
   const footer = el('footer');
   const start = el('start');
   const cancel = el('cancel');
+  const skip = el('skip');
+  const replay = el('replay');
+  const reticle = el('reticle');
+  const au = el('au');
+  const gate = el('gate');
+  const caption = el('caption');
   const closeButton = el('close');
   const title = el('title');
   const status = el('status');
@@ -219,9 +216,6 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
   const above = el('above');
   const sideways = el('side');
   const jump = modal.querySelector('.kuiper-warp-jump');
-  const effects = modal.querySelector('.kuiper-warp-effects');
-  const streaks = modal.querySelector('.kuiper-warp-streaks');
-  const animate = makeStreaks(streaks);
   const abort = new AbortController();
   const options = { signal: abort.signal };
   const captured = { ...options, capture: true };
@@ -242,12 +236,33 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
   function useResponse(response) {
     if (response && typeof response === 'object') update(response);
   }
+  function renderReadout(cinematic) {
+    const visible = cinematic && last.available !== false && !last.reducedMotion &&
+      (phase === 'transit' || phase === 'commit' || cinematic.lookback);
+    hud.toggleAttribute('data-lookback', !!(visible && cinematic.lookback));
+    const marker = visible && cinematic.view === 1 && cinematic.marker;
+    reticle.hidden = !marker;
+    if (marker) {
+      // Clip projected off-screen targets along their true bearing.
+      const scale = Math.max(1, Math.abs(marker.x) / .90, Math.abs(marker.y) / .90);
+      reticle.style.left = (50 + 50 * marker.x / scale) + '%';
+      reticle.style.top = (50 - 50 * marker.y / scale) + '%';
+    }
+    hud.hidden = !visible || cinematic.view === 4 || !(cinematic.showAU || cinematic.caption);
+    if (hud.hidden) return;
+    caption.hidden = !cinematic.caption;
+    au.hidden = !caption.hidden || !cinematic.showAU;
+    gate.hidden = au.hidden || !cinematic.gate;
+    if (!au.hidden) write(au, '태양 거리 ' + cinematic.au.toFixed(1) + ' AU');
+    if (!gate.hidden) write(gate, cinematic.gate.name + ' 궤도 통과 · ' + cinematic.gate.au + ' AU');
+  }
   function render() {
     const active = ACTIVE_PHASES.has(phase);
     const current = stage !== 'list' && !active && !last.atEntry;
     const already = stage !== 'list' && !active && last.atEntry;
     modal.dataset.phase = active ? phase : already ? 'already' : stage;
     opener.hidden = last.available === false;
+    renderReadout(last.cinematic);
     if (!modal.open) return;
     write(title, active ? '워프 이동' : '항법');
     destination.hidden = active;
@@ -255,28 +270,17 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
     preview.hidden = footer.hidden = !current;
     atEntry.hidden = !already;
     jump.hidden = !active;
-    effects.hidden = phase !== 'transit' || Boolean(last.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches);
-    effects.dataset.static = String(Boolean(last.lowQuality));
+    skip.disabled = phase === 'commit';
     el('entry-resume').hidden = last.mode !== 4;
     write(start, last.entry ? '워프 시작' : '다시 준비하기');
-    const elapsed = last.elapsedMs ?? (last.elapsed ?? 0) * 1000;
     let note = last.message || '';
     if (active) {
-      note = phase === 'preparing' ? '항로 확인 중' :
-        phase === 'commit' || elapsed >= 2350 ? '도착 준비' :
-        elapsed < 550 ? '방향 정렬' : '워프 중';
+      note = phase === 'preparing' ? '항로 확인 중' : last.cinematic?.label || '방향 정렬';
     } else if (current && !last.entry && !note) {
       note = '지금은 도착 공간을 확보할 수 없어요. 다시 준비할 수 있어요.';
     }
     write(status, note);
     if (current) refreshMap();
-    if (!effects.hidden) {
-      const intensity = last.lowQuality ? 0 : Math.max(0, Math.min(1, (elapsed - 550) / 550, (3000 - elapsed) / 650));
-      const alignment = last.lowQuality ? 0 : Math.max(0, 1 - elapsed / 550);
-      effects.style.setProperty('--warp-align', String(alignment));
-      effects.style.setProperty('--warp-opacity', String(.82 * intensity));
-      if (!last.lowQuality) animate(intensity);
-    }
   }
   function showList() {
     if (modal.open || last.available === false) return;
@@ -300,7 +304,7 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
     modal.close();
     opener.setAttribute('aria-expanded', 'false');
     stage = 'list';
-    effects.hidden = true;
+    reticle.hidden = hud.hidden = true;
     if (notify) onClose?.();
     if (focus === 'flight') onFocusFlight();
     else if (focus === 'opener' && !opener.hidden) opener.focus({ preventScroll: true });
@@ -333,7 +337,8 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
       cancel.focus({ preventScroll: true });
     }
     if (!arrivalShown && last.atEntry && !previousAtEntry) { arrivalShown = true; dismissed = false; }
-    arrival.hidden = last.available === false || !arrivalShown || dismissed || modal.open;
+    arrival.hidden = last.available === false || !arrivalShown || dismissed || modal.open || !!last.cinematic?.lookback;
+    replay.hidden = !onReplay || last.mode === 4 || last.reducedMotion || !(last.cinematic?.canReplay ?? last.atEntry);
     opener.hidden = last.available === false;
     el('resume').hidden = last.mode !== 4;
     render();
@@ -359,6 +364,14 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
     if (!ACTIVE_PHASES.has(phase) && !last.atEntry) useResponse(onStart?.());
   }, options);
   cancel.addEventListener('click', cancelRequest, options);
+  skip.addEventListener('click', () => {
+    if (phase === 'preparing' || phase === 'transit') useResponse(onSkip?.());
+  }, options);
+  replay.addEventListener('click', () => {
+    if (arrival.hidden || replay.hidden) return;
+    onFocusFlight();
+    useResponse(onReplay?.());
+  }, options);
   modal.addEventListener('cancel', event => {
     event.preventDefault();
     if (ACTIVE_PHASES.has(phase)) cancelRequest(); else closeDialog();
@@ -425,7 +438,7 @@ export function createKuiperWarpUI({ onOpen, onClose, onStart, onCancel, onSelec
     dispose() {
       closeDialog({ focus: null });
       abort.abort();
-      modal.remove(); opener.remove(); arrival.remove(); announcement.remove();
+      modal.remove(); opener.remove(); arrival.remove(); announcement.remove(); hud.remove();
       pressed.clear(); blocked.clear();
     },
   };
