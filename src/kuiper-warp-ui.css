@@ -145,7 +145,7 @@
 #kuiper-warp-announcement { position: absolute; border: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #ui:has(#panel.open,#selector:not(.hidden),#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #kuiper-warp-arrival,
 body.flight-tools-open #kuiper-warp-arrival,
-body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #kuiper-warp-arrival { visibility: hidden; }
+body:is(.europa-view,.comet-view,.real-sky-view,.enceladus-view,.wind-magnetosphere) #kuiper-warp-arrival { visibility: hidden; }
 body:has(#kuiper-warp-dialog[open][data-phase="transit"]) #ui .lbl { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .kuiper-warp-effects { display: none !important; }

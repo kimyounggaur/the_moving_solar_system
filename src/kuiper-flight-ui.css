@@ -97,7 +97,7 @@
 #kuiper-flight-panel ol, #kuiper-navigation-map ol { margin: 4px 0 0; padding-left: 22px; }
 #ui:has(#panel.open,#selector:not(.hidden),#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #kuiper-flight-panel,
 body.flight-tools-open #ui #kuiper-flight-panel,
-body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #ui #kuiper-flight-panel { visibility: hidden; }
+body:is(.europa-view,.comet-view,.real-sky-view,.enceladus-view,.wind-magnetosphere) #ui #kuiper-flight-panel { visibility: hidden; }
 #ui #kuiper-flight-panel[data-optical="true"] :is(.kuiper-flight-readout,.kuiper-flight-actions,#kuiper-flight-note) { display: none; }
 #ui #kuiper-flight-panel[data-optical="true"] #flight-observe { position: static; }
 #ui:has(#kuiper-flight-panel[data-optical="true"]:not([hidden])) #flight-marker[data-location="inside"] { visibility: hidden; }

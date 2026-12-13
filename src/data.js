@@ -196,6 +196,7 @@ BODIES.push({
   highlights: [
     { id: 'comet-nucleus', title: '핵 가까이 보기', desc: '불규칙한 핵의 지형과 자전을 살펴봅니다.', camDir: 'comet-nucleus' },
     { id: 'comet-tails', title: '혜성의 두 꼬리', desc: '근일점 전후의 진행 방향과 두 꼬리 방향을 비교합니다.', camDir: 'comet-tails' },
+    { id: 'comet-today', title: '오늘의 혜성 보기', desc: '지금 태양계에 있는 실제 혜성들을 날짜에 맞춰 봅니다.', camDir: 'comet-today' },
   ],
   sources: ['NASA와 ESA의 혜성 해설', '핵·공전·코마·꼬리는 학습용 모형'],
   more: [

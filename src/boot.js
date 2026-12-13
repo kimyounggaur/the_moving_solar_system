@@ -23,6 +23,34 @@ import('./app.js').catch(error => {
     }
   };
   retry.after(flat);
+  const sky = document.createElement('button');
+  sky.id = 'real-sky-flat';
+  sky.textContent = '오늘의 태양계 · 평면 지도';
+  sky.onclick = async () => {
+    sky.disabled = true;
+    let observation;
+    function close(error) {
+      observation?.dispose();
+      delete window.__realSky;
+      intro.inert = false;
+      intro.style.display = '';
+      sky.disabled = false;
+      sky.focus({ preventScroll: true });
+      if (error) document.getElementById('introStatus').textContent = '오늘의 태양계를 준비하지 못했습니다. 다시 열어 주세요.';
+    }
+    try {
+      const { createRealSkyObservation } = await import('./real-sky-observation.js');
+      observation = createRealSkyObservation({ flat: true, onExit: () => close(), onError: close });
+      await observation.enter();
+      if (!sky.disabled) return;
+      intro.inert = true;
+      intro.style.display = 'none';
+      window.__realSky = observation.debug;
+    } catch (error) {
+      close(error);
+    }
+  };
+  retry.before(sky);
   retry.hidden = false;
   retry.onclick = () => location.reload();
   retry.focus({ preventScroll: true });
