@@ -57,6 +57,8 @@ import { createSolarWindUI } from './solar-wind-ui.js';
 import { createEarthMagnetosphereVisuals } from './earth-magnetosphere-visuals.js';
 import { createMagnetosphereFrame, updateMagnetosphereFrame, MAGNETOSPHERE_CONFIG } from './earth-magnetosphere-model.js';
 import './solar-wind-ui.css';
+import { HZ_RADII, PLANET_MARKERS, sampleHabitableZone, boundaryCrossings } from './habitable-zone.js';
+import { createHabitableZoneUI } from './habitable-zone-ui.js';
 import { createEnceladusObservation, ENCELADUS_PRESETS } from './enceladus-observation.js';
 import { createCometSystem, COMET_CONFIG } from './comet-system.js';
 import { createCometNucleus } from './comet-nucleus.js';
@@ -338,6 +340,10 @@ function windChanged() {
 function setWindScan(on) {
   setWindEnabled(windState, on, { immediate: captureMode || windMotionQuery.matches });
   windChanged();
+  if (habitable.active && habitableOverviewActive()) {
+    if (on) enterWindOverview();
+    else if (!currentId) { windState.overviewActive = false; fitHabitableOverview(); }
+  }
 }
 windMotionQuery.addEventListener('change', event => {
   setWindReducedMotion(windState, event.matches);
@@ -377,6 +383,227 @@ function updateWindVisuals(view, deltaTime = 0) {
   syncWindUI();
 }
 
+// The overlay owns no simulation time or flight dynamics. A paused exhibit
+// hides it and primes the next reading, preserving the user's toggle state.
+const HABITABLE_STAGE = 4;
+const habitable = { enabled: false, active: false, overview: 'inner', shell: false,
+  sample: null, notice: null, rect: null, previousAU: null, lastCue: -Infinity };
+let habitableUI = null, habitableVisuals = null, habitableLoading = null;
+let habitablePlaced = [], hzRectAt = -Infinity;
+const hzSun = new THREE.Vector3(), hzPoint = new THREE.Vector3();
+
+function habitableAvailable() {
+  return !captureMode && exploring && !!flight && !contextLost && !realSkyReturn &&
+    !explorationActive && !explorationLoading && !nativeRulebookActive && !remasterActive &&
+    !kuiperPauses.size && !cinematic?.active && !kuiperNavigation.state.active &&
+    flight.position.length() < KUIPER_INNER_U && currentId !== 'arrokoth' &&
+    !magnetosphereState.active && !europaObservation?.active &&
+    !cometObservation?.active && !enceladusObservation?.active;
+}
+function habitableOverviewActive() {
+  return habitable.active && !isFlightView();
+}
+function syncHabitableUI(available = habitableAvailable()) {
+  habitableUI?.sync({ enabled: habitable.enabled, active: habitable.active, available,
+    mode: shipView?.mode ?? 4, overview: habitableOverviewActive()
+      ? (windState.enabled || windState.overviewActive ? 'full' : habitable.overview) : null,
+    windEnabled: windState.enabled, shell: habitable.shell, reading: habitable.sample,
+    notice: habitable.notice });
+}
+function hideHabitable() {
+  if (!habitable.active && !habitable.notice && habitable.previousAU == null) return;
+  habitable.active = false;
+  habitable.rect = null; hzRectAt = -Infinity;
+  habitable.previousAU = null;
+  habitable.notice = null;
+  habitablePlaced = [];
+  habitableVisuals?.hide();
+  habitableUI?.clearNotice();
+  habitableUI?.setMapLabels([], {left:0,top:0,right:0,bottom:0});
+  clearHabitableMarkers();
+  syncHabitableUI(false);
+  invalidateScene();
+}
+function initHabitableVisuals() {
+  if (habitableVisuals || habitableLoading) return;
+  habitableLoading = import('./habitable-zone-flight.js').then(({ createHabitableZoneVisuals }) => {
+    if (!habitable.enabled) return;
+    habitableVisuals = createHabitableZoneVisuals({ scene });
+    if (!habitable.active) habitableVisuals.hide();
+    invalidateScene();
+  }).catch(error => {
+    console.warn('골디락스 영역을 준비하지 못했습니다.', error);
+    habitable.enabled = false;
+    hideHabitable();
+    syncHabitableUI();
+    showStatus('골디락스 영역을 준비하지 못했어요. 다시 켜 주세요.');
+  }).finally(() => { habitableLoading = null; });
+}
+function setHabitableEnabled(on) {
+  if (captureMode || on && !habitableAvailable()) return;
+  const wasOverview = habitableOverviewActive();
+  habitable.enabled = !!on;
+  habitable.previousAU = null;
+  habitable.notice = null;
+  habitable.lastCue = -Infinity;
+  if (!on) {
+    hideHabitable();
+    habitable.shell = false;
+    syncHabitableUI();
+    if (wasOverview) {
+      if (windState.overviewActive) fitWindOverview();
+      else { camera.clearViewOffset(); overview(); }
+    }
+  } else {
+    initHabitableVisuals();
+    updateHabitable(activeCamera(), performance.now());
+    if (habitableOverviewActive()) fitHabitableOverview();
+  }
+  syncHabitableUI();
+  invalidateScene();
+}
+function setHabitableOverview(range) {
+  if (!habitable.enabled || !habitableAvailable()) return;
+  habitable.overview = range === 'full' ? 'full' : 'inner';
+  overview();
+}
+function setHabitableShell(on) {
+  if (HABITABLE_STAGE < 4 || !habitable.enabled || !habitableAvailable()) return;
+  habitable.shell = !!on;
+  if (on) setHabitableOverview('inner');
+  else if (habitableOverviewActive()) fitHabitableOverview();
+  syncHabitableUI();
+  invalidateScene();
+}
+function habitableRect() {
+  const r = windOverviewRect();
+  for (const box of habitableUI?.getRects() ?? []) {
+    if (box.width === 0 || box.height === 0) continue;
+    if (box.top < innerHeight / 2 && box.bottom > r.top) r.top = Math.max(r.top, box.bottom + 8);
+  }
+  const caption = document.querySelector('.caption');
+  if (caption && getComputedStyle(caption).visibility !== 'hidden') {
+    const box = caption.getBoundingClientRect();
+    if (box.height > 0 && box.top > innerHeight / 2) r.bottom = Math.min(r.bottom, box.top - 8);
+  }
+  const rail = document.getElementById('native-rail').getBoundingClientRect();
+  // A slim portrait rail can overlap the side of the map; leave labels clear
+  // with collision testing instead of shrinking the sphere into a narrow strip.
+  if (innerWidth > 720 && rail.width > 0 && rail.height > 0) r.right = Math.min(r.right, rail.left - 10);
+  r.top = Math.min(r.top, r.bottom - 80);
+  r.left = Math.min(r.left, r.right - 80);
+  return r;
+}
+function fitHabitableOverview(preserve = false) {
+  if (!habitable.enabled || !habitableAvailable() || isFlightView() ||
+      currentId && !windState.overviewActive) return;
+  if (windState.enabled || windState.overviewActive) { fitWindOverview(preserve); return; }
+  habitable.active = true;
+  syncHabitableUI();
+  habitableUI?.relayout();
+  const rect = habitable.rect = habitableRect();
+  applyNeptuneViewOffset(camera, rect, innerWidth, innerHeight);
+  const center = sunMesh.getWorldPosition(new THREE.Vector3());
+  const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const angle = Math.atan(Math.min(tangent * Math.max(1, rect.bottom - rect.top) / innerHeight,
+    tangent * camera.aspect * Math.max(1, rect.right - rect.left) / innerWidth));
+  const extent = habitable.overview === 'full' ? windOverviewExtent() : 8.15;
+  const distance = extent / Math.sin(angle) * 1.06;
+  const direction = preserve ? camera.position.clone().sub(controls.target).normalize()
+    : new THREE.Vector3(0, 1, habitable.shell ? .65 : .4).normalize();
+  controls.minDistance = 2.5;
+  controls.maxDistance = Math.max(170, distance * 1.5);
+  if (preserve) {
+    camAnim = null; followHold = false;
+    camera.position.copy(center).addScaledVector(direction, distance);
+    controls.target.copy(center);
+    camera.lookAt(center);
+  } else flyCamTo(center.clone().addScaledVector(direction, distance), center, windMotionQuery.matches ? 0 : 600);
+  invalidateScene();
+}
+function updateHabitable(view, now) {
+  if (!habitableUI) return;
+  const available = habitableAvailable();
+  const active = available && habitable.enabled && (isFlightView() || !currentId || windState.overviewActive);
+  if (!active) {
+    if (habitable.active) hideHabitable();
+    syncHabitableUI(available);
+    return;
+  }
+  habitable.active = true;
+  sunMesh.getWorldPosition(hzSun);
+  if (!habitableVisuals) initHabitableVisuals();
+  if (HABITABLE_STAGE >= 2) {
+    const reading = sampleHabitableZone(flight.position, flightBodies.byId);
+    const suppressed = !isFlightView() || habitableUI.isDialogOpen() ||
+      panelMode || !selector.classList.contains('hidden') || nativeMenu.open ||
+      document.body.classList.contains('flight-tools-open') || document.querySelector('#kbd-help.show, dialog[open], #wind-explanation:not([hidden])');
+    if (suppressed) {
+      habitable.previousAU = null;
+      habitable.notice = null;
+      habitableUI.clearNotice();
+    } else {
+      const events = habitable.previousAU == null ? [] : boundaryCrossings(habitable.previousAU, reading.au);
+      const crossing = events.at(-1);
+      if (crossing) {
+        const message = crossing.message;
+        habitable.notice = { ...crossing, message, expires: now + 2800 };
+        if (now - habitable.lastCue >= 450 && audio.playCue(crossing.entering ? 'hz-enter' : 'hz-exit')) {
+          habitable.lastCue = now;
+        }
+      }
+      habitable.previousAU = reading.au;
+      if (habitable.notice && now >= habitable.notice.expires) {
+        habitable.notice = null;
+        habitableUI.clearNotice();
+      }
+    }
+    habitable.sample = reading;
+  }
+  const overview = habitableOverviewActive();
+  if (overview && (!habitable.rect || now - hzRectAt >= 200 || now < hzRectAt)) {
+    habitable.rect = habitableRect(); hzRectAt = now;
+  }
+  habitableVisuals?.update(view, { enabled: true, overview, sunPosition: hzSun,
+    shipPosition: flight.position, nearPlanet: !!habitable.sample?.near,
+    shell: HABITABLE_STAGE >= 4 && overview && habitable.shell, pixelRatio: renderer.getPixelRatio() });
+  syncHabitableUI(available);
+}
+
+function updateHabitableMapLabels(view) {
+  if (!habitable.active || !habitableUI) return;
+  const overview = habitableOverviewActive();
+  const rect = overview ? (habitable.rect ?? habitableRect()) : {left:8, top:68, right:innerWidth-8, bottom:innerHeight-8};
+  habitable.rect = rect;
+  const blocked = [...getWindBlockedRects(), ...habitablePlaced];
+  const labels = [];
+  const project = (key, text, p, color) => {
+    hzPoint.copy(p).project(view);
+    if (hzPoint.z < -1 || hzPoint.z > 1) return;
+    labels.push({key, text, x:(hzPoint.x + 1) * innerWidth / 2,
+      y:(1 - hzPoint.y) * innerHeight / 2, color});
+  };
+  if (overview) {
+    const angle = Math.atan2(view.position.z - hzSun.z, view.position.x - hzSun.x) + Math.PI;
+    const add = (key, message, r, theta, color) => project(key, message,
+      new THREE.Vector3(Math.cos(theta)*r, .035, Math.sin(theta)*r).add(hzSun), color);
+    add('band', '골디락스 영역 · 물이 액체로 있을 수 있는 거리', (HZ_RADII.conservativeInner + HZ_RADII.conservativeOuter) / 2, angle, '#adffd0');
+    // In a short landscape viewport the large controls and planet markers
+    // leave too little vertical space for two additional explanatory tags.
+    // Keep the band title; the hot/cold meanings remain on the gauge and legend.
+    const shortLandscape = innerHeight <= 440 && innerWidth > innerHeight;
+    if (!habitable.shell && !shortLandscape) {
+      add('hot', '너무 뜨거워요', 3.15, angle + .8, '#ffb38a');
+      add('cold', '너무 추워요', 7.6, angle - .8, '#9cc8ff');
+    }
+  } else if (HABITABLE_STAGE >= 2) {
+    for (const label of habitableVisuals?.getState()?.wallLabels ?? []) {
+      project(label.side, label.text, label.position, label.side === 'inner' ? '#ffb38a' : '#9cc8ff');
+    }
+  }
+  habitableUI.setMapLabels(labels, rect, blocked);
+}
+
 let realSkyObservation = null;
 let realSkyReturn = null;
 const realSkyHiddenObjects = new Map();
@@ -402,6 +629,7 @@ async function enterRealSkyObservation() {
   windState.overviewActive = false;
   changeView(4, true, false, true);
   realSkyReturn = saved;
+  hideHabitable();
   focused = camAnim = null;
   followHold = false;
   shipUI?.clearInput();
@@ -1006,12 +1234,12 @@ function updateEuropaObservation(view, dt = 0) {
 function getWindBlockedRects() {
   const ids = ['.topbar', '#selector', '#native-rail', '#time-toolbar', '#wind-controls', '#panel', '.caption'];
   const signature = [innerWidth, innerHeight, currentId, shipView?.mode, windState.enabled,
-    windState.overviewActive, magnetosphereState.active, panelMode,
+    windState.overviewActive, magnetosphereState.active, panelMode, habitable.active, habitable.enabled,
     document.getElementById('flight-tools-toggle')?.getAttribute('aria-expanded'),
     document.getElementById('ship-view-toggle')?.getAttribute('aria-expanded'),
     document.getElementById('wind-explanation-toggle')?.getAttribute('aria-expanded'),
     document.getElementById('selector')?.className].join('|');
-  if (signature === windLayoutSignature) return windBlockedRects;
+  if (signature === windLayoutSignature) return [...windBlockedRects, ...(habitable.active ? habitableUI?.getRects() ?? [] : [])];
   windLayoutSignature = signature;
   windBlockedRects = ids.flatMap(selector => {
     const element = document.querySelector(selector);
@@ -1020,7 +1248,7 @@ function getWindBlockedRects() {
     return rect.width && rect.height && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight
       ? [{ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }] : [];
   });
-  return windBlockedRects;
+  return [...windBlockedRects, ...(habitable.active ? habitableUI?.getRects() ?? [] : [])];
 }
 
 function updateMagnetosphereAnchor() {
@@ -1809,7 +2037,7 @@ function createWarpControls() {
 const bodyNode = id => id === 'arrokoth' ? arrokothNode : nodes[id];
 const focusFlight = () => document.getElementById('viewport').focus({ preventScroll: true });
 function pauseKuiper(reason, paused) {
-  if (paused) kuiperPauses.add(reason);
+  if (paused) { kuiperPauses.add(reason); hideHabitable(); }
   else kuiperPauses.delete(reason);
   resetFrameClock();
 }
@@ -2191,6 +2419,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
     explorationReturnFocus = launcher;
     explorationStart = performance.now();
     explorationActive = true;
+    hideHabitable();
     shipUI?.clearInput();
     renderer.setAnimationLoop(null);
     if (!stage) {
@@ -2246,6 +2475,7 @@ async function openNativeRulebook(trigger, requestedSection) {
   if (kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
+  hideHabitable();
   const openedAt = performance.now();
   shipUI?.clearInput();
   audio.suspend();
@@ -2608,7 +2838,7 @@ function changeView(mode, immediate = false, alignFree = true, keepWindOverview 
 }
 
 function resumeManualDirection(repeat) {
-  if (realSkyReturn) return false;
+  if (realSkyReturn || habitableUI?.isDialogOpen()) return false;
   if (!exploring || captureMode || !flight || !shipView || contextLost || document.hidden ||
       explorationActive || explorationLoading || nativeRulebookActive) return false;
   // Navigation dialogs can be cancelled without losing any observation data.
@@ -2935,7 +3165,7 @@ function fitWindOverview(preserve = false) {
   }
   syncWindUI();
   windUI?.relayout();
-  windOverviewSafeRect = windOverviewRect();
+  windOverviewSafeRect = habitable.enabled && habitableAvailable() ? habitableRect() : windOverviewRect();
   applyNeptuneViewOffset(camera, windOverviewSafeRect, innerWidth, innerHeight);
   const sunCenter = sunMesh.getWorldPosition(new THREE.Vector3());
   const center = preserve ? controls.target.clone() : sunCenter.clone();
@@ -3007,7 +3237,8 @@ function overview() {
     controls.maxDistance = 300;
     const extent = PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
     const position = new THREE.Vector3(0, 6.5, 13.5).normalize().multiplyScalar(safeViewDistance(extent));
-    flyCamTo(position, new THREE.Vector3());
+    if (habitable.enabled && habitableAvailable()) fitHabitableOverview();
+    else flyCamTo(position, new THREE.Vector3());
     syncUI(null);
     notifySelection(null);
     if (captureMode) renderStill(simOrbit);
@@ -3640,6 +3871,7 @@ remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED
 async function launchRemaster(trigger, bodyId = currentId) {
   if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   remasterActive = true;
+  hideHabitable();
   shipUI?.clearInput();
   const restore = () => { remasterActive = false; shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
   try { const { openRemaster } = await import('./remaster/panel.js'); openRemaster({bodyId,trigger,onClose:restore}); }
@@ -3682,7 +3914,7 @@ addEventListener('keydown', event => {
     if (!realSkyReturn.ready && event.key === 'Escape') endRealSkyObservation();
     return;
   }
-  if (remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (habitableUI?.isDialogOpen() || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -3786,6 +4018,7 @@ document.getElementById('resetV').onclick = () => {
   if (cometObservation?.active) { fitCometObservation(); return; }
   if (enceladusObservation?.active) { fitEnceladusObservation(); return; }
   if (windState.overviewActive) { fitWindOverview(); return; }
+  if (habitableOverviewActive()) { fitHabitableOverview(); return; }
   if (isFlightView()) {
     shipView.resetZoom();
     shipUI.update(shipView.mode, shipView.cockpitFov);
@@ -3903,6 +4136,7 @@ renderer.domElement.addEventListener('click', (e) => {
 function makeLabel(body) {
   const el = document.createElement('button');
   el.className = 'lbl';
+  el.dataset.bodyId = body.id;
   el.textContent = body.name;
   el.onclick = (e) => { e.stopPropagation(); select(body.id); };
   labLayer.appendChild(el);
@@ -3978,8 +4212,75 @@ function updateCaptureLabels(view) {
   }
 }
 
+let habitableMarkerOrder = null, habitableMarkersShown = false;
+function clearHabitableMarkers() {
+  if (!habitableMarkersShown) return;
+  habitableMarkersShown = false;
+  for (const label of labelEls) {
+    label.el.classList.remove('hz-overview-label', 'hz-marked');
+    if (label.hzMarker) label.hzMarker.hidden = true;
+  }
+}
+function updateHabitableLabels(view) {
+  if (!shipView) flightBodies.sample(0);
+  const sorted = habitableMarkerOrder ??= [...labelEls].sort((a, b) =>
+    (PLANET_MARKERS[a.body.id]?.priority ?? 100) - (PLANET_MARKERS[b.body.id]?.priority ?? 100));
+  habitableMarkersShown = true;
+  const placed = [], visibleNodes = [];
+  const blocked = getWindBlockedRects();
+  const detailed = HABITABLE_STAGE >= 3 && habitable.overview !== 'full' && !windState.overviewActive &&
+    view.position.distanceTo(controls.target) < 52;
+  const rect = habitable.rect ?? habitableRect();
+  const overlap = (a,b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  for (const label of sorted) {
+    const { el, body } = label;
+    const marker = PLANET_MARKERS[body.id];
+    let visible = showLabels && isInView(body.mesh) && centerOnScreen(body, view);
+    el.classList.add('hz-overview-label');
+    if (visible) {
+      const x = Math.round((projectedCenter.x + 1) * innerWidth / 2);
+      const y = Math.round((1 - projectedCenter.y) * innerHeight / 2);
+      visible = centerIsVisible(body, view);
+      if (visible) {
+        if (detailed && marker && !label.hzMarker) {
+          const mark = label.hzMarker = document.createElement('span');
+          mark.className = 'hz-body-marker ' + (marker.inside ? 'hz-inside' : 'hz-outside');
+          mark.textContent = marker.label;
+          el.append(mark);
+        }
+        // Approximate text width conservatively without causing a DOM layout
+        // at each orbital update. Measured in CSS pixels at the fixed font size.
+        const markerWidth = marker ? Math.max(label.width, marker.label.length * 12 + 12) : label.width;
+        const bounds = (width,height) => ({left:x-width/2-2, right:x+width/2+2, top:y-height-4, bottom:y+2});
+        const fits = b => b.left >= 4 && b.right <= innerWidth-4 && b.top >= rect.top-4 && b.bottom <= rect.bottom+6 &&
+          !blocked.some(r => overlap(r,b)) && !placed.some(r => overlap(r,b));
+        let withMarker = detailed && !!marker && fits(bounds(markerWidth,52));
+        let b = bounds(withMarker ? markerWidth : label.width, withMarker ? 52 : 44);
+        visible = withMarker || fits(b);
+        el.classList.toggle('hz-marked', withMarker && visible);
+        if (label.hzMarker) label.hzMarker.hidden = !withMarker || !visible;
+        if (visible) {
+          if (x !== label.x) el.style.left = x + 'px';
+          if (y !== label.y) el.style.top = y + 'px';
+          label.x = x; label.y = y;
+          placed.push(b);
+          visibleNodes.push(el);
+        }
+      }
+    }
+    if (label.visible !== visible) {
+      el.style.display = visible ? '' : 'none';
+      label.visible = visible;
+    }
+  }
+  habitablePlaced = visibleNodes.map(node => node.getBoundingClientRect());
+}
+
 function updateLabels(view = activeCamera()) {
   if (captureMode) return updateCaptureLabels(view);
+  if (habitableOverviewActive()) return updateHabitableLabels(view);
+  habitablePlaced = [];
+  clearHabitableMarkers();
   if (!shipView) flightBodies.sample(0);
   const flying = isFlightView();
   const placed = [];
@@ -4010,6 +4311,7 @@ function updateLabels(view = activeCamera()) {
 }
 
 function renderFlightScene(view, now) {
+  if (habitable.active && !habitableAvailable()) hideHabitable();
   if (view === cinematic?.camera && cinematic.active) cinematic.draw(now);
   else renderer.render(scene, view);
   // A newly loaded model must not replace the fallback halfway through the
@@ -4040,6 +4342,7 @@ function updateFlightHUD(view, now, force = false) {
   });
 }
 function frame(now, _xrFrame, frozenIntroFrame = false) {
+  if (habitable.active && !habitableAvailable()) hideHabitable();
   if (kuiperPauses.has('warp')) {
     if (contextLost || document.hidden || explorationActive || nativeRulebookActive) {
       warpController?.interrupt();
@@ -4073,7 +4376,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
-  if (playing && spinPlaying) simSpin += dt * timeScale;
+  if (playing && spinPlaying && !(habitable.active && windMotionQuery.matches)) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
   const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
   advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active && !cometObservation?.active && !europaObservation?.active });
@@ -4133,7 +4436,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
     try {
       const orbitRate = playing && orbitPlaying ? timeScale : 0;
       const previousTarget = flight.targetId;
-      let input = shipUI.readInput();
+      let input = habitableUI?.isDialogOpen() ? {} : shipUI.readInput();
       if (input.forward || input.turn || input.lift || input.brake) cinematic?.release();
       if ((kuiperBrake && kuiperNavigation.state.active) || (phobosBrake && flight.targetId === 'phobos') || (deimosBrake && flight.targetId === 'deimos')) input = {...input, brake: true};
       const recovery = flight.update(dt, flightBodies.sample(orbitRate), input,
@@ -4184,6 +4487,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   updateNeptuneVisuals(view);
   updateJupiterSystem(view);
   updateSaturnVisuals(view);
+  updateHabitable(view, now);
   updateWindVisuals(view, dt);
   updateCometVisuals(view);
   updateCometObservation(view, dt);
@@ -4194,6 +4498,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   audio.setSolarDemo({ ...demo, audible: !!demo && currentId === 'sun' &&
     playing && timeScale > 0 && solarActivity.options.enabled && solarActivity.options.animate });
   updateLabels(view);
+  updateHabitableMapLabels(view);
   updateFlightHUD(view, now);
   updateWarpUI();
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
@@ -4226,7 +4531,7 @@ function resetFrameClock(event) {
   if (audioReady) audioEvents.prime(audioSnapshot());
   const stopped = explorationActive || nativeRulebookActive || kuiperPauses.size || contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
   if (!exploring && !stopped) return;
-  if (stopped) audio.suspend(event?.type ?? 'webgl');
+  if (stopped) { hideHabitable(); audio.suspend(event?.type ?? 'webgl'); }
   else { audio.setThrust({}); audio.resume(); }
 }
 for (const event of ['visibilitychange', 'freeze', 'resume']) {
@@ -4266,6 +4571,8 @@ addEventListener('resize', () => {
   }
   refitObservationViews();
   if (windState.overviewActive) fitWindOverview(true);
+  else if (habitableOverviewActive()) fitHabitableOverview(true);
+  habitableUI?.relayout();
   syncWindUI();
   if (captureMode) {
     controls.update();
@@ -4287,7 +4594,9 @@ window.__render = () => {
   updateNeptuneVisuals(view);
   updateJupiterSystem(view);
   updateSaturnVisuals(view);
+  updateHabitable(view, performance.now());
   updateWindVisuals(view);
+  if (habitable.enabled) { updateLabels(view); updateHabitableMapLabels(view); }
   updateCometVisuals(view);
   updateCometObservation(view);
   updateEnceladusObservation(view);
@@ -4337,6 +4646,7 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  habitableZone: { ...habitable, visuals: habitableVisuals?.getState() ?? null },
   realSky: { active: !!realSkyReturn?.ready, loading: !!realSkyReturn && !realSkyReturn.ready },
   asteroidBelt: asteroidBeltFlight.debug(),
   jupiterSystem: jupiterSystemFlight.debug(),
@@ -4733,6 +5043,54 @@ windUI = createSolarWindUI({
   onLocalPause: paused => { magnetosphereState.paused = paused; windChanged(); },
 });
 syncWindUI();
+habitableUI = createHabitableZoneUI({
+  onToggle: setHabitableEnabled, onOverview: setHabitableOverview, onShell: setHabitableShell,
+  onChange() {
+    if (habitableUI?.isDialogOpen()) {
+      shipUI?.clearInput();
+      habitable.previousAU = null;
+      habitable.notice = null;
+      habitableUI.clearNotice();
+    }
+    invalidateScene();
+  },
+});
+syncHabitableUI();
+window.addEventListener('keydown', event => {
+  if (event.defaultPrevented || !isFlightView() || !habitable.enabled && event.target.id !== 'habitable-zone-toggle' ||
+      event.code !== 'Space' || habitableUI.isDialogOpen() || !event.target.closest?.('#habitable-zone-toggle, #habitable-zone-controls')) return;
+  focusFlight();
+  // Reuse the same flight keyboard state without dispatching a synthetic click.
+  shipUI?.handleFlightKey({ code:event.code, repeat:event.repeat, target:document.getElementById('viewport'), shiftKey:event.shiftKey });
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+if (import.meta.env.DEV || import.meta.env.VITE_HABITABLE_ZONE_QA === '1') {
+  window.__hzQA = ({ position, forward, camera: eye, target, enabled, overview: range, now } = {}) => {
+    if (enabled !== undefined) setHabitableEnabled(enabled);
+    if (range) setHabitableOverview(range);
+    if (position && flight) {
+      flight.position.fromArray(position);
+      flight.velocity.set(0, 0, 0);
+      flight.resetSamples();
+      if (forward || target && isFlightView()) {
+        const direction = forward ? new THREE.Vector3(...forward) : new THREE.Vector3(...target).sub(flight.position).normalize();
+        flight.arriveAtWaypoint({position: new THREE.Vector3(...position), forward: direction, bodies: flightBodies.sample(0)});
+      }
+      shipView.update(performance.now(), flight);
+    }
+    if (eye) { camAnim = null; camera.position.fromArray(eye); }
+    if (target) controls.target.fromArray(target);
+    if (eye || target) { controls.update(); camera.updateMatrixWorld(); }
+    const view = activeCamera();
+    view.updateMatrixWorld();
+    updateHabitable(view, now ?? performance.now());
+    updateLabels(view);
+    updateHabitableMapLabels(view);
+    invalidateScene();
+    return window.__dbgState().habitableZone;
+  };
+}
 window.__windSeek = t => {
   windState.scanTime = Number.isFinite(Number(t)) ? Math.max(0, Number(t)) : 0;
   windChanged();
@@ -4757,7 +5115,7 @@ initExtras({
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.nativeList.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
-  isExplorationActive: () => (!exploring && !captureMode) || !!realSkyReturn || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.size > 0,
+  isExplorationActive: () => (!exploring && !captureMode) || !!realSkyReturn || habitableUI?.isDialogOpen() || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.size > 0,
   changeView, zoomCockpit, isInView, handleFlightKey: e => shipUI?.handleFlightKey(e),
   onHelpChange: () => switchCue(),
   dollyFocus: factor => {

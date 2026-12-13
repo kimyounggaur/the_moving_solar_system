@@ -5,6 +5,8 @@ export const AUDIO_EVENT_PRIORITY = Object.freeze({
   target: 2,
   observation: 2,
   pair: 2,
+  'hz-enter': 2,
+  'hz-exit': 2,
   'arrival-ready': 3,
   'anchor-off': 3,
   'anchor-on': 4,

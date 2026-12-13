@@ -1,4 +1,6 @@
 import { RULEBOOK_CHAPTERS, type RulebookSection, type RulebookIllustration } from './content';
+import { SOURCES } from '../exploration/catalog';
+import { EVIDENCE_KIND_LABELS } from '../exploration/panel-text';
 import { searchRulebook } from './search';
 import './rulebook.css';
 
@@ -94,6 +96,29 @@ function articleSection(section: RulebookSection, index: number, onView: Illustr
     const tip = element('aside', 'rb-tip');
     tip.append(element('strong', '', '관측 포인트'), element('p', '', section.tip));
     node.append(tip);
+  }
+  if (section.sourceIds?.length) {
+    const sources = element('details', 'rb-sources');
+    const summary = element('summary', '', '출처 카드 · 공개 관측 자료와 연구 모형');
+    sources.append(summary);
+    for (const id of section.sourceIds) {
+      const source = SOURCES[id];
+      if (!source) continue;
+      const card = element('article', 'rb-source-card');
+      card.append(
+        element('strong', '', source.title),
+        element('small', '', [source.provider, source.observedAt, EVIDENCE_KIND_LABELS[source.kind]].filter(Boolean).join(' · ')),
+        element('p', '', source.description),
+      );
+      const link = element('a', '', '출처 열기 ↗');
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', source.title + ' 출처 열기');
+      card.append(link);
+      sources.append(card);
+    }
+    node.append(sources);
   }
   return node;
 }

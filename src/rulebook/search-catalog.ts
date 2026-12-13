@@ -33,6 +33,8 @@ const destinations = {
   realPaths: ['real-sky', '핼리와 성간 혜성의 길 비교하기'],
   realLessons: ['real-sky', '관측 미션과 두 꼬리 비교하기'],
   realSources: ['real-sky', '사라진 혜성과 위치의 정확도'],
+  habitableZone: ['habitable-zone','공간에서 골디락스 영역 보기'],
+  habitableRuler: ['habitable-zone','실제 비율과 햇빛 계기'],
   asteroidBelt: ['asteroid-belt','소행성대 화면 열기와 띠 지도'],
   beltGaps: ['asteroid-belt','빈 줄과 목성의 박자'],
   beltWorlds: ['asteroid-belt','세레스와 베스타, 운석의 고향'],
@@ -238,6 +240,16 @@ const controls = [
   ...group(D.realSources, [
     ['real-sky-gone','사라진 혜성',['MAPS','C/2026 A1','C/2024 G3','핵 붕괴','부서진 혜성','마지막 관측일']],
     ['real-sky-data','계산을 NASA 값과 견주어 보기',['위치 오차','정확도','자체 점검','JPL Horizons','JPL 소천체 목록','SBDB','NASA Eyes']],
+  ]),
+  ...group(D.habitableZone, [
+    ['habitable-zone','골디락스 영역',['생명 가능 지대','생명가능지대','해비터블 존','해비터블존','골디락스','골디락스 존','Goldilocks zone','habitable zone','HZ']],
+    ['habitable-zone-bands','진한 띠와 옅은 띠',['조심스러운 추정','넉넉한 추정','초록 띠','흐린 가장자리','0.95~1.67 AU','0.75~1.77 AU']],
+    ['habitable-zone-overview','안쪽 태양계',['태양계 전체','골디락스 전체 보기','골디락스 범례','띠 안','띠 밖','천체 표식','껍질로 보기','공 껍질','얼음 아래 바다','물의 영역']],
+  ]),
+  ...group(D.habitableRuler, [
+    ['habitable-zone-gauge','햇빛 계기',['햇빛 세기','역제곱 법칙','태양 거리','햇빛 밝기','알맞아요','아슬아슬해요','너무 뜨거워요','너무 추워요','sunlight gauge','solar flux']],
+    ['habitable-zone-crossing','경계 신호',['경계를 넘기','점선 벽','안쪽 끝','바깥 끝','행성 곁 규칙','화성 곁','경계 알림','옅은 띠에 들어왔어요']],
+    ['habitable-zone-ruler','자 보기',['실제 비율','골디락스 거리','실제 거리 자','330만 km','500만 km','2.4%','AU 자','지구형 행성','Kopparapu']],
   ]),
   ...group(D.navigation, [
     ['kuiper-target','아로코스 목표 지정',['카이퍼 벨트 항법','항법','목표점','목적지','경유 방향','아로코스 방향','navigation','target Arrokoth']],
