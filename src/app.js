@@ -1616,6 +1616,40 @@ function pauseKuiper(reason, paused) {
   else kuiperPauses.delete(reason);
   resetFrameClock();
 }
+
+async function landOnMoon() {
+  if (flight?.anchorId !== 'moon' || flight.targetId !== 'moon' || !isFlightView() ||
+      captureMode || contextLost || document.hidden || kuiperPauses.size ||
+      explorationActive || explorationLoading || nativeRulebookActive) return;
+  const ui = document.getElementById('ui');
+  const button = document.getElementById('flight-land');
+  pauseKuiper('landing', true);
+  ui.inert = true;
+  labLayer.hidden = true;
+  document.body.classList.add('landing-active');
+  const ratio = renderer.getPixelRatio();
+  try {
+    const [{ runLanding }, ship] = await Promise.all([
+      import('./landing/landing-ui.js'), shipView.requestExterior(),
+    ]);
+    await runLanding({
+      renderer, ship, audio, mobile: isMobile || matchMedia('(pointer: coarse)').matches,
+      moonMap: nodes.moon.body.material.map, earthMap: nodes.earth.body.material.map,
+      cloudMap: nodes.earth.clouds?.material.alphaMap,
+    });
+  } catch {
+    showError('달 착륙을 시작할 수 없어요. 다시 시도해 주세요.', landOnMoon);
+  } finally {
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    document.body.classList.remove('landing-active');
+    labLayer.hidden = false;
+    ui.inert = false;
+    pauseKuiper('landing', false);
+    // Paint the original pose before the first simulation step on return.
+    if (!contextLost) renderFlightScene(activeCamera());
+    button.focus({ preventScroll: true });
+  }
+}
 let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
 let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
 function phobosOpticalInputs(stage, first) {
@@ -2454,7 +2488,7 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onObserve: () => {
+    flightHUD = createFlightHUD({ onLand: landOnMoon, onObserve: () => {
       flight?.toggleObserve();
       syncAudioEvents();
     } });
