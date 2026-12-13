@@ -385,7 +385,7 @@ function updateWindVisuals(view, deltaTime = 0) {
 
 // The overlay owns no simulation time or flight dynamics. A paused exhibit
 // hides it and primes the next reading, preserving the user's toggle state.
-const HABITABLE_STAGE = 1;
+const HABITABLE_STAGE = 2;
 const habitable = { enabled: false, active: false, overview: 'inner', shell: false,
   sample: null, notice: null, rect: null, previousAU: null, lastCue: -Infinity };
 let habitableUI = null, habitableVisuals = null, habitableLoading = null;

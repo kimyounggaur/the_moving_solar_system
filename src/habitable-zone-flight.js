@@ -3,6 +3,8 @@ import { HZ_RADII, HZ_FUZZ_RADII } from './habitable-zone.js';
 
 const { optimisticInner: OI, conservativeInner: CI, conservativeOuter: CO, optimisticOuter: OO } = HZ_RADII;
 const { inner: [FI0, FI1], outer: [FO0, FO1] } = HZ_FUZZ_RADII;
+const INNER_COLOR = '#ffb38a', OUTER_COLOR = '#9cc8ff';
+const Y = new THREE.Vector3(0, 1, 0);
 const smooth = THREE.MathUtils.smoothstep;
 
 function color(r, g, b) {
@@ -67,6 +69,65 @@ function releaseMesh(target) {
   target.material.dispose();
 }
 
+function createWall(radius, side) {
+  // The cap follows the nearest sector of the sphere, but the dotted pattern
+  // is evaluated in Sun-relative world coordinates. Approaching it cannot
+  // drag or re-seed the dots along the surface.
+  const geometry = new THREE.SphereGeometry(radius, 48, 14, 0, Math.PI * 2, 0, Math.PI / 12);
+  return mesh('habitable-zone-wall-' + side, geometry, {
+    visibility: { value: 0 },
+    fineVisibility: { value: 0 },
+    sun: { value: new THREE.Vector3() },
+    radial: { value: new THREE.Vector3(0, 1, 0) },
+    wallColor: { value: new THREE.Color(side === 'inner' ? INNER_COLOR : OUTER_COLOR) },
+    pixelRatio: { value: 1 },
+  }, `
+    uniform vec3 sun;
+    varying vec3 spherePosition;
+    void main() {
+      spherePosition = (modelMatrix * vec4(position, 1.0)).xyz - sun;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`, `
+    uniform float visibility, fineVisibility, pixelRatio;
+    uniform vec3 wallColor, radial;
+    varying vec3 spherePosition;
+    float lattice(vec2 uv, float cell) {
+      vec2 g = uv / cell;
+      // Three dots along each cell edge. Width stays roughly 2 CSS px as
+      // each cell grows on screen; subpixel patterns smoothly disappear.
+      vec2 d = abs(fract(g) - .5);
+      vec2 w = clamp(fwidth(g) * pixelRatio, vec2(.000001), vec2(.5));
+      vec2 dots = abs(fract(g * 3.0) - .5);
+      vec2 along = 1.0 - smoothstep(vec2(.15), vec2(.33), dots);
+      vec2 lines = 1.0 - smoothstep(w * .65, w * 1.25, .5 - d);
+      float pattern = max(lines.x * along.y, lines.y * along.x);
+      return pattern * (1.0 - smoothstep(.15, .5, max(w.x, w.y)));
+    }
+    void main() {
+      vec3 n = normalize(spherePosition);
+      vec3 axis = abs(n);
+      // Triplanar projection avoids longitude distortion at the poles.
+      // Select by surface normal, never camera. Overlap between projections
+      // is confined to their soft transition regions.
+      vec3 weight = pow(axis, vec3(10.0));
+      weight /= max(weight.x + weight.y + weight.z, .00001);
+      vec2 xplane = spherePosition.zy;
+      vec2 yplane = spherePosition.xz;
+      vec2 zplane = spherePosition.xy;
+      float coarse = dot(weight, vec3(lattice(xplane, .025), lattice(yplane, .025), lattice(zplane, .025)));
+      float fine = dot(weight, vec3(lattice(xplane, .005), lattice(yplane, .005), lattice(zplane, .005)));
+      float cap = smoothstep(.9659258, .9781476, dot(n, radial));
+      float alpha = .72 * visibility * cap * max(coarse, fine * fineVisibility);
+      if (alpha < .005) discard;
+      gl_FragColor = vec4(wallColor, alpha);
+      #include <colorspace_fragment>
+    }`, 1);
+}
+
+const WALLS = [
+  { side:'inner', radius: CI, text:'안쪽 끝 · 더 가면 너무 뜨거워요' },
+  { side:'outer', radius: CO, text:'바깥 끝 · 더 가면 너무 추워요' },
+];
 /** Scene overlay; no assets, simulation clock or physics mutations.
  * The host owns its lifetime and decides which existing mode may show it.
  */
@@ -81,7 +142,10 @@ export function createHabitableZoneVisuals({ scene } = {}) {
   const eye = new THREE.Vector3(), radial = new THREE.Vector3(), sun = new THREE.Vector3();
   let disposed = false, bandOpacity = 0, shellVisible = false;
   let wallOpacities = [0, 0], wallLabels = [];
-
+  const walls = WALLS.map(item => ({ ...item, object: createWall(item.radius, item.side) }));
+  walls.forEach(item => group.add(item.object));
+  const ship = new THREE.Vector3(), point = new THREE.Vector3();
+  const toward = new THREE.Vector3(), forward = new THREE.Vector3();
 
   function hide() {
     group.visible = false;
@@ -90,7 +154,7 @@ export function createHabitableZoneVisuals({ scene } = {}) {
     wallOpacities = [0, 0];
     wallLabels = [];
     shellVisible = false;
-
+    walls.forEach(wall => { wall.object.visible = false; });
 
   }
 
@@ -110,7 +174,32 @@ export function createHabitableZoneVisuals({ scene } = {}) {
     band.material.uniforms.visibility.value = bandOpacity;
     wallOpacities = [0, 0];
     wallLabels = [];
-
+    walls.forEach(wall => { wall.object.visible = false; });
+    if (overview || options.nearPlanet || !options.shipPosition) return;
+    ship.copy(options.shipPosition).sub(sun);
+    const d = ship.length();
+    if (!(d > 0)) return;
+    const direction = ship.normalize();
+    view.getWorldDirection(forward);
+    walls.forEach((wall, index) => {
+      const distanceToBoundary = Math.abs(d - wall.radius);
+      const visibility = 1 - smooth(distanceToBoundary, .18, .70);
+      if (visibility <= 0) return;
+      wall.object.visible = true;
+      wall.object.quaternion.setFromUnitVectors(Y, direction);
+      const uniforms = wall.object.material.uniforms;
+      uniforms.visibility.value = visibility;
+      uniforms.fineVisibility.value = 1 - smooth(distanceToBoundary, .05, .18);
+      uniforms.radial.value.copy(direction);
+      uniforms.sun.value.copy(sun);
+      uniforms.pixelRatio.value = Math.max(1, options.pixelRatio || 1);
+      wallOpacities[index] = .72 * visibility;
+      point.copy(direction).multiplyScalar(wall.radius).add(sun);
+      toward.copy(point).sub(eye);
+      if (distanceToBoundary <= .5 && toward.dot(forward) > 0) {
+        wallLabels.push({ side:wall.side, text:wall.text, position:point.clone() });
+      }
+    });
   }
 
   function getState() {
@@ -130,7 +219,7 @@ export function createHabitableZoneVisuals({ scene } = {}) {
     hide();
     group.removeFromParent();
     releaseMesh(band);
-
+    walls.forEach(wall => releaseMesh(wall.object));
 
     group.clear();
   }

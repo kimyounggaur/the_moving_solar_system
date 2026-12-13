@@ -81,5 +81,34 @@ body.flight-tools-open #ui :is(#habitable-zone-controls,#hz-map-labels,#hz-notic
   .hz-heading {display:none;}
   #hz-legend-line {display:none;}
 }
+.hz-status-row {display:flex; justify-content:space-between; align-items:center; gap:6px;}
+.hz-status {
+  color:var(--hz-status-color,#b7f2c1); font-size:15px; font-weight:700;
+}
+.hz-near {color:#c8e5ec; font-size:11px;}
+#hz-reading {font-size:12px; line-height:1.3; margin:1px 0 5px; font-variant-numeric:tabular-nums;}
+#hz-gauge-track {
+  position:relative; height:12px; margin:0 7px 15px;
+  background:linear-gradient(90deg,#b65f45,#704e3e 28%,#1f252c 56%,#346e94);
+  border:1px solid #8b9a9a; border-radius:4px;
+}
+.hz-track-light,.hz-track-dense {position:absolute; height:100%; top:0;}
+.hz-track-light {background:#6a9875;}
+.hz-track-dense {background:#42a66f;}
+#hz-needle {
+  position:absolute; width:3px; height:19px; top:-4px; transform:translateX(-50%);
+  background:#fff1b0; box-shadow:0 0 2px 1px #0008; z-index:1;
+}
+.hz-gauge-tick {position:absolute; top:12px; color:#d6e8e8; font-size:10px; white-space:nowrap; transform:translateX(-50%);}
+.hz-gauge-ends {display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px; color:#d0e0e5;}
+.hz-gauge-ends span:first-child {color:#ffbf9d;}
+.hz-gauge-ends span:last-child {color:#abcfff;}
+#hz-notice {color:#fdf0d8; border-color:#ba9670; padding:6px 7px; margin:0; background:#241d18f5;}
+@media(max-height:500px) {
+  .hz-gauge-ends {display:none;}
+  #hz-reading {margin-bottom:3px;}
+  #hz-gauge-track {height:10px;}
+  .hz-gauge-tick {top:10px;}
+}
 
 .lbl.hz-overview-label {transform:translate(-50%,-100%);}

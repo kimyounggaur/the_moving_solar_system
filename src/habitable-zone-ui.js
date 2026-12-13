@@ -1,5 +1,8 @@
 import './habitable-zone-ui.css';
+import { HZ_BOUNDS, gaugePosition, GAUGE_PLANETS } from './habitable-zone.js';
 
+const fmt = value => Number.isFinite(value) ? value.toFixed(2) : '—';
+const gaugeX = au => `${(gaugePosition(au) * 100).toFixed(3)}%`;
 
 function element(tag, id = '', className = '', content = '') {
   const node = document.createElement(tag);
@@ -44,6 +47,37 @@ const legendContent = `
   <p><span class="hz-badge">교육용 모형</span> 경계는 기후 모형의 추정값이에요. <a href="https://doi.org/10.1088/0004-637X/765/2/131" target="_blank" rel="noopener noreferrer">Kopparapu 외(2013)</a>와 연구의 범위를 반영했어요. 연구마다 값이 달라 가장자리를 흐리게 그렸어요.</p>
   <p>위성의 궤도는 크게 그렸어요. 실제로는 행성 바로 곁을 돌아요. 앱에서는 거리와 크기도 보기 좋게 조정했어요.</p>`;
 
+function createGauge() {
+  const gauge = element('div', 'hz-gauge', 'hz-gauge');
+  const statusRow = element('div', '', 'hz-status-row');
+  const status = element('strong', 'hz-status', 'hz-status', '알맞아요');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.setAttribute('aria-atomic', 'true');
+  const near = element('span', 'hz-near', 'hz-near');
+  statusRow.append(status, near);
+  const numbers = element('p', 'hz-reading', '', '태양까지 — AU · 햇빛 —배');
+  const track = element('div', 'hz-gauge-track');
+  track.setAttribute('aria-hidden', 'true');
+  const band = (className, low, high) => {
+    const b = element('div', '', className);
+    b.style.left = gaugeX(low); b.style.right = `${100 - 100 * gaugePosition(high)}%`;
+    return b;
+  };
+  track.append(band('hz-track-light', HZ_BOUNDS.optimisticInner, HZ_BOUNDS.optimisticOuter),
+    band('hz-track-dense', HZ_BOUNDS.conservativeInner, HZ_BOUNDS.conservativeOuter));
+  const needle = element('span', 'hz-needle');
+  track.append(needle);
+  for (const { label, au } of GAUGE_PLANETS) {
+    const tick = element('span', '', 'hz-gauge-tick', label);
+    tick.style.left = gaugeX(au);
+    track.append(tick);
+  }
+  const ends = element('div', '', 'hz-gauge-ends');
+  ends.append(element('span', '', '', '뜨거운 쪽'), element('span', '', '', '추운 쪽'));
+  gauge.append(statusRow, numbers, track, ends);
+  return {gauge, status, numbers, near, needle};
+}
 
 
 /** Shared overview controls and observation overlays for the ordinary flight scene. */
@@ -70,7 +104,15 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
   labelLayer.setAttribute('aria-hidden', 'true');
   labelLayer.hidden = true;
   const modalRoot = document.body;
+  const meter = createGauge();
+  panel.insertBefore(meter.gauge, actions);
+  const notice = element('p', 'hz-notice', '');
+  notice.setAttribute('role', 'status');
+  notice.setAttribute('aria-live','polite');
+  notice.setAttribute('aria-atomic','true');
+  notice.hidden = true;
   ui.append(panel, labelLayer);
+  ui.append(notice);
 
   let snapshot = { enabled:false, active:false, available:true, mode:1, overview:null,
     windEnabled:false, shell:false, reading:null };
@@ -202,11 +244,44 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
     const styles = {left:`${left}px`, top:`${top}px`, width:`${width}px`, maxHeight:`${maxHeight}px`};
     for (const [key,value] of Object.entries(styles)) if (panel.style[key] !== value) panel.style[key] = value;
     const panelBox = boxOf(panel);
+    notice.style.top = `${Math.round((panelBox?.bottom ?? top) + 5)}px`;
+    notice.style.left = `${left}px`;
+    notice.style.width = `${width}px`;
     layout = {panel:panelBox, rail:railBox, header:head};
+    layout.notice = boxOf(notice);
   }
 
-  function showNotice() {}
-  function clearNotice() {}
+  function updateGauge(reading) {
+    if (!reading) return;
+    const {status, flux, au, nearName, nearLabel} = reading;
+    const statusText = status?.label || '—';
+    if (meter.status.textContent !== statusText) meter.status.textContent = statusText;
+    if (meter.status.dataset.state !== status?.id) meter.status.dataset.state = status?.id || '';
+    if (status?.color && meter.status.style.getPropertyValue('--hz-status-color') !== status.color)
+      meter.status.style.setProperty('--hz-status-color', status.color);
+    const nearText = nearLabel || (nearName ? nearName+' 곁' : '');
+    if (meter.near.textContent !== nearText) meter.near.textContent = nearText;
+    const numbers = `태양까지 ${fmt(au)} AU · 햇빛 ${fmt(flux)}배`;
+    if (meter.numbers.textContent !== numbers) meter.numbers.textContent = numbers;
+    const x = gaugeX(au);
+    if (meter.lastX !== x) { meter.lastX = x; meter.needle.style.left = x; }
+  }
+
+  function showNotice(message) {
+    if (!snapshot.active || activeDialog?.open || !message) return;
+    clearTimeout(noticeTimer);
+    notice.textContent = message;
+    notice.hidden = false;
+    positionControls();
+    noticeTimer = setTimeout(clearNotice,2800);
+  }
+  function clearNotice() {
+    clearTimeout(noticeTimer);
+    if (notice.hidden) return;
+    notice.hidden = true;
+    notice.textContent = '';
+    positionControls();
+  }
 
 
   function setMapLabels(points = [], bounds = {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6}, blockedRects = []) {
@@ -295,6 +370,12 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
       if (legend.dialog.open) setLegendTab(tab);
       positionControls();
     }
+    if (active) updateGauge(snapshot.reading);
+    if ('notice' in state && state.notice !== previousNotice) {
+      previousNotice = state.notice;
+      const message = typeof state.notice === 'string' ? state.notice : state.notice?.message;
+      if (message) showNotice(message); else clearNotice();
+    }
   }
 
   on(toggle,'click',()=>onToggle?.(!snapshot.enabled));
@@ -324,6 +405,7 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
       activeDialog?.close();
       legend.dialog.remove();
       toggle.remove(); panel.remove(); labelLayer.remove();
+      notice.remove();
       for (const cls of ['hz-active','hz-overview','hz-wind-combined']) document.body.classList.remove(cls);
     }
   };
