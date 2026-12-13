@@ -269,8 +269,8 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all twenty-two actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(22);
+  it('keeps all twenty-five actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(25);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
     }
@@ -312,4 +312,8 @@ describe('rulebook integrated search', () => {
     'returns no unrelated section for "%s"',
     query => expect(searchRulebook(query)).toEqual([]),
   );
+});
+
+it.each(['미션 23','미션 24','미션 25'])('finds the new observation guide for %s', query => {
+  expect(searchRulebook(query)[0]).toMatchObject({chapterId:'missions', sectionTitle:'미션 23~25 · 오늘의 태양계'});
 });

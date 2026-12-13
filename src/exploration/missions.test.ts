@@ -86,7 +86,17 @@ function jovianRecord(data:JupiterSystemMeasurement|null,id:string):Observation 
   if(!record)throw new Error('Invalid Jovian fixture: '+id);
   return record;
 }
+import { solarObservation, GALILEAN } from './solarTimeEvidence';
+const stInitial={utcMs:Date.UTC(2027,0,8),mode:'actual' as const,version:'test'};
+const stEclipse={...stInitial,newMoonUtc:stInitial.utcMs,localVisibility:'none',eventId:'jan'};
+const stJupiter=(day:number)=>solarObservation('galilean-positions',{...stInitial,utcMs:stInitial.utcMs+day*86400000,viewpoint:'top',
+  positions:GALILEAN.map((id,i)=>({id,xKm:1000*i+day*50,yKm:500,zKm:250}))});
 const pairs:Record<MissionId,[Observation,Observation]>={
+  'seasonal-constellations':[solarObservation('seasonal-constellations',{...stInitial,sun:'Sgr',night:'Gem',longitudeDeg:287}),
+    solarObservation('seasonal-constellations',{...stInitial,utcMs:Date.UTC(2027,3,8),sun:'Psc',night:'Vir',longitudeDeg:18})],
+  'eclipse-comparison':[solarObservation('eclipse-comparison',{...stEclipse,axisMissKm:20416,globalKind:'none'}),
+    solarObservation('eclipse-comparison',{...stEclipse,utcMs:Date.UTC(2027,1,7),newMoonUtc:Date.UTC(2027,1,7),axisMissKm:1887,globalKind:'annular',eventId:'feb'})],
+  'galilean-positions':[stJupiter(0),stJupiter(1)],
   'arrokoth-shape':[arrokothObservation('end'),arrokothObservation('side')],
   rings:[observation('saturn','ring_overview','optical'),observation('saturn','ring_particle','optical')],
   magnetosphere:[observation('earth','day','magnetometer',globalSettings),observation('earth','night','magnetometer',globalSettings)],

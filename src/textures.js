@@ -1,5 +1,9 @@
 // TextureStore：按需加载、颜色空间、缓存、释放、异步防串台
 import * as THREE from 'three';
+import { rgbaBytes } from './texture-policy.js';
+import { tierUrl, baseTier } from './texture-tiers.js';
+
+const loaded = new Map();
 
 const loader = new THREE.TextureLoader();
 const cache = new Map();          // url -> Promise<THREE.Texture>
@@ -15,6 +19,7 @@ export function urlFor(id, quality, ext) {
   if (id === 'europa' && quality === 'high') return './assets/europa/2k_europa.webp';
   if (id === 'europa' && quality === 'ultra') return './assets/europa/4k_europa.webp';
   if (id === 'enceladus' && ['high', 'ultra'].includes(quality)) return './assets/enceladus/2k_enceladus.webp';
+  if (quality === 'ultra' && ['sun','saturn','jupiter'].includes(id)) quality = 'high';
   if (quality === 'high') return `./assets/hires/4k_${id}.jpg`;
   if (quality === 'ultra') return `./assets/hires/8k_${id}.jpg`;
   return `./assets/system/tex/${id}.${ext || 'webp'}`;
@@ -29,11 +34,27 @@ function applyCommon(tex, srgb, id) {
 }
 
 export function get(id, quality = 'standard', { srgb = true, ext } = {}) {
-  const url = urlFor(id, quality, ext);
+  return requestMap(id, urlFor(id, quality, ext), srgb);
+}
+
+export async function getTextureTier(id, size, { srgb = id !== 'earth_clouds' } = {}) {
+  const attempted = new Set();
+  for (const width of [size, 512, 256]) {
+    if (width > size) continue;
+    const url = tierUrl(id, width);
+    if (!url || attempted.has(url)) continue;
+    attempted.add(url);
+    try { return await requestMap(id, url, srgb); }
+    catch { /* Try a smaller derivative, then let the existing base retry own any error. */ }
+  }
+  return get(id,'standard',{srgb});
+}
+
+function requestMap(id, url, srgb) {
   if (!cache.has(url)) {
     cache.set(url, new Promise((resolve, reject) => {
       loader.load(url,
-        (t) => resolve(applyCommon(t, srgb, id)),
+        (t) => { loaded.set(url, t); resolve(applyCommon(t, srgb, id)); },
         undefined,
         () => { cache.delete(url); reject(new Error('표면 그림을 불러오지 못했습니다: ' + url)); });
     }));
@@ -48,23 +69,43 @@ export function releaseEuropaDetail(quality, texture) {
   const url = urlFor('europa', quality);
   const promise = cache.get(url);
   if (!promise) return;
-  cache.delete(url);
-  promise.then(map => { if (map === texture) map.dispose(); }).catch(() => {});
+  if (loaded.get(url) === texture) disposeEntry(url, texture);
 }
 
-/* 释放不在 keep 列表中的已完成纹理；pending 请求不误释放 */
-export async function prune(keepUrls = []) {
-  const keep = new Set(keepUrls);
-  for (const [url, p] of [...cache.entries()]) {
-    if (keep.has(url)) continue;
-    let done = false;
-    p.then(() => { done = true; }, () => { done = true; });
-    // 已完成的才释放；未完成的等它落地后再判断
-    p.then((t) => {
-      if (!keep.has(url)) { t.dispose(); cache.delete(url); }
-    }, () => cache.delete(url));
-    void done;
+function disposeEntry(url, texture) {
+  cache.delete(url);
+  loaded.delete(url);
+  texture.dispose();
+}
+
+// Decoded image estimates, not total GPU memory. Shared assets count once.
+export function textureStats() {
+  let bytes = 0;
+  const seen = new Set();
+  for (const texture of loaded.values()) {
+    if (seen.has(texture)) continue;
+    seen.add(texture);
+    const { width = 0, height = 0 } = texture.image ?? {};
+    bytes += rgbaBytes(width, height, texture.generateMipmaps);
   }
+  return { count: seen.size, bytes };
+}
+
+// Pending loads check the latest owners, not a frozen list from an old scene.
+// Checking the promise identity also guards retries and overlapping prunes.
+export function prune(keepUrls = [], isCandidate = () => true) {
+  const pending = [];
+  for (const [url, promise] of cache) {
+    if (!isCandidate(url)) continue;
+    const release = texture => {
+      if (cache.get(url) !== promise) return;
+      const keep = typeof keepUrls === 'function' ? keepUrls() : keepUrls;
+      if (!(keep.has?.(url) ?? keep.includes(url))) disposeEntry(url, texture);
+    };
+    if (loaded.has(url)) release(loaded.get(url));
+    else pending.push(promise.then(release, () => {}));
+  }
+  return Promise.all(pending);
 }
 
 /* 带票据的按需加载：同一 slot 连续切换时，只有最后一次生效 */
@@ -82,10 +123,25 @@ export function loadSelected(slot, id, quality, opts) {
 }
 
 export function collectUrls(bodies, quality) {
-  const urls = [];
-  for (const b of bodies) {
-    if (!b.tiers.includes(quality)) continue;
-    urls.push(urlFor(b.texStd.startsWith('4k_') || b.texStd.startsWith('8k_') ? b.texStd : b.id === 'earth' ? 'earth_day' : b.texStd, quality));
+  return bodies.flatMap(cfg => cfg.tiers?.includes(quality)
+    ? [cfg.texStd, cfg.night, cfg.clouds].filter(Boolean).map(id => urlFor(id, quality))
+    : []);
+}
+
+// Shared by the opening scene and the Earth–Moon detail screen. The store,
+// not a consumer drawing into a canvas, owns the underlying image.
+const basePromises = new Map();
+const protectedSources = new Set();
+export function isBaseOriginal(url) { return protectedSources.has(url); }
+export function getBaseTexture(id) {
+  if (!basePromises.has(id)) {
+    const tier = baseTier(id);
+    const promise = tier ? getTextureTier(id, tier) : get(id,'standard',{srgb:id !== 'earth_clouds'});
+    basePromises.set(id,promise);
+    promise.then(t => {
+      const url = urlFor(id,'standard');
+      if (loaded.get(url) === t) protectedSources.add(url);
+    }, () => basePromises.delete(id));
   }
-  return urls;
+  return basePromises.get(id);
 }

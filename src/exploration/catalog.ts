@@ -9,6 +9,8 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('st-constellations','별자리의 공식 경계','IAU','https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx','별자리의 영역은 공식 경계로 정한다. 별을 잇는 선은 수업용 모형이다.','education_model'),
+  source('st-calculator','지구에서 본 하늘과 위성의 위치 계산','Astronomy Engine 2.1.19 · Don Cross','https://github.com/cosinekitty/astronomy','해와 달의 방향 및 목성 위성의 위치를 계산하는 천문 모형. 정밀 예보에는 천문 기관의 발표를 확인하세요.','physical_calculation'),
   source('habitable-zone-nasa','골디락스 영역(생명 가능 지대)의 뜻','NASA Exoplanets','https://science.nasa.gov/exoplanets/habitable-zone','별에서 적당한 거리에 있는 암석 행성의 표면에 물이 액체로 존재할 가능성을 설명한다. 이 영역에 있다고 생명이 있다는 뜻은 아니다.','education_model'),
   source('habitable-zone-climate','생명 가능 지대 경계의 기후 모형','Kopparapu 외 (2013)','https://ar5iv.labs.arxiv.org/html/1301.6674','금성·화성의 과거 물 환경에 근거한 넉넉한 경계 0.75~1.77 AU와 보수적 경계에 관한 연구. 앱은 비교 학습에 0.95~1.67 AU의 대표 경계를 쓴다.','education_model','2013년 연구 발표'),
   source('habitable-zone-mass','행성 질량에 따라 달라지는 생명 가능 지대','Kopparapu 외 (2014)','https://arxiv.org/pdf/1404.5292','같은 별이라도 행성의 질량과 대기 조건이 달라지면 액체 물을 유지할 수 있는 거리가 달라진다.','education_model','2014년 연구 발표'),

@@ -1,3 +1,17 @@
+// A native modal preserves the host's inert state, including WebGL fallback pages.
+document.addEventListener('solar-time:guide', async event => {
+  event.preventDefault();
+  const focus = document.activeElement;
+  try {
+    const {openRulebook} = await import('./exploration/load-rulebook.ts').then(m => m.loadRulebook());
+    if (focus?.isConnected) openRulebook({sectionId:'real-sky', returnFocus:focus});
+  } catch {
+    const message = document.querySelector('#rs-mode');
+    if (message) message.textContent = '롤북을 열 수 없어요. 다시 시도해 주세요.';
+  }
+});
+import { parseClassroomLink } from './classroom-links.js';
+
 // Keep the entry and its recovery controls usable when WebGL cannot start.
 import('./app.js').catch(error => {
   console.error('태양계 장면을 시작하지 못했습니다.', error);
@@ -26,7 +40,7 @@ import('./app.js').catch(error => {
   const sky = document.createElement('button');
   sky.id = 'real-sky-flat';
   sky.textContent = '오늘의 태양계 · 평면 지도';
-  sky.onclick = async () => {
+  const showFlatSky = async link => {
     sky.disabled = true;
     let observation;
     function close(error) {
@@ -43,6 +57,8 @@ import('./app.js').catch(error => {
       observation = createRealSkyObservation({ flat: true, onExit: () => close(), onError: close });
       await observation.enter();
       if (!sky.disabled) return;
+      if (link?.view) await observation.openAt(link);
+      if (link?.go) observation.select(link.go);
       intro.inert = true;
       intro.style.display = 'none';
       window.__realSky = observation.debug;
@@ -50,6 +66,7 @@ import('./app.js').catch(error => {
       close(error);
     }
   };
+  sky.onclick = () => showFlatSky();
   retry.before(sky);
   const guide = document.createElement('button');
   guide.id = 'habitable-zone-flat-guide';
@@ -76,4 +93,28 @@ import('./app.js').catch(error => {
   retry.hidden = false;
   retry.onclick = () => location.reload();
   retry.focus({ preventScroll: true });
+  const link = parseClassroomLink(location.search);
+  if (link?.view || link?.go) void showFlatSky(link);
+  else if (link?.lesson && import.meta.env.VITE_EXPLORATION_ENABLED !== '0') {
+    // The existing Moon Phases lesson supplies its own flat graphics.
+    const host = document.getElementById('exploration-host');
+    let dispose;
+    const restore = () => {
+      dispose?.();
+      host.hidden = host.inert = true;
+      document.body.classList.remove('survey-active');
+      intro.inert = false;
+      intro.style.display = '';
+      retry.focus({ preventScroll:true });
+    };
+    import('./exploration/mount.tsx').then(({ mountExploration }) => {
+      host.hidden = host.inert = false;
+      document.body.classList.add('survey-active');
+      intro.inert = true;
+      intro.style.display = 'none';
+      dispose = mountExploration(host, {
+        initialTarget:'moon', initialActivityId:'moon-recommended', onBack:restore, onFirstViewError:restore,
+      });
+    }).catch(restore);
+  }
 });

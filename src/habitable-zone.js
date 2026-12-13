@@ -1,3 +1,4 @@
+import { LINEAR_ANCHORS, auToU, uToAu } from './scale-map.js';
 // Physical distances are AU; the rendered flight world uses a separate,
 // deliberately compressed scale. All boundary tests use the same mapping.
 import { BODIES, K, MOONS_MINOR } from './data.js';
@@ -17,27 +18,9 @@ export const HZ_BOUNDS = freeze({
 });
 export const HZ_FUZZ = freeze({ inner: freeze([.93, .99]), outer: freeze([1.61, 1.70]) });
 
-// Preserve the visual margins of Venus and the whole Earth–Moon system.
-// The final (Pluto) anchor shares the Kuiper flight map's outer distance rule.
-export const HZ_ANCHORS = freeze([
-  [0, 0], [.00465, 1.5], [.39, 3], [.72, 4],
-  [.728, 4.119], [.9807, 4.916], [1, 5.25], [1.0193, 5.584],
-  [1.52, 6.75], [5.2, 9.75], [9.58, 13], [19.2, 16.25],
-  [30.1, 19], [39, BODIES.find(b => b.id === 'pluto').orbitD * K],
-].map(freeze));
-
-function convert(value, inputIndex) {
-  if (!Number.isFinite(value) || value < 0) throw new RangeError('Distance must be finite and nonnegative');
-  const outputIndex = 1 - inputIndex;
-  let upper = 1;
-  while (upper < HZ_ANCHORS.length - 1 && value > HZ_ANCHORS[upper][inputIndex]) upper++;
-  const a = HZ_ANCHORS[upper - 1], b = HZ_ANCHORS[upper];
-  return a[outputIndex] + (value - a[inputIndex]) *
-    (b[outputIndex] - a[outputIndex]) / (b[inputIndex] - a[inputIndex]);
-}
-
-export const auToHabitableU = au => convert(au, 0);
-export const habitableUToAU = u => convert(u, 1);
+export const HZ_ANCHORS = LINEAR_ANCHORS;
+export const auToHabitableU = au => auToU(au, 'linear');
+export const habitableUToAU = u => uToAu(u, 'linear');
 export const HZ_RADII = freeze(Object.fromEntries(Object.entries(HZ_BOUNDS)
   .map(([name, au]) => [name, auToHabitableU(au)])));
 export const HZ_FUZZ_RADII = freeze(Object.fromEntries(Object.entries(HZ_FUZZ)

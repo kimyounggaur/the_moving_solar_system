@@ -1,0 +1,90 @@
+{
+  "headers": [
+    {
+      "source": "/assets/:file([A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.(?:js|css|woff2))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/tiers/:file([A-Za-z0-9_.-]+\\.[0-9a-f]{16}\\.webp)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/version.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/real-orbits/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sky/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/tiers/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/assets/hires/8k_sun.jpg",
+      "destination": "/assets/hires/4k_sun.jpg"
+    },
+    {
+      "source": "/assets/hires/8k_jupiter.jpg",
+      "destination": "/assets/hires/4k_jupiter.jpg"
+    },
+    {
+      "source": "/assets/hires/8k_saturn.jpg",
+      "destination": "/assets/hires/4k_saturn.jpg"
+    }
+  ]
+}

@@ -1,19 +1,24 @@
 // Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#429
 const normalize = value => (value ?? '').normalize('NFKC').trim().toLowerCase();
 
+// NFKC yields leading consonants for keyboard queries such as ㅎㅅ.
+const initials = value => normalize(value).replace(/[가-힣]/g, syllable =>
+  String.fromCharCode(0x1100 + Math.floor((syllable.charCodeAt(0) - 0xac00) / 588)));
+
 export function findRegisteredBodies(order, byId, text) {
   const query = normalize(text);
+  const useInitials = /^[ᄀ-ᄒ]+$/.test(query);
   const direct = [];
   const related = [];
   for (const id of order) {
     const body = byId.get(id);
     if (!body) continue;
     const names = [body.name, id, body.cfg.en].map(normalize).filter(Boolean);
-    if (names.some(name => name.includes(query))) direct.push(body);
+    if (names.some(name => name.includes(query)) || (useInitials && initials(body.name).includes(query))) direct.push(body);
     else {
       const host = byId.get(body.cfg.of);
       const terms = [body.cfg.kind, host?.name, host?.id, host?.cfg.en];
-      if (terms.some(term => normalize(term).includes(query))) related.push(body);
+      if (terms.some(term => normalize(term).includes(query)) || (useInitials && initials(host?.name).includes(query))) related.push(body);
     }
   }
   return [...direct, ...related];
@@ -62,6 +67,12 @@ export function installBodySearch({ selector, planetList, order, byId, choose })
       const name = document.createElement('strong');
       const meta = document.createElement('span');
       name.textContent = body.name;
+      if (body.cfg.en && body.cfg.en !== body.name) {
+        const second = document.createElement('small');
+        second.lang = 'en';
+        second.textContent = body.cfg.en;
+        name.append(' ', second);
+      }
       const host = byId.get(body.cfg.of);
       meta.textContent = host ? `${host.name}의 위성` : body.cfg.kind;
       option.append(name, meta);

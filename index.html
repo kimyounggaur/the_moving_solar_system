@@ -65,7 +65,10 @@
     <header class="topbar">
       <div class="brand" role="group" aria-label="현재 위치">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-en">일반 비행</span><span aria-hidden="true">›</span><b id="native-breadcrumb" aria-current="location">태양계</b>
+        <button type="button" id="solar-clock-info" aria-haspopup="dialog">
+          <span class="solar-mode-row"><b id="native-breadcrumb" aria-current="location">태양계</b> <span id="solar-speed-state">모형 시간 · 1배</span></span>
+          <span class="solar-model-line">거리 줄임 · 크기 키움<span> · 공전 빠르기는 수업용</span></span>
+        </button>
       </div>
       <nav aria-label="일반 비행 메뉴">
         <button type="button" id="navBodies" aria-expanded="false" aria-controls="selector">천체 선택</button>
@@ -73,6 +76,7 @@
           <div class="native-menu-items">
             <button type="button" id="remaster-open" hidden aria-haspopup="dialog">실제 관측 자료</button>
             <button type="button" id="navOverview" aria-keyshortcuts="O">태양계 전체 보기<kbd aria-hidden="true">O</kbd></button>
+            <button type="button" id="showcase-open" hidden>감상 모드</button>
             <button type="button" id="flight-tools-toggle" aria-controls="time-toolbar" aria-expanded="false">시간 조절</button>
             <button type="button" id="resetV">시점 복원</button>
             <button type="button" id="navSettings" aria-expanded="false" aria-controls="panel" aria-keyshortcuts="S">화면·소리 설정<kbd aria-hidden="true">S</kbd></button>
@@ -146,7 +150,7 @@
       <div class="caption-index" id="body-index">열 개의 천체</div>
       <div class="name-row">
         <h1 id="body-name" aria-live="polite">움직이는 태양계</h1>
-        <span id="body-en" hidden></span>
+        <span id="body-en" lang="en" hidden></span>
         <span id="body-kind" class="tag" hidden>위성</span>
         <button type="button" id="native-card-fold" aria-controls="native-card-actions" aria-expanded="true">접기</button>
       </div>
@@ -184,6 +188,7 @@
         <button id="spn" class="tb" aria-pressed="true"><span class="ic" aria-hidden="true">↻</span>자전 · 켜짐</button>
         <button id="orb" class="tb" aria-pressed="true"><span class="ic" aria-hidden="true">⊙</span>공전 · 켜짐</button>
         <label class="tb spd" for="spd">시간 속도 <output id="native-speed" for="spd">1.0×</output><input id="spd" type="range" min="0" max="4" step="0.1" value="1" aria-label="시간 진행 속도"></label>
+        <button class="tb" type="button" id="solar-speed-reset" aria-label="시간 속도를 1배로 되돌리기">1배로</button>
       </div>
     </footer>
 

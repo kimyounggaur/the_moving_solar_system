@@ -57,7 +57,10 @@ async function setup(page, flat, summary) {
       };
       return;
     }
-    let renderer, callback, clock;
+    // Time now derives from performance.now rather than accumulated frames.
+    // Drive both clocks using the exact same synthetic frame instants.
+    let renderer, callback, clock = performance.now();
+    performance.now = () => clock;
     Object.defineProperty(window, '__renderer', {
       configurable: true, get: () => renderer,
       set(value) {
@@ -166,16 +169,21 @@ async function calendar(p, flat, summary) {
   assert.equal((await state(p)).speed, 30);
   await p.selectOption('#rs-speed', '7');
   assert.equal(Number((await state(p)).speed), 7);
-  await click(p, 'rs-play');
   if (flat) {
-    // Pause in the same animation frame. Playwright's cross-process latency
-    // would otherwise add arbitrary time while waiting for a second click.
-    await p.waitForFunction(jd => {
-      if (window.__realSky.state().jd < jd + 7) return false;
-      document.getElementById('rs-play').click();
-      return true;
-    }, base.jd);
+    // Simulate exactly one second. CPU contention must not extend the test
+    // interval while an accelerated clock is advancing seven days per second.
+    await p.evaluate(() => {
+      const button = document.getElementById('rs-play');
+      let instant = performance.now();
+      performance.now = () => instant;
+      try {
+        button.click();
+        instant += 1000;
+        button.click();
+      } finally { delete performance.now; }
+    });
   } else {
+    await click(p,'rs-play');
     await frame(p, 30);
     await click(p, 'rs-play');
   }

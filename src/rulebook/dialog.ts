@@ -3,8 +3,10 @@ import { SOURCES } from '../exploration/catalog';
 import { EVIDENCE_KIND_LABELS } from '../exploration/panel-text';
 import { searchRulebook } from './search';
 import './rulebook.css';
+import { coachMenu } from '../coach-mark.js';
 
 interface RulebookOptions {
+  onCoach?: (id:string) => void;
   onClose?: () => void;
   sectionId?: string;
   returnFocus?: HTMLElement | null;
@@ -149,6 +151,7 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   let tocOpen = false;
   let query = '';
   let closed = false;
+  let coachId: string | undefined;
   let imageView: { panel: HTMLElement; trigger: HTMLButtonElement } | null = null;
 
   const dialog = element('dialog', 'rulebook-dialog');
@@ -243,6 +246,10 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
     const heading = element('h2', 'rb-chapter-title', chapter.title);
     heading.tabIndex = -1;
     intro.append(heading, element('p', 'rb-subtitle', chapter.subtitle));
+    if (options.onCoach) {
+      const coach = coachMenu(id => { coachId = id; dialog.close(); }, chapter.id);
+      if (coach) intro.append(coach);
+    }
     content.replaceChildren(intro);
     for (const [index, section] of chapter.sections.entries()) content.append(articleSection(section, index, openIllustration));
     content.scrollTop = 0;
@@ -451,8 +458,9 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
     if (!notify) return;
     try {
       options.onClose?.();
+      if (coachId) options.onCoach?.(coachId);
     } finally {
-      if (launcher && launcher.isConnected) {
+      if (!coachId && launcher && launcher.isConnected) {
         let attempts = 0;
         let interacted = false;
         const stopRestoration = () => { interacted = true; };

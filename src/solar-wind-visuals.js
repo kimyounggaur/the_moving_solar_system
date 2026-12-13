@@ -87,6 +87,7 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false,
   const arrowSlots = Array.from({ length: MAX_ARROWS }, () => ({ cell: null, alpha: 0 }));
   const wantedArrows = [];
   const overviewArrows = { high: null, standard: null };
+  let particleRatio = 1;
   const overviewParticles = { high: null, standard: null };
 
   function initialize() {
@@ -164,7 +165,7 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false,
     trailCount = 0;
     longTrailCount = 0;
     const budget = WIND_FLOW_TIERS[mobile ? 'standard' : 'high'];
-    for (let index = 0; index < cells.length && pointCount < budget.points; index++) {
+    for (let index = 0; index < cells.length && pointCount < Math.floor(budget.points*particleRatio); index++) {
       const cell = cells[index];
       if (mobile && cell.slot !== 0) continue;
       sampleWindCell(pointSample, cell, 0, scanTime, config);
@@ -350,7 +351,10 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false,
     pointCount = 0;
     trailCount = 0;
     longTrailCount = 0;
-    for (const descriptor of overviewParticles[tier]) {
+    const particles = overviewParticles[tier];
+    const count = Math.floor(particles.length*particleRatio);
+    for (let i = 0; i < count; i++) {
+      const descriptor = particles[i];
       sampleOverviewWindParticle(pointSample, descriptor, scanTime, config);
       if (pointSample.alpha <= .001) continue;
       markerHead.set(pointSample.x, pointSample.y, pointSample.z);
@@ -415,6 +419,7 @@ export function createSolarWindVisuals({ scene, rMin, rMax, captureMode = false,
     const previousMode = mode;
     mode = display.mode;
     const previousMobile = mobile;
+    particleRatio = snapshot.particleRatio === .5 ? .5 : 1;
     mobile = !!snapshot.mobile || snapshot.quality === 'standard';
     const sun = snapshot.sunPosition;
     if (Array.isArray(sun)) group.position.fromArray(sun);

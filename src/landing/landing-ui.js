@@ -59,6 +59,7 @@ const verdict = state => state.result === 'soft' ? '부드러운 착륙' : '거�
 function resultCard(state) {
   return `<section class="ld-panel ld-result">
     <div class="ld-label">달 · 고요의 바다</div>
+    <small>하늘과 수치는 계산값 · 지형은 모형</small>
     <h2>${verdict(state)}</h2>
     <dl><div><dt>닿은 속도</dt><dd>${state.speed.toFixed(2)} m/s</dd></div>
       <div><dt>강하 시간</dt><dd>${state.elapsed.toFixed(1)}초</dd></div></dl>
@@ -72,7 +73,9 @@ function resultCard(state) {
 export async function runLanding(options) {
   const { renderer, reduced, audio } = options;
   const canvas = renderer?.domElement;
-  const sample = renderer && qualityMonitor(renderer, matchMedia('(pointer: coarse)').matches);
+  // Freeze the chosen DPR for this landing. Standalone callers keep their fallback.
+  if (renderer && options.qualityLevel >= 3) renderer.setPixelRatio(renderer.getPixelRatio() * .66);
+  const sample = renderer && options.qualityLevel == null && qualityMonitor(renderer, matchMedia('(pointer: coarse)').matches);
   let scene, first = options.first;
   const dialog = document.createElement('dialog');
   dialog.id = 'landing';
@@ -141,7 +144,7 @@ export async function runLanding(options) {
       stage.innerHTML = `<div class="ld-panel ld-path">
         <div class="ld-label">${inbound ? '달 · 고요의 바다' : '달 궤도로 복귀'}</div>
         <strong id="landing-height"></strong>
-        ${inbound ? '<p>착륙지의 아침에 맞춰 갑니다.</p>' : ''}
+        ${inbound ? '<p>착륙지의 아침에 맞춰 갑니다.<br>하늘과 수치는 계산값 · 지형은 모형</p>' : ''}
         </div>${inbound ? '<div id="landing-pin">◇ 고요의 바다</div>' : ''}
         <button id="landing-skip">건너뛰기</button>`;
       ui('skip').onclick = () => inbound ? transition('descent') : finish();
@@ -266,7 +269,7 @@ export async function runLanding(options) {
       if (finished) return;
       let points;
       if (scene) {
-        sample(gap);
+        if (sample) sample(gap);
         points = scene.render(view);
         if (first) {
           dissolve(first, dialog);

@@ -1,3 +1,4 @@
+import { coachMenu } from './coach-mark.js';
 import { installPanelSize } from './native-panel-size.js';
 // UI 附加体验：字符解码 / 观测十字线 / 悬停预览 / 键盘操控 / 观测日志 / 系统罗盘
 import * as THREE from 'three';
@@ -74,6 +75,11 @@ export function decodeText(el, text, { duration = 320, reduceMotion = false } = 
     else decoding.delete(el);
   }
   decoding.set(el, requestAnimationFrame(tick));
+}
+
+export function attachCoachMenu(host, start) {
+  const menu = coachMenu(start);
+  if (menu) host.querySelector('.help-tabs').before(menu);
 }
 
 export function initExtras(api) {
@@ -251,6 +257,7 @@ export function initExtras(api) {
       document.getElementById('viewport').focus({ preventScroll: true });
     }
   }
+  if (api.onCoach) attachCoachMenu(help, id => { showHelp(false); api.onCoach(id); });
   helpButton.onclick = () => showHelp(help.hidden);
   helpClose.onclick = () => showHelp(false);
   addEventListener('keydown', (e) => {

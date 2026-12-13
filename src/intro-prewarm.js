@@ -2,7 +2,7 @@
 // slot, without drawing into the intro's canvas or delaying entry readiness.
 import { Frustum, Group, Matrix4, Vector3 } from 'three';
 
-export function warmCockpitAssets({ renderer, scene, camera, earth, moon, canWarm }) {
+export function warmCockpitAssets({ renderer, scene, camera, earth, moon, canWarm, uploadTexture }) {
   if (!canWarm()) return;
   const view = camera.clone();
   const earthCenter = earth.getWorldPosition(new Vector3());
@@ -36,12 +36,6 @@ export function warmCockpitAssets({ renderer, scene, camera, earth, moon, canWar
   idle(() => {
     if (!canWarm()) return;
     Promise.resolve().then(() => renderer.compileAsync(geometry, view, scene)).catch(() => {});
-    function upload() {
-      if (!canWarm() || !textures.length) return;
-      try { renderer.initTexture(textures.shift()); }
-      catch { return; }
-      if (textures.length) idle(upload);
-    }
-    idle(upload);
+    for (const texture of textures) void uploadTexture(texture, canWarm);
   });
 }

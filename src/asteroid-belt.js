@@ -1,3 +1,4 @@
+import { lineAt } from './scale-map.js';
 /** 소행성대 공통 모형. 설계: docs/asteroid-belt-design.ko.md */
 export const BELT_MODEL_VERSION = 'belt-v1';
 
@@ -97,7 +98,7 @@ export function lineAngles(years) { return LINE_AU.map(a => sweptDeg(a, years));
 // 2. 비행 장면의 거리와 시계
 export function auToFlightU(aAU) {
   const { mars, jupiter } = FLIGHT_ANCHORS;
-  return mars.u + (finite(aAU, '거리') - mars.au) * (jupiter.u - mars.u) / (jupiter.au - mars.au);
+  return lineAt(finite(aAU, '거리'), mars.au, mars.u, jupiter.au, jupiter.u);
 }
 export function flightPeriodSeconds(aAU) {
   const { mars, jupiter } = FLIGHT_ANCHORS;

@@ -2,7 +2,8 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import * as http from 'node:http';
-import { validateSky } from '../src/real-orbits/ephemeris.js';
+import { planetaryDirectionSample } from '../src/real-orbits/accuracy.js';
+import { stateAt, validateSky } from '../src/real-orbits/ephemeris.js';
 import { annual, contemporary, planets, now, cache, samples } from './real-orbits/requests.mjs';
 import { loadCatalog, select } from './real-orbits/catalog.mjs';
 import { compact, orbitalElements, verify } from './real-orbits/parse.mjs';
@@ -75,6 +76,7 @@ const content=JSON.stringify(validateSky(sky))+'\n';
 const compressed=gzipSync(content,{level:9}).length;
 const largest=key=>report.checks.reduce((row,x)=>x[key]>row[key]?x:row);
 Object.assign(report, {
+  directions:planetaryDirectionSample(sky.planets,stateAt),
   rows:rows.length, counts, candidates, comparison, featured:featured.length, recent:recent.length,
   refreshed:recent.filter(b=>b.src==='horizons').length, compressed, bytes:Buffer.byteLength(content),
 });

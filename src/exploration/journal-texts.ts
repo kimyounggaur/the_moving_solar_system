@@ -2,6 +2,8 @@ import type { EvidenceKind, InstrumentId, Mission } from './types';
 import { BELT_MISSION_COPY } from './asteroid-belt-texts';
 import { JOVIAN_MISSION_COPY } from './jupiter-system-texts';
 
+import { SOLAR_MISSIONS } from './solarTimeEvidence';
+
 export const MISSION_COPY = [
   {id:'arrokoth-shape',title:'점 하나의 정체',prompt:'두 덩이가 좁은 목으로 이어져 있다는 근거는 어느 사진에 있나요?',options:['끝에서 찍은 사진. 하나로 겹쳐 보이는 윤곽이 근거예요.','옆에서 찍은 사진. 두 불룩한 부분 사이가 잘록하게 이어져 있어요.','두 덩이가 완전히 떨어져 있어요.'],answer:1},
   {
@@ -59,6 +61,7 @@ export const MISSION_COPY = [
     answer: 1 },
   ...BELT_MISSION_COPY,
   ...JOVIAN_MISSION_COPY,
+  ...SOLAR_MISSIONS,
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
