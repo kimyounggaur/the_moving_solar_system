@@ -1,0 +1,85 @@
+/* Use the game's existing panel surfaces; observation labels never block flight. */
+#ui #native-rail #habitable-zone-toggle {
+  width:100%; white-space:normal; word-break:keep-all; text-wrap:balance;
+  min-height:44px; padding:4px 6px;
+}
+#ui #native-rail #habitable-zone-toggle[aria-pressed="true"] {
+  color:#ddf9e7; background:#18392c; border-color:#78ba99;
+}
+#habitable-zone-controls, #hz-notice {
+  position:fixed; z-index:7; box-sizing:border-box; min-width:0;
+  border:1px solid #47715f; border-radius:10px; background:#101a20f2;
+  color:#e6f0ec; font:500 13px/1.35 var(--mono,system-ui,sans-serif);
+  padding:7px; text-wrap:pretty; overflow-wrap:anywhere; pointer-events:none;
+}
+#habitable-zone-controls {overflow:auto; overscroll-behavior:contain; pointer-events:auto; scrollbar-width:thin;}
+#habitable-zone-controls [hidden], #habitable-zone-controls[hidden],
+#hz-map-labels[hidden], #hz-map-labels [hidden], #hz-notice[hidden], .hz-dialog [hidden] {display:none !important;}
+.hz-heading {color:#b4e9c4; font-size:14px; font-weight:700; margin:0 0 4px;}
+.hz-actions {display:flex; flex-wrap:wrap; align-items:stretch; gap:4px;}
+.hz-button {
+  min-width:44px; min-height:44px; padding:3px 7px; border:1px solid #5c7678;
+  border-radius:7px; background:#192831; color:#ecf5ed;
+  font:500 13px/1.23 var(--mono,system-ui,sans-serif); cursor:pointer;
+  text-decoration:none; letter-spacing:0; white-space:normal; word-break:keep-all;
+  pointer-events:auto;
+}
+.hz-button:hover {background:#233c44; text-decoration:none;}
+.hz-button[aria-pressed="true"], .hz-button[aria-selected="true"] {background:#284e3d; color:#dffbe8; border-color:#88dbb0;}
+.hz-button:focus-visible, .hz-dialog a:focus-visible {outline:2px solid #c0ebc8; outline-offset:2px;}
+#hz-legend-line {display:block; margin:5px 0 0; color:#b5d1c5; font-size:11px; line-height:1.25;}
+#hz-map-labels {position:absolute; inset:0; pointer-events:none;}
+.hz-map-label {
+  display:block; position:fixed; z-index:6; pointer-events:none; width:max-content;
+  max-width:min(280px,64vw); border:1px solid #476b62; border-radius:5px;
+  background:#101a20e8; padding:3px 6px; box-sizing:border-box;
+  color:#c5f0cb; font:500 12px/1.3 var(--mono,system-ui,sans-serif);
+  text-align:center; word-break:keep-all; text-shadow:0 1px 3px #000;
+}
+body.hz-overview #ui .caption, body.hz-overview #ui #obslog {visibility:hidden;}
+body.hz-wind-combined #wind-explanation-toggle, body.hz-wind-combined #wind-explanation {display:none !important;}
+@media (max-height:500px) and (min-width:650px) {
+  body.hz-wind-combined #ui #wind-controls {width:calc(50vw - 76px) !important;}
+}
+#ui:has(#ship-view-toggle[aria-expanded="true"],#panel.open,#kbd-help.show,#native-menu[open],#selector:not(.hidden)) :is(#habitable-zone-controls,#hz-map-labels,#hz-notice),
+body.flight-tools-open #ui :is(#habitable-zone-controls,#hz-map-labels,#hz-notice) {visibility:hidden;}
+.hz-dialog {
+  box-sizing:border-box; color:#eaf1ec; background:#142027; border:1px solid #638575;
+  border-radius:13px; width:min(660px,calc(100vw - 20px)); max-height:min(84dvh,820px);
+  margin:auto auto max(8px,env(safe-area-inset-bottom)); padding:0;
+  font:400 15px/1.5 var(--mono,system-ui,sans-serif); overflow:auto; overscroll-behavior:contain;
+  pointer-events:auto;
+}
+.hz-dialog::backdrop {background:#000b;}
+.hz-dialog-header {
+  position:sticky; z-index:2; top:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  border-bottom:1px solid #405b5c; background:#142027; padding:8px 12px;
+}
+.hz-dialog-header h2 {font-size:20px; letter-spacing:0; line-height:1.2; margin:0; text-wrap:balance;}
+.hz-dialog-header button {min-width:54px;}
+.hz-dialog-body {padding:8px 12px 18px; overflow-wrap:anywhere;}
+.hz-dialog p {margin:0 0 9px;}
+.hz-dialog a {color:#c9e7f4; text-underline-offset:2px; text-decoration:underline;}
+.hz-legend-tabs {display:flex; gap:6px; margin:0 0 12px;}
+.hz-legend-tabs button {flex:1;}
+.hz-swatch-line {display:flex; align-items:center; gap:8px; color:#d7e8de; margin:5px 0; font-size:13px;}
+.hz-swatch {display:inline-block; flex:0 0 20px; width:20px; height:10px; border-radius:3px; outline:1px solid #a6c9b3;}
+.hz-swatch.hz-dense {background:#32986a;}
+.hz-swatch.hz-light {background:#426a50;}
+.hz-swatch.hz-hatch {background:repeating-linear-gradient(135deg,#101a23,#101a23 3px,#c2b48e 4px,#101a23 5px);}
+.hz-badge {display:inline-block; border:1px solid #8bad92; border-radius:4px; color:#d3f2dd; font-size:12px; padding:1px 4px; font-weight:600; margin-right:3px;}
+@media(max-width:720px) {
+  .hz-dialog-header h2 {font-size:18px;}
+  #habitable-zone-controls {font-size:12px; padding:5px;}
+  .hz-heading {font-size:13px;}
+  .hz-button {padding-inline:5px; font-size:12px;}
+  .hz-map-label {font-size:11px;}
+}
+@media(max-height:500px) {
+  #habitable-zone-controls {padding:4px;}
+  .hz-actions {gap:3px;}
+  .hz-heading {display:none;}
+  #hz-legend-line {display:none;}
+}
+
+.lbl.hz-overview-label {transform:translate(-50%,-100%);}
