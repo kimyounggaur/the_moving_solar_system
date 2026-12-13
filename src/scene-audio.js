@@ -22,12 +22,14 @@ const CUES = Object.freeze({
   'anchor-off': { duration: .130, peak: .12, notes: [[390, 0, .130, 'sine', 280]] },
   observation: { duration: .110, peak: .12, notes: [[523.251, 0, .110], [523.251, 0, .110, 'triangle']], chord: true },
   pair: { duration: .270, peak: .14, notes: [[523.251, 0, .155], [783.991, .1, .170]] },
+  'hz-enter': { duration: .26, peak: .13, notes: [[523, 0, .14], [784, .10, .16]] },
+  'hz-exit': { duration: .26, peak: .13, notes: [[659, 0, .14], [440, .10, .16]] },
   'landing-warning': { duration: .285, peak: .18, notes: [[880, 0, .105], [880, .18, .105]] },
   'landing-touchdown': { duration: .260, peak: .18, notes: [[175, 0, .155, 'triangle', 72], [262, .10, .16]], noise: true },
   'landing-shutter': { duration: .088, peak: .10, notes: [[1100, 0, .024, 'triangle', 490], [810, .06, .028, 'triangle', 350]], noise: true },
 });
 const PRIORITIES = { switch: 1, target: 2, observation: 2, pair: 2, 'arrival-ready': 3, 'anchor-off': 3, 'anchor-on': 4,
-  'landing-warning': 4, 'landing-touchdown': 4 };
+  'landing-warning': 4, 'landing-touchdown': 4, 'hz-enter': 2, 'hz-exit': 2 };
 const INTRO_RISE = Object.freeze({ pilot: 1.15, survey: .70 });
 
 export function createSceneAudio({ captureMode = false, contextFactory, loadSettings, saveSettings } = {}) {
