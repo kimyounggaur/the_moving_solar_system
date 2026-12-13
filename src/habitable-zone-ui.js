@@ -144,6 +144,8 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
   actions.append(inner, full, legendButton);
   const rulerButton = button('hz-ruler-toggle', '자 보기', {'aria-haspopup':'dialog','aria-controls':'hz-ruler-dialog'});
   actions.append(rulerButton);
+  const shell = button('hz-shell-toggle', '껍질로 보기', {'aria-pressed':'false'});
+  actions.append(shell);
   const legendLine = element('small', 'hz-legend-line', '', '진한 띠: 조심스러운 추정 · 옅은 띠: 넉넉한 추정');
   panel.append(heading, actions, legendLine);
   const labelLayer = element('div', 'hz-map-labels');
@@ -432,6 +434,7 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
       legendLine.hidden = !wide;
       inner.setAttribute('aria-pressed', String(wide && overview==='inner' && !snapshot.windEnabled));
       full.setAttribute('aria-pressed', String(wide && (overview==='full' || snapshot.windEnabled)));
+      shell.setAttribute('aria-pressed', String(!!snapshot.shell));
       document.body.classList.toggle('hz-active', active);
       document.body.classList.toggle('hz-overview', wide);
       document.body.classList.toggle('hz-wind-combined', active && !!snapshot.windEnabled);
@@ -458,6 +461,7 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
   on(full,'click',()=>onOverview?.('full'));
   on(legendButton,'click',()=>{setLegendTab('hz'); openDialog(legend,legendButton);});
   on(rulerButton,'click',()=>{updateRuler(snapshot.reading); openDialog(ruler,rulerButton);});
+  on(shell,'click',()=>onShell?.(!snapshot.shell));
   on(window,'resize',()=>{
     for (const label of labels.values()) { label.text = null; label.node.hidden = true; }
     positionControls();

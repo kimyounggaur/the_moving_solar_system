@@ -128,6 +128,54 @@ const WALLS = [
   { side:'inner', radius: CI, text:'안쪽 끝 · 더 가면 너무 뜨거워요' },
   { side:'outer', radius: CO, text:'바깥 끝 · 더 가면 너무 추워요' },
 ];
+function createShellHemisphere(name, radius, shellColor) {
+  const geometry = new THREE.SphereGeometry(radius, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+  return mesh(name, geometry, { shellColor: { value: shellColor } }, `
+    varying vec3 viewNormal, eyeVector;
+    void main() {
+      vec4 p = modelViewMatrix * vec4(position, 1.0);
+      viewNormal = normalMatrix * normal;
+      eyeVector = -p.xyz;
+      gl_Position = projectionMatrix * p;
+    }`, `
+    varying vec3 viewNormal, eyeVector;
+    uniform vec3 shellColor;
+    void main() {
+      float rim = pow(1.0 - abs(dot(normalize(viewNormal), normalize(eyeVector))), 2.0);
+      gl_FragColor = vec4(shellColor, mix(.03, .30, rim));
+      #include <colorspace_fragment>
+    }`, -8);
+}
+
+function createShell() {
+  const group = new THREE.Group();
+  group.name = 'habitable-zone-shell';
+  group.visible = false;
+  const inner = createShellHemisphere('habitable-zone-shell-inner', CI, color(1, .47, .30));
+  const outer = createShellHemisphere('habitable-zone-shell-outer', CO, color(.4, .68, 1));
+  const rimGeometry = new THREE.RingGeometry(CI, CO, 192);
+  rimGeometry.rotateX(-Math.PI / 2);
+  const rim = mesh('habitable-zone-shell-cut', rimGeometry, bandUniforms(1), `
+    varying vec3 localPosition;
+    void main() {
+      localPosition = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`, `
+    uniform vec4 limits, fuzzy;
+    uniform vec3 green, hot, cold;
+    varying vec3 localPosition;
+    void main() {
+      float r = length(localPosition.xz);
+      vec3 rgb = mix(green, hot, .66 * (1.0 - smoothstep(limits.y, fuzzy.y, r)));
+      rgb = mix(rgb, cold, .66 * smoothstep(fuzzy.z, limits.z, r));
+      gl_FragColor = vec4(rgb, .20);
+      #include <colorspace_fragment>
+    }`, -7);
+  inner.visible = outer.visible = rim.visible = true;
+  group.add(outer, inner, rim);
+  return { group, inner, outer, rim };
+}
+
 /** Scene overlay; no assets, simulation clock or physics mutations.
  * The host owns its lifetime and decides which existing mode may show it.
  */
@@ -146,7 +194,10 @@ export function createHabitableZoneVisuals({ scene } = {}) {
   walls.forEach(item => group.add(item.object));
   const ship = new THREE.Vector3(), point = new THREE.Vector3();
   const toward = new THREE.Vector3(), forward = new THREE.Vector3();
-
+  const shell = createShell();
+  group.add(shell.group);
+  const shellUp = new THREE.Vector3(), shellAxis = new THREE.Vector3();
+  const cameraRotation = new THREE.Quaternion();
   function hide() {
     group.visible = false;
     band.visible = false;
@@ -155,7 +206,7 @@ export function createHabitableZoneVisuals({ scene } = {}) {
     wallLabels = [];
     shellVisible = false;
     walls.forEach(wall => { wall.object.visible = false; });
-
+    shell.group.visible = false;
   }
 
   function update(view, options = {}) {
@@ -169,7 +220,21 @@ export function createHabitableZoneVisuals({ scene } = {}) {
     const overview = !!options.overview;
     bandOpacity = overview && length > 0 ? smooth(Math.abs(radial.y) / length, .03, .16) : 0;
     shellVisible = false;
-
+    shellVisible = overview && !!options.shell && length > 0;
+    shell.group.visible = shellVisible;
+    // The open face tracks the viewer, with a 35° tilt to reveal the depth
+    // of the half-shells and the thickness of their elliptical cut rim.
+    if (shellVisible) {
+      radial.normalize();
+      view.getWorldQuaternion(cameraRotation);
+      shellUp.set(0, 1, 0).applyQuaternion(cameraRotation);
+      shellUp.addScaledVector(radial, -shellUp.dot(radial));
+      if (shellUp.lengthSq() < 1e-8) shellUp.set(1, 0, 0).addScaledVector(radial, -radial.x);
+      shellUp.normalize();
+      shellAxis.copy(radial).multiplyScalar(-Math.cos(Math.PI * 35 / 180));
+      shellAxis.addScaledVector(shellUp, Math.sin(Math.PI * 35 / 180)).normalize();
+      shell.group.quaternion.setFromUnitVectors(Y, shellAxis);
+    }
     band.visible = bandOpacity > 0 && !shellVisible;
     band.material.uniforms.visibility.value = bandOpacity;
     wallOpacities = [0, 0];
@@ -220,7 +285,9 @@ export function createHabitableZoneVisuals({ scene } = {}) {
     group.removeFromParent();
     releaseMesh(band);
     walls.forEach(wall => releaseMesh(wall.object));
-
+    releaseMesh(shell.inner);
+    releaseMesh(shell.outer);
+    releaseMesh(shell.rim);
     group.clear();
   }
   return { update, hide, dispose, getState };
