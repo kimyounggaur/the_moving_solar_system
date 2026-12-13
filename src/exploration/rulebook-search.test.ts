@@ -23,6 +23,20 @@ function destinations(query: string) {
 }
 
 describe('rulebook integrated search', () => {
+  it.each([
+    ['오늘의 태양계', '오늘의 태양계 열기와 날짜 바꾸기'],
+    ['실제 혜성', '오늘의 태양계 열기와 날짜 바꾸기'],
+    ['오늘의 혜성 보기', '오늘의 태양계 열기와 날짜 바꾸기'],
+    ['핼리 혜성', '핼리와 성간 혜성의 길 비교하기'],
+    ['3I/ATLAS', '핼리와 성간 혜성의 길 비교하기'],
+    ['Hale-Bopp', '핼리와 성간 혜성의 길 비교하기'],
+    ['엥케', '관측 미션과 두 꼬리 비교하기'],
+    ['거리와 꼬리', '관측 미션과 두 꼬리 비교하기'],
+    ['C/2024 G3', '사라진 혜성과 위치의 정확도'],
+    ['JPL Horizons', '사라진 혜성과 위치의 정확도'],
+  ])('finds the real sky lesson for "%s"', (query, sectionTitle) => {
+    expect(searchRulebook(query)[0]).toMatchObject({ chapterId: 'real-sky', sectionTitle, approximate: false });
+  });
   it('indexes documented features at real, existing guide destinations', () => {
     expect(RULEBOOK_SEARCH_FEATURES.length).toBeGreaterThanOrEqual(100);
     expect(new Set(RULEBOOK_SEARCH_FEATURES.map(feature => feature.id)).size)

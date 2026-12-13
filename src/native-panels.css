@@ -125,7 +125,18 @@ body.flight-tools-open #ui #time-toolbar {
 #ui #load-status {top:var(--native-top); max-width:calc(100vw - var(--native-tool-width) - 52px)}
 #ui:has(#selector:not(.hidden),#panel.open,#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #flight-controls {display:none}
 #ui:has(#selector:not(.hidden),#kbd-help.show,#native-menu[open]) .caption {visibility:hidden}
-body:is(.europa-view,.comet-view,.enceladus-view,.wind-magnetosphere) #ui #native-rail {display:none}
+body:is(.europa-view,.comet-view,.real-sky-view,.enceladus-view,.wind-magnetosphere) #ui #native-rail {display:none}
+body.real-sky-view #ui { visibility:hidden; }
+body.real-sky-view #ui * { visibility:hidden !important; }
+#ui #native-rail #real-sky-open { color:#ffe4a9; border-color:#a18a5d; background:#29271f; word-break:keep-all; }
+#real-sky-loading {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:120;
+  display:flex; align-items:center; gap:12px; width:max-content; max-width:92vw; padding:14px 18px;
+  color:#f2f7ff; background:#0e1b29f5; border:1px solid #64778c; border-radius:14px; word-break:keep-all;
+}
+#real-sky-loading button {
+  min-height:44px; padding:6px 14px; border:1px solid #9db2c7; border-radius:8px; color:inherit; white-space:nowrap;
+}
 #ui #wind-controls {max-height:calc(100dvh - var(--native-top) - 12px); overflow:auto; overscroll-behavior:contain; pointer-events:auto}
 #ui #wind-controls .wind-button {font-size:14px}
 body.survey-active #ui {visibility:hidden}

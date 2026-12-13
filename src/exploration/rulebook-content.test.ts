@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { RULEBOOK_CHAPTERS } from '../rulebook/content';
 import { MISSIONS } from './missions';
+import { SOURCES } from './catalog';
+import { SKY_SOURCE_DATE } from '../real-orbits/source-date';
 
 describe('in-game illustrated field guide', () => {
   it('covers both flight modes, observation equipment, classrooms, journal and missions', () => {
     const ids = RULEBOOK_CHAPTERS.map(chapter => chapter.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining([
-      'start','flight','sun-earth','rings-comet','icy-moons','optical-tools',
+      'start','flight','sun-earth','rings-comet','real-sky','icy-moons','optical-tools',
       'field-tools','mars-io','jupiter-lesson','titan-lesson','journal','missions',
       'moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
     ]));
@@ -24,12 +26,21 @@ describe('in-game illustrated field guide', () => {
     ]));
     expect(MISSIONS).toHaveLength(22);
     expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('스물두 관측 미션 완성하기');
-    for (const id of ['moon-phases', 'moon-landing', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
+    for (const id of ['real-sky', 'moon-phases', 'moon-landing', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
       const chapter = RULEBOOK_CHAPTERS.find(chapter => chapter.id === id);
       expect(chapter, id).toBeDefined();
       expect(chapter!.sections.length, id).toBeGreaterThanOrEqual(3);
       expect(new Set(chapter!.sections.flatMap(section => section.illustrations.map(figure => figure.src))).size, id)
         .toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('distinguishes measured orbital data, calculated locations and illustrated tails', () => {
+    const explanation = RULEBOOK_CHAPTERS.find(row => row.id === 'real-sky')!.sections
+      .flatMap(row => row.paragraphs).join(' ');
+    for (const term of ['공개 관측 자료','물리식 계산','교육용 모형','MAPS','365일','관측 미션']) expect(explanation).toContain(term);
+    for (const key of ['real-sky-sbdb','real-sky-horizons']) {
+      expect(SOURCES[key]).toMatchObject({ kind: 'public_observation', observedAt: SKY_SOURCE_DATE });
+      expect(new URL(SOURCES[key].url).hostname).toBe('ssd.jpl.nasa.gov');
     }
   });
   it('describes five asteroid belt views with their own illustration',()=>{

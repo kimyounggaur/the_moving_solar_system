@@ -1,0 +1,49 @@
+#rs-mission-dialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - max(28px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px));
+  border: 1px solid #526a80; border-radius: 19px; background: #0b192a; padding: 0;
+  color: #f3f7fb; font: 15px/1.55 var(--body-cn, sans-serif);
+  box-shadow: 0 16px 64px #0009; word-break: keep-all; overflow-wrap: anywhere;
+  text-align: left; box-sizing: border-box; pointer-events: auto;
+}
+#rs-mission-dialog[open] { display: flex; flex-direction: column; }
+#rs-mission-dialog::backdrop { background: #040b15aa; }
+#rs-mission-dialog :is(header,nav) { display: flex; align-items: center; gap: 6px; padding: 10px 16px; }
+#rs-mission-dialog header { background: #13283c; }
+#rs-mission-dialog header span { margin-right: auto; color: #a3e6ff; padding-left: 5px; font-size: 14px; }
+#rs-mission-dialog nav { flex-wrap: wrap; border-bottom: 1px solid #304658; }
+#rs-mission-dialog section { padding: 16px 20px 22px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+#rs-mission-dialog :is(h2,h3,h4) { margin: 0; font-weight: 700; line-height: 1.4; }
+#rs-mission-dialog h2 { font-size: 19px; }
+#rs-mission-dialog h3 { font-size: 21px; }
+#rs-mission-dialog h4 { font-size: 16px; margin: 16px 0 8px; }
+#rs-mission-dialog p { margin: 10px 0; color: #c8d9e8; }
+#rs-mission-dialog button {
+  min-width: 44px; min-height: 44px; padding: 7px 10px; font: inherit; font-size: 14px;
+  color: #ebf6ff; border: 1px solid #527087; background: #182e43; border-radius: 10px;
+  touch-action: manipulation; white-space: normal; text-align: center;
+}
+#rs-mission-dialog nav button { flex: 1 0 auto; }
+#rs-mission-dialog button:enabled:hover:not([aria-current="step"],.rsm-next) { background: #26516d; text-decoration: none; }
+#rs-mission-dialog button:is([aria-current="step"],.rsm-next) { color: #092238; background: #a3e6ff; border-color: transparent; font-weight: 700; }
+#rs-mission-dialog button:focus-visible { outline: 3px solid #ffda8d; outline-offset: 2px; }
+#rs-mission-dialog button.rsm-view { margin: 2px 5px 2px 0; color: #ffda8d; }
+#rs-mission-dialog :is(.rsm-pair,.rsm-answers) { display: flex; flex-wrap: wrap; gap: 8px; }
+#rs-mission-dialog .rsm-pair button { margin: 0; flex: 1 0 120px; }
+#rs-mission-dialog .rsm-pair :is(strong,span) { display: block; color: #ebf6ff; }
+#rs-mission-dialog .rsm-pair strong { margin: 6px 0; }
+#rs-mission-dialog .rsm-answers button { flex: 1 0 130px; }
+#rs-mission-dialog button:disabled { opacity: 1; cursor: default; color: #bdcddd; }
+#rs-mission-dialog .rsm-pass { color: #a7f4cf; border-color: #65c3a1; }
+#rs-mission-dialog button.rsm-pass { background: #184036; }
+#rs-mission-dialog [hidden] { display: none !important; }
+@media (max-width: 540px) {
+  #rs-mission-dialog nav button { flex-basis: 28%; }
+}
+@media (max-height: 480px), (max-width: 400px) {
+  #rs-mission-dialog :is(header,nav) { padding: 6px 12px; }
+  #rs-mission-dialog section { padding: 12px 14px 16px; }
+  #rs-mission-dialog h3 { font-size: 19px; }
+  #rs-mission-dialog nav button { font-size: 13px; padding: 5px 8px; }
+}

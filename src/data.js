@@ -181,10 +181,10 @@ BODIES.push(...PLUTO_BODIES);
 
 // A representative learning model, with its own procedural mesh and Kepler sampler.
 BODIES.push({
-  id: 'comet', cn: '혜성', en: 'Comet', type: 'comet', kind: '태양계 소천체',
+  id: 'comet', cn: '학습용 혜성', en: 'Comet', type: 'comet', kind: '태양계 소천체',
   R: 0.18, tiers: [], procedural: true,
   dia: '학습용 핵 모형', au: '교육용 타원 궤도',
-  brief: '태양에 다가가면 코마와 두 꼬리가 드러나는 작은 얼음 천체입니다.',
+  brief: '태양에 다가가면 코마와 두 꼬리가 드러나요. 실제 혜성은 관측 포인트의 「오늘의 혜성 보기」에서 살펴보세요.',
   intro: '혜성 핵에는 얼음, 먼지와 암석 성분이 들어 있습니다. 태양에 가까워지면 기체와 먼지가 퍼져 코마를 만들고 두 꼬리가 나타납니다. 이온 꼬리는 태양 반대쪽으로 거의 곧게 뻗고, 먼지 꼬리는 방출 당시의 운동과 태양 복사압의 영향으로 완만하게 휩니다. 이 혜성은 크기, 거리, 시간과 꼬리를 관찰하기 좋게 조정한 학습용 모형입니다.',
   facts: [
     '핵 · 얼음과 먼지, 암석을 포함한 작은 고체 천체',
@@ -196,6 +196,7 @@ BODIES.push({
   highlights: [
     { id: 'comet-nucleus', title: '핵 가까이 보기', desc: '불규칙한 핵의 지형과 자전을 살펴봅니다.', camDir: 'comet-nucleus' },
     { id: 'comet-tails', title: '혜성의 두 꼬리', desc: '근일점 전후의 진행 방향과 두 꼬리 방향을 비교합니다.', camDir: 'comet-tails' },
+    { id: 'comet-today', title: '오늘의 혜성 보기', desc: '지금 태양계에 있는 실제 혜성들을 날짜에 맞춰 봅니다.', camDir: 'comet-today' },
   ],
   sources: ['NASA와 ESA의 혜성 해설', '핵·공전·코마·꼬리는 학습용 모형'],
   more: [
