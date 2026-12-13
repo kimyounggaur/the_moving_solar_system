@@ -56,6 +56,10 @@ const destinations = {
   moon: ['moon-phases', '달의 모양이 바뀌는 까닭'],
   lunarSky: ['moon-phases', '달이 뜨는 때와 같은 면'],
   lunarRecord: ['moon-phases', '달의 모양 기록하고 미션 풀기'],
+  moonLanding: ['moon-landing', '달 따라가기와 착륙하기'],
+  descent: ['moon-landing', '분사로 속도 줄이기와 자동 착륙'],
+  surface: ['moon-landing', '달에서 본 지구와 두 공의 낙하 실험'],
+  landingLog: ['moon-landing', '사진과 착륙 수첩, 이륙'],
   mars: ['mars-seasons', '화성의 오늘과 양쪽 극관'],
   marsLength: ['mars-seasons', '화성의 계절 길이와 지구 비교'],
   marsRecord: ['mars-seasons', '화성의 두 계절 기록과 일반 비행 극지방'],
@@ -311,6 +315,23 @@ const controls = [
   ]),
   ...group(D.lunarRecord, [
     ['moon-record','달의 모양 기록',['이 날 기록하기','날짜 기록','밝기 비율','미션 풀기','관측일지 열기','달 수업 미션','달의 모양 기록하기']],
+  ]),
+  ...group(D.moonLanding, [
+    ['moon-landing','착륙하기',['착륙','달 착륙','달 착륙하기','우주선 착륙','달 따라가기','천체 따라가기','고요의 바다','아폴로 11호','내려서 올려다보기','Moon landing','lunar landing']],
+    ['landing-approach','착륙지 접근',['궤도에서 내려가기','건너뛰기','동작 줄이기','착륙지의 아침']],
+  ]),
+  ...group(D.descent, [
+    ['landing-thrust','↑ 분사',['달 강하','역추진','분사','권장 속도','하강 속도','안전 장치','감속','재상승'],['↑','ArrowUp','Space','스페이스바']],
+    ['landing-auto','자동 착륙',['자동착륙','자동 강하','auto landing'],['A','A 키']],
+    ['landing-result','착륙 결과',['접지','부드러운 착륙','거친 착륙','착륙 속도','한 번 더 내려 보기']],
+  ]),
+  ...group(D.surface, [
+    ['landing-sky','하늘 보기',['둘러보기','달에서 본 지구','달 표면','지구의 겉보기 지름','보름달 크기','달 하늘']],
+    ['landing-drop','달 낙하 실험',['낙하 실험','두 공','지구라면','낙하 시간','달 중력','지구 중력']],
+  ]),
+  ...group(D.landingLog, [
+    ['landing-journal','착륙 수첩',['사진 찍기','달 표면 사진','착륙 기록','착륙 사진','달 관측일지','착륙 일지']],
+    ['landing-liftoff','이륙',['달 궤도 복귀','비행 복귀','이륙하기','liftoff']],
   ]),
   ...group(D.mars, [
     ['mars-today','오늘의 화성',['오늘 화성','오늘로','현재 계절','화성 날짜','Mars today','솔','sol']],

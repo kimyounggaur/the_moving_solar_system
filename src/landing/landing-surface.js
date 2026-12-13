@@ -1,0 +1,201 @@
+import { MOON, sky } from './landing-core.js';
+import { addPhoto, readLandings, recordDrop } from './landing-journal.ts';
+
+const groups = [
+  ['역추진', '수성 달 이오 유로파 가니메데 칼리스토 엔셀라두스 명왕성 카론'],
+  ['대기 제동', '금성 지구 화성 타이탄'],
+  ['접안', '포보스 데이모스'],
+  ['대기 강하', '목성 토성 천왕성 해왕성'],
+];
+
+const actions = {
+  sky: ['하늘 보기', 'M19 14a8 8 0 0 1-9-10A8.5 8.5 0 1 0 19 14ZM18 3v6m-3-3h6'],
+  drop: ['낙하 실험', 'M2 21h20M6 3a3 3 0 1 0 .01 0M17 3a3 3 0 1 0 .01 0M6 12v5m-2-2 2 2 2-2m9-3v5m-2-2 2 2 2-2'],
+  photo: ['사진 찍기', 'M3 7h4l2-3h6l2 3h4v13H3ZM12 10a3.5 3.5 0 1 0 .01 0'],
+  journal: ['착륙 수첩', 'M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h4'],
+  takeoff: ['이륙', 'M3 21h18M12 17V3m-6 6 6-6 6 6'],
+};
+
+function action(key) {
+  const [label, path] = actions[key];
+  return `<button id="landing-${key}" ${key === 'takeoff' ? 'class="ld-primary"' : ''}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</button>`;
+}
+
+const skyText = `<div class="ld-label">물리식 계산 · 서쪽 하늘 ${sky.elevation.toFixed(1)}°</div>
+  <h2>달에서 보는 지구</h2>
+  <p>지구의 겉보기 지름은 <b>${sky.diameter.toFixed(2)}°</b>예요. 금빛 고리는 지구에서 본 보름달(${sky.moonDiameter.toFixed(2)}°)이에요.
+  지구가 지름으로 <b>${sky.ratio.toFixed(1)}배</b> 커 보이고, 약 ${Math.round(sky.lit * 100)}%가 빛나요.</p>
+  <p>달은 늘 같은 면을 지구로 향해요. 그래서 이곳에서는 지구가 하늘의 거의 같은 자리에 머물러요.</p>
+  <small>달의 흔들림을 뺀 평균 위치예요. 지구 무늬의 방향과 기울기는 교육용 모형이에요.</small>`;
+
+function experiment(flat) {
+  return `<div class="ld-label">물리식 계산 · 진공</div><h2>2 m 높이에서 놓으면</h2>
+    <p>같은 높이에서 두 공을 동시에 놓아 보세요. 공기 저항이 없을 때 어느 쪽이 먼저 닿을까요?</p>
+    ${flat ? '<div class="ld-rig" aria-hidden="true"><i></i><i></i></div>' : ''}
+    <div class="ld-times"><span>흰 공 · 달 <b id="landing-white">—</b></span>
+    <span>푸른 공 · 지구라면 <b id="landing-blue">—</b></span></div>
+    <button id="landing-release" class="ld-primary">공 놓기</button>
+    <p id="landing-observation" role="status"></p>`;
+}
+
+function placement(node, point) {
+  node.hidden = point.visible;
+  if (point.visible) return;
+  const dx = point.x - innerWidth / 2, dy = point.y - innerHeight / 2;
+  const t = Math.min((innerWidth / 2 - 50) / (Math.abs(dx) || 1),
+    (innerHeight / 2 - 103) / (Math.abs(dy) || 1));
+  node.style.left = innerWidth / 2 + dx * t + 'px';
+  node.style.top = innerHeight / 2 + dy * t + 'px';
+  node.firstElementChild.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+}
+
+const stamp = date => new Date(date).toLocaleString('ko-KR', {
+  year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
+async function notebook(container, pending) {
+  await pending;
+  const entries = await readLandings();
+  if (!container.isConnected) return;
+  container.innerHTML = `<div class="ld-label">관측일지 · 방문 ${entries.length ? 1 : 0} / 19</div>
+    <h2>착륙 수첩</h2>
+    ${groups.map(([title, bodies]) => `<div class="ld-group"><strong>${title}</strong><div>
+      ${bodies.split(' ').map(name => name === '달' && entries.length ?
+        '<a href="#landing-records">✓ 달</a>' : '<span>' + name + '</span>').join('')}
+    </div></div>`).join('')}
+    <small>지금 착륙할 수 있는 곳은 달이에요. 다른 천체는 준비 중이에요.</small>
+    <section id="landing-records" tabindex="-1"><h3>달 · ${MOON.site} (${entries.length}회)</h3>
+      <p>${MOON.history} · <a target="_blank" rel="noopener" href="${MOON.siteSource}">착륙지 자료 ↗</a></p>
+      ${entries.length ? '<p>물리식 계산 · 풍경 사진은 교육용 모형</p>' : '착륙을 마치면 이곳에 기록이 남아요.'}
+    </section>`;
+  const list = container.querySelector('section');
+  const link = container.querySelector('a[href="#landing-records"]');
+  if (link) link.onclick = event => { event.preventDefault(); list.focus(); };
+  for (const entry of entries) {
+    const row = document.createElement('article');
+    const date = document.createElement('small');
+    date.textContent = stamp(entry.date) + (entry.saved ? '' : ' · 이번 접속에서만 보관');
+    const result = document.createElement('strong');
+    result.textContent = (entry.result === 'soft' ? '부드러운 착륙' : '거친 착륙') +
+      ' · ' + entry.speed.toFixed(2) + ' m/s · ' + entry.elapsed.toFixed(1) + '초';
+    const details = document.createElement('p');
+    details.textContent = (entry.usedAuto ? '자동 착륙' : '직접 조종') +
+      (entry.rescues ? ' · 안전 장치 도움 ' + entry.rescues + '회' : '') +
+      ` · 중력 ${entry.gravity.toFixed(2)} m/s² · 2 m 낙하 ${entry.dropTime.toFixed(2)}초 · 지구 지름 ${entry.earthDiameter.toFixed(2)}°`;
+    row.append(date, result, details);
+    if (entry.photo) {
+      const image = new Image();
+      image.alt = '고요의 바다에서 남긴 풍경 · 교육용 모형';
+      image.loading = 'lazy';
+      image.src = entry.photo;
+      row.append(image);
+    }
+    list.append(row);
+  }
+}
+
+function photograph(scene, view, canvas) {
+  // Copy immediately after rendering, and keep only the reduced journal image.
+  const photo = document.createElement('canvas');
+  const scale = Math.min(1, 480 / Math.max(canvas.width, canvas.height));
+  photo.width = Math.round(canvas.width * scale);
+  photo.height = Math.round(canvas.height * scale);
+  scene.render(view);
+  photo.getContext('2d').drawImage(canvas, 0, 0, photo.width, photo.height);
+  return photo.toDataURL('image/jpeg', .88);
+}
+
+export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, landing, state, takeoff }) {
+  const nav = stage.querySelector('nav');
+  const names = scene ? Object.keys(actions) : ['sky', 'drop', 'journal'];
+  nav.innerHTML = names.map(action).join('');
+  nav.setAttribute('aria-label', '지표 활동');
+  if (scene) stage.insertAdjacentHTML('beforeend', `
+    <div class="ld-arrow" id="landing-earth" hidden><i>→</i> 지구</div>
+    <div class="ld-arrow" id="landing-sun" hidden><i>→</i> 해</div>`);
+  const panel = document.createElement('section');
+  panel.className = 'ld-panel ld-card';
+  let pending = landing;
+  function close() {
+    const from = view.panel;
+    view.panel = null;
+    dialog.dataset.panel = '';
+    view.dropTime = -1;
+    panel.remove();
+    stage.inert = false;
+    nav.hidden = false;
+    ui(from)?.focus({preventScroll: true});
+  }
+  function open(name) {
+    if (name === 'takeoff') { takeoff(); return; }
+    const photo = name === 'photo' ? photograph(scene, view, canvas) : null;
+    view.panel = dialog.dataset.panel = name;
+    view.panelTime = 0;
+    nav.hidden = true;
+    stage.inert = true;
+    panel.innerHTML = '<button id="landing-close" aria-label="카드 닫기">닫기</button><div></div>';
+    dialog.append(panel);
+    const content = panel.lastElementChild;
+    if (name === 'sky') content.innerHTML = skyText;
+    if (name === 'drop') {
+      content.innerHTML = experiment(!scene);
+      ui('release').onclick = () => {
+        if (view.dropTime >= 0 && view.dropTime < sky.moonDrop) return;
+        view.dropTime = 0;
+        ui('release').disabled = true;
+        ui('observation').textContent = '';
+      };
+    }
+    if (name === 'photo') {
+      audio?.playCue('landing-shutter');
+      content.innerHTML = `<div class="ld-label">풍경 · 교육용 모형</div><h2>달 · 고요의 바다</h2>
+        <img alt="착륙지에서 바라본 풍경">
+        <p>${stamp(Date.now())} · 닿은 속도 ${state.speed.toFixed(2)} m/s</p>
+        <p role="status">관측일지에 사진을 남기고 있어요.</p>`;
+      content.querySelector('img').src = photo;
+      const status = content.querySelector('[role="status"]');
+      pending = pending.then(async record => {
+        const saved = await addPhoto(record.id, photo);
+        status.textContent = saved ? '이번 착륙의 사진 한 장을 관측일지에 저장했어요.' : '사진을 기기에 저장하지 못했어요.';
+        return record;
+      });
+    }
+    if (name === 'journal') {
+      content.textContent = '관측일지를 읽고 있어요.';
+      notebook(content, pending).catch(() => { content.textContent = '관측일지를 열지 못했어요.'; });
+    }
+    ui('close').onclick = close;
+    ui('close').focus({preventScroll: true});
+    panel.scrollTop = 0;
+  }
+  names.forEach(name => { ui(name).onclick = () => open(name); });
+
+  function update(dt, points) {
+    if (!view.panel && points) {
+      placement(ui('earth'), points.earth);
+      placement(ui('sun'), points.sun);
+    }
+    if (view.panel !== 'drop' || view.dropTime < 0) return;
+    const elapsed = view.dropTime;
+    view.dropTime += dt;
+    const done = view.dropTime >= sky.moonDrop;
+    if (elapsed >= sky.moonDrop) return;
+    for (const [i, time] of [sky.moonDrop, sky.earthDrop].entries()) {
+      const ratio = Math.min(1, view.dropTime / time);
+      ui(i ? 'blue' : 'white').textContent = Math.min(view.dropTime, time).toFixed(2) + '초';
+      const ball = panel.querySelectorAll('.ld-rig i')[i];
+      if (ball) ball.style.top = ratio ** 2 * 100 + '%';
+    }
+    if (done) {
+      ui('release').disabled = false;
+      ui('release').textContent = '다시 놓기';
+      const status = ui('observation');
+      recordDrop().then(saved => {
+        status.textContent = '달에서 약 ' + (sky.moonDrop / sky.earthDrop).toFixed(2) +
+          '배 오래 걸려요.' + (saved ? ' 관측일지에 남겼어요.' : ' 이번 접속에서만 볼 수 있어요.');
+      });
+    }
+  }
+  return { close, update, dispose: () => panel.remove() };
+}

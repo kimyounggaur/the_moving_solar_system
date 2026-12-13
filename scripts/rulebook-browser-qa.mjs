@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
+const recentChapters=['moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -324,6 +324,9 @@ async function integratedSearch(page) {
     ['뢰머','jupiter-system','빛이 오는 시간'],
     ['편평도','jupiter-system','납작한 목성'],
     ['목성의 고리','jupiter-system','숨은 고리 찾기'],
+    ['달 착륙','moon-landing','달 따라가기와 착륙하기',true],
+    ['자동 착륙','moon-landing','분사로 속도 줄이기와 자동 착륙',true],
+    ['착륙 수첩','moon-landing','사진과 착륙 수첩, 이륙',true],
     ['미션 20','missions','미션 18~22 · 목성계'],
   ];
   const verified=[];

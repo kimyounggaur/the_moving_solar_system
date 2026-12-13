@@ -3,6 +3,8 @@ import type { Body, Feature, InstrumentId, Measurement, Settings, Vec3, WorldSam
 import { ioFeatureSignal, isIoVolcanoMeasurement, type IoVolcanoMeasurement } from './ioVolcano';
 import { isTitanRainMeasurement, TITAN_SCENARIO, TITAN_POINTS, type TitanRainMeasurement } from './titanRain';
 import { dipoleField, earthBoundary, earthInclination, earthMagneticSite, earthRelativePosition, magnetopauseRadius, pressureNose, pressureRegionName } from './earthMagnetic';
+import { gravitationalAcceleration, dropTime } from './gravity.js';
+export { gravitationalAcceleration, dropTime } from './gravity.js';
 export { dipoleField, magnetopauseRadius } from './earthMagnetic';
 
 const sub=(a:Vec3,b:Vec3):Vec3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -373,14 +375,6 @@ export function measureParticleAcquisition(world:WorldSample,snapshots:readonly 
   return particles(world,{region,profile:PARTICLES[region],density:slotValues('density'),energy:slotValues('energy'),trapped:slotValues('trapped'),trappedEnergy:slotValues('trappedEnergy')},true);
 }
 
-export function gravitationalAcceleration(gm:number,radius:number,height:number):number|null {
-  if(![gm,radius,height].every(Number.isFinite)||gm<=0||radius<=0||height<0)return null;
-  return gm/(radius+height)**2;
-}
-export function dropTime(gm:number,radius:number,height:number):number|null {
-  const g=gravitationalAcceleration(gm,radius,height);
-  return g===null?null:Math.sqrt(2*height/g);
-}
 function gravity(body:Body,feature:Feature|undefined,s:Settings):Measurement {
   const height=clamp(Number.isFinite(s.height)?s.height:DEFAULT_SETTINGS.height,1,5);
   const g=gravitationalAcceleration(body.gm!,body.physicalRadius!,height)??0;
