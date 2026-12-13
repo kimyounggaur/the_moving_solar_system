@@ -318,9 +318,8 @@ export function createLunarSurveyor({
     }
   }
 
-  function requestMode() {
+  function requestMode(name = currentKey()) {
     if (!decorationEnabled || disposed || !started || typeof window === 'undefined' && assetLoader === loadAsset) return;
-    const name = currentKey();
     if (!name || resources.has(name) || requests.has(name)) return;
     const request = buildAsset(name).then(root => {
       if (disposed) {
@@ -423,6 +422,12 @@ export function createLunarSurveyor({
 
   return {
     setMode, startAssets, update, setOptical, shutter, renderCockpit,
+    async requestExterior() {
+      // Borrow the flight model without switching the pilot's view.
+      requestMode('exterior-near');
+      await requests.get('exterior-near');
+      return resources.get('exterior-near');
+    },
     get materialQuality() { return materialQuality; },
     get cockpitReady() { return !disposed && currentMode === 1 && resources.has('cockpit') && !renderFailed; },
     get decorationAnimating() { return currentMode === 2 && !!(hingeMotion || shutterStart !== null); },

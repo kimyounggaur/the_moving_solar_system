@@ -171,6 +171,7 @@ export function createShipView({
       return !disposed && mode === 1 && Boolean(surveyor?.renderCockpit(renderer));
     },
     startAssets() { if (!disposed) surveyor?.startAssets(); },
+    requestExterior() { return surveyor?.requestExterior(); },
     setOptical(active) { if (!disposed) surveyor?.setOptical(active); },
     shutter(now) { if (!disposed) surveyor?.shutter(now); },
     dispose() {
