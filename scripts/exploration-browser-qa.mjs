@@ -274,7 +274,7 @@ async function mission({ page }) {
 }
 
 async function controls({ page }) {
-  await chooseNativeBody(page, 'earth');
+  await chooseNativeBody(page, 'earth', 'navigate');
   await page.locator('#viewport').focus(); await page.keyboard.press('2');
   await eventually(async () => (await state(page)).viewMode === 2, 'Original camera did not change');
   const before = await state(page);

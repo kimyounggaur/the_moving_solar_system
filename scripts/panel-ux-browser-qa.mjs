@@ -104,7 +104,7 @@ async function native(page) {
   await page.keyboard.press('1');
   await page.keyboard.press('Shift+4');
   await waitValue(()=>page.evaluate(()=>window.__dbgState().targetId),'earth','Keyboard body shortcut');
-  await chooseNativeBody(page,'pluto');
+  await chooseNativeBody(page,'pluto', 'navigate');
   await page.locator('#native-activities').click();
   await page.locator('#pluto-observe-pair').click();
   const marker = page.locator('#pluto-barycenter');
@@ -276,7 +276,7 @@ async function freeEquipment(page){
 }
 async function nativeBridge(page) {
   await start(page,true);
-  await chooseNativeBody(page,'jupiter');
+  await chooseNativeBody(page,'jupiter', 'navigate');
   await page.locator('#viewport').focus();
   await page.keyboard.press('2');
   const before=await page.evaluate(()=>window.__dbgState());
@@ -291,7 +291,7 @@ async function nativeBridge(page) {
   assert.equal(after.viewMode,before.viewMode);
   await waitValue(()=>page.evaluate(()=>document.activeElement?.id),'native-primary-activity','Native recommendation focus after survey return');
   const active=await page.evaluate(()=>document.activeElement.id);
-  await chooseNativeBody(page,'charon');
+  await chooseNativeBody(page,'charon', 'navigate');
   await page.locator('#exploration-open').click();
   const target=flights(page).getByRole('combobox',{name:'천체 선택'});
   assert.equal(await target.inputValue(),'','Native-only target should request a survey target');

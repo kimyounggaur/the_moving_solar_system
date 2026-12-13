@@ -107,7 +107,7 @@ async function takeover(p, key, { mode, target, closed = [], checkTarget = true 
 }
 
 async function activities(p, body) {
-  await chooseNativeBody(p, body);
+  await chooseNativeBody(p, body, 'navigate');
   await click(p, '#native-activities');
   await visible(p, '#panel.open #iHl');
 }

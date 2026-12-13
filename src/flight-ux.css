@@ -73,3 +73,45 @@
   #ui #kbd-help {width:clamp(260px,35vw,320px); max-height:calc(100dvh - var(--native-top) - 12px)}
   #ui #native-rail #exploration-shortcut {top:90px}
 }
+
+/* This bar is measured as a single obstruction by the camera framer. */
+#ui #body-travel-bar:not([hidden]) {
+  --travel-left:max(8px,env(safe-area-inset-left));
+  position:fixed; z-index:8; top:var(--native-top); left:var(--travel-left);
+  width:fit-content; max-width:calc(100vw - var(--travel-left) - var(--native-tool-width) - var(--native-edge) - 8px);
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; pointer-events:auto;
+  background:var(--native-panel); color:var(--ink); border:1px solid var(--native-stroke); border-radius:10px;
+  font:600 16px/1.35 var(--body-cn); word-break:keep-all; overflow-wrap:anywhere;
+}
+#body-travel-bar > div {padding-inline:3px; min-width:0}
+#body-travel-goal, #body-travel-note {font-weight:400; font-size:14px; color:var(--ink-2)}
+#body-travel-goal {color:var(--ux-warning)}
+#body-travel-bar button {
+  min-height:44px; min-width:44px; padding:4px 8px; border:1px solid var(--native-stroke); border-radius:7px;
+  font:500 16px/1.35 var(--body-cn); color:var(--native-text); transition:background-color var(--dur-fast);
+}
+#body-travel-bar button:hover {background:#29333b}
+#body-travel-bar #body-travel-skip {background:var(--native-text); color:var(--native-panel); font-weight:700}
+#ui:has(#body-travel-bar:not([hidden]):is([data-phase="travel"],[data-phase="free"])) .caption,
+#ui:has(#selector:not(.hidden),#kbd-help.show,#native-menu[open]) #body-travel-bar,
+body.flight-tools-open #ui #body-travel-bar {visibility:hidden}
+@media (max-width:1023px), (max-height:480px) {
+  #ui:has(#panel.open,#ship-view-toggle[aria-expanded="true"]) #body-travel-bar {visibility:hidden}
+  #ui #body-travel-bar:not([hidden]) {padding:6px}
+  #body-travel-goal, #body-travel-note {font-size:13px}
+  #ui:has(#body-travel-bar:not([hidden])) .caption h1 {font-size:24px}
+}
+@media (max-width:540px) {
+  #body-travel-bar > div {flex-basis:100%}
+  #body-travel-bar button {flex:1; padding-inline:3px}
+}
+@media (min-width:1600px) and (min-height:850px) {
+  #ui #body-travel-bar:not([hidden]), #body-travel-bar button, #body-choice-intent label {font-size:20px}
+  #body-travel-goal, #body-travel-note, #body-choice-help {font-size:17px}
+  #ui #selector:not(.hidden):has(#body-choice-intent:not([hidden])) {width:410px}
+  #ui #selector:has(#body-choice-intent:not([hidden])) #planet-list button {font-size:20px}
+  #ui:has(#body-travel-bar:not([hidden])) .caption h1 {font-size:30px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #body-travel-bar button {transition:none}
+}

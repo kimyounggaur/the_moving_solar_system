@@ -109,7 +109,11 @@ async function controlsLayout(p){
 }
 async function targetDeimos(p) {
   const prior=await state(p);
-  await chooseNativeBody(p,'deimos');
+  await chooseNativeBody(p,'deimos','observe');
+  if (await p.locator('#body-travel-skip').isVisible()) {
+    await click(p,'#body-travel-skip');
+    await step(p,2);
+  }
   const browsed=await state(p);
   assert.equal(browsed.currentId,'deimos');assert.equal(browsed.targetId,prior.targetId,'Reading the Deimos card changed the navigation target');
   await visible(p.locator('#deimos-flight-target'));

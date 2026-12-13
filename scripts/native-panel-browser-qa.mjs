@@ -31,7 +31,7 @@ async function closePanel() {
 }
 async function activities(body) {
   await closePanel();
-  await chooseNativeBody(page,body);
+  await chooseNativeBody(page,body, 'navigate');
   await tap('#native-activities');
   await visible('#panel.open #iHl');
 }
@@ -89,7 +89,7 @@ try {
     await page.keyboard.press('Escape');await hidden('#kbd-help');
   });
   await flag('high-quality-recovery',async() => {
-    await chooseNativeBody(page,'moon');
+    await chooseNativeBody(page,'moon', 'navigate');
     await page.route('**/assets/hires/8k_moon.jpg',route=>route.abort());
     await menu('#navSettings');await loc('#qSel').selectOption('ultra');await visible('#load-error');
     await closePanel();await tap('#use-standard');await hidden('#load-error');
@@ -138,7 +138,7 @@ try {
   });
   await flag('minor-moon-and-sheet',async() => {
     await closePanel();await page.setViewportSize({width:320,height:568});
-    await chooseNativeBody(page,'ganymede');assert.equal(await loc('#native-breadcrumb').innerText(),'가니메데');
+    await chooseNativeBody(page,'ganymede', 'navigate');assert.equal(await loc('#native-breadcrumb').innerText(),'가니메데');
     await tap('#details');await visible('#panel.open');
     const fold=loc('#panel .native-sheet-sizes button').first();
     const expand=loc('#panel .native-sheet-sizes button').last();

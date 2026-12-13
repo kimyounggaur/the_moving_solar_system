@@ -5,6 +5,7 @@ export const STEP = 1 / 120;
 const STEP_EPSILON = 1e-10;
 const HULL = 0.009;
 const SKIN = 1e-7;
+const RESUME_STEPS = 15; // Check 125 ms ahead at the existing 120 Hz cadence.
 const UP = new Vector3(0, 1, 0);
 const finite = (v) => v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
 const padding = (body) => Math.max(0.004, body.radius * 0.06);
@@ -149,10 +150,12 @@ export function createFlight({ reduceMotion = false } = {}) {
   let parked = false, canObserve = false, dwell = 0, relativeSpeed = 0, clearance = Infinity;
   let stepRemaining = 0, systemId = null, resample = true, spawned = false;
   let speedProfile = null;
+  let navigationRevision = 0, travelMotion = null;
   const lastPosition = new Vector3();
   let lastHeading = 0, lastPitch = 0;
 
   function recoverPose() {
+    invalidateTravelMotion();
     position.copy(lastPosition);
     velocity.set(0, 0, 0);
     heading = lastHeading; pitch = lastPitch; yawRate = 0;
@@ -240,10 +243,11 @@ export function createFlight({ reduceMotion = false } = {}) {
     resample = false;
   }
 
-  function nearestGap(point) {
+  function nearestGap(point, ahead = 0) {
     let gap = Infinity;
     for (const body of records.values()) {
       relative.subVectors(point, body.center);
+      if (ahead) relative.addScaledVector(body.speed, -ahead);
       const margin = HULL + padding(body);
       gap = Math.min(gap, surface(relative, body, false, margin, normal));
       if (body.ring) gap = Math.min(gap, surface(relative, body, true, margin, normal));
@@ -300,6 +304,7 @@ export function createFlight({ reduceMotion = false } = {}) {
 
   function clearArrival() { dwell = 0; canObserve = false; }
   function releaseAnchor() {
+    invalidateTravelMotion();
     const anchor = records.get(anchorId);
     if (anchor && !parked) velocity.copy(anchor.speed);
     if (parked) velocity.set(0, 0, 0);
@@ -308,13 +313,69 @@ export function createFlight({ reduceMotion = false } = {}) {
     clearArrival();
   }
 
-  function limitApproach(body, isRing, decel) {
-    relative.subVectors(position, body.center);
+  function approachExcess(body, isRing, decel, point, speed, ahead = 0) {
+    relative.subVectors(point, body.center);
+    if (ahead) relative.addScaledVector(body.speed, -ahead);
     const gap = surface(relative, body, isRing, HULL + padding(body), normal);
-    const inward = (velocity.x - body.speed.x) * -normal.x +
-      (velocity.y - body.speed.y) * -normal.y + (velocity.z - body.speed.z) * -normal.z;
-    const allowed = Math.sqrt(2 * decel * Math.max(0, gap));
-    if (inward > allowed) velocity.addScaledVector(normal, inward - allowed);
+    const inward = (speed.x - body.speed.x) * -normal.x +
+      (speed.y - body.speed.y) * -normal.y + (speed.z - body.speed.z) * -normal.z;
+    return inward - Math.sqrt(2 * decel * Math.max(0, gap));
+  }
+
+  function limitApproach(body, isRing, decel) {
+    const excess = approachExcess(body, isRing, decel, position, velocity);
+    if (excess > 0) velocity.addScaledVector(normal, excess);
+  }
+
+  function invalidateTravelMotion() {
+    navigationRevision++;
+    travelMotion = null;
+  }
+
+  // Keep the snapshot private to this flight instance. Anchored ships always
+  // use the live body's speed, and ordinary mode 4 starts without momentum.
+  function captureTravelMotion() {
+    if (!spawned || parked || anchorId || !finite(position) || !finite(velocity)) return null;
+    travelMotion = {
+      token: {}, parkedOnce: false, targetId, speedProfile, navigationRevision,
+      position: position.clone(), velocity: velocity.clone(),
+    };
+    return travelMotion.token;
+  }
+
+  function safeToResume(speed) {
+    // Sweep relative to every moving hull and annulus. A small obstacle may
+    // cross the entire path between two of the discrete braking checks.
+    if (!records.size || !Number.isFinite(speed.lengthSq())) return false;
+    for (const body of records.values()) {
+      relative.subVectors(position, body.center);
+      delta.subVectors(speed, body.speed).multiplyScalar(RESUME_STEPS * STEP);
+      if (!finite(relative) || !finite(delta) ||
+          firstContact(relative, delta, body, HULL + padding(body)) <= 1) return false;
+    }
+    for (let i = 0; i <= RESUME_STEPS; i++) {
+      const ahead = i * STEP;
+      proposed.copy(position).addScaledVector(speed, ahead);
+      const gap = nearestGap(proposed, ahead);
+      if (!Number.isFinite(gap) || gap <= SKIN) return false;
+      const brake = brakeAtCruise(cruiseAtGap(gap));
+      for (const body of records.values()) {
+        if (approachExcess(body, false, brake, proposed, speed, ahead) > 0 ||
+            (body.ring && approachExcess(body, true, brake, proposed, speed, ahead) > 0)) return false;
+      }
+    }
+    return true;
+  }
+
+  function restoreTravelMotion(token) {
+    if (!travelMotion || travelMotion.token !== token) return false;
+    const saved = travelMotion;
+    travelMotion = null;
+    if (parked || !saved.parkedOnce || anchorId || navigationRevision !== saved.navigationRevision ||
+        targetId !== saved.targetId || (targetId && !records.has(targetId)) || speedProfile !== saved.speedProfile ||
+        !position.equals(saved.position) || velocity.lengthSq() !== 0 || !safeToResume(saved.velocity)) return false;
+    velocity.copy(saved.velocity);
+    return true;
   }
 
   function pushOut(point, finish) {
@@ -364,6 +425,7 @@ export function createFlight({ reduceMotion = false } = {}) {
       velocity.addScaledVector(hitNormal, -speedIn);
     }
     pushOut(end, true);
+    if (travelMotion && parked && !position.equals(end)) invalidateTravelMotion();
     position.copy(end);
   }
 
@@ -469,6 +531,8 @@ export function createFlight({ reduceMotion = false } = {}) {
 
   return {
     position, velocity, quaternion,
+    captureTravelMotion, restoreTravelMotion, invalidateTravelMotion,
+    get navigationRevision() { return navigationRevision; },
     get heading() { return heading; }, get pitch() { return pitch; }, get yawRate() { return yawRate; },
     get targetId() { return targetId; }, get anchorId() { return anchorId; },
     get parked() { return parked; }, get canObserve() { return canObserve; },
@@ -478,7 +542,9 @@ export function createFlight({ reduceMotion = false } = {}) {
       return measureApproach(position, velocity, records.get(targetId), brakeAtCruise(cruiseAtGap(nearestGap(position))));
     },
     setSpeedProfile(profile) {
-      speedProfile = Object.hasOwn(FLIGHT_SPEED_PROFILES, profile) ? profile : null;
+      const next = Object.hasOwn(FLIGHT_SPEED_PROFILES, profile) ? profile : null;
+      if (speedProfile !== next) invalidateTravelMotion();
+      speedProfile = next;
     },
     arriveAtWaypoint(pose) {
       if (!spawned || !finite(pose?.position) || !finite(pose.forward) ||
@@ -487,6 +553,7 @@ export function createFlight({ reduceMotion = false } = {}) {
       if (!(length > 0) || !Number.isFinite(length)) return false;
       // All validation precedes the mutation. Do not release the old anchor
       // through its usual path: that would inherit the departure body's speed.
+      invalidateTravelMotion();
       heading = Math.atan2(-pose.forward.x, -pose.forward.z);
       pitch = Math.atan2(pose.forward.y, Math.hypot(pose.forward.x, pose.forward.z));
       position.copy(pose.position);
@@ -529,6 +596,10 @@ export function createFlight({ reduceMotion = false } = {}) {
     },
     setParked(next) {
       if (parked === next) return;
+      if (next && travelMotion) {
+        if (travelMotion.parkedOnce) invalidateTravelMotion();
+        else travelMotion.parkedOnce = true;
+      }
       parked = next; hasReference = false;
       yawRate = 0;
       if (!anchorId) velocity.set(0, 0, 0);
@@ -538,6 +609,7 @@ export function createFlight({ reduceMotion = false } = {}) {
       if (anchorId) { releaseAnchor(); return false; }
       const target = records.get(targetId);
       if (!canObserve || !target || parked) return false;
+      invalidateTravelMotion();
       anchorId = targetId; anchorOffset.subVectors(position, target.center);
       velocity.copy(target.speed); yawRate = 0; clearArrival();
       if (reduceMotion) {
@@ -558,6 +630,8 @@ export function createFlight({ reduceMotion = false } = {}) {
     },
     update(dt, bodies, axes = {}, resetSamples = false) {
       if (!spawned) return;
+      // No delayed restoration after the pilot has begun a new physics step.
+      if (travelMotion && !parked) invalidateTravelMotion();
       if (!finite(position) || !finite(velocity) || !finite(quaternion) || !Number.isFinite(quaternion.w) ||
           !Number.isFinite(dt) || dt < 0) {
         return recoverPose();
