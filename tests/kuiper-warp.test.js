@@ -50,13 +50,15 @@ test('preview requires explicit start and repeated starts share one frame-driven
   first.position.x = -42; // The world vector is mutable; the preview's chosen point is fixed.
   advance(16);
   assert.equal(warp.state.phase, 'transit');
-  advance(550);
-  assert.equal(warp.state.elapsedMs, 550);
-  assert.equal(warp.state.progress, 550 / WARP_TRANSIT_MS);
-  advance(1800);
-  assert.equal(warp.state.elapsedMs, 2350);
-  assert.equal(commits.length, 0);
-  advance(650);
+  let previous = 0;
+  for (const ms of [900, 1100, 3400, 3999]) {
+    advance(ms - previous);
+    assert.equal(warp.state.elapsedMs, ms);
+    assert.equal(warp.state.progress, ms / 4000);
+    assert.equal(commits.length, 0);
+    previous = ms;
+  }
+  advance(1);
   assert.equal(warp.state.phase, 'arrived');
   assert.equal(warp.state.result, 'success');
   assert.equal(warp.state.progress, 1);
@@ -212,7 +214,7 @@ test('30, 60 and 120 Hz display loops commit a warp once with the same active du
     warp.openPreview(candidate());
     warp.beginWarp();
     advance(0);
-    for (let index = 0; index < hz * 3 + 5; index++) advance(1000 / hz);
+    for (let index = 0; index < hz * 4 + 5; index++) advance(1000 / hz);
     assert.equal(warp.state.phase, 'arrived');
     assert.equal(warp.state.elapsedMs, WARP_TRANSIT_MS);
     assert.equal(commits.length, 1);
@@ -234,4 +236,48 @@ test('twenty completions and cancellations do not retain an active request or re
   }
   assert.equal(commits.length, 10);
   assert.equal(warp.interrupt(), false);
+});
+
+test('free observation arrives at 1500 ms, next flight uses the default duration', () => {
+  const { warp, advance, commits } = harness();
+  for (const duration of [1500, 4000]) {
+    warp.openPreview(candidate());
+    warp.beginWarp(duration === 1500 ? { durationMs: 1500 } : {});
+    advance(16);
+    advance(duration - 1);
+    assert.equal(warp.state.phase, 'transit');
+    advance(1);
+    assert.equal(warp.state.elapsedMs, duration);
+    assert.equal(warp.state.phase, 'arrived');
+  }
+  assert.equal(commits.length, 2);
+});
+
+test('skip cannot bypass readiness, validation, interruption or the one-commit guard', async () => {
+  for (const outcome of ['cancelled', 'unsafe', 'success']) {
+    const pending = deferred();
+    let checks = 0;
+    const { warp, advance, commits } = harness({
+      prepare: () => pending.promise,
+      validate: () => { checks++; return outcome !== 'unsafe'; },
+    });
+    warp.openPreview(candidate());
+    const id = warp.beginWarp();
+    assert.equal(warp.skipWarp(id - 1), false);
+    assert.equal(warp.skipWarp(), true);
+    assert.equal(warp.skipWarp(), false);
+    advance(800);
+    assert.equal(warp.state.phase, 'preparing');
+    assert.equal(checks, 0);
+    pending.resolve(true);
+    await pending.promise;
+    advance(16);
+    if (outcome === 'cancelled') warp.cancelWarp();
+    advance(16);
+    advance(5000);
+    assert.equal(warp.state.reason ?? warp.state.result, outcome);
+    assert.equal(commits.length, Number(outcome === 'success'));
+    assert.equal(checks, Number(outcome !== 'cancelled'));
+    assert.equal(warp.skipWarp(id), false);
+  }
 });

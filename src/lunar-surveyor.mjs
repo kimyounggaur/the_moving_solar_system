@@ -388,7 +388,7 @@ export function createLunarSurveyor({
     notify();
   }
 
-  function renderCockpit(renderer) {
+  function renderCockpit(renderer, shake = 0) {
     if (disposed || currentMode !== 1 || !resources.has('cockpit') || renderFailed) return false;
     if (renderer.getContext().isContextLost()) return false;
     const autoClear = renderer.autoClear;
@@ -408,12 +408,14 @@ export function createLunarSurveyor({
         cockpitCamera.updateProjectionMatrix();
       }
       renderer.clearDepth();
+      cockpitCamera.rotation.x = shake;
       renderer.render(foreground, cockpitCamera);
       return !renderer.getContext().isContextLost();
     } catch {
       renderFailed = !renderer.getContext().isContextLost();
       return false;
     } finally {
+      cockpitCamera.rotation.x = 0;
       renderer.autoClear = autoClear;
       renderer.info.autoReset = autoReset;
       renderer.toneMappingExposure = exposure;

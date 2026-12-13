@@ -207,9 +207,12 @@ cases.navigationDialogs = async context => {
   assert.equal(warpCount(await step(p, 220)), 0, 'cancelled preparation cannot commit later');
   await preview(p);
   await click(p, '#kuiper-warp-start');
-  for (let i = 0; i < 12; i++) {
+  // Arrival commits before the lookback finishes. Drive the presentation
+  // clock until the panel is shown, without consuming the first flight input.
+  for (let i = 0; i < 16; i++) {
     await p.waitForTimeout(30);
-    if ((await step(p, 40, true)).warp.atEntry) break;
+    const { warp } = await step(p, 40, true);
+    if (warp.atEntry && !warp.cinematic.active) break;
   }
   await visible(p, '#kuiper-warp-arrival');
   await click(p, '#kuiper-warp-map');

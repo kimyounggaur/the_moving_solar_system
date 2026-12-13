@@ -1,5 +1,5 @@
 #kuiper-warp-dialog [hidden], #kuiper-warp-arrival[hidden], #kuiper-warp-arrival [hidden],
-#kuiper-warp-open[hidden] { display: none !important; }
+#kuiper-warp-open[hidden], #kuiper-warp-hud[hidden], #kuiper-warp-hud [hidden] { display: none !important; }
 #kuiper-warp-dialog {
   width: min(730px, calc(100vw - 22px));
   max-width: 100%;
@@ -87,8 +87,10 @@
 }
 #kuiper-warp-status { color: #ffe0a8; margin-top: 10px; overflow-wrap: anywhere; }
 #kuiper-warp-at-entry { margin-top: 10px; }
-.kuiper-warp-entry-actions, .kuiper-warp-arrival-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-.kuiper-warp-entry-actions button, .kuiper-warp-arrival-actions button { flex: 1 1 auto; }
+.kuiper-warp-entry-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.kuiper-warp-entry-actions button { flex: 1 1 auto; }
+.kuiper-warp-arrival-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.kuiper-warp-arrival-actions :is(#kuiper-warp-replay,#kuiper-warp-resume) { grid-column: 1 / -1; }
 #kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) {
   width: 100vw;
   height: 100dvh;
@@ -100,7 +102,7 @@
   border-radius: 0;
   background: transparent;
 }
-#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"])::backdrop { background: #030b145a; }
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"])::backdrop { background: transparent; }
 #kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) .kuiper-warp-card {
   position: absolute;
   left: 50%;
@@ -112,22 +114,59 @@
   border: 1px solid #718a9a;
   border-radius: 10px;
   background: #111b25ee;
-  padding: 12px;
+  padding: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  align-items: center;
 }
-#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) #kuiper-warp-status { font-size: 1.1em; font-weight: 650; }
-.kuiper-warp-jump { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-.kuiper-warp-effects { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; --warp-align: 1; --warp-opacity: 0; }
-.kuiper-warp-streaks { width: 100%; height: 100%; stroke: #e2f5ff; stroke-linecap: round; opacity: var(--warp-opacity); }
-.kuiper-warp-reticle { position: absolute; color: #ffe0a8; font-size: 3rem; transform: scale(calc(1 + var(--warp-align) * 1.25)) translateX(calc(24px * var(--warp-align))); }
-.kuiper-warp-effects[data-static="true"] .kuiper-warp-streaks { visibility: hidden; }
-.kuiper-warp-reticle span { display: block; line-height: 1; text-shadow: 0 0 6px #050b12; }
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) header { display: none; }
+#kuiper-warp-dialog:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]) #kuiper-warp-status {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 650;
+  word-break: keep-all;
+}
+.kuiper-warp-jump { display: contents; }
+.kuiper-warp-jump > span { text-align: right; color: #d3e8f4; font-size: .86em; word-break: keep-all; overflow-wrap: anywhere; }
+#kuiper-warp-dialog #kuiper-warp-skip:disabled { color: #aabbc5; cursor: wait; }
+#kuiper-warp-reticle {
+  position: absolute;
+  color: #ffe0a8;
+  font-size: 2rem;
+  line-height: 1;
+  text-shadow: 0 0 6px #050b12;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#kuiper-warp-hud {
+  position: fixed;
+  z-index: calc(var(--z-ui, 5) + 1);
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 26px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #f2f3ee;
+  background: #0b1520cc;
+  text-align: center;
+  font: 1rem/1.4 var(--body-cn, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  pointer-events: none;
+}
+#kuiper-warp-hud strong { display: block; font-size: 1.1em; }
+#kuiper-warp-gate { color: #ffe0a8; }
+#kuiper-warp-caption small { display: block; color: #d3e8f4; }
 #kuiper-warp-arrival {
   position: fixed;
   left: max(8px, env(safe-area-inset-left));
   top: calc(var(--native-top, 68px) + 54px);
   width: min(320px, calc(100vw - var(--native-tool-width, 156px) - 30px - env(safe-area-inset-left, 0px)));
   z-index: 9;
-  max-height: min(47dvh, 300px);
+  max-height: min(300px, 100dvh - var(--native-top, 68px) - 204px - env(safe-area-inset-bottom));
   overflow: auto;
   overscroll-behavior: contain;
   background: #111b25f5;
@@ -140,16 +179,26 @@
 }
 .kuiper-warp-arrival-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 #kuiper-warp-dismiss { flex: 0 0 auto; font-size: 1.2em; padding: 2px; border-color: transparent; background: transparent; }
-#kuiper-warp-arrival p { margin: 0 0 6px; }
+#kuiper-warp-arrival p { margin: 0 0 6px; word-break: keep-all; overflow-wrap: anywhere; }
+.kuiper-warp-light-time { display: block; margin-top: 6px; }
+#kuiper-warp-arrival #kuiper-warp-replay { color: #d3e8f4; border-color: #a9c9dc; }
 #kuiper-warp-arrival .kuiper-warp-direction { color: #ffe0a8; font-size: .9em; }
 #kuiper-warp-announcement { position: absolute; border: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #ui:has(#panel.open,#selector:not(.hidden),#kbd-help.show,#native-menu[open],#ship-view-toggle[aria-expanded="true"]) #kuiper-warp-arrival,
 body.flight-tools-open #kuiper-warp-arrival,
 body:is(.europa-view,.comet-view,.real-sky-view,.enceladus-view,.wind-magnetosphere) #kuiper-warp-arrival { visibility: hidden; }
-body:has(#kuiper-warp-dialog[open][data-phase="transit"]) #ui .lbl { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) {
-  .kuiper-warp-effects { display: none !important; }
+/* On short displays the arrival card would cover the target heading.
+   Narrow rear views already put that card in the arrival slot. Keep the
+   target selection intact and reveal its card again when the notice closes. */
+@media (max-height: 740px), (max-width: 720px), (pointer: coarse) and (max-height: 860px) {
+  #ui:has(#kuiper-warp-arrival:not([hidden])) > .caption { visibility: hidden; }
 }
+/* Body labels live outside #ui. Keep the cockpit frame in place, and after
+   the commit restore touch controls as soon as flight is unlocked. */
+body:has(#kuiper-warp-dialog[open]:is([data-phase="preparing"],[data-phase="transit"],[data-phase="commit"]))
+  :is(.lbl, #ui > :not(#cockpit-frame)),
+body:has(#kuiper-warp-hud[data-lookback])
+  :is(.lbl, #ui > :not(#cockpit-frame,#flight-controls,#kuiper-warp-announcement)) { visibility: hidden; }
 @media (max-width: 600px) and (orientation: portrait) {
   #kuiper-warp-preview { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   #kuiper-warp-dialog { width: calc(100vw - 16px); }
@@ -177,7 +226,17 @@ body:has(#kuiper-warp-dialog[open][data-phase="transit"]) #ui .lbl { visibility:
   #kuiper-warp-dialog[data-phase="preview"] #kuiper-warp-status { grid-column: 1 / -1; }
   #kuiper-warp-dialog[data-phase="preview"] #kuiper-warp-status:empty { display: none; }
   #kuiper-warp-footer { grid-column: 2; width: 100%; margin-top: 0; }
-  #kuiper-warp-arrival { top: var(--native-top, 58px); max-height: 47dvh; }
+  #kuiper-warp-arrival {
+    top: var(--native-top, 58px);
+    width: min(394px, calc(100vw - var(--native-tool-width, 130px) - 30px));
+    max-height: max(96px, 100dvh - var(--native-top, 58px) - 150px - env(safe-area-inset-bottom));
+    padding-block: 4px;
+  }
+  #kuiper-warp-arrival p { margin-bottom: 3px; }
+  .kuiper-warp-light-time { display: inline; }
+  .kuiper-warp-light-time::before { content: '· '; }
+  .kuiper-warp-arrival-actions { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+  .kuiper-warp-arrival-actions :is(#kuiper-warp-replay,#kuiper-warp-resume) { grid-column: auto; }
   #ui #native-rail:has(#kuiper-warp-open:not([hidden])) { gap: 4px; }
   #ui #native-rail:has(#kuiper-warp-open:not([hidden])) .ship-thrust-compact { display: none; }
 }

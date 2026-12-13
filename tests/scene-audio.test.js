@@ -64,6 +64,115 @@ test('settings validate strictly and muted/capture boot never creates a context'
   }
 });
 
+test('warp uses the shared audio clock, last gate pitches and a separate validated arrival cue', async () => {
+  const { audio, context, creates } = fixture();
+  assert.equal(creates, 0);
+  await audio.wakeWarp();
+  context.advance(12);
+  const gates = [{ time: 1.92 }, { time: 2.52 }, { time: 3.12 }];
+  assert.equal(audio.startWarp({ view: 2, gates }), true);
+  assert.equal(audio.startWarp({ view: 2, gates }), false);
+  assert.equal(audio.getState().activeVoices, 1);
+  assert.equal(audio.getState().warp.starts, 1);
+  const notes = context.sources.filter(source => source.kind === 'oscillator');
+  const charge = notes.filter(note => note.startAt === 12);
+  assert.deepEqual(charge.map(note => note.frequency.events[0].value), [82.41, 123.47, 164.81, 246.94]);
+  for (const note of charge) {
+    const [first, last] = note.frequency.events;
+    assert.ok(Math.abs(12 * Math.log2(last.value / first.value) - 3) < 1e-6);
+    assert.equal(last.time, 13.1);
+  }
+  const chimes = notes.filter(note => Math.abs(note.stopAt - note.startAt - .2) < 1e-6);
+  assert.deepEqual(chimes.map(note => note.startAt), gates.map(gate => gate.time + 12));
+  assert.deepEqual(chimes.map(note => note.frequency.events[0].value), [493.9, 587.3, 659.3]);
+  assert.ok(context.sources.every(source => source.stopAt <= 16));
+  context.advance(4);
+  assert.equal(audio.getState().warp.sources, 0);
+  assert.equal(audio.getState().activeVoices, 0);
+  assert.equal(audio.getState().cueCounts['arrival-ready'], 0);
+  assert.equal(audio.playCue('arrival-ready', { actionId: 'warp-1' }), true);
+  assert.equal(audio.getState().cueCounts['arrival-ready'], 1);
+  audio.dispose();
+});
+
+test('warp cancellation fades all scheduled sources for 80ms, then suspends without reviving on retry', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { audio, context } = fixture();
+  await audio.wakeWarp();
+  audio.startWarp({ view: 3, gates: [{ time: 2.52 }] });
+  context.advance(.4);
+  audio.stopWarp({ suspend: true });
+  assert.equal(audio.getState().warp.active, false);
+  assert.ok(context.sources.every(source => source.stopAt <= .4 + .08));
+  t.mock.timers.tick(79);
+  assert.equal(context.state, 'running');
+  t.mock.timers.tick(1);
+  assert.equal(context.state, 'suspended');
+  assert.equal(audio.getState().warp.sources, 0);
+  assert.ok(context.sources.every(source => source.connections.size === 0));
+  await audio.wakeWarp();
+  assert.equal(audio.startWarp({ view: 4, gates: [{ time: 2.52 }] }), true);
+  assert.ok(context.sources.every(source => source.stopAt <= .4 + 1.5));
+  audio.stopWarp({ suspend: true });
+  await audio.resume(); // The preview closed during its cancellation fade.
+  context.advance(.1); t.mock.timers.tick(100);
+  assert.equal(context.state, 'running');
+  assert.equal(audio.getState().warp.sources, 0);
+  assert.equal(audio.getState().contextCount, 1);
+  audio.dispose();
+});
+
+test('silent, reduced-motion and skipped warps do not create transit audio', async () => {
+  for (const settings of [{ enabled: true, volume: 0 }, { enabled: false, volume: 30 }]) {
+    const f = fixture({ loadSettings: () => settings });
+    assert.equal(await f.audio.wakeWarp(), false);
+    assert.equal(f.audio.startWarp(), false);
+    f.audio.stopWarp({ suspend: true });
+    assert.equal(f.creates, 0);
+    f.audio.dispose();
+  }
+  const { audio, context } = fixture();
+  await audio.wakeWarp();
+  assert.equal(audio.startWarp({ reducedMotion: true }), false);
+  assert.equal(audio.startWarp({ skipped: true }), false);
+  assert.equal(context.sources.length, 0);
+  audio.startWarp({ view: 1 });
+  audio.stopWarp(); // Skip midway. The context must stay available for arrival.
+  context.advance(.1);
+  assert.equal(audio.getState().warp.sources, 0);
+  assert.equal(audio.playCue('arrival-ready'), true);
+  audio.dispose();
+});
+
+test('a late gesture cannot start warp audio after cancellation', async () => {
+  const { audio, context } = fixture();
+  let finish;
+  context.resume = () => new Promise(resolve => { finish = () => { context.state = 'running'; resolve(); }; });
+  const pending = audio.wakeWarp();
+  assert.equal(audio.startWarp(), true);
+  audio.stopWarp();
+  finish(); await pending;
+  assert.equal(context.sources.length, 0);
+  audio.dispose();
+});
+
+test('retrying during the cancellation fade keeps the new warp running', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { audio, context } = fixture();
+  await audio.wakeWarp();
+  audio.startWarp({ view: 1 });
+  audio.stopWarp({ suspend: true });
+  await audio.wakeWarp();
+  assert.equal(audio.startWarp({ view: 1 }), true);
+  t.mock.timers.tick(150);
+  assert.equal(audio.getState().warp.active, true);
+  assert.equal(audio.getState().activeVoices, 1);
+  assert.equal(context.state, 'running');
+  audio.suspend();
+  assert.equal(audio.getState().warp.sources, 0);
+  audio.dispose();
+});
+
 test('intro B has one route-specific rising cue on the shared audio graph', async () => {
   for (const [route, rise] of [['pilot', 1.15], ['survey', .70]]) {
     const f = fixture({ loadSettings: () => null });
