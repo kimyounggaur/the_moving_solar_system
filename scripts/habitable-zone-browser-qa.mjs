@@ -13,7 +13,8 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODUL
 const stage = Number(process.env.QA_STAGE || 4);
 assert.ok([1, 2, 3, 4].includes(stage));
 const output = process.env.QA_OUTPUT_DIR || '/tmp/habitable-zone-qa';
-const results = { stage, cases: {}, errors: [], requests: [], layouts: [], failedSet: [] };
+const layoutOnly = process.env.QA_LAYOUT_ONLY === '1';
+const results = { stage, scope: layoutOnly ? 'layout' : 'full', cases: {}, errors: [], requests: [], layouts: [], failedSet: [] };
 const sizes = [[360, 640], [390, 844], [844, 390], [768, 1024], [1280, 720]];
 const check = (key, details = true) => { results.cases[key] = details; console.log(key); };
 const click = (page, id) => page.locator('#' + id).click();
@@ -156,6 +157,15 @@ async function verifyBand() {
   await page.waitForFunction(() => window.__dbgState().habitableZone.active && window.__dbgState().habitableZone.visuals);
   await advance(page, 3);
   assert.equal((await read(page)).enabled, true);
+  if(stage>=4){
+    const timeState=()=>page.evaluate(()=>{const {simSpin,simOrbit}=window.__dbgState();return {simSpin,simOrbit};});
+    const before=await timeState();
+    await advance(page,6);
+    const after=await timeState();
+    assert.equal(after.simSpin,before.simSpin,'reduced motion freezes only planet rotations');
+    assert.ok(after.simOrbit>before.simOrbit,'orbit simulation still progresses');
+    check('Q11 reduced motion rotation pause and orbit continuity');
+  }
   await click(page, 'hz-overview-inner');
   await advance(page, 35);
   assert.equal(await page.evaluate(()=>window.__dbgState().viewMode), 4);
@@ -171,6 +181,7 @@ async function verifyBand() {
     await advance(page, 2);
     await layout();
     if(width===390 && height===844) await screenshot('overview-phone');
+    if(width===844 && height===390) await screenshot('overview-landscape');
   }
   check('Q08 overview responsive fit', results.layouts);
 
@@ -517,13 +528,24 @@ try {
   results.browser=browser.version();
   await setup();
   await verifyBand();
-  if(stage>=2) await verifyGauge();
-  await verifyWindAndRestore();
-  await verifyWarpRestoration();
-  if(stage>=3) await verifyRulerAndLabels();
-  if(stage>=4) await verifyShell();
-  await verifyOff();
-  if(stage>=2 && process.env.QA_AUDIO==='1') await verifyEnabledAudio();
+  if(layoutOnly && stage>=4) {
+    await click(page,'habitable-zone-toggle');
+    await advance(page,2);
+    const before=await page.evaluate(()=>window.__dbgState().simSpin);
+    await advance(page,6);
+    assert.ok(await page.evaluate(()=>window.__dbgState().simSpin)>before,
+      'rotation resumes after disabling HZ');
+    check('Q11 reduced motion rotation restoration');
+  }
+  if(!layoutOnly) {
+    if(stage>=2) await verifyGauge();
+    await verifyWindAndRestore();
+    await verifyWarpRestoration();
+    if(stage>=3) await verifyRulerAndLabels();
+    if(stage>=4) await verifyShell();
+    await verifyOff();
+    if(stage>=2 && process.env.QA_AUDIO==='1') await verifyEnabledAudio();
+  }
   assert.deepEqual(results.errors,[]);
   assert.deepEqual(results.failedSet,[]);
   results.passed=true;

@@ -267,6 +267,14 @@
 }
 .rulebook-dialog .rb-tip strong { display: block; color: var(--rb-gold); font-size: .92rem; }
 .rulebook-dialog .rb-tip p { margin: 3px 0 0; color: #e1e8ea; }
+.rulebook-dialog .rb-sources { margin-top: 17px; border: 1px solid var(--rb-line); border-radius: 8px; background: #152330; }
+.rulebook-dialog .rb-sources summary { cursor: pointer; padding: 12px; color: var(--rb-gold); min-height: 44px; font-weight: 700; }
+.rulebook-dialog .rb-source-card { padding: 12px; margin: 0 12px; border-top: 1px solid var(--rb-line); display: grid; gap: 6px; overflow-wrap: anywhere; word-break: keep-all; }
+.rulebook-dialog .rb-source-card strong { color: var(--rb-ink); }
+.rulebook-dialog .rb-source-card small { color: #bcd5e1; }
+.rulebook-dialog .rb-source-card p { margin: 0; color: #dce8ee; }
+.rulebook-dialog .rb-source-card a { color: #91d6f6; display: grid; align-content: center; min-height: 44px; width: fit-content; }
+.rulebook-dialog .rb-sources summary:focus-visible, .rulebook-dialog .rb-source-card a:focus-visible { outline: 2px solid var(--rb-gold); outline-offset: 3px; }
 .rulebook-dialog .rb-status {
   position: absolute;
   width: 1px;

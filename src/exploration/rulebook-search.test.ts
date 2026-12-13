@@ -24,6 +24,19 @@ function destinations(query: string) {
 
 describe('rulebook integrated search', () => {
   it.each([
+    ['골디락스 영역', '공간에서 골디락스 영역 보기'],
+    ['생명 가능 지대', '공간에서 골디락스 영역 보기'],
+    ['생명가능지대', '공간에서 골디락스 영역 보기'],
+    ['해비터블 존', '공간에서 골디락스 영역 보기'],
+    ['Habitable Zone', '공간에서 골디락스 영역 보기'],
+    ['햇빛 계기', '실제 비율과 햇빛 계기'],
+    ['점선 벽', '실제 비율과 햇빛 계기'],
+    ['자 보기', '실제 비율과 햇빛 계기'],
+    ['행성 곁 규칙', '실제 비율과 햇빛 계기'],
+  ])('finds the Goldilocks guide for "%s"', (query, sectionTitle) => {
+    expect(searchRulebook(query)[0]).toMatchObject({chapterId: 'habitable-zone', sectionTitle, approximate: false});
+  });
+  it.each([
     ['오늘의 태양계', '오늘의 태양계 열기와 날짜 바꾸기'],
     ['실제 혜성', '오늘의 태양계 열기와 날짜 바꾸기'],
     ['오늘의 혜성 보기', '오늘의 태양계 열기와 날짜 바꾸기'],

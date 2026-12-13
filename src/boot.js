@@ -51,6 +51,28 @@ import('./app.js').catch(error => {
     }
   };
   retry.before(sky);
+  const guide = document.createElement('button');
+  guide.id = 'habitable-zone-flat-guide';
+  guide.textContent = '골디락스 영역 · 롤북 보기';
+  guide.type = 'button';
+  guide.onclick = async () => {
+    guide.disabled = true;
+    guide.setAttribute('aria-busy', 'true');
+    const ready = () => {
+      guide.disabled = false;
+      guide.removeAttribute('aria-busy');
+    };
+    try {
+      const { loadRulebook } = await import('./exploration/load-rulebook.ts');
+      const { openRulebook } = await loadRulebook();
+      if (!openRulebook({ sectionId: 'habitable-zone', returnFocus: guide, onClose: ready })) ready();
+    } catch {
+      ready();
+      document.getElementById('introStatus').textContent = '롤북 그림을 준비하지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
+      guide.focus({ preventScroll: true });
+    }
+  };
+  retry.before(guide);
   retry.hidden = false;
   retry.onclick = () => location.reload();
   retry.focus({ preventScroll: true });
