@@ -236,7 +236,7 @@ async function chooseComet(page) {
   await tap(page, ui.body);
   await step(page, 1);
   await page.waitForFunction(
-    () => document.querySelector("#body-name")?.textContent === "혜성",
+    () => document.querySelector("#body-name")?.textContent === "학습용 혜성",
     undefined,
     { timeout: 4000 },
   );
