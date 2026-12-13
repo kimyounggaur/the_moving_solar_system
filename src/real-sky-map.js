@@ -138,7 +138,7 @@ export function mapOverlay(map, model, onSelect) {
       }
       return target;
     }
-    const hit = closest(model.featured, 30) ?? (model.opacity > 0 ? closest(model.recent, 18) : null);
+    const hit = closest(model.planets, 11) ?? closest(model.featured, 30) ?? (model.opacity > 0 ? closest(model.recent, 18) : null);
     onSelect(hit);
   });
 

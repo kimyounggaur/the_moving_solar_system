@@ -276,5 +276,5 @@ export function createSkyView({scene, nodes, sunGlow, renderer, camera, controls
     sunGlow?.traverseVisible(count);
     return { calls, triangles, mode:'3D' };
   }
-  return { update, fit, center, project:overlay.project, orbitBounds:id => model.orbitBounds(id,transform), dispose, stats };
+  return { update, fit, center, position:point => transform(point,{}), project:overlay.project, orbitBounds:id => model.orbitBounds(id,transform), dispose, stats };
 }

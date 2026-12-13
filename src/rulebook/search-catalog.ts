@@ -93,6 +93,7 @@ const destinations = {
   mission3: ['missions', '미션 7~9 · 압력, 타이탄, 오로라'],
   mission4: ['missions', '미션 10~12 · 아로코스, 달, 화성'],
   mission5: ['missions','미션 13~17 · 소행성대'],
+  mission7: ['missions', '미션 23~25 · 오늘의 태양계'],
   mission6: ['missions','미션 18~22 · 목성계'],
   classroom: ['classroom', '과학 수업에서 활용하기'],
   disabled: ['classroom', '관측 버튼이 비활성화되어 있어요'],
@@ -214,6 +215,13 @@ const controls = [
     ['comet-wind','태양풍 방향 보기',['진행과 이온 꼬리 사이 각도','혜성 범례와 설명','관측 종료']],
   ]),
   ...group(D.realSky, [
+    ['sky-season-lesson','계절 별자리',['뱀주인자리','태양 뒤쪽 별자리','밤 방향','계절별 별자리']],
+    ['sky-earth-lesson','지구와 달의 실제 비율',['서울의 낮 길이','서울의 일출','서울의 일몰']],
+    ['sky-shadow-lesson','왜 매달 일식이 없을까',['달 그림자','삭 13회','일식과 월식','개기월식']],
+    ['sky-jovian-lesson','목성 위성의 오늘 배치',['오늘의 갈릴레이 위성','하루 뒤 위성']],
+    ['solar-events','사건 달력',['다음 사건','슈퍼문','충','근일점','서울에서 보임','사계절 절기']],
+    ['solar-light','햇빛 보내기',['빛 도착 시간','빛의 속도','실제 비율 자','평균 거리 기준']],
+    ['solar-model-clock','모형 시간',['지금으로','시간 여행','크기 키움','거리 줄임','실제 시각','한국 시각','1배로']],
     ['real-sky','오늘의 태양계',['실제 혜성','실제 날짜 모드','오늘의 혜성','오늘의 혜성 보기','실제 태양계','평면 지도','최근 혜성','실제 궤도','자료 기준일','real sky']],
     ['real-sky-date','관측 날짜 선택',['오늘 날짜','날짜 띠','날짜 바꾸기','하루 전','하루 후','한 달 전','한 달 후','1년 전','1년 후','30일 이동','재생 빠르기'],['Shift+←','Shift+→']],
   ]),
@@ -483,7 +491,7 @@ const controls = [
     ['resume-observe','관측 이어하기',['새 비교 시작','레이더 비교 이어하기','광학 경로 관측 이어하기','이 묶음의 북극 지도 보기','이 묶음의 타이탄 유역 보기','새 고정 관측에서 두 압력 기록 시작']],
   ]),
   ...group(D.missions, [
-    ['mission-tab','관측 미션',['미션','미션 풀기','22개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
+    ['mission-tab','관측 미션',['미션','미션 풀기','22개 미션','25개 미션','첫 관측 시작','관측 미션 탭','mission','challenge']],
     ['mission-pair','비교할 기록 두 개 선택',['선택 지우기','두 근거에 알맞은 해석','관측한 근거로 설명하기','두 기록 비교하기','기록 비교']],
     ['mission-submit','결론 저장',['저장한 결론','결론 저장 다시 시도','다시 비교','결론 작성 전','완료','미션 완료','conclusion']],
   ]),
@@ -659,7 +667,9 @@ const activities = observationBodies.flatMap(body => {
       ['activity-' + activity.id, activity.label, [body.name, ...(bodyAliases.get(body.id) ?? []), '추천 활동', '관측 수업']]));
 });
 
-const missionDestinations: Record<string, Destination> = {
+type RegisteredMission = typeof MISSION_COPY[number]['id'];
+const missionDestinations: Record<RegisteredMission, Destination> = {
+  'seasonal-constellations':D.mission7, 'eclipse-comparison':D.mission7, 'galilean-positions':D.mission7,
   'arrokoth-shape': D.mission4, rings: D.mission1, magnetosphere: D.mission1, io: D.mission1,
   ice: D.mission2, gravity: D.mission2, 'earth-inclination': D.mission2,
   'earth-pressure': D.mission3, 'titan-cycle': D.mission3, 'jupiter-io-footprint': D.mission3,
@@ -669,7 +679,10 @@ const missionDestinations: Record<string, Destination> = {
   'laplace-resonance':D.mission6,'light-travel-time':D.mission6,'jupiter-cloud-day':D.mission6,
   'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
-const missionAliases: Record<string, readonly string[]> = {
+const missionAliases: Record<RegisteredMission, readonly string[]> = {
+  'seasonal-constellations':['별자리 미션','세 달 뒤 별자리','미션 23'],
+  'eclipse-comparison':['일식 미션','두 삭 비교','미션 24'],
+  'galilean-positions':['갈릴레이 위성 미션','위성 위치 비교','미션 25'],
   'arrokoth-shape': ['아로코스 미션','두 사진 비교','미션 10'], rings: ['토성 고리 미션','미션 1'],
   magnetosphere: ['자기권 미션','미션 2'], io: ['이오 열점 미션','미션 3'],
   ice: ['얼음 위성 미션','분출 근거 미션','미션 4'], gravity: ['낙하 미션','중력 미션','미션 5'],

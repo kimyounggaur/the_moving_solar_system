@@ -207,7 +207,7 @@ export function createSkyView({root, onSelect}) {
   for (const type of ['pointerup','pointercancel','lostpointercapture']) listen(type,e => pointers.delete(e.pointerId));
 
   return {
-    update, fit, center, project:overlay.project,
+    update, fit, center, position:point => transform(point,{}), project:overlay.project,
     orbitBounds:id => model.orbitBounds(id,transform),
     stats:() => ({mode:'평면',calls:0,triangles:0}),
     dispose() { events.abort(); pointers.clear(); overlay.dispose(); canvas.remove(); },

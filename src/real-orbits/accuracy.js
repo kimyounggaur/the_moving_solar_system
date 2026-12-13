@@ -1,4 +1,5 @@
 import { nearestSet } from './ephemeris.js';
+import { isoDate } from './calendar.js';
 
 // Measured maximum separation from Horizons in the 31-comet sample, in AU.
 // This describes the approximation, not the uncertainty of a JPL prediction.
@@ -54,4 +55,32 @@ export function accuracy(body, jd) {
     (measured ? '위치 오차 ' : '표본 기준 오차 ') +
     (error < .0001 ? '0.0001 AU 미만' : '약 ' + Number(error.toPrecision(2)) + ' AU');
   return result(label, error, note);
+}
+
+// The stored Horizons VECTORS and the osculating ELEMENTS share the Sun,
+// ecliptic J2000 and the same JD TDB. Never offset these sample JDs by KST.
+export function planetaryDirectionSample(planets, stateAt) {
+  const byYear = new Map();
+  let count = 0, maximum = null;
+  for (const planet of planets) {
+    for (const [jd,x,y,z] of planet.reference ?? []) {
+      const a = stateAt(planet, jd);
+      const cross = Math.hypot(y*a.z-z*a.y, z*a.x-x*a.z, x*a.y-y*a.x);
+      const dot = x*a.x+y*a.y+z*a.z;
+      if (!Number.isFinite(cross) || !Number.isFinite(dot) || (!cross && !dot)) {
+        throw new RangeError('Invalid planetary direction for ' + planet.id);
+      }
+      const date = isoDate(jd);
+      const year = Number(date.slice(0,4));
+      const sample = {degrees:Math.atan2(cross,dot)*180/Math.PI, jd, date, id:planet.id};
+      const annual = byYear.get(year) ?? {year, count:0, maximum:null};
+      annual.count++;
+      if (!annual.maximum || annual.maximum.degrees < sample.degrees) annual.maximum = sample;
+      byYear.set(year,annual);
+      count++;
+      if (!maximum || maximum.degrees < sample.degrees) maximum = sample;
+    }
+  }
+  const years = [...byYear.values()].sort((a,b)=>a.year-b.year);
+  return {center:'Sun (10)', frame:'Ecliptic of J2000.0', timeScale:'TDB', count, maximum, years};
 }

@@ -1,7 +1,22 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
+import { execFileSync } from 'node:child_process';
+
+function buildMetadata() {
+  let sha = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (!sha) {
+    try { sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); }
+    catch { sha = 'dev'; }
+  }
+  const buildDate = new Date(process.env.SOURCE_DATE_EPOCH ? Number(process.env.SOURCE_DATE_EPOCH) * 1000 : Date.now());
+  const date = new Date(buildDate.getTime() + 9 * 3600000).toISOString().slice(0, 10).replaceAll('-', '.');
+  return { sha, date, id: sha + '-' + buildDate.getTime(), label: date + ' · ' + sha.slice(0, 7) };
+}
+const build = buildMetadata();
+
 const entryPaths = {
+  'virtual:astronomy-entry-url': './src/real-orbits/astronomy-runtime.js',
   'virtual:exploration-entry-url': './src/exploration/mount.tsx',
   'virtual:asteroid-belt-entry-url': './src/exploration/AsteroidBeltScreen.tsx',
   'virtual:jupiter-system-entry-url': './src/exploration/JupiterSystemScreen.tsx',
@@ -33,8 +48,14 @@ function explorationEntryUrl() {
 // base './' keeps dist/ portable (sub-path hosting and file:// inspection)
 export default defineConfig({
   base: './',
+  define: { __SOLAR_BUILD__: JSON.stringify(build) },
   esbuild: { jsx: 'automatic' },
-  plugins: [explorationEntryUrl()],
+  plugins: [explorationEntryUrl(), {
+    name: 'solar-build-identity',
+    generateBundle() {
+      this.emitFile({type:'asset', fileName:'version.json', source:JSON.stringify(build)});
+    },
+  }],
   build: {
     target: 'es2022',
     outDir: 'dist',

@@ -54,7 +54,7 @@
   position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 0; min-height: 44px;
   font: bold 30px/1.25 var(--mono, monospace); letter-spacing: -.045em; color: #fff; pointer-events: auto;
 }
-#real-sky .rs-calendar::after { content: ''; width: 7px; height: 7px; border: solid #9baebe; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -5px; }
+#real-sky .rs-calendar::after { pointer-events: none; content: ''; width: 7px; height: 7px; border: solid #9baebe; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -5px; }
 #real-sky #rs-date { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #real-sky #rs-date::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
 #real-sky #rs-stale { color: #ffda8b; max-width: 235px; }
@@ -95,7 +95,7 @@
 #real-sky #rs-card {
   bottom: var(--rs-footer, 130px); left: 50%; transform: translateX(-50%);
   width: min(600px, calc(100% - var(--left) - var(--right))); padding: 14px 18px 11px;
-  max-height: min(38dvh, calc(100% - var(--rs-header) - var(--rs-footer) - 100px));
+  max-height: min(38dvh, calc(100% - var(--rs-header) - var(--rs-footer) - 36px));
   overflow: auto; touch-action: pan-y; overscroll-behavior: contain;
 }
 #real-sky .rs-name { display: flex; gap: 8px; align-items: center; padding-right: 34px; }
@@ -258,4 +258,62 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #real-sky button { transition: none !important; }
+}
+
+/* The clock owns the simulation time. KST stays next to the selected day. */
+#real-sky .rs-instant, #real-sky .rs-statusbar {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+#real-sky #rs-status {color:#ffda93; font-weight:700}
+#real-sky .rs-instant label { white-space:nowrap; pointer-events:auto; }
+#real-sky #rs-time {
+  appearance:auto; width: 7.9em; min-height: 40px; padding:0 3px;
+  color:#f8fbff; background:#112435; border:1px solid #456078; border-radius:8px; font:inherit;
+}
+#real-sky .rs-statusbar {padding:5px 0 0; font-size:13px}
+#real-sky #rs-info {
+  padding-inline:5px; color:var(--ice); background:none; border-color:transparent;
+  text-decoration:underline dotted; text-underline-offset:4px; white-space:normal;
+}
+#real-sky #rs-notice {color:#ffda93; padding:4px 8px; max-width:70ch}
+@media(max-width:700px) {
+  #real-sky .rs-instant, #real-sky .rs-statusbar {font-size:12px; gap:3px}
+  #real-sky .rs-statusbar button {padding:4px 6px}
+  #real-sky .rs-instant label {font-size:11px}
+  #real-sky #rs-time {width:7em; min-height:34px; padding:0 1px}
+  #real-sky #rs-today {padding:4px 6px; min-width:max-content}
+  #real-sky .rs-steps button {flex:1; min-width:0}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #real-sky .rs-instant {grid-column:1 / -1}
+  #real-sky #rs-time {min-height:30px}
+  #real-sky .rs-statusbar {font-size:12px; padding:0}
+  #real-sky .rs-statusbar button {min-height:32px; padding:3px 5px}
+}
+#real-sky #rs-info b {display:none}
+#real-sky #rs-next, #real-sky #rs-event-title {
+  flex:1; min-width:0; overflow:hidden; display:block; text-overflow:ellipsis;
+  text-align:center; color:#ffda93; background:#262826; border-color:#64583d;
+}
+#real-sky .rs-event-table {display:grid; gap:10px}
+#real-sky .rs-event-table label {display:flex; gap:8px; min-height:44px; align-items:center; cursor:pointer}
+#real-sky .rs-event-table select {flex:1}
+#real-sky .rs-event-table input {width:20px;height:20px}
+#real-sky .rs-event-steps {display:flex; gap:8px}
+#real-sky .rs-event-steps button {flex:1}
+#real-sky #rs-event-nearby {display:grid; gap:8px}
+#real-sky #rs-event-nearby button {padding:12px; text-align:left; white-space:normal; line-height:1.6; justify-content:flex-start}
+#real-sky .rs-event-table small {color:var(--muted)}
+@media (max-width:700px) {
+  #real-sky #rs-info span {display:none}
+  #real-sky #rs-info b {display:block; font-size:11px}
+  #real-sky #rs-next, #real-sky #rs-event-title {
+    padding:3px; white-space:normal; overflow-wrap:anywhere; font-size:11px;
+    max-height:46px;
+  }
+}
+@media (max-width:360px) {
+  #real-sky .rs-statusbar button {padding-inline:2px; font-size:11px}
+  #real-sky #rs-info b {font-size:10px}
+  #real-sky .rs-instant {flex-wrap:wrap; gap:0}
 }

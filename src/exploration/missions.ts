@@ -1,3 +1,4 @@
+import { SOLAR_CONDITIONS } from './solarTimeEvidence';
 import { evidencePair } from '../kuiper-data.js';
 import { getFeature, SOURCES } from './catalog';
 import { JOURNAL_LABELS as T, MISSION_COPY } from './journal-texts';
@@ -81,6 +82,7 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   'mars-seasons': marsSeasonsEvidence,
   ...BELT_EVIDENCE,
   ...JOVIAN_EVIDENCE,
+  ...SOLAR_CONDITIONS,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {

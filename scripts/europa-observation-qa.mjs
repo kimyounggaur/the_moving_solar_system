@@ -298,7 +298,7 @@ async function lifecycle(){
 async function textures(){
  const possibleErrors=[];
  let fail=true;
- const {page,context}=await fresh({errors:possibleErrors,prepare:async page=>{
+ const {page,context}=await fresh({width:1440,height:900,errors:possibleErrors,prepare:async page=>{
   await page.route('**/assets/europa/2k_europa.webp',async route=>{
    if(fail)await route.fulfill({status:404,body:'fixture'});else await route.continue();
   });
@@ -327,7 +327,7 @@ async function textures(){
  }finally{await context.close();}
  const expected=[];let unavailable=true;
  const second=await fresh({errors:expected,prepare:async page=>{
-  await page.route(/\/assets\/(system\/tex\/europa|europa\/(2k|4k)_europa)\.webp$/,async route=>{
+  await page.route(/\/assets\/(system\/tex\/europa|tiers\/europa\.(512|256)\.[a-f0-9]{16}|europa\/(2k|4k)_europa)\.webp$/,async route=>{
    if(unavailable)await route.fulfill({status:404,body:'fixture'});else await route.continue();
   });
  }});

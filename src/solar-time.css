@@ -1,0 +1,81 @@
+#st-perf {
+  position: fixed; left: max(.6rem,env(safe-area-inset-left)); top: max(4.6rem,env(safe-area-inset-top));
+  z-index: 2147483600; max-width: calc(100vw - 2rem); max-height: 75dvh; overflow:auto;
+  padding:.5rem .7rem; border:1px solid #688797; border-radius:12px; background:#061421f2;
+  color:#dff8ff; font: 500 13px/1.55 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  pointer-events:none;
+}
+#st-perf output { white-space:pre-line }
+#st-perf button, #st-perf input {pointer-events:auto; font:inherit; min-height:44px; padding:4px 10px; color:#fff; background:#13334c; border:1px solid #4b7994; border-radius:8px}
+#st-perf input { display:block; width:100% }
+
+
+.solar-settings { margin-block:1rem; }
+.solar-settings-actions {display:flex; flex-wrap:wrap; gap:8px}
+.solar-settings-actions button,#solar-constellations,#solar-speed-reset { min-height:44px; min-width:44px; }
+.solar-settings-actions button {font:inherit; color:inherit; background:#1b2c3b; border:1px solid #6e8293; border-radius:9px; padding:6px 10px; cursor:pointer}
+#solar-version {font-variant-numeric:tabular-nums}
+
+.solar-update {
+  position:fixed; z-index:100000; left:50%; transform:translateX(-50%);
+  bottom:max(12px,env(safe-area-inset-bottom)); max-width:94vw; width:max-content;
+  display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; padding:.6rem .9rem;
+  background:#0c1e30; color:#f3f8ff; border-radius:14px; border:1px solid #54738e;
+}
+.solar-update button { color:#07192a; background:#bce8ff; border:0; border-radius:8px; padding:0 .75rem; min-height:44px; cursor:pointer }
+.solar-update button:last-child { color:inherit; background:transparent }
+
+#ui .topbar #solar-clock-info {
+  display:grid; gap:2px; align-content:center; min-height:44px; min-width:0; max-width:100%;
+  text-align:left; padding:1px 3px; background:transparent; color:#ecf6ff; border:0;
+  line-height:1.32; font:inherit; cursor:pointer; pointer-events:auto; border-radius:6px;
+}
+#solar-clock-info:hover { outline:1px solid #68819c }
+#solar-clock-info:focus-visible {outline:2px solid #90d6ff}
+#solar-clock-info .solar-mode-row {display:flex; gap:8px; min-width:0; align-items:center}
+#solar-speed-state {color:#a8deff; font-weight:600; font-size:14px; white-space:nowrap}
+#solar-clock-info .solar-model-line {display:block; white-space:nowrap; font-size:13px; color:#bbc8d6; font-weight:400}
+@media(max-width:760px) {
+  #solar-clock-info .solar-model-line span {display:none}
+  #solar-clock-info .solar-model-line {font-size:12px}
+  #solar-speed-state {font-size:13px}
+  #solar-clock-info .solar-mode-row {gap:4px}
+}
+@media(max-width:365px) {
+  #solar-clock-info .solar-model-line {font-size:11px;letter-spacing:-.5px}
+  #solar-clock-info .solar-mode-row {font-size:12px}
+  #ui .topbar #solar-clock-info {padding:0}
+}
+
+/* The approach and ascent controls must stay independently tappable on a phone. */
+@media (orientation:landscape) and (max-height:415px) {
+  body.piloting #ui #native-rail #exploration-open {
+    position:absolute; inset:0 calc(100% + 6px) auto auto; width:125px; min-height:44px;
+  }
+  body.piloting #ui #native-rail:has(#ship-view-toggle[aria-expanded="true"]) #exploration-open {
+    visibility:hidden;
+  }
+  body.piloting #ui #native-rail #exploration-shortcut {top:50px}
+}
+@media (orientation:landscape) and (max-height:365px) {
+  body.piloting #ui #native-rail #habitable-zone-toggle {
+    position:absolute; inset:50px calc(100% + 6px) auto auto; width:125px; min-height:44px;
+  }
+  body.piloting #ui #native-rail:has(#ship-view-toggle[aria-expanded="true"]) #habitable-zone-toggle {
+    visibility:hidden;
+  }
+  body.piloting #ui #native-rail #exploration-shortcut {top:100px}
+}
+
+@media (max-width:359px) {
+  #ui #solar-clock-info .solar-mode-row { min-width:0; gap:2px; }
+  #ui #solar-speed-state {font-size:12px}
+  #ui #solar-clock-info .solar-model-line {font-size:0}
+  #ui #solar-clock-info .solar-model-line::before {content:'거리↓ 크기↑';font-size:12px}
+}
+@media (max-width:365px) and (max-height:640px) and (orientation:portrait) {
+  body.piloting #ui:has(#ship-views:not([hidden])) .caption:has(.st-body-scale:not([hidden])) {
+    max-height:calc(100dvh - var(--native-top) - 192px - env(safe-area-inset-bottom));
+  }
+  #ui #native-rail:has(#ship-views) {gap:4px}
+}

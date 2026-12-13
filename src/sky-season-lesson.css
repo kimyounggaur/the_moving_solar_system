@@ -1,0 +1,36 @@
+#real-sky .season-lab {
+  position:absolute;z-index:3;overflow:auto;overscroll-behavior:contain;
+  right:var(--right,12px);top:var(--rs-header,94px);
+  max-height:calc(100% - var(--rs-header,94px) - var(--rs-footer,130px));
+  width:min(410px,calc(100% - var(--left,10px) - var(--right,10px)));
+  padding:0 15px 15px; border:1px solid #43637c;
+  background:rgba(9,23,36,.98);border-radius:16px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;line-height:1.5;
+  color:#e1effe;font-size:15px;touch-action:pan-y;
+}
+#real-sky .season-lab header {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:1;padding:10px 0;border-bottom:1px solid #34546a;background:#091724;
+}
+#real-sky .season-lab h2 {font-size:18px;margin:0}
+#real-sky .season-lab p {margin:0}
+#real-sky .season-lab a {display:flex;align-items:center;color:#8bddff;min-height:44px;}
+#real-sky .season-lab button {
+  appearance:none;min-width:44px;min-height:44px;padding:6px 10px;
+  color:#f0f9ff;font:inherit;font-weight:650;background:#1a344a;border:1px solid #466984;
+  border-radius:10px;cursor:pointer;white-space:normal;
+}
+#real-sky .season-lab button[aria-pressed="true"],#real-sky .season-lab [data-capture] {
+  color:#062535;background:#9be5fb;border-color:#adf0ff;
+}
+#real-sky .season-lab button:disabled { opacity:.58;cursor:default; }
+#real-sky .season-actions,#real-sky .season-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#real-sky .season-pair > div { padding:8px 7px;border-top:2px solid #ffd88a;background:#122839;color:#ffe1a0;font-size:13px; }
+#real-sky .season-pair > div+div {color:#a1e1ff;border-color:#91d8ff;border-top-style:dashed}
+#real-sky .season-pair strong { display:block;font-size:17px; }
+#real-sky .season-lab .season-svg { width:100%;height:auto;max-height:210px;display:block;background:#061522;border-radius:10px; }
+#real-sky .season-lab input[type="range"] {display:block;width:100%;height:44px;accent-color:#aeedff}
+#real-sky .season-note,#real-sky .season-lab [data-about] {color:#bed0df;font-size:14px}
+@media (max-width:640px),(max-height:580px) {
+  #real-sky .season-lab {left:var(--left);top:var(--top);max-height:calc(100% - var(--top) - var(--bottom));margin-inline:auto}
+}

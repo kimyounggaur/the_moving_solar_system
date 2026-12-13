@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>움직이는 태양계 · 수업 한 장 안내</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto;padding:clamp(14px,4vw,42px);max-width:1120px;color:#162938;font:18px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header {border-top:5px solid #165780;padding-block:12px}
+h1 {margin:.15em 0;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.25;letter-spacing:-.045em}
+p {margin:8px 0}
+header a, strong {color:#12587a}
+table {width:100%;border-collapse:collapse;text-align:left}
+thead {background:#17354b;color:#fff}
+th,td {padding:12px;vertical-align:top;border-bottom:1px solid #b4c4cf}
+tbody th {width:25%}
+td:nth-child(2) {width:27%}
+td:nth-child(3) {width:10%;white-space:nowrap}
+a {color:#15597f;text-underline-offset:.22em;font-weight:650}
+td div {display:flex;align-items:center;gap:6px;justify-content:space-between}
+td a {padding:9px 0}
+button {font:inherit;color:#17354b;background:#eef6fb;border:1px solid #7f9db2;border-radius:6px;cursor:pointer;min-width:50px;min-height:44px;flex-shrink:0}
+:focus-visible {outline:3px solid #b64809;outline-offset:2px}
+footer {padding-top:10px}
+#copy-status {color:#11583e}
+#manual-copy {width:100%;padding:8px;font:inherit}
+@media screen and (max-width:760px) {
+  table,tbody,tr,th,td {display:block;width:100%!important}
+  thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  tr {padding:14px 0;border-top:1px solid #748c9c}
+  th,td {border:0;padding:3px 0}
+  td:nth-child(3)::before {content:'예상 시간 · '}
+}
+@page {size:A4 portrait;margin:12mm}
+@media print {
+  body {font:11pt/1.46 sans-serif;padding:0}
+  h1 {font-size:20pt}
+  thead {color:#152c40;background:none}
+  th,td {padding:6pt}
+  td a {padding:1pt 0}
+  tr {break-inside:avoid}
+  button,#manual-copy,#copy-status {display:none}
+  a {color:#112b45}
+}
+</style>
+</head>
+<body>
+<header>
+<a href="./">움직이는 태양계</a> · 교사용
+<h1>같은 시각, 같은 하늘을 열어 보세요</h1>
+<p>활동을 눌러 먼저 확인하고 ‘복사’로 수업 주소를 나눠 주세요. 시각은 한국 시각입니다. 학생이 관측을 두 번 기록한 뒤 설명하도록 해 보세요.</p>
+<p id="copy-status" role="status"></p>
+<input id="manual-copy" aria-label="수업 주소 직접 복사" hidden readonly>
+</header>
+<table>
+<thead><tr><th scope="col">대상과 주제</th><th scope="col">활동 열기</th><th scope="col">예상</th><th scope="col">함께 풀 질문</th></tr></thead>
+<tbody>
+<tr><th scope="row">초등 · 지구의 운동과 계절</th><td><a href="./?date=2026-12-22T12:00&amp;view=earth-moon">서울의 동지</a><a href="./?date=2027-06-21T12:00&amp;view=earth-moon">서울의 하지</a></td><td>5분</td><td>같은 서울에서 어느 날의 낮이 얼마나 더 길까요?</td></tr>
+<tr><th scope="row">중등 [9과07-03]<br>계절 별자리</th><td><a href="./?date=2026-12-10T12:00&amp;view=seasonal-constellations">두 방향 관측</a></td><td>8분</td><td>세 달 뒤 지구에서 태양 반대편을 보면 별자리가 왜 달라질까요?</td></tr>
+<tr><th scope="row">중등 [9과07-04]<br>달의 위상과 일식</th><td><a href="./?lesson=moon-phases">달의 모양</a><a href="./?date=2027-01-08T05:25&amp;view=eclipse">2027년 삭 비교</a></td><td>10분</td><td>1월과 2월의 삭을 비교해 보세요. 달이 태양 쪽에 있어도 그림자가 왜 지구를 비켜 갈까요?</td></tr>
+<tr><th scope="row">중등 [9과07-04]<br>개기월식</th><td><a href="./?date=2029-01-01T01:51&amp;view=earth-moon">새해 첫 월식</a></td><td>5분</td><td>서울에서 달이 떠 있는 시간과 월식이 가장 깊은 순간은 어떻게 겹칠까요?</td></tr>
+<tr><th scope="row">확장 · 거리와 빛</th><td><a href="./?date=2026-12-10T17:48&amp;view=light">햇빛 보내기</a></td><td>4분</td><td>외행성으로 갈수록 빛의 고리가 느려 보이는데 거리 자의 점은 왜 일정하게 움직일까요?</td></tr>
+<tr><th scope="row">확장 · 목성의 위성</th><td><a href="./?date=2027-01-01T12:00&amp;view=jupiter-moons">네 위성의 배치</a></td><td>4분</td><td>하루 뒤에도 목성 양옆에 보이는 위성의 순서가 같을까요?</td></tr>
+<tr><th scope="row">자유 탐구 · 화성</th><td><a href="./?go=mars">화성 가까이</a></td><td>5분</td><td>화성의 표면 모형과 실제 관측 자료는 어떻게 다른가요?</td></tr>
+</tbody></table>
+<footer>
+<p><strong>확인할 점</strong> 일반 비행은 수업용 모형 시간입니다. 오늘의 태양계는 선택한 순간의 위치를 계산하며, 화면에서 거리와 크기를 조절합니다. ‘지금으로’를 누르면 현재 시각으로 돌아옵니다.</p>
+<p>화면이 느리면 평면 보기나 빠른 화질을 선택하세요. 기록은 기기에 저장됩니다. 비공개 모드에서는 탭을 닫기 전에 결과를 확인하세요.</p>
+</footer>
+<script>
+const statusLine = document.getElementById('copy-status');
+const input = document.getElementById('manual-copy');
+for (const link of document.querySelectorAll('td a')) {
+  const row = document.createElement('div');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '복사';
+  button.setAttribute('aria-label', link.textContent + ' 주소 복사');
+  link.before(row);
+  row.append(link, button);
+  button.onclick = async () => {
+    input.hidden = true;
+    try {
+      await navigator.clipboard.writeText(link.href);
+      statusLine.textContent = link.textContent + ' 주소를 복사했어요.';
+      button.textContent = '완료';
+      setTimeout(() => button.textContent = '복사', 1800);
+    } catch {
+      input.hidden = false;
+      input.value = link.href;
+      input.focus();
+      input.select();
+      statusLine.textContent = '선택된 주소를 직접 복사해 주세요.';
+    }
+  };
+}
+</script>
+</body>
+</html>

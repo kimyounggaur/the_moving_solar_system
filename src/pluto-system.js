@@ -1,3 +1,4 @@
+import { PLUTO_U } from './orbit-scale-data.js';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
 const TWO_PI = Math.PI * 2;
@@ -11,7 +12,7 @@ export const PLUTO_CONFIG = Object.freeze({
   separation: 0.38,
   massRatio: 0.1218,
   charonMassFraction: 0.1218 / 1.1218,
-  semiMajorAxis: 24,
+  semiMajorAxis: PLUTO_U,
   eccentricity: 0.2444,
   inclinationDeg: 17.16,
   argumentOfPeriapsisDeg: 90,

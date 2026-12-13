@@ -123,7 +123,7 @@ cases.A01 = async () => {
 cases.A02 = async () => {
   const evidence=[];
   for(const duration of [800,5000]){
-    const gate=releaseGate();const p=await tab({route:holdAsset('**/assets/system/tex/sun.webp',gate)});
+    const gate=releaseGate();const p=await tab({route:holdAsset('**/assets/tiers/sun.512.*.webp',gate)});
     await wait(p,()=>typeof window.__intro?.state==='function');
     await p.waitForTimeout(duration);
     assert.equal((await state(p)).ready,false);assert.equal(await p.locator(pilot).isEnabled(),false);
@@ -136,7 +136,7 @@ cases.A02 = async () => {
   const gate=releaseGate();
   const broken=await tab({route:async p=>{
     await p.route('**/assets/system/tex/moon.webp',route=>route.abort());
-    await holdAsset('**/assets/system/tex/sun.webp',gate)(p);
+    await holdAsset('**/assets/tiers/sun.512.*.webp',gate)(p);
   }});
   await wait(broken,()=>window.__intro?.state?.().decorationFailed===true);
   assert.equal((await state(broken)).ready,false);assert.equal(await broken.locator(pilot).isEnabled(),false);
@@ -571,7 +571,7 @@ cases.A18 = async () => {
   await wait(p,n=>window.__intro.state().drawCount>n,hidden.drawCount);
   const resumed=await state(p);
   const assets=await p.evaluate(()=>performance.getEntriesByType('resource')
-    .filter(x=>/\/assets\/(?:system\/tex\/|intro\/)/.test(x.name))
+    .filter(x=>/\/assets\/(?:system\/tex\/|tiers\/|intro\/)/.test(x.name))
     .map(x=>({file:new URL(x.name).pathname,transfer:x.transferSize,body:x.encodedBodySize})));
   assert.equal(assets.filter(x=>x.file.endsWith('/moon.webp')).length,1);
   assert.ok(assets.filter(x=>x.file.includes('/intro/')).every(x=>/poster-[lp]\.jpg$/.test(x.file)),'Unexpected new decoration assets: '+JSON.stringify(assets));
@@ -675,7 +675,7 @@ cases.B03 = async () => {
       await p.addStyleTag({content:'#intro .intro-scroll,#intro-sound,#intro-labels{visibility:hidden!important}'});
       await p.waitForTimeout(250);
       images.push(await shot(p,`B03-${width}x${height}-${name}`));
-      assets.push(await p.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(x=>/\/assets\/(system\/tex|intro)\//.test(x)).sort()));
+      assets.push(await p.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(x=>/\/assets\/(system\/tex|tiers|intro)\//.test(x)).sort()));
       await p.context().close();
     }
     // The older and newer star fields differ by design; compare the entire
@@ -695,10 +695,15 @@ cases.B03 = async () => {
     // The design measured 1.4–5.7 in its prototype; use a small tolerance
     // for the exact integrated textures and short-screen contrast shade.
     assert.ok(metric<=10,'First scene departed from the previous lunar shot: '+JSON.stringify({width,height,meanAbsoluteChannelDelta:metric}));
-    const oldTextures=assets[0].filter(x=>x.includes('/system/tex/')), newTextures=assets[1].filter(x=>x.includes('/system/tex/'));
-    assert.deepEqual(newTextures,oldTextures,'Initial shared solar textures changed');
+    // Derivatives retain the same picture IDs as the original scene.
+    // A background original may also arrive after the scene is usable.
+    const ids = list => [...new Set(list.filter(x => !x.includes('/intro/'))
+      .map(x => x.split('/').at(-1).split('.')[0]))].sort();
+    const oldTextures = ids(assets[0]), newTextures = ids(assets[1]);
+    assert.deepEqual(newTextures,oldTextures,'Initial shared solar texture IDs changed');
     const extra=assets[1].filter(x=>!assets[0].includes(x));
-    assert.ok(extra.every(x=>/\/intro\/poster-[lp]\.jpg$/.test(x)),'Unexpected new artwork requests: '+JSON.stringify(extra));
+    assert.ok(extra.every(x=>/\/intro\/poster-[lp]\.jpg$|\/tiers\/\w+\.(512|1024)\.[a-f0-9]{16}\.webp$/.test(x)),
+      'Unexpected new artwork requests: '+JSON.stringify(extra));
     results.push({width,height,meanAbsoluteChannelDelta:metric,reusedTextureRequests:newTextures.length,newArtworkRequests:extra});
   }
   return results;

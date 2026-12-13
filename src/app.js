@@ -1,17 +1,32 @@
+import {createQualityGovernor, qualityProfile, createPacer, qaScale} from './quality-governor.js';
 import { loadRulebook } from './exploration/load-rulebook.ts';
 import explorationModuleUrl from 'virtual:exploration-entry-url';
 // SOLAR SYSTEM · UI 薄适配层（场景/算法全部复用现有实现）
 import * as THREE from 'three';
+import { createStellarSky } from './sky-stars.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BODIES, MOONS_MINOR, TILTS, SPIN_T, ORBIT_T, K, PLUTO_BODIES, SHORTCUT_ORDER } from './data.js';
 import { MOON_NEAR_SIDE_YAW } from './earth-moon.js';
-import { initTextureStore, get, loadSelected, releaseEuropaDetail } from './textures.js';
+import { initTextureStore, get, loadSelected, releaseEuropaDetail, prune, urlFor, textureStats, getBaseTexture, isBaseOriginal } from './textures.js';
+import { isHandheld, maxDpr, defaultSurfaceQuality, resolveQuality, planSurface, rgbaBytes, surfaceBudget } from './texture-policy.js';
 import { earthNight, makeAtmosphere, makeClouds, makeSaturnRing } from './materials.js';
 import { startIntro } from './intro.js';
 import { createIntroMotion, projectIntroMoon } from './intro-motion.js';
+import { createUploadQueue, createTextureBlends } from './texture-upgrades.js';
+import { baseTier } from './texture-tiers.js';
 import { warmCockpitAssets } from './intro-prewarm.js';
+import { watchUpdates } from './update-notice.js';
+import { displaySettings } from './display-settings.js';
+import { isPerfEnabled, togglePerformance, noteUpdate } from './perf-overlay.js';
+import './solar-time.css';
 import { initExtras } from './ui-extras.js';
 import { createShipView } from './ship-view.js';
+import { createFlightLight } from './flight-light.js';
+import { installShowcase, isShowcaseActive } from './showcase-mode.js';
+import './classroom.css';
+import './classroom-notes.js';
+import { parseClassroomLink } from './classroom-links.js';
+import { createCoach } from './coach-mark.js';
 import { createShipUI } from './ship-ui.js';
 import { createFlight, FLIGHT_SPEED_PROFILES } from './flight.js';
 import { createFlightBodies, minorMoonConfig, orbitAngularSpeed } from './flight-bodies.js';
@@ -106,7 +121,18 @@ const VIEW_NAMES = {
 };
 const QUERY = new URLSearchParams(location.search);
 const captureMode = QUERY.has('capture') || QUERY.has('t');
+const display = displaySettings();
 const audio = createSceneAudio({ captureMode });
+// The existing audio key remains authoritative for explicit mute and volume.
+if (!captureMode) {
+  try {
+    if (localStorage.getItem('movingSolarSystem.audio.v1') === null && display.value.volume !== 30)
+      audio.setVolume(display.value.volume);
+  } catch { /* private browsing */ }
+  audio.subscribe(({volume}) => {
+    if (display.value.volume !== volume) display.save({volume});
+  });
+}
 const audioUI = createAudioUI({ audio });
 const audioEvents = createAudioEvents();
 let audioReady = false;
@@ -140,7 +166,40 @@ function switchCue(changed = true) {
 const isMobile = matchMedia('(max-width: 720px)').matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: captureMode, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
+let appliedLevel = 0, activeProfile = qualityProfile(0), renderDprScale = 1, targetFps = 60;
+// Shipping the local review build cannot silently enable uncalibrated thresholds.
+const localQA = import.meta.env.DEV || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const limitsVerified = localQA || import.meta.env.VITE_SOLAR_ADAPTIVE_VERIFIED === '1';
+const compareOnly = !limitsVerified || (QUERY.get('perf') === '1' && QUERY.get('observe') === '1');
+const stressQA = !captureMode && localQA && QUERY.get('perf') === '1' && QUERY.get('load') === '3';
+const governor = createQualityGovernor({mode: captureMode ? 'sharp' : display.value.qualityMode,
+  observe: compareOnly, onChange:applyProfile});
+function applyProfile(level) {
+  appliedLevel = level;
+  activeProfile = qualityProfile(level);
+  renderDprScale = activeProfile.dpr;
+  setSurfaceCap(activeProfile.maxTexture);
+  resizeSurface();
+  updateJovianBandQuality();
+  stellarSky.setLevel(level);
+  for (const mesh of [asteroidBeltFlight.belt, asteroidBeltFlight.trojans]) {
+    const geometry = mesh.geometry;
+    geometry.setDrawRange(0, Math.floor(geometry.attributes.position.count * activeProfile.particleRatio));
+  }
+  syncProfileLabel();
+  invalidateScene();
+}
+function syncProfileLabel() {
+  const text = document.getElementById('solar-quality-state');
+  if (text) text.textContent = '적용 ' + appliedLevel + '단계 · ' +
+    (compareOnly && governor.mode === 'auto' ? '자동 조정은 측정만 해요.' : appliedLevel >= 3 ? '표면 그림은 최대 2K예요.' : '화면과 기기에 맞춰 해상도를 제한해요.');
+}
+function resolveRenderDpr() {
+  const base = Math.min(devicePixelRatio, maxDpr());
+  const scale = stressQA ? qaScale(innerWidth,innerHeight,base,renderer.capabilities.maxTextureSize,navigator.deviceMemory) : 1;
+  return base * scale * renderDprScale;
+}
+renderer.setPixelRatio(resolveRenderDpr());
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -171,6 +230,9 @@ function invalidateScene() { sceneNeedsRender = true; }
 controls.addEventListener('change', invalidateScene);
 
 initTextureStore(renderer);
+const uploadTexture = createUploadQueue(renderer);
+const surfaceBlends = createTextureBlends(invalidateScene);
+const baseTexture = id => captureMode ? get(id,'standard',{ srgb:id !== 'earth_clouds' }) : getBaseTexture(id);
 
 /* ================= 加载状态 ================= */
 const statusEl = document.getElementById('load-status');
@@ -185,7 +247,7 @@ const introTextureKeys = new Set(['sun', 'moon', 'earth_day', 'earth_night', 'ea
   'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn_ring', 'uranus', 'neptune']);
 const introTextures = {};
 function getSharedIntroTexture(id, quality = 'standard', options) {
-  const promise = get(id, quality, options);
+  const promise = quality === 'standard' ? baseTexture(id) : get(id, quality, options);
   if (!captureMode && quality === 'standard' && introTextureKeys.has(id)) introTextures[id] = promise;
   return promise;
 }
@@ -214,7 +276,7 @@ function track(start, label) {
     pendingAssets--;
     if (pendingAssets <= 0) {
       clearStatus();
-      if (!booted) { booted = true; readyResolver(); }
+      if (!booted) { performance.mark('solar-images-ready'); booted = true; readyResolver(); }
     }
   });
   return p;
@@ -234,6 +296,11 @@ let backgroundStars;
   backgroundStars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbfccdd, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.7 }));
   scene.add(backgroundStars);
 }
+const stellarSky = createStellarSky(backgroundStars, invalidateScene, () => ({
+  blocked: realSkyReturn ? [] : getWindBlockedRects(),
+  labels: realSkyReturn ? [] : labelEls,
+  sun: sunMesh,
+}));
 
 /* ================= 灯光 ================= */
 const sunLight = new THREE.PointLight(0xfff2e0, 500, 0, 2);
@@ -369,7 +436,7 @@ function updateWindVisuals(view, deltaTime = 0) {
       windVisuals.update(view, { ...windState, fade: magnetosphereState.active || enceladusObservation?.active || cometObservation?.active || europaObservation?.active ? 0 : windState.fade,
         flightView: isFlightView(), viewMode: shipView?.mode ?? 4,
         mobile: windPointerQuery.matches || innerWidth <= 720,
-        quality, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
+        quality, particleRatio: activeProfile.particleRatio, width: renderer.domElement.clientWidth, height: renderer.domElement.clientHeight,
         pixelRatio: renderer.getPixelRatio(),
         sunPosition: windSunPosition, deltaTime, blockedRects: getWindBlockedRects() });
     } catch (error) {
@@ -608,7 +675,11 @@ let realSkyObservation = null;
 let realSkyReturn = null;
 const realSkyHiddenObjects = new Map();
 
-async function enterRealSkyObservation() {
+document.addEventListener('solar-time:open', event => {
+  if (realSkyReturn?.ready) realSkyObservation.openAt(event.detail);
+  else void enterRealSkyObservation(event.detail);
+});
+async function enterRealSkyObservation(destination) {
   if (realSkyReturn || explorationActive || nativeRulebookActive || kuiperPauses.size || contextLost) return;
   if (cometObservation?.active) endCometObservation();
   if (europaObservation?.active) endEuropaObservation();
@@ -628,6 +699,7 @@ async function enterRealSkyObservation() {
   };
   windState.overviewActive = false;
   changeView(4, true, false, true);
+  flightLight?.close();
   realSkyReturn = saved;
   hideHabitable();
   focused = camAnim = null;
@@ -674,6 +746,7 @@ async function enterRealSkyObservation() {
     await realSkyObservation.enter();
     if (realSkyReturn !== saved) return;
     window.__realSky = realSkyObservation.debug;
+    if (destination) realSkyObservation.openAt(destination);
     saved.ready = true;
     clearStatus();
     updateRealSkyObservation(0);
@@ -1587,7 +1660,7 @@ for (const mc of MOONS_MINOR) {
     : new THREE.MeshStandardMaterial({ color: 0xb5763a, roughness: 0.55, metalness: 0 });
   const mappedIce = ['enceladus', 'europa'].includes(mc.id);
   if (mappedIce) mat.color.setHex(0xdce7ed);
-  else if (mc.tex) track(() => get(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
+  else if (mc.tex) track(() => baseTexture(mc.tex).then((t) => { mat.map = t; mat.needsUpdate = true; }), mc.cn);
   const phobosModel = mc.id === 'phobos' ? createPhobosModel(mc.R * K, { onChange: invalidateScene }) : null;
   const deimosModel = mc.id === 'deimos' ? createDeimosModel(mc.R * K, { onChange: invalidateScene }) : null;
   const mo = phobosModel?.mesh ?? deimosModel?.mesh ?? new THREE.Mesh(new THREE.SphereGeometry(mc.R * K,
@@ -1603,7 +1676,7 @@ for (const mc of MOONS_MINOR) {
 
 europaSurface = createEuropaSurface({
   material: nodes.europa.body.material,
-  load: tier => get('europa', tier), release: releaseEuropaDetail,
+  load: tier => tier === 'standard' ? baseTexture('europa') : get('europa', tier), release: releaseEuropaDetail,
   onChange(state) {
     invalidateScene();
     if (europaObservation?.active) setEuropaFill();
@@ -1625,11 +1698,11 @@ function requestEuropaQuality(retry = false) {
   if (!europaSurface) return;
   const selected = currentId === 'europa' && !windState.overviewActive;
   if (europaObservation?.active) syncEuropaBackdrop();
-  const caps = { mobile: innerWidth <= 720 || windPointerQuery.matches,
-    maxTextureSize: renderer.capabilities.maxTextureSize };
-  return europaSurface.request(selected ? quality : 'standard', caps, { retry });
+  const caps = { mobile: isHandheld(), maxTextureSize: maxSurfacePixels() };
+  return europaSurface.request(selected ? selectedQuality() : 'standard', caps, { retry });
 }
 
+let iceRequest = 0;
 const enceladusTexture = { standard: null, detail: null, pending: false, error: null };
 function applyEnceladusMap(map) {
   const material = nodes.enceladus.body.material;
@@ -1646,23 +1719,28 @@ function syncEnceladusMapStatus() {
 }
 async function loadEnceladusMaps({ retry = false } = {}) {
   if (retry) enceladusTexture.error = null;
-  if (enceladusTexture.pending || enceladusTexture.error) return;
+  if (enceladusTexture.error) return;
+  const token = ++iceRequest;
   enceladusTexture.pending = true;
   syncEnceladusMapStatus();
   try {
-    if (!enceladusTexture.standard) enceladusTexture.standard = await get('enceladus', 'standard');
-    if (!nodes.enceladus.body.material.map || currentId !== 'enceladus' || quality === 'standard') {
-      applyEnceladusMap(enceladusTexture.standard);
-    }
-    if (currentId === 'enceladus' && quality !== 'standard') {
-      enceladusTexture.detail ??= await get('enceladus', 'high');
-      if (currentId === 'enceladus' && quality !== 'standard') applyEnceladusMap(enceladusTexture.detail);
+    enceladusTexture.standard ??= await baseTexture('enceladus');
+    if (token !== iceRequest) return;
+    applyEnceladusMap(enceladusTexture.standard);
+    if (currentId === 'enceladus' && selectedQuality() !== 'standard') {
+      surfaceKeep.add(urlFor('enceladus','high'));
+      const detail = await get('enceladus', 'high');
+      if (token !== iceRequest || currentId !== 'enceladus') return;
+      enceladusTexture.detail = detail;
+      applyEnceladusMap(detail);
     }
   } catch {
-    enceladusTexture.error = enceladusTexture.standard ? 'detail' : 'standard';
+    if (token === iceRequest) enceladusTexture.error = enceladusTexture.standard ? 'detail' : 'standard';
   } finally {
-    enceladusTexture.pending = false;
-    syncEnceladusMapStatus();
+    if (token === iceRequest) {
+      enceladusTexture.pending = false;
+      syncEnceladusMapStatus();
+    }
   }
 }
 
@@ -1733,13 +1811,15 @@ const plutoRetryAt = new Map();
 function loadPlutoTexture(cfg, requestedQuality = 'standard', retry = false) {
   const tier = requestedQuality === 'standard' ? 'standard' : 'high';
   const key = cfg.id + '-' + tier;
+  const generation = surfaceRequest;
+  if (tier === 'high') surfaceKeep.add(urlFor(cfg.id, tier));
   if (!retry && performance.now() < (plutoRetryAt.get(key) ?? 0)) return;
   const cached = plutoLoads.get(key);
   if (cached === 'pending') return;
   const apply = texture => {
     if (currentId !== cfg.id && nodes[cfg.id].body.material.map) return;
-    if (tier === 'high' && (currentId !== cfg.id || quality === 'standard')) return;
-    if (tier === 'standard' && currentId === cfg.id && quality !== 'standard' && nodes[cfg.id].body.material.userData.plutoHigh) return;
+    if (tier === 'high' && (currentId !== cfg.id || generation !== surfaceRequest)) return;
+    if (tier === 'standard' && currentId === cfg.id && nodes[cfg.id].body.material.userData.plutoHigh) return;
     const material = nodes[cfg.id].body.material;
     if (material.map === texture) return;
     texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -1754,9 +1834,11 @@ function loadPlutoTexture(cfg, requestedQuality = 'standard', retry = false) {
   if (cached?.isTexture) { apply(cached); return; }
   plutoLoads.set(key, 'pending');
   get(cfg.id, tier).then(texture => {
+    if (tier === 'high' && generation !== surfaceRequest) return;
     plutoLoads.set(key, texture);
     apply(texture);
   }).catch(() => {
+    if (tier === 'high' && generation !== surfaceRequest) return;
     plutoLoads.delete(key);
     plutoRetryAt.set(key, performance.now() + 5000);
     if (currentId === cfg.id) showStatus('표면 그림을 불러오지 못했습니다. 천체를 다시 선택하면 재시도합니다.');
@@ -1773,43 +1855,220 @@ function updatePlutoVisuals(view) {
 }
 
 /* ================= 纹理质量 ================= */
-let quality = 'high';
+let requestedQuality = display.value.quality;
+let quality = resolveQuality(requestedQuality, isHandheld(), renderer.capabilities.maxTextureSize);
+let maxSurfaceSize = Infinity;
+let surfaceKeep = new Set();
+let surfaceOwner = null;
+let surfaceRestore = null;
+function maxSurfacePixels() { return Math.min(maxSurfaceSize, renderer.capabilities.maxTextureSize); }
+function selectedQuality() { return resolveQuality(requestedQuality, isHandheld(), maxSurfacePixels(), true); }
+solarActivity.setOptions({ quality });
 function updateJovianBandQuality() {
-  jupiterSystemFlight.setBandFlow(quality !== 'standard' && !windMotionQuery.matches);
+  jupiterSystemFlight.setBandFlow(activeProfile.decorative && quality !== 'standard' && !windMotionQuery.matches);
 }
 updateJovianBandQuality();
 windMotionQuery.addEventListener('change', updateJovianBandQuality);
 let surfaceRequest = 0;
+function syncQualityControl() {
+  const control = document.getElementById('qSel');
+  if (!control) return;
+  control.value = quality;
+  control.querySelector('[value=ultra]').disabled = isHandheld() || maxSurfacePixels() < 8192;
+  control.querySelector('[value=high]').disabled = maxSurfacePixels() < 4096;
+  const hint = document.getElementById('texture-quality-hint');
+  if (hint) hint.textContent = isHandheld()
+    ? '휴대 기기는 8K를 쓰지 않아요. 가까이 보는 천체 한 곳만 메모리 범위에서 선명하게 보여 줘요.'
+    : maxSurfacePixels() < 8192 ? '그래픽 장치와 화면 성능에 맞춰 해상도를 제한했어요.'
+    : '원본과 메모리가 충분할 때만 최고 화질을 적용해요. 지구의 낮 지도를 먼저 올려요.';
+}
 function setSurfaceQuality(value) {
-  quality = value;
+  requestedQuality = value;
+  quality = resolveQuality(value, isHandheld(), maxSurfacePixels());
   updateJovianBandQuality();
   solarActivity.setOptions({ quality });
-  const control = document.getElementById('qSel');
-  if (control) control.value = quality;
+  syncQualityControl();
   invalidateScene();
-  if (currentId) applyQualityToBody(flightBodies.byId.get(currentId).cfg);
+  if (currentId && (!isHandheld() || surfaceOwner || value !== 'auto')) applyQualityToBody(flightBodies.byId.get(currentId).cfg);
 }
-function applyQualityToBody(cfg) {
-  const request = ++surfaceRequest;
-  const requested = quality;
+function setSurfaceCap(maxTexturePx = Infinity) {
+  if (maxSurfaceSize === maxTexturePx) return;
+  maxSurfaceSize = maxTexturePx;
+  setSurfaceQuality(requestedQuality);
+}
+let previousDeviceClass = isHandheld();
+function resizeSurface() {
+  if (document.body.classList.contains('landing-active')) return;
+  const ratio = resolveRenderDpr();
+  if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+  if (previousDeviceClass !== isHandheld()) {
+    previousDeviceClass = isHandheld();
+    if (previousDeviceClass) {
+      restoreSurface();
+      for (const {cfg,id,fallback} of desktopBases.values()) {
+        surfaceBlends.finish(nodes[cfg.id].body.material);
+        surfaceBlends.finish(nodes[cfg.id].clouds?.material);
+        assignLayer(cfg,id,fallback,false);
+      }
+      desktopBases.clear();
+      pruneSurfaces();
+    }
+    setSurfaceQuality(requestedQuality);
+  }
+}
+windPointerQuery.addEventListener('change', resizeSurface);
+
+// Only full-size maps promoted from a derivative can be evicted. Never
+// evict the shared opening image or an original used as an error fallback.
+const promotedUrls = new Set();
+const desktopBases = new Map();
+function pruneSurfaces() {
+  void prune(() => new Set([...surfaceKeep, ...desktopBases.keys()]), url =>
+    /^\.\/assets\/(hires|enceladus|pluto)\//.test(url) ||
+    (promotedUrls.has(url) && !isBaseOriginal(url)));
+}
+
+function assignLayer(cfg, id, texture, near) {
+  const n = nodes[cfg.id], material = n.body.material;
+  const slot = id === cfg.night ? 'night' : id === cfg.clouds ? 'alpha' : 'map';
+  const target = slot === 'alpha' ? n.clouds?.material : material;
+  const night = material.userData.nightMap;
+  if (!target || (slot === 'night' && !night)) return;
+  const previous = slot === 'alpha' ? target.alphaMap : slot === 'night' ? night.value : material.map;
+  if (previous === texture) return;
+  if (near && !captureMode && !windMotionQuery.matches) surfaceBlends.begin(target, slot, previous);
+  if (slot === 'night') night.value = texture;
+  else if (slot === 'alpha') target.alphaMap = texture;
+  else {
+    if (!material.map) material.needsUpdate = true;
+    material.map = texture;
+    if (cfg.bump) material.bumpMap = texture;
+  }
+  invalidateScene();
+}
+
+// Fill the distant desktop maps in order of projected importance. The mobile
+// path keeps small bases and requests originals only on explicit selection.
+async function refineDesktopBases() {
+  if (isHandheld() || captureMode || navigator.connection?.saveData) return;
+  const idle = () => new Promise(resolve => window.requestIdleCallback
+    ? window.requestIdleCallback(resolve) : setTimeout(resolve, 50));
+  const importance = cfg => cfg.R / Math.max(.001, camera.position.distanceTo(
+    nodes[cfg.id].body.getWorldPosition(new THREE.Vector3())));
+  const order = BODIES.filter(cfg => !cfg.system && cfg.type !== 'comet' && baseTier(cfg.texStd))
+    .sort((a,b) => importance(b) - importance(a));
+  for (const cfg of order) {
+    for (const id of [cfg.texStd, cfg.night, cfg.clouds].filter(Boolean)) {
+      await idle();
+      if (isHandheld() || contextLost || document.hidden) return;
+      const url = urlFor(id, 'standard');
+      if (surfaceOwner === cfg.id || isBaseOriginal(url) || desktopBases.has(url)) continue;
+      // Leave room for a selected 8K day map and 4K night and cloud maps.
+      if (textureStats().bytes + rgbaBytes(2048,1024) > surfaceBudget(false) - rgbaBytes(8192,4096)) continue;
+      const valid = () => !isHandheld() && !contextLost && !document.hidden && surfaceOwner !== cfg.id;
+      const node = nodes[cfg.id], mat = node.body.material;
+      const fallback = id === cfg.night ? mat.userData.nightMap?.value :
+        id === cfg.clouds ? node.clouds?.material.alphaMap : mat.map;
+      if (!fallback) continue;
+      promotedUrls.add(url);
+      desktopBases.set(url, {cfg, id, fallback});
+      try {
+        const texture = await get(id, 'standard', {srgb:id !== 'earth_clouds'});
+        if (valid() && await uploadTexture(texture, valid) && valid()) {
+          assignLayer(cfg, id, texture, importance(cfg) > .1);
+          continue;
+        }
+      } catch { /* The current preview already provides a usable surface. */ }
+      desktopBases.delete(url);
+      pruneSurfaces();
+    }
+  }
+}
+
+function restoreSurface() {
+  if (!surfaceOwner) return;
+  ++surfaceRequest;
+  if (surfaceOwner === 'europa' && currentId !== 'europa') void requestEuropaQuality();
+  surfaceRestore?.();
+  surfaceRestore = null;
+  if (surfaceOwner === 'enceladus') {
+    ++iceRequest;
+    enceladusTexture.pending = false;
+    enceladusTexture.detail = null;
+    if (enceladusTexture.standard) applyEnceladusMap(enceladusTexture.standard);
+  }
+  if (nodes[surfaceOwner]?.cfg.system === 'pluto-charon') {
+    const mat = nodes[surfaceOwner].body.material;
+    plutoLoads.delete(surfaceOwner + '-high');
+    if (mat.userData.plutoHigh) {
+      mat.map = plutoLoads.get(surfaceOwner + '-standard')?.isTexture
+        ? plutoLoads.get(surfaceOwner + '-standard') : null;
+      mat.userData.plutoHigh = false;
+      mat.needsUpdate = true;
+    }
+  }
+  surfaceOwner = null;
+  surfaceKeep.clear();
+  // Shared base maps, including intro/lesson borrowers, stay pinned. Europa's
+  // high resolution resources have their own generation and release policy.
+  pruneSurfaces();
+  clearStatus();
   if (errorEl.dataset.surface) {
     errorEl.hidden = true;
     delete errorEl.dataset.surface;
   }
+  invalidateScene();
+}
+
+function applyQualityToBody(cfg) {
+  restoreSurface();
+  if (cfg.id !== currentId || windState.overviewActive || cfg.type === 'comet') return;
+  const request = ++surfaceRequest;
+  const requested = selectedQuality();
+  surfaceOwner = cfg.id;
   if (cfg.id === 'europa') { void requestEuropaQuality(!!europaSurface.getState().error); return; }
-  if (cfg.type === 'comet') return;
-  if (cfg.id === 'enceladus') {
-    if (quality === 'standard' && enceladusTexture.standard) applyEnceladusMap(enceladusTexture.standard);
-    void loadEnceladusMaps();
-    return;
-  }
+  if (cfg.id === 'enceladus') { void loadEnceladusMaps(); return; }
   if (cfg.system === 'pluto-charon') {
     loadPlutoTexture(cfg, 'standard', true);
-    loadPlutoTexture(cfg, quality, true);
+    if (requested !== 'standard') loadPlutoTexture(cfg, requested, true);
     return;
   }
-  if (!cfg.tiers.includes(quality)) return;
+  if (!cfg.texStd || !cfg.tiers) return;
   const n = nodes[cfg.id];
+  const material = n.body.material;
+  const night = material.userData.nightMap;
+  const clouds = n.clouds?.material, ring = n.ring?.material;
+  const fallback = { ring: ring?.map, map: material.map, bump: material.bumpMap, night: night?.value, clouds: clouds?.alphaMap };
+  surfaceRestore = () => {
+    surfaceBlends.finish(material);
+    surfaceBlends.finish(clouds);
+    if (ring && ring.map !== fallback.ring) {
+      surfaceBlends.finish(ring);
+      ring.map = fallback.ring;
+      saturnDetail?.setTexture(fallback.ring);
+    }
+    material.map = fallback.map;
+    if (cfg.bump) material.bumpMap = fallback.bump;
+    if (night) night.value = fallback.night;
+    if (clouds) clouds.alphaMap = fallback.clouds;
+  };
+  const used = textureStats().bytes;
+  const layers = planSurface(cfg, requested, isHandheld(), used);
+  // The particles are sampled from the same radial mask as the ring.
+  // Its 512-wide opening proxy cannot resolve all of the close-view gaps.
+  if (ring) layers.push({ id: 'saturn_ring', quality: 'standard', bytes: 0 });
+  let spare = surfaceBudget(isHandheld()) - used - layers.reduce((sum, layer) => sum + layer.bytes, 0);
+  const eligible = layers.filter(layer => {
+    if (layer.quality !== 'standard') return true;
+    const id = layer.id, url = urlFor(id, 'standard');
+    if (!baseTier(id) || captureMode || isBaseOriginal(url) || desktopBases.has(url)) return false;
+    const reserve = rgbaBytes(2048,id === 'saturn_ring' ? 125 : 1024);
+    if (reserve > spare) return false;
+    spare -= reserve;
+    promotedUrls.add(url);
+    return true;
+  });
+  if (!eligible.length) return;
   showStatus('현재 천체의 표면을 불러오는 중…');
   function reportSurfaceError() {
     if (currentId !== cfg.id || request !== surfaceRequest) return;
@@ -1819,30 +2078,27 @@ function applyQualityToBody(cfg) {
     showError(cfg.cn + '의 ' + tier + ' 지도를 불러오지 못했어요.',
       () => applyQualityToBody(cfg), requested === 'standard' ? null : () => setSurfaceQuality('standard'));
   }
-  loadSelected('body-' + cfg.id, cfg.texStd, quality).then((t) => {
-    if (!t || currentId !== cfg.id || request !== surfaceRequest) return;
-    n.body.material.map = t;
-    if (cfg.bump) n.body.material.bumpMap = t;
-    n.body.material.needsUpdate = true;
-    invalidateScene();
-    if (currentId === cfg.id) clearStatus();
-  }).catch(reportSurfaceError);
-  if (cfg.type === 'earth') {
-    loadSelected('earth-night', cfg.night, quality).then((t) => {
-      if (!t || currentId !== cfg.id || request !== surfaceRequest) return;
-      const u = n.body.material.userData.shader?.uniforms?.atlasNight;
-      if (u) u.value = t;
-      n.body.material.needsUpdate = true;
-      invalidateScene();
+  const valid = () => currentId === cfg.id && request === surfaceRequest && !contextLost;
+  for (const layer of eligible) {
+    surfaceKeep.add(urlFor(layer.id, layer.quality));
+    loadSelected('detail-' + layer.id, layer.id, layer.quality, { srgb: layer.id !== cfg.clouds }).then(async t => {
+      if (!t || !valid()) return;
+      if (!captureMode && !(await uploadTexture(t, valid, true))) {
+        if (valid()) reportSurfaceError();
+        return;
+      }
+      if (!valid()) return;
+      const view = activeCamera();
+      const distance = n.body.getWorldPosition(new THREE.Vector3()).distanceTo(view.position);
+      const near = innerHeight * boundingRadius(cfg) / Math.max(.001,
+        distance * Math.tan(THREE.MathUtils.degToRad(view.fov / 2))) >= 32;
+      if (layer.id === 'saturn_ring') {
+        if (near && !windMotionQuery.matches) surfaceBlends.begin(ring, 'map', ring.map);
+        ring.map = t;
+        saturnDetail?.setTexture(t);
+      } else assignLayer(cfg, layer.id, t, near);
+      clearStatus();
     }).catch(reportSurfaceError);
-    if (nodes.earth.clouds) {
-      loadSelected('earth-clouds', cfg.clouds, quality, { srgb: false }).then((t) => {
-        if (!t || currentId !== cfg.id || request !== surfaceRequest) return;
-        nodes.earth.clouds.material.alphaMap = t;
-        nodes.earth.clouds.material.needsUpdate = true;
-        invalidateScene();
-      }).catch(reportSurfaceError);
-    }
   }
 }
 
@@ -1861,8 +2117,9 @@ const kuiperNavigation = createKuiperNavigation();
 const kuiperPauses = new Set();
 let arrokothNode = null;
 let warpUI = null, warpController = null, cinematic = null, warpFrameAt = 0;
-let warpStyle = 'full';
-const simpleWarp = () => warpStyle === 'simple' || quality === 'standard';
+let warpStyle = display.value.warpStyle;
+const shotLevel = () => QUERY.get('perf') === '1' && QUERY.get('shots') === 'legacy' ? 0 : appliedLevel;
+const simpleWarp = () => shotLevel() >= 2 || warpStyle === 'simple' || quality === 'standard';
 let warpAtEntry = false, warpPauseAt = null, lastFlightMode = 1;
 let warpPreviewEntry = null;
 const warpTarget = new THREE.Vector3(...arrokothPoint);
@@ -2011,14 +2268,14 @@ function createWarpControls() {
         if (next) { warpController.setPreviewCandidate(next); return; }
       }
       void audio.wakeWarp();
-      warpController.beginWarp(cinematic.prepare(simpleWarp(), windMotionQuery.matches));
+      warpController.beginWarp(cinematic.prepare(simpleWarp(), windMotionQuery.matches || shotLevel() >= 6));
     },
     onCancel: () => warpController.cancelWarp(),
     onSkip() {
       if (warpController.skipWarp()) audio.stopWarp();
     },
     onReplay() {
-      if (!warpAvailable() || !warpAtEntry || windMotionQuery.matches) return;
+      if (!warpAvailable() || !warpAtEntry || windMotionQuery.matches || shotLevel() >= 6) return;
       cinematic.replay(simpleWarp());
       focusFlight();
     },
@@ -2077,7 +2334,7 @@ async function landOnMoon() {
     const [{ runLanding }, ship] = assets;
     cover.close();
     final = await runLanding({
-      renderer, ship, first, reduced, audio, mobile: isMobile || matchMedia('(pointer: coarse)').matches,
+      renderer, ship, first, reduced, audio, qualityLevel:shotLevel(), mobile: isMobile || matchMedia('(pointer: coarse)').matches,
       moonMap: nodes.moon.body.material.map, earthMap: nodes.earth.body.material.map,
       cloudMap: nodes.earth.clouds?.material.alphaMap,
     });
@@ -2087,6 +2344,7 @@ async function landOnMoon() {
     cover.remove();
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     document.body.classList.remove('landing-active');
+    resizeSurface();
     labLayer.hidden = false;
     ui.inert = false;
     pauseKuiper('landing', false);
@@ -2494,7 +2752,7 @@ async function openNativeRulebook(trigger, requestedSection) {
   try {
     const { openRulebook } = await loadRulebook();
     if (!openRulebook({
-      returnFocus: trigger, onClose: resume,
+      returnFocus: trigger, onClose: resume, onCoach: coach.start,
       sectionId: requestedSection ?? (kuiperNavigation.state.active || (warpAtEntry && kuiperNavigation.state.travelMode === 'warp')
         ? 'kuiper-navigation' : currentId === 'deimos' || flight?.targetId === 'deimos' ? 'deimos' : currentId === 'phobos' || flight?.targetId === 'phobos' ? 'phobos' : undefined),
     })) resume();
@@ -2751,13 +3009,35 @@ controls.addEventListener('change', () => {
 });
 
 /* ================= 选择 / 总览 ================= */
+let nextEventCleanup, nextEventRequest = 0;
+const nextEventButton = document.createElement('button');
+nextEventButton.type = 'button';
+nextEventButton.id = 'solar-next-event';
+nextEventButton.hidden = true;
+document.getElementById('native-card-actions').append(nextEventButton);
+function syncNextEvent(show) {
+  if (show === !nextEventButton.hidden) return;
+  nextEventButton.hidden = !show;
+  const token = ++nextEventRequest;
+  nextEventCleanup?.();
+  nextEventCleanup = undefined;
+  if (show) {
+    nextEventButton.textContent = '다음 사건 불러오는 중…';
+    import('./real-orbits/event-ui.js').then(({mountNextEvent}) => {
+      if (nextEventRequest === token) nextEventCleanup = mountNextEvent(nextEventButton);
+    }).catch(() => { if (nextEventRequest === token) nextEventButton.hidden = true; });
+  }
+}
 let currentId = null;
 let currentHl = null;
 const selectHooks = [];
 function onSelection(fn) { selectHooks.push(fn); }
-function notifySelection(cfg, preset) { for (const fn of selectHooks) fn(cfg, preset); }
+function notifySelection(cfg, preset) {
+  if (surfaceOwner && surfaceOwner !== cfg?.id) restoreSurface();
+  for (const fn of selectHooks) fn(cfg, preset); }
 
 function setSolo(id) {
+  if (surfaceOwner && (surfaceOwner !== id || windState.overviewActive)) restoreSurface();
   invalidateScene();
   void requestEuropaQuality();
   cometRoot.visible = !cometObservation?.active && (!id || id === 'comet' || isFlightView() || windState.overviewActive);
@@ -2838,6 +3118,7 @@ function changeView(mode, immediate = false, alignFree = true, keepWindOverview 
 }
 
 function resumeManualDirection(repeat) {
+  if (isShowcaseActive()) return false;
   if (realSkyReturn || habitableUI?.isDialogOpen()) return false;
   if (!exploring || captureMode || !flight || !shipView || contextLost || document.hidden ||
       explorationActive || explorationLoading || nativeRulebookActive) return false;
@@ -3220,18 +3501,6 @@ function overview() {
     observationKey = null;
     focused = null;
     setSolo(null);
-    for (const cfg of BODIES) {
-      if (cfg.tiers.length > 1 && nodes[cfg.id] && !cfg.system && cfg.type !== 'comet') {
-        get(cfg.texStd, 'standard').then((t) => {
-          if (currentId === cfg.id) return;
-          const material = nodes[cfg.id].body.material;
-          material.map = t;
-          if (cfg.bump) material.bumpMap = t;
-          material.needsUpdate = true;
-          invalidateScene();
-        }).catch(() => {});
-      }
-    }
     closePanel();
     controls.minDistance = .01;
     controls.maxDistance = 300;
@@ -3368,6 +3637,10 @@ const bodySearch = installBodySearch({
 });
 
 const targetCard = document.querySelector('.caption');
+const flightLight = captureMode ? null : createFlightLight({
+  host: targetCard, bodies: flightBodies.byId, ship: () => flight, camera: activeCamera, reduced: reduceMotion,
+  overview: () => !currentId && !isFlightView() && !windState.overviewActive && !realSkyReturn,
+});
 const cardFold = document.getElementById('native-card-fold');
 function foldTargetCard(folded) {
   targetCard.classList.toggle('native-card-folded', folded);
@@ -3378,11 +3651,13 @@ cardFold.onclick = () => foldTargetCard(cardFold.getAttribute('aria-expanded') =
 function syncUI(cfg) {
   const changed = targetCard.dataset.bodyId !== (cfg?.id || '');
   targetCard.dataset.bodyId = cfg?.id || '';
+  flightLight?.sync(cfg?.id);
   if (changed) foldTargetCard(false);
   const primary = document.getElementById('native-primary-activity');
   document.getElementById('remaster-card').hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0' || !cfg?.id;
   const extra = document.getElementById('native-activities');
   document.getElementById('native-breadcrumb').textContent = cfg?.cn ?? '태양계';
+  syncModelClock();
   const recommendation = explorationEnabled && !captureMode && cfg && cfg.id !== 'arrokoth' ? recommendedActivity(cfg.id) : null;
   const ringCloseup = cfg?.highlights?.find(highlight => highlight.camDir === 'saturn-ring-close');
   const nativeHighlight = ringCloseup ?? cfg?.highlights?.[0];
@@ -3435,7 +3710,8 @@ function syncUI(cfg) {
       const idx = NAV_ORDER.indexOf(cfg.id) + 1;
       elIndex.textContent = cfg.id === 'arrokoth' ? '카이퍼 벨트 · 교육용 대표 위치' : `${idx}번째 · 전체 ${NAV_ORDER.length}개`;
       elName.textContent = cfg.cn;
-      elEn.textContent = '';
+      elEn.textContent = cfg.en && cfg.en !== cfg.cn ? cfg.en : '';
+      elEn.hidden = !elEn.textContent;
       elKind.textContent = moonDisclosures.has(cfg.id) ? `${flightBodies.byId.get(cfg.of).name}의 위성` : cfg.kind;
       elKind.hidden = false;
       elDesc.textContent = cfg.brief || POEM[cfg.id];
@@ -3446,6 +3722,7 @@ function syncUI(cfg) {
       elIndex.textContent = `태양과 여덟 행성, 왜행성, 위성 ${NAV_ORDER.filter(id => bodyNode(id)?.cfg.of).length}개와 혜성 · ${NAV_ORDER.length}개 천체`;
       elName.textContent = '움직이는 태양계';
       elEn.textContent = '';
+      elEn.hidden = true;
       elKind.hidden = true;
       elDesc.textContent = '천체를 선택하거나 화면을 끌어 자유롭게 관찰해 보세요.';
       elDia.textContent = '크기와 거리, 운동 속도는 보기 좋게 조정한 값입니다.';
@@ -3525,26 +3802,47 @@ function renderPanel() {
   }
 }
 
+function perfState(lightweight = false) {
+  return {
+    scene: !exploring ? '인트로' : realSkyReturn ? '오늘의 태양계' : currentId === 'jupiter' ? '목성계'
+      : isFlightView() ? '우주선 비행' : currentId ? '천체 관측' : '전체 보기',
+    mobile: matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) <= 820,
+    quality, level:appliedLevel, target:targetFps, adaptive:governor.info(), textureBytes: lightweight ? 0 : textureStats().bytes, build: __SOLAR_BUILD__.label,
+  };
+}
 function renderSettingsPanel() {
   panelBody.innerHTML = `
     <h3>화면 표시</h3><div class="native-options" id="native-display-options"></div>
+    <div class="row flight-quality"><label for="solar-quality-mode">그리기 품질</label>
+      <select id="solar-quality-mode" aria-describedby="solar-quality-state"><option value="auto">자동</option>
+      <option value="sharp">선명하게</option><option value="fast">빠르게</option></select></div>
+    <p class="kv" id="solar-quality-state"></p>
     <div class="row flight-quality"><label for="qSel">표면 그림 해상도</label>
       <select id="qSel"><option value="standard">표준</option>
       <option value="high">고화질</option><option value="ultra">최고 화질</option></select></div>
-    <p class="kv">고화질은 원본 자료가 있는 천체에서 제공해요.</p>
+    <p class="kv" id="texture-quality-hint"></p>
     <div class="row flight-quality"><label for="warp-style">워프 연출</label>
       <select id="warp-style" aria-describedby="warp-quality-hint">
         <option value="full">화려하게</option><option value="simple">간단히</option>
       </select></div>
     <p class="kv" id="warp-quality-hint">표준 해상도에서는 간단히 보여 줘요. 동작 줄이기를 켜면 바로 도착해요.</p>`;
+  const preference = panelBody.querySelector('#solar-quality-mode');
+  preference.value = governor.mode;
+  preference.onchange = () => {
+    display.save({qualityMode:preference.value});
+    governor.setMode(preference.value);
+    syncProfileLabel();
+  };
+  syncProfileLabel();
   const style = panelBody.querySelector('#warp-style');
   style.value = warpStyle;
-  style.onchange = () => { warpStyle = style.value; };
+  style.onchange = () => { warpStyle = style.value; display.save({warpStyle}); };
   panelBody.querySelector('#native-display-options').append(...displayControls);
   const q = panelBody.querySelector('#qSel');
-  q.value = quality;
+  syncQualityControl();
   q.onchange = () => {
     setSurfaceQuality(q.value);
+    display.save({quality: requestedQuality});
   };
   const time = document.createElement('section');
   time.className = 'settings-time';
@@ -3552,6 +3850,65 @@ function renderSettingsPanel() {
   time.querySelector('button').onclick = () => setTimeOpen(true);
   panelBody.append(time);
   audioUI.mountSettings(panelBody);
+  const perfButton = document.createElement('button');
+  perfButton.type = 'button';
+  perfButton.id = 'solar-perf-toggle';
+  const syncPerf = () => {
+    perfButton.setAttribute('aria-pressed', String(isPerfEnabled()));
+    perfButton.textContent = isPerfEnabled() ? '성능 보기 · 켜짐' : '성능 보기 · 꺼짐';
+  };
+  syncPerf();
+  perfButton.onclick = () => {
+    togglePerformance(renderer, perfState, !isPerfEnabled());
+    syncPerf();
+  };
+  const system = document.createElement('section');
+  system.className = 'solar-settings';
+  system.innerHTML = `<h3>설정 관리</h3>
+    <div class="solar-settings-actions"><button type="button" id="solar-reset">처음 설정으로</button></div>
+    <p class="kv">관측 기록과 미션은 그대로 남아요.</p>
+    <p class="kv"><a href="./sky/CREDITS.txt" target="_blank" rel="noopener">별과 별자리 자료 출처</a> · <a href="./real-orbits/astronomy-LICENSE.txt" target="_blank" rel="noopener">천문 계산 라이선스</a></p>
+    <p class="kv" id="solar-version"></p><div id="solar-release-notes"></div>`;
+  system.querySelector('#solar-version').textContent = '버전 ' + __SOLAR_BUILD__.label;
+  system.querySelector('.solar-settings-actions').append(perfButton);
+  panelBody.append(system);
+  system.querySelector('#solar-reset').onclick = () => {
+    display.reset();
+    governor.setMode(display.value.qualityMode);
+    warpStyle = display.value.warpStyle;
+    setSurfaceQuality(display.value.quality);
+    if (!showOrbits) document.getElementById('orbitT').click();
+    if (!showLabels) setLabels(true);
+    audio.setVolume(display.value.volume);
+    applyConstellations();
+    renderPanel();
+    panelBody.querySelector('#solar-reset').focus({preventScroll:true});
+  };
+  const stars = document.createElement('button');
+  stars.id = 'solar-constellations';
+  stars.type = 'button';
+  stars.className = 'tb';
+  stars.onclick = () => {
+    display.save({constellations: !display.value.constellations});
+    applyConstellations();
+  };
+  panelBody.querySelector('#native-display-options').append(stars);
+  syncConstellationControl();
+  document.dispatchEvent(new Event('solar:settings-opened'));
+}
+
+function syncConstellationControl() {
+  const stars = document.getElementById('solar-constellations');
+  if (!stars) return;
+  const enabled = display.value.constellations;
+  stars.textContent = '별자리 · ' + (enabled ? '켜짐' : '꺼짐');
+  stars.setAttribute('aria-pressed', String(enabled));
+}
+
+function applyConstellations() {
+  syncConstellationControl();
+  document.dispatchEvent(new CustomEvent('solar-time:constellations', {detail:{enabled:display.value.constellations}}));
+  invalidateScene();
 }
 
 function appendBodyControls(cfg) {
@@ -3783,10 +4140,13 @@ function runHighlight(cfg, h) {
 }
 
 /* 导航 */
+let showcase;
 const navOverview = document.getElementById('navOverview');
 const navBodies = document.getElementById('navBodies');
 const navSettings = document.getElementById('navSettings');
 function setNavStates() {
+  syncNextEvent(!captureMode && !isFlightView() && !currentId && !windState.overviewActive);
+  showcase?.refresh();
   document.getElementById('real-sky-open').hidden = isFlightView() || (!!currentId && !windState.overviewActive);
   navOverview.classList.toggle('on', (!isFlightView() && !currentId) || windState.overviewActive);
   navBodies.classList.toggle('on', !selector.classList.contains('hidden'));
@@ -3967,6 +4327,7 @@ let playing = true, spinPlaying = true, orbitPlaying = true, timeScale = 1, show
 function setPlaying(on) {
   const changed = playing !== on;
   playing = on;
+  syncModelClock();
   const b = document.getElementById('pp');
   b.setAttribute('aria-pressed', String(on));
   b.innerHTML = `<span class="ic" aria-hidden="true">${on ? '⏸' : '▶'}</span>${on ? '일시정지' : '재생'}`;
@@ -3991,23 +4352,42 @@ function setOrbit(on) {
 function setLabels(on) {
   const changed = showLabels !== on;
   showLabels = on;
+  display.save({labelT: on});
   document.getElementById('labelT').setAttribute('aria-pressed', String(on));
   updateLabels();
   document.getElementById('labelT').textContent = '천체 이름 · ' + (on ? '켜짐' : '꺼짐');
   switchCue(changed);
 }
 
+function syncModelClock() {
+  const badge = document.getElementById('solar-speed-state');
+  const button = document.getElementById('solar-clock-info');
+  const rate = !playing || timeScale === 0 ? '멈춤' : timeScale + '배';
+  badge.textContent = (innerWidth < 500 ? '모형 ' : '모형 시간 · ') + rate;
+  button.title = '모형 시간 · ' + rate + ' · 지구가 약 50초에 한 바퀴 돌아요. 크기와 거리 설명 열기';
+  button.setAttribute('aria-label', document.getElementById('native-breadcrumb').textContent + ' · ' + button.title);
+}
+document.getElementById('solar-clock-info').onclick = e => openNativeRulebook(e.currentTarget, 'real-sky');
+window.addEventListener('resize', syncModelClock);
 document.getElementById('pp').onclick = () => setPlaying(!playing);
 document.getElementById('spn').onclick = () => setSpin(!spinPlaying);
 document.getElementById('orb').onclick = () => setOrbit(!orbitPlaying);
 document.getElementById('labelT').onclick = () => setLabels(!showLabels);
+document.getElementById('solar-speed-reset').onclick = () => {
+  const speed = document.getElementById('spd');
+  speed.value = '1';
+  speed.dispatchEvent(new Event('input', {bubbles:true}));
+};
 document.getElementById('spd').oninput = (e) => {
+  e.target.setAttribute('aria-valuetext', e.target.value + '배');
   timeScale = parseFloat(e.target.value);
+  syncModelClock();
   document.getElementById('native-speed').textContent = timeScale.toFixed(1) + '×';
 };
 document.getElementById('orbitT').onclick = () => {
   invalidateScene();
   showOrbits = !showOrbits;
+  display.save({orbitT: showOrbits});
   for (const ol of orbitLines) ol.visible = (!focused || isFlightView()) && showOrbits;
   document.getElementById('orbitT').setAttribute('aria-pressed', String(showOrbits));
   document.getElementById('orbitT').textContent = '궤도선 · ' + (showOrbits ? '켜짐' : '꺼짐');
@@ -4174,7 +4554,7 @@ function applySceneTime() {
     n.body.rotation.y = k === 'moon' ? MOON_NEAR_SIDE_YAW : simSpin * TWO_PI / (SPIN_T[k] * 3);
   }
   if (nodes.earth?.moonDrive) nodes.earth.moonDrive.rotation.y = simOrbit * orbitAngularSpeed(nodes.moon.cfg);
-  if (nodes.earth?.clouds) nodes.earth.clouds.rotation.y = simSpin * TWO_PI / 22;
+  if (activeProfile.decorative && nodes.earth?.clouds) nodes.earth.clouds.rotation.y = simSpin * TWO_PI / 22;
   for (const mn of minorMoons) applyMinorMoonMotion(mn, simOrbit);
   sunMesh.rotation.y = simSpin * TWO_PI / (SPIN_T.sun * 3);
   neptuneRings.updateTransform();
@@ -4341,7 +4721,47 @@ function updateFlightHUD(view, now, force = false) {
         .dot(flightBodies.byId.get('deimos').center.clone().sub(flightBodies.byId.get('mars').center)) < 0,
   });
 }
+// Pacing affects only the final draw, never controls, clock, orbit or flight integration.
+const pacer = createPacer(), heldInputs = new Set();
+const allowIdle = limitsVerified && !(QUERY.get('perf') === '1' && QUERY.get('idle') === 'off');
+let lastInteraction = performance.now(), lastDraw = null, endShot = null;
+function clearFrameHistory() {
+  lastDraw = null;
+  targetFps = 60;
+  pacer.reset();
+  governor.reset();
+}
+function inputActivity(event) {
+  lastInteraction = performance.now();
+  const token = event.code || 'p' + event.pointerId;
+  if (event.type === 'pointerdown' || event.type === 'keydown') heldInputs.add(token);
+  if (event.type === 'pointerup' || event.type === 'pointercancel' || event.type === 'keyup') heldInputs.delete(token);
+  if (event.type === 'blur') heldInputs.clear();
+}
+for (const type of ['pointerdown','pointerup','pointercancel','keydown','keyup','wheel','blur']) {
+  window.addEventListener(type, inputActivity, {capture:true, passive:true});
+}
+function pinShot(lock) {
+  if (!!endShot === lock) return;
+  if (lock) endShot = governor.lock();
+  else { endShot(); endShot = null; }
+  clearFrameHistory();
+}
+function drawDue(now, force, animating) {
+  const idle = allowIdle && !force && !animating && !endShot && !heldInputs.size && now-lastInteraction >= 2000 &&
+    isHandheld() && !document.getElementById('ui').classList.contains('st-light-active') &&
+    !document.body.classList.contains('showcase-active');
+  targetFps = idle ? 30 : 60;
+  if (!pacer.draw(now,idle,force)) return false;
+  const gap = lastDraw === null ? 0 : now-lastDraw;
+  governor.sample(now,gap,{idle,paused:force || captureMode || !window.__SCENE_READY__});
+  lastDraw = idle || force ? null : now;
+  return true;
+}
 function frame(now, _xrFrame, frozenIntroFrame = false) {
+  pinShot(kuiperPauses.has('warp') || kuiperPauses.has('landing') || !!camAnim || !!cinematic?.active ||
+    document.body.classList.contains('showcase-active'));
+  noteUpdate();
   if (habitable.active && !habitableAvailable()) hideHabitable();
   if (kuiperPauses.has('warp')) {
     if (contextLost || document.hidden || explorationActive || nativeRulebookActive) {
@@ -4425,6 +4845,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
     controls.target.copy(_v2);
     focused.prev.copy(_v2);
   }
+  showcase?.update(now);
   controls.update();
   if (europaObservation?.active) { try { europaObservation.afterControls(); } catch (error) { failEuropaObservation(error); } }
   guardSaturnCamera();
@@ -4499,6 +4920,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
     playing && timeScale > 0 && solarActivity.options.enabled && solarActivity.options.animate });
   updateLabels(view);
   updateHabitableMapLabels(view);
+  flightLight?.update(now, currentId);
   updateFlightHUD(view, now);
   updateWarpUI();
   const staticFreeView = shipView?.mode === 4 && flight.parked && !camAnim &&
@@ -4506,19 +4928,27 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
       (solarActivity.options.animate && solarVisuals?.needsAnimation)));
   if (!staticFreeView || windVisuals?.needsAnimation || magnetosphereVisuals?.needsAnimation || enceladusObservation?.needsAnimation || cometVisuals?.needsAnimation || cometObservation?.needsAnimation || europaObservation?.needsAnimation || sceneNeedsRender ||
       !lastFreeWorld.equals(view.matrixWorld) || !lastFreeProjection.equals(view.projectionMatrix)) {
+    if (!drawDue(now, staticFreeView || frozenIntroFrame || captureMode || !window.__SCENE_READY__,
+        !!demo || !!windVisuals?.needsAnimation || !!cometObservation?.needsAnimation ||
+        !!magnetosphereVisuals?.needsAnimation || !!enceladusObservation?.needsAnimation ||
+        !!europaObservation?.needsAnimation || surfaceBlends.active === true)) return;
     renderFlightScene(view, now);
     sceneNeedsRender = !staticFreeView;
     if (staticFreeView) {
       lastFreeWorld.copy(view.matrixWorld);
       lastFreeProjection.copy(view.projectionMatrix);
     }
-  }
+  } else if (lastDraw !== null) clearFrameHistory();
   window.__SCENE_READY__ = true;
 }
 // Synchronize the celestial bodies before spawn without advancing simulation time.
 if (!captureMode) applySceneTime();
 
 function resetFrameClock(event) {
+  heldInputs.clear();
+  lastInteraction = performance.now();
+  clearFrameHistory();
+  pinShot(kuiperPauses.has('warp') || kuiperPauses.has('landing'));
   if (contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type)) {
     warpController?.interrupt();
     cinematic?.reset();
@@ -4542,6 +4972,7 @@ window.addEventListener('pageshow', resetFrameClock);
 renderer.domElement.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   contextLost = true;
+  showcase?.exit();
   deimosOptics?.invalidateAssessment();
   shipUI?.setCockpitRendered(false);
   renderer.setAnimationLoop(null);
@@ -4557,6 +4988,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 
 /* ================= resize ================= */
 addEventListener('resize', () => {
+  resizeSurface();
   if (explorationActive && !stagedSurvey) { explorationNeedsResize = true; return; }
   invalidateScene();
   camera.aspect = innerWidth / innerHeight;
@@ -4569,6 +5001,7 @@ addEventListener('resize', () => {
     focused.localOffset.setLength(safeViewDistance(extent));
     camera.position.copy(pairAnchor.localToWorld(focused.localTarget.clone().add(focused.localOffset)));
   }
+  if (isShowcaseActive()) return;
   refitObservationViews();
   if (windState.overviewActive) fitWindOverview(true);
   else if (habitableOverviewActive()) fitHabitableOverview(true);
@@ -4646,6 +5079,7 @@ window.__screenPosOf = (id) => {
   return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, v.z];
 };
 window.__dbgState = () => ({
+  adaptive: {...governor.info(),appliedLevel,targetFps,renderDprScale},
   habitableZone: { ...habitable, visuals: habitableVisuals?.getState() ?? null },
   realSky: { active: !!realSkyReturn?.ready, loading: !!realSkyReturn && !realSkyReturn.ready },
   asteroidBelt: asteroidBeltFlight.debug(),
@@ -4753,7 +5187,7 @@ window.__dbgState = () => ({
     center: plutoSystem.state.center.toArray(), velocity: plutoSystem.state.velocity.toArray(),
     plutoQuaternion: plutoSystem.state.pluto.quaternion.toArray(), charonQuaternion: plutoSystem.state.charon.quaternion.toArray(),
     pair: focused?.pair ?? false },
-  quality, currentHl, simOrbit, simSpin, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+  quality, requestedQuality, surfaceOwner, surfaceTextures: textureStats(), currentHl, simOrbit, simSpin, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
 });
 
 /* 임의 시점으로 이동하고 그 프레임을 명시적으로 그립니다. */
@@ -4889,7 +5323,7 @@ function scheduleInitialMoonDetail() {
   requestAnimationFrame(() => {
     if (explorationActive || !needsInitialMoonDetail) return;
     needsInitialMoonDetail = false;
-    if (currentId === 'moon') applyQualityToBody(nodes.moon.cfg);
+    if (currentId === 'moon' && !isHandheld()) applyQualityToBody(nodes.moon.cfg);
   });
 }
 
@@ -4984,14 +5418,23 @@ function publishIntroDestination(route, { failedSurvey } = {}) {
   const viewport = document.getElementById('viewport');
   viewport.focus({ preventScroll: true });
   renderIntroCockpit();
+  performance.mark('solar-cockpit-first-frame');
   document.dispatchEvent(new Event('solar:intro-first-native-frame'));
   shipView?.startAssets();
   // Disregard time spent compositing or compiling the first native frame.
   last = performance.now();
   if (!contextLost) renderer.setAnimationLoop(frame);
-  scheduleInitialMoonDetail();
+  if (classroomLink) {
+    const link = classroomLink;
+    classroomLink = null;
+    if (link.go) audioAction(() => select(link.go, 'default'), { quiet:true });
+    else if (link.lesson) void openExploration({ bodyId:'moon', activityId:recommendedActivity('moon').id }, explorationEntry);
+    else document.dispatchEvent(new CustomEvent('solar-time:open', { detail:link }));
+  } else scheduleInitialMoonDetail();
 }
 
+let classroomLink = parseClassroomLink(location.search);
+if (classroomLink?.lesson && !explorationEnabled) classroomLink = null;
 let intro = { finish: () => {} };
 let introSoundGesture = 0;
 if (captureMode) {
@@ -5000,7 +5443,7 @@ if (captureMode) {
 } else {
   intro = startIntro({
     ready: window.__ready, rendererCanvas: renderer.domElement,
-    createMotion: async () => createIntroMotion({ renderer,
+    createMotion: async () => createIntroMotion({ renderer, qualityLevel:shotLevel(),
       texture: await introTextures.moon, textures: { ...introTextures } }),
     onGesture(route) {
       if (audio.settings.enabled && audio.settings.volume > 0) {
@@ -5026,9 +5469,21 @@ if (captureMode) {
     prepare: prepareIntroDestination, getLanding: introLanding,
     renderPilotFrame: renderIntroCockpit, publish: publishIntroDestination,
   });
-  window.__ready.then(() => warmCockpitAssets({ renderer, scene, camera, earth: nodes.earth.body, moon: nodes.moon.body,
+  window.__ready.then(() => refineDesktopBases());
+  if (classroomLink) window.__ready.then(() => intro.finish(), () => {});
+  window.__ready.then(() => warmCockpitAssets({ renderer, uploadTexture, scene, camera, earth: nodes.earth.body, moon: nodes.moon.body,
     canWarm: () => !introShipPrepared && !contextLost && !document.hidden }));
 }
+
+if (!captureMode) showcase = installShowcase({
+  camera, controls, invalidate: invalidateScene,
+  preparing: () => !!camAnim,
+  allowed: () => exploring && !isFlightView() && !contextLost && !realSkyReturn &&
+    !explorationActive && !explorationLoading && !remasterActive && !nativeRulebookActive &&
+    !kuiperPauses.size && !cinematic?.active && !document.querySelector('dialog[open]') &&
+    !europaObservation?.active && !enceladusObservation?.active && !cometObservation?.active && !magnetosphereState.active,
+  prepare: () => { shipUI?.clearInput(); },
+});
 
 windUI = createSolarWindUI({
   onToggle: () => {
@@ -5111,7 +5566,30 @@ window.__magnetosphereSeek = time => {
   windChanged();
 };
 
+const coach = createCoach({
+  available: id => exploring && !captureMode && !contextLost && !explorationLoading &&
+    !realSkyReturn && !remasterActive && !kuiperPauses.size && !isShowcaseActive() &&
+    !nativeRulebookActive && !explorationActive && !document.querySelector('dialog[open]') &&
+    (!['journal', 'equipment'].includes(id) || explorationEnabled) &&
+    (id !== 'archive' || !remasterEntry.hidden),
+  closePanels() {
+    nativeMenu.open = false;
+    shipUI?.clearInput();
+    shipUI?.closeChoices();
+    if (panelMode) closePanel();
+    if (!selector.classList.contains('hidden')) setSelectorOpen(false);
+    setTimeOpen(false);
+  },
+  openBodies: () => setSelectorOpen(true),
+  openTime: () => setTimeOpen(true),
+  openSurvey: () => openExploration({bodyId:'moon'}, explorationEntry),
+  orbiting: () => orbitPlaying,
+  view: () => shipView?.mode,
+  notify: showStatus,
+});
+
 initExtras({
+  onCoach: captureMode ? undefined : coach.start,
   camera, controls, renderer, nodes, BODIES: captureMode ? BODIES : flightBodies.nativeList.map(body => body.cfg), ORDER: SHORTCUT_ORDER, POEM, VIEW_NAMES,
   select, overview, onSelection, reduceMotion,
   activeCamera, getView: () => shipView?.mode ?? null, getCurrent: () => currentId,
@@ -5137,6 +5615,18 @@ initExtras({
   },
 });
 window.__intro = intro;
+if (governor.level) applyProfile(governor.level);
+syncModelClock();
+if (import.meta.env.PROD && !captureMode) {
+  watchUpdates(__SOLAR_BUILD__, () => exploring && !realSkyReturn && !explorationActive &&
+    !nativeRulebookActive && !kuiperPauses.size && !contextLost && !cinematic?.active);
+}
+if (!captureMode) {
+  if (!display.value.orbitT) document.getElementById('orbitT').click();
+  if (!display.value.labelT) setLabels(false);
+  if (display.value.constellations) applyConstellations();
+}
+if (QUERY.get('perf') === '1') togglePerformance(renderer, perfState, true);
 window.__ready.then(() => {
   if (!captureMode) return;
   setPlaying(false);

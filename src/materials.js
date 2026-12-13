@@ -13,10 +13,12 @@ export function sunDirWorld(worldPos, out = new THREE.Vector3()) {
  * 夜灯是自发光，不混入白天 diffuse，因此不会被灯光压黑。
  */
 export function earthNight(mat, nightTex, sunDirUniform) {
+  const night = mat.userData.nightMap = { value: nightTex };
+  const enabled = { value: 1.0 };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.atlasNight = { value: nightTex };
+    sh.uniforms.atlasNight = night;
     sh.uniforms.atlasSun = sunDirUniform;              // vec3，世界空间指向太阳
-    sh.uniforms.atlasNightOn = { value: 1.0 };
+    sh.uniforms.atlasNightOn = enabled;
     sh.fragmentShader =
       'uniform sampler2D atlasNight;\nuniform vec3 atlasSun;\nuniform float atlasNightOn;\n' +
       sh.fragmentShader;

@@ -615,11 +615,13 @@ function makeLabels(draw, path, f, seen, elapsed, W, H, panelRect, route, revisi
   return labels;
 }
 
-export function createIntroMotion({ renderer, texture, textures }) {
+export function createIntroMotion({ renderer, texture, textures, qualityLevel=0 }) {
   if (!texture?.image) throw new Error('달 표면 그림을 준비하지 못했어요.');
   const mobile = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(pointer: coarse)').matches : renderer.domElement.clientWidth <= 720;
+  if (qualityLevel >= 6) throw new Error('달의 정지 화면으로 전환합니다.');
   const draw = createScene({ renderer, core, world, mobile, textures, texture });
+  if (qualityLevel >= 2) draw.setTier('economy');
   let path = null, W = 0, H = 0, lastTop = null;
   let lastSample = null, missedFrames = 0, cached = null, skipped = false, branchSource = null, wasRoute = null;
   function layout(width, height, panelRect) {

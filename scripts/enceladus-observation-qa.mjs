@@ -478,8 +478,8 @@ async function lifecycle() {
 
 async function textureFailure() {
   const variants = [
-    ['standard', '**/assets/system/tex/enceladus.webp', null],
-    ['detail', '**/assets/enceladus/2k_enceladus.webp', [1024, 512]],
+    ['standard', /\/assets\/(system\/tex\/enceladus|tiers\/enceladus\.(512|256)\.[a-f0-9]{16})\.webp$/, null],
+    ['detail', '**/assets/enceladus/2k_enceladus.webp', [512, 256]],
   ];
   const results = [];
   for (const [failingTier, routePattern, expectedFallback] of variants) {
@@ -488,7 +488,7 @@ async function textureFailure() {
     const { page, context } = await fresh({ contextErrors: errors, prepare: async page => {
       await page.route(routePattern, async route => {
         requests++;
-        if (requests === 1) await route.abort('failed');
+        if (requests <= (failingTier === 'standard' ? 3 : 1)) await route.abort('failed');
         else await route.continue();
       });
     } });
@@ -504,7 +504,7 @@ async function textureFailure() {
         return texture?.standard && texture?.detail && !texture.error && !texture.pending;
       }, undefined, { timeout: 6000 });
       assert.deepEqual((await sceneSample(page)).map, [2048, 1024]);
-      assert.equal(requests, 2);
+      assert.equal(requests, failingTier === 'standard' ? 4 : 2);
       await render(page, 'surface-' + failingTier + '-retry');
       assert.ok(errors.every(e => e.type === 'console' && /ERR_FAILED|Failed to load resource/.test(e.message)),
         JSON.stringify(errors));

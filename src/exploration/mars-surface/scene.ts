@@ -1,3 +1,4 @@
+import { attachPerfRenderer, noteUpdate } from '../../perf-overlay.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -171,6 +172,7 @@ export async function createSurfaceScene(canvas:HTMLCanvasElement,options:Surfac
     model=(await new GLTFLoader().parseAsync(buffer,new URL('.',url).href)).scene;
     if(options.signal?.aborted){disposeTree(model);options.signal.throwIfAborted();}
   }catch(error){renderer.dispose();renderer.forceContextLoss();throw error;}
+  const detachPerf = attachPerfRenderer(renderer,'화성 표면');
   let scene:THREE.Scene|null=new THREE.Scene();const disposeScene=scene;
   const camera=new THREE.PerspectiveCamera(56,1,.035,330), raycaster=new THREE.Raycaster();
   const root=new THREE.Group(), tilt=new THREE.Group();root.add(tilt);tilt.add(model);scene.add(root);
@@ -184,7 +186,7 @@ export async function createSurfaceScene(canvas:HTMLCanvasElement,options:Surfac
   function dispose() {
     if(disposed)return;disposed=true;cancelAnimationFrame(frameId);resize?.disconnect();
     options.signal?.removeEventListener('abort',abort);document.removeEventListener('visibilitychange',hidden);canvas.removeEventListener('webglcontextlost',lost);
-    disposeTree(disposeScene);environment?.dispose();renderer.dispose();renderer.forceContextLoss();scene=null;
+    detachPerf();disposeTree(disposeScene);environment?.dispose();renderer.dispose();renderer.forceContextLoss();scene=null;
   }
   let drive:ReturnType<typeof createDrive>|null=null;
   try {
@@ -308,6 +310,7 @@ export async function createSurfaceScene(canvas:HTMLCanvasElement,options:Surfac
     }
     resize=new ResizeObserver(changeSize);resize.observe(canvas);changeSize();render();
     function frame(time:number) {
+      noteUpdate();
       if(disposed)return;
       if(!document.hidden){
         if(previousTime!==null)accumulator=Math.min(accumulator+Math.max(0,(time-previousTime)/1000),5*DRIVE_STEP);

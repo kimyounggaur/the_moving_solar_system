@@ -1,3 +1,4 @@
+import { createCinematicPressure } from './quality-governor.js';
 import * as THREE from 'three';
 import { SHIP_LENGTH } from './flight.js';
 import { sampleWarp, warpAU, warpGates, WARP_TIMES } from './warp-timeline.js';
@@ -9,20 +10,18 @@ const smooth = t => THREE.MathUtils.smoothstep(t, 0, 1);
 // tracks, arrival time and screen orientation stay fixed until the next start.
 export function createWarpQuality() {
   let floor = 0, previous = null, simple = false, lowered = false;
-  const slow = [];
+  let pressure;
   return {
     begin(requestSimple) {
       simple = requestSimple || floor >= 1;
       previous = null;
       lowered = false;
-      slow.length = 0;
+      pressure = createCinematicPressure();
       return { simple, immediate: floor >= 2 };
     },
     frame(now) {
       if (previous !== null && now > previous && !lowered) {
-        slow.push(now - previous > 50);
-        if (slow.length > 12) slow.shift();
-        if (slow.length === 12 && slow.filter(Boolean).length >= 10) {
+        if (pressure(now - previous)) {
           lowered = true;
           floor = simple ? 2 : 1;
         }

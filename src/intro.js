@@ -444,6 +444,7 @@ export function startIntro(api) {
     mark('entry-accepted');
     skipShot = staticMode || revisiting || !motion || !lastMotion;
     hideLabels();
+    window.performance?.mark?.('solar-first-input');
     if (event?.isTrusted) api.onGesture?.(route, { skipShot });
     pilot.disabled = survey.disabled = true;
     root.dataset.route = route;
@@ -568,6 +569,7 @@ export function startIntro(api) {
     ready = true;
     mark('boot-ready');
     pilot.disabled = false;
+    window.performance?.mark?.('solar-start-enabled');
     pilot.classList.add('show');
     if (!survey.hidden) { survey.disabled = false; survey.classList.add('show'); }
     announce('준비 완료 · 탐험 방법을 선택하세요');

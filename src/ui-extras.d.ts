@@ -5,3 +5,4 @@ export function createFlightKeyboard(now?:()=>number): {
   read(): { forward: number; turn: number; lift: number };
 };
 export function isManualDirectionKey(event: KeyboardEvent): boolean;
+export function attachCoachMenu(host: HTMLElement, start: (id: string) => void): void;

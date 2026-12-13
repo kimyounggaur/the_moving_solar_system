@@ -40,6 +40,9 @@ export function JupiterSystemScreen({onBack,initialView='resonance'}:{
   const refreshGeneration=useRef(0);
   const guideGeneration=useRef(0);
   const guidePending = useRef(false);
+  const todayGeneration=useRef(0);
+  const today = useRef<(()=>void)|null>(null);
+  const [todayOpen,setTodayOpen] = useState(false);
   const closeGuide = useRef<(()=>void)|null>(null);
   const guideRetryFocus = useRef<HTMLButtonElement|null>(null);
   useLayoutEffect(()=>{
@@ -59,7 +62,7 @@ export function JupiterSystemScreen({onBack,initialView='resonance'}:{
   useEffect(()=>{
     live.current=true;
     void refresh();
-    return()=>{live.current=false;++guideGeneration.current;closeGuide.current?.();closeGuide.current=null;};
+    return()=>{live.current=false;today.current?.();++guideGeneration.current;closeGuide.current?.();closeGuide.current=null;};
   },[]);
   useEffect(()=>{
     const query=matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,6 +101,14 @@ export function JupiterSystemScreen({onBack,initialView='resonance'}:{
   }
   useEffect(()=>{
     const listener=(event:KeyboardEvent)=>{
+      if(today.current)return;
+      if(todayOpen){
+        if(event.key==='Escape'){
+          event.preventDefault();event.stopImmediatePropagation();
+          todayGeneration.current++;setTodayOpen(false);
+        }
+        return;
+      }
       if(guidePending.current){
         if(event.key==='Escape'&&!closeGuide.current){
           event.preventDefault();event.stopImmediatePropagation();
@@ -116,6 +127,27 @@ export function JupiterSystemScreen({onBack,initialView='resonance'}:{
     return()=>window.removeEventListener('keydown',listener,true);
   });
 
+  async function showToday() {
+    if(lock.current||guidePending.current||todayOpen)return;
+    const generation=++todayGeneration.current;
+    setTodayOpen(true);
+    try {
+      const {openJupiterToday} = await import('../real-orbits/jupiter-today-dialog.js');
+      if (!live.current||generation!==todayGeneration.current) return;
+      today.current = openJupiterToday(()=>{
+        today.current=null;
+        if(live.current) {
+          setTodayOpen(false);
+          requestAnimationFrame(()=>root.current?.querySelector<HTMLButtonElement>('[data-testid=jovian-today-open]')?.focus({preventScroll:true}));
+        }
+      });
+    } catch {
+      if(live.current&&generation===todayGeneration.current) {
+        setTodayOpen(false);
+        setNotice('오늘의 배치를 열지 못했어요. 다시 시도해 주세요.');
+      }
+    }
+  }
   async function openGuide(trigger:HTMLButtonElement) {
     if(lock.current||guidePending.current)return;
     const generation=++guideGeneration.current;
@@ -178,12 +210,13 @@ export function JupiterSystemScreen({onBack,initialView='resonance'}:{
   }
   const count=availableJovianMissions();
   const completed=conclusions.filter(row=>count.some(id=>id===row.id)&&row.completed).length;
-  const lessonProps:JovianLessonProps={reduced,suspended:guideOpen,busy,onRecord:record,go};
-  return <main ref={root} className="jovian-screen" data-testid="jovian-screen" data-view={view} aria-label={F.aria} inert={guideOpen}>
+  const lessonProps:JovianLessonProps={reduced,suspended:guideOpen||todayOpen,busy,onRecord:record,go};
+  return <main ref={root} className="jovian-screen" data-testid="jovian-screen" data-view={view} aria-label={F.aria} inert={guideOpen||todayOpen}>
     <header>
       <button type="button" data-testid="jovian-back" disabled={busy} onClick={back}>{F.back}</button>
       <div className="jovian-heading"><small>{F.kicker}</small><h1 tabIndex={-1} ref={heading}>{titles[view]}</h1></div>
       <div className="jovian-header-actions">
+        <button type="button" data-testid="jovian-today-open" aria-haspopup="dialog" disabled={busy||guideOpen||todayOpen} onClick={()=>void showToday()}>오늘의 배치</button>
         <button type="button" data-testid="jovian-rulebook-open" aria-haspopup="dialog" disabled={busy||guideOpen} onClick={event=>void openGuide(event.currentTarget)}>{F.rulebook}</button>
         <button type="button" data-testid="jovian-journal-open" aria-pressed={view==='journal'} disabled={busy} onClick={()=>go('journal')}>{F.journalButton(completed,count.length)}</button>
       </div>

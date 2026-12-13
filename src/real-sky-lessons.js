@@ -1,4 +1,5 @@
-import { dateJD, isoDate, isVisible, recentOpacity, todayJD } from './real-orbits/calendar.js';
+import { dateJD, isoDate, isVisible, recentOpacity } from './real-orbits/calendar.js';
+import { kstParts } from './real-orbits/scene-clock.js';
 import { nearestSet, stateAt } from './real-orbits/ephemeris.js';
 import { activity } from './real-orbits/comet-look.js';
 import './real-sky-lessons.css';
@@ -143,7 +144,7 @@ export function createRealSkyLessons({ host, data, getDate, getSelected, select,
     index = i;
     body.replaceChildren();
     if (i === 0) {
-      const today = todayJD();
+      const today = dateJD(kstParts(Date.now()).date);
       const halley = stateAt(byId('1P'), today);
       const neptune = stateAt(data.planets.find(b => b.id === 'neptune'), today);
       body.append(element('h3', '핼리는 지금 어디에 있을까요?'),
