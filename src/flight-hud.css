@@ -23,6 +23,16 @@
   font-size: 15px; font-weight: 700; color: #11202a; background: #ffda8b;
 }
 #ui #flight-land[hidden] { display: none; }
+body.landing-active #ui { visibility: hidden; }
+#landing-loading {
+  border: none; color: #fff; background: transparent; text-align: center;
+  max-width: none; max-height: none; width: 100%; height: 100%; padding: 0;
+}
+#landing-loading[open] { display: flex; justify-content: center; align-items: center; }
+#landing-loading :is(span,button) {
+  position: relative; z-index: 32; padding: 12px; background: #101e2b; border-radius: 8px;
+}
+#landing-loading button { color: #ffda8b; margin-left: 6px; }
 #ui #flight-course:has(#flight-land:not([hidden])) { flex-wrap: wrap; }
 @media (max-width: 480px) {
   #ui #flight-course:has(#flight-land:not([hidden])) #flight-observe {

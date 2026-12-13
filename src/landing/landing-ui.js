@@ -1,5 +1,7 @@
-import { createDescent, advance, speedBand, recommended, gravity, MOON } from './landing-core.js';
+import { createDescent, advance, speedBand, recommended, gravity, approach, sky, MOON } from './landing-core.js';
 import { createLandingScene } from './landing-scene.js';
+import { attachGear } from './landing-gear.js';
+import { snapshot, dissolve, qualityMonitor } from './landing-transition.js';
 import './landing.css';
 
 function guidance(state, band) {
@@ -66,7 +68,10 @@ function resultCard(state) {
 }
 
 export async function runLanding(options) {
-  const scene = createLandingScene(options);
+  const { renderer, reduced, mobile } = options;
+  const canvas = renderer?.domElement;
+  const sample = renderer && qualityMonitor(renderer, mobile);
+  let scene, first = options.first;
   const dialog = document.createElement('dialog');
   dialog.id = 'landing';
   dialog.setAttribute('aria-label', '달 착륙 · 고요의 바다');
@@ -74,14 +79,48 @@ export async function runLanding(options) {
     <div class="ld-tools"><button id="landing-exit">비행 복귀</button></div>`;
   const stage = dialog.firstElementChild;
   const ui = key => dialog.querySelector('#landing-' + key);
-  let finish;
-  const done = new Promise(resolve => { finish = resolve; });
+  let resolveDone, finished = false;
+  const done = new Promise(resolve => { resolveDone = resolve; });
+  function finish() {
+    if (finished) return;
+    finished = true;
+    resolveDone(scene && view.phase && !reduced && !renderer.getContext().isContextLost() ? capture() : null);
+  }
+  function capture() {
+    scene.render(view);
+    return snapshot(canvas);
+  }
   const controller = new AbortController();
   const events = { signal: controller.signal };
   const held = new Set();
   let state, previous, frameId, pointer;
-  const view = { phase: '', time: 0, height: 0, power: 0, reduced: false,
+  const view = { phase: '', time: 0, height: 0, power: 0, reduced,
     yaw: 285, pitch: 2.7, panel: null, panelTime: 0, dropTime: -1 };
+
+  function flat() {
+    if (dialog.dataset.flat === 'true') return;
+    dialog.dataset.flat = 'true';
+    first?.remove();
+    first = null;
+    scene?.dispose();
+    scene = null;
+    view.power = 0;
+    ui('exit').textContent = renderer ? '비행 복귀' : '닫기';
+    const root = import.meta.env.BASE_URL + 'assets/landing/';
+    dialog.insertAdjacentHTML('afterbegin', `<picture class="ld-poster">
+      <source media="(orientation:portrait)" srcset="${root}poster-p.jpg">
+      <img src="${root}poster-l.jpg" alt="고요의 바다 회색 평원에 착륙 다리를 펴고 서 있는 우주선">
+    </picture>`);
+    enter('surface');
+  }
+
+  function transition(phase) {
+    if (scene && !reduced) {
+      first?.remove();
+      first = capture();
+    }
+    enter(phase);
+  }
 
   function enter(phase) {
     held.clear();
@@ -89,9 +128,19 @@ export async function runLanding(options) {
     view.phase = dialog.dataset.phase = phase;
     view.time = 0;
     stage.replaceChildren();
-    if (phase === 'descent') {
+    if (phase === 'approach' || phase === 'departure' || phase === 'takeoff') {
+      const inbound = phase === 'approach';
+      stage.innerHTML = `<div class="ld-panel ld-path">
+        <div class="ld-label">${inbound ? '달 · 고요의 바다' : '달 궤도로 복귀'}</div>
+        <strong id="landing-height"></strong>
+        ${inbound ? '<p>착륙지의 아침에 맞춰 갑니다.</p>' : ''}
+        </div>${inbound ? '<div id="landing-pin">◇ 고요의 바다</div>' : ''}
+        <button id="landing-skip">건너뛰기</button>`;
+      ui('skip').onclick = () => inbound ? transition('descent') : finish();
+    } else if (phase === 'descent') {
       state = createDescent({ auto: view.reduced });
       view.height = state.height;
+      view.power = 0;
       stage.innerHTML = instrument;
       const thrust = ui('thrust');
       thrust.onpointerdown = event => {
@@ -111,8 +160,11 @@ export async function runLanding(options) {
       ui('look').onclick = () => enter('surface');
     } else if (phase === 'surface') {
       stage.innerHTML = `<div class="ld-panel ld-site"><b>달 · 고요의 바다</b><br>땅 모양은 모형</div>
-        <nav class="ld-actions"><button id="landing-takeoff" class="ld-primary">이륙</button></nav>`;
-      ui('takeoff').onclick = finish;
+        ${scene ? '' : `<section class="ld-panel ld-numbers"><b>착륙지 그림 · 물리식 계산</b>
+          <p>달 중력 ${gravity().toFixed(2)} m/s² · 지평선 ${sky.horizon.toFixed(2)} km</p>
+          <p>지구 지름 ${sky.diameter.toFixed(2)}° · 2 m 낙하 ${sky.moonDrop.toFixed(2)}초</p></section>`}
+        <nav class="ld-actions">${scene ? '<button id="landing-takeoff" class="ld-primary">이륙</button>' : ''}</nav>`;
+      if (scene) ui('takeoff').onclick = () => reduced ? finish() : enter('takeoff');
     }
     const focus = stage.querySelector('button');
     if (focus) focus.focus({ preventScroll: true });
@@ -153,7 +205,22 @@ export async function runLanding(options) {
 
   function update(dt) {
     view.time += dt;
-    if (view.phase === 'descent') {
+    if (view.phase === 'approach' || view.phase === 'departure') {
+      const inbound = view.phase === 'approach';
+      const u = inbound ? view.time / 7 : 1 - view.time / 3.6;
+      const { heightKm } = approach(u);
+      ui('height').textContent = '고도 ' + heightKm.toFixed(heightKm < 10 ? 1 : 0) + ' km';
+      if (inbound && u >= 1) transition('descent');
+      if (!inbound && u <= 0) finish();
+    } else if (view.phase === 'takeoff') {
+      // Integral of a linear 0.12 s ignition ramp followed by full thrust.
+      const t = view.time, r = .12;
+      const impulse = t < r ? t ** 3 / (6 * r) : (t * t - r * t + r * r / 3) / 2;
+      view.power = Math.min(1, t / r);
+      view.height = Math.max(0, MOON.thrust * impulse - gravity() * t * t / 2);
+      ui('height').textContent = '고도 ' + view.height.toFixed(1) + ' m';
+      if (view.height >= 80) transition('departure');
+    } else if (view.phase === 'descent') {
       advance(state, dt, held.size > 0);
       view.height = state.height;
       view.power = state.power;
@@ -170,10 +237,22 @@ export async function runLanding(options) {
 
   function landingFrame(now) {
     if (!document.hidden) {
-      const dt = previous == null ? 0 : Math.max(0, Math.min(.05, (now - previous) / 1000));
+      const gap = previous == null ? 0 : Math.max(0, now - previous);
       previous = now;
-      update(dt);
-      scene.render(view);
+      update(Math.min(.05, gap / 1000));
+      if (finished) return;
+      if (scene) {
+        sample(gap);
+        const points = scene.render(view);
+        if (first) {
+          dissolve(first, dialog);
+          first = null;
+        }
+        if (view.phase === 'approach') {
+          ui('pin').style.left = Math.max(76, Math.min(innerWidth - 76, points.site.x)) + 'px';
+          ui('pin').style.top = Math.max(124, Math.min(innerHeight - 76, points.site.y)) + 'px';
+        }
+      }
     }
     frameId = requestAnimationFrame(landingFrame);
   }
@@ -182,6 +261,7 @@ export async function runLanding(options) {
   try {
     document.body.append(dialog);
     dialog.showModal();
+    if (first) dialog.prepend(first);
     dialog.oncancel = event => { event.preventDefault(); finish(); };
     ui('exit').onclick = finish;
     window.addEventListener('keydown', key, { ...events, capture: true });
@@ -199,14 +279,25 @@ export async function runLanding(options) {
       pointer = event;
     };
     dialog.onlostpointercapture = () => { pointer = null; };
-    enter('descent');
+    canvas?.addEventListener('webglcontextlost', flat, events);
+    if (!renderer || renderer.getContext().isContextLost()) flat();
+    else {
+      scene = createLandingScene({ ...options, gearFactory: attachGear });
+      // A slow gear download must not trap a pilot behind the previous frame.
+      let timer;
+      try {
+        await Promise.race([done, scene.ready, new Promise(resolve => { timer = setTimeout(resolve, 4000); })]);
+      } finally { clearTimeout(timer); }
+      if (finished) return null;
+      if (scene) enter(reduced ? 'descent' : 'approach');
+    }
     frameId = requestAnimationFrame(landingFrame);
-    await done;
+    return await done;
   } finally {
     cancelAnimationFrame(frameId);
     controller.abort();
     dialog.close();
     dialog.remove();
-    scene.dispose();
+    scene?.dispose();
   }
 }
