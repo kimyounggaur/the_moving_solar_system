@@ -17,12 +17,24 @@ export async function selectExplorationTool(page, id) {
   await tool.click();
 }
 
-export async function chooseNativeBody(page, body) {
+export async function openNativeBodies(page, intent) {
   const list = page.locator('#selector');
   if (!await list.isVisible() || await page.locator('#navBodies').getAttribute('aria-expanded') === 'false') {
     await page.locator('#navBodies').click();
   }
-  const choice = list.locator('[data-id="' + body + '"]');
+  const expand = list.locator('.native-sheet-sizes button[aria-expanded="false"]');
+  if (await expand.isVisible()) await expand.click();
+  if (intent !== undefined) {
+    if (!['observe', 'navigate'].includes(intent)) throw new Error('Unknown body intent: ' + intent);
+    const group = list.locator('#body-choice-intent');
+    if (await group.isVisible()) await group.locator('input[name="body-intent"][value="' + intent + '"]').check();
+  }
+  return list;
+}
+
+export async function chooseNativeBody(page, body, intent) {
+  const list = await openNativeBodies(page, intent);
+  const choice = list.locator('#planet-list button[data-id="' + body + '"]');
   if (!await choice.isVisible()) {
     const parentId = await choice.evaluate(el => el.closest('[id^="moons-"]')?.id);
     if (parentId) await list.locator('[aria-controls="' + parentId + '"]').click();

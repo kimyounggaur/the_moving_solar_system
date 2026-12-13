@@ -30,6 +30,8 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
   const controlButtons = [...controls.querySelectorAll('button')];
   const ui = document.getElementById('ui');
   const caption = ui.querySelector('.caption');
+  const travelBar = document.getElementById('body-travel-bar');
+  const travelChoices = document.getElementById('body-choice-intent');
   const thrustInstrument = createThrusterInstrument(document.getElementById('native-rail'));
   const panelSizes = new ResizeObserver(entries => {
     for (const { target, borderBoxSize } of entries) {
@@ -305,6 +307,8 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
       event.preventDefault();
       return;
     }
+    // Selection restores focus to the header. Do not steal it on the next tick.
+    if (!travelChoices.hidden && event.target.closest?.('#selector')) return;
     if ((event.detail || event.pointerType) && event.target.closest?.(
       '.lbl, #planet-list button, #ship-view-choices button, #flight-observe, #cockpit-zoom button, #previous, #next')) {
       setTimeout(() => { if (inputAvailable()) viewport.focus({ preventScroll: true }); }, 0);
@@ -325,7 +329,7 @@ export function createShipUI({ canvas, setMode, zoomBy, resetZoom, getMode, getM
     const pilot = visible && mode >= 1 && mode <= 3;
     controls.hidden = !pilot;
     document.body.classList.toggle('piloting', pilot);
-    caption.setAttribute('aria-live', pilot ? 'off' : 'polite');
+    caption.setAttribute('aria-live', pilot || !travelBar.hidden ? 'off' : 'polite');
     fov = nextFov;
     lastMode = mode;
     ui.dataset.shipMode = visible ? String(mode) : '';

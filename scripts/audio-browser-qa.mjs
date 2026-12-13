@@ -2,6 +2,7 @@
 // PLAYWRIGHT_MODULE and CHROMIUM_MODULE (or CHROMIUM_EXECUTABLE) select local tools.
 // QA_ENTRY_ONLY=1 exercises S01/S02 with normal browser rendering.
 import assert from 'node:assert/strict';
+import { chooseNativeBody, openNativeBodies } from './panel-qa-controls.mjs';
 import { createRequire } from 'node:module';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -121,7 +122,25 @@ async function run() {
   const beforeSame = total((await astate(p)).cueCounts);
   await p.keyboard.press('Shift+4'); await p.keyboard.up('Shift'); await step(p);
   assert.equal(total((await astate(p)).cueCounts), beforeSame);
-  await cueAction(p, () => p.locator('#planet-list [data-id="saturn"]').click(), 'target');
+  await openNativeBodies(p);
+  if (await p.locator('#body-choice-intent').isVisible()) {
+    assert.equal(await p.locator('#body-choice-intent input[value="observe"]').isChecked(), true);
+    const beforeObserve = (await astate(p)).cueCounts.target;
+    await chooseNativeBody(p, 'saturn');
+    await p.locator('#body-travel-skip').click();
+    await step(p, 1 / 60, 3);
+    const observed = await state(p);
+    assert.equal(observed.currentId, 'saturn');
+    assert.equal(observed.targetId, 'earth');
+    assert.equal(observed.audio.cueCounts.target, beforeObserve);
+    await p.locator('#body-travel-return').click();
+    await step(p);
+    assert.equal((await state(p)).targetId, 'earth');
+    report.results.observeSaturn = { navigationTarget:'earth', targetCue:false };
+  }
+  // Opening the menu has its own switch cue. Count just the assignment.
+  await openNativeBodies(p, 'navigate');
+  await cueAction(p, () => chooseNativeBody(p, 'saturn', 'navigate'), 'target');
   const saturnStart = await state(p);
   for (const key of ['1', '2', '3', '4', '1']) {
     const before = await state(p);
@@ -184,7 +203,7 @@ async function run() {
   await p.locator('#close-panel').click();
   console.log('Passed S03');
   report.results.S03 = 'Volume0 preserves enabled intent; toggle restores30; 99% saved. Corrupt storage checked separately.';
-  await p.locator('#planet-list [data-id="pluto"]').click(); await step(p); await p.locator('#navSettings').click();
+  await chooseNativeBody(p, 'pluto', 'navigate'); await step(p); await p.locator('#navSettings').click();
   await cueAction(p, () => p.locator('#pluto-observe-charon').click(), 'observation');
   await cueAction(p, () => p.locator('#pluto-observe-pair').click(), 'pair');
   await cueAction(p, () => p.locator('#pluto-observe-heart').click(), 'observation');
@@ -192,7 +211,7 @@ async function run() {
   await p.locator('#close-panel').click();
   console.log('Passed S09');
   report.results.S09 = 'Charon, pair, heart and haze actions emit one correct cue each.';
-  await p.locator('#planet-list [data-id="sun"]').click(); await step(p); await p.locator('#navSettings').click();
+  await chooseNativeBody(p, 'sun', 'navigate'); await step(p); await p.locator('#navSettings').click();
   const demoCases = [];
   for (const type of ['flare', 'cme']) {
     await p.locator('#sSpd').focus(); await p.keyboard.press('Home');
@@ -230,8 +249,8 @@ async function run() {
   await step(p, .05, 3); assert.ok((await state(p)).solar.time > hiddenDemo.solar.time); assert.equal((await astate(p)).solar.sources, 0);
   await p.locator('#solar-enabled').click(); await step(p); assert.equal((await astate(p)).solar.sources, 2);
   const beforeAwayRun = (await state(p)).solar.demo.runId;
-  await p.locator('#planet-list [data-id="moon"]').click(); await step(p); await pause(110); assert.equal((await astate(p)).solar.sources, 0);
-  await p.locator('#planet-list [data-id="sun"]').click(); await step(p);
+  await chooseNativeBody(p, 'moon', 'navigate'); await step(p); await pause(110); assert.equal((await astate(p)).solar.sources, 0);
+  await chooseNativeBody(p, 'sun', 'navigate'); await step(p);
   assert.equal((await state(p)).solar.demo.runId, beforeAwayRun); assert.equal((await astate(p)).solar.sources, 2);
   await p.locator('#solar-stop').click(); await step(p); await pause(110);
   report.results.solarGates = 'Animateoff and timeScale0 pause model+fade; effectsdisable/selectedaway fade while modelcontinues; return reuses same live run.';
@@ -330,7 +349,7 @@ async function run() {
   const perf = await fresh(); await enter(perf); await enable(perf); await perf.locator('#viewport').focus();
   for (let i = 0; i < 20; i++) {
     await perf.keyboard.press(String(i % 4 + 1)); await step(perf); await pause(75);
-    await perf.locator(`#planet-list [data-id="${i % 2 ? 'moon' : 'saturn'}"]`).click(); await step(perf); await pause(75); await perf.locator('#viewport').focus();
+    await chooseNativeBody(perf, i % 2 ? 'moon' : 'saturn', 'navigate'); await step(perf); await pause(75); await perf.locator('#viewport').focus();
     const a = await astate(perf); assert.ok(a.activeVoices <= 3); assert.ok(a.engine.sources <= 2); assert.ok(a.solar.sources <= 2);
   }
   await perf.keyboard.press('1'); await step(perf); await perf.locator('#viewport').focus();

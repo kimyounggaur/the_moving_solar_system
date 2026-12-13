@@ -159,7 +159,7 @@ async function chooseMars(p) {
 async function lesson(p, native = false) {
   await start(p,native);
   if(native) {
-    await chooseNativeBody(p,'mars');
+    await chooseNativeBody(p,'mars', 'navigate');
     await p.locator('#exploration-open').click();
     await explorationReady(p);
   }

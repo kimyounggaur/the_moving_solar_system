@@ -87,7 +87,7 @@ async function queryGuide(p,query,expectedChapter,expectedHeading=null){
 const cases={};
 cases.baseline=async(context)=>{
   const p=await newPage(context);
-  await start(p);await chooseNativeBody(p,'mars');assert.equal((await state(p)).targetId,'mars');
+  await start(p);await chooseNativeBody(p,'mars', 'navigate');assert.equal((await state(p)).targetId,'mars');
   for(const mode of [2,3,4,1])await setView(p,mode);
   await shot(p,'mars-native');
   const pre=await state(p);
@@ -122,7 +122,11 @@ cases.search=async(context)=>{
 // fixtures, when present, are explicitly limited to placing a starting pose.
 async function targetPhobos(p) {
   const prior=await state(p);
-  await chooseNativeBody(p,'phobos');
+  await chooseNativeBody(p,'phobos','observe');
+  if (await p.locator('#body-travel-skip').isVisible()) {
+    await click(p,'#body-travel-skip');
+    await step(p,2);
+  }
   const browsed=await state(p);
   assert.equal(browsed.currentId,'phobos');assert.equal(browsed.targetId,prior.targetId,'Reading the Phobos card changed the navigation target');
   await visible(p.locator('#phobos-flight-target'));
@@ -211,7 +215,7 @@ cases.mobile=async context=>{
   return {layouts,twoContacts:combined.input,partialRelease:afterRelease.input,cancelled:released.input};
 };
 cases.sky=async context=>{
-  const p=await newPage(context);await start(p,true);await chooseNativeBody(p,'mars');
+  const p=await newPage(context);await start(p,true);await chooseNativeBody(p,'mars', 'navigate');
   const before=await state(p);await click(p,'#exploration-open');
   await wait(p,()=>document.querySelector('[data-testid="exploration-screen"]')?.dataset.ready==='true');
   await chooseMars(p);await by(p,'lesson-mars-moons').click();await visible(by(p,'mars-moons-panel'));

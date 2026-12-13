@@ -79,6 +79,16 @@ export function createKuiperNavigation() {
     if (!state.events.some(item => item.kind === kind)) state.events.push({ kind, label, time });
   }
   function clearMotionSample() { lastRadius = null; }
+  // Remote observation must never call select(), which can start a fresh
+  // voyage near Neptune. Rebase only the two motion samples at handoff.
+  function resetMotionBaseline(position, sun = sunOrigin) {
+    if (!state.active || !position || !sun) return false;
+    const radius = position.distanceTo(sun);
+    if (!Number.isFinite(radius)) return false;
+    lastPosition.copy(position);
+    lastRadius = radius;
+    return true;
+  }
   const newSession = () => globalThis.crypto?.randomUUID?.() ?? `kuiper-flight-${Date.now()}-${++sessionSequence}`;
   function resetSegment({ history = [], entryPosition = null } = {}) {
     Object.assign(state, makeState(), { history, entryPosition });
@@ -217,5 +227,5 @@ export function createKuiperNavigation() {
     refreshPersistence();
     return true;
   }
-  return { state, select, pause, cancel, warpArrival, update, recordPhoto, complete };
+  return { state, select, pause, cancel, warpArrival, update, recordPhoto, complete, resetMotionBaseline };
 }

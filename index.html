@@ -131,6 +131,18 @@
 
     <aside id="selector" class="hidden" aria-label="천체 선택">
       <div class="native-sheet-head"><h2>천체 선택</h2><button type="button" id="native-selector-close" aria-label="천체 선택 닫기">닫기</button></div>
+      <fieldset id="body-choice-intent" hidden role="radiogroup" aria-labelledby="body-choice-label" aria-describedby="body-choice-help">
+        <legend id="body-choice-label">천체를 선택하면</legend>
+        <label><input type="radio" name="body-intent" value="observe" autocomplete="off" checked>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          가까이 보기
+        </label>
+        <label><input type="radio" name="body-intent" value="navigate" autocomplete="off">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Z"/></svg>
+          항법 목표 지정
+        </label>
+      </fieldset>
+      <p id="body-choice-help" hidden>카메라로 가까이 봅니다. 우주선은 현재 위치를 유지합니다.</p>
       <div class="body-search-field">
         <label for="body-search">천체 검색</label>
         <input id="body-search" type="search" role="combobox" aria-autocomplete="list" aria-controls="body-matches" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="천체명 · 영문명 · 모행성">
@@ -145,6 +157,17 @@
       </div>
       <div id="planet-list" role="group" aria-label="태양과 행성, 위성"></div>
     </aside>
+
+    <section id="body-travel-bar" aria-label="원격 관측" hidden>
+      <div>
+        <div id="body-travel-status" role="status" aria-atomic="true"></div>
+        <div id="body-travel-goal" hidden></div>
+        <div id="body-travel-note" hidden></div>
+      </div>
+      <button type="button" id="body-travel-skip" hidden>바로 보기</button>
+      <button type="button" id="body-travel-previous" hidden>이전 관측</button>
+      <button type="button" id="body-travel-return">조종 복귀</button>
+    </section>
 
     <section class="caption" aria-labelledby="body-name">
       <div class="caption-index" id="body-index">열 개의 천체</div>

@@ -6,9 +6,16 @@ import * as THREE from 'three';
 const DIRECTION_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const PILOT_KEYS = new Set([...DIRECTION_KEYS, 'Space', 'ShiftLeft', 'ShiftRight']);
 const CONTROL_FOCUS = 'button, a, summary, input, select, textarea, [role="button"], [role="option"], [contenteditable="true"]';
-const DIRECTION_EDITORS = 'input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="menu"], [role="menubar"], [role="tree"], [role="grid"], [role="tablist"], [role="radiogroup"]';
+// Native non-modal menu buttons and the two Kuiper navigation dialogs support
+// immediate piloting. Editors nested inside them retain native arrow handling.
+const DIRECTION_EDITORS = [
+  'input, select, textarea, [contenteditable]:not([contenteditable="false"])',
+  '[role="textbox"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"]',
+  '[role="menu"], [role="menubar"], [role="tree"], [role="grid"], [role="tablist"], [role="radiogroup"]',
+  ':is(dialog,[role="dialog"],[role="alertdialog"]):not(#panel[aria-modal="false"],#kuiper-warp-dialog,#kuiper-navigation-map)',
+].join(', ');
 export function isManualDirectionKey(event) {
-  return DIRECTION_KEYS.has(event.code) && !event.defaultPrevented && !event.isComposing &&
+  return DIRECTION_KEYS.has(event.code) && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229 &&
     !event.altKey && !event.ctrlKey && !event.metaKey && !event.target?.isContentEditable &&
     !event.target?.closest?.(DIRECTION_EDITORS);
 }
@@ -105,18 +112,24 @@ export function initExtras(api) {
 
   /* ---------- 字符解码 + 切换日志 ---------- */
   const elName = document.getElementById('body-name');
+  const poemEl = document.getElementById('body-description');
+  const travelBar = document.getElementById('body-travel-bar');
   onSelection((cfg, preset) => {
-    if (cfg) {
-      decodeText(elName, cfg.cn, { reduceMotion });
-      const poemEl = document.getElementById('body-description');
-      decodeText(poemEl, POEM[cfg.id] || cfg.brief, { duration: 420, reduceMotion });
-      const action = getView() >= 1 && getView() <= 3 ? '비행 목표' : '관측 초점';
-      obs(`${action} · ${cfg.cn}${preset && preset !== 'default' ? ' · ' + (VIEW_NAMES[preset] || preset) : ''}`);
-    } else {
-      for (const el of [elName, document.getElementById('body-description')]) {
+    if (!cfg || !travelBar.hidden) {
+      // syncUI owns the final live text during a remote observation.
+      for (const el of [elName, poemEl]) {
         cancelAnimationFrame(decoding.get(el));
         decoding.delete(el);
       }
+    }
+    if (cfg) {
+      if (travelBar.hidden) {
+        decodeText(elName, cfg.cn, { reduceMotion });
+        decodeText(poemEl, POEM[cfg.id] || cfg.brief, { duration: 420, reduceMotion });
+      }
+      const action = getView() >= 1 && getView() <= 3 ? '비행 목표' : '관측 초점';
+      obs(`${action} · ${cfg.cn}${preset && preset !== 'default' ? ' · ' + (VIEW_NAMES[preset] || preset) : ''}`);
+    } else {
       obs('전체 보기로 돌아왔습니다');
     }
   });
@@ -266,7 +279,7 @@ export function initExtras(api) {
       e.preventDefault();
       return;
     }
-    if (document.getElementById('intro') || e.defaultPrevented || e.isComposing ||
+    if (document.getElementById('intro') || e.defaultPrevented || e.isComposing || e.keyCode === 229 ||
         e.altKey || e.ctrlKey || e.metaKey || e.target.isContentEditable ||
         e.target.closest?.('input, select, textarea, [role="textbox"], [aria-modal="true"]')) return;
     if (e.key.toLowerCase() === 'h' || (e.key === 'Escape' && !help.hidden)) {

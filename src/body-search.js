@@ -1,4 +1,6 @@
 // Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#429
+import { setFlightGoalBadge } from './celestial-travel-ui.js';
+
 const normalize = value => (value ?? '').normalize('NFKC').trim().toLowerCase();
 
 // NFKC yields leading consonants for keyboard queries such as ㅎㅅ.
@@ -76,6 +78,7 @@ export function installBodySearch({ selector, planetList, order, byId, choose })
       const host = byId.get(body.cfg.of);
       meta.textContent = host ? `${host.name}의 위성` : body.cfg.kind;
       option.append(name, meta);
+      if (selector.dataset.flightTarget === body.id) setFlightGoalBadge(option, true);
       list.append(option);
     }
     activate(matches.length ? 0 : -1, false);
@@ -105,7 +108,7 @@ export function installBodySearch({ selector, planetList, order, byId, choose })
       }
     } else if (event.key === 'Enter' && active >= 0) {
       event.preventDefault();
-      if (!event.repeat) choose(list.children[active].dataset.body);
+      if (!event.repeat) choose(list.children[active].dataset.body, 'search');
     } else if (event.key === 'Escape') {
       event.preventDefault();
       selector.querySelector('#native-selector-close').click();
@@ -113,7 +116,7 @@ export function installBodySearch({ selector, planetList, order, byId, choose })
   });
   list.addEventListener('click', event => {
     const option = event.target.closest('[role="option"]');
-    if (option) choose(option.dataset.body);
+    if (option) choose(option.dataset.body, 'search');
   });
   clear.onclick = () => { reset(); input.focus(); };
   return { reset, focus: () => input.focus({ preventScroll: true }) };

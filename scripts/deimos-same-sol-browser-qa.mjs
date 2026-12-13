@@ -44,7 +44,7 @@ async function native(){
   assert.equal((await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000})).status(),200);
   await page.waitForFunction(()=>Boolean(window.__intro?.state().ready),null,{timeout:90000});
   await page.locator('#introGo').click();await hide(page.locator('#intro'));
-  await chooseNativeBody(page,'mars');
+  await chooseNativeBody(page,'mars', 'navigate');
   await page.locator('#native-activities').click();
   await show(page.locator('#native-mars-lessons [data-activity="deimos-same-sol"]'));
 }
