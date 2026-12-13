@@ -385,7 +385,7 @@ function updateWindVisuals(view, deltaTime = 0) {
 
 // The overlay owns no simulation time or flight dynamics. A paused exhibit
 // hides it and primes the next reading, preserving the user's toggle state.
-const HABITABLE_STAGE = 2;
+const HABITABLE_STAGE = 3;
 const habitable = { enabled: false, active: false, overview: 'inner', shell: false,
   sample: null, notice: null, rect: null, previousAU: null, lastCue: -Infinity };
 let habitableUI = null, habitableVisuals = null, habitableLoading = null;
@@ -588,7 +588,11 @@ function updateHabitableMapLabels(view) {
     const add = (key, message, r, theta, color) => project(key, message,
       new THREE.Vector3(Math.cos(theta)*r, .035, Math.sin(theta)*r).add(hzSun), color);
     add('band', '골디락스 영역 · 물이 액체로 있을 수 있는 거리', (HZ_RADII.conservativeInner + HZ_RADII.conservativeOuter) / 2, angle, '#adffd0');
-    if (!habitable.shell) {
+    // In a short landscape viewport the large controls and planet markers
+    // leave too little vertical space for two additional explanatory tags.
+    // Keep the band title; the hot/cold meanings remain on the gauge and legend.
+    const shortLandscape = innerHeight <= 440 && innerWidth > innerHeight;
+    if (!habitable.shell && !shortLandscape) {
       add('hot', '너무 뜨거워요', 3.15, angle + .8, '#ffb38a');
       add('cold', '너무 추워요', 7.6, angle - .8, '#9cc8ff');
     }
@@ -4372,7 +4376,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
   last = now;
   if (playing && orbitPlaying) simOrbit += dt * timeScale;
-  if (playing && spinPlaying) simSpin += dt * timeScale;
+  if (playing && spinPlaying && !(habitable.active && windMotionQuery.matches)) simSpin += dt * timeScale;
   solarActivity.advance(dt, { playing, timeScale });
   const windWasFading = windState.fade !== (windState.enabled ? 1 : 0);
   advanceWind(windState, dt, { active: !magnetosphereState.active && !enceladusObservation?.active && !cometObservation?.active && !europaObservation?.active });

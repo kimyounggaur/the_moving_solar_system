@@ -1,5 +1,5 @@
 import './habitable-zone-ui.css';
-import { HZ_BOUNDS, gaugePosition, GAUGE_PLANETS } from './habitable-zone.js';
+import { HZ_BOUNDS, HZ_FUZZ, gaugePosition, GAUGE_PLANETS, RULER_PLANETS, RULER_FACTS } from './habitable-zone.js';
 
 const fmt = value => Number.isFinite(value) ? value.toFixed(2) : '—';
 const gaugeX = au => `${(gaugePosition(au) * 100).toFixed(3)}%`;
@@ -79,6 +79,50 @@ function createGauge() {
   return {gauge, status, numbers, near, needle};
 }
 
+function rulerSvg() {
+  const axis = (au, max) => 17 + 304 * au / max;
+  const band = (lo, hi, y, h, max, fill, opacity = 1) =>
+    `<rect x="${axis(lo,max)}" y="${y}" width="${axis(hi,max)-axis(lo,max)}" height="${h}" fill="${fill}" opacity="${opacity}"/>`;
+  const fine = 2, coarse = 30;
+  const ranges = RULER_PLANETS.map(({au,range,label}, i) => {
+    const x = axis(au, fine), y = i % 2 ? 29 : 15;
+    return `<path d="M${x} ${y+5}V44" stroke="#cbd8dc" stroke-width=".7"/><text x="${x}" y="${y}" text-anchor="middle" fill="#e8efed">${label}</text>
+      ${range ? `<line x1="${axis(range[0],fine)}" x2="${axis(range[1],fine)}" y1="77" y2="77" stroke="#f5e7b2" stroke-width="3" stroke-linecap="round"/>` : ''}
+      <circle cx="${x}" cy="58" r="2.4" fill="#e9f2ed" stroke="#203139"/>`;
+  }).join('');
+  const ticks = [0,.5,1,1.5,2].map(au => `<path d="M${axis(au,fine)} 83v4" stroke="#b3c7d0"/><text x="${axis(au,fine)}" y="98" font-size="10" text-anchor="middle" fill="#b3c7d0">${au}</text>`).join('');
+  const coarsePlanets = [[0,'해'],[5.2,'목성'],[9.58,'토성'],[19.2,'천왕성'],[30,'해왕성']].map(([au,label]) => `<path d="M${axis(au,coarse)} 27v9" stroke="#dae8e7"/><text x="${axis(au,coarse)}" y="20" text-anchor="${au === 0 ? 'start' : au === 30 ? 'end' : 'middle'}" fill="#e8efed">${label}</text>`).join('');
+  return `
+  <svg class="hz-ruler-svg" viewBox="0 0 338 123" role="img" aria-label="태양에서 2 AU의 실제 거리. 금성은 옅은 띠 밖, 지구는 안쪽에, 화성은 바깥쪽에 있습니다.">
+    <defs><pattern id="hz-hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 4L4 -1M2 7L7 2" stroke="#f2dfb9" stroke-width=".75" opacity=".8"/></pattern></defs>
+    <rect x="17" y="44" width="304" height="30" rx="3" fill="#101a23" stroke="#7791a0"/>
+    ${band(HZ_BOUNDS.optimisticInner,HZ_BOUNDS.optimisticOuter,45,28,fine,'#7ebd91',.35)}
+    ${band(HZ_BOUNDS.conservativeInner,HZ_BOUNDS.conservativeOuter,45,28,fine,'#32986a',.83)}
+    ${band(...HZ_FUZZ.inner,45,28,fine,'url(#hz-hatch)')}
+    ${band(...HZ_FUZZ.outer,45,28,fine,'url(#hz-hatch)')}
+    <g font-size="11">${ranges}${ticks}<text x="321" y="112" text-anchor="end" fill="#a7bed0">AU</text></g>
+    <g id="hz-ruler-marker" transform="translate(${axis(1,fine)} 0)" fill="#ffe8a3"><path d="M0 78l-6 8h12z"/><text y="113" text-anchor="middle" font-size="10">우주선</text></g>
+  </svg>
+  <svg class="hz-ruler-svg hz-ruler-coarse" viewBox="0 0 338 70" role="img" aria-label="태양에서 해왕성까지 30 AU 중 진한 띠의 폭은 약 2.4퍼센트입니다.">
+    <rect x="17" y="31" width="304" height="14" rx="2" fill="#101a23" stroke="#7791a0"/>
+    ${band(HZ_BOUNDS.optimisticInner,HZ_BOUNDS.optimisticOuter,32,12,coarse,'#7ebd91',.35)}
+    ${band(HZ_BOUNDS.conservativeInner,HZ_BOUNDS.conservativeOuter,32,12,coarse,'#32986a',.95)}
+    <g font-size="11">${coarsePlanets}<text x="321" y="60" text-anchor="end" fill="#b8cece">30 AU · 진한 띠의 폭 ${RULER_FACTS.conservativeWidthPercent.toFixed(1)}%</text></g>
+  </svg>`;
+}
+
+function rulerContent() {
+  return `<p>위의 자는 2 AU, 아래의 자는 해왕성까지 30 AU를 실제 비율로 나타내요. 빗금은 연구마다 다른 구간이고, 밝은 선은 행성이 한 해 동안 오가는 거리예요.</p>
+    ${rulerSvg()}
+    <p id="hz-ruler-ship" class="hz-ruler-ship">우주선 거리 — AU</p>
+    <div class="hz-ruler-key"><span class="hz-swatch-line"><span class="hz-swatch hz-dense"></span>조심스럽게 잡은 띠</span><span class="hz-swatch-line"><span class="hz-swatch hz-light"></span>넉넉하게 잡은 띠</span><span class="hz-swatch-line"><span class="hz-swatch hz-hatch"></span>연구마다 다른 구간</span></div>
+    <ul class="hz-ruler-notes">
+      <li>금성은 해에서 가장 멀 때(0.728 AU)에도 옅은 띠까지 약 <b>${Math.round(RULER_FACTS.venusGapKm/1e5)*10}만 km</b>가 모자라요. 지구에서 달까지 거리의 약 ${Math.round(RULER_FACTS.venusGapMoonDistances)}배예요.</li>
+      <li>지구는 해에서 가장 가까울 때(0.983 AU)에도 진한 띠의 안쪽 끝에서 약 <b>${Math.round(RULER_FACTS.earthMarginKm/1e5)*10}만 km</b> 안에 있어요. 달까지 거리의 약 ${Math.round(RULER_FACTS.earthMarginMoonDistances)}배예요.</li>
+      <li>화성은 해에 가까울 때 1.38 AU, 멀 때 1.67 AU예요. 진한 띠의 바깥 끝 가까이를 돌아요.</li>
+    </ul>
+    <p>띠는 지구 같은 공기를 가진 행성을 놓고 셈한 값이에요. 공기가 다르면 결과도 달라요. 앱의 거리는 보기 좋게 조정해 띠가 실제보다 크게 보입니다.</p>`;
+}
 
 /** Shared overview controls and observation overlays for the ordinary flight scene. */
 export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange } = {}) {
@@ -98,6 +142,8 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
   const full = button('hz-overview-full', '태양계 전체', {'aria-pressed':'false'});
   const legendButton = button('hz-legend-toggle', '범례·설명', {'aria-haspopup':'dialog','aria-controls':'hz-legend-dialog'});
   actions.append(inner, full, legendButton);
+  const rulerButton = button('hz-ruler-toggle', '자 보기', {'aria-haspopup':'dialog','aria-controls':'hz-ruler-dialog'});
+  actions.append(rulerButton);
   const legendLine = element('small', 'hz-legend-line', '', '진한 띠: 조심스러운 추정 · 옅은 띠: 넉넉한 추정');
   panel.append(heading, actions, legendLine);
   const labelLayer = element('div', 'hz-map-labels');
@@ -164,6 +210,8 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
   const legendPanel = element('div','hz-legend-content','');
   legendPanel.setAttribute('role','tabpanel');
   legend.body.append(tabs, legendPanel);
+  const ruler = dialog('hz-ruler-dialog', '자 · 실제 비율');
+  ruler.body.innerHTML = rulerContent();
 
   function setLegendTab(value, focus = false) {
     tab = value === 'wind' && snapshot.windEnabled ? 'wind' : 'hz';
@@ -175,6 +223,8 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
     legendPanel.setAttribute('aria-labelledby',tab==='hz'?'hz-legend-tab-hz':'hz-legend-tab-wind');
     if (tab === 'hz') {
       legendPanel.innerHTML = legendContent;
+      const hint = element('p','','','실제 비율은 [자 보기]에서 보세요.');
+      legendPanel.append(hint);
     } else {
       const source = document.querySelector('#wind-explanation');
       const children = source ? [...source.children].filter(item => !item.hidden).map(item => {
@@ -265,6 +315,7 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
     if (meter.numbers.textContent !== numbers) meter.numbers.textContent = numbers;
     const x = gaugeX(au);
     if (meter.lastX !== x) { meter.lastX = x; meter.needle.style.left = x; }
+    if (ruler.dialog.open) updateRuler(reading);
   }
 
   function showNotice(message) {
@@ -283,6 +334,16 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
     positionControls();
   }
 
+  function updateRuler(reading) {
+    if (!reading || !Number.isFinite(reading.au)) return;
+    const au = reading.au;
+    const x = 17 + 304 * Math.max(0,Math.min(1,au/2));
+    const marker = ruler.body.querySelector('#hz-ruler-marker');
+    marker.setAttribute('transform',`translate(${x} 0)`);
+    marker.style.display = au > 2 ? 'none' : '';
+    const description = `우주선 거리 ${fmt(au)} AU${au>2?' · 위 자의 범위 밖':''}`;
+    ruler.body.querySelector('#hz-ruler-ship').textContent = description;
+  }
 
   function setMapLabels(points = [], bounds = {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6}, blockedRects = []) {
     if (!snapshot.active || activeDialog?.open) {
@@ -335,6 +396,20 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
       if (position) blocked.push(position);
     }
     for (const [key, {node}] of labels) if (!seen.has(key)) node.hidden = true;
+    // After every label has been placed the browser may reflow a wrap at a
+    // responsive width. Keep priority order and reject any actual overlap.
+    const accepted = [...getRects(), ...blockedRects.filter(Boolean).map(normalizeBox)];
+    if (railBox) accepted.push(railBox);
+    if (headerBox) accepted.push(headerBox);
+    for (const point of points) {
+      const node = labels.get(point.key)?.node;
+      if (!node || node.hidden) continue;
+      const actual = node.getBoundingClientRect();
+      if (accepted.some(other=>rectsOverlap(actual,other)) ||
+          actual.left < bounds.left || actual.right > bounds.right ||
+          actual.top < bounds.top || actual.bottom > bounds.bottom) node.hidden = true;
+      else accepted.push(actual);
+    }
   }
 
   let uiSignature = '';
@@ -382,8 +457,9 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
   on(inner,'click',()=>onOverview?.('inner'));
   on(full,'click',()=>onOverview?.('full'));
   on(legendButton,'click',()=>{setLegendTab('hz'); openDialog(legend,legendButton);});
+  on(rulerButton,'click',()=>{updateRuler(snapshot.reading); openDialog(ruler,rulerButton);});
   on(window,'resize',()=>{
-    for (const label of labels.values()) label.text = null;
+    for (const label of labels.values()) { label.text = null; label.node.hidden = true; }
     positionControls();
   });
   const resize = new ResizeObserver(positionControls);
@@ -404,6 +480,7 @@ export function createHabitableZoneUI({ onToggle, onOverview, onShell, onChange 
       events.abort(); resize.disconnect(); bodyObserver.disconnect();
       activeDialog?.close();
       legend.dialog.remove();
+      ruler.dialog.remove();
       toggle.remove(); panel.remove(); labelLayer.remove();
       notice.remove();
       for (const cls of ['hz-active','hz-overview','hz-wind-combined']) document.body.classList.remove(cls);

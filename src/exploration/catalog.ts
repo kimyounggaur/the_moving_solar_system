@@ -9,6 +9,16 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('habitable-zone-nasa','골디락스 영역(생명 가능 지대)의 뜻','NASA Exoplanets','https://science.nasa.gov/exoplanets/habitable-zone','별에서 적당한 거리에 있는 암석 행성의 표면에 물이 액체로 존재할 가능성을 설명한다. 이 영역에 있다고 생명이 있다는 뜻은 아니다.','education_model'),
+  source('habitable-zone-climate','생명 가능 지대 경계의 기후 모형','Kopparapu 외 (2013)','https://ar5iv.labs.arxiv.org/html/1301.6674','금성·화성의 과거 물 환경에 근거한 넉넉한 경계 0.75~1.77 AU와 보수적 경계에 관한 연구. 앱은 비교 학습에 0.95~1.67 AU의 대표 경계를 쓴다.','education_model','2013년 연구 발표'),
+  source('habitable-zone-mass','행성 질량에 따라 달라지는 생명 가능 지대','Kopparapu 외 (2014)','https://arxiv.org/pdf/1404.5292','같은 별이라도 행성의 질량과 대기 조건이 달라지면 액체 물을 유지할 수 있는 거리가 달라진다.','education_model','2014년 연구 발표'),
+  source('habitable-zone-comparison','여러 연구의 생명 가능 지대 경계 비교','PubMed Central · 비교표 5','https://pmc.ncbi.nlm.nih.gov/articles/PMC5008114/table/T5/','연구마다 경계와 사용하는 기후 모형이 다르다. 장면의 흐린 안쪽 가장자리(0.93~0.99 AU)는 이런 차이를 보여 준다.','education_model'),
+  source('habitable-zone-outer','고전적인 바깥 경계','Ramírez (2020)','https://web3.arxiv.org/pdf/2004.00229','고전적인 지구형 대기 모형의 태양계 생명 가능 지대 바깥 경계 약 1.67 AU를 설명한다. 앱의 진한 띠 바깥 대표값이다.','education_model','2020년'),
+  source('habitable-zone-recent','새 기후 모형과 경계 값','arXiv:2611.09475','https://arxiv.org/pdf/2611.09475','설계서의 2026년 11월 모형 비교값 0.966·0.970·1.611 AU를 참고한다. 흐린 경계는 추정의 차이를 표현한다.','education_model','2026-11'),
+  source('habitable-zone-planet-facts','행성 자료표 · 거리와 금성의 온도','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html','행성의 태양에 가장 가까운 거리와 가장 먼 거리, 평균 거리, 금성의 약 464도 표면 온도를 비교한다. 햇빛 계기는 태양까지의 거리의 제곱에 반비례하는 상대값을 계산한다.','public_observation'),
+  source('habitable-zone-ocean-worlds','태양계의 바다 세계','NASA','https://science.nasa.gov/resource/ocean-worlds-infographic/','유로파와 가니메데 등 얼음 아래 바다의 증거와 엔셀라두스의 얼음 아래 바다. 골디락스 영역의 바깥에서도 물이 액체로 존재할 수 있다.','public_observation'),
+  source('habitable-zone-callisto','칼리스토 · 얼음 아래 바다의 증거','NASA','https://science.nasa.gov/jupiter/moons/callisto/facts','칼리스토의 내부 구조와 지하 바다의 가능성을 다룬 관측 근거. 표면에 액체 물이 있다는 뜻은 아니다.','public_observation'),
+  source('habitable-zone-lunar-ice','달의 극지에서 확인한 물얼음','NASA / JPL','https://www.jpl.nasa.gov/news/ice-confirmed-at-the-moons-poles','달은 골디락스 영역 안에서 공기가 거의 없어 표면에 물이 액체로 오래 머물기 어렵지만, 극지의 영구 그림자에는 물얼음이 존재한다.','public_observation'),
   source('real-sky-sbdb','JPL 소천체 목록 · 혜성의 이름과 궤도','NASA / JPL','https://ssd.jpl.nasa.gov/tools/sbdb_query.html','소천체 목록에서 혜성의 이름과 종류, 궤도 값, 마지막 관측일을 확인한다. 표시한 날짜는 자료를 받은 날이다.','public_observation',SKY_SOURCE_DATE),
   source('real-sky-horizons','JPL Horizons · 날짜별 궤도 값','NASA / JPL','https://ssd.jpl.nasa.gov/horizons/','대표 혜성과 행성의 궤도 값을 제공한다. 표시한 날짜는 자료를 받은 날이며 지도 위 위치와 속도는 앱에서 계산한다.','public_observation',SKY_SOURCE_DATE),
   source('deimos-nasa','데이모스의 크기·모양과 화성 궤도','NASA','https://science.nasa.gov/mars/moons/deimos/','실제 작은 불규칙 위성의 자료. 앱의 비행 사진은 교육용 3D 모형 촬영이다.'),
@@ -102,6 +112,7 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
 ].map(card=>[card.id,card]));
 
 export const IO_VOLCANO_SOURCE_IDS=['io-jiram','io-tvashtar','io-chors-patera'] as const;
+export const HABITABLE_ZONE_SOURCE_IDS=['habitable-zone-nasa','habitable-zone-climate','habitable-zone-mass','habitable-zone-comparison','habitable-zone-outer','habitable-zone-recent','habitable-zone-planet-facts','habitable-zone-ocean-worlds','habitable-zone-callisto','habitable-zone-lunar-ice'] as const;
 export const TITAN_OPTICAL_SOURCE_IDS=['titan-huygens-drainage','titan-river-radar'] as const;
 export const TITAN_RADAR_SOURCE_IDS=['titan-river-radar','titan-cassini-radar','titan-ontario-vims'] as const;
 

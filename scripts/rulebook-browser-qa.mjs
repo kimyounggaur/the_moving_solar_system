@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['real-sky','moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
+const recentChapters=['real-sky','habitable-zone','moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -331,6 +331,11 @@ async function integratedSearch(page) {
     ['3I/ATLAS','real-sky','핼리와 성간 혜성의 길 비교하기',true],
     ['엥케','real-sky','관측 미션과 두 꼬리 비교하기',true],
     ['MAPS','real-sky','사라진 혜성과 위치의 정확도',true],
+    ['골디락스 영역','habitable-zone','공간에서 골디락스 영역 보기',true],
+    ['생명가능지대','habitable-zone','공간에서 골디락스 영역 보기',true],
+    ['해비터블 존','habitable-zone','공간에서 골디락스 영역 보기',true],
+    ['햇빛 계기','habitable-zone','실제 비율과 햇빛 계기',true],
+    ['자 보기','habitable-zone','실제 비율과 햇빛 계기',true],
     ['미션 20','missions','미션 18~22 · 목성계'],
   ];
   const verified=[];

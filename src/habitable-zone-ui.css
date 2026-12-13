@@ -110,5 +110,15 @@ body.flight-tools-open #ui :is(#habitable-zone-controls,#hz-map-labels,#hz-notic
   #hz-gauge-track {height:10px;}
   .hz-gauge-tick {top:10px;}
 }
+.hz-ruler-svg {display:block; margin:4px auto; width:100%; max-width:500px; height:auto; color:#e5efe9; font-family:system-ui,sans-serif;}
+.hz-ruler-coarse {margin-top:0;}
+.hz-ruler-ship {font-size:13px; color:#ffebb5; text-align:center;}
+.hz-ruler-key {display:flex; flex-wrap:wrap; justify-content:center; gap:6px 13px; margin:5px 0 12px;}
+.hz-ruler-notes {padding-inline-start:22px; margin:6px 0 12px;}
+.hz-ruler-notes li {margin:0 0 7px;}
 
 .lbl.hz-overview-label {transform:translate(-50%,-100%);}
+.lbl .hz-body-marker {display:block; font-size:11px; letter-spacing:0; line-height:1.3; background:#101a20dc; padding:2px 4px; border-radius:4px;}
+.lbl .hz-body-marker[hidden] {display:none;}
+.lbl .hz-body-marker.hz-inside {color:#a7edbf;}
+.lbl .hz-body-marker.hz-outside {color:#f3de9e;}

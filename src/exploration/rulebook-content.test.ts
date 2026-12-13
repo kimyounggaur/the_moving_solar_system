@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RULEBOOK_CHAPTERS } from '../rulebook/content';
 import { MISSIONS } from './missions';
-import { SOURCES } from './catalog';
+import { SOURCES, HABITABLE_ZONE_SOURCE_IDS } from './catalog';
 import { SKY_SOURCE_DATE } from '../real-orbits/source-date';
 
 describe('in-game illustrated field guide', () => {
@@ -10,7 +10,7 @@ describe('in-game illustrated field guide', () => {
     const ids = RULEBOOK_CHAPTERS.map(chapter => chapter.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining([
-      'start','flight','sun-earth','rings-comet','real-sky','icy-moons','optical-tools',
+      'start','flight','sun-earth','rings-comet','real-sky','habitable-zone','icy-moons','optical-tools',
       'field-tools','mars-io','jupiter-lesson','titan-lesson','journal','missions',
       'moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
     ]));
@@ -55,6 +55,23 @@ describe('in-game illustrated field guide', () => {
     const mission=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='missions')!.sections.find(section=>section.title==='미션 18~22 · 목성계')!;
     expect(mission.paragraphs).toHaveLength(5);
     expect(mission.paragraphs.map(paragraph=>paragraph[0])).toEqual(['⑱','⑲','⑳','㉑','㉒']);
+  });
+  it('illustrates the two boundary estimates and connects climate and observational evidence to the Goldilocks chapter', () => {
+    const chapter = RULEBOOK_CHAPTERS.find(item=>item.id==='habitable-zone')!;
+    expect(chapter.sections.map(section=>section.illustrations[0].src)).toEqual([
+      '/rulebook/habitable-zone-overview.webp','/rulebook/habitable-zone-ruler.webp',
+    ]);
+    const copy = chapter.sections.flatMap(section=>section.paragraphs).join(' ');
+    for (const value of ['0.95~1.67 AU','0.75~1.77 AU','330만 km','500만 km','1.38~1.67 AU','2.4%','464','공개 관측 자료','교육용 모형']) {
+      expect(copy + ' ' + chapter.sections.map(section=>section.illustrations[0].caption).join(' ')).toContain(value);
+    }
+    expect(chapter.sections.flatMap(section=>section.sourceIds ?? [])).toEqual([...HABITABLE_ZONE_SOURCE_IDS]);
+    expect(SOURCES['habitable-zone-climate'].kind).toBe('education_model');
+    expect(SOURCES['habitable-zone-ocean-worlds'].kind).toBe('public_observation');
+    for (const id of HABITABLE_ZONE_SOURCE_IDS) {
+      expect(SOURCES[id].url).toMatch(/^https:\/\//);
+      expect(SOURCES[id].description).toBeTruthy();
+    }
   });
   it('uses described local illustrations for deployment', () => {
     const figures = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections.flatMap(section => section.illustrations));
