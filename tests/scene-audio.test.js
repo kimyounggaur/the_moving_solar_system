@@ -204,6 +204,30 @@ test('effective thrust is input-driven, missing axes zero, holds one loop and re
   audio.dispose();
 });
 
+test('lunar descent, contact and shutter use the same mute and visibility controls as flight', async () => {
+  const { audio, context } = fixture();
+  await audio.unlockFromGesture();
+  audio.setThrust({ mode: 2, lift: 1 });
+  assert.equal(audio.playCue('landing-warning'), true);
+  assert.equal(audio.playCue('landing-warning'), false);
+  assert.equal(audio.getState().engine.active, true);
+  audio.suspend();
+  assert.equal(audio.getState().engine.active, false);
+  assert.equal(audio.getState().activeVoices, 0);
+  assert.equal(audio.playCue('landing-touchdown'), false);
+  await audio.resume();
+  assert.equal(audio.playCue('landing-touchdown'), true);
+  context.advance(.4);
+  assert.equal(audio.getState().activeVoices, 0);
+  assert.equal(audio.playCue('landing-shutter'), true);
+  audio.setEnabled(false);
+  context.advance(.1);
+  assert.equal(audio.getState().activeVoices, 0);
+  assert.equal(audio.playCue('landing-shutter'), false);
+  assert.equal(audio.getState().contextCount, 1);
+  audio.dispose();
+});
+
 test('solar reuses a running demo, follows copied intensity/progress and stops before a new run', async () => {
   const { audio, context } = fixture(); await audio.unlockFromGesture();
   const sample = { runId: 1, type: 'flare', phase: 'peak', intensity: 1, progress: .2, audible: true };

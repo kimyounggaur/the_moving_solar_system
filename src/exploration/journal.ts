@@ -148,7 +148,8 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
 
 export function observationAtCapture(record: Observation): Observation {
   return { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-    sourceCatalogVersion: record.measurement?.marsSurface ? '2026-12-09.mars-surface-v1' : '2026-12-09.v7',
+    sourceCatalogVersion: record.measurement?.landing ? '2026-12-13.landing-v1'
+      : record.measurement?.marsSurface ? '2026-12-09.mars-surface-v1' : '2026-12-09.v7',
     sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
   };
 }
@@ -167,6 +168,11 @@ export function saveObservation(record: Observation): Promise<SaveStatus> {
 
 export function updateObservationNote(id: string, note: string): Promise<SaveStatus> {
   return storeObservation(id, (record) => record && { ...record, note });
+}
+
+// The photo is taken after touchdown. Keep the same row, notes and source links.
+export function attachLandingPhoto(id: string, photo: Blob): Promise<SaveStatus> {
+  return storeObservation(id, (row) => row?.measurement?.landing ? { ...row, photo } : undefined);
 }
 
 export function linkObservationSource(id: string, sourceId: string): Promise<SaveStatus> {

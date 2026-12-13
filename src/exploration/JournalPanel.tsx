@@ -113,6 +113,7 @@ function ioVolcanoOf(record:Observation) {
   return record.bodyId==='io'&&record.instrument==='thermal'&&isIoVolcanoMeasurement(data)&&data.featureId===record.featureId?data:null;
 }
 function featureName(record: Observation) {
+  if (record.measurement?.landing) return record.measurement.landing.site + ' 착륙';
   if(record.bodyId===JOVIAN_BODY_ID){const data=anyJupiterSystemOf(record);return data?jovianRecordName(data):T.dataUnknown;}
   if(record.bodyId===BELT_BODY_ID){const data=anyAsteroidBeltOf(record);return data?beltRecordName(data):T.dataUnknown;}
   if(record.bodyId==='arrokoth'&&record.measurement.arrokoth)return (record.measurement.arrokoth.view==='end'?'끝에서 촬영':'옆에서 촬영')+' · '+(record.measurement.arrokoth.navigationMode==='continuous-flight'?(record.measurement.arrokoth.travelMode==='warp'?'워프 후 직접 비행 · 교육용 확대 모형':'직접 비행 · 교육용 확대 모형'):record.measurement.arrokoth.captureMode==='webgl'?'3D 모형 촬영':'고정 관측점 · 모형 이미지');
@@ -149,6 +150,7 @@ function isMarsSeasonsClassroomRecord(record: Observation) {
     || record.measurement?.scenario===MARS_SEASONS_SCENARIO || record.measurement?.marsSeasons!==undefined);
 }
 function instrumentName(record: Observation) {
+  if (record.measurement?.landing) return '착륙 기록';
   if(record.measurement?.marsSurface)return surfaceInstrumentName(record);
   return isJupiterClassroomRecord(record)?'북극 자외선 재현':T.instrumentNames[record.instrument]??T.dataUnknown;
 }
@@ -306,6 +308,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const m = record.measurement;
+  const lunarSite = record.world?.region === 'mare-tranquillitatis';
   const surfaceRecord=record.bodyId==='mars'&&m?.marsSurface!==undefined;
   const sunset=isMarsSunsetMeasurement(m?.marsSunset)?m.marsSunset:null;
   const ioVolcano=ioVolcanoOf(record);
@@ -334,6 +337,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
   if(titanClassroomRecord)viewLabel=titan?(titan.renderMode==='webgl'?'타이탄 유역 · 3D 관측':titan.renderMode==='2d'?'타이탄 유역 · 간소화 보기':'타이탄 유역 · 텍스트 관측'):T.dataUnknown;
   if(jupiterClassroomRecord)viewLabel=jupiter?('북극 자외선 재현 · '+(jupiter.renderMode==='webgl'?'3D 관측':jupiter.renderMode==='2d'?'간소화 보기':'텍스트 관측')):T.dataUnknown;
   if(surfaceRecord)viewLabel='예제로 분화구 · 교육용 표면 관측';
+  if(lunarSite)viewLabel='고요의 바다 · 달 표면';
   const providedSources=Array.isArray(m?.sourceIds)?m.sourceIds:[];
   const evidenceIds=Array.isArray(record.evidenceIds)?record.evidenceIds:[];
   const sourceIds=[...new Set([...providedSources,...evidenceIds])].filter(id=>typeof id==='string');
@@ -353,6 +357,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
   return <article className="journal-detail">
     <h3>{place(record)}</h3>
     <p className="journal-meta">{instrumentName(record)} · {T.kinds[m?.kind] ?? T.dataUnknown} · {isSessionObservation(record.id)?T.memory:T.saved}</p>
+    {m?.landing && record.photo?.size ? <p className="journal-meta">풍경 사진 · 교육용 모형</p> : null}
     {!surfaceRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord&&!jovianRecord && (record.photo || record.instrument === 'optical') && <Photo record={record}/>}
     {surfaceRecord&&<SurfaceRecordDetail record={record}/>}
     <PhobosPair record={record} records={records}/>
@@ -383,7 +388,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
     <dl className="journal-values">
       <dt>{T.viewKind}</dt><dd>{viewLabel}</dd>
       <dt>{T.recorded}</dt><dd>{date(record.createdAt)}</dd>
-      {!surfaceRecord&&!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord&&!jovianRecord&&<><dt>{['phobos','deimos'].includes(record.bodyId)?'안전 경계까지':T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
+      {!lunarSite&&!surfaceRecord&&!sunset&&!ioClassroomRecord&&!titanClassroomRecord&&!jupiterClassroomRecord&&!moonClassroomRecord&&!marsSeasonsClassroomRecord&&!marsMoonsClassroomRecord&&!deimosLightingRecord&&!beltRecord&&!jovianRecord&&<><dt>{['phobos','deimos'].includes(record.bodyId)?'안전 경계까지':T.distance}</dt><dd>{Number.isFinite(record.world?.surfaceDistance) ? record.world.surfaceDistance.toFixed(3)+' U' : T.dataUnknown}</dd>
       <dt>{T.zoom}</dt><dd>{record.settings?.zoom ? record.settings.zoom+'×' : T.dataUnknown}</dd>
       <dt>{T.time}</dt><dd>{Number.isFinite(record.world?.time) ? record.world.time.toFixed(1)+' s' : T.dataUnknown}</dd></>}
       {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}

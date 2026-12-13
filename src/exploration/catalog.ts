@@ -43,6 +43,8 @@ export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
   source('juno-uvs-lead-angle','위성 오로라 발자국과 전달 시간 연구','Hue et al. (2023) · Juno UVS','https://doi.org/10.1029/2023JA031363','주노 자외선 분광기 관측을 활용하여 이오·유로파·가니메데의 오로라 발자국 위치와 자기장 교란 전달의 선행각을 분석했다. 수업의 연결선과 교점에는 선행각을 따로 더하지 않는다.','public_observation','2023년 연구 발표'),
   source('jupiter-storm','목성 대적점과 구름띠','NASA','https://science.nasa.gov/jupiter/jupiter-facts/','대적점은 목성 대기의 거대한 폭풍이다.'),
   source('moon-facts','달 표면과 충돌구','NASA','https://science.nasa.gov/moon/','달의 충돌 지형을 설명하는 자료. 근접 에셋은 가상의 크레이터 단면이다.'),
+  source('apollo-landing-sites','아폴로 11호 착륙 지점','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html','달 정찰 궤도선 관측으로 확인한 고요의 바다 착륙선 위치. 게임 속 땅과 돌은 교육용 모형이다.'),
+  source('apollo-landing-gear','아폴로 달 착륙선의 착륙 장치','NASA','https://ntrs.nasa.gov/citations/19720018253','아폴로 착륙선 다리의 설계 한계를 참고해 게임에서 초속 3 m를 착륙 판정의 상한으로 정했다.'),
   source('moon-phases-nasa','달의 모양 변화','NASA','https://science.nasa.gov/moon/moon-phases/','달의 모양이 약 29.5일마다 되풀이되는 까닭과 모양별로 뜨고 지는 때를 설명하는 자료. 수업의 그림은 원 궤도 모형이다.','public_observation'),
   source('nssdc-moon','달 자료표','NASA / NSSDC','https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html','달의 공전 주기, 거리, 궤도 기울기를 담은 자료표. 모형의 상수로 쓴다.','physical_calculation'),
   source('noaa-lunar-day','달의 하루와 뜨는 시각','NOAA','https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html','달이 하늘의 같은 자리에 다시 오는 데 24시간 50분이 걸리는 까닭을 설명하는 자료.','public_observation'),

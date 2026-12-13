@@ -10,7 +10,7 @@ describe('in-game illustrated field guide', () => {
     expect(ids).toEqual(expect.arrayContaining([
       'start','flight','sun-earth','rings-comet','icy-moons','optical-tools',
       'field-tools','mars-io','jupiter-lesson','titan-lesson','journal','missions',
-      'moon-phases','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
+      'moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
     ]));
     const sections = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections);
     expect(sections.length).toBeGreaterThanOrEqual(30);
@@ -24,7 +24,7 @@ describe('in-game illustrated field guide', () => {
     ]));
     expect(MISSIONS).toHaveLength(22);
     expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('스물두 관측 미션 완성하기');
-    for (const id of ['moon-phases', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
+    for (const id of ['moon-phases', 'moon-landing', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
       const chapter = RULEBOOK_CHAPTERS.find(chapter => chapter.id === id);
       expect(chapter, id).toBeDefined();
       expect(chapter!.sections.length, id).toBeGreaterThanOrEqual(3);

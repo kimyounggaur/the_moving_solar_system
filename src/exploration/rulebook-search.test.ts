@@ -142,6 +142,21 @@ describe('rulebook integrated search', () => {
     expect(first.matchedFeatures.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ['착륙', '달 따라가기와 착륙하기'],
+    ['달착륙', '달 따라가기와 착륙하기'],
+    ['고요의 바다', '달 따라가기와 착륙하기'],
+    ['자동 착륙', '분사로 속도 줄이기와 자동 착륙'],
+    ['A', '분사로 속도 줄이기와 자동 착륙'],
+    ['안전장치', '분사로 속도 줄이기와 자동 착륙'],
+    ['하늘 보기', '달에서 본 지구와 두 공의 낙하 실험'],
+    ['달 낙하 실험', '달에서 본 지구와 두 공의 낙하 실험'],
+    ['착륙수첩', '사진과 착륙 수첩, 이륙'],
+    ['이륙', '사진과 착륙 수첩, 이륙'],
+  ])('ranks the lunar landing guide for "%s"', (query, sectionTitle) => {
+    expect(searchRulebook(query)[0]).toMatchObject({ chapterId: 'moon-landing', sectionTitle, approximate: false });
+  });
+
   it('preserves the pre-existing two-moon guide alongside Deimos-specific navigation', () => {
     expect(destinations('화성의 위성')).toEqual(expect.arrayContaining([
       {chapterId:'phobos-exploration',sectionTitle:'포보스에 직접 접근하기'},

@@ -2,6 +2,8 @@ import { createDescent, advance, speedBand, recommended, gravity, approach, sky,
 import { createLandingScene } from './landing-scene.js';
 import { attachGear } from './landing-gear.js';
 import { snapshot, dissolve, qualityMonitor } from './landing-transition.js';
+import { createSurface } from './landing-surface.js';
+import { recordLanding } from './landing-journal.ts';
 import './landing.css';
 
 function guidance(state, band) {
@@ -68,15 +70,15 @@ function resultCard(state) {
 }
 
 export async function runLanding(options) {
-  const { renderer, reduced, mobile } = options;
+  const { renderer, reduced, audio } = options;
   const canvas = renderer?.domElement;
-  const sample = renderer && qualityMonitor(renderer, mobile);
+  const sample = renderer && qualityMonitor(renderer, matchMedia('(pointer: coarse)').matches);
   let scene, first = options.first;
   const dialog = document.createElement('dialog');
   dialog.id = 'landing';
   dialog.setAttribute('aria-label', '달 착륙 · 고요의 바다');
   dialog.innerHTML = `<div class="ld-stage"></div>
-    <div class="ld-tools"><button id="landing-exit">비행 복귀</button></div>`;
+    <div class="ld-tools"><button id="landing-sound" hidden></button><button id="landing-exit">비행 복귀</button></div>`;
   const stage = dialog.firstElementChild;
   const ui = key => dialog.querySelector('#landing-' + key);
   let resolveDone, finished = false;
@@ -93,7 +95,7 @@ export async function runLanding(options) {
   const controller = new AbortController();
   const events = { signal: controller.signal };
   const held = new Set();
-  let state, previous, frameId, pointer;
+  let state, previous, frameId, pointer, surface, landing, unsubscribe;
   const view = { phase: '', time: 0, height: 0, power: 0, reduced,
     yaw: 285, pitch: 2.7, panel: null, panelTime: 0, dropTime: -1 };
 
@@ -104,6 +106,7 @@ export async function runLanding(options) {
     first = null;
     scene?.dispose();
     scene = null;
+    audio?.setThrust({});
     view.power = 0;
     ui('exit').textContent = renderer ? '비행 복귀' : '닫기';
     const root = import.meta.env.BASE_URL + 'assets/landing/';
@@ -123,6 +126,11 @@ export async function runLanding(options) {
   }
 
   function enter(phase) {
+    surface?.dispose();
+    surface = null;
+    stage.inert = false;
+    dialog.dataset.panel = '';
+    view.panel = null;
     held.clear();
     pointer = null;
     view.phase = dialog.dataset.phase = phase;
@@ -154,8 +162,18 @@ export async function runLanding(options) {
       ui('auto').onclick = () => automatic(!state.auto);
       automatic(state.auto);
       meter(ui, state);
+    } else if (phase === 'touchdown') {
+      audio?.playCue('landing-touchdown');
+      landing = recordLanding(state).catch(() => ({ id: '', saved: false }));
     } else if (phase === 'result') {
       stage.innerHTML = resultCard(state);
+      const receipt = document.createElement('small');
+      receipt.setAttribute('role', 'status');
+      ui('look').before(receipt);
+      landing.then(({id, saved}) => {
+        receipt.textContent = saved ? '관측일지에 기록했어요.' :
+          id ? '이번 접속에서만 기록을 볼 수 있어요.' : '관측일지에 기록하지 못했어요.';
+      });
       ui('retry').onclick = () => enter('descent');
       ui('look').onclick = () => enter('surface');
     } else if (phase === 'surface') {
@@ -163,8 +181,9 @@ export async function runLanding(options) {
         ${scene ? '' : `<section class="ld-panel ld-numbers"><b>착륙지 그림 · 물리식 계산</b>
           <p>달 중력 ${gravity().toFixed(2)} m/s² · 지평선 ${sky.horizon.toFixed(2)} km</p>
           <p>지구 지름 ${sky.diameter.toFixed(2)}° · 2 m 낙하 ${sky.moonDrop.toFixed(2)}초</p></section>`}
-        <nav class="ld-actions">${scene ? '<button id="landing-takeoff" class="ld-primary">이륙</button>' : ''}</nav>`;
-      if (scene) ui('takeoff').onclick = () => reduced ? finish() : enter('takeoff');
+        <nav class="ld-actions"></nav>`;
+      surface = createSurface({ dialog, stage, ui, view, scene, canvas, audio, landing, state,
+        takeoff: () => reduced ? finish() : enter('takeoff') });
     }
     const focus = stage.querySelector('button');
     if (focus) focus.focus({ preventScroll: true });
@@ -185,14 +204,14 @@ export async function runLanding(options) {
     if (event.type === 'keyup') { held.delete(code); return; }
     if (code === 'Escape') {
       event.preventDefault();
-      if (!event.repeat) finish();
+      if (!event.repeat) dismiss();
     } else if (view.phase === 'descent') {
       if (code === 'KeyA' && !event.repeat) automatic(!state.auto);
       if (code === 'Space' || code === 'ArrowUp') {
         event.preventDefault();
         if (!event.repeat && !state.safety) { held.add(code); automatic(false); }
       }
-    } else if (view.phase === 'surface' && code.startsWith('Arrow')) {
+    } else if (view.phase === 'surface' && !view.panel && code.startsWith('Arrow')) {
       event.preventDefault();
       held.add(code);
     }
@@ -221,7 +240,9 @@ export async function runLanding(options) {
       ui('height').textContent = '고도 ' + view.height.toFixed(1) + ' m';
       if (view.height >= 80) transition('departure');
     } else if (view.phase === 'descent') {
+      const before = state.rescues;
       advance(state, dt, held.size > 0);
+      if (state.rescues > before) audio?.playCue('landing-warning');
       view.height = state.height;
       view.power = state.power;
       if (state.safety) held.clear();
@@ -230,6 +251,7 @@ export async function runLanding(options) {
     } else if (view.phase === 'touchdown' && view.time >= 1.15) {
       enter('result');
     } else if (view.phase === 'surface') {
+      if (view.panel) { view.panelTime += dt; held.clear(); return; }
       turn(65 * dt * (held.has('ArrowRight') - held.has('ArrowLeft')),
         65 * dt * (held.has('ArrowUp') - held.has('ArrowDown')));
     }
@@ -239,11 +261,13 @@ export async function runLanding(options) {
     if (!document.hidden) {
       const gap = previous == null ? 0 : Math.max(0, now - previous);
       previous = now;
-      update(Math.min(.05, gap / 1000));
+      const dt = Math.min(.05, gap / 1000);
+      update(dt);
       if (finished) return;
+      let points;
       if (scene) {
         sample(gap);
-        const points = scene.render(view);
+        points = scene.render(view);
         if (first) {
           dissolve(first, dialog);
           first = null;
@@ -253,23 +277,49 @@ export async function runLanding(options) {
           ui('pin').style.top = Math.max(124, Math.min(innerHeight - 76, points.site.y)) + 'px';
         }
       }
+      surface?.update(dt, points);
+      audio?.setThrust({ mode: 2, lift: view.phase === 'departure' ? 0 : view.power,
+        forward: ['approach', 'departure'].includes(view.phase) ? .6 : 0 });
     }
     frameId = requestAnimationFrame(landingFrame);
   }
 
   function release() { held.clear(); pointer = null; previous = null; }
+  function dismiss() {
+    if (view.panel) surface.close();
+    else finish();
+  }
   try {
     document.body.append(dialog);
     dialog.showModal();
     if (first) dialog.prepend(first);
-    dialog.oncancel = event => { event.preventDefault(); finish(); };
+    dialog.oncancel = event => { event.preventDefault(); dismiss(); };
     ui('exit').onclick = finish;
+    if (audio) {
+      const sound = ui('sound');
+      sound.hidden = false;
+      unsubscribe = audio.subscribe(() => {
+        sound.textContent = audio.settings.enabled ? '소리 켜짐' : '소리 꺼짐';
+        sound.setAttribute('aria-pressed', String(audio.settings.enabled));
+      });
+      sound.onclick = () => {
+        audio.setEnabled(!audio.settings.enabled);
+        if (audio.settings.enabled) void audio.unlockFromGesture();
+      };
+      if (!document.hidden) void audio.resume();
+    }
     window.addEventListener('keydown', key, { ...events, capture: true });
     window.addEventListener('keyup', key, { ...events, capture: true });
     window.addEventListener('blur', release, events);
-    document.addEventListener('visibilitychange', release, events);
+    function visibility() {
+      release();
+      if (document.hidden) audio?.suspend();
+      else audio?.resume();
+    }
+    document.addEventListener('visibilitychange', visibility, events);
+    window.addEventListener('pageshow', visibility, events);
     dialog.onpointerdown = event => {
-      if (view.phase !== 'surface' || event.target.closest('button, a, .ld-panel')) return;
+      if (view.phase !== 'surface' || !scene || view.panel || event.target.closest('button, a, .ld-panel')) return;
       dialog.setPointerCapture(event.pointerId);
       pointer = event;
     };
@@ -296,6 +346,9 @@ export async function runLanding(options) {
   } finally {
     cancelAnimationFrame(frameId);
     controller.abort();
+    audio?.setThrust({});
+    unsubscribe?.();
+    surface?.dispose();
     dialog.close();
     dialog.remove();
     scene?.dispose();
