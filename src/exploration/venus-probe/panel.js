@@ -185,11 +185,11 @@ function renderPanel() {
       <p class="fact">셈: 무게 ${C.LANDER.massKg} kg(베네라 13호 착륙 무게), 땅에 초속 ${C.LANDER.groundSpeed} m로 닿는 제동 면적 ${fmt(C.CDA, 2)} m². 파이어니어 탐사구들은 53~56분 동안 내려갔어요. ${badge('physical_calculation')}</p>`;
   }
   if (st === 'surface' || st === 'end') {
-    const F = S.surface, w = C.siteWeather(site);
+    const F = S.surface, w = S.landing.weather;
     html += `<p class="lead">${site.name}. ${st === 'end' ? '착륙선이 조용해졌어요.' : '남은 시간 안에 할 일을 골라요. 한 번에 하나씩 해요.'}</p>` + gauges([
       { label: '바깥 온도', unit: '°C', badge: 'physical_calculation', value: () => fmt(w.T), cls: () => 'hot' },
-      { label: '기압', unit: 'bar', badge: 'physical_calculation', value: () => fmt(w.P, 1) },
-      { label: '남은 시간', unit: '분', badge: 'education_model', value: () => fmt(Math.max(0, S.surface.survival - S.surface.min)) },
+      { label: '기압', unit: 'bar', badge: 'physical_calculation', value: () => fmt(S.landing.vehicle.pressureBar, 1) },
+      { label: '남은 시간', unit: '분', badge: 'education_model', value: () => fmt(S.landing.vehicle.remainingMin) },
     ]) + `<div><div class="heat" role="img" aria-label="열 여유"><i></i></div><p class="note" data-live="heat"></p></div>`;
     if (st === 'surface') html += `<div class="tasks">${C.TASKS.map(t => `<button class="btn ${F.tasks.includes(t.id) ? 'done' : ''} ${F.running === t.id ? 'running' : ''}" data-task="${t.id}" ${F.running || F.tasks.includes(t.id) ? 'disabled' : ''}>${t.name}<small>${F.tasks.includes(t.id) ? '했어요 ✓' : F.running === t.id ? '하는 중…' : t.minutes + '분'}</small></button>`).join('')}</div>
       <div class="row"><button class="btn" data-act="eye" aria-pressed="${S.surfaceView === 'lander'}">${S.surfaceView === 'lander' ? '밖에서 보기' : '착륙선 눈으로'}</button><button class="btn" data-act="ff" aria-pressed="${S.fastForward}">빨리 감기</button><button class="btn" data-act="end-now">끝까지 건너뛰기</button></div>`;
@@ -198,7 +198,7 @@ function renderPanel() {
     if (st === 'end') html += `<div class="card"><h3>마지막 신호를 받았어요</h3><p>${fmt(F.lastSignal)}분 동안 일했어요. 해 본 일: ${F.tasks.map(id => C.TASKS.find(t => t.id === id).name).join(', ') || '없음'}.</p>
       <p class="note">실제 베네라 13호는 1982년 3월 1일 적어도 127분 동안 신호를 보냈어요(설계 수명은 32분). 샛별호의 버티는 시간은 이 기록에 맞춘 교육용 모형이에요.</p></div>
       <button class="btn primary" data-act="journal">관측일지 열기 ›</button>`;
-    html += `<p class="fact">바람 초속 0.6 m(VIRA 0 km), 흐린 날 같은 주황빛 하늘. 땅의 생김새는 교육용 모형이고 실제 사진을 본뜨지 않았어요.</p>`;
+    html += `<p class="fact">${S.landing.site.label} · 바람 초속 ${fmt(w.u,1)} m (VIRA 추정). ${S.landing.site.visited?'':'아직 아무도 내려앉지 않은 곳이에요.'}</p>`;
   }
   if (st === 'journal') html += journalHtml();
   body.innerHTML = html;

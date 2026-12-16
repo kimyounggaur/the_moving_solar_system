@@ -40,7 +40,9 @@ export async function createView2D(canvas, { onPickSite } = {}) {
   }
   function drawSurface(S) {
     const a = area(), g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#c98d45'); g.addColorStop(0.45, '#9b6431'); g.addColorStop(0.46, '#5a3d27'); g.addColorStop(1, '#2d1f15');
+    const {atmosphere,ground}=S.landing.card;
+    g.addColorStop(0, atmosphere.sky.top); g.addColorStop(0.45, atmosphere.sky.horizon);
+    g.addColorStop(0.46, ground.base); g.addColorStop(1, ground.dark);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const horizon = a.y + a.h * 0.42;
     for (let i = 0; i < 60; i++) {       // 판판한 바위 조각

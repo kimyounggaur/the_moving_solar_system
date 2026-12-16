@@ -41,3 +41,26 @@ it('only records in the temperate band',()=>{
  expect(C.tempC(s.balloon.z)).toBeLessThan(0);
  expect(act(s,'recA').records.A).toBeNull();
 });
+
+it.each(C.SITES)('reuses one surface lander from descent through the last signal at $id',site=>{
+  const descent=act(launch(site.id),'lander');
+  const landing=descent.landing!;
+  expect(landing.card.bodyId).toBe('venus');
+  expect(landing.card.families[0]).toBe('lander');
+  expect(landing.site.id).toBe(site.id);
+  expect(landing.site.latDeg).toBe(site.lat);
+  expect(landing.vehicle.pressureBar).toBeCloseTo(C.siteWeather(site).P,6);
+  expect(landing.height(0,0)).toBeCloseTo(landing.vehicle.pose.y,6);
+  const landed=step(act(descent,'skip-descent'),.1);
+  expect(landed.landing).toBe(landing);
+  const drilling=step(act(landed,'task','drill'),30.01);
+  expect(drilling.surface.tasks).toEqual(['drill']);
+  expect(drilling.landing!.vehicle.remainingMin).toBeCloseTo(C.survivalMinutes(site)-30.01,6);
+  expect(landed.landing!.vehicle.remainingMin).toBeCloseTo(C.survivalMinutes(site),6);
+  const end=act(drilling,'end-now');
+  expect(end.landing!.vehicle.remainingMin).toBe(0);
+  expect(end.records.B?.siteId).toBe(site.id);
+  expect(end.records.B?.tasks).toEqual(['drill']);
+  expect(end.effects.filter(effect=>effect.name==='save')).toHaveLength(1);
+  expect(step(end,5).effects.filter(effect=>effect.name==='save')).toHaveLength(0);
+});

@@ -1,3 +1,4 @@
+import { descentProfile as integrateDescent, terminalSpeed } from '../../surface/core/descent';
 // 샛별호 시안의 계산 모듈. 화면과 무관한 순수 함수만 둔다(장차 src/exploration/venus-probe/atmosphere.ts).
 // 입력값과 출처
 // - VIRA 저위도 표: Seiff 외 1985(구조), Kerzhanovich 외 1985(바람)를 Balint(JPL, IPPW-6, 2008)가 옮긴 값.
@@ -113,33 +114,9 @@ export function wrap180(x:number) { return ((x + 180) % 360 + 360) % 360 - 180; 
 // ── 착륙선의 강하 ───────────────────────────────────────────────────
 export const LANDER = { massKg: 760, groundSpeed: 7.5, separationKm: 47 };   // 베네라 13호 착륙 무게, 땅에 닿는 빠르기
 export const CDA = 2 * LANDER.massKg * gravity(0) / (density(0) * LANDER.groundSpeed ** 2);   // 제동 면적(m²)
-export function descentSpeed(z:number) { return Math.sqrt(2 * LANDER.massKg * gravity(z) / (density(z) * CDA)); }
-/** z_top(km)부터 땅(z_ground)까지 종단 속도로 내려가는 데 걸리는 시간 표. 사다리꼴 적분, 1 m 간격. */
+export function descentSpeed(z:number) { return terminalSpeed(LANDER.massKg, gravity(z), density(z), CDA); }
 export function descentProfile(zTop = LANDER.separationKm, zGround = 0, stepM = 1) {
-  const n = Math.round((zTop - zGround) * 1e3 / stepM);
-  const z = new Float64Array(n + 1), t = new Float64Array(n + 1);   // t: 위에서부터 흐른 초
-  let prevV = descentSpeed(zTop);
-  z[0] = zTop;
-  for (let i = 1; i <= n; i++) {
-    z[i] = zTop - i * stepM / 1e3;
-    const v = descentSpeed(z[i]);
-    t[i] = t[i - 1] + stepM * 0.5 * (1 / prevV + 1 / v);
-    prevV = v;
-  }
-  return {
-    z, t, total: t[n], zTop, zGround,
-    altitudeAt(sec:number) {             // 흐른 초 → 높이
-      if (sec <= 0) return zTop;
-      if (sec >= t[n]) return zGround;
-      let lo = 0, hi = n;
-      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] <= sec) lo = m; else hi = m; }
-      return z[lo] + (z[hi] - z[lo]) * (sec - t[lo]) / (t[hi] - t[lo]);
-    },
-    timeAt(alt:number) {                  // 높이 → 흐른 초
-      const i = Math.min(n, Math.max(0, Math.round((zTop - alt) * 1e3 / stepM)));
-      return t[i];
-    },
-  };
+  return integrateDescent(zTop, zGround, stepM, descentSpeed);
 }
 
 // ── 대기 진입 (평면 궤적, 공기 저항 + 중력) ─────────────────────────────

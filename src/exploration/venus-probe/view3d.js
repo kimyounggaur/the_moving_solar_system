@@ -2,6 +2,7 @@
 // 장차 게임에서는 scene-orbit.ts, scene-entry.ts, scene-cloud.ts(풍선·강하), scene-surface.ts, probe-models.ts로 나뉜다.
 import * as THREE from 'three';
 import * as C from './atmosphere';
+import { groundShadow } from '../../surface/stage/ground';
 import { loadImages, drawMiniMap } from './maps.js';
 
 const DEG = Math.PI / 180;
@@ -554,9 +555,13 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
       },
     };
   }
-  function makeTerrain(kind, size = 160, seg = 180) {
+  function makeTerrain(landing, size = 160, seg = 180) {
     if(light) seg=96;
-    const hf = makeTerrainHeight(kind, slab);
+    const kind = landing.target.kind;
+    const localDetail = makeTerrainHeight(kind, slab);
+    // Both scales use the site's shared height field and the same slab texture.
+    // Keep the lander's contact patch flat for the drill and ball experiments.
+    const hf = (x,z) => localDetail(x,z) + landing.height(x,z)*smooth(2.2,4.8,Math.hypot(x,z));
     const geo = new THREE.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, uv = geo.attributes.uv, colors = new Float32Array(pos.count * 3);
     const tint = { plains: [1, 0.96, 0.9], tessera: [0.95, 0.9, 0.86], mountain: [0.9, 0.88, 0.86], volcano: [0.78, 0.74, 0.72] }[kind] ?? [1, 1, 1];
@@ -603,12 +608,11 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
       scene, camera, ctl,
       enter(S) {
         t = 0; ctl.enabled = true;
-        const site = C.siteById(S.siteId ?? 'venera13');
-        if (groundKind !== site.kind) { if (ground) { scene.remove(ground); release(ground); } ground = makeTerrain(site.kind, 2400, 160); groundKind = site.kind; scene.add(ground); }
+        if (groundKind !== S.landing.site.id) { if (ground) { scene.remove(ground); release(ground); } ground = makeTerrain(S.landing, 2400, 160); groundKind = S.landing.site.id; scene.add(ground); }
       },
       update(S, dt) {
         t += dt;
-        const D = S.descent, site = C.siteById(S.siteId ?? 'venera13'), zG = C.demToVira(site.h);
+        const D = S.descent, zG = S.landing.weather.z;
         const sk = skyModel(D.z, 1);
         sky.material.uniforms.top.value.copy(sk.top); sky.material.uniforms.horizon.value.copy(sk.horizon); sky.material.uniforms.bottom.value.copy(sk.bottom);
         scene.fog.color.copy(sk.horizon); scene.fog.far = sk.vis + 300;
@@ -636,8 +640,8 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
   function makeSurfaceScene() {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, W / H, 0.05, 3000);
     const sky = skyDome(2000); scene.add(sky);
-    const sk = skyModel(0.5, 1);
-    sky.material.uniforms.top.value.set('#d9a35e'); sky.material.uniforms.horizon.value.set('#b97c3e'); sky.material.uniforms.bottom.value.set('#3d2a1a');
+    const shadow = groundShadow();
+    scene.add(shadow);
     scene.fog = new THREE.Fog('#b47a3e', 25, 520);
     scene.add(new THREE.HemisphereLight('#ffcf90', '#3b2515', 1.35));
     const key = new THREE.DirectionalLight('#ffdcab', 0.7); key.position.set(-6, 14, 4); scene.add(key);
@@ -657,10 +661,16 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
       scene, camera, ctl,
       enter(S) {
         ctl.enabled = true; ctl.yaw = 0; ctl.pitch = 0; ctl.dist = 1;
-        const site = C.siteById(S.siteId ?? 'venera13');
-        if (groundKind !== site.kind) { if (ground) { scene.remove(ground); release(ground); } ground = makeTerrain(site.kind); groundKind = site.kind; scene.add(ground); }
-        const w = C.siteWeather(site); dropTable = C.dropTable(w.rho, w.g);
-        lander.position.y = ground.userData.height(0, 0);
+        const {site, card, weather, vehicle} = S.landing;
+        if (groundKind !== site.id) { if (ground) { scene.remove(ground); release(ground); } ground = makeTerrain(S.landing); groundKind = site.id; scene.add(ground); }
+        sky.material.uniforms.top.value.set(card.atmosphere.sky.top);
+        sky.material.uniforms.horizon.value.set(card.atmosphere.sky.horizon);
+        sky.material.uniforms.bottom.value.set(card.ground.dark);
+        dropTable = C.dropTable(weather.rho, weather.g);
+        const {x,z} = vehicle.pose;
+        lander.position.set(x, ground.userData.height(x,z), z);
+        shadow.position.copy(lander.position);
+        shadow.position.y += .015;
       },
       task(id, on) { task.id = on ? id : null; task.p = 0; task.dropT = 0; if (id === 'panorama') panoramaYaw = on ? ctl.yaw : null; if (!on && id === 'panorama') ctl.yaw = 0; },
       taskProgress(id, p) { task.p = p; },
