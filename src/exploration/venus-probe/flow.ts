@@ -1,3 +1,4 @@
+import { advanceVenusLander, venusLanding, type VenusLanding } from './surface';
 import * as C from './atmosphere';
 const STEP_INDEX = { intro: 0, orbit: 1, entry: 2, balloon: 3, descent: 4, surface: 5, end: 5, journal: 6 };
 const TITLES = { intro: '샛별호 — 구름에서 땅까지', orbit: '② 궤도 · 구름 아래를 고른다', entry: '③ 진입 · 풍선 캡슐', balloon: '④ 풍선 · 지구와 닮은 층',
@@ -27,6 +28,7 @@ return {
   entry: { real: 0, sim: 0, z: C.ENTRY.startKm, v: ENTRY_SIM.v0, g: 0, phase: 'interface', chute: 0, inflate: 0, heat: 0 },
   balloon: { z: FLOAT_KM, target: 54, hours: 0, lon: 0, lon0: 0, sub0: 0, track: [] as number[][], record: null as Balloon|null, dawnNoted: false, vegaNoted: false },
   descent: { t: 0, z: C.LANDER.separationKm, events: new Set<number>() },
+  landing: null as VenusLanding|null,
   surface: { min: 0, survival: 127, tasks: [] as string[], running: null as string|null, runStart: 0, results: [] as string[], ended: false, lastSignal: null as number|null },
   records: { A: null as Balloon|null, B: null as Surface|null }, answer: null as number|null, verdict: null as {ok:boolean;text:string}|null, note: '',
   renderMode: mode, effects: [] as Effect[], profile: null as ReturnType<typeof C.descentProfile>|null, surfaceView: 'out',
@@ -53,7 +55,11 @@ function goto(stage:Stage) {
   if (stage === 'orbit') { S.view = S.view || 'optical'; }
   if (stage === 'entry') Object.assign(S.entry, { real: 0, sim: 0, z: C.ENTRY.startKm, v: ENTRY_SIM.v0, g: 0, phase: 'interface', chute: 0, inflate: 0, heat: 0 });
   if (stage === 'balloon') startBalloon();
-  if (stage === 'descent') { S.profile = C.descentProfile(C.LANDER.separationKm, C.demToVira(C.siteById(S.siteId ?? 'venera13').h)); S.descent.t = 0; S.descent.z = C.LANDER.separationKm; S.descent.events = new Set(); }
+  if (stage === 'descent') {
+    S.landing = venusLanding(S.siteId ?? 'venera13');
+    S.profile = C.descentProfile(C.LANDER.separationKm, S.landing.weather.z);
+    S.descent.t = 0; S.descent.z = C.LANDER.separationKm; S.descent.events = new Set();
+  }
   if (stage === 'surface') startSurface();
   if (stage === 'journal') { S.answer = null; S.verdict = null; }
   announce(TITLES[stage]);
@@ -160,7 +166,7 @@ const DESCENT_EVENTS = [
   { z: C.altitudeOfPressure(50), text: '기압이 지구 해수면의 약 50배예요.' },
 ];
 function stepDescent(dt:number) {
-  const D = S.descent, site = C.siteById(S.siteId ?? 'venera13'), zG = C.demToVira(site.h);
+  const D = S.descent, zG = S.landing!.weather.z;
   D.t += dt * DESCENT_RATE * (S.auto ? 2 : 1) * (S.fastForward ? 4 : 1);
   D.z = S.profile!.altitudeAt(D.t);
   for (const e of DESCENT_EVENTS) if (e.z!==null && D.z <= e.z && !D.events.has(e.z) && e.z > zG) { D.events.add(e.z); toast(e.text, 3.4); }
@@ -168,23 +174,21 @@ function stepDescent(dt:number) {
 }
 function descentRewind() { S.descent.t = Math.max(0, S.descent.t - 600); S.descent.z = S.profile!.altitudeAt(S.descent.t); }
 function land() {
-  const site = C.siteById(S.siteId ?? 'venera13');
+  const {target:site,weather} = S.landing!;
   sound.blip('land');
-  toast(`땅에 닿았어요 · ${site.short} · 초속 ${fmt(C.descentSpeed(C.demToVira(site.h)), 1)} m`, 4);
+  toast(`땅에 닿았어요 · ${site.short} · 초속 ${fmt(C.descentSpeed(weather.z), 1)} m`, 4);
   goto('surface');
 }
 
 // ── 땅 ─────────────────────────────────────────────────────────────
 function startSurface() {
-  const site = C.siteById(S.siteId ?? 'venera13');
-  Object.assign(S.surface, { min: 0, survival: C.survivalMinutes(site), tasks: [], running: null, runStart: 0, results: [], ended: false, lastSignal: null });
-
+  Object.assign(S.surface, { min: 0, survival: S.landing!.vehicle.remainingMin, tasks: [], running: null, runStart: 0, results: [], ended: false, lastSignal: null });
 }
 function startTask(id:string) {
   const F = S.surface;
   if (F.running || F.ended || F.tasks.includes(id)) return;
   const task = C.TASKS.find(t => t.id === id)!;
-  if (F.min + task.minutes > F.survival) { toast('남은 시간이 모자라요.'); return; }
+  if (task.minutes > S.landing!.vehicle.remainingMin) { toast('남은 시간이 모자라요.'); return; }
   F.running = id; F.runStart = F.min;
   view?.task?.(id, true);
   if (id === 'wind') sound.wind(task.minutes / surfaceRate());
@@ -195,7 +199,8 @@ function surfaceRate() { return (S.auto ? 2 : 1) * (S.fastForward ? 4 : 1); }
 function stepSurface(dt:number) {
   const F = S.surface;
   if (F.ended) return;
-  F.min += dt * surfaceRate();          // 실제 1초 = 땅 1분
+  S.landing = advanceVenusLander(S.landing!,dt * surfaceRate()); // 실제 1초 = 땅 1분
+  F.min = F.survival - S.landing.vehicle.remainingMin;
   if (F.running) {
     const task = C.TASKS.find(t => t.id === F.running)!;
     view?.taskProgress?.(F.running, Math.min(1, (F.min - F.runStart) / task.minutes));
@@ -206,10 +211,10 @@ function stepSurface(dt:number) {
     if (next && F.min + C.TASKS.find(t => t.id === next)!.minutes <= F.survival) startTask(next);
     else S.fastForward = true;
   }
-  if (F.min >= F.survival) endSurface();
+  if (S.landing.vehicle.remainingMin === 0) endSurface();
 }
 function finishTask(task:typeof C.TASKS[number]) {
-  const F = S.surface, site = C.siteById(S.siteId ?? 'venera13');
+  const F = S.surface;
   F.running = null; F.tasks.push(task.id);
   view?.task?.(task.id, false);
   if (task.id === 'panorama') emit('capture')();
@@ -223,7 +228,8 @@ function endSurface() {
   if (F.ended) return;
   F.ended = true; F.min = Math.max(F.min, F.survival); F.lastSignal = F.survival;   // 「끝까지 건너뛰기」도 열 여유가 다 할 때까지 시간을 넘긴다
   if (F.running) { view?.task?.(F.running, false); F.running = null; }
-  const site = C.siteById(S.siteId ?? 'venera13');
+  S.landing = advanceVenusLander(S.landing!,F.survival);
+  const site = S.landing.target;
   S.records.B = C.surfaceRecord({ runId: S.runId, site, tasks: F.tasks, lastSignalMin: F.lastSignal, renderMode: S.renderMode });
   saveJournal();
   S.fastForward = false;

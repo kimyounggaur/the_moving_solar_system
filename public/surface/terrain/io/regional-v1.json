@@ -1,0 +1,29 @@
+{
+  "cols": 9,
+  "rows": 9,
+  "cellM": 995.19645262,
+  "zeroM": -289.86810302734375,
+  "datum": "GCS Io 2015 sphere 1821490 m for horizontal coordinates. Galileo limb-profile controlled stereo heights, relative to the centre here.",
+  "cellXM": 995.19641549,
+  "origin": {
+    "x": -3980.78566196,
+    "z": -3980.78581048
+  },
+  "site": {
+    "latDeg": -0.015652174,
+    "lonDeg": 31.32
+  },
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "id": "surface-io-dem",
+    "url": "https://trek.nasa.gov/io/TrekWS/rest/cat/data/stream?label=IoDEM",
+    "sha256": "93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+    "reference": "https://trek.nasa.gov/io/TrekWS/rest/cat/metadata/fgdc/html?label=IoDEM",
+    "product": "NASA Io Trek · Voyager ISS and Galileo SSI DEM 1000 mpp, Global · White et al. (2014)",
+    "citation": "https://doi.org/10.1002/2013JE004591",
+    "license": "No explicit use constraints listed in NASA Io Trek FGDC metadata. Cite White et al. (2014).",
+    "archiveSha256": "9b9159c64337c32ba203fad629ed0d1d344a8482546e277c3b984c01b417d61d"
+  },
+  "tool": "scripts/surface-terrain/build-regions.py 1"
+}

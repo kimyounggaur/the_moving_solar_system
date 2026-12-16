@@ -1,0 +1,28 @@
+{
+  "cols": 9,
+  "rows": 9,
+  "cellM": 200.0,
+  "zeroM": -620.718181,
+  "datum": "Enceladus simple cylindrical projection sphere 256200 m, central meridian 180°E. Schenk DEM heights in km. Footprint ~400 m, vertical precision ~25–100 m.",
+  "cellXM": 51.81283187,
+  "origin": {
+    "x": -207.25132748,
+    "z": -800.0
+  },
+  "site": {
+    "latDeg": -74.98546007,
+    "lonDeg": 245.01125334
+  },
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "id": "surface-enceladus-dem",
+    "url": "https://asc-astropedia.s3.us-west-2.amazonaws.com/Enceladus/Cassini/Enceladus_Cassini_DEM_global_200m_schenk2024.tif",
+    "sha256": "472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+    "reference": "https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-dem-200m-schenk",
+    "product": "Enceladus Cassini Global DEM 200m · Schenk and McKinnon (2024)",
+    "license": "USGS Astrogeology public data. Cite the authors.",
+    "archiveSha256": "7c08c46238cde6528c9143f0c667d42cd3bc6ac60c572595a7e6cad2d6775f91"
+  },
+  "tool": "scripts/surface-terrain/build-regions.py 1"
+}

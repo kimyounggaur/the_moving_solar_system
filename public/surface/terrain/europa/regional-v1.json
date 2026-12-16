@@ -1,0 +1,28 @@
+{
+  "cols": 7,
+  "rows": 7,
+  "cellM": 814.72136677,
+  "zeroM": -217.65367126464844,
+  "datum": "IAU 2015:50215, Europa 1560800 m sphere. Local relative elevations only, no global vertical datum.",
+  "cellXM": 736.57648183,
+  "origin": {
+    "x": -2209.72944549,
+    "z": -2444.1641003100003
+  },
+  "site": {
+    "latDeg": -25.299817125,
+    "lonDeg": 88.956398499
+  },
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "id": "surface-europa-dem",
+    "url": "https://astrogeo-ard.s3-us-west-2.amazonaws.com/jupiter/europa/galileo_voyager/usgs_controlled_dtms/Pwyll_Crater/Pwyll_Crater.tif",
+    "sha256": "c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+    "reference": "https://stac.astrogeology.usgs.gov/docs/data/jupiter/europa/europa_controlled_usgs_dtms/",
+    "product": "USGS · Galileo SSI controlled stereo DTM · Pwyll Crater",
+    "license": "CC0-1.0",
+    "archiveSha256": "20ca7a54d9906a4edaec8f12963b55b678b4711041be61ddca450771849b537c"
+  },
+  "tool": "scripts/surface-terrain/build-regions.py 1"
+}

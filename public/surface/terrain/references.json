@@ -1,0 +1,81 @@
+{
+  "mars/jezero-real-v1": {
+    "product": "USGS · Mars 2020 TRN HiRISE DTM Mosaic C",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/mars2020_trn/HiRISE/DTM_MOLAtopography_DeltaGeoid_Jezero_C_Edited_affine_1m_Eqc_latTs0_lon0.tif",
+    "id": "surface-jezero-hirise",
+    "sha256": "689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "archiveSha256": "0c681fa0c2fa72ec2253d09ed8643d5794ea0c3575f5fa953d470cc0beeb1751",
+    "license": "USGS public domain"
+  },
+  "moon/apollo11-v1": {
+    "product": "NASA/GSFC/Arizona State University · LROC NAC DTM Apollo 11",
+    "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11.TIF",
+    "id": "surface-apollo11-lroc",
+    "sha256": "918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+    "archiveSha256": "920da622e3d7c3f047c67a970b5429aaadf00f886804e3fc6c72f6e5298043e9",
+    "license": "NASA PDS public data"
+  },
+  "charon/regional-v1": {
+    "id": "surface-charon-dem",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif",
+    "sha256": "84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+    "product": "New Horizons Team · Charon LORRI MVIC Global DEM 300 m (USGS, July 2017)",
+    "metadata": "https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m",
+    "citation": "Schenk et al. (2018), https://doi.org/10.1016/j.icarus.2018.06.010",
+    "license": "USGS Astropedia use constraints: Please cite authors",
+    "credit": "New Horizons Team · NASA / JHUAPL / SwRI / Lunar and Planetary Institute",
+    "centerRow": 3173,
+    "centerCol": 6346,
+    "archiveSha256": "4496de98a9b682fd3440da616ef7f5adfbc315b438e4d18833ae3a843eb41bcc"
+  },
+  "enceladus/regional-v1": {
+    "id": "surface-enceladus-dem",
+    "url": "https://asc-astropedia.s3.us-west-2.amazonaws.com/Enceladus/Cassini/Enceladus_Cassini_DEM_global_200m_schenk2024.tif",
+    "sha256": "472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+    "reference": "https://astrogeology.usgs.gov/search/map/enceladus-cassini-global-dem-200m-schenk",
+    "product": "Enceladus Cassini Global DEM 200m · Schenk and McKinnon (2024)",
+    "license": "USGS Astrogeology public data. Cite the authors.",
+    "archiveSha256": "7c08c46238cde6528c9143f0c667d42cd3bc6ac60c572595a7e6cad2d6775f91"
+  },
+  "mercury/regional-v1": {
+    "id": "surface-mercury-dem",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
+    "sha256": "e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+    "reference": "https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m",
+    "product": "Mercury MESSENGER Global DEM 665m v2 · Becker et al. (2016), USGS",
+    "license": "USGS Astrogeology public data. Cite the authors.",
+    "archiveSha256": "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea"
+  },
+  "pluto/regional-v1": {
+    "id": "surface-pluto-dem",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif",
+    "sha256": "8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+    "product": "New Horizons Team · Pluto LORRI MVIC Global DEM 300 m (USGS, July 2017)",
+    "metadata": "https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m",
+    "citation": "Schenk et al. (2018), https://doi.org/10.1016/j.icarus.2018.06.008",
+    "license": "USGS Astropedia use constraints: Please cite authors",
+    "credit": "New Horizons Team · NASA / JHUAPL / SwRI / Lunar and Planetary Institute",
+    "centerRow": 6222,
+    "centerCol": 12644,
+    "archiveSha256": "259b3e962540285f9833b13b4ad28c6b38aadb68300a52d733990b4b8870a640"
+  },
+  "europa/regional-v1": {
+    "id": "surface-europa-dem",
+    "url": "https://astrogeo-ard.s3-us-west-2.amazonaws.com/jupiter/europa/galileo_voyager/usgs_controlled_dtms/Pwyll_Crater/Pwyll_Crater.tif",
+    "sha256": "c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+    "reference": "https://stac.astrogeology.usgs.gov/docs/data/jupiter/europa/europa_controlled_usgs_dtms/",
+    "product": "USGS · Galileo SSI controlled stereo DTM · Pwyll Crater",
+    "license": "CC0-1.0",
+    "archiveSha256": "20ca7a54d9906a4edaec8f12963b55b678b4711041be61ddca450771849b537c"
+  },
+  "io/regional-v1": {
+    "id": "surface-io-dem",
+    "url": "https://trek.nasa.gov/io/TrekWS/rest/cat/data/stream?label=IoDEM",
+    "sha256": "93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+    "reference": "https://trek.nasa.gov/io/TrekWS/rest/cat/metadata/fgdc/html?label=IoDEM",
+    "product": "NASA Io Trek · Voyager ISS and Galileo SSI DEM 1000 mpp, Global · White et al. (2014)",
+    "citation": "https://doi.org/10.1002/2013JE004591",
+    "license": "No explicit use constraints listed in NASA Io Trek FGDC metadata. Cite White et al. (2014).",
+    "archiveSha256": "9b9159c64337c32ba203fad629ed0d1d344a8482546e277c3b984c01b417d61d"
+  }
+}

@@ -269,8 +269,8 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all twenty-six actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(26);
+  it('keeps all thirty-one actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(31);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
     }
@@ -316,4 +316,10 @@ describe('rulebook integrated search', () => {
 
 it.each(['미션 23','미션 24','미션 25'])('finds the new observation guide for %s', query => {
   expect(searchRulebook(query)[0]).toMatchObject({chapterId:'missions', sectionTitle:'미션 23~25 · 오늘의 태양계'});
+});
+
+it('keeps the Venus lesson at 26 and opens the five comparison missions from search',()=>{
+  expect(MISSIONS[25].id).toBe('venus-three-layers');
+  for(let n=27;n<=31;n++)expect(searchRulebook('미션 '+n)[0]).toMatchObject({chapterId:'missions',sectionTitle:'미션 27~31 · 천체별 표면 실험'});
+  expect(searchRulebook('표면 탐사 목록')[0].chapterId).toBe('surface-expeditions');
 });

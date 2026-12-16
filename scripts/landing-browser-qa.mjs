@@ -1,5 +1,6 @@
 // CHROMIUM_EXECUTABLE=/path/to/chromium node scripts/landing-browser-qa.mjs
 // QA_PREVIEW=1 runs against an existing dist/. QA_URL selects an external server.
+// QA_SURFACE_DEPLOY=1 verifies an additional touchdown, rover launch and return.
 // QA_MEASURE=1 adds an unstepped descent. QA_GPU=1 leaves GPU selection to Chromium.
 // Uses ordinary cockpit controls, with a clock for repeatable flight and descent.
 // No application test flag, landing shortcut or initial ship pose is required.
@@ -8,6 +9,7 @@ import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer, preview } from 'vite';
+import { qualityMonitor } from '../src/landing/landing-transition.js';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const output = process.env.QA_OUTPUT_DIR || '/tmp/landing-qa';
@@ -176,7 +178,17 @@ async function checkDescent(p) {
   assert.equal(await phase(p), 'approach');
   await click(p, 'landing-sound');
   assert.equal(await p.locator('#landing-sound').getAttribute('aria-pressed'), 'true');
-  // A 42 ms gap exceeds both touch and desktop budgets, including tolerance.
+  // In the app the governor freezes the landing resolution on entry. The
+  // independent frame monitor remains in use for standalone presentations.
+  const level = await p.evaluate(()=>window.__dbgState().adaptive.appliedLevel);
+  const expectedRatio = before.ratio * (level>=3 ? .66 : 1);
+  assert.equal((await pose(p)).ratio, expectedRatio);
+  for(const mobile of [false,true]){
+    let ratio=before.ratio;
+    const monitor=qualityMonitor({getPixelRatio:()=>ratio,setPixelRatio:value=>{ratio=value;}},mobile);
+    for(let i=0;i<80;i++)monitor(42);
+    assert.equal(ratio,before.ratio*.66,'slow frames lower standalone resolution exactly once');
+  }
   await p.evaluate(() => window.qa.step('landing', 75, false, true, 42));
   await shot(p, 'approach');
   await step(p, 139);
@@ -206,7 +218,7 @@ async function checkDescent(p) {
   await p.keyboard.press('a');
   assert.equal(await auto(p), 'true');
   await step(p, 105);
-  assert.equal((await pose(p)).ratio, before.ratio * .66, 'slow frame budget triggers economy resolution');
+  assert.equal((await pose(p)).ratio, expectedRatio, 'the flight governor retains its chosen landing resolution');
   await shot(p, 'descent');
   await p.setViewportSize(landscape);
   await step(p, 2);
@@ -385,6 +397,26 @@ async function reducedAndLoss(p) {
   await poster(p, 'loss');
 }
 
+async function deployAndReturn(p) {
+  await p.setViewportSize(phone);
+  await p.emulateMedia({reducedMotion: 'reduce'});
+  const before = await enter(p);
+  await step(p, 880);
+  await click(p, 'landing-deploy');
+  await p.locator('#landing').waitFor({state:'detached'});
+  const brief = p.getByTestId('expedition');
+  await brief.waitFor();
+  assert.equal(await brief.getAttribute('data-body'), 'moon');
+  await p.getByTestId('surface-start').click();
+  await p.locator('[data-testid="expedition"][data-phase="active"]').waitFor();
+  await shot(p,'moon-rover');
+  await p.getByTestId('surface-return').click();
+  await p.waitForFunction(()=>!document.body.classList.contains('survey-active'));
+  assert.deepEqual(await pose(p),before);
+  assert.ok(await p.locator('#flight-land').evaluate(el=>el===document.activeElement));
+  report.deploy = 'moon';
+}
+
 async function noGraphics(context) {
   const p = await context.newPage();
   await p.setViewportSize(desktop);
@@ -418,6 +450,12 @@ async function noGraphics(context) {
 }
 
 try {
+  if (process.env.QA_SURFACE_DEPLOY === '1') {
+    const pilot = await open();
+    await followMoon(pilot);
+    await deployAndReturn(pilot);
+    await pilot.context().close();
+  }
   const page = await open();
   await followMoon(page);
   await shot(page, 'follow');

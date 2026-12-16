@@ -1,0 +1,32 @@
+{
+  "cols": 9,
+  "rows": 9,
+  "cellM": 300,
+  "zeroM": -1070,
+  "datum": "Pluto 1188300 m",
+  "cellXM": 300,
+  "origin": {
+    "x": -1200,
+    "z": -1200
+  },
+  "site": {
+    "latDeg": -0.007232489,
+    "lonDeg": 182.900228173
+  },
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "id": "surface-pluto-dem",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif",
+    "sha256": "8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+    "product": "New Horizons Team · Pluto LORRI MVIC Global DEM 300 m (USGS, July 2017)",
+    "metadata": "https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_dem_300m",
+    "citation": "Schenk et al. (2018), https://doi.org/10.1016/j.icarus.2018.06.008",
+    "license": "USGS Astropedia use constraints: Please cite authors",
+    "credit": "New Horizons Team · NASA / JHUAPL / SwRI / Lunar and Planetary Institute",
+    "centerRow": 6222,
+    "centerCol": 12644,
+    "archiveSha256": "259b3e962540285f9833b13b4ad28c6b38aadb68300a52d733990b4b8870a640"
+  },
+  "tool": "scripts/surface-terrain/build-regions.py 1"
+}

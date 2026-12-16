@@ -1,0 +1,28 @@
+{
+  "cols": 9,
+  "rows": 9,
+  "cellM": 665.24315271,
+  "zeroM": 1740.0,
+  "datum": "Mercury 2439400 m reference sphere, simple cylindrical, central meridian 180°E. Native scale 0.5 m/DN.",
+  "cellXM": 665.24314652,
+  "origin": {
+    "x": -2660.97258608,
+    "z": -2660.97261084
+  },
+  "site": {
+    "latDeg": -0.0078125,
+    "lonDeg": 119.9921875
+  },
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "id": "surface-mercury-dem",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
+    "sha256": "e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+    "reference": "https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m",
+    "product": "Mercury MESSENGER Global DEM 665m v2 · Becker et al. (2016), USGS",
+    "license": "USGS Astrogeology public data. Cite the authors.",
+    "archiveSha256": "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea"
+  },
+  "tool": "scripts/surface-terrain/build-regions.py 1"
+}

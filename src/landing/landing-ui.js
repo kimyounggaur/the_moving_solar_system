@@ -177,6 +177,13 @@ export async function runLanding(options) {
         receipt.textContent = saved ? '관측일지에 기록했어요.' :
           id ? '이번 접속에서만 기록을 볼 수 있어요.' : '관측일지에 기록하지 못했어요.';
       });
+      if (options.onDeploy) {
+        const deploy = document.createElement('button');
+        deploy.id = 'landing-deploy';
+        deploy.textContent = '탐사선 내보내기';
+        deploy.onclick = () => { options.onDeploy(); finish(); };
+        ui('look').after(deploy);
+      }
       ui('retry').onclick = () => enter('descent');
       ui('look').onclick = () => enter('surface');
     } else if (phase === 'surface') {

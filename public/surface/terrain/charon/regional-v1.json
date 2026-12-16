@@ -1,0 +1,32 @@
+{
+  "cols": 9,
+  "rows": 9,
+  "cellM": 300,
+  "zeroM": -442,
+  "datum": "Charon 606000 m",
+  "cellXM": 300,
+  "origin": {
+    "x": -1200,
+    "z": -1200
+  },
+  "site": {
+    "latDeg": 0.014182124,
+    "lonDeg": 0.0
+  },
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "id": "surface-charon-dem",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif",
+    "sha256": "84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+    "product": "New Horizons Team · Charon LORRI MVIC Global DEM 300 m (USGS, July 2017)",
+    "metadata": "https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_dem_300m",
+    "citation": "Schenk et al. (2018), https://doi.org/10.1016/j.icarus.2018.06.010",
+    "license": "USGS Astropedia use constraints: Please cite authors",
+    "credit": "New Horizons Team · NASA / JHUAPL / SwRI / Lunar and Planetary Institute",
+    "centerRow": 3173,
+    "centerCol": 6346,
+    "archiveSha256": "4496de98a9b682fd3440da616ef7f5adfbc315b438e4d18833ae3a843eb41bcc"
+  },
+  "tool": "scripts/surface-terrain/build-regions.py 1"
+}

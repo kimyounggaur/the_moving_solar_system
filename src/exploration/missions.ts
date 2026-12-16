@@ -1,3 +1,4 @@
+import { SURFACE_EVIDENCE } from '../surface/core/records';
 import {venusProbeEvidence} from './venus-probe/measurement';
 import {MISSION as VENUS} from './venus-probe/atmosphere';
 import { SOLAR_CONDITIONS } from './solarTimeEvidence';
@@ -86,6 +87,7 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   ...BELT_EVIDENCE,
   ...JOVIAN_EVIDENCE,
   ...SOLAR_CONDITIONS,
+  ...SURFACE_EVIDENCE,
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {

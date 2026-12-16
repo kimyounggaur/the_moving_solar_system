@@ -1,3 +1,4 @@
+import { validateSurfaceData } from './scripts/surface-terrain/validate.mjs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
@@ -20,7 +21,8 @@ const entryPaths = {
   'virtual:exploration-entry-url': './src/exploration/mount.tsx',
   'virtual:asteroid-belt-entry-url': './src/exploration/AsteroidBeltScreen.tsx',
   'virtual:jupiter-system-entry-url': './src/exploration/JupiterSystemScreen.tsx',
-  'virtual:mars-surface-entry-url': './src/exploration/mars-surface/SurfaceScreen.tsx',
+  'virtual:surface-entry-url': './src/surface/ui/SurfaceScreen.tsx',
+  'virtual:mars-surface-entry-url': './src/surface/ui/SurfaceScreen.tsx',
   'virtual:venus-probe-entry-url': './src/exploration/venus-probe/VenusProbeScreen.tsx',
   'virtual:rulebook-entry-url': './src/rulebook/dialog.ts',
 };
@@ -53,6 +55,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   plugins: [explorationEntryUrl(), {
     name: 'solar-build-identity',
+    async buildStart() { await validateSurfaceData(); },
     generateBundle() {
       this.emitFile({type:'asset', fileName:'version.json', source:JSON.stringify(build)});
     },
@@ -66,7 +69,7 @@ export default defineConfig({
         onlyExplicitManualChunks: true,
         manualChunks(id) {
           if (id === mountPath) return 'survey-entry';
-          if (/\/mars-surface\/(drive|terrain)\.ts$/.test(id)) return 'mars-surface-physics';
+          if (/\/surface\/core\/(?:(?:vehicles|terrain)\/|dust\.ts$)/.test(id)) return 'surface-physics';
         },
       },
     },

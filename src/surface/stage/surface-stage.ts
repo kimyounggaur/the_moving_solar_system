@@ -1,0 +1,284 @@
+import * as T from 'three';
+import { attachPerfRenderer } from '../../perf-overlay.js';
+import { classroomRig } from './rigs/classroom-rover';
+import { createFlatStage } from './flat/flat-stage';
+import { buildSky } from './sky';
+import { buildGround, groundShadow } from './ground';
+import { makeTraces } from './traces';
+import {
+  DEG, direction, appendTrace, type Location, type StageMount, type StageOptions, type StageView, type SurfaceStage,
+} from './types';
+export type { StageCamera, StageView, StageOptions, SurfaceStage } from './types';
+
+function clearScene(scene:T.Scene) {
+  const resources = new Set<{dispose():void}>();
+  scene.traverse(obj=>{
+    if(obj instanceof T.InstancedMesh) resources.add(obj);
+    if(obj instanceof T.Line||obj instanceof T.Mesh||obj instanceof T.Points||obj instanceof T.Sprite) {
+      resources.add(obj.geometry);
+      for(const mat of Array.isArray(obj.material)?obj.material:[obj.material]){
+        resources.add(mat);
+        if(mat.map) resources.add(mat.map);
+      }
+    }
+  });
+  for (const res of resources) res.dispose();
+  scene.clear();
+}
+
+function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,invalidate:()=>void) {
+  const {site,terrain,rig}=mount;
+  const sky=buildSky(scene,mount,low,invalidate);
+  const moveClouds=buildGround(scene,mount,low,track);
+  const craft=classroomRig(mount);
+  const traceFrame=makeTraces(scene,low);
+  const shadow=groundShadow();
+  scene.add(craft.root,shadow);
+  const camera=new T.PerspectiveCamera(54,1,.035,640);
+  const target=new T.Vector3(), eye=new T.Vector3(), lens=new T.Vector3();
+  const up=new T.Vector3(0,1,0), face=new T.Vector3();
+  const skyTarget=site.skyFeature??site.sun;
+  let lastView:StageView['view']|undefined;
+  function update(dt:number,view:StageView,aspect:number,orbit:number,instant:boolean,trace:Location[],traceChanged:boolean) {
+    const {pose}=view.state;
+    const {x,y,z}=pose;
+    const isProbe=rig==='probe', skyward=view.view==='sky';
+    const surfaceY=isProbe?y:terrain.height(x,z);
+    const height=Math.max(0,y-surfaceY);
+    craft.sync(view,dt);
+    craft.root.visible=!skyward;
+    moveClouds?.(view.depthM??view.state.depthM,y);
+    shadow.visible=!isProbe&&!skyward&&height<45;
+    if(shadow.visible) {
+      shadow.position.set(x,surfaceY+.021,z);
+      face.fromArray(terrain.normal(x,z)).normalize();
+      shadow.quaternion.setFromUnitVectors(up,face);
+      shadow.material.opacity=1/(1+.21*height);
+    }
+    traceFrame(view,trace,traceChanged||!lastView);
+    const side=view.view==='side';
+    const angle=pose.headingDeg*DEG+orbit;
+    const behind=side?0:6.5+Math.min(26,height*.78);
+    const lateral=side?(aspect<1?8:11)+Math.min(48,height*1.2):0;
+    camera.aspect=aspect;
+    const fit=2*Math.atan(1.16*Math.tan((site.skyFeature?.diameterDeg??0)*DEG/2)/aspect)/DEG;
+    camera.fov=skyward?Math.max(62,fit):54;
+    if(skyward) {
+      eye.set(x,y+1.86,z);
+      target.set(...direction({...skyTarget,azimuthDeg:skyTarget.azimuthDeg+orbit/DEG})).add(eye);
+    } else {
+      eye.set(x-behind*Math.sin(angle)+lateral*Math.cos(angle),
+        y+(isProbe?2.17:side?1.22:2.4)+(side?0:Math.min(18,height*.45)),
+        z+behind*Math.cos(angle)+lateral*Math.sin(angle));
+      if(!isProbe) eye.y=Math.max(eye.y,terrain.height(eye.x,eye.z)+1.05);
+      target.set(x,y+(isProbe?1.47:.83)-Math.min(side?height*.36:height*.12,side?14:4),z);
+    }
+    if(instant||lastView!==view.view||camera.position.distanceToSquared(eye)>250) {
+      camera.position.copy(eye);lens.copy(target);
+    } else {
+      const blend=1-Math.exp(-Math.min(.2,dt)*18);
+      camera.position.lerp(eye,blend);lens.lerp(target,blend);
+    }
+    lastView=view.view;
+    camera.lookAt(lens);
+    camera.updateProjectionMatrix();
+    sky.position.copy(camera.position);
+    return camera.position.distanceToSquared(eye)>1e-6||lens.distanceToSquared(target)>1e-6;
+  }
+  return {camera,update};
+}
+
+// A React remount may reuse the same canvas in the same turn. Only release its
+// context if no successor has claimed it by the next paint.
+const owners=new WeakMap<HTMLCanvasElement,T.WebGLRenderer>();
+export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOptions):SurfaceStage {
+  const events=new AbortController(), signal=events.signal;
+  const originalDisplay=canvas.style.display;
+  const pixels=window.devicePixelRatio||1;
+  const trace:Location[]=[];
+  let renderer:T.WebGLRenderer|undefined, scene:T.Scene|undefined, world:ReturnType<typeof worldFor>|undefined;
+  let flat:ReturnType<typeof createFlatStage>|undefined, flatCanvas:HTMLCanvasElement|undefined;
+  let detach:(()=>void)|undefined;
+  let mounted:StageMount|undefined, last:StageView|undefined;
+  let software=false,disposed=false,inFlat=false,forceFlat=!!options.forceFlat;
+  let width=0,height=0,desiredDpr=1,orbit=0,dirty=true,track=false;
+  let drag:{id:number; start:number; origin:number}|undefined, lastTap=0;
+  let lastPose='',hadDust=false;
+
+  function clearWorld() {
+    if(scene) clearScene(scene);
+    renderer?.renderLists.dispose();
+    scene=undefined;world=undefined;
+  }
+  function dropGL() {
+    clearWorld();
+    detach?.();detach=undefined;
+    const retired=renderer;
+    renderer=undefined;
+    if(!retired)return;
+    retired.dispose();
+    requestAnimationFrame(()=>{
+      if(owners.get(canvas)===retired){
+        owners.delete(canvas);
+        if(!retired.getContext().isContextLost()) retired.forceContextLoss();
+      }
+    });
+  }
+  function fallback() {
+    if(disposed||forceFlat) return;
+    forceFlat=true;
+    dropGL();dirty=true;
+    options.onFallback?.('3D 연결이 끊겨 평면 단면으로 이어갑니다.');
+  }
+  function onLoss(event: Event) {
+    event.preventDefault();
+    fallback();
+  }
+  function prepareGL() {
+    if(renderer||forceFlat)return;
+    try{
+      const gl=canvas.getContext('webgl2',{antialias:!matchMedia('(pointer:coarse)').matches,alpha:false});
+      if(!gl||gl.isContextLost()) { fallback(); return; }
+      renderer=new T.WebGLRenderer({canvas,context:gl,alpha:false});
+      owners.set(canvas,renderer);
+      const debug=gl.getExtension('WEBGL_debug_renderer_info');
+      software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
+        String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)??''));
+      renderer.outputColorSpace=T.SRGBColorSpace;
+      renderer.toneMapping=T.ACESFilmicToneMapping;
+      detach=attachPerfRenderer(renderer,'표면 탐사');
+      canvas.addEventListener('webglcontextlost',onLoss,{signal});
+    }catch{fallback();}
+  }
+  function resize(w:number,h:number) {
+    if(disposed) return;
+    width=Math.max(1,Math.round(w));height=Math.max(1,Math.round(h));dirty=true;
+    desiredDpr=Math.min(pixels,software?Math.min(1,880/Math.max(width,height)):1.5);
+    if(renderer) renderer.setDrawingBufferSize(width,height,desiredDpr);
+    if(flatCanvas) {
+      const ratio=Math.min(pixels,1.5);
+      flatCanvas.width=Math.round(width*ratio);flatCanvas.height=Math.round(height*ratio);
+    }
+  }
+  function changeMode(next:boolean) {
+    if(next===inFlat&&(!next||flat)) return;
+    if(next&&mounted) {
+      // A canvas that has held WebGL cannot acquire a 2D context. The sidecar
+      // uses exactly the same CSS box and is removed when the activity closes.
+      if(!flatCanvas){
+        flatCanvas=canvas.cloneNode(false) as HTMLCanvasElement;
+        flatCanvas.removeAttribute('id');
+        flatCanvas.removeAttribute('data-testid');
+        canvas.after(flatCanvas);
+        flatCanvas.dataset.surfaceQuality='flat';
+        observer.observe(flatCanvas);
+      }
+      flat=createFlatStage(flatCanvas,mounted);
+      flatCanvas.style.display=originalDisplay;
+      canvas.style.display='none';
+    } else {
+      if(flatCanvas) flatCanvas.style.display='none';
+      canvas.style.display=originalDisplay;
+    }
+    inFlat=next;
+    const visible=next?flatCanvas!:canvas;
+    resize(visible.clientWidth||width,visible.clientHeight||height);
+  }
+  function measure() {
+    const el=inFlat?flatCanvas:canvas;
+    if(el&&el.clientWidth&&el.clientHeight&&(el.clientWidth!==width||el.clientHeight!==height))
+      resize(el.clientWidth,el.clientHeight);
+  }
+  const observer=new ResizeObserver(measure);
+  observer.observe(canvas);
+  canvas.addEventListener('pointerdown',e=>{
+    if(drag||!e.isPrimary)return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,start:e.clientX,origin:orbit};
+  },{signal});
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId) return;
+    orbit=T.MathUtils.clamp(drag.origin+(e.clientX-drag.start)*Math.PI/Math.max(1,width),-150*DEG,150*DEG);
+    dirty=true;
+  },{signal});
+  canvas.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    if(Math.abs(e.clientX-drag.start)<6) {
+      if(lastTap&&e.timeStamp-lastTap<350) { orbit=0;dirty=true; }
+      lastTap=e.timeStamp;
+    } else lastTap=0;
+    drag=undefined;
+  },{signal});
+  canvas.addEventListener('lostpointercapture',()=>{drag=undefined;},{signal});
+  document.addEventListener('visibilitychange',()=>{dirty=true;drag=undefined;},{signal});
+
+  function frame(dt:number,view:StageView) {
+    if(disposed||!mounted||document.hidden) return;
+    last=view;
+    const s=view.state,p=s.pose;
+    const poseKey=[p.x,p.y,p.z,p.headingDeg,view.view,view.big,view.depthM??s.depthM,view.testTrack,s.wheels.LF.steerRad,s.flying].join('/');
+    const dust=!!view.dust?.length;
+    if(!dirty&&!dust&&!hadDust&&!s.flying&&poseKey===lastPose)return;
+    lastPose=poseKey;hadDust=dust;
+    const changed=appendTrace(trace,p);
+    changeMode(forceFlat||view.view==='flat');
+    if(inFlat) {
+      flat!.frame(dt,view,trace);
+      dirty=false;
+      return;
+    }
+    if(!renderer)return;
+    try{
+      if(!world||track!==!!view.testTrack) {
+        clearWorld();
+        scene=new T.Scene();track=!!view.testTrack;
+        world=worldFor(scene,mounted,software,track,()=>{dirty=true;});
+        renderer.toneMappingExposure=mounted.card.exposure;
+      }
+      dirty=world.update(dt,view,width/height,orbit,options.reducedMotion||!!drag,trace,changed);
+      renderer.render(scene!,world.camera);
+    } catch(error) {
+      fallback();
+      changeMode(true);
+      flat!.frame(dt,view,trace);
+      if(import.meta.env.DEV) console.warn('표면 무대 평면 전환',error);
+    }
+  }
+  return {
+    mount(card,site,terrain,rig){
+      if(disposed)return;
+      clearWorld();flat=undefined;trace.length=0;last=undefined;
+      orbit=0;dirty=true;lastPose='';
+      mounted={card,site,terrain,rig};
+      prepareGL();
+      canvas.dataset.surfaceQuality=forceFlat?'flat':software?'software-low':'standard';
+      changeMode(forceFlat);
+      resize(canvas.clientWidth||flatCanvas?.clientWidth||1,canvas.clientHeight||flatCanvas?.clientHeight||1);
+    },
+    frame,resize,
+    get quality(){return forceFlat?'flat':software?'software-low':'standard';},
+    async capture(){
+      if(disposed||!last||document.hidden)return null;
+      const output=inFlat?flatCanvas:canvas;
+      if(!output)return null;
+      if(!inFlat&&renderer&&world&&scene){
+        renderer.setDrawingBufferSize(width,height,Math.min(2,1440/Math.max(width,height)));
+        renderer.render(scene,world.camera);
+      }
+      try{return await new Promise<Blob|null>(resolve=>output.toBlob(resolve,'image/png'));}
+      finally{
+        // Resizing clears WebGL. A paused lesson may not submit another frame.
+        if(!disposed&&!inFlat&&renderer&&world&&scene){
+          renderer.setDrawingBufferSize(width,height,desiredDpr);
+          renderer.render(scene,world.camera);
+        }
+      }
+    },
+    dispose(){
+      if(disposed)return;
+      disposed=true;events.abort();observer.disconnect();dropGL();
+      flatCanvas?.remove();canvas.style.display=originalDisplay;
+      flat=undefined;flatCanvas=undefined;mounted=undefined;last=undefined;trace.length=0;
+    },
+  };
+}
