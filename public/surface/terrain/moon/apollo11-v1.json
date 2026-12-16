@@ -1,0 +1,35 @@
+{
+  "cellM": 2,
+  "cols": 120,
+  "rows": 100,
+  "origin": {
+    "x": -120,
+    "z": -100
+  },
+  "site": {
+    "latDeg": 0.67416,
+    "lonDeg": 23.47314
+  },
+  "datum": "Moon 1737400 m",
+  "zeroM": -1927.4371595876062,
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "product": "NASA/GSFC/Arizona State University · LROC NAC DTM Apollo 11",
+    "url": "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11.TIF",
+    "id": "surface-apollo11-lroc",
+    "sha256": "918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+    "archiveSha256": "920da622e3d7c3f047c67a970b5429aaadf00f886804e3fc6c72f6e5298043e9",
+    "license": "NASA PDS public data"
+  },
+  "built": "2026-12-16",
+  "tool": "scripts/surface-terrain/build-patch.py 1",
+  "resampling": "Planetocentric tangent grid; Gaussian sigma 0.55 px, radius 2; cubic resampling.",
+  "stats": {
+    "filledPixels": 0,
+    "reliefM": 8.6,
+    "maxSlopeDeg": 24.1966,
+    "maxRoundTripErrorM": 0.0049999,
+    "maxSlopeChangeDeg": 0.29427
+  }
+}

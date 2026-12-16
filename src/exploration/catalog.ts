@@ -9,6 +9,8 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  source('surface-apollo11-lroc','고요의 바다 · 2 m 고도 모형','NASA / GSFC / Arizona State University','https://data.lroc.im-ldi.com/lroc/view_rdr_product/NAC_DTM_APOLLO11','LROC NAC 아폴로 11호 착륙지 주변 240 × 200 m의 고도. 작은 돌과 흙은 학습용 모형이다.'),
+  source('surface-jezero-hirise','화성 실험장 · 예제로 1 m 고도 모형','USGS / NASA / JPL','https://astrogeology.usgs.gov/search/map/mars_2020_terrain_relative_navigation_hirise_dtm_mosaic','Mars 2020 TRN HiRISE C에서 추출한 착륙지 주변 240 × 200 m의 고도. 교실 지도와 시험 둔덕은 별도의 학습용 모형이다.'),
   source('st-constellations','별자리의 공식 경계','IAU','https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx','별자리의 영역은 공식 경계로 정한다. 별을 잇는 선은 수업용 모형이다.','education_model'),
   source('st-calculator','지구에서 본 하늘과 위성의 위치 계산','Astronomy Engine 2.1.19 · Don Cross','https://github.com/cosinekitty/astronomy','해와 달의 방향 및 목성 위성의 위치를 계산하는 천문 모형. 정밀 예보에는 천문 기관의 발표를 확인하세요.','physical_calculation'),
   source('habitable-zone-nasa','골디락스 영역(생명 가능 지대)의 뜻','NASA Exoplanets','https://science.nasa.gov/exoplanets/habitable-zone','별에서 적당한 거리에 있는 암석 행성의 표면에 물이 액체로 존재할 가능성을 설명한다. 이 영역에 있다고 생명이 있다는 뜻은 아니다.','education_model'),

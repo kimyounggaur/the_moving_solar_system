@@ -1,0 +1,35 @@
+{
+  "cellM": 1,
+  "cols": 240,
+  "rows": 200,
+  "origin": {
+    "x": -120,
+    "z": -100
+  },
+  "site": {
+    "latDeg": 18.4447,
+    "lonDeg": 77.4508
+  },
+  "datum": "Mars 2000 3396190 m",
+  "zeroM": -2569.8340230645636,
+  "nodata": -32768,
+  "verticalExaggeration": 1,
+  "source": {
+    "product": "USGS · Mars 2020 TRN HiRISE DTM Mosaic C",
+    "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/mars2020_trn/HiRISE/DTM_MOLAtopography_DeltaGeoid_Jezero_C_Edited_affine_1m_Eqc_latTs0_lon0.tif",
+    "id": "surface-jezero-hirise",
+    "sha256": "689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "archiveSha256": "0c681fa0c2fa72ec2253d09ed8643d5794ea0c3575f5fa953d470cc0beeb1751",
+    "license": "USGS public domain"
+  },
+  "built": "2026-12-16",
+  "tool": "scripts/surface-terrain/build-patch.py 1",
+  "resampling": "Planetocentric tangent grid; Gaussian sigma 0.55 px, radius 2; cubic resampling.",
+  "stats": {
+    "filledPixels": 0,
+    "reliefM": 5.52,
+    "maxSlopeDeg": 21.5681,
+    "maxRoundTripErrorM": 0.005,
+    "maxSlopeChangeDeg": 0.52943
+  }
+}

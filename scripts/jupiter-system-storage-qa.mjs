@@ -117,7 +117,9 @@ try {
       };
     });
     return {
-      count: Object.keys(SOURCES).length, oldPreserved, oldNoteSaved,
+      count: Object.keys(SOURCES).length,
+      surfaceSources: ['mars-surface-instruments','surface-apollo11-lroc','surface-jezero-hirise'].every(id=>!!SOURCES[id]),
+      oldPreserved, oldNoteSaved,
       storedOldVersion: updatedOld.sourceCatalogVersion,
       oldSnapshotPreserved: updatedOld.sourcesAtCapture[0].description === 'old snapshot',
       newVersion, marsVersion, missionValid, firstSaved, secondSaved, pendingRecord,
@@ -133,10 +135,11 @@ try {
     };
   });
   report.result = result;
-  assert.equal(result.count, 106);
+  assert.equal(result.count, 130);
+  assert.ok(result.surfaceSources);
   assert.equal(result.storedOldVersion, '2026-12-08.v6');
   assert.equal(result.newVersion, '2026-12-09.v7');
-  assert.equal(result.marsVersion, '2026-12-09.mars-surface-v1');
+  assert.equal(result.marsVersion, '2026-12-16.surface-v2');
   for (const key of ['oldPreserved', 'oldNoteSaved', 'oldSnapshotPreserved', 'missionValid', 'firstSaved',
     'pendingRecord', 'blockedDespiteRestore', 'recoveredRecord', 'recoveredConclusion', 'pendingCleared']) {
     assert.equal(result[key], true, key);
@@ -154,7 +157,7 @@ try {
   assert.equal(result.durable.conclusion.completed, true);
   assert.deepEqual(result.durable.conclusion.recordIds, ['jovian-near', 'jovian-far']);
   report.passed = true;
-  console.log('PASS · 106 sources · legacy v2 → v3 · storage failure/retry · durable observation and conclusion');
+  console.log('PASS · '+result.count+' sources · legacy v2 → v3 · storage failure/retry · durable observation and conclusion');
 } catch (error) {
   report.error = String(error.stack || error);
   throw error;
