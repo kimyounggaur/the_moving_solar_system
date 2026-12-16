@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src/exploration/**/*.ts", "src/exploration/**/*.tsx", "src/exploration/**/*.mts"]
+  "include": ["src/surface/**/*.ts", "src/surface/**/*.tsx", "src/exploration/**/*.ts", "src/exploration/**/*.tsx", "src/exploration/**/*.mts"]
 }
