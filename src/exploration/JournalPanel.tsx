@@ -139,6 +139,7 @@ function featureName(record: Observation) {
 function place(record: Observation) {
   if(record.measurement?.solarTime)return record.measurement.title+' · '+(record.measurement.details?.[0]?.value??'');
   if(record.bodyId===JOVIAN_BODY_ID)return JOVIAN_JOURNAL.place+' · '+featureName(record);
+  if(record.measurement?.venusProbe)return record.measurement.title;
   if(record.measurement?.marsSurface)return '화성 표면 · '+surfaceRecordName(record);
   if(record.bodyId===BELT_BODY_ID)return BELT_JOURNAL.place+' · '+featureName(record);
   return [BODY_BY_ID[record.bodyId]?.name ?? (record.bodyId==='arrokoth'?'아로코스':record.bodyId==='phobos'?'포보스':record.bodyId==='deimos'?'데이모스':record.bodyId), featureName(record)].join(' · ');
@@ -501,7 +502,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     setSaving(true);
     try {
       const result = validateMission(id,selected,answer);
-      if((jupiter||moon||marsSeasons||belt||jovian)&&!result.ok) {
+      if((jupiter||moon||marsSeasons||belt||jovian||id==='venus-three-layers')&&!result.ok) {
         setStatus(result.reason);
         return;
       }

@@ -25,9 +25,9 @@ describe('in-game illustrated field guide', () => {
       'belt-crossing','kirkwood-gap','vesta-meteorite','jupiter-trojans','dimorphos-deflection',
       'laplace-resonance','light-travel-time','jupiter-cloud-day','jupiter-oblate','jupiter-ring-glow',
     ]));
-    expect(MISSIONS).toHaveLength(25);
-    expect(new Set(MISSIONS.map(m => m.id)).size).toBe(25);
-    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('스물다섯 관측 미션 완성하기');
+    expect(MISSIONS).toHaveLength(26);
+    expect(new Set(MISSIONS.map(m => m.id)).size).toBe(26);
+    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('스물여섯 관측 미션 완성하기');
     for (const id of ['real-sky', 'moon-phases', 'moon-landing', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
       const chapter = RULEBOOK_CHAPTERS.find(chapter => chapter.id === id);
       expect(chapter, id).toBeDefined();

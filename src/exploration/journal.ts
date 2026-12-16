@@ -1,3 +1,4 @@
+import {validProbe} from './venus-probe/measurement';
 import { SOURCES } from './catalog';
 import type { MissionId, Observation } from './types';
 import { isTitanRainMeasurement, titanRecordId } from './titanRain';
@@ -83,6 +84,7 @@ async function listRows<T extends { id: string }>(store: string, cache: Map<stri
 
 export async function listObservations(): Promise<Observation[]> {
   return (await listRows('observations', recordsInSession, pendingRecords))
+    .filter(r=>!r.measurement?.venusProbe||validProbe(r))
     .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
 }
 
@@ -161,6 +163,7 @@ export function cachePersistedObservation(record: Observation): void {
 }
 
 export function saveObservation(record: Observation): Promise<SaveStatus> {
+  if(record.measurement?.venusProbe&&!validProbe(record))throw Error('올바르지 않은 샛별호 기록');
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
     : observationAtCapture(record));

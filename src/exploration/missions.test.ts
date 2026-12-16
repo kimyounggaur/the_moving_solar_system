@@ -91,7 +91,15 @@ const stInitial={utcMs:Date.UTC(2027,0,8),mode:'actual' as const,version:'test'}
 const stEclipse={...stInitial,newMoonUtc:stInitial.utcMs,localVisibility:'none',eventId:'jan'};
 const stJupiter=(day:number)=>solarObservation('galilean-positions',{...stInitial,utcMs:stInitial.utcMs+day*86400000,viewpoint:'top',
   positions:GALILEAN.map((id,i)=>({id,xKm:1000*i+day*50,yKm:500,zKm:250}))});
+import {initial,step,act} from './venus-probe/flow';
+import {probeId,probeMeasurement} from './venus-probe/measurement';
+function venusPair():[Observation,Observation]{
+ let s=act(initial('test'),'auto');
+ for(let i=0;i<2000&&!s.verdict;i++)s=step(s,.1);
+ return [s.records.A!,s.records.B!].map(r=>({...observation('venus','radar','radar'),id:probeId(r),measurement:probeMeasurement(r)})) as [Observation,Observation];
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
+  'venus-three-layers':venusPair(),
   'seasonal-constellations':[solarObservation('seasonal-constellations',{...stInitial,sun:'Sgr',night:'Gem',longitudeDeg:287}),
     solarObservation('seasonal-constellations',{...stInitial,utcMs:Date.UTC(2027,3,8),sun:'Psc',night:'Vir',longitudeDeg:18})],
   'eclipse-comparison':[solarObservation('eclipse-comparison',{...stEclipse,axisMissKm:20416,globalKind:'none'}),

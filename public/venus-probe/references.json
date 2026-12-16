@@ -1,0 +1,48 @@
+{
+  "source": "User supplied processed textures; original download date and full upstream hashes not provided",
+  "designDate": "2026-12-11",
+  "radar": "https://planetarymaps.usgs.gov/mosaic/Venus_Magellan_C3-MDIR_Global_Mosaic_2025m.tif",
+  "height": "https://planetarymaps.usgs.gov/mosaic/Venus_Magellan_Topography_Global_4641m_v02.tif",
+  "processing": "USGS public domain. Radar gaps 8.1%, seam repairs ~15% per supplied design, missing polar areas shaded with DEM. GTDR metres = pixel * 58.8 - 3000. Ground synthetic.",
+  "files": {
+    "radar_2k.jpg": {
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256": "6f079c8f331c02e22b9d0a77dc17ae28663f1dbf8ede514732835bd320028d62",
+      "member": "tex/radar.jpg"
+    },
+    "ground_h.png": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "da97ddc3c14019433be8ab1a9e6031bb71a9386b49070447c80e0341e49b2319",
+      "member": "tex/ground_h.png"
+    },
+    "height_1k.png": {
+      "size": [
+        1024,
+        512
+      ],
+      "sha256": "061eeddf3572a7b3481be940a272cbdfaabe4308a36d6e04719b1357afa5ecf4",
+      "member": "tex/height.png"
+    },
+    "ground.jpg": {
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "203ad8aa822ecd1be66d707cb65904cfc885426fb2953b1904684e5758a5294f",
+      "member": "tex/ground.jpg"
+    },
+    "radar_1k.jpg": {
+      "size": [
+        1024,
+        512
+      ],
+      "sha256": "408c828d6b74de7ae26ef9520031b3584982f11439d15565494a80865e29cfe1"
+    }
+  }
+}

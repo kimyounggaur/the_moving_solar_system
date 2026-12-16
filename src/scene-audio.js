@@ -177,11 +177,7 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     const isCurrent = () => pendingUnlock === attempt && currentGeneration === generation && !disposed && !suspended;
     try {
       if (!context) {
-        const create = contextFactory ?? (() => {
-          const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-          if (!AudioContextClass) throw new Error('Web Audio unavailable');
-          return new AudioContextClass();
-        });
+        const create = contextFactory ?? createAudioContext;
         context = create(); contextCount++; makeGraph();
       }
       const priorSuspend = pendingSuspend;
@@ -494,5 +490,71 @@ export function createSceneAudio({ captureMode = false, contextFactory, loadSett
     subscribe(listener) { listeners.add(listener); listener(getState()); return () => listeners.delete(listener); },
     wakeWarp: unlockFromGesture, startWarp, stopWarp,
     unlockFromGesture, setEnabled, setVolume, playCue, playIntroCue, introCueRemaining, setThrust, setSolarDemo, suspend, resume, reset, dispose,
+  };
+}
+
+// The lesson owns a separate lifetime while flight is suspended.
+function createAudioContext(){
+  const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+  if(!AC)throw Error('Web Audio unavailable');
+  return new AC();
+}
+
+// 합성음(가설 재현): 실제 녹음이 아니라 Web Audio로 만든 소리. 처음에는 꺼져 있고, 단추를 눌러야 켠다.
+export function createVenusProbeAudio() {
+  let ctx = null, master = null, bed = null, bedFilter = null, bedGain = null, on = false, stage = 'intro';
+  function ensure() {
+    if (ctx) return ctx;
+    try{ctx=createAudioContext()}catch{return null}
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    // 갈색 잡음 한 덩이를 돌려 바람 바탕음으로 쓴다.
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+    bed = ctx.createBufferSource(); bed.buffer = buf; bed.loop = true;
+    bedFilter = ctx.createBiquadFilter(); bedFilter.type = 'lowpass'; bedFilter.frequency.value = 500;
+    bedGain = ctx.createGain(); bedGain.gain.value = 0;
+    bed.connect(bedFilter).connect(bedGain).connect(master);
+    bed.start();
+    return ctx;
+  }
+  function level() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const map = { balloon: [0.22, 380], descent: [0.32, 260], surface: [0.08, 300], entry: [0.4, 900] };
+    const [g, f] = map[stage] ?? [0, 400];
+    bedGain.gain.setTargetAtTime(g, t, 0.6);
+    bedFilter.frequency.setTargetAtTime(f, t, 0.6);
+  }
+  return {
+    dispose(){on=false;bed?.stop();ctx?.close().catch(()=>{});},
+    pause(hidden){if(ctx&&on)(hidden?ctx.suspend():ctx.resume()).catch(()=>{});},
+    unlock() { /* 첫 누름에서 만들어 두면 모바일에서도 뒤에 켤 수 있다 */ if (on) ensure()?.resume(); },
+    enable(v) {
+      on = v; const c = ensure(); if (!c) return false;
+      c.resume().catch(()=>{});
+      master.gain.setTargetAtTime(v ? 0.8 : 0, c.currentTime, 0.2);
+      level(); return true;
+    },
+    setStage(s) { stage = s; level(); },
+    wind(seconds) {
+      if (!on || !ctx) return;
+      const t = ctx.currentTime;
+      bedGain.gain.cancelScheduledValues(t);
+      bedGain.gain.setTargetAtTime(0.5, t, 0.3);
+      bedFilter.frequency.setTargetAtTime(420, t, 0.3);
+      // 초속 0.6 m의 느린 바람: 천천히 오르내리는 세기
+      for (let k = 0; k < Math.max(2, seconds); k += 1.3) bedGain.gain.setTargetAtTime(0.32 + 0.22 * Math.sin(k * 1.7), t + k, 0.5);
+      bedGain.gain.setTargetAtTime(0.08, t + Math.max(2, seconds), 0.8);
+    },
+    blip(kind) {
+      if (!on || !ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      const f = { record: [660, 990], done: [520, 780], land: [180, 120], end: [440, 220] }[kind] ?? [600, 600];
+      o.type = kind === 'land' ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + 0.25);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'end' ? 1.4 : 0.35));
+      o.connect(g).connect(master); o.start(t); o.stop(t + 1.5);
+    },
   };
 }

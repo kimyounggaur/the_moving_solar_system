@@ -44,6 +44,7 @@ export type InstrumentPanelProps = {
   onDeimosSameSol:(trigger:HTMLButtonElement)=>void;
   onMoonPhases:(trigger:HTMLButtonElement)=>void;
   onIoVolcano:(trigger:HTMLButtonElement)=>void;
+  onVenusProbe:(trigger:HTMLButtonElement)=>void;
   onTitanRain:(trigger:HTMLButtonElement)=>void;
   onJupiterMagnetic:(trigger:HTMLButtonElement)=>void;
   onEarthExit:()=>void;
@@ -400,7 +401,7 @@ function InstrumentSettings({ instrument, body, world, settings, onSettings, onR
 export function InstrumentPanel(props: InstrumentPanelProps) {
   const { instrument, body, world, settings, availability, status, progress, result, busy, onInstrument,
     onApproach, onAim, onSettings, onReplay, onScan, onSave, onClose, onJournal,
-    onMarsSunset,onMarsSeasons,onMarsMoons,onPhobosTransit,onDeimosLighting,onDeimosSameSol,onMoonPhases,onIoVolcano,onTitanRain,onJupiterMagnetic,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
+    onMarsSunset,onMarsSeasons,onMarsMoons,onPhobosTransit,onDeimosLighting,onDeimosSameSol,onMoonPhases,onIoVolcano,onVenusProbe,onTitanRain,onJupiterMagnetic,onEarthEnter,onEarthExit,onEarthTrace,onEarthPressure,onPressureChange,onReturnInclination,onEarthCompare } = props;
   const [expanded, setExpanded] = useState(true);
   const [tall, setTall] = useState(false);
   const [mobileToolList, setMobileToolList] = useState(false);
@@ -548,6 +549,7 @@ export function InstrumentPanel(props: InstrumentPanelProps) {
         {body.id==='moon'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="moon-phases-enter" disabled={busy||status==='scanning'} onClick={event=>onMoonPhases(event.currentTarget)}>달의 모양 보기</button>}
         {body.id==='io'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="io-volcano-enter" disabled={busy||status==='scanning'} onClick={event=>onIoVolcano(event.currentTarget)}>화산 분출 관측</button>}
         {body.id==='jupiter'&&instrument==='magnetometer'&&<button className="inst-earth-enter" data-testid="jupiter-magnetic-enter" disabled={busy||status==='scanning'} onClick={event=>onJupiterMagnetic(event.currentTarget)}>목성의 자전 관측</button>}
+        {body.id==='venus'&&instrument==='radar'&&<button className="inst-earth-enter" data-testid="venus-probe-enter" disabled={busy||status==='scanning'} onClick={e=>onVenusProbe(e.currentTarget)}>샛별호 보내기</button>}
         {body.id==='titan'&&instrument==='optical'&&<button className="inst-earth-enter" data-testid="titan-rain-enter" disabled={busy||status==='scanning'} onClick={event=>onTitanRain(event.currentTarget)}>안개 아래로 내려가기</button>}
         {!lesson&&supportedHere&&<section className="inst-point-section" aria-label={t.field}>
           <p>{local ? t.localSample : instrument === 'gravity' ? t.gravitySample : t.aimSample}</p>

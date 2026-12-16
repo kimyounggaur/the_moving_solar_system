@@ -659,7 +659,7 @@ const recommendedDestinations: Record<string, Destination> = {
 const activities = observationBodies.flatMap(body => {
   const recommended = recommendedActivity(body.id);
   return [ ...(recommended ? [recommended] : []), ...otherLessons(body.id) ].map(activity =>
-    feature(activity.id === 'mars-moons' ? D.marsMoons :
+    feature(activity.lesson==='venusProbe'? ['venus-probe','구름에서 땅까지'] : activity.id === 'mars-moons' ? D.marsMoons :
       activity.id === 'phobos-transit' ? D.phobosTransit :
       activity.id === 'deimos-same-sol' ? D.deimosSol :
       activity.id === 'deimos-lighting' ? D.deimosLight :
@@ -669,6 +669,7 @@ const activities = observationBodies.flatMap(body => {
 
 type RegisteredMission = typeof MISSION_COPY[number]['id'];
 const missionDestinations: Record<RegisteredMission, Destination> = {
+  'venus-three-layers':['missions','미션 26 · 금성의 세 층'],
   'seasonal-constellations':D.mission7, 'eclipse-comparison':D.mission7, 'galilean-positions':D.mission7,
   'arrokoth-shape': D.mission4, rings: D.mission1, magnetosphere: D.mission1, io: D.mission1,
   ice: D.mission2, gravity: D.mission2, 'earth-inclination': D.mission2,
@@ -680,6 +681,7 @@ const missionDestinations: Record<RegisteredMission, Destination> = {
   'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
 const missionAliases: Record<RegisteredMission, readonly string[]> = {
+  'venus-three-layers':['샛별호','금성 탐사선','베네라','베가 풍선','마젤란','VIRA','미션 26'],
   'seasonal-constellations':['별자리 미션','세 달 뒤 별자리','미션 23'],
   'eclipse-comparison':['일식 미션','두 삭 비교','미션 24'],
   'galilean-positions':['갈릴레이 위성 미션','위성 위치 비교','미션 25'],

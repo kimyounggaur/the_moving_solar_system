@@ -4425,17 +4425,17 @@ function renderDetailsPanel(cfg) {
     b.onclick = () => runHighlight(cfg, h);
     hl.appendChild(b);
   }
-  if (cfg.id === 'mars' && explorationEnabled && !captureMode) {
+  if (otherLessons(cfg.id).length && explorationEnabled && !captureMode) {
     const lessons = document.createElement('section');
-    lessons.id = 'native-mars-lessons';
+    lessons.id = 'native-'+cfg.id+'-lessons';
     const heading = document.createElement('h3');
     heading.textContent = '다른 수업';
     lessons.append(heading);
-    for (const activity of otherLessons('mars')) {
+    for (const activity of otherLessons(cfg.id)) {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'chip'; button.dataset.activity = activity.id;
       button.textContent = activity.label;
-      button.onclick = () => void openExploration({bodyId:'mars',activityId:activity.id},button);
+      button.onclick = () => void openExploration({bodyId:cfg.id,activityId:activity.id},button);
       lessons.append(button);
     }
     panelBody.append(lessons);

@@ -1,6 +1,8 @@
 import { MOON, sky } from './landing-core.js';
 import { addPhoto, readLandings, recordDrop } from './landing-journal.ts';
 
+import {listObservations} from '../exploration/journal';
+import {siteById} from '../exploration/venus-probe/atmosphere';
 const groups = [
   ['역추진', '수성 달 이오 유로파 가니메데 칼리스토 엔셀라두스 명왕성 카론'],
   ['대기 제동', '금성 지구 화성 타이탄'],
@@ -57,14 +59,16 @@ const stamp = date => new Date(date).toLocaleString('ko-KR', {
 async function notebook(container, pending) {
   await pending;
   const entries = await readLandings();
+  const venus=(await listObservations()).map(o=>o.measurement?.venusProbe).filter(v=>v?.stage==='surface');
   if (!container.isConnected) return;
-  container.innerHTML = `<div class="ld-label">관측일지 · 방문 ${entries.length ? 1 : 0} / 19</div>
+  container.innerHTML = `<div class="ld-label">관측일지 · 방문 ${Number(!!entries.length)+Number(!!venus.length)} / 19</div>
     <h2>착륙 수첩</h2>
     ${groups.map(([title, bodies]) => `<div class="ld-group"><strong>${title}</strong><div>
-      ${bodies.split(' ').map(name => name === '달' && entries.length ?
+      ${bodies.split(' ').map(name => name==='금성'&&venus.length ? '<span>✓ 금성</span>' : name === '달' && entries.length ?
         '<a href="#landing-records">✓ 달</a>' : '<span>' + name + '</span>').join('')}
     </div></div>`).join('')}
-    <small>지금 착륙할 수 있는 곳은 달이에요. 다른 천체는 준비 중이에요.</small>
+    <small>달은 직접 착륙하고 금성에는 샛별호를 보내요.</small>
+    ${venus.length?'<p>금성 · 샛별호 '+venus.length+'회 · 최근 '+siteById(venus[0].siteId).name+' '+venus[0].temperatureC+'°C · '+venus[0].lastSignalMin+'분 (교육용 모형)</p>':''}
     <section id="landing-records" tabindex="-1"><h3>달 · ${MOON.site} (${entries.length}회)</h3>
       <p>${MOON.history} · <a target="_blank" rel="noopener" href="${MOON.siteSource}">착륙지 자료 ↗</a></p>
       ${entries.length ? '<p>물리식 계산 · 풍경 사진은 교육용 모형</p>' : '착륙을 마치면 이곳에 기록이 남아요.'}

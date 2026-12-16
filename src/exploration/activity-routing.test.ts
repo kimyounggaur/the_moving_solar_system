@@ -19,9 +19,9 @@ describe('representative observation entry', () => {
     }
     expect(ids.size).toBe(14);
   });
-  it('only recommends classroom entry for the six supported lesson targets', () => {
+  it('only recommends classroom entry for the seven supported lesson targets', () => {
     const lessons=BODIES.filter(body=>recommendedActivity(body.id)?.lesson).map(body=>body.id);
-    expect(lessons).toEqual(['earth','moon','mars','jupiter','io','titan']);
+    expect(lessons).toEqual(['venus','earth','moon','mars','jupiter','io','titan']);
   });
   it('keeps the Mars sunset recommendation and exposes each additional lesson', () => {
     expect(recommendedActivity('mars')?.lesson).toBe('marsSunset');
@@ -33,9 +33,9 @@ describe('representative observation entry', () => {
       {id:'deimos-same-sol',bodyId:'mars',label:'한 솔 뒤, 같은 현지 시각',instrument:'optical',featureId:'spectral',lesson:'deimosSameSol'},
     ]);
   });
-  it('does not add additional lessons for the other thirteen catalog bodies', () => {
-    const others=BODIES.filter(body=>body.id!=='mars');
-    expect(others).toHaveLength(13);
+  it('does not add additional lessons for the other twelve catalog bodies', () => {
+    const others=BODIES.filter(body=>body.id!=='mars'&&body.id!=='venus');
+    expect(others).toHaveLength(12);expect(otherLessons('venus')[0]).toMatchObject({id:'venus-profile',instrument:'radar'});
     for(const body of others)expect(otherLessons(body.id)).toEqual([]);
     expect(otherLessons('unknown')).toEqual([]);
   });
