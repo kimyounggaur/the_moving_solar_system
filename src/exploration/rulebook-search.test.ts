@@ -269,8 +269,8 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all twenty-five actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(25);
+  it('keeps all twenty-six actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(26);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
     }

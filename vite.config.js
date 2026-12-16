@@ -21,6 +21,7 @@ const entryPaths = {
   'virtual:asteroid-belt-entry-url': './src/exploration/AsteroidBeltScreen.tsx',
   'virtual:jupiter-system-entry-url': './src/exploration/JupiterSystemScreen.tsx',
   'virtual:mars-surface-entry-url': './src/exploration/mars-surface/SurfaceScreen.tsx',
+  'virtual:venus-probe-entry-url': './src/exploration/venus-probe/VenusProbeScreen.tsx',
   'virtual:rulebook-entry-url': './src/rulebook/dialog.ts',
 };
 const absolutePaths = Object.fromEntries(Object.entries(entryPaths).map(([id, path]) =>

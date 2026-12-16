@@ -1,3 +1,4 @@
+import {MISSION as VENUS} from './venus-probe/atmosphere';
 import type { EvidenceKind, InstrumentId, Mission } from './types';
 import { BELT_MISSION_COPY } from './asteroid-belt-texts';
 import { JOVIAN_MISSION_COPY } from './jupiter-system-texts';
@@ -62,6 +63,7 @@ export const MISSION_COPY = [
   ...BELT_MISSION_COPY,
   ...JOVIAN_MISSION_COPY,
   ...SOLAR_MISSIONS,
+  { ...VENUS, title:'금성의 세 층', prompt:VENUS.title+' '+VENUS.prompt },
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {

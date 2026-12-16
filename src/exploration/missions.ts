@@ -1,3 +1,5 @@
+import {venusProbeEvidence} from './venus-probe/measurement';
+import {MISSION as VENUS} from './venus-probe/atmosphere';
 import { SOLAR_CONDITIONS } from './solarTimeEvidence';
 import { evidencePair } from '../kuiper-data.js';
 import { getFeature, SOURCES } from './catalog';
@@ -75,6 +77,7 @@ function titanEvidence(a: Observation,b: Observation): string | null {
 }
 
 const conditions: Record<MissionId,(a: Observation,b: Observation) => string | null> = {
+  'venus-three-layers':venusProbeEvidence,
   'arrokoth-shape': evidencePair, rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
   'jupiter-io-footprint': jupiterComparisonEvidence,
@@ -103,6 +106,7 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   if (!evidence.ok) return evidence;
   const correct = MISSIONS.find(m => m.id === id)?.answer === answer;
   let reason: string = correct ? T.submitted : T.review;
+  if(id==='venus-three-layers' && !correct && (answer===0||answer===2)) reason=VENUS.review[answer];
   if (id === 'titan-cycle' && !correct) {
     if (answer === 0) reason = T.titanReviewRain;
     if (answer === 2) reason = T.titanReviewRadar;
