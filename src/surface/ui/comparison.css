@@ -1,0 +1,47 @@
+dialog.sx-comparison {
+  z-index: 2120;
+  position: fixed;
+  inset: 0;
+  width: min(38rem, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color-scheme: dark;
+  color: #ecf4fe;
+  background: #0c192a;
+  border: 1px solid #567389;
+  border-radius: 1.1rem;
+  box-shadow: 0 24px 90px #0008;
+  font-size: 1rem;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sx-comparison[open] { display: flex; flex-direction: column; }
+.sx-comparison::backdrop { background: rgb(2 8 16 / 72%); }
+.sx-comparison header, .sx-comparison .sx-actions { display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
+.sx-comparison header { padding:.6rem 1rem; border-bottom:1px solid #364960; }
+.sx-comparison h2 { margin:0; font-size:1.2em; }
+.sx-comparison main { padding: 1rem; overflow:auto; overscroll-behavior:contain; }
+.sx-comparison :is(button,select,textarea) {
+  font:inherit; color:inherit; background:#172d48; border:1px solid #597393;
+  border-radius:.65rem; min-height:44px; padding:.45rem .8rem; box-sizing:border-box;
+}
+.sx-comparison :is(select,textarea) { width:100%; }
+.sx-comparison :is(button,select,summary) { cursor:pointer; }
+.sx-comparison :is(label,summary) { display:flex; align-items:center; gap:.6rem; min-height:44px; }
+.sx-comparison summary { display:list-item; line-height:44px; color:#a7d6ff; }
+.sx-comparison .sx-field { display:grid; grid-template-columns:minmax(0,1fr); gap:.3rem; padding-bottom:.5rem; }
+.sx-comparison label:has(input:checked) { background:#193955; border-radius:.55rem; }
+.sx-comparison :is(input[type=radio],input[type=checkbox]) { width:1.1rem; height:1.1rem; flex-shrink:0; accent-color:#76dfff; }
+.sx-comparison input:focus-visible,.sx-comparison :is(button,select,textarea,summary):focus-visible { outline:2px solid #8addff; outline-offset:2px; }
+.sx-comparison :is(article,fieldset) { border:1px solid #3b506b; border-radius:.8rem; padding:.7rem; margin:0 0 .9rem; min-width:0; }
+.sx-comparison fieldset:disabled, .sx-comparison button:disabled { opacity:.58; cursor:default; }
+.sx-comparison .sx-reading { display:grid; gap:.2rem; margin:.35rem 0; }
+.sx-comparison small { color:#b1c8df; }
+.sx-comparison img { display:block; width:100%; border-radius:.5rem; }
+.sx-comparison .sx-lines { white-space:pre-wrap; }
+.sx-comparison a { display:block; padding:.6rem 0; color:#93dcff; }
+.sx-comparison .sx-actions button:last-child { background:#9de5f8; color:#0c192a; font-weight:700; }

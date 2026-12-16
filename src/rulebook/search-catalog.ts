@@ -669,6 +669,11 @@ const activities = observationBodies.flatMap(body => {
 
 type RegisteredMission = typeof MISSION_COPY[number]['id'];
 const missionDestinations: Record<RegisteredMission, Destination> = {
+  'surface-bump-compare':['missions','미션 27~31 · 천체별 표면 실험'],
+  'surface-dust-compare':['missions','미션 27~31 · 천체별 표면 실험'],
+  'surface-hop-compare':['missions','미션 27~31 · 천체별 표면 실험'],
+  'surface-flight-compare':['missions','미션 27~31 · 천체별 표면 실험'],
+  'surface-delay-compare':['missions','미션 27~31 · 천체별 표면 실험'],
   'venus-three-layers':['missions','미션 26 · 금성의 세 층'],
   'seasonal-constellations':D.mission7, 'eclipse-comparison':D.mission7, 'galilean-positions':D.mission7,
   'arrokoth-shape': D.mission4, rings: D.mission1, magnetosphere: D.mission1, io: D.mission1,
@@ -681,6 +686,11 @@ const missionDestinations: Record<RegisteredMission, Destination> = {
   'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
 const missionAliases: Record<RegisteredMission, readonly string[]> = {
+  'surface-bump-compare':['둔덕 비교','미션 27'],
+  'surface-dust-compare':['흙 던지기 비교','미션 28'],
+  'surface-hop-compare':['제자리 뛰기 비교','미션 29'],
+  'surface-flight-compare':['날개 크기 비교','미션 30'],
+  'surface-delay-compare':['통신 지연 비교','미션 31'],
   'venus-three-layers':['샛별호','금성 탐사선','베네라','베가 풍선','마젤란','VIRA','미션 26'],
   'seasonal-constellations':['별자리 미션','세 달 뒤 별자리','미션 23'],
   'eclipse-comparison':['일식 미션','두 삭 비교','미션 24'],
@@ -713,5 +723,9 @@ export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
     feature(['mars-surface','광학·암석·지하 탐사 장비'],['mars-surface-tools','표면 관측 장비',['지하 레이더','Mastcam-Z','SuperCam','RIMFAX','광학 관측','암석 분석','지하 탐사','20m 측선']]),
     feature(['mars-surface','화성 표면 기록과 근거 설명'],['mars-surface-journal','화성 표면 탐사 일지',['표면 주행 일지','근거 설명','자유 주행','화성 표면 기록']]),
   ] : []),
+  feature(['surface-expeditions','표면 탐사 목록에서 출발하기'],['surface-list','표면 탐사 목록',['화성 실험장','고요의 바다 탐사','탐사선 내보내기','교실 탐사선','달 표면 주행','고도 지도']]),
+  feature(['surface-expeditions','바퀴와 도약 다리, 회전익 바꾸기'],['surface-vehicles','탐사선 부품',['도약 다리','회전익','타이탄 비행','바퀴 탐사선','포보스 도약','평면 보기']]),
+  feature(['surface-expeditions','착륙선과 대기 탐사정'],['surface-probe','대기 탐사정',['목성 강하','착륙선','시료 분석']]),
+  feature(['surface-expeditions','교사용 안내 · 지구와 달 비교 실험'],['surface-teaching','지구와 달 비교 실험',['중력 끄기','흙 던지기','표면 비교 수업']]),
   ...controls, ...bodyFeatures, ...bodyShortcuts, ...highlights, ...instruments, ...points, ...activities, ...missions,
 ];

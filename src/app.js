@@ -2670,7 +2670,7 @@ async function landOnMoon() {
   const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
   cover.oncancel = cover.querySelector('button').onclick = cancel;
   cover.onkeydown = event => event.stopPropagation();
-  let first, final;
+  let first, final, deployRover = false;
   const ratio = renderer.getPixelRatio();
   pauseKuiper('landing', true);
   ui.inert = true;
@@ -2690,6 +2690,7 @@ async function landOnMoon() {
     const [{ runLanding }, ship] = assets;
     cover.close();
     final = await runLanding({
+      onDeploy: explorationEnabled ? () => { deployRover = true; } : undefined,
       renderer, ship, first, reduced, audio, qualityLevel:shotLevel(), mobile: isMobile || matchMedia('(pointer: coarse)').matches,
       moonMap: nodes.moon.body.material.map, earthMap: nodes.earth.body.material.map,
       cloudMap: nodes.earth.clouds?.material.alphaMap,
@@ -2711,6 +2712,7 @@ async function landOnMoon() {
     }
     button.focus({ preventScroll: true });
   }
+  if (deployRover) await openExploration({ bodyId:'moon', activityId:'surface-moon' }, button);
 }
 let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
 let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
@@ -4705,6 +4707,12 @@ document.addEventListener('keydown', event => {
   }
 });
 explorationEntry.onclick = () => void openExploration(null, explorationEntry);
+const surfaceListButton = document.getElementById('native-surface-list');
+surfaceListButton.hidden = !explorationEnabled || captureMode;
+surfaceListButton.onclick = () => {
+  nativeMenu.open = false;
+  void openExploration({activityId:'surface-list'}, nativeMenu.querySelector('summary'));
+};
 document.addEventListener('solar:observe-activity', event => {
   const intent = event.detail;
   if (intent && typeof intent.bodyId === 'string' && typeof intent.activityId === 'string') void openExploration(intent, document.getElementById('native-primary-activity'));

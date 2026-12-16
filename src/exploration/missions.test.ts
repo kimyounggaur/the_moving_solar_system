@@ -98,7 +98,21 @@ function venusPair():[Observation,Observation]{
  for(let i=0;i<2000&&!s.verdict;i++)s=step(s,.1);
  return [s.records.A!,s.records.B!].map(r=>({...observation('venus','radar','radar'),id:probeId(r),measurement:probeMeasurement(r)})) as [Observation,Observation];
 }
+function experimentPair(kind:string, values:[number,number], condition?:number):[Observation,Observation] {
+  function sample(bodyId:string,value:number):Observation {
+    const initial=observation(bodyId,'gravity','gravity');
+    return {...initial,id:bodyId+'-'+kind,measurement:{...initial.measurement,scenario:'surface-v2',
+      surface:{schema:2,format:'experiment',bodyId,siteId:'lab',mapId:'lab',mapVersion:1,runId:bodyId,vehicle:'wheeled',
+        elapsed:1,poseM:[0,0,0],headingDeg:0,result:{kind,title:kind,summary:kind,value,condition}}}};
+  }
+  return [sample('earth',values[0]),sample('moon',values[1])];
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
+  'surface-bump-compare':experimentPair('bump',[5.43,2.21],3),
+  'surface-dust-compare':experimentPair('dust',[.36,2.45],2),
+  'surface-hop-compare':experimentPair('hop',[.102,.616],.5),
+  'surface-flight-compare':experimentPair('flight',[1,0],1),
+  'surface-delay-compare':experimentPair('delay',[0,1.3]),
   'venus-three-layers':venusPair(),
   'seasonal-constellations':[solarObservation('seasonal-constellations',{...stInitial,sun:'Sgr',night:'Gem',longitudeDeg:287}),
     solarObservation('seasonal-constellations',{...stInitial,utcMs:Date.UTC(2027,3,8),sun:'Psc',night:'Vir',longitudeDeg:18})],
@@ -139,6 +153,15 @@ describe('evidence before interpretation',()=>{
       expect(validateMission(mission.id,[a,b],(mission.answer+1)%mission.options.length).ok).toBe(false);
     });
   }
+  it('compares surface experiments across distinct bodies with matched conditions',()=>{
+    const [a,b]=pairs['surface-hop-compare'];
+    const other=experimentPair('hop',[.21,1.23],1)[1];
+    expect(missionEvidence('surface-hop-compare',[a,other]).ok).toBe(false);
+    expect(missionEvidence('surface-hop-compare',[a,{...a,id:'another-earth-hop'}]).ok).toBe(false);
+    expect(missionEvidence('surface-dust-compare',[a,b]).ok).toBe(false);
+    expect(missionEvidence('surface-hop-compare',[{...a,bodyId:'titan'},b]).ok).toBe(false);
+    expect(missionEvidence('surface-hop-compare',[a,{...b,measurement:{...b.measurement,scenario:'other'}}]).ok).toBe(false);
+  });
   it('shares belt evidence and interpretation with the regional journal',()=>{
     const [a,b]=pairs['belt-crossing'];
     expect(missionEvidence('belt-crossing',[a,b]).ok).toBe(true);
