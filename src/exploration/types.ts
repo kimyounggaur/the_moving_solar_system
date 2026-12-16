@@ -75,6 +75,8 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   jupiterMagnetic?: JupiterMagneticMeasurement;
   asteroidBelt?: AsteroidBeltMeasurement;
   jupiterSystem?: JupiterSystemMeasurement;
+  surface?: import('../surface/core/records').SurfaceObservation;
+  /** Read-only compatibility field for Jezero observations saved before surface v2. */
   marsSurface?: SurfaceResult;
   solarTime?: import('./solarTimeEvidence').SolarTimeMeasurement;
   landing?: LandingMeasurement;

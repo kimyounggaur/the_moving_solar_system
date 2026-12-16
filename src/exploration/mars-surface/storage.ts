@@ -1,39 +1,13 @@
 import { cachePersistedObservation, isSessionObservation, markJournalReadUnavailable, observationAtCapture, transact } from '../journal';
-import type { Observation, Settings, Vec3, WorldSample } from '../types';
+import type { Observation, Settings, WorldSample } from '../types';
 import { C_LINE, ROCK_SIGNALS, validSurfaceResult, type SurfaceResult } from './instruments';
 
-export type SurfaceConclusionInput = {
-  recordIds: string[];
-  citedRecordId: string;
-  observed: string;
-  interpretation: string;
-  question?: string;
-};
+import {
+  MARS_CLASSROOM, marsObservation, marsResult, readMarsDraft, readMarsRun, sameRun, validRunBase,
+  type MarsRun as SurfaceRun, type MarsDraft as SurfaceDraft, type SurfaceConclusionInput,
+} from '../../surface/core/records';
+export type { MarsRun as SurfaceRun, MarsDraft as SurfaceDraft, SurfaceConclusion, SurfaceConclusionInput } from '../../surface/core/records';
 
-export type SurfaceConclusion = SurfaceConclusionInput & { completedAt: string };
-export type SurfaceRun = {
-  id: string;
-  mapId: string;
-  mapVersion: number;
-  mode: 'guided' | 'free';
-  poseM: Vec3;
-  headingDeg: number;
-  camera: 'rear' | 'mast' | 'top';
-  goal: 'A' | 'B' | 'C' | 'journal';
-  revision: number;
-  updatedAt: string;
-  conclusion?: SurfaceConclusion;
-};
-export type SurfaceDraft = {
-  id: string;
-  runId: string;
-  revision: number;
-  updatedAt: string;
-  kind: SurfaceResult['kind'];
-  result?: SurfaceResult;
-  photo?: Blob;
-  payload?: unknown;
-};
 export type SurfaceWriteStatus = { persistent: boolean; conflict?: boolean; revision?: number; reason?: string };
 
 const runsInSession = new Map<string, SurfaceRun>();
@@ -45,11 +19,11 @@ function uid(): string {
   return globalThis.crypto?.randomUUID?.() ?? 'surface-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 }
 
-export function createSurfaceRun(input: Omit<SurfaceRun, 'id' | 'revision' | 'updatedAt'>): SurfaceRun {
-  return { ...input, conclusion:undefined, id: uid(), revision: 0, updatedAt: new Date().toISOString() };
+export function createSurfaceRun(input: Omit<SurfaceRun, 'id' | 'revision' | 'updatedAt' | keyof typeof MARS_CLASSROOM>): SurfaceRun {
+  return { ...input, ...MARS_CLASSROOM, conclusion:undefined, id: uid(), revision: 0, updatedAt: new Date().toISOString() };
 }
 export function newSurfaceDraft(runId: string, kind: SurfaceDraft['kind']): SurfaceDraft {
-  return { id: uid(), runId, kind, revision: 0, updatedAt: new Date().toISOString() };
+  return { id: uid(), bodyId:'mars', runId, kind, revision: 0, updatedAt: new Date().toISOString() };
 }
 
 export function isSurfaceRunPending(id: string): boolean { return pendingRuns.has(id); }
@@ -62,14 +36,14 @@ function numberIn(value: unknown, min: number, max: number): boolean {
   return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 }
 export function validSurfaceRun(run: SurfaceRun): boolean {
-  return Boolean(run?.id && run.mapId && Number.isInteger(run.mapVersion) && run.mapVersion > 0
+  return Boolean(validRunBase(run) && readMarsRun(run) && run.mapId === MARS_CLASSROOM.siteId
     && (run.mode === 'guided' || run.mode === 'free') && ['rear', 'mast', 'top'].includes(run.camera)
     && ['A', 'B', 'C', 'journal'].includes(run.goal) && Array.isArray(run.poseM) && run.poseM.length === 3
     && numberIn(run.poseM[0], 0, 120) && Number.isFinite(run.poseM[1]) && numberIn(run.poseM[2], 0, 100)
     && Number.isFinite(run.headingDeg) && typeof run.updatedAt==='string' && Number.isInteger(run.revision) && run.revision >= 0);
 }
 function validDraft(draft: SurfaceDraft): boolean {
-  if(!draft?.id || !draft.runId || !['opticalPhoto','rockPair','radarLine'].includes(draft.kind)
+  if(!draft?.id || draft.bodyId!=='mars' || !draft.runId || !['opticalPhoto','rockPair','radarLine'].includes(draft.kind)
     || !Number.isInteger(draft.revision) || draft.revision<0 || typeof draft.updatedAt!=='string')return false;
   const result=draft.result;
   if(!result)return true;
@@ -125,16 +99,17 @@ function safeConclusion(row:SurfaceRun):SurfaceRun {
   return row;
 }
 export async function listSurfaceRuns(): Promise<SurfaceRun[]> {
-  return (await readRows('surfaceRuns', runsInSession, pendingRuns)).filter(validSurfaceRun).map(safeConclusion)
+  return (await readRows('surfaceRuns', runsInSession, pendingRuns)).map(readMarsRun).filter((run): run is SurfaceRun => !!run && validSurfaceRun(run)).map(safeConclusion)
     .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 export async function listSurfaceDrafts(runId: string): Promise<SurfaceDraft[]> {
-  return (await readRows('surfaceDrafts', draftsInSession, pendingDrafts)).filter(row => validDraft(row) && row.runId === runId)
+  return (await readRows('surfaceDrafts', draftsInSession, pendingDrafts)).map(readMarsDraft).filter((row): row is SurfaceDraft => !!row && validDraft(row) && row.runId === runId)
     .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 function sameRunIdentity(a:SurfaceRun,b:SurfaceRun):boolean {
-  return a.id===b.id && a.mapId===b.mapId && a.mapVersion===b.mapVersion && a.mode===b.mode;
+  const previous=readMarsRun(a);
+  return !!previous && sameRun(previous,b) && previous.vehicle===b.vehicle;
 }
 function nextRevision<T extends { revision: number; updatedAt: string }>(row: T): T {
   return { ...row, revision: row.revision + 1, updatedAt: new Date().toISOString() };
@@ -180,7 +155,7 @@ export function saveSurfaceDraft(draft: SurfaceDraft): Promise<SurfaceWriteStatu
           const read=store.get(draft.id);
           read.onsuccess=()=>{
             const previous=read.result as SurfaceDraft|undefined;
-            if((previous?.revision??0)!==draft.revision){receive({status:conflict(),row:previous});return;}
+            if((previous?.revision??0)!==draft.revision || (previous && (!readMarsDraft(previous) || previous.runId!==draft.runId || previous.kind!==draft.kind))){receive({status:conflict(),row:previous});return;}
             const next=nextRevision(draft);
             store.put(next);
             receive({status:{persistent:true,revision:next.revision},row:next});
@@ -199,7 +174,7 @@ export async function discardSurfaceDraft(draft: SurfaceDraft): Promise<SurfaceW
       const store=tx.objectStore('surfaceDrafts'),read=store.get(draft.id);
       read.onsuccess=()=>{
         const previous=read.result as SurfaceDraft|undefined;
-        if(previous && previous.revision!==draft.revision){receive(conflict());return;}
+        if(previous && (!readMarsDraft(previous) || previous.runId!==draft.runId || previous.revision!==draft.revision)){receive(conflict());return;}
         store.delete(draft.id);receive({persistent:true});
       };
     });
@@ -225,11 +200,11 @@ export function makeSurfaceObservation({id,world,settings,result,photo}: {
   return { id, createdAt:new Date().toISOString(), bodyId:'mars', featureId:'surface-'+result.siteId,
     instrument, world:{...world}, settings:{...settings}, photo, evidenceIds:[],
     measurement:{title,kind:'education_model',summary,unit:'',labels:[],values:[],sourceIds,
-      details:[],scenario:'jezero-surface-v1',marsSurface:result} };
+      details:[],scenario:'jezero-surface-v1',surface:marsObservation(result)} };
 }
 
 export async function commitSurfaceObservation(draft: SurfaceDraft, observation: Observation, run: SurfaceRun): Promise<SurfaceWriteStatus> {
-  const result=observation.measurement.marsSurface;
+  const result=marsResult(observation.measurement);
   if(!validDraft(draft)||!validSurfaceRun(run)||draft.id!==observation.id||!result
     ||observation.bodyId!=='mars'||observation.measurement.kind!=='education_model'||draft.runId!==run.id||result.runId!==run.id||result.kind!==draft.kind
     ||result.mapId!==run.mapId||result.mapVersion!==run.mapVersion||!validSurfaceResult(result,observation.photo,false))
@@ -246,7 +221,7 @@ export async function commitSurfaceObservation(draft: SurfaceDraft, observation:
             const storedRun=runRead.result as SurfaceRun|undefined;
             // A repeated commit must retain the first successfully stored image/measurement.
             if(stored){
-              if(stored.measurement?.marsSurface?.runId!==run.id || !storedRun){receive({status:conflict()});return;}
+              if(marsResult(stored.measurement)?.runId!==run.id || !storedRun || !sameRunIdentity(storedRun,run)){receive({status:conflict()});return;}
               receive({status:{persistent:true,revision:storedRun.revision},record:stored,run:storedRun});
               return;
             }
@@ -254,7 +229,7 @@ export async function commitSurfaceObservation(draft: SurfaceDraft, observation:
             const draftRead=drafts.get(draft.id);
             draftRead.onsuccess=()=>{
               const storedDraft=draftRead.result as SurfaceDraft|undefined;
-              if((storedDraft?.revision??0)!==draft.revision || (storedDraft && storedDraft.runId!==run.id)){
+              if((storedDraft?.revision??0)!==draft.revision || (storedDraft && (!readMarsDraft(storedDraft) || storedDraft.runId!==run.id || storedDraft.kind!==draft.kind))){
                 receive({status:conflict(),run:storedRun});return;
               }
               const record=observationAtCapture(observation), next=nextRevision({...run,conclusion:storedRun?.conclusion});
@@ -280,9 +255,9 @@ export function validateSurfaceConclusion(input:SurfaceConclusionInput,records:r
   if(chosen.length!==input.recordIds.length||chosen.length<2||!chosen.includes(input.citedRecordId))
     return {ok:false,reason:'서로 다른 증거 2건 이상을 고르고 근거 하나를 지목해 주세요.'};
   const selected=chosen.map(id=>records.find(r=>r.id===id));
-  if(selected.some(r=>!r||isSessionObservation(r.id)||r.bodyId!=='mars'||r.measurement?.kind!=='education_model'||!r.measurement?.marsSurface||
-    !validSurfaceResult(r.measurement.marsSurface,r.photo,true)))return {ok:false,reason:'영구 저장된 완성 관측만 선택해 주세요.'};
-  const measures=selected.map(r=>r!.measurement.marsSurface!);
+  if(selected.some(r=>!r||isSessionObservation(r.id)||r.bodyId!=='mars'||r.measurement?.kind!=='education_model'||!marsResult(r.measurement)||
+    !validSurfaceResult(marsResult(r.measurement)!,r.photo,true)))return {ok:false,reason:'영구 저장된 완성 관측만 선택해 주세요.'};
+  const measures=selected.map(r=>marsResult(r!.measurement)!);
   if(measures.some(r=>r.runId!==run.id||r.mapId!==run.mapId||r.mapVersion!==run.mapVersion))
     return {ok:false,reason:'같은 회차와 지도에서 관측한 증거를 골라 주세요.'};
   if(!measures.some((a)=>measures.some(b=>a.siteId!==b.siteId&&a.kind!==b.kind)))

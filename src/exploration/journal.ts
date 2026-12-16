@@ -1,3 +1,4 @@
+import { forStorage, marsResult, readObservation } from '../surface/core/records';
 import {validProbe} from './venus-probe/measurement';
 import { SOURCES } from './catalog';
 import type { MissionId, Observation } from './types';
@@ -85,6 +86,7 @@ async function listRows<T extends { id: string }>(store: string, cache: Map<stri
 export async function listObservations(): Promise<Observation[]> {
   return (await listRows('observations', recordsInSession, pendingRecords))
     .filter(r=>!r.measurement?.venusProbe||validProbe(r))
+    .map(readObservation)
     .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
 }
 
@@ -121,7 +123,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
         // retain the first stored measurement and merge pending evidence/notes.
         const titan = stored?.measurement?.titanRain;
         if (stored && cached && pendingRecords.has(id)
-          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored) || Boolean(stored.measurement?.marsSurface))) {
+          && ((isTitanRainMeasurement(titan) && id === titanRecordId(titan.comparisonId,titan.channel)) || validJupiterRecord(stored) || Boolean(stored.measurement?.surface || stored.measurement?.marsSurface))) {
           previous = {
             ...stored,
             ...(cached.note !== undefined && {note:cached.note}),
@@ -129,7 +131,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
           };
         }
         attempted = change(previous);
-        if (attempted) store.put({ ...attempted, schemaVersion: 2 });
+        if (attempted) store.put(forStorage({ ...attempted, schemaVersion: 2 }));
         receive(attempted);
       };
     });
@@ -149,9 +151,10 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
 }
 
 export function observationAtCapture(record: Observation): Observation {
+  record = forStorage(record);
   return { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
     sourceCatalogVersion: record.measurement?.solarTime?.version ?? (record.measurement?.landing ? '2026-12-13.landing-v1'
-      : record.measurement?.marsSurface ? '2026-12-09.mars-surface-v1' : '2026-12-09.v7'),
+      : record.measurement?.surface ? '2026-12-16.surface-v2' : '2026-12-09.v7'),
     sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
   };
 }
@@ -191,7 +194,7 @@ export async function retryObservation(id: string, withoutPhoto = false): Promis
   const original = recordsInSession.get(id);
   // An Arrokoth direction record is photographic evidence. Keep its only
   // in-session PNG intact even if a generic caller asks for metadata alone.
-  if (withoutPhoto && original?.instrument === 'optical' && (original.bodyId === 'arrokoth'||original.bodyId==='phobos'||original.bodyId==='deimos'||original.measurement?.marsSurface?.kind==='opticalPhoto')) return { persistent: false };
+  if (withoutPhoto && original?.instrument === 'optical' && (original.bodyId === 'arrokoth'||original.bodyId==='phobos'||original.bodyId==='deimos'||marsResult(original.measurement)?.kind==='opticalPhoto'||original.measurement?.surface?.format==='experiment'&&original.measurement.surface.result.kind==='photo')) return { persistent: false };
   const status = await storeObservation(id, (r) => r && (withoutPhoto ? { ...r, photo: undefined } : r));
   if (!status.persistent && original) recordsInSession.set(id, original);
   return status;

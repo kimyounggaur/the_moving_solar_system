@@ -55,6 +55,45 @@ try {
       request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
     });db.close();
   });
+  const migration=await page.evaluate(async()=>{
+    const {storage,journal}=window.qa;
+    const old={id:'legacy-run',mapId:'jezero-classroom',mapVersion:1,mode:'guided',poseM:[12,0,74],
+      headingDeg:59.5,camera:'mast',goal:'B',revision:7,updatedAt:'2026-12-09T00:00:00Z'};
+    const oldDraft={id:'legacy-draft',runId:old.id,kind:'rockPair',revision:2,updatedAt:old.updatedAt};
+    const oldData=window.qa.draft(old.id,'rockPair');
+    const oldRecord=window.qa.observation(oldData);
+    delete oldRecord.measurement.surface;
+    oldRecord.measurement.marsSurface=oldData.result;
+    oldRecord.sourceCatalogVersion='2026-12-09.mars-surface-v1';
+    await journal.transact(['surfaceRuns','surfaceDrafts','observations'],'readwrite',tx=>{
+      tx.objectStore('surfaceRuns').put(old);
+      tx.objectStore('surfaceDrafts').put(oldDraft);
+      tx.objectStore('observations').put(oldRecord);
+    });
+    const restored=(await storage.listSurfaceRuns()).find(r=>r.id===old.id);
+    const [draft]=await storage.listSurfaceDrafts(old.id);
+    const record=(await journal.listObservations()).find(r=>r.id===oldRecord.id);
+    const read=()=>journal.transact(['surfaceRuns'],'readonly',(tx,receive)=>{
+      const req=tx.objectStore('surfaceRuns').get(old.id);
+      req.onsuccess=()=>receive(req.result);
+    });
+    const untouched=await read();
+    const resumed=await storage.saveSurfaceRun({...restored,headingDeg:125});
+    const durable=await read();
+    return {restored,untouched,draft,record,resumed,durable};
+  });
+  assert.equal(migration.untouched.schema,undefined);
+  assert.equal(migration.restored.schema,2);
+  assert.equal(migration.restored.siteId,'jezero-classroom');
+  assert.equal(migration.restored.vehicle,'wheeled');
+  assert.equal(migration.draft.bodyId,'mars');
+  assert.equal(migration.record.measurement.surface.result.kind,'rockPair');
+  assert.equal(migration.record.sourceCatalogVersion,'2026-12-09.mars-surface-v1');
+  assert.ok(migration.resumed.persistent);
+  assert.equal(migration.durable.schema,2);
+  assert.equal(migration.durable.revision,8);
+  assert.equal(migration.durable.headingDeg,125);
+  assert.equal(migration.durable.goal,'B');
   const initial=await page.evaluate(async()=>{
     const {storage,journal}=window.qa;
     const legacy=(await journal.listObservations()).find(r=>r.id==='legacy');
@@ -160,5 +199,37 @@ try {
     };
   },{run,ids:submitted.ids});
   assert(pairs.ac&&pairs.bc&&!pairs.partial&&!pairs.duplicate&&!pairs.unannotated&&!pairs.temporaryReference);
-  console.log(JSON.stringify({passed:true,migration:true,twoTabRevision:true,atomicCommitAndRetry:true,lateAutosave:true,legacyPreservation:true,conclusion:true,allPairsAndInvalidEvidence:true,photoProtection:true},null,2));
+  const surfaceV2=await second.evaluate(async()=>{
+    const {journal}=window.qa;
+    const {createExpedition,loadExpedition,loadProgress,saveExpedition}=await import('/src/surface/ui/persistence.ts');
+    const {findSurfaceSite}=await import('/src/surface/cards/index.ts');
+    const moon=findSurfaceSite('moon'),mars=findSurfaceSite('mars','jezero-real');
+    const start=createExpedition('moon',moon.id,'wheeled');
+    const sample={kind:'dust',taskId:'dust',value:2.45,condition:2,unit:'m',title:'흙',summary:'달 흙 던지기'};
+    const first=await saveExpedition({...start,elapsed:24},sample);
+    const stale=await saveExpedition(start);
+    window.qa.block();
+    const failed=await saveExpedition({...first.run,elapsed:42},{...sample,kind:'delay',taskId:undefined});
+    window.qa.restore();
+    const retried=await saveExpedition(failed.run);
+    const resume=await loadExpedition('moon',moon.id);
+    const wrongSite=await loadExpedition('mars',mars.id);
+    const progress=await loadProgress();
+    const raw=await journal.transact(['observations'],'readonly',(tx,receive)=>{
+      const req=tx.objectStore('observations').getAll();
+      req.onsuccess=()=>receive(req.result);
+    });
+    return {ok:first.persistent,conflict:stale.conflict,failed:failed.persistent,retried:retried.persistent,
+      elapsed:resume.elapsed,wrongSite,progress,moon:raw.filter(r=>r.bodyId==='moon'),
+      mars:raw.filter(r=>r.bodyId==='mars'&&r.measurement.surface)};
+  });
+  assert.ok(surfaceV2.ok&&surfaceV2.conflict&&!surfaceV2.failed&&surfaceV2.retried);
+  assert.equal(surfaceV2.elapsed,42);
+  assert.equal(surfaceV2.wrongSite,undefined);
+  assert.equal(surfaceV2.progress.moon,1);
+  assert.equal(surfaceV2.moon.length,2);
+  assert.equal(surfaceV2.mars.length,2);
+  assert.ok([...surfaceV2.moon,...surfaceV2.mars].every(row=>row.measurement.surface.schema===2&&
+    row.sourceCatalogVersion==='2026-12-16.surface-v2'&&!row.measurement.marsSurface));
+  console.log(JSON.stringify({passed:true,migration:true,surfaceRunV2:true,expeditionRetry:true,twoTabRevision:true,atomicCommitAndRetry:true,lateAutosave:true,legacyPreservation:true,conclusion:true,allPairsAndInvalidEvidence:true,photoProtection:true},null,2));
 } finally { await browser.close(); }
