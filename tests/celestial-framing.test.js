@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { Group, PerspectiveCamera, Vector3 } from 'three';
 import { BODIES, K, MOONS_MINOR } from '../src/data.js';
-import { sampleCometAt } from '../src/comet-system.js';
+import { createCometSystem, sampleCometAt } from '../src/comet-system.js';
+import { createCometVisuals } from '../src/comet-visuals.js';
 import { CELESTIAL_PROFILES, framingRect, occludingBody, resolveFraming, sphereFitDistance, travelObstacles } from '../src/celestial-framing.js';
 
 test('exact tangent sphere fitting reproduces all five reference cases', () => {
@@ -27,16 +28,24 @@ test('safe frame avoids visible blockers, clips outside rectangles, breaks ties 
 const layouts = [
   { viewportWidth: 390, viewportHeight: 844, safeRect: { left: 28, top: 120, right: 362, bottom: 560 } },
   { viewportWidth: 1280, viewportHeight: 800, safeRect: { left: 38, top: 80, right: 958, bottom: 680 } },
+  { viewportWidth: 844, viewportHeight: 390, safeRect: { left: 128, top: 72, right: 696, bottom: 322 } },
+  { viewportWidth: 1920, viewportHeight: 1080, safeRect: { left: 84, top: 88, right: 1556, bottom: 968 } },
 ];
 
-function checkProjection(pose) {
-  assert.ok(pose);
-  const { viewportWidth: w, viewportHeight: h, principalPointPx: [x, y], safeRect: rect } = pose;
+function projectionCamera(pose) {
+  const { viewportWidth: w, viewportHeight: h, principalPointPx: [x, y] } = pose;
   const camera = new PerspectiveCamera(pose.fovY, w / h, pose.near, pose.far);
   camera.position.copy(pose.eye);
   camera.quaternion.copy(pose.quaternion);
   camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h);
   camera.updateMatrixWorld();
+  return camera;
+}
+
+function checkProjection(pose) {
+  assert.ok(pose);
+  const { viewportWidth: w, viewportHeight: h, principalPointPx: [x, y], safeRect: rect } = pose;
+  const camera = projectionCamera(pose);
   const project = world => {
     const v = world.clone().project(camera);
     assert.ok(v.z >= -1 && v.z <= 1);
@@ -86,6 +95,61 @@ test('comet uses both tails near perihelion, nucleus at aphelion and hysteresis 
     assert.equal(resolveFraming(faint).tail, false);
     assert.equal(resolveFraming({ ...faint, previousTail: true }).tail, true);
   }
+});
+
+test('the actual visible ion/dust ribbon vertices and dust grains fit across four displays and orbital phases', () => {
+  const visual = createCometVisuals({ parent: new Group(), system: createCometSystem() });
+  let count = 0;
+  try {
+    for (let t = 80; t <= 100; t++) {
+      const comet = sampleCometAt(t);
+      if (comet.activity < .1) continue;
+      const body = { id: 'comet', center: comet.center, radius: comet.radius };
+      for (const layout of layouts) for (const mobile of [false, true]) {
+        const pose = resolveFraming({ ...layout, id: body.id, bodies: [body], comet });
+        assert.ok(pose.tail);
+        const camera = projectionCamera(pose);
+        visual.update(camera, { active:true, sample:comet, time: t,
+          height: layout.viewportHeight, mobile });
+        const { left, top, right, bottom } = pose.safeRect;
+        for (const mesh of visual.group.children) {
+          const { position, pointAlpha, sampleAlpha } = mesh.geometry.attributes;
+          const alpha = pointAlpha ?? sampleAlpha;
+          if (!mesh.visible || !alpha) continue;
+          for (let i = 0; i < position.count; i++) {
+            if (alpha.getX(i) < .01) continue;
+            const vertex = mesh.localToWorld(new Vector3().fromBufferAttribute(position, i)).project(camera);
+            const x = (vertex.x + 1) * layout.viewportWidth / 2;
+            const y = (1 - vertex.y) * layout.viewportHeight / 2;
+            assert.ok(vertex.z > -1 && vertex.z < 1 && x >= left && x <= right && y >= top && y <= bottom,
+              `${mesh.name} at model time ${t} on ${layout.viewportWidth} × ${layout.viewportHeight}`);
+            count++;
+          }
+        }
+      }
+    }
+  } finally { visual.dispose(); }
+  assert.ok(count > 1000, 'sample the actual geometry rather than passing on absent effects');
+});
+
+test('off-center near-plane corner clearance and the complete tail depth are included in framing', () => {
+  const viewportWidth = 3840, viewportHeight = 720;
+  const layout = { viewportWidth, viewportHeight, near: .09, far: 3000,
+    safeRect: { left: 12, top: 80, right: 512, bottom: 640 } };
+  const body = { id: 'enceladus', radius: .015, center: new Vector3() };
+  const pose = resolveFraming({ ...layout, id:body.id, bodies:[body] });
+  const [px, py] = pose.principalPointPx;
+  const focal = viewportHeight / (2 * Math.tan(pose.fovY * Math.PI / 360));
+  const nearCorner = pose.near * Math.hypot(1,
+    Math.max(px, viewportWidth - px) / focal, Math.max(py, viewportHeight - py) / focal);
+  assert.ok(nearCorner > 2 * pose.near);
+  assert.ok(pose.distance - body.radius >= nearCorner - 1e-9);
+  checkProjection(pose);
+  const comet = sampleCometAt(90);
+  const active = { id:'comet', center:comet.center, radius:comet.radius };
+  const tailPose = resolveFraming({ ...layouts[0], id:active.id, bodies:[active], comet });
+  assert.ok(tailPose.extentRadius > tailPose.displayRadius);
+  assert.ok(tailPose.boundary.every(v => v.length() <= tailPose.extentRadius));
 });
 
 test('mutable source vectors are copied by value, occlusion excludes only the target and invalid views are deferred', () => {

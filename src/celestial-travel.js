@@ -7,7 +7,7 @@ export function createCelestialTravel() {
     elapsedMs: 0, durationMs: 0, pausedMs: 0, pauseReasons: new Set(),
     resumePhase: null, endReason: null,
   };
-  let lastNow = null, pausedAt = null;
+  let lastNow = null, clockNow = null, pausedAt = null;
   const isCurrent = id => state.phase !== 'idle' && id === state.requestId;
 
   function begin(id, origin, source = 'list') {
@@ -19,7 +19,7 @@ export function createCelestialTravel() {
       state.origin = origin;
       state.committedId = origin.observedId ?? null;
     }
-    lastNow = null;
+    lastNow = clockNow = null;
     Object.assign(state, {
       phase: 'preparing', pendingId: id, source, trackingKind: null,
       durationMs: 0, elapsedMs: 0, pausedMs: 0, endReason: null,
@@ -32,15 +32,15 @@ export function createCelestialTravel() {
         !Number.isFinite(durationMs) || durationMs < 0) return false;
     state.phase = 'moving';
     state.durationMs = durationMs;
-    lastNow = Number.isFinite(now) ? now : null;
+    lastNow = sampleClock(now);
     return true;
   }
 
   // Use presentation time, independent of orbital rate and physics step caps.
   function tick(now) {
-    if (state.phase === 'moving' && Number.isFinite(now) && (lastNow === null || now >= lastNow)) {
+    if (state.phase === 'moving' && Number.isFinite(now) && (clockNow === null || now >= clockNow)) {
       if (lastNow !== null) state.elapsedMs = Math.min(state.durationMs, state.elapsedMs + (now - lastNow));
-      lastNow = now;
+      lastNow = clockNow = now;
     }
     return state.elapsedMs;
   }
@@ -48,18 +48,31 @@ export function createCelestialTravel() {
   function pause(reason, now) {
     if (!reason || state.phase === 'idle') return false;
     state.pauseReasons.add(reason);
-    if (state.phase === 'paused') return false;
+    if (state.phase === 'paused') {
+      sampleClock(now);
+      return false;
+    }
     tick(now);
-    pausedAt = Number.isFinite(now) ? now : lastNow;
+    // A DOM event's performance.now() can be newer than the next RAF
+    // timestamp. Never rewind the clock at a pause/resume boundary.
+    pausedAt = sampleClock(now) ?? clockNow;
     state.resumePhase = state.phase;
     state.phase = 'paused';
     return true;
   }
 
+  function sampleClock(now) {
+    if (!Number.isFinite(now)) return null;
+    clockNow = Math.max(clockNow ?? now, now);
+    return clockNow;
+  }
+
   function resume(reason, now) {
-    if (!state.pauseReasons.delete(reason) || state.pauseReasons.size) return false;
-    lastNow = Number.isFinite(now) ? now : null;
-    if (pausedAt !== null && lastNow !== null) state.pausedMs += Math.max(0, now - pausedAt);
+    if (!state.pauseReasons.delete(reason)) return false;
+    const sample = sampleClock(now);
+    if (state.pauseReasons.size) return false;
+    lastNow = sample;
+    if (pausedAt !== null && lastNow !== null) state.pausedMs += lastNow - pausedAt;
     pausedAt = null;
     state.phase = state.resumePhase;
     state.resumePhase = null;
@@ -97,7 +110,7 @@ export function createCelestialTravel() {
     const { origin } = state;
     state.requestId++;
     state.pauseReasons.clear();
-    lastNow = pausedAt = null;
+    lastNow = clockNow = pausedAt = null;
     Object.assign(state, {
       phase: 'idle', origin: null, source: null, pendingId: null, committedId: null,
       trackingKind: null, resumePhase: null, endReason: reason,
