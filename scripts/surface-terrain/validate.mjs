@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SURFACE_CARDS } from '../../src/surface/cards/index.ts';
 import { validateCards } from '../../src/surface/cards/validate.ts';
-import { decodeDem } from '../../src/surface/core/terrain/dem.ts';
+import { decodeDem, gridMatches } from '../../src/surface/core/terrain/dem.ts';
 import { SOURCES } from '../../src/exploration/catalog.ts';
 
 // Runs under Vite's config bundler, before the client build emits any assets.
@@ -21,11 +21,10 @@ export function validateSurfaceData() {
       reference.url !== metadata.source.url || reference.id !== metadata.source.id ||
       !Object.hasOwn(SOURCES, reference.id) || metadata.datum !== datum ||
       metadata.site.latDeg !== site.latDeg || metadata.site.lonDeg !== site.lonDeg ||
-      metadata.cellM !== cellM || metadata.cols*cellM !== 240 || metadata.rows*cellM !== 200 ||
-      metadata.origin.x !== -120 || metadata.origin.z !== -100) {
+      metadata.cellM !== cellM || !gridMatches(metadata,site.terrain)) {
       throw Error('고도 자료와 출처의 위치·해상도·SHA-256을 확인하세요. ' + patch);
     }
     const dem = decodeDem(metadata, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-    if (dem.height(0,0) !== 0) throw Error('착륙지 고도 기준점이 어긋났습니다. ' + patch);
+    if (!(Math.abs(dem.height(0,0)) < 1e-8)) throw Error('착륙지 고도 기준점이 어긋났습니다. ' + patch);
   });
 }

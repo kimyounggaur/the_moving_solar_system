@@ -1,3 +1,4 @@
+import regions from '../surface/cards/regional.json' with { type: 'json' };
 import { JOVIAN_SOURCE_ROWS } from './jupiter-system-texts';
 import type { Body, Feature, InstrumentId, Settings, SourceCard, Vec3 } from './types';
 import { earthMagneticSite } from './earthMagnetic';
@@ -9,6 +10,8 @@ const source = (id:string,title:string,provider:string,url:string,description:st
 // These cards identify the published evidence or the reference behind the simulation.
 // A proximity sample uses the model defined in instruments.ts, not downloaded live telemetry.
 export const SOURCES:Record<string,SourceCard> = Object.fromEntries([
+  ...Object.values(regions).map(r=>source(r.sourceId,r.name+' · 지역 고도 모형',r.credit,r.url,
+    r.product+' · 가정한 탐사지 주변의 큰 굴곡에 사용합니다. 작은 돌과 잔굴곡은 교육용 모형입니다.')),
   source('surface-apollo11-lroc','고요의 바다 · 2 m 고도 모형','NASA / GSFC / Arizona State University','https://data.lroc.im-ldi.com/lroc/view_rdr_product/NAC_DTM_APOLLO11','LROC NAC 아폴로 11호 착륙지 주변 240 × 200 m의 고도. 작은 돌과 흙은 학습용 모형이다.'),
   source('surface-jezero-hirise','화성 실험장 · 예제로 1 m 고도 모형','USGS / NASA / JPL','https://astrogeology.usgs.gov/search/map/mars_2020_terrain_relative_navigation_hirise_dtm_mosaic','Mars 2020 TRN HiRISE C에서 추출한 착륙지 주변 240 × 200 m의 고도. 교실 지도와 시험 둔덕은 별도의 학습용 모형이다.'),
   source('st-constellations','별자리의 공식 경계','IAU','https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx','별자리의 영역은 공식 경계로 정한다. 별을 잇는 선은 수업용 모형이다.','education_model'),

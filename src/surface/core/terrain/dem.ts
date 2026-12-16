@@ -1,7 +1,7 @@
 import type {SurfaceSite} from '../../cards/types';
 
 export type PatchMeta = {
-  cellM:number; rows:number; cols:number; origin:{x:number; z:number};
+  cellM:number; cellXM?:number; rows:number; cols:number; origin:{x:number; z:number};
   site:{latDeg:number;lonDeg:number}; datum:string; zeroM:number;
   nodata:number; verticalExaggeration:number;
   source:{sha256:string; id:string; url:string; product:string};
@@ -18,8 +18,8 @@ function cubic(a:number,b:number,c:number,d:number,t:number) {
 
 /** North to south, west to east. Heights are metres relative to zeroM. */
 export function decodeDem(meta:PatchMeta, bytes:ArrayBuffer):ElevationPatch {
-  const {cellM,rows,cols,origin} = meta;
-  if (!Number.isFinite(cellM) || cellM<=0 || !Number.isInteger(rows) || !Number.isInteger(cols)
+  const {cellM,cellXM=cellM,rows,cols,origin} = meta;
+  if (!Number.isFinite(cellXM) || cellXM<=0 || !Number.isFinite(cellM) || cellM<=0 || !Number.isInteger(rows) || !Number.isInteger(cols)
     || rows<4 || cols<4 || rows*cols*2!==bytes.byteLength || meta.verticalExaggeration!==1
     || !Number.isFinite(origin.x) || !Number.isFinite(origin.z) || !Number.isFinite(meta.zeroM) || meta.nodata!==-32768) {
     throw Error('고도 자료의 격자 또는 축척을 확인하세요.');
@@ -38,12 +38,25 @@ export function decodeDem(meta:PatchMeta, bytes:ArrayBuffer):ElevationPatch {
     return cubic(grid[k+mirror(i-1,cols)],grid[k+i],grid[k+mirror(i+1,cols)],grid[k+mirror(i+2,cols)],t);
   }
   function height(x:number,z:number){
-    const u=Math.min(cols-1,Math.max(0,(x-origin.x)/cellM));
+    const u=Math.min(cols-1,Math.max(0,(x-origin.x)/cellXM));
     const v=Math.min(rows-1,Math.max(0,(z-origin.z)/cellM));
     const i=Math.floor(u),j=Math.floor(v),t=u-i;
     return cubic(row(j-1,i,t),row(j,i,t),row(j+1,i,t),row(j+2,i,t),v-j)/100;
   }
   return {height,meta};
+}
+
+// High latitude maps can have a much smaller east-west grid interval.
+// The rover stays in the same 240 × 200 m footprint on both map families.
+export function gridMatches(meta:PatchMeta, spec:PatchSpec) {
+  if(spec.kind==='dem+detail' && spec.detail==='regional') {
+    const dx=meta.cellXM??meta.cellM;
+    return dx===spec.cellXM && meta.cols%2===1 && meta.rows%2===1
+      && meta.origin.x===-Math.floor(meta.cols/2)*dx && meta.origin.z===-Math.floor(meta.rows/2)*meta.cellM
+      && meta.origin.x<=-120 && meta.origin.z<=-100;
+  }
+  return (meta.cellXM??meta.cellM)===meta.cellM && meta.cols*meta.cellM===240 && meta.rows*meta.cellM===200
+    && meta.origin.x===-120 && meta.origin.z===-100;
 }
 
 export async function readDem(spec:PatchSpec,site:SurfaceSite,signal?:AbortSignal) {
@@ -52,7 +65,7 @@ export async function readDem(spec:PatchSpec,site:SurfaceSite,signal?:AbortSigna
   if(!metadata.ok||!raster.ok)throw Error('착륙지의 고도 자료가 없어요.');
   const [meta,bytes]:[PatchMeta,ArrayBuffer]=await Promise.all([metadata.json(),raster.arrayBuffer()]);
   if(meta.source.sha256!==spec.sha256 || meta.datum!==spec.datum || meta.cellM!==spec.cellM ||
-    meta.cols*meta.cellM!==240 || meta.rows*meta.cellM!==200 || meta.origin.x!==-120 || meta.origin.z!==-100 ||
+    !gridMatches(meta,spec) ||
     meta.site.latDeg!==site.latDeg || meta.site.lonDeg!==site.lonDeg) throw Error('착륙지와 고도 자료가 맞지 않아요.');
   const hash=await crypto.subtle.digest('SHA-256',bytes);
   const digest=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');

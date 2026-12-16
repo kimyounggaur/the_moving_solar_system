@@ -1,3 +1,4 @@
+import regions from './regional.json' with { type: 'json' };
 import type {SurfaceBodyCard, SurfaceSite, VehicleKind} from './types';
 import {MARS_CARD} from './mars';
 import {MOON_CARD} from './moon';
@@ -21,6 +22,7 @@ function card(o:SiteOptions):SurfaceBodyCard {
   const {id,name,place,families,atmosphere,sourceId,note} = o;
   const [base,dark,light] = o.colors;
   const isProbe = families[0] === 'probe', isLander = families[0] === 'lander';
+  const region = Object.hasOwn(regions,id) ? regions[id as keyof typeof regions] : undefined;
   const siteId = o.siteId ?? id + (isProbe ? '-clouds' : '-field');
   const tasks = o.tasks ?? (isProbe ? ['descent','environment','delay'] : isLander ? ['photo','sample','environment'] : ['photo','dust','delay']);
   const taskLabels = o.labels ?? (isProbe
@@ -35,15 +37,16 @@ function card(o:SiteOptions):SurfaceBodyCard {
     sites:[{
       id:siteId, name:place, mapId:siteId, mapVersion:1,
       label:isProbe ? '단단한 땅이 없는 행성의 대기 강하 모형' : name+'의 '+place+' 주변을 표현한 교육용 지형',
-      latDeg:o.coords?.[0] ?? null, lonDeg:o.coords?.[1] ?? null,
+      latDeg:region?.latDeg ?? o.coords?.[0] ?? null, lonDeg:region?.lonDeg ?? o.coords?.[1] ?? null,
       assumed:!o.coords, visited:!!o.visited,
       sun:{azimuthDeg:120,altitudeDeg:23}, skyFeature:o.skyFeature,
-      terrain:{kind:'recipe',recipe:isProbe ? 'atmosphere' : id, seed:hashString(siteId),sizeM:[240,200]},
+      terrain:region ? {kind:'dem+detail',patch:region.patch,cellM:region.cellM,cellXM:region.cellXM,
+        datum:region.datum,sha256:region.sha256,detail:'regional'} : {kind:'recipe',recipe:isProbe ? 'atmosphere' : id, seed:hashString(siteId),sizeM:[240,200]},
       spawn:{x:0,z:0,headingDeg:0}, tasks, taskLabels,
     }],
     realMissions:o.history ? [{year:o.year ?? null,text:o.history,sourceId}] : [],
     notes:o.visited ? [note] : [unvisited,note],
-    sourceIds:[...new Set(['jpl-parameters','jpl-gm','jpl-satellites',sourceId])],
+    sourceIds:[...new Set(['jpl-parameters','jpl-gm','jpl-satellites',sourceId,...(region?[region.sourceId]:[])])],
     ground:{base,dark,light}, exposure:1,
     text:{briefTitle:name+' · '+place,description:note,duration:'약 5~8분',start:name+' 탐사 시작'},
   };
@@ -126,7 +129,7 @@ export const SURFACE_CARDS: readonly SurfaceBodyCard[] = [
     note:'뉴허라이즌스가 관측한 반구의 가상 평원이에요. 매우 희박한 대기의 저항은 생략했어요.',
   }),
   card({
-    id:'charon',name:'카론',place:'어두운 북부 고원',gmKm:105.88,radiusKm:606,au:39.48,dayHours:153.3,delaySeconds:18120,
+    id:'charon',name:'카론',place:'적도 부근의 평원',gmKm:105.88,radiusKm:606,au:39.48,dayHours:153.3,delaySeconds:18120,
     colors:['#888491','#483f4a','#d2cdce'],families:['wheeled'],sourceId:'jpl-satellites',
     note:'뉴허라이즌스가 관측한 반구에 착륙한 상황을 가정했어요.',
   }),

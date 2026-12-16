@@ -8,11 +8,12 @@ const places = SURFACE_CARDS.flatMap(card => card.sites.map((site,index) => ({
   card, site, id: card.bodyId==='mars' && index>0 ? 'mars-lab' : card.bodyId,
 })));
 const filters = ['wheeled','hopper','rotor','lander','probe'] as const;
-type Props = { onSelect:(bodyId:string)=>void; onExit:()=>void };
-export default function SurfaceList({onSelect,onExit}:Props) {
+export type Filters = {vehicle:VehicleKind|''; search:string};
+type Props = { initialFilters:Filters; onSelect:(bodyId:string,filters:Filters)=>void; onExit:()=>void };
+export default function SurfaceList({onSelect,onExit,initialFilters}:Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [vehicle,setVehicle] = useState<VehicleKind | ''>('');
-  const [search,setSearch] = useState('');
+  const [vehicle,setVehicle] = useState<VehicleKind | ''>(initialFilters.vehicle);
+  const [search,setSearch] = useState(initialFilters.search);
   const [progress,setProgress] = useState<Record<string,number>>({});
   const [warning,setWarning] = useState('');
   useEffect(()=>{
@@ -49,7 +50,7 @@ export default function SurfaceList({onSelect,onExit}:Props) {
           const count = Math.min(3,progress[id]??0);
           const disabled = id==='mars' && import.meta.env.VITE_MARS_SURFACE_ENABLED==='0';
           return <button type="button" key={id} data-testid={'surface-place-'+id} className="sx-place" disabled={disabled}
-            onClick={()=>onSelect(id)}>
+            onClick={()=>onSelect(id,{search,vehicle})}>
             <Planet card={card}/>
             <span className="sx-place-name">
               <strong>{card.name}{id==='mars-lab'?' 실험장':''}</strong>

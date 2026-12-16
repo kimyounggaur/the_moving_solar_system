@@ -63,6 +63,7 @@ export type Sample = {
   vacuum?: boolean;
   photo?: Blob;
   taskId?: string;
+  terrain?: {label:string; sourceIds:readonly string[]; kind:'education_model'|'public_observation'|'mixed'};
 };
 export type SurfaceObservation = {
   schema: 2;

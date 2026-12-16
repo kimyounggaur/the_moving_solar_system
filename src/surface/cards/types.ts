@@ -11,7 +11,7 @@ export type SurfaceTaskId = keyof typeof TASK_LABELS;
 export type TerrainSpec =
   | {kind:'recipe'; recipe:string; seed:number; sizeM:readonly [number,number]}
   | {kind:'dem'; patch:string; cellM:number; datum:string; sha256:string}
-  | {kind:'dem+detail'; patch:string; cellM:number; datum:string; sha256:string; detail:string};
+  | {kind:'dem+detail'; patch:string; cellM:number; datum:string; sha256:string; detail:string; cellXM?:number};
 
 export type SurfaceSite = {
   id:string; name:string; label:string;

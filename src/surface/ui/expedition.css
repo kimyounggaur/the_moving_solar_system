@@ -234,3 +234,4 @@ dialog.sx-sheet {
   .sx-app button {transition:background-color .16s,border-color .16s}
   .sx-app .sx-hold {transition:none}
 }
+.sx-sheet a {color:#9eeaff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}

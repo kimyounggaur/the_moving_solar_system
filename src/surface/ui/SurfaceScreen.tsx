@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from '../../exploration/catalog';
 import type { Settings, WorldSample } from '../../exploration/types';
 import JezeroDrive from './JezeroDrive';
-import SurfaceList from './SurfaceList';
+import SurfaceList, { type Filters } from './SurfaceList';
 import Expedition from './Expedition';
 import { getSurfaceCard } from '../cards';
 
@@ -31,6 +31,7 @@ function localWorld(bodyId:string, original?:WorldSample):WorldSample {
 
 export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
   const [place,setPlace] = useState(destination);
+  const [filters,setFilters]=useState<Filters>({vehicle:'',search:''});
   const [probe,setProbe]=useState(false);
   const [Venus,setVenus]=useState<Probe|null>(null);
   const [failed,setFailed]=useState(false);
@@ -59,7 +60,8 @@ export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTIN
     } else onBack();
   }
   const returnLabel=destination==='list'?'목록으로':'우주선으로 복귀';
-  if(place==='list') return <SurfaceList onSelect={setPlace} onExit={onBack}/>;
+  if(place==='list') return <SurfaceList initialFilters={filters} onExit={onBack}
+    onSelect={(id,next)=>{setFilters(next);setPlace(id);}}/>;
   if(place==='mars' && import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0') {
     return <JezeroDrive returnLabel={returnLabel} world={localWorld('mars',world)} settings={settings} onBegin={destination==='mars'?onBegin:undefined}
       onBack={leave} forceLightweight={forceLightweight}/>;

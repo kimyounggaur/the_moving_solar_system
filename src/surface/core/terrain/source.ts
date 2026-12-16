@@ -98,6 +98,18 @@ export async function loadTerrain(card:SurfaceBodyCard,site=card.sites[0],signal
   try{
     const patch=await readDem(spec,site,signal);
     const mixed=spec.kind==='dem+detail';
+    // Blend the measured regional relief with the classroom microterrain.
+    // A coarse survey cannot resolve features the size of a rover.
+    if (mixed && spec.detail==='regional') {
+      const local=modelHeight(card,site);
+      const center=local(0,0);
+      const height=(x:number,z:number)=>patch.height(x,z)+local(x,z)-center;
+      const grid=Math.round(spec.cellM);
+      return assemble(height,scatterRocks(card,site),{
+        kind:'mixed',cellM:spec.cellM,sourceIds:[patch.meta.source.id],
+        label:'큰 굴곡은 실제 고도 · 약 '+grid+' m 격자 · 돌과 잔굴곡은 교육용 지형 모형',
+      });
+    }
     const label=card.bodyId==='moon' ? 'LROC' : 'HiRISE';
     return assemble(compositeHeight(patch,mixed ? spec.detail : undefined), mixed ? scatterRocks(card,site) : [], {
       kind:mixed?'mixed':'public_observation',

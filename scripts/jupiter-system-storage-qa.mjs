@@ -4,6 +4,7 @@
 // QA_URL=http://127.0.0.1:4210 PLAYWRIGHT_MODULE=/path/to/playwright-core \
 // CHROMIUM_EXECUTABLE=/path/to/chromium node scripts/jupiter-system-storage-qa.mjs
 import assert from 'node:assert/strict';
+import regions from '../src/surface/cards/regional.json' with { type: 'json' };
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -135,7 +136,7 @@ try {
     };
   });
   report.result = result;
-  assert.equal(result.count, 130);
+  assert.equal(result.count, 130 + Object.keys(regions).length);
   assert.ok(result.surfaceSources);
   assert.equal(result.storedOldVersion, '2026-12-08.v6');
   assert.equal(result.newVersion, '2026-12-09.v7');

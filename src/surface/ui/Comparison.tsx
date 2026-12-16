@@ -32,6 +32,7 @@ function Reading({record}:{record:Observation}) {
   return <span className="sx-reading">
     <strong>{record.measurement.title}</strong>
     <span>{record.measurement.summary}</span>
+    {data.result.terrain&&<small>{data.result.terrain.label}</small>}
     <small>{record.measurement.details[0]?.value} · {data.elapsed.toFixed(1)}초 경과 · {new Date(record.createdAt).toLocaleString('ko-KR')}</small>
   </span>;
 }

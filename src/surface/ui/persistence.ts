@@ -85,7 +85,10 @@ export function makeExperimentObservation(run: ExpeditionRun, sample: Sample): O
   const { photo,...result } = sample;
   if (sample.kind==='flight') result.vacuum=!card.atmosphere;
   const featureId = 'surface-' + run.siteId;
-  const sourceIds = card.sourceIds.filter(id => (id !== 'surface-jezero-hirise' || site.id === 'jezero-real'));
+  // A failed DEM load or an artificial bump experiment must not imply that
+  // an orbital survey supplied this particular observation's terrain.
+  const sourceIds = card.sourceIds.filter(id => !id.startsWith('surface-') ||
+    (sample.terrain?.kind!=='education_model' && !!sample.terrain?.sourceIds.includes(id)));
   return observationAtCapture({
     id:uid(), bodyId:run.bodyId, featureId, createdAt:new Date().toISOString(), instrument:instruments[sample.kind] ?? 'gravity',
     world:{ bodyId:run.bodyId, featureId, ship:run.poseM, camera:run.poseM, center:[0,0,0], sun:[0,0,0],
@@ -97,7 +100,8 @@ export function makeExperimentObservation(run: ExpeditionRun, sample: Sample): O
       kind:['fall','hop','dust','flight','bump','delay'].includes(sample.kind) ? 'physical_calculation' : 'education_model',
       unit:sample.unit ?? '', labels:sample.value === undefined ? [] : [sample.title],
       values:sample.value === undefined ? [] : [sample.value], sourceIds, scenario:'surface-v2',
-      details:[{label:'탐사지',value:site.name},{label:'경과 시간',value:run.elapsed.toFixed(1)+'초'}],
+      details:[{label:'탐사지',value:site.name},{label:'경과 시간',value:run.elapsed.toFixed(1)+'초'},
+        ...(sample.terrain?[{label:'탐사 환경',value:sample.terrain.label}]:[])],
       surface:{ schema:2, format:'experiment', bodyId:run.bodyId, siteId:run.siteId, runId:run.id, vehicle:run.vehicle,
         mapId:run.mapId, mapVersion:run.mapVersion, poseM:[...run.poseM], headingDeg:run.headingDeg, elapsed:run.elapsed, result },
     },

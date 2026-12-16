@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SOURCES } from '../../exploration/catalog';
 import { getSurfaceCard, VEHICLE_LABELS, type SurfaceBodyCard, type SurfaceSite, type VehicleKind } from '../cards';
 import { createTestTrack, loadTerrain, type TerrainSource } from '../core/terrain/source';
 import { envFor } from '../core/environment';
@@ -168,7 +169,8 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
     let ok=false;
     const pending=queue.current.then(async()=>{
       if(conflict.current)return;
-      const result=await saveExpedition({...runRef.current,...fields},sample);
+      const result=await saveExpedition({...runRef.current,...fields},
+        sample ? {...sample,terrain:ctx.terrain.provenance} : undefined);
       if(result.conflict){conflict.current=true;show('conflict');return;}
       runRef.current=result.run;
       ok=result.persistent;
@@ -398,7 +400,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
       </Sheet>}
       {panel==='tools'&&stage.current&&<StudyKit vehicle={vehicle} stage={stage.current} sim={sim} big={big} initial={tool} onClose={close}
         onSave={async sample=>{
-          if(isLander)sim.task(toolCost[sample.kind as Tool]??0);
+          if(isLander&&sim.task(toolCost[sample.kind as Tool]??0)?.type==='blocked'){notify('마지막 신호를 받았어요.');return;}
           await persist(sample.kind==='flight'?{...sample,taskId:undefined}:sample);
           if(!conflict.current)close();
         }}/>}
@@ -428,6 +430,11 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
         <small>방향키 또는 WASD로 이동 · R 상승 · F 하강 · Space 도약 또는 제동 · Esc 복귀</small>
         <h3>{card.name} 탐사 자료</h3>
         <p>{sim.ctx.terrain.provenance.label} · 교육용 모형</p>
+        {sim.ctx.terrain.provenance.kind!=='education_model'&&sim.ctx.terrain.provenance.sourceIds.map(id=>{
+          const source=SOURCES[id];
+          return source&&<p key={id}><a href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a> · {source.provider}</p>;
+        })}
+        <small>화면 밝기는 관찰하기 좋게 조절했어요. 태양에서 오는 빛의 세기는 지구의 {fmt(env.sunPct)}%예요.</small>
         {card.notes.map(text=><p key={text}>{text}</p>)}
         {card.realMissions.map(m=><small key={m.text}>{m.year&&m.year+'년 · '}{m.text}</small>)}
         <button onClick={()=>{void persist().then(ok=>{if(ok)reopen();});}}>기록하고 시작 화면으로</button>

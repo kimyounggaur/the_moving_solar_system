@@ -2,6 +2,7 @@
 // playwright-core and Chromium, respectively. QA_URL selects an existing build.
 // Example: QA_PROFILES=mobile QA_PLACES=moon node scripts/surface-browser-qa.mjs
 import assert from 'node:assert/strict';
+import regions from '../src/surface/cards/regional.json' with { type: 'json' };
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -52,7 +53,8 @@ async function checkBrief(page, place) {
   assert.match(text, /탈출 속도 · 계산값/);
   const terrain = place === 'moon' ? /LROC 실제 고도 · 2 m 격자/ :
     place === 'mars-lab' ? /HiRISE 실제 고도 · 1 m 격자/ :
-      atmosphereOnly.includes(place) ? /대기 강하 모형/ : /교육용 지형/;
+      regions[place] ? /큰 굴곡은 실제 고도.*교육용 지형 모형/ :
+        atmosphereOnly.includes(place) ? /대기 강하 모형/ : /교육용 지형/;
   assert.match(text, terrain);
   if (!visited.includes(place)) {
     assert.match(text, /가정한 탐사지/);
@@ -160,6 +162,11 @@ async function run(browser, url, [profile,width,height]) {
     await page.screenshot({path:join(out,profile+'-list.png')});
     for (const place of selection) {
       stats.checking = place;
+      if(place==='moon'){
+        await list.getByRole('searchbox').fill('달');
+        await list.getByRole('combobox').selectOption('wheeled');
+        assert.equal(await list.locator('[data-testid^="surface-place-"]').count(),1);
+      }
       await id(page,'surface-place-'+place).click();
       await checkBrief(page, place);
       await checkLayout(page,place+'/brief',stats);
@@ -176,6 +183,12 @@ async function run(browser, url, [profile,width,height]) {
       await id(page,'surface-return').click();
       await list.waitFor();
       await page.waitForFunction(name=>document.activeElement?.dataset?.testid===name,'surface-place-'+place);
+      if(place==='moon'){
+        assert.equal(await list.getByRole('searchbox').inputValue(),'달');
+        assert.equal(await list.getByRole('combobox').inputValue(),'wheeled');
+        await list.getByRole('searchbox').fill('');
+        await list.getByRole('combobox').selectOption('');
+      }
       stats.places.push(place);
       await save();
       console.log(profile,place,stats.cases.length,'cases',stats.errors.length,'errors',stats.overflow.length,'overflow');
