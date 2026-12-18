@@ -154,6 +154,7 @@ export default function Comparison({onClose,bodyId='all'}:{onClose:()=>void;body
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     const dialog=ref.current!;
+    const previous=document.activeElement;
     dialog.showModal();
     let active=true;
     void Promise.all([listObservations(),listConclusions()]).then(([rows,notes])=>{
@@ -162,10 +163,14 @@ export default function Comparison({onClose,bodyId='all'}:{onClose:()=>void;body
       setConclusions(notes);
       setReady(true);
     });
-    return ()=>{active=false;dialog.close();};
+    return ()=>{
+      active=false;
+      dialog.close();
+      if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});
+    };
   },[]);
   return <dialog ref={ref} aria-label="표면 탐사 기록과 비교" data-testid="surface-comparison" className="sx-comparison"
-    onKeyDown={event=>event.stopPropagation()} onCancel={event=>{event.preventDefault();onClose();}}>
+    onKeyDown={event=>event.stopPropagation()} onKeyUp={event=>event.stopPropagation()} onCancel={event=>{event.preventDefault();onClose();}}>
     <header><h2>탐사 기록표</h2><button type="button" onClick={onClose}>닫기</button></header>
     <main>
       <label className="sx-field">살펴볼 기록
