@@ -387,6 +387,11 @@ try {
       await choose(p,'venus'); const venus=await finish(p,'venus');
       assert.equal(nav(venus),'earth');
       await openMenu(p); await p.locator('#body-search').fill('타이탄');
+      assert.equal(await p.locator('#body-match-titan').count(),1);
+      // The selector and rulebook share the same already registered alias.
+      await p.locator('#body-search').fill('티탄');
+      assert.equal(await p.locator('#body-matches [role="option"]').count(),1);
+      assert.equal(await p.locator('#body-search').getAttribute('aria-activedescendant'),'body-match-titan');
       const before=await get(p);
       await p.keyboard.press('ArrowDown');
       const highlighted=await get(p);
@@ -397,7 +402,8 @@ try {
       await forceReturn(p); await openMenu(p);
       await p.locator('#body-search').fill('no-match-0000'); await p.keyboard.press('Enter');
       assert.equal(tr(await get(p)).phase,'idle');
-      return {views, searchTarget:titan.currentId};
+      assert.equal(await p.locator('#body-search').getAttribute('aria-activedescendant'),null);
+      return {views, searchTarget:titan.currentId, alias:'티탄'};
     }));
     await run('skip-previous-drag',()=>withPage(desktop,{},async p=>{
       await freeze(p);

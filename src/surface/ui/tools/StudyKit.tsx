@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { SOURCES } from '../../../exploration/catalog';
 import { SITES, siteById, siteWeather } from '../../../exploration/venus-probe/atmosphere';
 import { TASK_LABELS, type SurfaceTaskId, type VehicleKind } from '../../cards';
@@ -7,6 +7,7 @@ import type { createSimulation } from '../../core/vehicles/simulation';
 import type { SurfaceStage } from '../../stage/types';
 import type { Sample } from '../persistence';
 import { duration, Sheet } from '../Chrome';
+import { nudgePhotoMarker, pointOnPhoto, type PhotoMarker } from './photo-marker';
 
 export type Tool = 'photo'|'spectra'|'fall'|'environment'|'delay'|'sample'|'descent'|'flight';
 export const toolCost:Partial<Record<Tool,number>>={photo:6,sample:26,environment:4,spectra:10,delay:2,fall:3};
@@ -35,8 +36,10 @@ function VenusWeather({siteId}:{siteId:string}) {
 function MarkPhoto({stage,save}:{stage:SurfaceStage;save:(s:Sample)=>void}) {
   const [capture,setCapture] = useState<{blob:Blob; url:string}>();
   const [warning,setWarning] = useState('');
-  const [mark,setMark] = useState<number[]>();
+  const [mark,setMark] = useState<PhotoMarker>();
   const [label,setLabel] = useState('');
+  const hintId=useId();
+  const positionId=useId();
   useEffect(()=>{
     let live=true, url='';
     stage.capture().then(blob=>{
@@ -49,14 +52,20 @@ function MarkPhoto({stage,save}:{stage:SurfaceStage;save:(s:Sample)=>void}) {
   },[stage]);
   if(!capture)return <p role="status">{warning||'촬영 중…'}</p>;
   return <>
-    <p>사진에서 살펴볼 곳을 누르세요. 자판으로 선택하면 한가운데를 표시해요.</p>
-    <button type="button" aria-label="관찰 지점 표시" className="sx-photo" onClick={event=>{
+    <p id={hintId}>사진에서 살펴볼 곳을 누르세요. 키보드는 Enter로 가운데를 선택하고 방향키로 표시를 옮겨요. Shift와 방향키를 함께 누르면 1%씩 옮길 수 있어요.</p>
+    <button type="button" aria-label="관찰 지점 표시" aria-describedby={hintId+' '+positionId} className="sx-photo" onClick={event=>{
       const r=event.currentTarget.getBoundingClientRect();
-      setMark(event.detail ? [Math.round((event.clientX-r.left)/r.width*100),Math.round((event.clientY-r.top)/r.height*100)] : [50,50]);
+      if(event.detail) setMark(pointOnPhoto((event.clientX-r.left)/r.width*100,(event.clientY-r.top)/r.height*100));
+      else setMark(previous=>previous??[50,50]);
+    }} onKeyDown={event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||!event.key.startsWith('Arrow'))return;
+      event.preventDefault();
+      setMark(previous=>nudgePhotoMarker(previous,event.key,event.shiftKey)??previous);
     }}>
       <img src={capture.url} alt="현재 시점에서 촬영한 교육용 모형"/>
       {mark&&<i style={{left:mark[0]+'%',top:mark[1]+'%'}}/>}
     </button>
+    <small id={positionId} role="status">{mark?'왼쪽 위 기준 · 가로 '+mark[0]+'%, 세로 '+mark[1]+'%':'아직 관찰 지점을 선택하지 않았어요.'}</small>
     <label>관찰한 특징<input maxLength={120} value={label} placeholder="예: 충돌구 가장자리에 밝은 돌이 보여요." onChange={e=>setLabel(e.target.value)}/></label>
     <button className="sx-main" data-testid="surface-save-photo" disabled={!mark} onClick={()=>{
       if(mark)save({kind:'photo',title:'탐사선 카메라',photo:capture.blob,

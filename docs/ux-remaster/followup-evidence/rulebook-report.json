@@ -1,0 +1,891 @@
+{
+  "url": "http://127.0.0.1:4197",
+  "browser": "158.0.8127.0",
+  "sourceCommit": "276cb398d4d5167583bdb366953fbf1fea327b9f",
+  "workingTreeDirty": true,
+  "servedIndexSha256": "a5b540a834f74751b3aab06c157801951426e07ae448f998266ce81652e49083",
+  "startedAt": "2026-12-18T15:58:10.838Z",
+  "results": {
+    "search": {
+      "searchTerm": "토성",
+      "found": 10,
+      "multiTerm": 4,
+      "recentSearches": [
+        {
+          "query": "동주기 자전",
+          "chapter": "moon-phases",
+          "matches": 3
+        },
+        {
+          "query": "화성의 계절",
+          "chapter": "mars-seasons",
+          "matches": 3
+        },
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "matches": 5
+        },
+        {
+          "query": "아로코스",
+          "chapter": "kuiper-navigation",
+          "matches": 5
+        }
+      ],
+      "keyboardTyping": true,
+      "keyboardNavigation": true,
+      "focusTrap": true,
+      "emptyResult": true,
+      "pageErrors": []
+    },
+    "integrated-search": {
+      "verified": [
+        {
+          "query": "워프",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 5
+        },
+        {
+          "query": "WARP",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 입구까지 워프",
+          "count": 1
+        },
+        {
+          "query": "카이퍼벨트",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 7
+        },
+        {
+          "query": "아로코스 목표 지정",
+          "chapter": "kuiper-navigation",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "Shift+1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Shift + 1",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "방향키 수동 조종",
+          "chapter": "flight",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "Enceladus",
+          "chapter": "icy-moons",
+          "section": null,
+          "count": 2
+        },
+        {
+          "query": "플레어",
+          "chapter": "sun-earth",
+          "section": null,
+          "count": 1
+        },
+        {
+          "query": "자력계",
+          "chapter": "field-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "분광기",
+          "chapter": "optical-tools",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "동주기 자전",
+          "chapter": "moon-phases",
+          "section": null,
+          "count": 3
+        },
+        {
+          "query": "화성 극관",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "화성의 계절",
+          "chapter": "mars-seasons",
+          "section": null,
+          "count": 5
+        },
+        {
+          "query": "목성 오로라",
+          "chapter": "jupiter-lesson",
+          "section": null,
+          "count": 4
+        },
+        {
+          "query": "포보스",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 10
+        },
+        {
+          "query": "Phobos",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "화성의 위성",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 11
+        },
+        {
+          "query": "포보스 목표 지정",
+          "chapter": "phobos-exploration",
+          "section": "포보스에 직접 접근하기",
+          "count": 4
+        },
+        {
+          "query": "스틱니",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 4
+        },
+        {
+          "query": "Stickney",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 1
+        },
+        {
+          "query": "충돌구 촬영",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 5
+        },
+        {
+          "query": "포보스 사진",
+          "chapter": "phobos-exploration",
+          "section": "스틱니 충돌구 촬영하기",
+          "count": 3
+        },
+        {
+          "query": "서쪽에서 뜨는 달",
+          "chapter": "phobos-exploration",
+          "section": "포보스는 왜 서쪽에서 뜰까?",
+          "count": 2
+        },
+        {
+          "query": "데이모스와 비교",
+          "chapter": "phobos-exploration",
+          "section": "포보스는 왜 서쪽에서 뜰까?",
+          "count": 2
+        },
+        {
+          "query": "데이모스",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 8
+        },
+        {
+          "query": "Deimos",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "deimos",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "화성의 바깥 위성",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 6
+        },
+        {
+          "query": "데이모스 목표 지정",
+          "chapter": "deimos-exploration",
+          "section": "데이모스에 직접 접근하기",
+          "count": 2
+        },
+        {
+          "query": "데이모스 촬영",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 5
+        },
+        {
+          "query": "화성 가장자리",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 5
+        },
+        {
+          "query": "화성 배경 사진",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 2
+        },
+        {
+          "query": "데이모스 일지",
+          "chapter": "deimos-exploration",
+          "section": "화성 가장자리에 걸쳐 찍기 · 저장한 사진 열기",
+          "count": 4
+        },
+        {
+          "query": "같은 지형 다른 빛",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 4
+        },
+        {
+          "query": "데이모스 그림자",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "하이라이즈",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "HiRISE",
+          "chapter": "deimos-exploration",
+          "section": "조명 전환과 실제 관측 사진 비교",
+          "count": 1
+        },
+        {
+          "query": "한 솔 뒤",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 5
+        },
+        {
+          "query": "같은 현지 시각",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 1
+        },
+        {
+          "query": "데이모스 뜨는 방향",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 2
+        },
+        {
+          "query": "화성의 두 달",
+          "chapter": "deimos-exploration",
+          "section": "같은 시각의 하늘과 두 위성 비교",
+          "count": 13
+        },
+        {
+          "query": "포보스 태양면 통과",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "일면통과",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "화성 일식",
+          "chapter": "phobos-exploration",
+          "section": "태양 앞을 지나는 포보스",
+          "count": 1
+        },
+        {
+          "query": "소행성대",
+          "chapter": "asteroid-belt",
+          "section": "소행성대 화면 열기와 띠 지도",
+          "count": 7
+        },
+        {
+          "query": "asteroid belt",
+          "chapter": "asteroid-belt",
+          "section": "소행성대 화면 열기와 띠 지도",
+          "count": 1
+        },
+        {
+          "query": "커크우드 틈",
+          "chapter": "asteroid-belt",
+          "section": "빈 줄과 목성의 박자",
+          "count": 2
+        },
+        {
+          "query": "궤도 공명",
+          "chapter": "asteroid-belt",
+          "section": "빈 줄과 목성의 박자",
+          "count": 3
+        },
+        {
+          "query": "궤도 공명",
+          "chapter": "kuiper-navigation",
+          "section": "카이퍼 벨트 분포 지도와 모형 탐구",
+          "count": 3
+        },
+        {
+          "query": "세레스",
+          "chapter": "asteroid-belt",
+          "section": "세레스와 베스타, 운석의 고향",
+          "count": 1
+        },
+        {
+          "query": "베스타",
+          "chapter": "asteroid-belt",
+          "section": "세레스와 베스타, 운석의 고향",
+          "count": 3
+        },
+        {
+          "query": "트로이 소행성",
+          "chapter": "asteroid-belt",
+          "section": "목성의 트로이 소행성",
+          "count": 6
+        },
+        {
+          "query": "라그랑주점",
+          "chapter": "asteroid-belt",
+          "section": "목성의 트로이 소행성",
+          "count": 1
+        },
+        {
+          "query": "DART",
+          "chapter": "asteroid-belt",
+          "section": "소행성의 길 바꾸기",
+          "count": 2
+        },
+        {
+          "query": "아포피스",
+          "chapter": "asteroid-belt",
+          "section": "소행성의 길 바꾸기",
+          "count": 1
+        },
+        {
+          "query": "목성계",
+          "chapter": "jupiter-system",
+          "section": "세 위성의 박자",
+          "count": 2
+        },
+        {
+          "query": "뢰머",
+          "chapter": "jupiter-system",
+          "section": "빛이 오는 시간",
+          "count": 1
+        },
+        {
+          "query": "편평도",
+          "chapter": "jupiter-system",
+          "section": "납작한 목성",
+          "count": 2
+        },
+        {
+          "query": "목성의 고리",
+          "chapter": "jupiter-system",
+          "section": "숨은 고리 찾기",
+          "count": 6
+        },
+        {
+          "query": "달 착륙",
+          "chapter": "moon-landing",
+          "section": "달 따라가기와 착륙하기",
+          "count": 9
+        },
+        {
+          "query": "자동 착륙",
+          "chapter": "moon-landing",
+          "section": "분사로 속도 줄이기와 자동 착륙",
+          "count": 3
+        },
+        {
+          "query": "착륙 수첩",
+          "chapter": "moon-landing",
+          "section": "사진과 착륙 수첩, 이륙",
+          "count": 1
+        },
+        {
+          "query": "오늘의 태양계",
+          "chapter": "real-sky",
+          "section": "오늘의 태양계 열기와 날짜 바꾸기",
+          "count": 5
+        },
+        {
+          "query": "3I/ATLAS",
+          "chapter": "real-sky",
+          "section": "핼리와 성간 혜성의 길 비교하기",
+          "count": 1
+        },
+        {
+          "query": "엥케",
+          "chapter": "real-sky",
+          "section": "관측 미션과 두 꼬리 비교하기",
+          "count": 1
+        },
+        {
+          "query": "MAPS",
+          "chapter": "real-sky",
+          "section": "사라진 혜성과 위치의 정확도",
+          "count": 1
+        },
+        {
+          "query": "골디락스 영역",
+          "chapter": "habitable-zone",
+          "section": "공간에서 골디락스 영역 보기",
+          "count": 2
+        },
+        {
+          "query": "생명가능지대",
+          "chapter": "habitable-zone",
+          "section": "공간에서 골디락스 영역 보기",
+          "count": 2
+        },
+        {
+          "query": "해비터블 존",
+          "chapter": "habitable-zone",
+          "section": "공간에서 골디락스 영역 보기",
+          "count": 1
+        },
+        {
+          "query": "햇빛 계기",
+          "chapter": "habitable-zone",
+          "section": "실제 비율과 햇빛 계기",
+          "count": 2
+        },
+        {
+          "query": "자 보기",
+          "chapter": "habitable-zone",
+          "section": "실제 비율과 햇빛 계기",
+          "count": 54
+        },
+        {
+          "query": "미션 20",
+          "chapter": "missions",
+          "section": "미션 18~22 · 목성계",
+          "count": 2
+        }
+      ],
+      "missionTitles": 22,
+      "unknownRejected": true,
+      "typoSuggestionMarked": true,
+      "keyboardActivation": true,
+      "mobileSearchLayouts": 3,
+      "pageErrors": []
+    },
+    "layouts": {
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "launcher": [
+            221,
+            4,
+            44,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              320,
+              568
+            ],
+            "modal": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 568
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 320,
+              "height": 115
+            },
+            "article": {
+              "x": 0,
+              "y": 115,
+              "width": 320,
+              "height": 392
+            },
+            "footer": {
+              "x": 0,
+              "y": 507,
+              "width": 320,
+              "height": 61
+            },
+            "widths": [
+              320,
+              320,
+              320,
+              320
+            ],
+            "headerWidths": [
+              320,
+              320
+            ],
+            "renderedFont": "16.002px"
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "launcher": [
+            291,
+            5,
+            44,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              390,
+              844
+            ],
+            "modal": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 844
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 115
+            },
+            "article": {
+              "x": 0,
+              "y": 115,
+              "width": 390,
+              "height": 668
+            },
+            "footer": {
+              "x": 0,
+              "y": 783,
+              "width": 390,
+              "height": 61
+            },
+            "widths": [
+              390,
+              390,
+              390,
+              390
+            ],
+            "headerWidths": [
+              390,
+              390
+            ],
+            "renderedFont": "16.002px"
+          }
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "launcher": [
+            745,
+            6,
+            44,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              844,
+              390
+            ],
+            "modal": {
+              "x": 0,
+              "y": 0,
+              "width": 844,
+              "height": 390
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 844,
+              "height": 59
+            },
+            "article": {
+              "x": 255,
+              "y": 59,
+              "width": 589,
+              "height": 276
+            },
+            "footer": {
+              "x": 0,
+              "y": 335,
+              "width": 844,
+              "height": 55
+            },
+            "widths": [
+              844,
+              844,
+              589,
+              589
+            ],
+            "headerWidths": [
+              844,
+              844
+            ],
+            "renderedFont": "16.002px"
+          }
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "launcher": [
+            1109,
+            8,
+            51,
+            44
+          ],
+          "layout": {
+            "viewport": [
+              1280,
+              720
+            ],
+            "modal": {
+              "x": 20,
+              "y": 16,
+              "width": 1240,
+              "height": 688
+            },
+            "header": {
+              "x": 21,
+              "y": 17,
+              "width": 1238,
+              "height": 78
+            },
+            "article": {
+              "x": 276,
+              "y": 95,
+              "width": 983,
+              "height": 543
+            },
+            "footer": {
+              "x": 21,
+              "y": 638,
+              "width": 1238,
+              "height": 65
+            },
+            "widths": [
+              1238,
+              1238,
+              983,
+              983
+            ],
+            "headerWidths": [
+              1238,
+              1238
+            ],
+            "renderedFont": "16.002px"
+          }
+        }
+      ],
+      "enlargedText": {
+        "viewport": [
+          390,
+          844
+        ],
+        "modal": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 187.84375
+        },
+        "article": {
+          "x": 0,
+          "y": 187.84375,
+          "width": 390,
+          "height": 573.96875
+        },
+        "footer": {
+          "x": 0,
+          "y": 761.8125,
+          "width": 390,
+          "height": 82.1875
+        },
+        "widths": [
+          390,
+          390,
+          390,
+          390
+        ],
+        "headerWidths": [
+          390,
+          390
+        ],
+        "renderedFont": "32.004px"
+      },
+      "pageErrors": []
+    },
+    "zoom": {
+      "viewports": [
+        {
+          "width": 320,
+          "height": 568,
+          "fit": {
+            "x": 0,
+            "y": 89.59375,
+            "width": 320,
+            "height": 416.21875,
+            "scrollWidth": 320,
+            "scrollHeight": 416,
+            "clientWidth": 320,
+            "clientHeight": 416,
+            "img": [
+              12,
+              208.90625,
+              295.984375,
+              177.59375
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 0,
+            "y": 89.59375,
+            "width": 320,
+            "height": 416.21875,
+            "scrollWidth": 1224,
+            "scrollHeight": 744,
+            "clientWidth": 320,
+            "clientHeight": 416,
+            "img": [
+              12,
+              101.59375,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "fit": {
+            "x": 0,
+            "y": 57,
+            "width": 844,
+            "height": 297.40625,
+            "scrollWidth": 844,
+            "scrollHeight": 297,
+            "clientWidth": 844,
+            "clientHeight": 297,
+            "img": [
+              194.15625,
+              69,
+              455.671875,
+              273.40625
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 0,
+            "y": 57,
+            "width": 844,
+            "height": 297.40625,
+            "scrollWidth": 1224,
+            "scrollHeight": 744,
+            "clientWidth": 844,
+            "clientHeight": 297,
+            "img": [
+              12,
+              69,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "fit": {
+            "x": 21,
+            "y": 86,
+            "width": 1238,
+            "height": 569.40625,
+            "scrollWidth": 1238,
+            "scrollHeight": 569,
+            "clientWidth": 1238,
+            "clientHeight": 569,
+            "img": [
+              185.5,
+              98,
+              909,
+              545.40625
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "actual": {
+            "x": 21,
+            "y": 86,
+            "width": 1238,
+            "height": 569.40625,
+            "scrollWidth": 1238,
+            "scrollHeight": 744,
+            "clientWidth": 1238,
+            "clientHeight": 569,
+            "img": [
+              33,
+              98,
+              1200,
+              720
+            ],
+            "natural": [
+              1200,
+              720
+            ]
+          },
+          "escapeKeepsGuide": true,
+          "imageFocusRestored": true
+        }
+      ],
+      "pageErrors": []
+    }
+  },
+  "failures": {},
+  "limitations": [
+    "Chromium software rendering and emulated viewport/text size. Physical-device, real OS text scaling and actual screen-reader behavior not tested."
+  ],
+  "finishedAt": "2026-12-18T15:58:35.485Z",
+  "casesPassed": 4,
+  "casesFailed": 0,
+  "exitCode": 0
+}
