@@ -1,7 +1,11 @@
 // Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#429
 import { setFlightGoalBadge } from './celestial-travel-ui.js';
+import { NATIVE_BODY_SEARCH_ENTRIES } from './body-search-catalog.js';
 
 const normalize = value => (value ?? '').normalize('NFKC').trim().toLowerCase();
+const aliasesById = new Map(NATIVE_BODY_SEARCH_ENTRIES.map(([id, , aliases]) => [
+  id, aliases.map(normalize).filter(Boolean),
+]));
 
 // NFKC yields leading consonants for keyboard queries such as ㅎㅅ.
 const initials = value => normalize(value).replace(/[가-힣]/g, syllable =>
@@ -10,20 +14,31 @@ const initials = value => normalize(value).replace(/[가-힣]/g, syllable =>
 export function findRegisteredBodies(order, byId, text) {
   const query = normalize(text);
   const useInitials = /^[ᄀ-ᄒ]+$/.test(query);
+  const containsQuery = term => normalize(term).includes(query);
+  const matchesInitials = term => useInitials && initials(term).includes(query);
+  const exact = [];
   const direct = [];
   const related = [];
+  const aliasInitials = [];
   for (const id of order) {
     const body = byId.get(id);
     if (!body) continue;
     const names = [body.name, id, body.cfg.en].map(normalize).filter(Boolean);
-    if (names.some(name => name.includes(query)) || (useInitials && initials(body.name).includes(query))) direct.push(body);
+    const aliases = aliasesById.get(id) ?? [];
+    if (query && (names.includes(query) || aliases.includes(query))) exact.push(body);
+    else if (names.some(containsQuery) || matchesInitials(body.name)) direct.push(body);
     else {
       const host = byId.get(body.cfg.of);
-      const terms = [body.cfg.kind, host?.name, host?.id, host?.cfg.en];
-      if (terms.some(term => normalize(term).includes(query)) || (useInitials && initials(host?.name).includes(query))) related.push(body);
+      const terms = [body.cfg.kind, host?.name, host?.id, host?.cfg.en, ...aliases];
+      if (terms.some(containsQuery) || matchesInitials(host?.name)) related.push(body);
+      else if (aliases.some(matchesInitials)) aliasInitials.push(body);
     }
   }
-  return [...direct, ...related];
+  const results = [...exact, ...direct, ...related];
+  // Keep existing body and host initial queries intact. Only fall back to
+  // alias initials when those did not match; class labels like 행성 must not
+  // swamp a short initial query for 화성 (ㅎㅅ).
+  return results.length ? results : aliasInitials;
 }
 
 export function installBodySearch({ selector, planetList, order, byId, choose }) {

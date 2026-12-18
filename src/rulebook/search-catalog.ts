@@ -1,3 +1,4 @@
+import { NATIVE_BODY_SEARCH_ENTRIES as nativeBodies } from '../body-search-catalog.js';
 import { BODIES, ARROKOTH_BODY, INSTRUMENTS, SOURCES } from '../exploration/catalog';
 import { recommendedActivity, otherLessons } from '../exploration/activity-routing';
 import { MISSION_COPY } from '../exploration/journal-texts';
@@ -518,31 +519,6 @@ const bodyDestinations: Record<string, Destination> = {
 
 // Native selector includes bodies not present in the instrument-based catalog.
 // The representative body links to its lesson when available.
-const nativeBodies: readonly (readonly [id: string, label: string, aliases: readonly string[], shortcuts?: readonly string[]])[] = [
-  ['sun','태양',['Sun','태양계 항성','해'],['Shift+1','시프트 1','쉬프트 1']],
-  ['mercury','수성',['Mercury'],['Shift+2','시프트 2','쉬프트 2']],
-  ['venus','금성',['Venus'],['Shift+3','시프트 3','쉬프트 3']],
-  ['earth','지구',['Earth'],['Shift+4','시프트 4','쉬프트 4']],
-  ['mars','화성',['Mars','붉은 행성'],['5','숫자 5']],
-  ['phobos','포보스',['Phobos','화성의 위성']],
-  ['deimos','데이모스',['Deimos','화성의 바깥 위성']],
-  ['jupiter','목성',['Jupiter'],['6','숫자 6']],
-  ['saturn','토성',['Saturn'],['7','숫자 7']],
-  ['uranus','천왕성',['Uranus'],['8','숫자 8']],
-  ['neptune','해왕성',['Neptune'],['9','숫자 9']],
-  ['moon','달',['Moon','Luna','자연 위성'],['0','숫자 0']],
-  ['pluto','명왕성',['Pluto','왜행성']],
-  ['charon','카론',['Charon','샤론']],
-  ['comet','학습용 혜성',['혜성','Comet']],
-  ['io','이오',['Io','목성 위성']],
-  ['europa','유로파',['Europa','에우로파','목성의 얼음 위성']],
-  ['ganymede','가니메데',['Ganymede','가니메데스','목성 위성']],
-  ['callisto','칼리스토',['Callisto','목성 위성']],
-  ['titan','타이탄',['Titan','티탄','토성 위성']],
-  ['enceladus','엔셀라두스',['Enceladus','엔켈라두스','엔셀라도스','엔셀라더스','엔셀라두스 위성','엔젤라두스','토성 위성']],
-  ['arrokoth','아로코스',['Arrokoth','아로콧','아로코트','울티마 툴레','Ultima Thule','2014 MU69','카이퍼 벨트 천체']],
-];
-
 const bodyAliases = new Map(nativeBodies.map(([id, name, aliases]) => [id, [name, ...aliases]]));
 const bodyFeatures = nativeBodies.map(([id, name, aliases, shortcuts]) =>
   feature(bodyDestinations[id], ['body-' + id, name, aliases, shortcuts]));

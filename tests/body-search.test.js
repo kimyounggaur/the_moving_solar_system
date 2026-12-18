@@ -16,9 +16,23 @@ test('Korean, English IDs and host names use the current body registry', () => {
   assert.deepEqual(ids('no such moon'), []);
 });
 
+test('verified rulebook aliases and Korean initials also find native celestial bodies', () => {
+  for (const [query, body] of [
+    ['Luna', 'moon'], ['샤론', 'charon'], ['에우로파', 'europa'], ['엔켈라두스', 'enceladus'],
+    ['티탄', 'titan'], ['붉은 행성', 'mars'], ['ㅇㅋㄹㄷㅅ', 'enceladus'],
+  ]) {
+    assert.deepEqual(ids(query), [body], query);
+  }
+  assert.deepEqual(ids('해').slice(0, 2), ['sun', 'neptune']);
+  assert.equal(ids('토성').filter(id => id === 'enceladus').length, 1);
+  assert.deepEqual(ids(''), order);
+});
+
 test('search only exposes entries registered in the active navigation order', () => {
   const body = { id: 'arrokoth', name: '아로코스', cfg: { kind: '카이퍼 벨트 천체' } };
   const extended = new Map(byId).set(body.id, body);
   assert.deepEqual(findRegisteredBodies(order, extended, '아로코스'), []);
+  assert.deepEqual(findRegisteredBodies(order, extended, '울티마 툴레'), []);
   assert.deepEqual(findRegisteredBodies([...order, body.id], extended, '카이퍼'), [body]);
+  assert.deepEqual(findRegisteredBodies([...order, body.id], extended, '울티마 툴레'), [body]);
 });
