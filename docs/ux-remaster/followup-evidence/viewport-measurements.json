@@ -1,0 +1,866 @@
+{
+  "baseline": {
+    "desktop": {
+      "introReadyMs": 605,
+      "sizes": [
+        {
+          "width": 1440,
+          "height": 900,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1440,
+              61
+            ],
+            "#native-rail": [
+              1270,
+              68,
+              1426,
+              461
+            ],
+            ".caption": [
+              16,
+              639,
+              446,
+              880
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              1270,
+              68,
+              1426,
+              112
+            ],
+            "#navBodies": [
+              1099,
+              8,
+              1184,
+              52
+            ],
+            "#rulebook-open": [
+              1269,
+              8,
+              1320,
+              52
+            ],
+            "#audio-toggle": [
+              1326,
+              8,
+              1426,
+              52
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 1280,
+          "height": 820,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1280,
+              61
+            ],
+            "#native-rail": [
+              1110,
+              68,
+              1266,
+              461
+            ],
+            ".caption": [
+              16,
+              559,
+              446,
+              800
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              1110,
+              68,
+              1266,
+              112
+            ],
+            "#navBodies": [
+              939,
+              8,
+              1024,
+              52
+            ],
+            "#rulebook-open": [
+              1109,
+              8,
+              1160,
+              52
+            ],
+            "#audio-toggle": [
+              1166,
+              8,
+              1266,
+              52
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1024,
+              61
+            ],
+            "#native-rail": [
+              854,
+              68,
+              1010,
+              461
+            ],
+            ".caption": [
+              16,
+              507,
+              446,
+              748
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              854,
+              68,
+              1010,
+              112
+            ],
+            "#navBodies": [
+              683,
+              8,
+              768,
+              52
+            ],
+            "#rulebook-open": [
+              853,
+              8,
+              904,
+              52
+            ],
+            "#audio-toggle": [
+              910,
+              8,
+              1010,
+              52
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1920,
+              67
+            ],
+            "#native-rail": [
+              1716,
+              74,
+              1906,
+              467
+            ],
+            ".caption": [
+              16,
+              819,
+              446,
+              1060
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              1716,
+              74,
+              1906,
+              118
+            ],
+            "#navBodies": [
+              1530,
+              11,
+              1631,
+              55
+            ],
+            "#rulebook-open": [
+              1723,
+              11,
+              1782,
+              55
+            ],
+            "#audio-toggle": [
+              1788,
+              11,
+              1906,
+              55
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        }
+      ],
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 76,
+      "initialNASA": 0,
+      "perf": {
+        "frames": 248,
+        "duration": 30065.4,
+        "median": 116.5,
+        "p95": 233.40000000000146
+      }
+    },
+    "mobile": {
+      "introReadyMs": 828,
+      "sizes": [
+        {
+          "width": 390,
+          "height": 844,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              390,
+              56
+            ],
+            "#native-rail": [
+              306,
+              58,
+              382,
+              488
+            ],
+            ".caption": [
+              8,
+              417,
+              298,
+              692
+            ],
+            "#flight-pad": [
+              8,
+              700,
+              140,
+              832
+            ],
+            "#flight-lift": [
+              310,
+              739,
+              380,
+              832
+            ],
+            "#ship-view-toggle": [
+              306,
+              58,
+              382,
+              103
+            ],
+            "#navBodies": [
+              161,
+              5,
+              230,
+              49
+            ],
+            "#rulebook-open": [
+              291,
+              5,
+              335,
+              49
+            ],
+            "#audio-toggle": [
+              338,
+              5,
+              382,
+              49
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 360,
+          "height": 800,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              360,
+              53
+            ],
+            "#native-rail": [
+              276,
+              58,
+              352,
+              429
+            ],
+            ".caption": [
+              8,
+              324,
+              268,
+              648
+            ],
+            "#flight-pad": [
+              8,
+              656,
+              140,
+              788
+            ],
+            "#flight-lift": [
+              280,
+              695,
+              350,
+              788
+            ],
+            "#ship-view-toggle": [
+              276,
+              58,
+              352,
+              103
+            ],
+            "#navBodies": [
+              131,
+              4,
+              200,
+              48
+            ],
+            "#rulebook-open": [
+              261,
+              4,
+              305,
+              48
+            ],
+            "#audio-toggle": [
+              308,
+              4,
+              352,
+              48
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              844,
+              58
+            ],
+            "#native-rail": [
+              736,
+              58,
+              836,
+              280
+            ],
+            ".caption": [
+              145,
+              226,
+              702,
+              382
+            ],
+            "#flight-pad": [
+              8,
+              246,
+              140,
+              378
+            ],
+            "#flight-lift": [
+              764,
+              285,
+              834,
+              378
+            ],
+            "#ship-view-toggle": [
+              736,
+              58,
+              836,
+              104
+            ],
+            "#navBodies": [
+              609,
+              6,
+              678,
+              50
+            ],
+            "#rulebook-open": [
+              745,
+              6,
+              789,
+              50
+            ],
+            "#audio-toggle": [
+              792,
+              6,
+              836,
+              50
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        }
+      ],
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 63,
+      "initialNASA": 0
+    }
+  },
+  "final": {
+    "desktop": {
+      "introReadyMs": 740,
+      "sizes": [
+        {
+          "width": 1440,
+          "height": 900,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1440,
+              61
+            ],
+            "#native-rail": [
+              1270,
+              68,
+              1426,
+              461
+            ],
+            ".caption": [
+              16,
+              639,
+              446,
+              880
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              1270,
+              68,
+              1426,
+              112
+            ],
+            "#navBodies": [
+              1099,
+              8,
+              1184,
+              52
+            ],
+            "#rulebook-open": [
+              1269,
+              8,
+              1320,
+              52
+            ],
+            "#audio-toggle": [
+              1326,
+              8,
+              1426,
+              52
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 1280,
+          "height": 820,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1280,
+              61
+            ],
+            "#native-rail": [
+              1110,
+              68,
+              1266,
+              461
+            ],
+            ".caption": [
+              16,
+              559,
+              446,
+              800
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              1110,
+              68,
+              1266,
+              112
+            ],
+            "#navBodies": [
+              939,
+              8,
+              1024,
+              52
+            ],
+            "#rulebook-open": [
+              1109,
+              8,
+              1160,
+              52
+            ],
+            "#audio-toggle": [
+              1166,
+              8,
+              1266,
+              52
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1024,
+              61
+            ],
+            "#native-rail": [
+              854,
+              68,
+              1010,
+              461
+            ],
+            ".caption": [
+              16,
+              507,
+              446,
+              748
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              854,
+              68,
+              1010,
+              112
+            ],
+            "#navBodies": [
+              683,
+              8,
+              768,
+              52
+            ],
+            "#rulebook-open": [
+              853,
+              8,
+              904,
+              52
+            ],
+            "#audio-toggle": [
+              910,
+              8,
+              1010,
+              52
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              1920,
+              67
+            ],
+            "#native-rail": [
+              1716,
+              74,
+              1906,
+              467
+            ],
+            ".caption": [
+              16,
+              819,
+              446,
+              1060
+            ],
+            "#flight-pad": null,
+            "#flight-lift": null,
+            "#ship-view-toggle": [
+              1716,
+              74,
+              1906,
+              118
+            ],
+            "#navBodies": [
+              1530,
+              11,
+              1631,
+              55
+            ],
+            "#rulebook-open": [
+              1723,
+              11,
+              1782,
+              55
+            ],
+            "#audio-toggle": [
+              1788,
+              11,
+              1906,
+              55
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        }
+      ],
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 67,
+      "initialNASA": 0,
+      "perf": {
+        "frames": 177,
+        "duration": 30048.800000000003,
+        "median": 150.09999999999854,
+        "p95": 350
+      }
+    },
+    "mobile": {
+      "introReadyMs": 2093,
+      "sizes": [
+        {
+          "width": 390,
+          "height": 844,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              390,
+              56
+            ],
+            "#native-rail": [
+              306,
+              58,
+              382,
+              488
+            ],
+            ".caption": [
+              8,
+              417,
+              298,
+              692
+            ],
+            "#flight-pad": [
+              8,
+              700,
+              140,
+              832
+            ],
+            "#flight-lift": [
+              310,
+              739,
+              380,
+              832
+            ],
+            "#ship-view-toggle": [
+              306,
+              58,
+              382,
+              103
+            ],
+            "#navBodies": [
+              161,
+              5,
+              230,
+              49
+            ],
+            "#rulebook-open": [
+              291,
+              5,
+              335,
+              49
+            ],
+            "#audio-toggle": [
+              338,
+              5,
+              382,
+              49
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 360,
+          "height": 800,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              360,
+              53
+            ],
+            "#native-rail": [
+              276,
+              58,
+              352,
+              429
+            ],
+            ".caption": [
+              8,
+              324,
+              268,
+              648
+            ],
+            "#flight-pad": [
+              8,
+              656,
+              140,
+              788
+            ],
+            "#flight-lift": [
+              280,
+              695,
+              350,
+              788
+            ],
+            "#ship-view-toggle": [
+              276,
+              58,
+              352,
+              103
+            ],
+            "#navBodies": [
+              131,
+              4,
+              200,
+              48
+            ],
+            "#rulebook-open": [
+              261,
+              4,
+              305,
+              48
+            ],
+            "#audio-toggle": [
+              308,
+              4,
+              352,
+              48
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "boxes": {
+            ".topbar": [
+              0,
+              0,
+              844,
+              58
+            ],
+            "#native-rail": [
+              736,
+              58,
+              836,
+              280
+            ],
+            ".caption": [
+              145,
+              226,
+              702,
+              382
+            ],
+            "#flight-pad": [
+              8,
+              246,
+              140,
+              378
+            ],
+            "#flight-lift": [
+              764,
+              285,
+              834,
+              378
+            ],
+            "#ship-view-toggle": [
+              736,
+              58,
+              836,
+              104
+            ],
+            "#navBodies": [
+              609,
+              6,
+              678,
+              50
+            ],
+            "#rulebook-open": [
+              745,
+              6,
+              789,
+              50
+            ],
+            "#audio-toggle": [
+              792,
+              6,
+              836,
+              50
+            ]
+          },
+          "hOverflow": false,
+          "overlap": []
+        }
+      ],
+      "errors": [],
+      "failures": [],
+      "viewSequence": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "requests": 64,
+      "initialNASA": 0
+    }
+  }
+}
