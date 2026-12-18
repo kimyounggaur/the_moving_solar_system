@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {validateAsset,selectAssets,createTicketGate,modelForQuality} from '../src/remaster/registry.js';
+import {filterGalleryAssets,galleryBodyLabel,galleryBodyName,galleryBodyOptions} from '../src/remaster/gallery-search.js';
 const c=JSON.parse(readFileSync(new URL('../src/remaster/catalog.json',import.meta.url)));
 test('NASA manifest references real GLB and keeps local terrain separate',()=>{
   assert.ok(c.length>=100); assert.equal(new Set(c.map(x=>x.id)).size,c.length);
@@ -39,4 +40,31 @@ test('Perseverance is independently searchable and backed by the validated galle
   assert.equal(createHash('sha256').update(mobile).digest('hex'),rover.mobileModelSha);
   const mobileJson=JSON.parse(mobile.subarray(20,20+mobile.readUInt32LE(12)).toString());
   assert.deepEqual(new Set(mobileJson.animations.map(a=>a.name)),new Set(j.animations.map(a=>a.name)));
+});
+
+test('gallery search finds newer moons by Korean and normalized English body names',()=>{
+  for (const [body, query] of [['enceladus','엔셀라두스'],['deimos','데이모스'],['triton','트리톤'],['charon','카론'],['dione','디오네'],['iapetus','이아페투스'],['mimas','미마스'],['rhea','레아'],['tethys','테티스'],['ariel','아리엘'],['titania','티타니아'],['umbriel','움브리엘']]) {
+    const byBody=filterGalleryAssets(c,{body});
+    assert.ok(byBody.length,body);
+    const en=filterGalleryAssets(c,{query:body.toUpperCase()});
+    const ko=filterGalleryAssets(c,{query});
+    for(const entry of byBody){assert.ok(ko.includes(entry),entry.id);assert.ok(en.includes(entry),entry.id);}
+    assert.equal(galleryBodyName(body),query);
+  }
+  assert.ok(filterGalleryAssets(c,{query:'ＥＮＣＥＬＡＤＵＳ'}).some(a=>a.bodyId==='enceladus'));
+});
+
+test('multi-body archive is reachable from both existing filters without changing catalogue data',()=>{
+  const asset=c.find(a=>a.bodyId==='moon, mars');
+  assert.ok(asset);
+  assert.equal(galleryBodyLabel(asset),'달 · 화성');
+  assert.ok(filterGalleryAssets(c,{body:'moon',kind:'reference'}).includes(asset));
+  assert.ok(filterGalleryAssets(c,{body:'mars',kind:'reference'}).includes(asset));
+  assert.ok(filterGalleryAssets(c,{body:'moon',query:'Skipping Stones'}).includes(asset));
+  assert.ok(!filterGalleryAssets(c,{body:'venus',kind:'reference'}).includes(asset));
+  assert.equal(asset.bodyId,'moon, mars');
+  assert.ok(!galleryBodyOptions(c).includes('moon, mars'));
+  assert.ok(galleryBodyOptions(c).includes('moon')&&galleryBodyOptions(c).includes('mars'));
+  assert.ok(galleryBodyOptions(c).every(id=>galleryBodyName(id)!==id),'Every current catalogue body has a Korean label');
+  assert.equal(filterGalleryAssets(c,{query:'결과가없는문자열'}).length,0);
 });

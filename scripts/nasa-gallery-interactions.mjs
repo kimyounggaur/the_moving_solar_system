@@ -34,6 +34,18 @@ try {
   await q('[data-clear]').click();
   assert.equal(await q('#remaster-filter').inputValue(), 'all');
   assert.equal(await q('#remaster-search').inputValue(), '');
+  // Korean labels include newly catalogued moons, and multi-body references
+  // belong to each existing body filter rather than an English composite option.
+  await q('#remaster-search').fill('엔셀라두스');
+  await q('[data-id="image-4e16d38b98b788"]').waitFor();
+  assert.equal(await q('#remaster-body option[value=enceladus]').textContent(), '엔셀라두스');
+  await q('[data-clear]').click();
+  await q('#remaster-filter').selectOption('reference');
+  for (const body of ['moon','mars']) {
+    await q('#remaster-body').selectOption(body);
+    await q('[data-id="treks-0511011e1236c108"]').waitFor();
+  }
+  await q('[data-clear]').click();
   await q('#remaster-filter').selectOption('image');
   const images = await q('[data-list] button').evaluateAll(buttons => buttons.map(button => button.dataset.id));
   assert.ok(images.length > 0);

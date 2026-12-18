@@ -6,15 +6,10 @@
 import catalog from './catalog.json';
 import { selectAssets, validateAsset, modelForQuality } from './registry.js';
 import { createViewer } from './viewer.js';
+import { filterGalleryAssets, galleryBodyLabel, galleryBodyName, galleryBodyOptions } from './gallery-search.js';
 import './panel.css';
 
 const recordKey = 'movingSolarSystem.nasaObservation.v1';
-const bodyNames = {
-  earth:'지구', moon:'달', mars:'화성', sun:'태양', mercury:'수성', venus:'금성', jupiter:'목성',
-  saturn:'토성', uranus:'천왕성', neptune:'해왕성', pluto:'명왕성', comet:'혜성', vesta:'베스타',
-  asteroid:'소행성', space:'우주·항성', europa:'유로파', ganymede:'가니메데', callisto:'칼리스토',
-  io:'이오', titan:'타이탄', phobos:'포보스',
-};
 const kinds = { image:'실제 이미지', 'local-terrain':'천체 지형', mission:'탐사 임무', reference:'공식 원본 아카이브' };
 const archiveFile = /^https:\/\/(trek\.nasa\.gov|eyes\.nasa\.gov|science\.nasa\.gov|www\.nasa\.gov|assets\.science\.nasa\.gov)\//;
 
@@ -179,7 +174,7 @@ export function openRemaster({ bodyId, trigger, onClose, initialAssetId }) {
     current = asset;
     selectionControls(asset);
     q('[data-title]').textContent = asset.title;
-    q('[data-badge]').textContent = kinds[asset.kind] + ' · ' + asset.scienceClass;
+    q('[data-badge]').textContent = [kinds[asset.kind], galleryBodyLabel(asset), asset.scienceClass].filter(Boolean).join(' · ');
     q('[data-description]').textContent = asset.description;
     q('[data-credit]').textContent = '자료 출처 · ' + asset.credit;
     q('[data-source]').href = asset.source;
@@ -227,13 +222,11 @@ export function openRemaster({ bodyId, trigger, onClose, initialAssetId }) {
   }
 
   for (const [value, label] of Object.entries(kinds)) filter.add(new Option(label, value));
-  for (const id of new Set(entries.map(asset => asset.bodyId))) body.add(new Option(bodyNames[id] ?? id, id));
+  for (const id of galleryBodyOptions(entries)) body.add(new Option(galleryBodyName(id), id));
 
   function fill() {
-    const term = search.value.trim().toLowerCase();
-    const filtered = entries.filter(asset => (filter.value === 'all' || asset.kind === filter.value)
-      && (body.value === 'all' || asset.bodyId === body.value)
-      && (!term || [asset.title, asset.id, asset.description, bodyNames[asset.bodyId], ...(asset.files ?? []).map(file => file.name)].join(' ').toLowerCase().includes(term)));
+    const term = search.value.trim();
+    const filtered = filterGalleryAssets(entries, { query: term, kind: filter.value, body: body.value });
     q('[data-count]').textContent = filtered.length + '개 자료';
     q('[data-summary-count]').textContent = filtered.length + '개';
     q('[data-clear]').hidden = !term && filter.value === 'all' && body.value === 'all';
@@ -242,7 +235,7 @@ export function openRemaster({ bodyId, trigger, onClose, initialAssetId }) {
       button.type = 'button'; button.dataset.id = asset.id;
       button.setAttribute('aria-pressed', String(current === asset));
       const name = document.createElement('strong'), kind = document.createElement('small');
-      name.textContent = asset.title; kind.textContent = kinds[asset.kind];
+      name.textContent = asset.title; kind.textContent = [kinds[asset.kind], galleryBodyLabel(asset)].filter(Boolean).join(' · ');
       button.append(name, kind);
       button.onclick = () => {
         if (current !== asset) select(asset);
