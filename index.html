@@ -146,7 +146,7 @@
       <p id="body-choice-help" hidden>카메라로 가까이 봅니다. 우주선은 현재 위치를 유지합니다.</p>
       <div class="body-search-field">
         <label for="body-search">천체 검색</label>
-        <input id="body-search" type="search" role="combobox" aria-autocomplete="list" aria-controls="body-matches" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="천체명 · 영문명 · 모행성">
+        <input id="body-search" type="search" role="combobox" aria-autocomplete="list" aria-controls="body-matches" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="한글·영문·별칭·모행성">
         <button type="button" id="body-search-clear" hidden>지우기</button>
       </div>
       <div id="body-search-status" role="status"></div>
@@ -216,7 +216,7 @@
       </div>
     </footer>
 
-    <aside id="panel" hidden aria-label="정보 패널" role="dialog" aria-modal="false" aria-labelledby="panel-title">
+    <aside id="panel" hidden inert aria-label="정보 패널" role="dialog" aria-modal="false" aria-labelledby="panel-title">
       <div class="panel-head">
         <h2 id="panel-title">정보</h2>
         <button id="close-panel" aria-label="패널 닫기">×</button>

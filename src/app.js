@@ -91,6 +91,7 @@ import './body-selector.css';
 import { installBodySearch } from './body-search.js';
 import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
+import { installNativeMenuFocus } from './native-menu-focus.js';
 import { recommendedActivity, otherLessons } from './exploration/activity-routing.ts';
 
 const POEM = {
@@ -4184,6 +4185,7 @@ function openPanel(mode) {
   elDetails.setAttribute('aria-expanded', String(mode === 'details'));
   document.getElementById('navSettings').setAttribute('aria-expanded', String(mode === 'settings'));
   panel.hidden = false;
+  panel.inert = false;
   requestAnimationFrame(() => {
     if (panelMode !== mode) return;
     panel.classList.add('open');
@@ -4198,6 +4200,8 @@ function closePanel() {
   const changed = panelMode !== null;
   clearTimeout(panelHideTimer);
   panel.classList.remove('open');
+  // Keep the fade-out visual only. Hidden controls must not take keyboard focus.
+  panel.inert = true;
   panelMode = null;
   document.getElementById('native-activities').setAttribute('aria-expanded', 'false');
   setNavStates();
@@ -4657,9 +4661,7 @@ document.getElementById('native-rail').addEventListener('click', event => {
   if (!selector.classList.contains('hidden')) setSelectorOpen(false);
   if (document.body.classList.contains('flight-tools-open')) setTimeOpen(false);
 }, true);
-nativeMenu.addEventListener('click', e => {
-  if (e.target.closest('button')) nativeMenu.open = false;
-});
+installNativeMenuFocus(nativeMenu);
 document.addEventListener('pointerdown', e => {
   if (nativeMenu.open && !nativeMenu.contains(e.target)) nativeMenu.open = false;
 });
