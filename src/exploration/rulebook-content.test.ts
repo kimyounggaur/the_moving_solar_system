@@ -41,7 +41,7 @@ describe('in-game illustrated field guide', () => {
     const chapter=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='probe-landing')!;
     expect(chapter.sections).toHaveLength(6);
     const copy=chapter.sections.flatMap(section=>[...section.paragraphs,...(section.steps??[]),section.tip??'']).join(' ');
-    for(const term of ['역추진','대기 제동','접안','대기 강하','열 방패','초속 900 m','40 m','1 bar','단단한 땅','19개 천체','3D 없이 보기','견주기 미션','17개 천체'])expect(copy).toContain(term);
+    for(const term of ['역추진','대기 제동','접안','대기 강하','열 방패','초속 900 m','40 m','1 bar','단단한 땅','19개 천체','3D 없이 보기','견주기 미션','17개 천체','탐사선 착륙 계획','탐사정 착륙 계획'])expect(copy).toContain(term);
     for(const mission of MISSIONS.slice(32))expect(copy).toContain(mission.title);
     expect(chapter.sections.flatMap(section=>section.sourceIds??[])).toEqual(['mars-2020-edl','titan-huygens-descent','galileo-probe-entry']);
     for(const name of ['probe-landing-rehearsal','probe-landing-record'])expect(chapter.sections.flatMap(s=>s.illustrations).some(i=>i.src===`/rulebook/${name}.webp`)).toBe(true);

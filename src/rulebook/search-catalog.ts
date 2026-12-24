@@ -397,7 +397,7 @@ const controls = [
     ['landing-liftoff','이륙',['달 궤도 복귀','비행 복귀','이륙하기','liftoff']],
   ]),
   ...group(D.probePlan, [
-    ['probe-send','탐사선 내려보내기',['탐사선 착륙','탐사선 내리기','탐사정 내려보내기','샛별호 내려보내기','probe landing','deploy probe']],
+    ['probe-send','탐사선 내려보내기',['탐사선 착륙','탐사선 내리기','탐사선 착륙 계획','탐사정 착륙 계획','탐사정 내려보내기','샛별호 보내기','샛별호 내려보내기','probe landing','deploy probe']],
     ['probe-plan','착륙 계획',['자동으로 내려보내기','바로 탐사 시작','착륙 장면 보기','진입 속도','추천 순서']],
   ]),
   ...group(D.probeMethods, [
