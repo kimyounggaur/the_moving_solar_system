@@ -1,13 +1,13 @@
 /**
- * Comet Escort B educational model, v1.
+ * Comet Escort B educational model, v1.1.
  *
  * All forces, uncertainty intervals, and safety bounds here belong to the
  * fictional lesson specified by the supplied design. They do not predict
  * whether any real comet can be redirected. No browser or WebGL dependency.
  */
-export const MODEL_VERSION = 'comet-escort-v1';
+export const MODEL_VERSION = 'comet-escort-v1.1';
 export const RULER = Object.freeze({
-  earthMin: 7, beforeMin: 28, afterMin: 2, extentMin: 26,
+  earthMin: 7, beforeMin: 28, afterMin: 2, extentMin: 21,
   measuredNeedMin: 4.5, unmeasuredNeedMin: 17.5,
 });
 export const LASER = Object.freeze({ thrustN: 2.3, powerKw: 100 });
@@ -82,26 +82,49 @@ export const SEGMENTS = Object.freeze(angles.slice(0, 4).map((start, i) => {
   });
 }));
 
-const labels = ['가', '나', '다', '라'];
-const offsets = [[1, -9, -2, 9], [.5, 2, -8, -1], [0, 3, 10, -2.5], [0, 2.5, -11]];
+const labels = ['가', '나', '다', '라', '마'];
+const offsets = [[1, -9, -2, 9], [.5, 2, -8, -1, -5], [0, 3, 10, -2.5, 4.7], [0, 2.5, -11]];
 export const ROUNDS = Object.freeze([500, 650, 800, 1000].map((diameterM, i) =>
   Object.freeze({ round: i + 1, diameterM, cases: Object.freeze(offsets[i].map((offsetMin, j) =>
-    Object.freeze({ id: `r${i + 1}-${'abcd'[j]}`, label: labels[j], offsetMin }))) })));
+    Object.freeze({ id: `r${i + 1}-${'abcde'[j]}`, label: labels[j], offsetMin }))) })));
 export const ACTIONS = Object.freeze(['weigh', 'front', 'back', 'watch']);
 const validShips = n => n === 1 || n === 2;
-export function makeSetup(round = 1, caseIndex = 0, early = false, ships = 1) {
+export const NUMBERED = Object.freeze({ min: 1, max: 9999, seed: 9999, cells: 56 });
+const validNumber = n => Number.isInteger(n) && n >= NUMBERED.min && n <= NUMBERED.max;
+// Preserve the eight published teaching examples in each round. All other
+// numbers use a stable 32-bit hash of round, number and the specified seed.
+// No stateful RNG: order of play, refresh and device never change the comet.
+const numberedExamples = [
+  [-6.75, .75, 8.75, -12.25, -7.75, 13.25, .25, 9.25],
+  [6.25, -4.25, -3.25, -12.75, -8.25, -5.25, -6.75, .25],
+  [12.75, 7.25, 1.75, -4.25, -11.75, -8.75, 6.25, -3.25],
+  [4.75, -.75, 5.75, 9.25, -7.25, 12.25, 2.75, 4.25],
+];
+export function numberedCase(round, number) {
+  if (!Number.isInteger(round) || !ROUNDS[round - 1] || !validNumber(number)) {
+    throw new RangeError('Invalid numbered comet');
+  }
+  let h = (Math.imul(round, 0x9e3779cb) + Math.imul(number, 0x85ebca6b) + NUMBERED.seed) | 0;
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+  h = (h ^ (h >>> 16)) >>> 0;
+  const offsetMin = numberedExamples[round - 1][number - 1] ?? (-13.75 + .5 * Math.floor(h / 0x100000000 * NUMBERED.cells));
+  return Object.freeze({ id: `r${round}-n${number}`, label: `${number}번`, offsetMin });
+}
+export function makeSetup(round = 1, caseIndex = 0, early = false, ships = 1, number = null) {
   const data = ROUNDS[round - 1];
   if (!Number.isInteger(round) || !data || !Number.isInteger(caseIndex) ||
-      !data.cases[caseIndex] || typeof early !== 'boolean' || !validShips(ships)) {
+      (number === null ? !data.cases[caseIndex] : caseIndex !== 0 || !validNumber(number)) ||
+      typeof early !== 'boolean' || !validShips(ships)) {
     throw new RangeError('Invalid escort setup');
   }
-  return { round, caseIndex, early, ships };
+  return { round, caseIndex, early, ships, number };
 }
 function checkedSetup(setup) {
   if (!setup || typeof setup !== 'object') throw new RangeError('Invalid escort setup');
-  const { round, caseIndex, early, ships } = setup;
+  const { round, caseIndex, early, ships, number = null } = setup;
   if ([round, caseIndex, early, ships].some(v => v === undefined)) throw new RangeError('Incomplete escort setup');
-  return makeSetup(round, caseIndex, early, ships);
+  return makeSetup(round, caseIndex, early, ships, number);
 }
 export function segmentShiftMin(diameterM, segmentIndex, ships = 1) {
   const segment = SEGMENTS[segmentIndex];
@@ -120,9 +143,27 @@ export function bandAt(center, width = RULER.afterMin) {
   return { center, low, high, overlapMin, probability: geometricProbability, clear, status,
     geometricProbability, geometricClear: clear, estimated: false };
 }
+// Display points are a counting aid; the continuous overlap remains the
+// authoritative probability when the band only partly covers Earth's slot.
+export function ensemble(shift = 0) {
+  if (!Number.isFinite(shift)) throw new RangeError('Invalid ensemble shift');
+  const half = RULER.earthMin / 2;
+  const hits = x => x >= -half && x < half;
+  const points = Array.from({ length: RULER.beforeMin }, (_, i) => {
+    const originalMin = -13.75 + i, currentMin = originalMin + shift;
+    return { originalMin, currentMin, originalHit: hits(originalMin), hit: hits(currentMin) };
+  });
+  const band = bandAt(shift, RULER.beforeMin);
+  return { points,
+    count: points.filter(p => p.hit).length,
+    escaped: points.filter(p => p.originalHit && !p.hit).length,
+    entered: points.filter(p => !p.originalHit && p.hit).length,
+    overlapMin: band.overlapMin, probability: band.probability,
+  };
+}
 function dataFor(setup) {
   const roundData = ROUNDS[setup.round - 1];
-  return { roundData, cometCase: roundData.cases[setup.caseIndex], diameterM: roundData.diameterM };
+  return { roundData, cometCase: setup.number === null ? roundData.cases[setup.caseIndex] : numberedCase(setup.round, setup.number), diameterM: roundData.diameterM };
 }
 function capacity(diameterM, index, ships) {
   let lateMin = 0, earlyMin = 0;
@@ -144,13 +185,10 @@ function stateBand(setup, index, offset, shift) {
   const known = setup.early || index >= 2;
   const bandMin = known ? RULER.afterMin : RULER.beforeMin;
   const geometric = bandAt((known ? offset : 0) + shift, bandMin);
-  // Before observing the perihelion interval the shifted drawing is not a
-  // measurement. Reachable single-ship lessons keep its intersection at 25%;
-  // an artificial two-ship setup can move the drawing farther. Do not turn
-  // that extrapolated geometry into an assurance or a lower displayed risk.
+  // The modeled overlap can decrease even before observation. It is still
+  // an estimate, not a measured arrival time; do not auto-pass until known.
   const band = known ? geometric : {
-    ...geometric, probability: RULER.earthMin / RULER.beforeMin,
-    clear: false, status: 'possible', estimated: true,
+    ...geometric, clear: false, status: 'possible', estimated: true,
   };
   return { known, bandMin, band };
 }
@@ -280,6 +318,41 @@ export function actionChoices(setup, actions = [], card = null) {
   const state = derive(setup, actions, card);
   return optionsFor(state.setup, state.segmentIndex, dataFor(state.setup), state, state.card);
 }
+/**
+ * Look ahead only when the arrival interval is actually known. An unweighed
+ * state still carries the model values for testing, but the UI must not
+ * present those values as observed information (weighed=false).
+ */
+export function legOutlook(setup, actions = [], card = null) {
+  const state = derive(setup, actions, card);
+  if (!state.known || state.band.clear || state.complete || card) return null;
+  const { segmentIndex, diameterM, remaining } = state;
+  const side = (name, needMin) => {
+    const legs = SEGMENTS.flatMap((segment, index) =>
+      index >= segmentIndex && segment.sides.includes(name)
+        ? [{ index, amount: segmentShiftMin(diameterM, index, state.setup.ships) }] : []);
+    const allMin = legs.reduce((sum, leg) => sum + leg.amount, 0);
+    const skipMin = legs.filter(leg => leg.index > segmentIndex).reduce((sum, leg) => sum + leg.amount, 0);
+    return { needMin, allMin, skipMin, legs,
+      allCanClear: allMin >= needMin - 1e-10, skipCanClear: skipMin >= needMin - 1e-10 };
+  };
+  const choices = actionChoices(state.setup, actions).filter(choice => choice.enabled).map(choice => {
+    const after = derive(state.setup, [...actions, choice.id]).remaining;
+    return { id: choice.id, after, fatal: remaining.canClear && !after.canClear };
+  });
+  return { weighed: state.weighed, canClear: remaining.canClear,
+    late: side('back', remaining.lateNeedMin), early: side('front', remaining.earlyNeedMin), choices };
+}
+/** Last informed choice where another branch would have been solvable. */
+export function lastOpenLeg(setup, actions, card = null) {
+  const result = derive(setup, actions, card);
+  if (result.outcome !== 'insufficient' || card) return null;
+  for (let index = actions.length - 1; index >= 0; index--) {
+    const outlook = legOutlook(result.setup, actions.slice(0, index));
+    if (outlook?.choices.some(choice => choice.id !== actions[index] && choice.after.canClear)) return index;
+  }
+  return null;
+}
 export function rewindChoices(setup) {
   setup = checkedSetup(setup);
   return [
@@ -287,7 +360,7 @@ export function rewindChoices(setup) {
     { id: 'ships', early: setup.early, ships: 2 },
     { id: 'both', early: true, ships: 2 },
   ].map(({ id, early, ships }) => {
-    const next = makeSetup(setup.round, setup.caseIndex, early, ships);
+    const next = makeSetup(setup.round, setup.caseIndex, early, ships, setup.number);
     const { cometCase, diameterM } = dataFor(next);
     const { lateMin, earlyMin, canClear } = remainingFor(diameterM, early ? 0 : 2, ships, cometCase.offsetMin, bandAt(cometCase.offsetMin).clear);
     return { id, setup: next, earlyMin, lateMin, canClear, enabled: next.early !== setup.early || next.ships !== setup.ships };
@@ -304,7 +377,7 @@ export function makeRecord(setup, actions, card = null) {
   if (!s.complete) throw new RangeError('Escort record requires all four segments');
   return {
     version: 1, modelVersion: MODEL_VERSION, round: s.setup.round, caseId: s.case.id,
-    caseIndex: s.setup.caseIndex, early: s.setup.early, ships: s.setup.ships,
+    caseIndex: s.setup.caseIndex, early: s.setup.early, ships: s.setup.ships, number: s.setup.number,
     actions: s.actions, card: s.card, diameterM: s.diameterM, weighed: s.weighed,
     bandBeforeMin: s.setup.early ? RULER.afterMin : RULER.beforeMin, bandAfterMin: s.bandMin,
     blindMin: s.blindMin, informedMin: s.informedMin, cardMin: s.cardMin,
@@ -330,4 +403,23 @@ export function replay(record) {
   } catch {
     return null;
   }
+}
+
+/** Classify by knowledge of arrival time, not just by mass measurement. */
+export function recordKind(record) {
+  if (record.card) return 'card';
+  const pushed = action => action === 'front' || action === 'back';
+  if (!record.early && record.actions.slice(0, 2).some(pushed)) return 'blind';
+  if (record.actions.some(pushed)) return 'informed';
+  return 'survey';
+}
+/** Null means two current, replayable records satisfy the lesson's comparison. */
+export function evidenceProblem(first, second) {
+  const a = replay(first), b = replay(second);
+  if (!a || !b) return 'invalid';
+  if (a.round !== b.round) return 'needRound';
+  const kinds = [recordKind(a), recordKind(b)];
+  if (!kinds.includes('blind')) return 'needBlind';
+  if (!kinds.includes('informed')) return 'needInformed';
+  return null;
 }

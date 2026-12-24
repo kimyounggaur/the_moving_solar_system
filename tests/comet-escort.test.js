@@ -4,6 +4,7 @@ import {
   RULER, COMET, SEGMENTS, ROUNDS, CARD_SPOTS, bandAt, derive, actionChoices,
   makeSetup, makeRecord, replay, rewindChoices, cardGate, cardPreview,
   segmentShiftMin, dustRadius, activityAt, weighingOrbit, escapeSpeedCms, massKg,
+  legOutlook, lastOpenLeg, ensemble, numberedCase, recordKind, evidenceProblem, MODEL_VERSION,
 } from '../src/comet-escort/escort-core.js';
 
 const near = (actual, expected, tolerance = .01) =>
@@ -67,12 +68,13 @@ test('before perihelion blind shift moves the full uncertain band without changi
     near(front.band.probability,.25);
   }
 });
-test('an extrapolated two-ship blind band never promises an unmeasured escape', () => {
+test('two-ship blind band uses geometric overlap without claiming a measured arrival', () => {
   const s=setup(1,0,false,2);
   const state=derive(s,['front']);
   assert.equal(state.band.estimated,true);
   assert.ok(state.band.geometricProbability < .25);
-  near(state.band.probability,.25);
+  near(state.band.probability,state.band.geometricProbability,1e-12);
+  near(state.band.probability,.01082,.0001);
   assert.equal(state.band.clear,false);
   assert.equal(state.canAutoPass,false);
   assert.equal(state.band.status,'possible');
@@ -124,14 +126,14 @@ test('insufficient plan warned by remaining capabilities; independent rewinds', 
   const third=rewindChoices(setup(3)); assert.deepEqual(third.map(r=>r.canClear),[false,false,true]);
   const fourth=rewindChoices(setup(4)); assert.deepEqual(fourth.map(r=>r.canClear),[false,false,false]);
 });
-test('all 15 deterministic case outcomes match supplied preparation table', () => {
+test('all 17 deterministic case outcomes match supplied preparation table', () => {
   const expected=[
     ['YYYY','----','YYYY','----'],
-    ['NYYY','YYYY','----','NYYY'],
-    ['NNNY','YYYY','----','NYYY'],
+    ['NYYY','YYYY','----','NYYY','----'],
+    ['NNNY','YYYY','----','NYYY','----'],
     ['NNNN','NNNY','----'],
   ];
-  assert.equal(ROUNDS.flatMap(r=>r.cases).length,15);
+  assert.equal(ROUNDS.flatMap(r=>r.cases).length,17);
   assert.equal(ROUNDS.flatMap(r=>r.cases).filter(c=>!bandAt(c.offsetMin).clear).length,10);
   for (const r of ROUNDS) for (let i=0;i<r.cases.length;i++) {
     const s=setup(r.round,i), state=derive(s,peri);
@@ -147,6 +149,9 @@ test('last-resort fictional card gate checks stage, case, existing choice, weigh
   assert.equal(cardGate(setup(4),['watch','watch']).allowed,false);
   assert.equal(cardGate(setup(4),peri).allowed,true);
   assert.equal(cardGate(setup(4),peri,card).allowed,false);
+  // The design's single-intervention round also excludes an earlier push:
+  // a card never combines its fictional effect with earlier laser actions.
+  assert.equal(cardGate(setup(4,0,true),['front','watch']).allowed,false);
 });
 test('fictional timing-card sensitivity and cap: early can pass, late exceeds cap', () => {
   [32.18,22.30,1.788].forEach((n,i)=>near(CARD_SPOTS[i].minPerCms,n));
@@ -190,4 +195,179 @@ test('malformed inputs and invalid or incomplete actions are refused', () => {
   assert.throws(()=>makeRecord(setup(),['watch']));
   assert.throws(()=>derive(setup(4),['weigh'],card));
   assert.equal(replay(null),null); assert.equal(replay({version:1,modelVersion:'comet-escort-v1'}),null);
+});
+
+test('all paths agree with the closed-form outlook and warnings for the 17 teaching comets', () => {
+  const cases = ROUNDS.flatMap(round => round.cases.map((_, caseIndex) => ({round: round.round, caseIndex, number:null})));
+  assert.deepEqual(checkAllPaths(cases), {
+    starts:68, paths:1422, known:1089, fatal:338, earlierFatal:22, weighedFatal:191,
+    outcomes:{deflected:374, survey:42, insufficient:1006},
+  });
+});
+
+test('all paths also agree for every 0.5-minute cell and preparation', () => {
+  // Cover all cells independently of which number maps to each cell.
+  const cases = ROUNDS.flatMap(round => {
+    const cells = new Map();
+    for (let number=1; number<=9999 && cells.size<56; number++) {
+      cells.set(numberedCase(round.round,number).offsetMin, number);
+    }
+    assert.equal(cells.size,56);
+    return [...cells.values()].map(number=>({round:round.round,caseIndex:0,number}));
+  });
+  const {starts,paths,known,fatal,earlierFatal}=checkAllPaths(cases);
+  assert.deepEqual({starts,paths,known,fatal,earlierFatal},{
+    starts:896,paths:12446,known:12004,fatal:3204,earlierFatal:223,
+  });
+});
+
+// Enumerate the legal action tree down to actual terminal results, then
+// compare the ability to finish successfully (computed from the leaves) with
+// the arithmetic rule and each pre-departure fatal-choice indication.
+function checkAllPaths(cases) {
+  const stats={starts:0,paths:0,known:0,fatal:0,earlierFatal:0,weighedFatal:0,
+    outcomes:{deflected:0,survey:0,insufficient:0}};
+  function visit(s,actions) {
+    const state=derive(s,actions);
+    if (state.complete) {
+      stats.paths++;
+      stats.outcomes[state.outcome]++;
+      return state.band.clear;
+    }
+    const options=actionChoices(s,actions).filter(option=>option.enabled);
+    const successors=options.map(option=>({id:option.id,solvable:visit(s,[...actions,option.id])}));
+    const solvable=successors.some(child=>child.solvable);
+    const outlook=legOutlook(s,actions);
+    if (state.known) {
+      stats.known++;
+      assert.equal(state.remaining.canClear,solvable,JSON.stringify({s,actions}));
+      if(!state.band.clear) {
+        assert.ok(outlook);
+        assert.equal(outlook.canClear,solvable);
+        for(const child of successors) {
+          const fatal=solvable&&!child.solvable;
+          assert.equal(outlook.choices.find(c=>c.id===child.id)?.fatal,fatal,
+            JSON.stringify({s,actions,choice:child.id}));
+          if(fatal) {
+            stats.fatal++;
+            if(actions.length<3)stats.earlierFatal++;
+            if(state.weighed)stats.weighedFatal++;
+          }
+        }
+      } else assert.equal(outlook,null);
+    } else assert.equal(outlook,null);
+    return solvable;
+  }
+  for(const {round,caseIndex,number} of cases) {
+    for(const early of [false,true]) for(const ships of [1,2]) {
+      stats.starts++;
+      visit(makeSetup(round,caseIndex,early,ships,number),[]);
+    }
+  }
+  return stats;
+}
+
+test('outlook explains each side and skip in an informed choice without blocking actions', () => {
+  const s=setup(2,0,true);
+  const o=legOutlook(s,[]);
+  assert.equal(o.weighed,true);
+  near(o.late.needMin,4); near(o.early.needMin,5);
+  near(o.late.allMin,7.21,.02); near(o.early.allMin,7.23,.02);
+  near(o.late.skipMin,3.30,.02); near(o.early.skipMin,3.32,.02);
+  assert.deepEqual(o.late.legs.map(l=>l.index),[0,2,3]);
+  assert.deepEqual(o.early.legs.map(l=>l.index),[0,1,3]);
+  assert.equal(o.late.allCanClear,true); assert.equal(o.late.skipCanClear,false);
+  assert.equal(o.early.allCanClear,true); assert.equal(o.early.skipCanClear,false);
+  assert.equal(o.choices.find(c=>c.id==='watch').fatal,true);
+  assert.equal(opt(s,[],'watch').enabled,true);
+  const unweighed=legOutlook(setup(),['watch','watch']);
+  assert.equal(unweighed.weighed,false);
+  assert.equal(legOutlook(setup(),['weigh']),null);
+});
+
+test('new Ma comets demonstrate harm from an uninformed choice and cannot be rescued with one ship', () => {
+  for(const [r,action,offset] of [[2,'back',-1.09],[3,'front',2.6]]) {
+    const s=setup(r,4);
+    assert.equal(derive(s,peri).startClear,true);
+    const d=derive(s,[action,'watch']);
+    assert.equal(d.startClear,true); assert.equal(d.band.clear,false);
+    assert.equal(d.remaining.canClear,false);
+    near(d.finalOffsetMin,offset,.012);
+  }
+});
+
+test('numbered comets preserve published examples, are reproducible and cover every cell uniformly', () => {
+  const examples=[
+    [-6.75,.75,8.75,-12.25,-7.75,13.25,.25,9.25],
+    [6.25,-4.25,-3.25,-12.75,-8.25,-5.25,-6.75,.25],
+    [12.75,7.25,1.75,-4.25,-11.75,-8.75,6.25,-3.25],
+    [4.75,-.75,5.75,9.25,-7.25,12.25,2.75,4.25],
+  ];
+  for(const r of ROUNDS) {
+    assert.deepEqual(Array.from({length:8},(_,i)=>numberedCase(r.round,i+1).offsetMin),examples[r.round-1]);
+    const cells=Array(56).fill(0);
+    for(let n=5600;n>=1;n--) {
+      const a=numberedCase(r.round,n), b=derive(makeSetup(r.round,0,false,1,n)).case;
+      assert.deepEqual(a,b);
+      const index=(a.offsetMin+13.75)*2;
+      assert.ok(Number.isInteger(index)&&index>=0&&index<56);
+      cells[index]++;
+    }
+    const hitRate=cells.slice(21,35).reduce((sum,n)=>sum+n,0)/5600;
+    const chiSquared=cells.reduce((sum,n)=>sum+(n-100)**2/100,0);
+    assert.ok(hitRate>=.249&&hitRate<=.264);
+    assert.ok(chiSquared>=37.9&&chiSquared<=58);
+  }
+  const numbered=makeSetup(2,0,false,1,7777);
+  assert.equal(rewindChoices(numbered).every(r=>r.setup.number===7777),true);
+  assert.equal(makeRecord(numbered,watches).number,7777);
+  assert.deepEqual(replay(makeRecord(numbered,watches)),makeRecord(numbered,watches));
+  assert.throws(()=>makeSetup(1,1,false,1,5));
+  assert.throws(()=>makeSetup(1,0,false,1,10000));
+  assert.throws(()=>makeSetup(1,0,false,1,1.2));
+});
+
+test('28 hypothetical dots reveal equivalent entries and escapes until the strip only partially overlaps', () => {
+  const initial=ensemble();
+  assert.equal(initial.count,7); assert.equal(initial.points.length,28);
+  const count=[7,4,2,1];
+  for (const r of ROUNDS) for (const sign of [-1,1]) {
+    const e=ensemble(sign * segmentShiftMin(r.diameterM,0));
+    assert.equal(e.count,7);
+    assert.equal(e.escaped,count[r.round-1]); assert.equal(e.entered,count[r.round-1]);
+  }
+  for(const shift of [-10.5,0,10.5]) near(ensemble(shift).probability,.25,1e-12);
+  for(const shift of [-17.5,17.5]) {
+    const e=ensemble(shift); assert.equal(e.probability,0); assert.equal(e.count,0);
+    assert.equal(e.escaped,7); assert.equal(e.entered,0);
+  }
+  const e=ensemble(17.2); near(e.probability,.3/28,1e-10);
+  near(e.overlapMin,.3,1e-9);
+});
+
+test('last open leg points to the latest viable informed branch only', () => {
+  assert.equal(lastOpenLeg(setup(1),['weigh','watch','watch','watch']),3);
+  assert.equal(lastOpenLeg(setup(2,0,true),watches),0);
+  assert.equal(lastOpenLeg(setup(2),watches),null);
+  assert.equal(lastOpenLeg(setup(1),['weigh','watch','back','back']),null);
+});
+
+test('journal and session share record classification and evidence rules', () => {
+  const informed=makeRecord(setup(1),['weigh','watch','back','back']);
+  const blind=makeRecord(setup(1,1),['back','watch','watch','front']);
+  const survey=makeRecord(setup(1,1),watches);
+  const another=makeRecord(setup(2),['back','watch','watch','watch']);
+  const last=makeRecord(setup(4),[...peri,'watch','watch'],card);
+  const numbered=makeRecord(makeSetup(1,0,false,1,2),watches);
+  assert.deepEqual([informed,blind,survey,last].map(recordKind),['informed','blind','survey','card']);
+  assert.equal(evidenceProblem(informed,blind),null);
+  assert.equal(evidenceProblem(informed,survey),'needBlind');
+  assert.equal(evidenceProblem(blind,survey),'needInformed');
+  assert.equal(evidenceProblem(informed,another),'needRound');
+  assert.equal(evidenceProblem(informed,{...blind,modelVersion:'comet-escort-v1'}),'invalid');
+  assert.equal(evidenceProblem(informed,{...blind,finalOffsetMin:999}),'invalid');
+  assert.equal(numbered.modelVersion,MODEL_VERSION);
+  assert.equal(numbered.caseId,'r1-n2'); assert.equal(numbered.number,2);
+  assert.equal(informed.number,null);
+  assert.equal(replay({...numbered,number:1}),null);
 });

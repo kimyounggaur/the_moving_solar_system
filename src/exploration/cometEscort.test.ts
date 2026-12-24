@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { makeRecord, makeSetup, type EscortAction } from '../comet-escort/escort-core.js';
+import { makeRecord, makeSetup, MODEL_VERSION, recordKind, evidenceProblem, type EscortAction } from '../comet-escort/escort-core.js';
 import { SOURCES } from './catalog';
-import { makeCometEscortObservation, cometEscortOf, cometEscortRecordKind, cometEscortRecordName, saveCometEscort, suggestedCometEscortRecords } from './cometEscort';
+import { makeCometEscortObservation, cometEscortOf, cometEscortRecordKind, cometEscortRecordName, saveCometEscort, suggestedCometEscortRecords, escortMissionName, isLegacyCometEscortObservation, cometEscortEvidence } from './cometEscort';
 import { COMET_ESCORT_JOURNAL as T, COMET_ESCORT_SOURCE_IDS } from './comet-escort-texts';
 import { listObservations, isSessionObservation, observationAtCapture, saveObservation } from './journal';
 import { MISSIONS, missionEvidence, validateMission } from './missions';
@@ -14,7 +14,7 @@ const b = run(1,1,blindActions,'blind','2026-12-24T01:05:00Z');
 describe('comet escort observation and mission 32',()=>{
   it('creates one replayable hypothetical observation with the correct three values',()=>{
     expect(i.bodyId).toBe('comet');
-    expect(i.measurement.scenario).toBe('comet-escort-v1');
+    expect(i.measurement.scenario).toBe(MODEL_VERSION);
     expect(i.measurement.kind).toBe('hypothesis_reconstruction');
     expect(i.measurement.values[0]).toBe(0);
     expect(i.measurement.values[1]).toBeCloseTo(7.25,2);
@@ -33,7 +33,7 @@ describe('comet escort observation and mission 32',()=>{
     expect(makeCometEscortObservation(tampered)).toBeNull();
     expect(cometEscortOf({...i,measurement:{...i.measurement,cometEscort:tampered}})).toBeNull();
     expect(cometEscortOf({...i,measurement:{...i.measurement,values:[0,0,0]}})).toBeNull();
-    expect(cometEscortOf({...i,measurement:{...i.measurement,cometEscort:{...i.measurement.cometEscort!,modelVersion:'comet-escort-v0' as 'comet-escort-v1'}}})).toBeNull();
+    expect(cometEscortOf({...i,measurement:{...i.measurement,cometEscort:{...i.measurement.cometEscort!,modelVersion:'comet-escort-v0' as typeof MODEL_VERSION}}})).toBeNull();
     expect(()=>saveObservation({...i,measurement:{...i.measurement,cometEscort:tampered}})).toThrow();
   });
   it('classifies the four record kinds, including blind moves before perihelion',()=>{
@@ -66,6 +66,33 @@ describe('comet escort observation and mission 32',()=>{
     const recentI=run(1,0,informedActions,'informed-newer','2026-12-24T01:09:00Z');
     expect(suggestedCometEscortRecords([newest,i,b,recentI])).toEqual([b.id,recentI.id]);
     expect(suggestedCometEscortRecords([newest,b])).toBeNull();
+  });
+  it('records numbered comets and new named cases without losing their identity',()=>{
+    const actions: EscortAction[]=['weigh','watch','watch','watch'];
+    const numbered=makeRecord(makeSetup(1,0,false,1,7),actions);
+    const observation=makeCometEscortObservation(numbered,'numbered')!;
+    expect(cometEscortOf(observation)).toEqual(numbered);
+    expect(observation.measurement.title).toBe('판 1 · 혜성 7번 · 재기만');
+    expect(observation.measurement.details.find(d=>d.label==='지나는 때')?.value).toBe('0.3분 늦게');
+    const named=makeCometEscortObservation(makeRecord(makeSetup(2,4),actions),'named')!;
+    expect(named.measurement.title).toBe('판 2 · 혜성 마 · 재기만');
+    expect(makeCometEscortObservation({...numbered,number:8})).toBeNull();
+  });
+  it('shares the evidence rules with the escort screen and resolves the mission number from the list',()=>{
+    const a=cometEscortOf(i)!, other=cometEscortOf(b)!;
+    expect(cometEscortRecordKind(a)).toBe(recordKind(a));
+    expect(evidenceProblem(a,other)).toBeNull();
+    expect(cometEscortEvidence(i,b)).toBeNull();
+    expect(escortMissionName()).toBe(`미션 ${MISSIONS.findIndex(m=>m.id==='comet-measure-first')+1}`);
+    expect(MISSIONS.find(m=>m.id==='comet-measure-first')?.bigQuestion).toBeTruthy();
+  });
+  it('retains previous-model journal rows without accepting them as current mission evidence',()=>{
+    const {number: _number,...prior}=i.measurement.cometEscort!;
+    const old={...i,measurement:{...i.measurement,scenario:'comet-escort-v1',cometEscort:{...prior,modelVersion:'comet-escort-v1'} as unknown as typeof prior & {number:null;modelVersion:typeof MODEL_VERSION}}};
+    expect(isLegacyCometEscortObservation(old)).toBe(true);
+    expect(cometEscortOf(old)).toBeNull();
+    expect(cometEscortEvidence(old,b)).toBe(T.invalid);
+    expect(suggestedCometEscortRecords([old,b])).toBeNull();
   });
   it('keeps a valid in-session observation if IndexedDB is unavailable',async()=>{
     const result=await saveCometEscort(i.measurement.cometEscort);

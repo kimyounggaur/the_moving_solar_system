@@ -1,30 +1,32 @@
-import { replay, type CometEscortRecord } from '../comet-escort/escort-core.js';
+import { MODEL_VERSION, ROUNDS, replay, recordKind, evidenceProblem, type CometEscortRecord } from '../comet-escort/escort-core.js';
+import { signedText } from '../time-ruler/time-ruler.js';
+import { MISSION_COPY } from './journal-texts';
 import { DEFAULT_SETTINGS } from './catalog';
-import { COMET_ESCORT_JOURNAL as T, COMET_ESCORT_SOURCE_IDS } from './comet-escort-texts';
+import { COMET_ESCORT_JOURNAL as T, COMET_ESCORT_SOURCE_IDS, COMET_ESCORT_MISSION } from './comet-escort-texts';
 import type { Observation } from './types';
 
-export const COMET_ESCORT_MODEL_VERSION = 'comet-escort-v1';
+export const COMET_ESCORT_MODEL_VERSION = MODEL_VERSION;
 export const COMET_ESCORT_FEATURE_ID = 'comet-escort';
 export type CometEscortRecordKind = 'survey' | 'informed' | 'blind' | 'card';
 
 export function cometEscortRecordKind(data: CometEscortRecord): CometEscortRecordKind {
-  if (data.card) return 'card';
-  const pushed = (action: string) => action === 'front' || action === 'back';
-  // The mass reading and the arrival-time band are separate measurements:
-  // until perihelion, even a known mass leaves the arrival-time band unknown.
-  if (!data.early && data.actions.slice(0, 2).some(pushed)) return 'blind';
-  if (data.actions.some(pushed)) return 'informed';
-  return 'survey';
+  return recordKind(data);
 }
-const CASE_NAMES = ['가','나','다','라'];
 export function cometEscortRecordName(data: CometEscortRecord): string {
-  return `판 ${data.round} · 혜성 ${CASE_NAMES[data.caseIndex] ?? '?'} · ${T[cometEscortRecordKind(data)]}`;
+  const name = data.number != null ? `${data.number}번` : ROUNDS[data.round - 1]?.cases[data.caseIndex]?.label ?? '?';
+  return `판 ${data.round} · 혜성 ${name} · ${T[cometEscortRecordKind(data)]}`;
 }
-
-function valueMinutes(n: number): string {
-  const rounded = Math.abs(n).toFixed(2);
-  return n === 0 ? '0분' : `${rounded}분 ${n > 0 ? '늦게' : '일찍'}`;
+export function escortMissionName(): string {
+  const index = MISSION_COPY.findIndex(m => m.id === COMET_ESCORT_MISSION.id);
+  return index < 0 ? COMET_ESCORT_MISSION.title : `미션 ${index + 1}`;
 }
+// Old captures stay visible, but the changed lesson model must supply any new evidence.
+export function isLegacyCometEscortObservation(record: Observation): boolean {
+  const oldData: { modelVersion?: string } | undefined = record.measurement?.cometEscort;
+  return record.bodyId === 'comet' && record.featureId === COMET_ESCORT_FEATURE_ID &&
+    record.measurement?.scenario === 'comet-escort-v1' && oldData?.modelVersion === 'comet-escort-v1';
+}
+function valueMinutes(n: number): string { return signedText(n); }
 function numericValues(data: CometEscortRecord) {
   return [data.blindMin, data.informedMin, data.finalOffsetMin];
 }
@@ -93,12 +95,8 @@ export async function saveCometEscort(value: unknown): Promise<{ record: Observa
 
 export function cometEscortEvidence(a: Observation, b: Observation): string | null {
   const x = cometEscortOf(a), y = cometEscortOf(b);
-  if (!x || !y) return T.invalid;
-  if (x.round !== y.round) return T.needRound;
-  const kinds = [cometEscortRecordKind(x),cometEscortRecordKind(y)];
-  if (!kinds.includes('blind')) return T.needBlind;
-  if (!kinds.includes('informed')) return T.needInformed;
-  return null;
+  const problem = evidenceProblem(x, y);
+  return problem ? T[problem] : null;
 }
 export function cometEscortMissionRecords(records: readonly Observation[]): Observation[] {
   return records.filter(r=>cometEscortOf(r)).sort((a,b)=>(b.createdAt ?? '').localeCompare(a.createdAt ?? ''));

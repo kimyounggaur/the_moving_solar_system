@@ -3,6 +3,7 @@ import type { Mission } from './types';
 export const COMET_ESCORT_MISSION = {
   id: 'comet-measure-first',
   title: '왜 밀기 전에 근일점을 함께 지나야 했을까?',
+  bigQuestion: '천체의 움직임은 어떻게 관측하고 예측할까?',
   prompt: '같은 판에서 재고 나서 밀기와 모르는 채 밀기를 한 번씩 기록하세요. 두 기록에서 밀기 전에 알던 띠의 폭과 밀린 양을 비교해 보세요.',
   options: [
     '근일점에서 혜성이 훨씬 가벼워져 같은 힘으로 더 멀리 움직이기 때문이에요.',
@@ -24,6 +25,7 @@ export const COMET_ESCORT_JOURNAL = {
   measured: '탐사 임무 완료',
   insufficient: '이대로는 모자라요',
   invalid: '이 기록의 규칙이나 계산을 확인할 수 없어요. 새 판을 마쳐 다시 기록하세요.',
+  legacy: '이전 규칙으로 남긴 기록이에요. 관측일지에는 보관되지만 새 미션의 근거로는 사용할 수 없어요.',
   needBlind: '모르는 채 민 기록이 하나 있어야 해요. ①이나 ②구간에서 민 판을 기록하세요.',
   needInformed: '재고 나서 민 기록이 하나 있어야 해요. 근일점을 함께 지나 띠를 좁힌 다음 밀어 보세요.',
   needRound: '같은 판에서 남긴 두 기록을 골라 주세요.',

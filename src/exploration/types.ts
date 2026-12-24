@@ -94,7 +94,7 @@ export type Observation = {
 export type BeltMissionId = 'belt-crossing' | 'kirkwood-gap' | 'vesta-meteorite' | 'jupiter-trojans' | 'dimorphos-deflection';
 export type JovianMissionId = 'laplace-resonance' | 'light-travel-time' | 'jupiter-cloud-day' | 'jupiter-oblate' | 'jupiter-ring-glow';
 export type MissionId = 'comet-measure-first' | import('./probe-landing-mission-copy').ProbeLandingMissionId | import('../surface/core/records').SurfaceMissionId | 'venus-three-layers' | import('./solarTimeEvidence').SolarTimeId | JovianMissionId | BeltMissionId | 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases' | 'mars-seasons';
-export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
+export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number; bigQuestion?: string };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;
   aim(featureId: string): void; setAxes(axes: Axes): void; setInstrument(id: InstrumentId | null, settings: Settings): void;
