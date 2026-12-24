@@ -20,7 +20,7 @@ const modal=page=>by(page,'rulebook-dialog');
 const guide=page=>by(page,'rulebook-content');
 const sidebar=page=>by(page,'rulebook-chapters');
 const chapterButtons=page=>sidebar(page).locator('[data-chapter]');
-const recentChapters=['real-sky','habitable-zone','moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
+const recentChapters=['real-sky','habitable-zone','moon-phases','moon-landing','probe-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system'];
 const visible=loc=>loc.waitFor({state:'visible',timeout:20000});
 const tick=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 async function eventually(check,expected,message) {
@@ -196,7 +196,7 @@ async function chapters(page) {
       assert.ok(figureCount>=3,'Not enough explanatory illustrations in '+ids[n]);
       await screenshot(page,'chapter-'+ids[n]);
     }
-    if(ids[n]==='missions')assert.equal(title,'스물두 관측 미션 완성하기');
+    if(ids[n]==='missions')assert.equal(title,'서른여섯 관측 미션 완성하기');
     if(title.includes('목성')||n===0)await screenshot(page,'chapter-'+n);
     chapterList.push({id:ids[n],title,sections:sectionCount,figures:figureCount});
   }
@@ -397,6 +397,81 @@ async function integratedSearch(page) {
   }
   await closeGuide(page,open,false);
   return {verified,missionTitles:missionTitles.length,unknownRejected:true,typoSuggestionMarked:true,keyboardActivation:true,mobileSearchLayouts:3};
+}
+async function probeLandingGuide(page) {
+  await start(page,true);
+  const open=await openGuide(page,'rulebook-open');
+  const input=by(page,'rulebook-search');
+  const chapter=by(page,'rulebook-chapter-probe-landing');
+  await visible(chapter);
+  await chapter.click();
+  await attr(chapter,'aria-current','page');
+  const sections=guide(page).locator('.rb-section');
+  assert.equal(await sections.count(),6);
+  const copy=await guide(page).innerText();
+  for(const term of ['17개 천체','40 m','1 bar','열 방패','초속 900 m','19개 천체','3D 없이 보기','퍼서비어런스','하위헌스','갈릴레오']){
+    assert.ok(copy.includes(term),'Missing landing guidance: '+term);
+  }
+  const references=guide(page).locator('.rb-sources');
+  assert.equal(await references.count(),1);
+  await references.locator('summary').click();
+  const links=await references.locator('a').evaluateAll(nodes=>nodes.map(n=>({url:n.href,name:n.getAttribute('aria-label'),target:n.target})));
+  assert.equal(links.length,3);
+  assert.equal(new Set(links.map(l=>l.url)).size,3);
+  assert.ok(links.every(l=>l.url.startsWith('https://')&&l.name&&l.target==='_blank'));
+  const images=guide(page).locator('figure img');
+  for(let i=0;i<await images.count();i++){
+    const img=images.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await eventually(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0&&!!el.alt),true,'Landing guide illustration failed');
+  }
+  const cases=[
+    ['탐사선 내려보내기','도착부터 착륙 계획 세우기'],
+    ['샛별호 내려보내기','도착부터 착륙 계획 세우기'],
+    ['역추진 착륙','네 가지 착륙·강하 방식'],
+    ['대기 제동','네 가지 착륙·강하 방식'],
+    ['저중력 접안','네 가지 착륙·강하 방식'],
+    ['대기 강하','네 가지 착륙·강하 방식'],
+    ['1 bar','네 가지 착륙·강하 방식'],
+    ['열 방패','도구 순서 직접 고르기와 예행연습'],
+    ['착륙 예행연습','도구 순서 직접 고르기와 예행연습'],
+    ['감속의 몫','감속 장면과 착륙 기록 읽기'],
+    ['탐사선에 다시 연결','착륙 수첩과 탐사선에 다시 연결하기'],
+    ['3D 없이 보기','착륙 수첩과 탐사선에 다시 연결하기'],
+    ['견주기 미션','견주기 미션 · 두 천체의 착륙 조건 비교'],
+    ['수성과 엔셀라두스 · 같은 엔진, 다른 연료','견주기 미션 · 두 천체의 착륙 조건 비교'],
+    ['화성과 타이탄 · 공기가 돕는 착륙','견주기 미션 · 두 천체의 착륙 조건 비교'],
+    ['포보스와 데이모스 · 떨어지고 튀는 시간','견주기 미션 · 두 천체의 착륙 조건 비교'],
+    ['목성과 토성 · 대기 진입의 감속','견주기 미션 · 두 천체의 착륙 조건 비교'],
+  ];
+  for(const [query,title] of cases){
+    await input.fill(query);
+    const hit=guide(page).locator('.rb-search-result').first();
+    await visible(hit);
+    assert.match(await hit.innerText(),new RegExp(title),'Incorrect top result: '+query);
+    await visible(hit.locator('.rb-result-features'));
+    await hit.focus();
+    await page.keyboard.press('Enter');
+    await attr(chapter,'aria-current','page');
+    assert.equal(await input.inputValue(),'');
+    assert.equal(await page.evaluate(()=>document.activeElement?.textContent),title);
+  }
+  // Legacy moon control remains discoverable independently, without implying
+  // the spacecraft can land directly on the other destinations.
+  await input.fill('달 착륙');
+  await guide(page).locator('.rb-search-result').first().click();
+  await attr(by(page,'rulebook-chapter-moon-landing'),'aria-current','page');
+  assert.match(await guide(page).innerText(),/직접 조종해 착륙하는 곳은 달/);
+  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+    await page.setViewportSize({width,height});
+    await tick(page);
+    await input.fill('탐사선 내려보내기');
+    await guide(page).locator('.rb-search-result').first().click();
+    await checkLayout(page);
+    await screenshot(page,'probe-landing-guide-'+width+'x'+height);
+  }
+  await closeGuide(page,open,false);
+  return {sections:6,links:links.length,searchQueries:cases.length,keyboardNavigation:true,mobileViewports:3};
 }
 async function layouts(page) {
   await start(page,true);
@@ -887,7 +962,7 @@ async function kuiperNativeEntry(page) {
   return {chapter:'kuiper-navigation',warpArrived:true,arrival,selected};
 }
 
-const tests={native,chapters,search,'integrated-search':integratedSearch,layouts,zoom,exploration,classroom,'lesson-entries':lessonEntries,
+const tests={native,chapters,search,'integrated-search':integratedSearch,'probe-landing':probeLandingGuide,layouts,zoom,exploration,classroom,'lesson-entries':lessonEntries,
   'recent-lesson-entries':recentLessonEntries,'deimos-lesson-entries':deimosLessonEntries,'kuiper-entry':kuiperEntry,'kuiper-native-entry':kuiperNativeEntry};
 const sections=(process.env.QA_SECTIONS || Object.keys(tests).join(',')).split(',');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();

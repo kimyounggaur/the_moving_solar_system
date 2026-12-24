@@ -1,0 +1,28 @@
+.sl-comparisons,.sl-compare-work,.sl-compare-card,.sl-compare-evidence{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.sl-comparisons h3,.sl-comparisons h4,.sl-comparisons p{margin:0}
+.sl-comparisons .sl-compare-total{color:#a6e3b9;font-size:1.15em}
+.sl-compare-card,.sl-compare-evidence{padding:12px;border:1px solid #536b7e;border-radius:12px;background:#0d1823}
+.sl-compare-card[data-status="completed"]{border-color:#7bc49f}
+.sl-compare-card[data-status="ready"]{border-color:#70b8d9}
+.sl-compare-card[data-status="temporary"],.sl-compare-warning{color:#ffe0a0}
+.sl-compare-card ul{margin:0;padding-left:1.2em;color:var(--sx-muted)}
+.sl-compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sl-compare-evidence[data-present="true"]{border-color:#6cbc9b}
+.sl-compare-evidence dl{margin:0;display:grid;gap:8px}
+.sl-compare-evidence dl>div{border-top:1px solid #364d60;padding-top:6px}
+.sl-compare-evidence dt{font-size:.85em;color:var(--sx-muted)}
+.sl-compare-evidence dd{font-weight:bold;margin:3px 0 0}
+.sl-comparisons fieldset{min-inline-size:0;display:grid;gap:10px;padding:10px;border:1px solid #4b6171;border-radius:10px;margin:0}
+.sl-comparisons fieldset legend{padding-inline:4px;font-weight:bold}
+.sl-comparisons .sl-compare-option{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;min-height:44px;padding:7px;border:1px solid #435b6d;border-radius:8px}
+.sx-app .sl-comparisons .sl-compare-option input[type=radio]{width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;padding:0;margin:0;cursor:pointer;accent-color:#a6e3b9;appearance:auto;align-self:center;justify-self:center}
+.sl-compare-option{cursor:pointer}
+.sl-compare-option:has(input:checked){border-color:#a6e3b9;background:#17362f}
+.sl-compare-option:has(input:disabled){opacity:.65;cursor:default}
+.sl-comparisons select,.sl-comparisons textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;background:#08101a;color:#e9f2f8;border:1px solid #7893a6;border-radius:7px;font:inherit;padding:8px}
+.sl-comparisons select{min-height:44px}
+.sl-comparisons textarea{min-height:90px;resize:vertical}
+.sl-compare-feedback[data-completed="true"]{color:#a6e3b9}
+@media(max-width:460px){.sl-compare-pair{grid-template-columns:minmax(0,1fr)}}
+
+dialog.sx-sheet:has(.sl-comparisons){width:min(680px,95vw)}

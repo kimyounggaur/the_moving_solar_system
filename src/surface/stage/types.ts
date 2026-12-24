@@ -2,11 +2,13 @@ import type { SurfaceBodyCard, SurfaceSite, VehicleKind } from '../cards/types';
 import type { TerrainSource } from '../core/terrain/source';
 import type { VehicleState } from '../core/vehicles/state';
 import type { DustParticle } from '../core/dust';
+import type { LandingView } from '../core/landing/final';
 
 export type StageCamera = 'chase' | 'side' | 'sky' | 'flat';
 export type StageView = {
   state: VehicleState;
-  view: StageCamera;
+  view: StageCamera | 'ground';
+  landing?: LandingView;
   dust?: readonly DustParticle[];
   big?: boolean;
   testTrack?: boolean;

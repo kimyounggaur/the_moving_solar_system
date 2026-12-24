@@ -68,6 +68,12 @@ const destinations = {
   descent: ['moon-landing', '분사로 속도 줄이기와 자동 착륙'],
   surface: ['moon-landing', '달에서 본 지구와 두 공의 낙하 실험'],
   landingLog: ['moon-landing', '사진과 착륙 수첩, 이륙'],
+  probePlan: ['probe-landing', '도착부터 착륙 계획 세우기'],
+  probeMethods: ['probe-landing', '네 가지 착륙·강하 방식'],
+  probeRehearsal: ['probe-landing', '도구 순서 직접 고르기와 예행연습'],
+  probeRecord: ['probe-landing', '감속 장면과 착륙 기록 읽기'],
+  probeNotebook: ['probe-landing', '착륙 수첩과 탐사선에 다시 연결하기'],
+  probeCompare: ['probe-landing', '견주기 미션 · 두 천체의 착륙 조건 비교'],
   mars: ['mars-seasons', '화성의 오늘과 양쪽 극관'],
   marsLength: ['mars-seasons', '화성의 계절 길이와 지구 비교'],
   marsRecord: ['mars-seasons', '화성의 두 계절 기록과 일반 비행 극지방'],
@@ -390,6 +396,29 @@ const controls = [
     ['landing-journal','착륙 수첩',['사진 찍기','달 표면 사진','착륙 기록','착륙 사진','달 관측일지','착륙 일지']],
     ['landing-liftoff','이륙',['달 궤도 복귀','비행 복귀','이륙하기','liftoff']],
   ]),
+  ...group(D.probePlan, [
+    ['probe-send','탐사선 내려보내기',['탐사선 착륙','탐사선 내리기','탐사정 내려보내기','샛별호 내려보내기','probe landing','deploy probe']],
+    ['probe-plan','착륙 계획',['자동으로 내려보내기','바로 탐사 시작','착륙 장면 보기','진입 속도','추천 순서']],
+  ]),
+  ...group(D.probeMethods, [
+    ['probe-retro','역추진 착륙',['공기 없는 곳의 착륙','수성 착륙','명왕성 착륙','retro landing']],
+    ['probe-aero','대기 제동',['화성 착륙','타이탄 착륙','지구 착륙','낙하산으로 접지','줄로 내려놓기','회전익 착지','atmospheric braking']],
+    ['probe-dock','저중력 접안',['접안','포보스 접안','데이모스 접안','40 m 위에서 놓기','docking']],
+    ['probe-descent','대기 강하',['1 bar부터 탐사','1 bar','1bar','목성 대기 강하','가스 행성 착륙','토성 대기 강하','기체 행성 탐사','atmospheric entry']],
+  ]),
+  ...group(D.probeRehearsal, [
+    ['probe-build','순서 직접 고르기',['착륙 순서','이 순서로 내려보내기','추천 순서 보기','착륙 예행연습','예행연습']],
+    ['probe-shield','열 방패',['낙하산 찢어짐','낙하산이 찢어져요','살짝 놓기','놓는 세기','heat shield','parachute']],
+  ]),
+  ...group(D.probeRecord, [
+    ['probe-landing-result','탐사선 착륙 기록',['누가 얼마나 줄였나','감속의 몫','연료의 몫','튄 횟수','진입 때 최대 감속','마지막 구간']],
+  ]),
+  ...group(D.probeNotebook, [
+    ['probe-notebook','탐사선 착륙 수첩',['19개 천체 방문','탐사선에 다시 연결','새로 내려보내기','3D 없이 보기','동작 줄이기 착륙','착륙 장면 건너뛰기']],
+  ]),
+  ...group(D.probeCompare, [
+    ['probe-compare','견주기 미션',['착륙 비교 미션','수성 엔셀라두스 비교','화성 타이탄 비교','포보스 데이모스 비교','목성 토성 비교']],
+  ]),
   ...group(D.mars, [
     ['mars-today','오늘의 화성',['오늘 화성','오늘로','현재 계절','화성 날짜','Mars today','솔','sol']],
     ['mars-caps','극관',['양쪽 극관','북극관','남극관','남는 극관','계절 서리','이산화탄소 얼음','CO2','극지방','polar cap','frost']],
@@ -649,6 +678,8 @@ const activities = observationBodies.flatMap(body => {
 
 type RegisteredMission = typeof MISSION_COPY[number]['id'];
 const missionDestinations: Record<RegisteredMission, Destination> = {
+  'landing-fuel':D.probeCompare, 'landing-atmosphere':D.probeCompare,
+  'landing-dock':D.probeCompare, 'landing-entry':D.probeCompare,
   'comet-measure-first':['missions','미션 32 · 혜성 길동무'],
   'surface-bump-compare':['missions','미션 27~31 · 천체별 표면 실험'],
   'surface-dust-compare':['missions','미션 27~31 · 천체별 표면 실험'],
@@ -668,6 +699,10 @@ const missionDestinations: Record<RegisteredMission, Destination> = {
 };
 const missionAliases: Record<RegisteredMission, readonly string[]> = {
   'comet-measure-first':['혜성 길동무 미션','미션 32','먼저 근일점을 함께 지나기'],
+  'landing-fuel':['연료 비교 미션','같은 엔진 비교','미션 33'],
+  'landing-atmosphere':['대기 제동 비교 미션','낙하산 비교','미션 34'],
+  'landing-dock':['접안 비교 미션','낙하와 튐 비교','미션 35'],
+  'landing-entry':['대기 진입 비교 미션','최대 감속 비교','미션 36'],
   'surface-bump-compare':['둔덕 비교','미션 27'],
   'surface-dust-compare':['흙 던지기 비교','미션 28'],
   'surface-hop-compare':['제자리 뛰기 비교','미션 29'],

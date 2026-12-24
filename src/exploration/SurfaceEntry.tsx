@@ -4,6 +4,7 @@ import {retryableImport,retryEntry} from './retryable-import';
 import './mars-surface/surface.css';
 import '../surface/ui/expedition.css';
 import '../surface/ui/comparison.css';
+import '../surface/ui/landing.css';
 
 type Module = typeof import('../surface/ui/SurfaceScreen');
 type Props = ComponentProps<Module['default']>;

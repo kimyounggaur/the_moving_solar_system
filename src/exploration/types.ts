@@ -82,6 +82,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   marsSurface?: SurfaceResult;
   solarTime?: import('./solarTimeEvidence').SolarTimeMeasurement;
   landing?: LandingMeasurement;
+  probeLanding?: import('../surface/ui/landing-journal').ProbeLandingMeasurement;
   cometEscort?: CometEscortRecord;
   landingDescent?: { pressureBar:number; elapsed:number; site:string };
 };
@@ -92,7 +93,7 @@ export type Observation = {
 };
 export type BeltMissionId = 'belt-crossing' | 'kirkwood-gap' | 'vesta-meteorite' | 'jupiter-trojans' | 'dimorphos-deflection';
 export type JovianMissionId = 'laplace-resonance' | 'light-travel-time' | 'jupiter-cloud-day' | 'jupiter-oblate' | 'jupiter-ring-glow';
-export type MissionId = 'comet-measure-first' | import('../surface/core/records').SurfaceMissionId | 'venus-three-layers' | import('./solarTimeEvidence').SolarTimeId | JovianMissionId | BeltMissionId | 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases' | 'mars-seasons';
+export type MissionId = 'comet-measure-first' | import('./probe-landing-mission-copy').ProbeLandingMissionId | import('../surface/core/records').SurfaceMissionId | 'venus-three-layers' | import('./solarTimeEvidence').SolarTimeId | JovianMissionId | BeltMissionId | 'arrokoth-shape' | 'rings' | 'magnetosphere' | 'io' | 'ice' | 'gravity' | 'earth-inclination' | 'earth-pressure' | 'titan-cycle' | 'jupiter-io-footprint' | 'moon-phases' | 'mars-seasons';
 export type Mission = { id: MissionId; title: string; prompt: string; options: readonly string[]; answer: number };
 export type FlightController = {
   dispose(): void; setTarget(id: string): void; setMode(mode: CameraMode): void; approach(featureId?: string): void;

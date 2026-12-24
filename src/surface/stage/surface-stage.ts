@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { attachPerfRenderer } from '../../perf-overlay.js';
 import { classroomRig } from './rigs/classroom-rover';
+import { descentKit } from './rigs/descent-kit';
+import { landingLayout } from './landing-layout';
 import { createFlatStage } from './flat/flat-stage';
 import { buildSky } from './sky';
 import { buildGround, groundShadow } from './ground';
@@ -39,6 +41,7 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
   const up=new T.Vector3(0,1,0), face=new T.Vector3();
   const skyTarget=site.skyFeature??site.sun;
   let lastView:StageView['view']|undefined;
+  let descent:ReturnType<typeof descentKit>|undefined;
   function update(dt:number,view:StageView,aspect:number,orbit:number,instant:boolean,trace:Location[],traceChanged:boolean) {
     const {pose}=view.state;
     const {x,y,z}=pose;
@@ -46,26 +49,53 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
     const surfaceY=isProbe?y:terrain.height(x,z);
     const height=Math.max(0,y-surfaceY);
     craft.sync(view,dt);
+    if(view.landing&&!descent) {
+      descent=descentKit(mount,craft.root);
+      scene.add(descent.root);
+    }
+    descent?.sync(view);
     craft.root.visible=!skyward;
     moveClouds?.(view.depthM??view.state.depthM,y);
     shadow.visible=!isProbe&&!skyward&&height<45;
     if(shadow.visible) {
-      shadow.position.set(x,surfaceY+.021,z);
-      face.fromArray(terrain.normal(x,z)).normalize();
+      const cx=craft.root.position.x, cz=craft.root.position.z;
+      shadow.position.set(cx,terrain.height(cx,cz)+.021,cz);
+      face.fromArray(terrain.normal(cx,cz)).normalize();
       shadow.quaternion.setFromUnitVectors(up,face);
-      shadow.material.opacity=1/(1+.21*height);
+      shadow.material.opacity=1/(1+.21*Math.max(0,craft.root.position.y-shadow.position.y));
     }
     traceFrame(view,trace,traceChanged||!lastView);
-    const side=view.view==='side';
+    const side=view.view==='side', ground=view.view==='ground';
     const angle=pose.headingDeg*DEG+orbit;
     const behind=side?0:6.5+Math.min(26,height*.78);
     const lateral=side?(aspect<1?8:11)+Math.min(48,height*1.2):0;
     camera.aspect=aspect;
     const fit=2*Math.atan(1.16*Math.tan((site.skyFeature?.diameterDeg??0)*DEG/2)/aspect)/DEG;
-    camera.fov=skyward?Math.max(62,fit):54;
+    camera.fov=skyward?Math.max(62,fit):ground?(aspect<1?68:62):54;
     if(skyward) {
       eye.set(x,y+1.86,z);
       target.set(...direction({...skyTarget,azimuthDeg:skyTarget.azimuthDeg+orbit/DEG})).add(eye);
+    } else if(ground) {
+      const l=view.landing;
+      const c=craft.root.position;
+      if(isProbe) {
+        // The gas probe's physical altitude can be hundreds of kilometres.
+        // Its local stage represents only the capsule and surrounding clouds.
+        const distance=(aspect<1?13:10.8);
+        eye.set(c.x+distance*Math.cos(angle),c.y+.4,c.z+distance*Math.sin(angle));
+        target.set(c.x,c.y+.6,c.z);
+      } else {
+        const above=Math.max(0,c.y-surfaceY);
+        const overhead=l?landingLayout(l,rig).overhead:1.8;
+        const top=above+overhead;
+        const distance=Math.min(128,Math.max(aspect<1?9:7.5,top*.96+3));
+        eye.set(x+distance*Math.cos(angle+.55),surfaceY+1.45,z+distance*Math.sin(angle+.55));
+        // At the edge of a terrain patch, use a slightly elevated eye rather
+        // than put the camera behind the horizon relief.
+        eye.y=Math.max(eye.y,terrain.height(eye.x,eye.z)+1.4);
+        if(distance>100)eye.y+=Math.min(10,(distance-100)*.32);
+        target.set((x+c.x)/2,surfaceY+Math.max(.95,top*.43),(z+c.z)/2);
+      }
     } else {
       eye.set(x-behind*Math.sin(angle)+lateral*Math.cos(angle),
         y+(isProbe?2.17:side?1.22:2.4)+(side?0:Math.min(18,height*.45)),
@@ -216,11 +246,13 @@ export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOption
     if(disposed||!mounted||document.hidden) return;
     last=view;
     const s=view.state,p=s.pose;
-    const poseKey=[p.x,p.y,p.z,p.headingDeg,view.view,view.big,view.depthM??s.depthM,view.testTrack,s.wheels.LF.steerRad,s.flying].join('/');
+    const poseKey=[p.x,p.y,p.z,p.headingDeg,view.view,view.big,view.depthM??s.depthM,view.testTrack,s.wheels.LF.steerRad,s.flying,!!view.landing].join('/');
     const dust=!!view.dust?.length;
-    if(!dirty&&!dust&&!hadDust&&!s.flying&&poseKey===lastPose)return;
+    if(!view.landing&&!dirty&&!dust&&!hadDust&&!s.flying&&poseKey===lastPose)return;
     lastPose=poseKey;hadDust=dust;
-    const changed=appendTrace(trace,p);
+    // Flights must not leave an exploration trail from the sky to the ground.
+    if(view.landing)trace.length=0;
+    const changed=!!view.landing||appendTrace(trace,p);
     changeMode(forceFlat||view.view==='flat');
     if(inFlat) {
       flat!.frame(dt,view,trace);

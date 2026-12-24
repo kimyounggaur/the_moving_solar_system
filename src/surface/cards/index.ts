@@ -1,5 +1,5 @@
 import regions from './regional.json' with { type: 'json' };
-import type {SurfaceBodyCard, SurfaceSite, VehicleKind} from './types.ts';
+import type {SurfaceBodyCard, SurfaceSite, VehicleKind, LandingData} from './types.ts';
 import {MARS_CARD} from './mars/index.ts';
 import {MOON_CARD} from './moon/index.ts';
 import {hashString} from '../core/random.ts';
@@ -16,7 +16,7 @@ type SiteOptions = {
   gmKm:number; radiusKm:number; au:number; dayHours:number; delaySeconds:number;
   families:VehicleKind[]; tasks?:SurfaceSite['tasks']; labels?:SurfaceSite['taskLabels'];
   atmosphere?:Air; visited?:boolean; coords?:[number,number]; skyFeature?:SurfaceSite['skyFeature'];
-  sourceId:string; history?:string; year?:number; note:string; siteId?:string;
+  sourceId:string; history?:string; year?:number; note:string; siteId?:string; landing?:LandingData;
 };
 function card(o:SiteOptions):SurfaceBodyCard {
   const {id,name,place,families,atmosphere,sourceId,note} = o;
@@ -45,8 +45,9 @@ function card(o:SiteOptions):SurfaceBodyCard {
       spawn:{x:0,z:0,headingDeg:0}, tasks, taskLabels,
     }],
     realMissions:o.history ? [{year:o.year ?? null,text:o.history,sourceId}] : [],
+    landing:o.landing,
     notes:o.visited ? [note] : [unvisited,note],
-    sourceIds:[...new Set(['jpl-parameters','jpl-gm','jpl-satellites',sourceId,...(region?[region.sourceId]:[])])],
+    sourceIds:[...new Set(['jpl-parameters','jpl-gm','jpl-satellites',sourceId,...(o.landing?.record?[o.landing.record.sourceId]:[]),...(region?[region.sourceId]:[])])],
     ground:{base,dark,light}, exposure:1,
     text:{briefTitle:name+' · '+place,description:note,duration:'약 5~8분',start:name+' 탐사 시작'},
   };
@@ -116,6 +117,11 @@ export const SURFACE_CARDS: readonly SurfaceBodyCard[] = [
     gmKm:8978.1371,radiusKm:2574.76,au:9.58,dayHours:16*24,delaySeconds:4500,
     colors:['#ab6a34','#624020','#f5c584'],atmosphere:air('짙은 질소 대기와 메테인',1.47,5.14,.84,'#a56620','#e5aa53',.025),
     families:['rotor','wheeled','hopper'],tasks:['photo','spectra','flight'],labels:['둥근 자갈 촬영','모래와 얼음 분광 비교','상공 비행과 고도 측정'],sourceId:'titan-huygens-pebbles',
+    landing:{entryMs:18000/3.6,record:{mission:'하위헌스',year:2005,sourceId:'titan-huygens-descent',lines:[
+      '3분 만에 시속 18,000 km에서 1,400 km로 줄었어요.',
+      '너무 느려서, 고도 약 120 km에서 작은 낙하산으로 바꿨어요.',
+      '2시간 27분 동안 내려와 시속 약 18 km로 닿았어요.',
+    ]}},
     history:'하위헌스가 둥근 자갈이 보이는 땅에 내렸어요.',year:2005,note:'짙은 연무로 지표에는 햇빛이 조금만 닿아요. 드래곤플라이처럼 회전익으로 이동하는 실험이에요.',
   }),
   card({
@@ -144,6 +150,12 @@ export const SURFACE_CARDS: readonly SurfaceBodyCard[] = [
     atmosphere:air('수소와 헬륨 주성분 · 1 bar 기준',1,density,0,top,horizon,.02),
     history:id==='jupiter' ? '갈릴레오 탐사정이 목성 대기에서 약 58분간 자료를 보냈어요.' : undefined,
     year:id==='jupiter' ? 1995 : undefined,
+    landing:id==='jupiter'?{entryMs:47400,record:{mission:'갈릴레오 탐사정',year:1995,sourceId:'galileo-probe-entry',peakG:228,lines:[
+      '1 bar 위 약 450 km에서 초속 약 47 km로 들어갔어요.',
+      '약 1분 뒤 몸무게의 228배나 되는 힘을 견뎠어요.',
+      '낙하산을 펴고 8초 뒤 열 방패를 떼어 냈어요.',
+      '58분 동안 자료를 보냈어요.',
+    ]}}:undefined,
     note:'단단한 지표가 없어요. 압력 1 bar에서 시작해 내려가며 공기의 밀도가 변하는 과정을 모형으로 관찰해요.',
   })),
 ];

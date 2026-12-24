@@ -43,8 +43,8 @@ describe('comet escort observation and mission 32',()=>{
     expect(cometEscortRecordName(cometEscortOf(b)!)).toBe('판 1 · 혜성 나 · 모르는 채 밀기');
   });
   it('appends mission 32 and preserves the correct second answer',()=>{
-    expect(MISSIONS).toHaveLength(32);
-    expect(MISSIONS.at(-1)).toMatchObject({id:'comet-measure-first',answer:1});
+    expect(MISSIONS).toHaveLength(36);
+    expect(MISSIONS[31]).toMatchObject({id:'comet-measure-first',answer:1});
     expect(validateMission('comet-measure-first',[i,b],1)).toMatchObject({ok:true,recordIds:[i.id,b.id]});
   });
   it('requires complementary record kinds and the same round, regardless of the selected case',()=>{

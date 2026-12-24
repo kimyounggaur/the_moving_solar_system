@@ -4,6 +4,8 @@ import { addPhoto, readLandings, readLandingVisits, recordDrop } from './landing
 import { LANDING_CARDS } from './landing-cards.js';
 import {listObservations} from '../exploration/journal';
 import {siteById} from '../exploration/venus-probe/atmosphere';
+import { listProbeLandings } from '../surface/ui/landing-journal';
+import { getSurfaceCard } from '../surface/cards';
 const groups = [
   ['역추진', '수성 달 이오 유로파 가니메데 칼리스토 엔셀라두스 명왕성 카론'],
   ['대기 제동', '금성 지구 화성 타이탄'],
@@ -64,14 +66,26 @@ async function notebook(container, pending) {
   const visits = await readLandingVisits();
   const visited = new Set(visits.map(row => row.bodyId));
   const venus=(await listObservations()).map(o=>o.measurement?.venusProbe).filter(v=>v?.stage==='surface');
+  const probes = await listProbeLandings();
+  const byBody = new Map();
+  for (const record of probes) {
+    const name = getSurfaceCard(record.bodyId)?.name;
+    if (!name) continue;
+    if (!byBody.has(name)) byBody.set(name, []);
+    byBody.get(name).push(record);
+  }
   if (!container.isConnected) return;
+  for (const record of probes) visited.add(record.bodyId);
+  if (entries.length) visited.add('moon');
+  if (venus.length) visited.add('venus');
   container.innerHTML = `<div class="ld-label">관측일지 · 방문 ${visited.size} / 19</div>
     <h2>착륙 수첩</h2>
     ${groups.map(([title, bodies]) => `<div class="ld-group"><strong>${title}</strong><div>
-      ${bodies.split(' ').map(name => { const card = Object.values(LANDING_CARDS).find(c => c.name === name); return `<span>${card && visited.has(card.id) ? '✓ ' : ''}${name}</span>`; }).join('')}
+      ${bodies.split(' ').map(name => { const card = Object.values(LANDING_CARDS).find(c => c.name === name); const mark = card && visited.has(card.id); return name === '달' && mark ? '<a href="#landing-records">✓ 달</a>' : `<span>${mark ? '✓ ' : ''}${name}</span>`; }).join('')}
     </div></div>`).join('')}
     <small>착륙·접안, 샛별호 지표 도달 또는 탐사정의 20 bar 도달을 기록해요.</small>
     ${venus.length?'<p>금성 · 샛별호 '+venus.length+'회 · 최근 '+siteById(venus[0].siteId).name+' '+venus[0].temperatureC+'°C · '+venus[0].lastSignalMin+'분 (교육용 모형)</p>':''}
+    ${[...byBody].map(([name,records])=>`<p>${name} · 탐사선 ${records.length}회 · 최근 ${records[0].method==='probe'?'1 bar에 도착':`초속 ${records[0].touchdownMs.toFixed(2)} m로 닿음`}</p>`).join('')}
     <section id="landing-records" tabindex="-1"><h3>달 · ${MOON.site} (${entries.length}회)</h3>
       <p>${MOON.history} · <a target="_blank" rel="noopener" href="${MOON.siteSource}">착륙지 자료 ↗</a></p>
       ${entries.length ? '<p>물리식 계산 · 풍경 사진은 교육용 모형</p>' : '착륙을 마치면 이곳에 기록이 남아요.'}

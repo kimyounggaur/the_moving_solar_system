@@ -1,3 +1,7 @@
+import { getSurfaceCard } from '../surface/cards';
+import { createFinal } from '../surface/core/landing/final';
+import { recommendedTools, rehearse } from '../surface/core/landing/plan';
+import { makeProbeLandingObservation } from '../surface/ui/landing-journal';
 import { makeRecord, makeSetup } from '../comet-escort/escort-core.js';
 import { makeCometEscortObservation } from './cometEscort';
 import { describe, expect, it } from 'vitest';
@@ -34,19 +38,19 @@ function attempt(recordIds:string[],answer:number,completed:boolean):MissionConc
 }
 
 describe('exploration dashboard counts',()=>{
-  it('derives the exact 424 point budget from unique observation groups, catalog tasks and 32 live missions',()=>{
+  it('derives the exact 456 point budget from unique observation groups, catalog tasks and 36 live missions',()=>{
     const progress=computeDashboard([],[]);
-    expect(progress.counts).toEqual({watch:{done:0,total:37},measure:{done:0,total:63},compare:{done:0,total:32},explain:{done:0,total:33}});
-    expect(progress.score).toBe(0);expect(progress.maxScore).toBe(424);
-    expect(DASHBOARD_TASKS).toHaveLength(165);
-    expect(new Set(DASHBOARD_TASKS.map(t=>t.id)).size).toBe(165);
-    expect(MISSIONS).toHaveLength(32);
+    expect(progress.counts).toEqual({watch:{done:0,total:37},measure:{done:0,total:63},compare:{done:0,total:36},explain:{done:0,total:37}});
+    expect(progress.score).toBe(0);expect(progress.maxScore).toBe(456);
+    expect(DASHBOARD_TASKS).toHaveLength(173);
+    expect(new Set(DASHBOARD_TASKS.map(t=>t.id)).size).toBe(173);
+    expect(MISSIONS).toHaveLength(36);
     expect(SURFACE_CARDS).toHaveLength(19);
     expect(SURFACE_CARDS.flatMap(c=>c.sites)).toHaveLength(20);
     for(const kind of DASHBOARD_KINDS)expect(Object.values(progress.bodies).reduce((sum,b)=>sum+b[kind].total,0)).toBe(progress.counts[kind].total);
     expect(progress.next).toHaveLength(3);
     expect(progress.next[0].bodyId).toBe('moon');
-    expect(progress.bodies['cross-body'].compare.total).toBe(5);
+    expect(progress.bodies['cross-body'].compare.total).toBe(9);
     expect(progress.bodies.comet.compare.total).toBe(1);
     expect(progress.bodies.comet.explain.total).toBe(1);
   });
@@ -93,7 +97,7 @@ describe('exploration dashboard counts',()=>{
     expect(computeDashboard([a,b],[]).score).toBe(0);
     expect(computeDashboard([a,b],[{...row,answer:0,completed:false}]).score).toBe(3);
     const p=computeDashboard([a,b],[row,row]);
-    expect(p.score).toBe(8);expect(p.maxScore).toBe(424);
+    expect(p.score).toBe(8);expect(p.maxScore).toBe(456);
     expect(p.bodies.comet.compare.done).toBe(1);expect(p.bodies.comet.explain.done).toBe(1);
     expect(computeDashboard([a,{...b,measurement:{...b.measurement,cometEscort:{...b.measurement.cometEscort!,finalOffsetMin:999}}}],[row]).score).toBe(0);
   });
@@ -111,9 +115,24 @@ describe('exploration dashboard counts',()=>{
     expect(computeDashboard([a],[],[guided]).score).toBe(2);
     expect(computeDashboard([{...a,photo:undefined},b],[],[guided]).score).toBe(2);
   });
-  it('keeps the sample lesson exactly 12/424 and independent of real rows or storage',()=>{
+  it('awards a new landing comparison only when both valid records and a correct conclusion exist',()=>{
+    const record=(id:string)=>{
+      const card=getSurfaceCard(id)!;
+      const plan=rehearse(card,recommendedTools(card));
+      const summary=createFinal(card,plan.final,{chute:plan.tools.includes('chute')}).summary;
+      return makeProbeLandingObservation(card,card.sites[0],plan,summary,{auto:true,watched:false});
+    };
+    const mercury=record('mercury'),enceladus=record('enceladus');
+    const conclusion:MissionConclusion={id:'landing-fuel',recordIds:[mercury.id,enceladus.id],answer:0,explanation:'수성에서 더 많은 연료가 필요해요.',completed:true,updatedAt:date};
+    const progress=computeDashboard([mercury,enceladus],[conclusion]);
+    expect(progress.score).toBe(8);
+    expect(progress.completed.has('compare:landing-fuel')).toBe(true);
+    expect(progress.completed.has('explain:landing-fuel')).toBe(true);
+    expect(computeDashboard([mercury],[conclusion]).score).toBe(0);
+  });
+  it('keeps the sample lesson exactly 12/456 and independent of real rows or storage',()=>{
     const preview=previewDashboard();
-    expect(preview.score).toBe(12);expect(preview.maxScore).toBe(424);
+    expect(preview.score).toBe(12);expect(preview.maxScore).toBe(456);
     expect(DASHBOARD_KINDS.map(k=>preview.counts[k].done)).toEqual([3,3,1,0]);
     const next=preview.next[0];
     const after=previewDashboard(new Set([...preview.completed,next.id,'unknown']));
@@ -123,6 +142,6 @@ describe('exploration dashboard counts',()=>{
     expect(DASHBOARD_DEMO_COMPLETED.size).toBe(7);
     expect(computeDashboard([],[]).score).toBe(0);
     const full=previewDashboard(new Set(DASHBOARD_TASKS.map(task=>task.id)));
-    expect(full.score).toBe(424);expect(full.next).toEqual([]);
+    expect(full.score).toBe(456);expect(full.next).toEqual([]);
   });
 });

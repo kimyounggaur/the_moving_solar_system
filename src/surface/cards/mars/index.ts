@@ -29,12 +29,18 @@ export const MARS_CARD: SurfaceBodyCard = {
       tasks: ['bump','hop','flight'], taskLabels: ['둔덕에서 접지 확인','도약 시간 재기','큰 날개로 이륙'],
     },
   ],
+  landing:{entryMs:19500/3.6,record:{mission:'퍼서비어런스',year:2021,sourceId:'mars-2020-edl',shares:[92.2,6.1,1.6],lines:[
+    '시속 약 19,500 km로 들어가 약 7분 만에 내려앉았어요.',
+    '약 240초 뒤, 고도 약 11 km에서 낙하산을 폈어요.',
+    '고도 약 2,100 m에서 낙하산을 떼고 엔진 8개를 켰어요.',
+    '땅 위 약 20 m에서 6.4 m 줄로 로버를 내려놓았어요.',
+  ]}},
   realMissions: [
     {year: 2021, text:'퍼서비어런스가 예제로에 착륙했어요.', sourceId:'mars-surface-instruments'},
     {year: 2021, text:'인저뉴어티가 화성에서 동력 비행에 성공했어요.', sourceId:'mars-facts'},
   ],
   notes: ['교실 지도는 자체 제작한 모형이에요. 실험장의 작은 돌과 시험 둔덕도 학습을 위해 더했어요.'],
-  sourceIds: ['jpl-gm','jpl-parameters','mars-surface-instruments','mars-surface-terrain','surface-jezero-hirise','mars-facts'],
+  sourceIds: ['jpl-gm','jpl-parameters','mars-surface-instruments','mars-surface-terrain','surface-jezero-hirise','mars-facts','mars-2020-edl'],
   ground: {base:'#ad694a', dark:'#693825', light:'#edb987'}, exposure:1,
   text: {
     briefTitle:'퍼서비어런스를 직접 운전해요',
