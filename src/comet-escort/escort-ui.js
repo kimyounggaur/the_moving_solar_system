@@ -1,14 +1,17 @@
 import {
   ROUNDS, SEGMENTS, RULER, CARD_SPOTS, IMPULSE, makeSetup, derive, actionChoices, bandAt,
-  rewindChoices, cardGate, cardPreview, makeRecord,
+  rewindChoices, cardGate, cardPreview, makeRecord, legOutlook, lastOpenLeg, ensemble, recordKind, evidenceProblem, weighingOrbit,
 } from './escort-core.js';
 import {
-  T, WHY, CARDS, num, arrivalText, signedText, diameterText, caseTitle, profileText,
+  T, WHY, CARDS, RULES, RECORD_LABELS, num, arrivalText, signedText, diameterText, caseTitle, profileText,
   statusText, segmentTitle, actionLabel, actionDetail, bandText, remainingText,
 } from './escort-texts.js';
 import { createEscortScene } from './escort-scene.js';
 import { createEscortFlat, renderOrbit } from './escort-flat.js';
 import { snapshot, dissolve } from '../landing/landing-transition.js';
+import { createTimeRuler, positionOf } from '../time-ruler/time-ruler.js';
+import { escortPushProgress } from './escort-scene-layout.js';
+import '../time-ruler/time-ruler.css';
 import './escort.css';
 
 const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a,v));
@@ -17,23 +20,24 @@ const button = (id, text, primary=false, disabled=false) =>
   `<button type="button" id="escort-${id}"${primary?' class="ce-primary"':''}${disabled?' disabled':''}>${escape(text)}</button>`;
 const row = (...items) => `<div class="ce-row">${items.join('')}</div>`;
 const text = (value, cls='') => `<p${cls ? ` class="${cls}"` : ''}>${escape(value)}</p>`;
-const coords = min => (min+RULER.extentMin)/(2*RULER.extentMin)*100;
-
-function rulerTemplate() {
-  return `<section class="ce-ruler" aria-label="${T.ruler}">
-    <div class="ce-ruler-head"><span>${T.rulerLeft}</span><strong>${T.ruler}</strong><span>${T.rulerRight}</span></div>
-    <div class="ce-track" aria-hidden="true"><div class="ce-axis"></div>
-      ${[-21,-14,-7,0,7,14,21].map(min=>`<span class="ce-tick" style="left:${coords(min)}%"><span>${Math.abs(min)}</span></span>`).join('')}
-      <div class="ce-earth"><span>${T.earthSlot}</span></div>
-      <div class="ce-band" id="escort-band"></div><div class="ce-band ce-preview" id="escort-preview" hidden></div>
-      <div class="ce-band-off" id="escort-band-off" hidden></div>
-    </div>
-    <p id="escort-band-note" role="status"></p>
-  </section>`;
+const coords = positionOf;
+const isPush = action => action==='front'||action==='back';
+const legNumber = i => T.stageLabels[i];
+const rewindLabel = id => T[id==='early'?'rewindEarly':id==='ships'?'rewindShips':'rewindBoth'];
+const tag = label => `<span class="ce-learning-tag">${escape(label)}</span>`;
+const capabilities = side=>`${num(side)}분`;
+function displayOutlook(outlook, final) {
+  if(!outlook)return '';
+  if(!outlook.weighed)return `<section class="ce-outlook"><h3>${T.outlook}</h3>${text(T.notKnownMass)}</section>`;
+  const line=(name,side)=>`<tr><th scope="row">${name}</th><td>${capabilities(side.needMin)}</td><td>${capabilities(side.allMin)}<small class="ce-possible" data-clear="${side.allCanClear}">${side.allCanClear?'돼요':'모자라요'}</small></td>${final?'':`<td>${capabilities(side.skipMin)}<small class="ce-possible" data-clear="${side.skipCanClear}">${side.skipCanClear?'돼요':'모자라요'}</small></td>`}</tr>`;
+  const terms=side=>side.legs.map(l=>`${legNumber(l.index)} ${num(l.amount)}`).join(' + ')||'없음';
+  return `<section class="ce-outlook"><h3>${T.outlook}</h3><table><thead><tr><th scope="col">방향</th><th scope="col">${T.need}</th><th scope="col">${final?T.thisLeg:T.allLegs}</th>${final?'':`<th scope="col">${T.skipLeg}</th>`}</tr></thead><tbody>${line('늦게 오게',outlook.late)}${line('일찍 오게',outlook.early)}</tbody></table><p class="ce-leg-terms">남은 구간에서 밀 수 있는 분 · 늦게 오게: ${terms(outlook.late)} · 일찍 오게: ${terms(outlook.early)}</p>${outlook.canClear?'':text(T.allInsufficient)}</section>`;
 }
+const caseName = state => state.setup.number!==null && state.setup.number!==undefined ? `${T.newComet} ${state.setup.number}번`:`혜성 ${state.case.label}`;
+function recordName(record) { const label=record.number==null?ROUNDS[record.round-1].cases[record.caseIndex]?.label:`${record.number}번`;return `판 ${record.round} · 혜성 ${label} · ${RECORD_LABELS[recordKind(record)]}`; }
 
 export async function runCometEscort(options={}) {
-  const { renderer, ship, first, mobile=false, qualityLevel=0, onRecord, signal } = options;
+  const { renderer, ship, first, mobile=false, qualityLevel=0, onRecord, signal, missionName='혜성 길동무 미션' } = options;
   const reduced = options.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const roundLimit = options.roundLimit===3 ? 3 : 4;
   if (signal?.aborted) return null;
@@ -41,17 +45,19 @@ export async function runCometEscort(options={}) {
   dialog.id='comet-escort';dialog.setAttribute('aria-label',T.title);
   dialog.innerHTML=`<div class="ce-shell">
     <header class="ce-head"><div><div class="ce-headline"><span class="ce-badge">${T.badge}</span><h1>${T.title}</h1></div>
-    <div class="ce-case" id="escort-case"></div><div id="escort-profile"></div></div>${button('exit',T.exit)}</header>
+    <div class="ce-profile-line"><span class="ce-case" id="escort-case"></span><span id="escort-profile"></span></div></div>${button('exit',T.exit)}</header>
     <main class="ce-main">
       <section class="ce-stage" aria-label="${T.orbit}"><div class="ce-render"></div>
         <aside class="ce-top-stage" aria-label="${T.orbit}"><canvas style="width:100%;height:72px;display:block" aria-label="${T.orbit}" role="img"></canvas></aside>
         <div class="ce-stage-note"><span id="escort-dust"></span><span id="escort-flat-note" hidden>${T.no3D}</span></div><div class="ce-flash"></div>
-      </section><section class="ce-panel"><div class="ce-panel-inner"></div></section>
+      </section><section class="ce-panel"><div class="ce-ruler-mount" hidden></div><div class="ce-panel-inner"></div><footer class="ce-footer" hidden></footer></section>
     </main>
   </div><div class="ce-overlay" role="dialog" aria-modal="true" hidden><div class="ce-overlay-inner"></div></div>`;
   const el = id=>dialog.querySelector('#escort-'+id);
   const shell=dialog.querySelector('.ce-shell'), renderHost=dialog.querySelector('.ce-render');
   const panel=dialog.querySelector('.ce-panel'), inner=dialog.querySelector('.ce-panel-inner');
+  const footer=dialog.querySelector('.ce-footer'), rulerMount=dialog.querySelector('.ce-ruler-mount');
+  let timeRuler=null;
   const overlay=dialog.querySelector('.ce-overlay'), overlayInner=dialog.querySelector('.ce-overlay-inner');
   const orbit=dialog.querySelector('.ce-top-stage canvas'), flash=dialog.querySelector('.ce-flash');
   const abort=new AbortController(), events={signal:abort.signal};
@@ -64,12 +70,12 @@ export async function runCometEscort(options={}) {
   const done=new Promise(resolve=>{doneResolve=resolve;});
   let setup=makeSetup(), actions=[], card=null, phase='brief', selected=null;
   let sceneTime=0, sceneAction='watch', run=null, afterBurst=null, pendingCard=false;
-  let viewDirty=true, saveStatus='', lastSave=0, lastFrame=null;
+  let viewDirty=true, saveStatus='', lastSave=0, lastFrame=null, resultScanStart=null;
 
-  const ordinal=new Map();
+  const ordinal=new Map(), sessionRecords=[], evidenceRounds=new Set();
   const state=()=>derive(setup,actions,card);
   const getView=()=>({time:sceneTime,action:sceneAction,phase,progress:run?run.progress:0,
-    running:phase==='run'||phase==='burst',ships:setup.ships});
+    running:phase==='run'||phase==='burst',ships:setup.ships,diameterM:ROUNDS[setup.round-1].diameterM,duration:run?.duration,reduced});
   function focus(id){queueMicrotask(()=>{if(!finished)el(id)?.focus({preventScroll:true});});}
   function gpuOff(){
     if(flat)return;
@@ -84,41 +90,49 @@ export async function runCometEscort(options={}) {
     try {
       const view=getView(), rendered=(gpu||flat)?.render(view);
       renderOrbit(orbit,view.time);
-      if(rendered)el('dust').textContent=`${T.dust} ${num(rendered.dust)}배 · ${T.ship} ${num(rendered.distance)}배 (${T.dustHint})`;
+      if(rendered){const distance=el('dust');distance.textContent=`${T.dust} ${num(rendered.dustKm??rendered.dust*view.diameterM/2000)} km · ${T.ship} ${num(rendered.distanceKm??rendered.distance*view.diameterM/2000)} km`;distance.title=`${T.dust} ${num(rendered.dust)}배 · ${T.ship} ${num(rendered.distance)}배 (${T.dustHint})`;}
       // One restrained flash, and no fragments or weapon representation.
       flash.style.opacity=!reduced && phase==='burst' && view.progress>.41 && view.progress<.53 ? String(Math.sin((view.progress-.41)/.12*Math.PI)*.45):'0';
     } catch {
       if(gpu){ gpuOff(); try{paint();}catch{} }
     }
   }
-  function bandDisplay(s, band=s.band, preview=null) {
-    const draw=(id,b,w)=>{
-      const node=el(id);if(!node)return;
-      const outside=b.high < -RULER.extentMin || b.low > RULER.extentMin;
-      node.hidden=outside;
-      if(outside)return;
-      const a=clamp(coords(b.low),0,100),z=clamp(coords(b.high),0,100);
-      node.style.left=a+'%';node.style.width=Math.max(.8,z-a)+'%';
-      node.dataset.clear=String(b.clear);node.dataset.unknown=String(w>=RULER.beforeMin-.01);
-    };
-    draw('band',band,s.bandMin);
-    if(preview)draw('preview',preview,s.bandMin);else if(el('preview'))el('preview').hidden=true;
-    const off=el('band-off'), outside=band.low<-RULER.extentMin||band.high>RULER.extentMin;
-    if(off){off.hidden=!outside;if(outside){
-      off.textContent=band.center<0?'◀':'▶';off.style.left=band.center<0?'0':'auto';off.style.right=band.center<0?'auto':'0';
-    }}
-    const note=el('band-note');if(note)note.textContent=(outside?`자 밖 · ${arrivalText(band.center)} · `:'')+bandText(band,s);
+  function bandDisplay(s, band=s.band, preview=null, scanMin=undefined) {
+    if(!timeRuler)return;
+    const shifted = s.bandMin===RULER.beforeMin ? band.center : band.center-s.case.offsetMin-s.blindMin;
+    const origin=Math.abs(shifted)>1e-9 ? bandAt(band.center-shifted,s.bandMin) : undefined;
+    const wide=s.bandMin===RULER.beforeMin;
+    timeRuler.draw({band,origin,preview,kind:wide?'wide':band.clear?'clear':'touching',shifted:!!origin,
+      points:wide?ensemble(band.center).points:[],whiteMin:phase==='result'?s.finalOffsetMin:undefined,scanMin,note:bandText(band,s)});
   }
-  function renderPanel(html, ruler=true){
-    inner.innerHTML=(ruler?rulerTemplate():'')+html;
-    panel.scrollTop=0;
-    dialog.dataset.phase=phase;
-    const s=state();el('case').textContent=caseTitle(s);el('profile').textContent=profileText(s);
+  function renderPanel(html, ruler=true, footerHtml=''){
+    inner.innerHTML=html;footer.innerHTML=footerHtml;footer.hidden=!footerHtml;
+    rulerMount.hidden=!ruler;
+    if(ruler){timeRuler=createTimeRuler({dots:true,prefix:'escort'});rulerMount.replaceChildren(timeRuler.element);}
+    else{timeRuler=null;rulerMount.replaceChildren();}
+    inner.scrollTop=0;dialog.dataset.phase=phase;
+    const s=state();updateProfile(s);
     if(ruler)bandDisplay(s);
     viewDirty=true;
   }
+  function updateProfile(s){el('case').textContent=caseTitle(s);el('profile').textContent=` · ${diameterText(s.diameterM)} · 레이저 ${s.setup.ships===2?'두 대':'한 대'}${s.setup.early?' · 일찍 도착':''}`;}
+  function lastActionText(){
+    const index=actions.length-1;if(index<0)return '';
+    const action=actions[index], before=derive(setup,actions.slice(0,index)), choice=actionChoices(setup,actions.slice(0,index)).find(c=>c.id===action);
+    if(action==='weigh')return text(`방금 무게 약 ${num(before.massKg/1e8,0)}억 kg · 핵 반지름 3배 거리에서 ${num(weighingOrbit(before.diameterM).periodHours,0)}시간에 한 바퀴`,'ce-just');
+    if(!isPush(action)||!choice)return '';
+    let message=`방금 이 구간에 ${signedText(choice.shiftMin)}.`;
+    if(!before.known){
+      const previous=ensemble(before.blindMin), moved=ensemble(before.blindMin+choice.shiftMin);
+      if(Math.abs(previous.probability-moved.probability)<1e-8&&Math.abs(moved.probability-.25)<1e-8){
+        const escaped=previous.points.filter((p,i)=>p.hit&&!moved.points[i].hit).length, entered=previous.points.filter((p,i)=>!p.hit&&moved.points[i].hit).length;
+        message+=` 혜성 28개 가운데 7개, 그대로예요. ${escaped}개를 비켜 냈고 ${entered}개를 맞게 만들었어요.`;
+      }else if(Math.abs(previous.probability-moved.probability)>1e-8)message+=` 띠의 겹친 길이가 달라졌어요. 맞을 가능성이 ${num(previous.probability*100,0)}%에서 ${num(moved.probability*100,0)}%로 ${moved.probability<previous.probability?'줄었어요':'늘었어요'}.`;
+    }
+    return text(message,'ce-just');
+  }
   function openOverlay(title, html, type, focusId='overlay-close'){
-    overlayFocus=document.activeElement;
+    if(overlay.hidden)overlayFocus=document.activeElement;
     shell.inert=true;overlay.hidden=false;overlay.dataset.type=type;
     overlay.setAttribute('aria-label',title);
     overlayInner.innerHTML=`<div class="ce-overlay-title"><h2>${escape(title)}</h2>${button('overlay-close',T.close)}</div>${html}`;
@@ -133,7 +147,17 @@ export async function runCometEscort(options={}) {
   }
   function showInfo(kind){
     const items=kind==='why'?WHY:CARDS;
-    openOverlay(kind==='why'?T.why:T.cards,`<dl>${items.map(([q,a])=>`<div><dt>${escape(q)}</dt><dd>${escape(a)}</dd></div>`).join('')}</dl>`,kind);
+    openOverlay(kind==='why'?T.why:T.cards,`<dl>${items.map(([q,a],i)=>`<div><dt>${escape(q)}</dt><dd>${escape(a)}</dd>${kind==='why'&&i===0?`<div id="escort-why-ruler"></div><label for="escort-time-slider">${T.slider}</label><input id="escort-time-slider" type="range" min="-21" max="21" step=".5" value="0">`:''}</div>`).join('')}</dl>${button('rules',T.rules)}`,kind);
+    el('rules').onclick=()=>showRules(kind);
+    if(kind==='why'){
+      const demo=createTimeRuler({glide:!reduced,prefix:'escort-why'});el('why-ruler').append(demo.element);
+      function update(){const n=Number(el('time-slider').value); demo.draw({whiteMin:n,note:`${n===0?'제때':signedText(n)} 오면 ${n>=-3.5&&n<3.5?'지구와 만나요.':'서로 비켜 가요.'}`});}
+      el('time-slider').oninput=update;update();
+    }
+  }
+  function showRules(back){
+    openOverlay(T.rules,`<ol class="ce-rules">${RULES.map(rule=>`<li>${escape(rule)}</li>`).join('')}</ol>${button('info-back','돌아가기')}`,'rules');
+    el('info-back').onclick=()=>showInfo(back);
   }
   const hookInfo=()=>{
     if(el('why'))el('why').onclick=()=>showInfo('why');
@@ -141,17 +165,28 @@ export async function runCometEscort(options={}) {
   };
   function showBrief(newSetup=setup) {
     setup=newSetup;actions=[];card=null;phase='brief';selected=null;sceneTime=0;sceneAction='watch';run=null;pendingCard=false;
+    const round=ROUNDS[setup.round-1];
     renderPanel(`
       <div><div class="ce-kicker">${T.briefing}</div><h2>${T.rounds}</h2>
-      <div class="ce-rounds">${ROUNDS.slice(0,roundLimit).map(r=>`<button id="escort-round-${r.round}" type="button" aria-pressed="${r.round===setup.round}"><strong>판 ${r.round} · ${diameterText(r.diameterM)}</strong><small>혜성 ${r.cases.length}개</small></button>`).join('')}</div></div>
+      <div class="ce-rounds">${ROUNDS.slice(0,roundLimit).map(r=>`<button id="escort-round-${r.round}" type="button" aria-pressed="${r.round===setup.round}"><strong>판 ${r.round} · ${diameterText(r.diameterM)}</strong><small>수업용 혜성 ${r.cases.length}개</small></button>`).join('')}</div></div>
+      <section><h3>${T.chooseComet}</h3><div class="ce-cases">${round.cases.map((c,i)=>`<button id="escort-case-${i}" type="button" aria-pressed="${setup.number==null&&setup.caseIndex===i}">혜성 ${escape(c.label)}</button>`).join('')}</div>
+      <div class="ce-number-row"><label for="escort-comet-number">${T.newComet} (1~9999)</label><input id="escort-comet-number" type="number" min="1" max="9999" step="1" required inputmode="numeric" value="${setup.number??1}"><button type="button" id="escort-select-number" aria-pressed="${setup.number!=null}">선택</button></div></section>
       <div>${T.intro.map(v=>text(v)).join('')}${text(T.roundIntro[setup.round-1])}</div>
-      ${row(button('cards',T.cards),button('why',T.why))}
-      ${button('start',T.start,true)}
-    `,false);
+    `,true,row(button('cards',T.cards),button('why',T.why),button('start',T.start,true)));
     for(const r of ROUNDS.slice(0,roundLimit)){
-      el('round-'+r.round).onclick=()=>{showBrief(makeSetup(r.round,ordinal.get(r.round)||0));focus('round-'+r.round);};
+      el('round-'+r.round).onclick=()=>{const old=ordinal.get(r.round);showBrief(old?makeSetup(old.round,old.caseIndex,false,1,old.number):makeSetup(r.round));focus('round-'+r.round);};
     }
-    el('start').onclick=()=>showChoose();
+    for(let i=0;i<round.cases.length;i++)el('case-'+i).onclick=()=>{
+      setup=makeSetup(round.round,i);updateProfile(state());
+      round.cases.forEach((_,j)=>el('case-'+j).setAttribute('aria-pressed',String(i===j)));
+      el('select-number').setAttribute('aria-pressed','false');
+    };
+    function selectNumber(){const input=el('comet-number'), value=input.valueAsNumber;if(!Number.isInteger(value)||value<1||value>9999){input.reportValidity();return false;}
+      setup=makeSetup(round.round,0,false,1,value);round.cases.forEach((_,j)=>el('case-'+j).setAttribute('aria-pressed','false'));el('select-number').setAttribute('aria-pressed','true');updateProfile(state());return true;}
+    el('select-number').onclick=selectNumber;
+    el('comet-number').oninput=()=>{el('select-number').setAttribute('aria-pressed','true'); round.cases.forEach((_,i)=>el('case-'+i).setAttribute('aria-pressed','false'));};
+    el('comet-number').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();selectNumber();}};
+    el('start').onclick=()=>{if(el('select-number').getAttribute('aria-pressed')==='true'&&!selectNumber())return;showChoose();};
     hookInfo();
   }
   function showChoose(){
@@ -159,14 +194,13 @@ export async function runCometEscort(options={}) {
     if(s.complete){showResult();return;}
     selected=null;phase='choose';sceneTime=SEGMENTS[s.segmentIndex].startTime;sceneAction='watch';
     if(s.canAutoPass){startSegment('watch');return;}
-    const segment=SEGMENTS[s.segmentIndex], choices=actionChoices(setup,actions,card);
+    const segment=SEGMENTS[s.segmentIndex], choices=actionChoices(setup,actions,card), outlook=legOutlook(setup,actions,card);
     renderPanel(`
-      <div><div class="ce-kicker">${T.remaining} ${num(segment.remainingYears)}년</div><h2>${escape(segmentTitle(segment))}</h2>
-      ${text(T.choice)}</div>
-      <div class="ce-actions">${choices.map(c=>`<button type="button" id="escort-action-${c.id}" data-action="${c.id}" aria-pressed="false"${c.enabled?'':' disabled'}><strong>${escape(actionLabel(c.id,s))}</strong><small>${escape(actionDetail(c,s))}</small></button>`).join('')}</div>
-      <p id="escort-choice-warning" class="ce-note" hidden></p>
-      ${row(button('why',T.why),button('undo',T.undo,false,actions.length===0||!!card),button('depart',T.depart,true,true))}
-    `);
+      <div>${lastActionText()}<div class="ce-kicker">${T.remaining} ${num(segment.remainingYears)}년</div><h2>${escape(segmentTitle(segment))}</h2></div>
+      ${displayOutlook(outlook,s.segmentIndex===3)}
+      <div class="ce-actions">${choices.map(c=>`<button type="button" id="escort-action-${c.id}" data-action="${c.id}" aria-pressed="false"${c.enabled?'':' disabled'}><strong>${escape(actionLabel(c.id,s))} ${tag(isPush(c.id)?T.research:T.tried)}</strong><small>${escape(actionDetail(c,s))}</small>${!sessionRecords.length&&((s.segmentIndex===0&&c.id==='weigh')||(s.segmentIndex===1&&c.id==='watch'))?`<small class="ce-first-tip">${T.firstTip}</small>`:''}</button>`).join('')}</div>
+      ${text(s.known?statusText(s.band):T.choice)}
+    `,true,`<p id="escort-choice-warning" class="ce-note" role="status" hidden></p>${row(button('why',T.why),button('undo',T.undo,false,actions.length===0||!!card),button('depart',T.depart,true,true))}`);
     const choose=c=>{
       selected=c.id;sceneAction=c.id;
       for(const a of choices)el('action-'+a.id).setAttribute('aria-pressed',String(a.id===selected));
@@ -174,8 +208,13 @@ export async function runCometEscort(options={}) {
       const expected=bandAt(s.band.center+c.shiftMin,s.bandMin);
       bandDisplay(s,s.band,expected);
       const warning=el('choice-warning');let message='';
-      if(!s.known && (c.id==='front'||c.id==='back'))message=T.blindWarning;
-      else if(s.segmentIndex===3&&!expected.clear)message=T.notEnoughWarning;
+      if(!s.known && isPush(c.id)){
+        const before=s.band.overlapMin/s.bandMin, after=expected.overlapMin/s.bandMin;
+        message=T.blindIntro+' '+(Math.abs(before-after)<1e-8?'띠가 통째로 밀릴 뿐, 맞을 가능성은 그대로예요.':`띠의 겹친 길이가 달라져 맞을 가능성이 ${num(after*100,0)}%로 ${after<before?'줄어요':'늘어요'}. 다 벗어나려면 ${num(RULER.unmeasuredNeedMin)}분을 밀어야 해요.`);
+      }else if(outlook?.choices.find(v=>v.id===c.id)?.fatal){
+        const after=outlook.choices.find(v=>v.id===c.id).after;
+        message=!outlook.weighed?T.notKnownMass:s.segmentIndex===3?T.notEnoughWarning:`이 일을 고르면 남은 구간을 다 써도 모자라요. 늦게 오게: ${num(after.lateNeedMin)}분 필요, ${num(after.lateMin)}분까지 · 일찍 오게: ${num(after.earlyNeedMin)}분 필요, ${num(after.earlyMin)}분까지.`;
+      }else if(s.known&&s.segmentIndex===3&&!expected.clear)message=s.weighed?T.notEnoughWarning:T.notKnownMass;
       warning.hidden=!message;warning.textContent=message;viewDirty=true;
     };
     for(const choice of choices)if(choice.enabled)el('action-'+choice.id).onclick=()=>choose(choice);
@@ -199,8 +238,8 @@ export async function runCometEscort(options={}) {
       <div><div class="ce-kicker">${T.remaining} ${num(segment.remainingYears)}년</div><h2>${escape(segmentTitle(segment))}</h2>
       <p id="escort-run-caption" aria-live="off">${escape(actionLabel(action,s))} 중</p></div>
       <progress class="ce-progress" id="escort-progress" max="1" value="0"></progress>
-      ${s.canAutoPass?text(T.autoClear):''}${button('skip',T.skip,true)}
-    `);
+      ${s.canAutoPass?text(T.autoClear):''}
+    `,true,button('skip',T.skip,true));
     if(pendingCard)bandDisplay(displayedBefore);
     el('skip').onclick=finishRun;focus('skip');
   }
@@ -226,15 +265,19 @@ export async function runCometEscort(options={}) {
   }
   function showPeri(){
     const s=state();phase='peri';run=null;sceneAction='watch';sceneTime=90;
-    const rewinds=!s.remaining.canClear&&!s.band.clear ? rewindChoices(setup):[];
+    const rewinds=!s.band.clear&&(!s.weighed||!s.remaining.canClear) ? rewindChoices(setup):[];
     const gate=setup.round===4?cardGate(setup,actions):null;
+    let observed='';
+    if(s.blindMin){const prior=ensemble(s.blindMin);if(s.startClear&&!s.band.clear)observed='밀지 않았다면 비켜 갈 혜성이었어요. 모르고 민 탓에 지구 칸으로 들어왔어요.';
+      else if(!s.startClear&&s.band.clear)observed=prior.probability<.25-1e-9?'띠가 칸 밖으로 나갈 만큼 세게 밀었어요.': '이번에는 운이 좋았어요. 재기 전에는 어느 혜성이 오는지 알 수 없었어요.';
+      else if(prior.probability<.25-1e-9)observed=`밀었을 때 지구 칸과 겹치는 길이가 줄어 모형 속 가능성이 ${num(prior.probability*100,0)}%였어요.`;
+    }
     renderPanel(`
-      <div><h2>${T.periTitle}</h2>${text(s.setup.early?T.periKnown:T.periNarrow)}
-      <div class="ce-status" data-clear="${s.band.clear}">${escape(statusText(s.band))}</div>${text(remainingText(s))}</div>
-      ${rewinds.length?`<section><h3>${T.rewindTitle}</h3><div class="ce-rewinds">${rewinds.map(r=>`<button type="button" id="escort-rewind-${r.id}"${r.enabled?'':' disabled'}>${escape(T[r.id==='early'?'rewindEarly':r.id==='ships'?'rewindShips':'rewindBoth'])}<small>${num(r.lateMin)}분 늦게 / ${num(r.earlyMin)}분 일찍 · ${r.canClear?T.canClear:T.notEnough}</small></button>`).join('')}</div></section>`:''}
-      ${gate?`<div>${button('last-card',T.lastCard,false,!gate.allowed)}${gate.allowed?'':text(gate.reason)}</div>`:''}
-      ${row(button('undo',T.undo),button('why',T.why),button('continue',T.continue,true))}
-    `);
+      <div>${lastActionText()}<h2>${T.periTitle}</h2>${text(s.setup.early?T.periKnown:T.periNarrow)}
+      <div class="ce-status" data-clear="${s.band.clear}">${escape(statusText(s.band))}</div>${observed?text(observed):''}${text(remainingText(s))}</div>
+      ${rewinds.length?`<section><h3>${T.rewindTitle}</h3><div class="ce-rewinds">${rewinds.map(r=>`<button type="button" id="escort-rewind-${r.id}"${r.enabled?'':' disabled'}>${escape(T[r.id==='early'?'rewindEarly':r.id==='ships'?'rewindShips':'rewindBoth'])}<small>${s.weighed?`${num(r.lateMin)}분 늦게 / ${num(r.earlyMin)}분 일찍 · ${r.canClear?T.canClear:T.notEnough}`:T.notKnownMass}</small></button>`).join('')}</div></section>`:''}
+      ${gate?`<div>${button('last-card',T.lastCard,false,!gate.allowed)} ${tag(T.untried)}${gate.allowed?'':text(gate.reason)}</div>`:''}
+    `,true,row(button('undo',T.undo),button('why',T.why),button('continue',T.continue,true)));
     // The run just ended with the earlier band. Only after entering this
     // screen animate the uncertainty narrowing.
     if(!reduced&&!s.setup.early&&el('band')?.animate) {
@@ -256,7 +299,7 @@ export async function runCometEscort(options={}) {
     fit();
     openOverlay(T.lastTitle,`
       <div class="ce-headline"><span class="ce-badge">${T.badge}</span><span class="ce-badge">${T.hypothetical}</span><span class="ce-badge">${T.world}</span></div>
-      ${text(T.lastIntro)}
+      ${tag(T.untried)}${text(T.lastIntro)}${text(T.lastCardNote)}
       <fieldset><legend>${T.accord}</legend><div class="ce-row">${button('accord-early',T.accordEarly)}${button('accord-late',T.accordLate)}</div></fieldset>
       <fieldset><legend>${T.timing}</legend><div class="ce-row">${CARD_SPOTS.map(spot=>button('spot-'+spot.id,spot.label+' · '+num(spot.minPerCms,1)+'분/cm/s')).join('')}</div></fieldset>
       <fieldset><legend>${T.side}</legend><div class="ce-row">${button('side-back',T.sideBack)}${button('side-front',T.sideFront)}</div></fieldset>
@@ -301,41 +344,68 @@ export async function runCometEscort(options={}) {
     const before=derive(setup,actions);
     run={kind:'burst',before,shift:state().cardMin,elapsed:0,progress:0,duration:reduced ? .35 : 3};
     renderPanel(`<div><div class="ce-kicker">${T.hypothetical}</div><h2>${T.lastTitle}</h2><p id="escort-run-caption">${T.burstFrames[0]}</p></div>
-      <progress class="ce-progress" id="escort-progress" max="1" value="0"></progress>${button('skip',T.skip,true)}`);
+      <progress class="ce-progress" id="escort-progress" max="1" value="0"></progress>`,true,button('skip',T.skip,true));
     if(!reduced)bandDisplay(before);
     el('skip').onclick=finishRun;focus('skip');
   }
+  function showSummary(){
+    const rows=sessionRecords.map(r=>`<li><strong>${escape(recordName(r))}</strong><small>${escape(T[r.outcome])}</small></li>`).join('');
+    const matched=[];for(const r of sessionRecords)if(sessionRecords.some(other=>other!==r&&!evidenceProblem(r,other))&&!matched.includes(r.round))matched.push(r.round);
+    const missing=[...new Set(sessionRecords.map(r=>r.round))].filter(r=>!matched.includes(r)).map(r=>{const kinds=sessionRecords.filter(v=>v.round===r).map(recordKind);return `판 ${r}: ${!kinds.includes('blind')?'모르는 채 밀기':!kinds.includes('informed')?'재고 나서 밀기':''} 기록이 더 필요해요.`;});
+    openOverlay(T.summary,`<ul class="ce-session-list">${rows}</ul>${matched.length?text(`${missionName}의 근거가 모였어요. (판 ${matched.join(', ')})`,'ce-evidence'):''}${missing.map(m=>text(m)).join('')||(!matched.length?text(T.summaryMissing):'')}`,'summary');
+  }
+  function replayLeg(index, peri=false){actions=actions.slice(0,index);card=null;pendingCard=false;run=null;if(peri)showPeri();else showChoose();}
+  function nextSetup(){const round=ROUNDS[setup.round-1];return setup.number!=null?makeSetup(setup.round,0,false,1,setup.number===9999?1:setup.number+1):setup.caseIndex===round.cases.length-1?makeSetup(setup.round,0,false,1,1):makeSetup(setup.round,setup.caseIndex+1);}
   function showResult(){
-    const s=state();phase='result';sceneAction='watch';sceneTime=180;run=null;
-    ordinal.set(setup.round,setup.caseIndex);
-    const record=makeRecord(setup,actions,card);
+    const s=state();phase='result';sceneAction='watch';sceneTime=180;run=null;resultScanStart=reduced?null:performance.now();
+    ordinal.set(setup.round,setup);
+    const record=makeRecord(setup,actions,card);sessionRecords.push(record);
+    const evidenceNew=!evidenceRounds.has(s.round)&&sessionRecords.some(other=>other!==record&&!evidenceProblem(record,other));
+    if(evidenceNew)evidenceRounds.add(s.round);
     const items=[[T.fictional,diameterText(s.diameterM)],[T.mass,`${num(s.massKg/1e8,0)}억 kg · ${s.weighed?T.weighed:T.notWeighed}`],
       [T.band,`${num(s.bandMin,0)}분`],[T.blindPush,signedText(s.blindMin)],[T.informedPush,signedText(s.informedMin)],
       ...(card?[[T.cardPush,signedText(s.cardMin)]]:[]),[T.arrival,arrivalText(s.finalOffsetMin)]];
+    const openLeg=lastOpenLeg(setup,actions,card), legRows=[], candidates=[];let blindLeg=null;
+    for(let i=0;i<actions.length;i++){
+      if(i===2)legRows.push(button('rewind-peri','근일점'));
+      if(card&&i>=2)continue;
+      const before=derive(setup,actions.slice(0,i));
+      if(before.canAutoPass)continue;
+      const action=actions[i], choice=actionChoices(setup,actions.slice(0,i)).find(c=>c.id===action), blind=!before.known&&isPush(action);
+      if(blind&&blindLeg===null)blindLeg=i;
+      const label=`${legNumber(i)} ${actionLabel(action,before)}${isPush(action)?` · ${signedText(choice.shiftMin)}`:''}`;
+      legRows.push(`<button type="button" id="escort-rewind-leg-${i}">${escape(label)}${blind?tag(T.blindLeg):''}${i===openLeg?tag(T.openLeg):''}</button>`);candidates.push(i);
+    }
+    const rewinds=rewindChoices(setup).filter(r=>r.enabled);
+    const next=nextSetup(), nextName=caseName(derive(next));
+    const recommended=s.outcome==='insufficient'?(openLeg!=null?{id:'recommended-leg',label:`${legNumber(openLeg)}구간으로 되감기`,action:()=>replayLeg(openLeg)}:blindLeg!=null?{id:'recommended-leg',label:`${legNumber(blindLeg)}구간으로 되감기`,action:()=>replayLeg(blindLeg)}:rewinds.some(r=>r.canClear)?{id:'recommended-setup',label:rewindLabel(rewinds.find(r=>r.canClear).id),action:()=>applyRewind(rewinds.find(r=>r.canClear))}:setup.round===4?{id:'back-peri',label:T.backPeri,action:()=>replayLeg(2,true)}:null):null;
     saveStatus=onRecord?T.saving:T.temporary;
     renderPanel(`
-      <div><div class="ce-kicker">${T.resultDay}</div><h2 class="ce-status" data-clear="${s.band.clear}">${escape(T[s.outcome])}</h2>
+      <div>${lastActionText()}<div class="ce-kicker">${T.resultDay}</div><h2 class="ce-status" data-clear="${s.band.clear}">${escape(T[s.outcome])}</h2>
         ${text(`혜성은 지구보다 ${arrivalText(s.finalOffsetMin)} 지나가요.`)}</div>
       <dl class="ce-result-table">${items.map(([a,b])=>`<div><dt>${escape(a)}</dt><dd>${escape(b)}</dd></div>`).join('')}</dl>
       ${s.startClear&&s.blindMin?text(T.initialClearWarning):''}${text(T.lessonResult)}${text(T.comparison)}<p id="escort-record-status" role="status">${escape(saveStatus)}</p>
-      ${s.outcome==='insufficient'&&setup.round===4?button('back-peri',T.backPeri):''}
-      ${row(button('rerun',T.rerun),button('next',T.next,true))}
-      ${row(button('other-round',T.other),button('cards',T.cards))}
-    `);
-
+      ${evidenceNew?text(`${missionName}의 근거가 모였어요.`,'ce-evidence'):''}
+      <details class="ce-result-legs" ${s.outcome==='insufficient'?'open':''}><summary>${T.rewindLegs}</summary><div class="ce-rewinds">${legRows.join('')}</div></details>
+      ${s.outcome==='insufficient'&&openLeg==null?text(T.noOpenLeg):''}
+      ${s.outcome==='insufficient'&&rewinds.length?`<section><h3>${T.rewindTitle}</h3><div class="ce-rewinds">${rewinds.map(r=>`<button type="button" id="escort-result-rewind-${r.id}">${escape(rewindLabel(r.id))}<small>${s.weighed?`${num(r.lateMin)}분 늦게 / ${num(r.earlyMin)}분 일찍 · ${r.canClear?T.canClear:T.notEnough}`:T.notKnownMass}</small></button>`).join('')}</div></section>`:''}
+      ${row(button('other-round',T.other),button('cards',T.cards),button('summary',T.summary))}
+      ${recommended?button('next',`${T.next} · ${nextName}`):''}
+    `,true,row(button('rerun',T.rerun),recommended?button(recommended.id,recommended.label,true):button('next',`${T.next} · ${nextName}`,true)));
     const save=++lastSave;
     if(onRecord)Promise.resolve().then(()=>onRecord(record)).then(value=>{
       const persistent=typeof value==='object'?value?.persistent:!!value;
       if(!finished&&phase==='result'&&save===lastSave)el('record-status').textContent=persistent?T.saved:T.temporary;
     },()=>{if(!finished&&phase==='result'&&save===lastSave)el('record-status').textContent=T.temporary;});
-    el('rerun').onclick=()=>{setup=makeSetup(setup.round,setup.caseIndex);actions=[];card=null;pendingCard=false;showChoose();};
-    el('next').onclick=()=>{
-      const i=(setup.caseIndex+1)%s.roundData.cases.length;
-      ordinal.set(setup.round,i);setup=makeSetup(setup.round,i);actions=[];card=null;pendingCard=false;showChoose();
-    };
-    el('other-round').onclick=()=>showBrief(makeSetup(setup.round,setup.caseIndex));
-    if(el('back-peri'))el('back-peri').onclick=()=>{actions=actions.slice(0,2);card=null;pendingCard=false;showPeri();};
-    hookInfo();focus('rerun');
+    el('rerun').onclick=()=>{setup=makeSetup(setup.round,setup.caseIndex,false,1,setup.number);actions=[];card=null;pendingCard=false;showChoose();};
+    el('next').onclick=()=>{ordinal.set(setup.round,next);setup=next;actions=[];card=null;pendingCard=false;showChoose();};
+    el('other-round').onclick=()=>showBrief(makeSetup(setup.round,setup.caseIndex,false,1,setup.number));
+    el('summary').onclick=showSummary;
+    for(const i of candidates)el('rewind-leg-'+i).onclick=()=>replayLeg(i);
+    if(el('rewind-peri'))el('rewind-peri').onclick=()=>replayLeg(2,true);
+    for(const r of rewinds)if(el('result-rewind-'+r.id))el('result-rewind-'+r.id).onclick=()=>applyRewind(r);
+    if(recommended)el(recommended.id).onclick=recommended.action;
+    hookInfo();focus(recommended?.id||'next');
   }
   function tick(now){
     if(finished)return;
@@ -347,10 +417,11 @@ export async function runCometEscort(options={}) {
         const {segment,before,shift,action,progress}=run;
         sceneTime=segment.startTime+(segment.endTime-segment.startTime)*progress;
         const rem=segment.remainingYears+(segment.endRemainingYears-segment.remainingYears)*progress;
-        el('run-caption').textContent=`${actionLabel(action,before)} 중 · ${Math.round(segment.days*progress)}${T.stageDays} · ${T.remaining} ${num(rem)}년${segment.id===2?' · '+T.dustRetreat:segment.id===3?' · '+T.dustApproach:''}`;
+        const pushing=isPush(action), pushProgress=pushing?escortPushProgress(getView()):progress;
+        el('run-caption').textContent=`${actionLabel(action,before)} 중 · ${Math.round(segment.days*progress)}${T.stageDays} · ${T.remaining} ${num(rem)}년${pushing?' · '+T.laserDistance:segment.id===2?' · '+T.dustRetreat:segment.id===3?' · '+T.dustApproach:''}`;
         // Do not reveal the known band until the perihelion screen. During
         // the segment only the selected shift moves the old band.
-        if(shift&&!reduced)bandDisplay(before,bandAt(before.band.center+shift*progress,before.bandMin));
+        if(shift&&!reduced)bandDisplay(before,bandAt(before.band.center+shift*pushProgress,before.bandMin));
       }else {
         el('run-caption').textContent=T.burstFrames[run.progress<.42?0:run.progress<.64?1:2];
         if(!reduced)bandDisplay(run.before,bandAt(run.before.band.center+run.shift*clamp((run.progress-.45)/.4),run.before.bandMin));
@@ -358,6 +429,7 @@ export async function runCometEscort(options={}) {
       el('progress').value=run.progress;viewDirty=true;
       if(run.progress>=1)finishRun();
     }
+    if(phase==='result'&&resultScanStart!=null){const progress=clamp((now-resultScanStart)/850);bandDisplay(state(),undefined,null,progress>=1?undefined:-RULER.extentMin+2*RULER.extentMin*progress);if(progress>=1)resultScanStart=null;}
     if(viewDirty){paint();viewDirty=false;}
     frameId=requestAnimationFrame(tick);
   }

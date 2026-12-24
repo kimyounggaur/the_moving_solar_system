@@ -2897,12 +2897,13 @@ async function openCometEscort({ classroom = false, roundLimit = 4 } = {}) {
       Promise.resolve().then(() => shipView.requestExterior()).catch(() => null),
     ])]);
     if (!assets || controller.signal.aborted || document.hidden || contextLost) return;
-    const [{ runCometEscort }, { saveCometEscort }, ship] = assets;
+    const [{ runCometEscort }, { saveCometEscort, escortMissionName }, ship] = assets;
     pending = false;
     cover.close();
     final = await runCometEscort({
       renderer, ship, first, reduced, qualityLevel: shotLevel(), mobile: isHandheld(),
       roundLimit, signal: controller.signal,
+      missionName: escortMissionName(),
       onRecord: async summary => (await saveCometEscort(summary)).persistent,
     });
   } catch (cause) {

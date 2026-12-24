@@ -1,3 +1,4 @@
+import { amount, signedText as sharedSignedText, bandText as sharedBandText, chanceWhy } from '../time-ruler/time-ruler.js';
 // All display language for the separate Comet Escort scenario. Numeric labels
 // receive values from the rules instead of carrying a parallel physical model.
 export const T = Object.freeze({
@@ -11,7 +12,7 @@ export const T = Object.freeze({
   ],
   roundIntro: ['가벼운 혜성부터 함께 가요.', '더 큰 혜성에는 다른 준비가 필요할 수 있어요.',
     '일찍 도착하고 더 많은 우주선을 보내는 방법을 함께 견줘 봐요.', '다른 방법이 충분하지 않을 때의 가설을 살펴봐요.'],
-  ruler: '도착 시각 자', rulerLeft: '◀ 일찍', rulerRight: '늦게 ▶', earthSlot: '지구 7분',
+  ruler: '도착 시각 자', rulerLeft: '← 일찍', rulerRight: '늦게 →', earthSlot: '지구 칸 7분',
   choice: '이 구간에서 할 일을 하나 고르세요.', depart: '출발 ▶', skip: '건너뛰기', continue: '계속 ▶',
   weigh: '무게 재기', front: '앞에서 데우기', back: '뒤에서 데우기', watch: '지켜보기',
   watchSecond: '함께 가며 지켜보기', stopPushing: '그만 밀기', blind: '모르는 채 ',
@@ -42,14 +43,25 @@ export const T = Object.freeze({
   burstFrames: ['우주선은 안전한 곳으로 물러나요.', '짧은 빛으로 가설을 살펴봐요.', '혜성은 부서지지 않고 그대로 지나가요.'],
   stageLabels: ['①', '②', '③', '④'], stageDays: '일째', remaining: '문제의 날까지',
   cardLocked: '다른 방법이 있을 때는 쓰지 않아요.',
+  rules: '규칙과 숫자', summary: '모아 보기', chooseComet: '혜성을 고르세요', newComet: '새 혜성', firstTip: '처음이면 이것부터',
+  tried: '해 봤어요', research: '연구 중이에요', untried: '해 본 적 없어요',
+  outlook: '남은 구간으로 될까', need: '필요한 양', allLegs: '구간을 다 쓰면', thisLeg: '이 구간을 밀면', skipLeg: '이 구간을 쉬면',
+  notKnownMass: '무게를 재지 않아 얼마나 밀릴지, 남은 구간으로 되는지 미리 알 수 없어요.',
+  allInsufficient: '남은 구간을 다 써도 모자라요. 끝까지 가면 되감기 손잡이로 준비를 바꿔 볼 수 있어요.',
+  noOpenLeg: '재고 난 뒤에는 이 준비로 풀 길이 없었어요.', openLeg: '바꿀 수 있던 마지막 곳', blindLeg: '모르는 채 민 곳',
+  rewindLegs: '구간으로 되감기', laserDistance: '튀어나온 먼지가 거울에 붙지 않게 10 km 떨어져서 쏴요.',
+  blindIntro: '어느 쪽으로 올지 모르고 밀어요. 비켜 갈 혜성을 맞게 만들 수도 있어요.',
+  slider: '혜성이 오는 시각을 옮겨 보세요', lastCardNote: '마지막 수단이에요. 여러 나라가 함께 정해야 해요. 실제로 사용한 방법이 아니며 국제 약속과 안전성 검증이 필요해요.',
+  summaryMissing: '같은 판에서 재고 나서 밀기와 모르는 채 밀기를 각각 기록하세요.',
+
 });
 
 export const WHY = Object.freeze([
   ['시각 자는 왜 7분일까?', '이 모형의 지구 칸은 지구가 궤도 위 자기 크기만큼 지나가는 데 걸리는 시간을 어림한 7분이에요. 실제 위험을 판정하는 기준은 아니에요.'],
-  ['모르는 채 밀면 왜 소용이 없을까?', '넓은 띠는 어느 쪽으로 올지 모르는 상태예요. 띠가 지구 칸을 다 덮고 있는 동안에는 겹치는 비율이 그대로예요. 먼저 재면 훨씬 작은 변화로도 비켜 가는 때를 찾을 수 있어요.'],
+  ['모르는 채 밀면 왜 소용이 없을까?', '넓은 띠는 어느 쪽으로 올지 모르는 상태예요. 10.5분까지는 띠가 지구 칸을 다 덮은 채 통째로 옮겨 가므로 겹치는 비율이 그대로예요. 그보다 더 옮기면 줄어들 수 있어요. 먼저 재면 훨씬 작은 변화로도 비켜 가는 때를 찾을 수 있어요.'],
   ['먼지 길은 왜 생길까?', '태양 가까이 가면 혜성의 얼음에서 기체와 먼지가 나와요. 가는 길을 지켜보며 먼지 구역을 피하는 자동 조종을 보여 주는 모형이에요.'],
   ['앞에서 데우면 왜 일찍 올까?', '게임은 혜성이 스스로 내뿜는 기체와 오랜 궤도 시간의 관계를 단순한 규칙으로 비교해요. 실제 혜성의 반응은 자전·표면·활동도에 따라 달라요.'],
-  ['레이저는 진짜 있을까?', '빛으로 표면을 데워 궤도를 바꾸는 아이디어는 연구된 가설이에요. 실제 장비가 혜성을 밀어 본 관측은 아니에요. 28분 띠에서 고르게 놓으면 넷 중 하나쯤이 지구 칸에 들어요. 실제 위험을 뜻하지 않아요. 혜성 15개 중 10개는 비교 학습용으로 일부러 지구 칸에 오도록 놓았어요.'],
+  ['레이저는 진짜 있을까?', '빛으로 표면을 데워 궤도를 바꾸는 아이디어는 연구된 가설이에요. 실제 장비가 혜성을 밀어 본 관측은 아니에요. 28분 띠에서 고르게 놓으면 넷 중 하나쯤이 지구 칸에 들어요. 진짜 혜성이 지구에 맞을 가능성은 이보다 훨씬 낮아요. 혜성 17개 중 10개는 비교 학습용으로 일부러 지구 칸에 오도록 놓았어요.'],
 ]);
 export const CARDS = Object.freeze([
   ['갑자기 나타난 혜성', '아주 늦게 발견한 천체에는 관측할 시간도, 궤도를 바꿀 시간도 적어요. 더 일찍 찾고 여러 관측을 모으는 것이 중요해요.'],
@@ -57,9 +69,9 @@ export const CARDS = Object.freeze([
   ['돋보기는 왜 안 통할까?', '태양빛을 모으는 아이디어에는 태양과의 거리와 목표 방향, 장기간 관측 같은 여러 제약이 있어요. 이 판에서는 실제 도구가 아니라 카드로만 만나 봐요.'],
 ]);
 
-export const num = (n, places = 1) => Number(n).toLocaleString('ko-KR', { minimumFractionDigits:places, maximumFractionDigits:places });
+export const num = amount;
 export const arrivalText = (n, places = 1) => Math.abs(n) < .5 * 10 ** -places ? '한가운데' : `${num(Math.abs(n), places)}분 ${n < 0 ? '일찍' : '늦게'}`;
-export const signedText = (n, places = 1) => Math.abs(n) < .5 * 10 ** -places ? '0분' : arrivalText(n, places);
+export const signedText = sharedSignedText;
 export const diameterText = n => n >= 1000 ? `${num(n / 1000, 0)} km` : `${num(n, 0)} m`;
 export const caseTitle = state => `판 ${state.round} · 혜성 ${state.case.label}`;
 export const profileText = state => `${T.fictional} · 지름 ${diameterText(state.diameterM)} · 레이저 우주선 ${state.setup.ships === 2 ? '두 대' : '한 대'}${state.setup.early ? ' · 한 바퀴 일찍 도착' : ''}`;
@@ -82,12 +94,29 @@ export function actionDetail(choice, state) {
   return signedText(choice.shiftMin);
 }
 export function bandText(band, state) {
-  if (state.bandMin >= 28) return state.blindMin ? '띠 28분쯤 · 맞을 가능성은 넷 중 하나쯤' : `띠 28분 · 맞을 가능성 ${num(band.probability * 100, 0)}%`;
-  return `띠 2분 · ${arrivalText(band.low)} ~ ${arrivalText(band.high)} · ${statusText(band)}`;
+  if (state.bandMin >= 28) {
+    const probability = band.overlapMin / state.bandMin;
+    return (Math.abs(band.overlapMin-7)<1e-8 ? '혜성 28개 가운데 7개' : chanceWhy(band.overlapMin,state.bandMin)) + ` · 맞을 가능성 ${num(probability*100,0)}%`;
+  }
+  return `띠 2분 (${sharedBandText(band.low,band.high)}) · ${statusText(band)}`;
 }
+export const RECORD_LABELS = Object.freeze({survey:'재기만',informed:'재고 나서 밀기',blind:'모르는 채 밀기',card:'마지막 수단'});
+export const RULES = Object.freeze([
+  '이 임무의 혜성은 모두 지어낸 작은 혜성이에요.',
+  '띠 28분과 2분은 지어낸 값이에요. 띠를 28분으로 두면 맞을 가능성이 넷 중 하나예요. 진짜 혜성이 지구에 맞을 가능성은 이보다 훨씬 낮아요. 고민할 거리를 만들려고 그렇게 두었어요.',
+  '수업용 혜성 17개 중 10개는 비교를 위해 골랐어요. 번호 붙은 새 혜성은 56칸에서 고르게 나와요.',
+  '레이저와 10 km 거리는 학습 가설의 값이에요. 실제 혜성을 대상으로 검증한 기술은 아니에요.',
+  '먼지 구역은 핵 반지름의 3~12배로 나타내요.',
+  '무게를 재기 전에는 실제 무게를 알 수 없으므로 모형에서는 예상값의 절반에서 두 배로 살펴봐요.',
+  '마지막 수단은 이 모형에서 정한 한도를 지켜요. 실제 안전을 보장하는 값은 아니에요.',
+  '마지막 수단의 효과는 비교 학습을 위한 모형의 가정이에요.',
+  '여러 나라가 함께 정하는 데 걸리는 시간도 지어낸 값이에요.',
+  '딱지: 해 봤어요는 실제 탐사로 해 본 일, 연구 중이에요는 연구 중인 생각, 해 본 적 없어요는 혜성을 대상으로 사용하지 않은 가설이에요.',
+]);
 export function remainingText(state) {
   const r = state.remaining;
   if (state.band.clear) return T.autoClear;
-  return r.canClear ? `남은 구간으로 벗어날 수 있어요. 늦추는 쪽으로 ${num(r.lateMin)}분까지, 당기는 쪽으로 ${num(r.earlyMin)}분까지 밀 수 있어요.`
-    : `이 준비로는 모자라요. 늦추려면 ${num(r.lateNeedMin)}분이 필요한데 ${num(r.lateMin)}분, 당기려면 ${num(r.earlyNeedMin)}분이 필요한데 ${num(r.earlyMin)}분까지 바꿀 수 있어요.`;
+  if(!state.weighed)return T.notKnownMass;
+  return r.canClear ? `남은 구간으로 벗어날 수 있어요. 늦게 오게 ${num(r.lateMin)}분까지, 일찍 오게 ${num(r.earlyMin)}분까지 밀 수 있어요.`
+    : `이 준비로는 모자라요. 늦게 오게 하려면 ${num(r.lateNeedMin)}분이 필요한데 ${num(r.lateMin)}분, 일찍 오게 하려면 ${num(r.earlyNeedMin)}분이 필요한데 ${num(r.earlyMin)}분까지 바꿀 수 있어요.`;
 }

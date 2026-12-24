@@ -98,11 +98,12 @@ import('./app.js').catch(error => {
     intro.inert = true;
     intro.style.display = 'none';
     try {
-      const [{ runCometEscort }, { saveCometEscort }] = await Promise.all([
+      const [{ runCometEscort }, { saveCometEscort, escortMissionName }] = await Promise.all([
         import('./comet-escort/escort-ui.js'), import('./exploration/cometEscort.ts'),
       ]);
       await runCometEscort({
         roundLimit, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        missionName: escortMissionName(),
         onRecord: async record => (await saveCometEscort(record)).persistent,
       });
     } catch {

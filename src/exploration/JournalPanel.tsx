@@ -1,5 +1,5 @@
 import { isProbeLandingMissionId, probeLandingCandidates, probeLandingMetrics, probeLandingPair } from './probeLandingComparison';
-import { cometEscortOf, cometEscortRecordName, cometEscortMissionRecords, suggestedCometEscortRecords } from './cometEscort';
+import { cometEscortOf, isLegacyCometEscortObservation, cometEscortRecordName, cometEscortMissionRecords, suggestedCometEscortRecords } from './cometEscort';
 import { COMET_ESCORT_JOURNAL } from './comet-escort-texts';
 import { surfaceCandidate, surfaceMission } from '../surface/core/records';
 import React from 'react';
@@ -122,7 +122,7 @@ function ioVolcanoOf(record:Observation) {
   return record.bodyId==='io'&&record.instrument==='thermal'&&isIoVolcanoMeasurement(data)&&data.featureId===record.featureId?data:null;
 }
 function featureName(record: Observation) {
-  if(record.measurement?.cometEscort) { const data = cometEscortOf(record); return data ? cometEscortRecordName(data) : COMET_ESCORT_JOURNAL.invalid; }
+  if(record.measurement?.cometEscort) { const data = cometEscortOf(record); return data ? cometEscortRecordName(data) : isLegacyCometEscortObservation(record) ? record.measurement.title : COMET_ESCORT_JOURNAL.invalid; }
   if (record.measurement?.surface?.format === 'experiment') return record.measurement.title;
   if (record.measurement?.landing) return record.measurement.landing.site + ' 착륙';
   if(record.bodyId===JOVIAN_BODY_ID){const data=anyJupiterSystemOf(record);return data?jovianRecordName(data):T.dataUnknown;}
@@ -416,7 +416,7 @@ function RecordDetail({ record, records, onReload, onSaveNote, onObserve, onDeim
       {ioVolcano&&<div className="journal-kv"><dt>비교 묶음</dt><dd data-testid="journal-io-volcano">{ioVolcano.comparisonId}</dd></div>}
       {!titan&&!jupiter&&!moon&&!marsSeasonsClassroomRecord&&details.map((d,i) => <div className="journal-kv" key={i}><dt>{d.label}</dt><dd>{d.value}</dd></div>)}
     </dl>
-    {cometRecord&&!cometEscortOf(record)&&<p role="status">{COMET_ESCORT_JOURNAL.invalid}</p>}
+    {cometRecord&&!cometEscortOf(record)&&<p role="status">{isLegacyCometEscortObservation(record)?COMET_ESCORT_JOURNAL.legacy:COMET_ESCORT_JOURNAL.invalid}</p>}
     {m?.summary && <p>{m.summary}</p>}
     {!titan&&!moon&&!marsSeasonsClassroomRecord&&Boolean(values.length) && <details><summary>{T.result}</summary>
       <dl className="journal-values">{values.map((v,i) => <div className="journal-kv" key={i}><dt>{m.labels?.[i] ?? i+1}</dt><dd>{Number.isFinite(v)?v:T.dataUnknown} {m.unit}</dd></div>)}</dl>
@@ -468,8 +468,9 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   const jovian=isJovianMissionId(id);
   const probeLanding=isProbeLandingMissionId(id);
   const comet=id==='comet-measure-first';
-  const previousPair = previous && (!direct || (!magnetic && id!=='io' && !titan && !jupiter && !moon && !marsSeasons));
   const priorRecordIds=Array.isArray(previous?.recordIds)?previous.recordIds.filter(key=>typeof key==='string'):[];
+  const previousPair = previous && (!direct || (!magnetic && id!=='io' && !titan && !jupiter && !moon && !marsSeasons)) &&
+    (!comet || priorRecordIds.length === 2 && priorRecordIds.every(key=>records.some(r=>r.id===key && cometEscortOf(r))));
   const draftKey = id+'/'+(direct?comparisonId??'activity':'journal');
   const [draft,setDraft] = useState<MissionDraft>(()=>{
     const initial=missionDrafts.get(draftKey)??{
@@ -551,7 +552,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     } catch {setStatus(T.saveError);} finally {setSaving(false);}
   }
   return <section className="journal-mission">
-    <h3>{mission.title}</h3><p>{mission.prompt}</p>
+    <h3>{mission.title}</h3>{mission.bigQuestion&&<p><strong className="journal-tag">큰 질문</strong> · {mission.bigQuestion}</p>}<p>{mission.prompt}</p>
     {previous && <details className="journal-prior"><summary>{T.prior} · {previous.completed ? T.completed : T.revisit}</summary>
       <p>{mission.options[previous.answer]??T.dataUnknown}</p><p className="journal-free-text">{previous.explanation??T.dataUnknown}</p>
       {priorRecordIds.length?<ul>{priorRecordIds.map(recordId => { const r=records.find(item=>item.id===recordId); return <li key={recordId}>{r ? <button type="button" onClick={()=>onDetail(recordId)}>{place(r)}</button> : T.dataUnknown}</li>; })}</ul>:<p>{T.dataUnknown}</p>}
@@ -755,7 +756,7 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
         : <div className="journal-records">{MISSIONS.map(m=>{
           const conclusion=conclusions.find(c=>c.id===m.id);
           return <button key={m.id} type="button" data-testid={'mission-'+m.id} onClick={()=>{remember();setMissionId(m.id);}}>
-            <strong>{m.title}</strong><small>{isSessionConclusion(m.id)?T.volatileConclusion:conclusion?.completed?T.completed:conclusion?T.revisit:'결론 작성 전'}</small>
+            <strong>{m.title}</strong>{m.bigQuestion&&<small>큰 질문 · {m.bigQuestion}</small>}<small>{isSessionConclusion(m.id)?T.volatileConclusion:conclusion?.completed?T.completed:conclusion?T.revisit:'결론 작성 전'}</small>
           </button>;
         })}</div>}
     </div>

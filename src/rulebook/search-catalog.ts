@@ -698,7 +698,7 @@ const missionDestinations: Record<RegisteredMission, Destination> = {
   'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
 const missionAliases: Record<RegisteredMission, readonly string[]> = {
-  'comet-measure-first':['혜성 길동무 미션','미션 32','먼저 근일점을 함께 지나기'],
+  'comet-measure-first':['혜성 길동무 미션','미션 32','먼저 근일점을 함께 지나기','천체의 움직임은 어떻게 관측하고 예측할까','모아 보기','규칙과 숫자'],
   'landing-fuel':['연료 비교 미션','같은 엔진 비교','미션 33'],
   'landing-atmosphere':['대기 제동 비교 미션','낙하산 비교','미션 34'],
   'landing-dock':['접안 비교 미션','낙하와 튐 비교','미션 35'],

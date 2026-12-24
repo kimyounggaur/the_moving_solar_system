@@ -48,7 +48,7 @@ const plain = (r: Observation) => !r.measurement.solarTime && !r.measurement.moo
   && !r.measurement.marsSunset && !r.measurement.marsSeasons && !r.measurement.marsMoons
   && !r.measurement.deimosLighting && !r.measurement.jupiterMagnetic;
 const isWatch = (r: Observation) => !r.measurement.surface && !r.measurement.marsSurface
-  && !r.measurement.landing && !r.measurement.probeLanding && !r.measurement.landingDescent && !(r.bodyId==='moon' && r.world?.region==='mare-tranquillitatis');
+  && !r.measurement.landing && !r.measurement.probeLanding && !r.measurement.landingDescent && !r.measurement.cometEscort && !(r.bodyId==='moon' && r.world?.region==='mare-tranquillitatis');
 function watch(bodyId:string, key:string, label:string, matches:Predicate, activityId?:string, sourceBody=bodyId):Rule {
   return { task:{ id:'watch:'+bodyId+':'+key, kind:'watch', bodyId, label, activityId },
     matches:r => r.bodyId===sourceBody && isWatch(r) && matches(r) };
