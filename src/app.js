@@ -94,6 +94,7 @@ import './rulebook/entry.css';
 import { installPanelSize } from './native-panel-size.js';
 import { installNativeMenuFocus } from './native-menu-focus.js';
 import { recommendedActivity, otherLessons } from './exploration/activity-routing.ts';
+import { DASHBOARD_NAVIGATION_EVENT } from './exploration/dashboard-navigation.ts';
 
 const POEM = {
   sun: '모든 빛과 열이 시작되는 곳.',
@@ -4850,6 +4851,48 @@ surfaceListButton.onclick = () => {
 document.addEventListener('solar:observe-activity', event => {
   const intent = event.detail;
   if (intent && typeof intent.bodyId === 'string' && typeof intent.activityId === 'string') void openExploration(intent, document.getElementById('native-primary-activity'));
+});
+// Progress is a read-only journal. After its original owner closes, destination
+// clicks reuse the body's camera travel, the activity host, or the actual-date
+// lesson host. No separate ship/camera movement is introduced here.
+const dashboardNavigationAvailable = () => exploring && !captureMode && !contextLost && !document.hidden &&
+  !explorationActive && !explorationLoading && !nativeRulebookActive && !remasterActive &&
+  !kuiperPauses.size && !cinematic?.active && !realSkyReturn && !isShowcaseActive() &&
+  !habitableUI?.isDialogOpen() && !document.querySelector('dialog[open]') && !document.querySelector('#kbd-help.show');
+document.addEventListener(DASHBOARD_NAVIGATION_EVENT, async event => {
+  const { bodyId, activityId } = event.detail ?? {};
+  if (typeof bodyId !== 'string' || (activityId !== undefined && typeof activityId !== 'string')) return;
+  if (!dashboardNavigationAvailable()) { showStatus('현재 화면을 닫은 뒤 탐사 장소를 선택해 주세요.'); return; }
+  try {
+    const { resolveDashboardRoute } = await import('./exploration/dashboard-route.ts');
+    if (!dashboardNavigationAvailable()) return;
+    const route = resolveDashboardRoute(bodyId, activityId);
+    if (!route) { showStatus('이 탐사 장소를 표시할 수 없어요.'); return; }
+    if (route.kind === 'sky') {
+      if (travel.active) endTravel('previous');
+      void enterRealSkyObservation({ view: route.view });
+      return;
+    }
+    if (route.kind === 'activity') {
+      void openExploration({ bodyId: route.bodyId, activityId: route.activityId }, explorationEntry);
+      return;
+    }
+    if (!flight || !shipView) { showStatus('우주선을 준비한 뒤 천체를 선택해 주세요.'); return; }
+    if (route.bodyId === 'arrokoth') {
+      if (!kuiperWorld) { showStatus('아로코스 항로를 아직 준비하지 못했어요.'); return; }
+      ensureArrokothRecord();
+    }
+    if (!flightBodies.byId.has(route.bodyId)) { showStatus('이 천체를 표시할 수 없어요.'); return; }
+    if (!celestialTravelEnabled && route.intent === 'navigate') {
+      if (!isFlightView()) changeView(lastFlightMode, true, false);
+      if (route.bodyId === 'phobos' || route.bodyId === 'deimos') selectMarsMoonTarget(route.bodyId);
+      else select(route.bodyId);
+      focusFlight();
+    } else requestBodyChoice(route.bodyId, route.intent, 'dashboard');
+  } catch (error) {
+    console.warn('탐사 현황판 이동 실패', error);
+    showStatus('탐사 장소를 열지 못했어요. 다시 시도해 주세요.');
+  }
 });
 const introExploration = document.getElementById('intro-exploration');
 introExploration.hidden = !explorationEnabled || captureMode;
