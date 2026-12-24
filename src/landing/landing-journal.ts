@@ -2,14 +2,14 @@ import { BODY_BY_ID, DEFAULT_SETTINGS } from '../exploration/catalog';
 import { measure } from '../exploration/instruments';
 import { attachLandingPhoto, isSessionObservation, listObservations, saveObservation } from '../exploration/journal';
 import type { LandingMeasurement, Measurement, Observation, WorldSample } from '../exploration/types';
-import { gravity, MOON, sky } from './landing-core.js';
+import { gravity, MOON, sky, type LandingCard } from './landing-core.js';
+export type { LandingCard } from './landing-core.js';
 import { getSurfaceCard } from '../surface/cards';
 
 type Touchdown = Pick<LandingMeasurement, 'speed' | 'elapsed' | 'result' | 'usedAuto' | 'rescues'>;
 const siteId = 'mare-tranquillitatis';
 
 // Positions in the journal use the exploration scale. Only the local scene uses metres.
-export type LandingCard = { id:string; name:string; site:string; latitude:number; longitude:number; gm:number; radius:number; sunElevation:number; soft:number; rough:number; mode?:string; siteId?:string };
 function siteSample(featureId: string, height: number, time: number, card:LandingCard=MOON): WorldSample {
   const radius = BODY_BY_ID[card.id]?.radius ?? card.radius * (BODY_BY_ID.earth.radius / 6371000);
   const unit = radius / card.radius;

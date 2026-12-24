@@ -7,7 +7,8 @@ vi.mock('./journal', () => ({
   attachLandingPhoto: async () => ({persistent:true}),
 }));
 import { readLandingVisits, recordDescent, recordLanding } from '../landing/landing-journal';
-const card = {id:'jupiter',name:'목성',site:'구름층',latitude:0,longitude:0,gm:1.266865e17,radius:69911000,sunElevation:10,soft:2,rough:3};
+import { LANDING_CARDS } from '../landing/landing-cards.js';
+const card = LANDING_CARDS.jupiter;
 describe('landing completion records', () => {
   beforeEach(() => { state.rows=[]; state.saved=[]; });
   it('does not record gas release or incomplete descent as a visit', async () => {
@@ -23,6 +24,9 @@ describe('landing completion records', () => {
     state.rows=state.saved;
     expect(await readLandingVisits()).toHaveLength(1);
   });
+  it('rejects direct ship touchdown on all five probe-only worlds', async () => {
+    for (const id of ['venus','jupiter','saturn','uranus','neptune']) expect((await recordLanding({speed:0.1,elapsed:5,result:'soft',usedAuto:false,rescues:0},LANDING_CARDS[id])).id).toBe('');
+  });
   it('retains old moon and Venus surface records as visits', async () => {
     state.rows=[{bodyId:'moon',measurement:{scenario:'lunar-landing-v1',landing:{speed:1,elapsed:2,result:'soft',usedAuto:false,rescues:0}}},
       {bodyId:'venus',measurement:{venusProbe:{stage:'surface'}}}];
@@ -32,7 +36,6 @@ describe('landing completion records', () => {
 
 describe('landing card coverage', () => {
   it('records destinations missing from the exploration catalog', async () => {
-    const { LANDING_CARDS } = await import('../landing/landing-cards.js');
     for (const id of ['phobos','deimos','ganymede','callisto','pluto','charon']) {
       const result = await recordLanding({speed:0.1,elapsed:5,result:'soft',usedAuto:false,rescues:0}, LANDING_CARDS[id]);
       expect(result.saved,id).toBe(true);

@@ -162,6 +162,7 @@ export async function runLanding(options) {
     } else if (phase === 'descent') {
       state = createDescent({ auto: view.reduced, card });
       view.height = state.height;
+      view.parachute = false;
       view.power = 0;
       stage.innerHTML = instrument;
       stage.querySelector('.ld-label').textContent = `${card.name} · ${card.method}`;
@@ -221,7 +222,7 @@ export async function runLanding(options) {
         <nav class="ld-actions"></nav>`;
       surface = createSurface({ dialog, stage, ui, view, scene, canvas, audio, landing, state, card,
         deploy: options.onDeploy && state?.result ? () => { options.onDeploy({card,state,kind:'surface'}); finish(); } : undefined,
-        takeoff: () => reduced || card.id !== 'moon' ? finish() : enter('takeoff') });
+        takeoff: () => reduced || !scene ? finish() : enter('takeoff') });
     }
     const focus = stage.querySelector('button');
     if (focus) focus.focus({ preventScroll: true });
@@ -273,6 +274,13 @@ export async function runLanding(options) {
     } else if (view.phase === 'takeoff') {
       // Integral of a linear 0.12 s ignition ramp followed by full thrust.
       const t = view.time, r = .12;
+      if(card.id !== 'moon') {
+        // A short illustrative departure, not an escape-velocity simulation.
+        view.height = 80 * Math.min(1,(t/3)**2);
+        ui('height').textContent = (card.mode==='dock'?'표면에서 분리 ':'이륙 ') + view.height.toFixed(1)+' m';
+        if(t>=3) transition('departure');
+        return;
+      }
       const impulse = t < r ? t ** 3 / (6 * r) : (t * t - r * t + r * r / 3) / 2;
       view.power = Math.min(1, t / r);
       view.height = Math.max(0, MOON.thrust * impulse - gravity() * t * t / 2);
@@ -283,6 +291,7 @@ export async function runLanding(options) {
       advance(state, dt, {burn: [...held].some(x => x !== 'forward'), approach: held.has('forward')});
       if (state.rescues > before) audio?.playCue('landing-warning');
       view.height = state.height;
+      view.parachute = state.parachute;
       view.power = state.power;
       if (state.safety) held.clear();
       if (state.result === 'released') { options.onDeploy?.({card, state, kind:'gas-probe'}); finish(); }

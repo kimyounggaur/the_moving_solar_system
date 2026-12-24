@@ -299,6 +299,14 @@ export function createPlanetLandingScene({ renderer, card, ship, earthMap, mobil
   body.scale.setScalar(10); body.position.y=2.6;
   if(!ship) body.traverse(object=>{ if(object.isMesh){ if(object.geometry) keep(object.geometry); for(const material of Array.isArray(object.material)?object.material:[object.material]) if(material) keep(material); } });
   vessel.add(body); world.add(vessel);
+  const canopy = new THREE.Group();
+  const fabric=new THREE.Mesh(keep(new THREE.SphereGeometry(12,32,12,0,Math.PI*2,0,Math.PI/2)),keep(new THREE.MeshStandardMaterial({color:0xe7b76a,side:THREE.DoubleSide,roughness:.9})));
+  fabric.position.y=18; canopy.add(fabric);
+  const lines=[];
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;lines.push(Math.cos(a)*12,18,Math.sin(a)*12,0,5,0);}
+  const lineGeo=keep(new THREE.BufferGeometry()); lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+  canopy.add(new THREE.LineSegments(lineGeo,keep(new THREE.LineBasicMaterial({color:0xf2eee0}))));
+  vessel.add(canopy);
   const info = card.skyBody;
   let planet = null;
   if (info) {
@@ -317,6 +325,7 @@ export function createPlanetLandingScene({ renderer, card, ship, earthMap, mobil
     const canvas=renderer.domElement, width=canvas.clientWidth||canvas.width, height=canvas.clientHeight||canvas.height;
     camera.aspect=width/height; camera.updateProjectionMatrix();
     vessel.position.y=Math.max(0,view.height || 0);
+    canopy.visible=view.phase==='descent' && !!view.parachute;
     if (view.phase === 'surface') {
       camera.position.set(16, 3, 13);
       const yaw=THREE.MathUtils.degToRad(view.yaw || 0), pitch=THREE.MathUtils.degToRad(view.pitch || 0);
