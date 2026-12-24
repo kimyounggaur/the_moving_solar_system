@@ -1,3 +1,4 @@
+import { isProbeLandingMissionId, probeLandingCandidates, probeLandingMetrics, probeLandingPair } from './probeLandingComparison';
 import { surfaceCandidate, surfaceMission } from '../surface/core/records';
 import React from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -453,6 +454,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   const marsSeasons=id==='mars-seasons';
   const belt=isBeltMissionId(id);
   const jovian=isJovianMissionId(id);
+  const probeLanding=isProbeLandingMissionId(id);
   const previousPair = previous && (!direct || (!magnetic && id!=='io' && !titan && !jupiter && !moon && !marsSeasons));
   const priorRecordIds=Array.isArray(previous?.recordIds)?previous.recordIds.filter(key=>typeof key==='string'):[];
   const draftKey = id+'/'+(direct?comparisonId??'activity':'journal');
@@ -462,6 +464,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       answer:previousPair && Number.isInteger(previous.answer) ? previous.answer : null,
       explanation:previousPair && typeof previous.explanation==='string' ? previous.explanation : ''
     };
+    if(probeLanding&&!previousPair&&!missionDrafts.has(draftKey))return {...initial,picked:probeLandingPair(id,records).flatMap(r=>r?[r.id]:[])};
     if(jovian&&!previousPair&&!missionDrafts.has(draftKey))return {...initial,picked:suggestedJovianRecords(id,records)??[]};
     if(belt&&!previousPair&&!missionDrafts.has(draftKey))return {...initial,picked:suggestedBeltRecords(id,records)??[]};
     if(moon&&direct)return {...initial,picked:suggestedMoonRecords(records)??[]};
@@ -482,7 +485,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
   const evidence = missionEvidence(id,selected);
   const displayed = magnetic ? orderedMagneticRecords(selected) : titan ? orderedTitanRecords(selected) : jupiter ? orderedJupiterRecords(selected) : moon ? orderedMoonRecords(selected) : marsSeasons ? orderedMarsSeasonRecords(selected) : selected;
   const surface=surfaceMission(id);
-  const candidates = surface ? records.filter(r=>surfaceCandidate(r,surface.kind)) : ['seasonal-constellations','eclipse-comparison','galilean-positions'].includes(id)
+  const candidates = probeLanding ? probeLandingCandidates(id,records) : surface ? records.filter(r=>surfaceCandidate(r,surface.kind)) : ['seasonal-constellations','eclipse-comparison','galilean-positions'].includes(id)
     ? records.filter(r=>r.measurement?.solarTime?.id===id) : jovian ? jovianMissionRecords(id,records) : belt ? beltMissionRecords(id,records) : magnetic ? records.filter(r => r.measurement?.earthMagnetic?.experiment===(id==='earth-inclination'?'inclination':'pressure')) : titan ? records.filter(r=>r.bodyId==='titan') : jupiter ? records.filter(r=>r.bodyId==='jupiter') : moon ? orderedMoonRecords(records.filter(r=>moonPhasesOf(r))) : marsSeasons ? orderedMarsSeasonRecords(records.filter(r=>marsSeasonsOf(r))) : id==='arrokoth-shape'?records.filter(r=>r.bodyId==='arrokoth'):records;
   const currentSessionRecords=magnetic&&id==='earth-pressure'
     ? selected.filter(r=>r.measurement.earthMagnetic?.experiment==='pressure'&&r.measurement.earthMagnetic.comparisonId===comparisonId)
@@ -510,7 +513,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
     setSaving(true);
     try {
       const result = validateMission(id,selected,answer);
-      if((surface||jupiter||moon||marsSeasons||belt||jovian||id==='venus-three-layers')&&!result.ok) {
+      if((surface||jupiter||moon||marsSeasons||belt||jovian||probeLanding||id==='venus-three-layers')&&!result.ok) {
         setStatus(result.reason);
         return;
       }
@@ -552,6 +555,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
         <input data-testid={'mission-pick-'+r.id} type="checkbox" checked={picked.includes(r.id)} disabled={saving || (!belt && !jovian && !picked.includes(r.id) && selected.length>=2)} onChange={()=>select(r.id)}/>
         <span>{place(r)}<small>{instrumentName(r)} · {date(r.createdAt)}</small>
           {surface&&<small>{r.measurement.summary}</small>}
+          {probeLanding&&<small>{probeLandingMetrics(id,r).map(part=>part.label+' '+part.value).join(' · ')}</small>}
           {ioVolcano&&<small>화산 재현 · {ioVolcano.plumeTimeSec.toFixed(1)}초 · {r.measurement.values[0]} {r.measurement.unit} · 묶음 {ioVolcano.comparisonId.slice(-8)}</small>}
           {titanData&&<small>{titanData.eventTimeSec}초 · 묶음 {titanData.comparisonId.slice(-8)}</small>}
           {titan&&!titanData&&<small>{T.titanConditions}</small>}
@@ -568,6 +572,7 @@ function MissionWork({ records, id, previous, onSubmitted, onDetail, onObserve, 
       {jupiter && <JupiterCard record={r}/>}
       {moon && <MoonPhaseCard record={r}/>}
       {marsSeasons && <MarsSeasonCard record={r}/>}
+      {probeLanding&&probeLandingMetrics(id,r).map(part=><small key={part.label}>{part.label} · {part.value}</small>)}
       {r.photo?.size&&!isJupiterClassroomRecord(r)&&!moon&&!marsSeasons ? <Photo record={r}/> : null}
       {!magnetic && <><p>{r.measurement?.summary ?? T.dataUnknown}</p>
         {!titanRainOf(r)&&!jupiterMagneticOf(r)&&!moon&&!marsSeasons&&Array.isArray(r.measurement?.details)&&r.measurement.details.map((part,i)=>typeof part?.label==='string'&&typeof part?.value==='string'?<small key={i}>{part.label} · {part.value}</small>:null)}</>}

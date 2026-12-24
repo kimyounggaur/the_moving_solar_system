@@ -1,3 +1,4 @@
+import { probeLandingEvidence, probeLandingMission, isProbeLandingMissionId } from './probeLandingComparison';
 import { SURFACE_EVIDENCE } from '../surface/core/records';
 import {venusProbeEvidence} from './venus-probe/measurement';
 import {MISSION as VENUS} from './venus-probe/atmosphere';
@@ -88,6 +89,10 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
   ...JOVIAN_EVIDENCE,
   ...SOLAR_CONDITIONS,
   ...SURFACE_EVIDENCE,
+  'landing-fuel':(a,b)=>probeLandingEvidence('landing-fuel',a,b),
+  'landing-atmosphere':(a,b)=>probeLandingEvidence('landing-atmosphere',a,b),
+  'landing-dock':(a,b)=>probeLandingEvidence('landing-dock',a,b),
+  'landing-entry':(a,b)=>probeLandingEvidence('landing-entry',a,b),
 };
 
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
@@ -108,6 +113,7 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   if (!evidence.ok) return evidence;
   const correct = MISSIONS.find(m => m.id === id)?.answer === answer;
   let reason: string = correct ? T.submitted : T.review;
+  if(isProbeLandingMissionId(id)){const mission=probeLandingMission(id)!;reason=correct?T.submitted+' '+mission.explanation:mission.review;}
   if(id==='venus-three-layers' && !correct && (answer===0||answer===2)) reason=VENUS.review[answer];
   if (id === 'titan-cycle' && !correct) {
     if (answer === 0) reason = T.titanReviewRain;

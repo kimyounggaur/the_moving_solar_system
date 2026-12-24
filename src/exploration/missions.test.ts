@@ -1,3 +1,7 @@
+import { getSurfaceCard } from '../surface/cards';
+import { createFinal } from '../surface/core/landing/final';
+import { recommendedTools,rehearse } from '../surface/core/landing/plan';
+import { makeProbeLandingObservation } from '../surface/ui/landing-journal';
 import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
 import { measure, measureIoVolcano, measureTitanRain } from './instruments';
@@ -107,7 +111,18 @@ function experimentPair(kind:string, values:[number,number], condition?:number):
   }
   return [sample('earth',values[0]),sample('moon',values[1])];
 }
+function landingRecord(bodyId:string) {
+  const card=getSurfaceCard(bodyId)!;
+  const plan=rehearse(card,recommendedTools(card));
+  const engine=createFinal(card,plan.final,{pushMs:plan.pushMs,chute:plan.tools.includes('chute')});
+  engine.finish();
+  return makeProbeLandingObservation(card,card.sites[bodyId==='mars'?1:0],plan,engine.summary,{auto:true,watched:false});
+}
 const pairs:Record<MissionId,[Observation,Observation]>={
+  'landing-fuel':[landingRecord('mercury'),landingRecord('enceladus')],
+  'landing-atmosphere':[landingRecord('mars'),landingRecord('titan')],
+  'landing-dock':[landingRecord('phobos'),landingRecord('deimos')],
+  'landing-entry':[landingRecord('jupiter'),landingRecord('saturn')],
   'surface-bump-compare':experimentPair('bump',[5.43,2.21],3),
   'surface-dust-compare':experimentPair('dust',[.36,2.45],2),
   'surface-hop-compare':experimentPair('hop',[.102,.616],.5),

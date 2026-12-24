@@ -12,7 +12,7 @@ describe('in-game illustrated field guide', () => {
     expect(ids).toEqual(expect.arrayContaining([
       'start','flight','sun-earth','rings-comet','real-sky','habitable-zone','icy-moons','optical-tools',
       'field-tools','mars-io','jupiter-lesson','titan-lesson','journal','missions',
-      'moon-phases','moon-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
+      'moon-phases','moon-landing','probe-landing','mars-seasons','kuiper-navigation','phobos-exploration','deimos-exploration','asteroid-belt','jupiter-system',
     ]));
     const sections = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections);
     expect(sections.length).toBeGreaterThanOrEqual(30);
@@ -24,17 +24,27 @@ describe('in-game illustrated field guide', () => {
       'arrokoth-shape', 'moon-phases', 'mars-seasons',
       'belt-crossing','kirkwood-gap','vesta-meteorite','jupiter-trojans','dimorphos-deflection',
       'laplace-resonance','light-travel-time','jupiter-cloud-day','jupiter-oblate','jupiter-ring-glow',
+      'landing-fuel','landing-atmosphere','landing-dock','landing-entry',
     ]));
-    expect(MISSIONS).toHaveLength(31);
-    expect(new Set(MISSIONS.map(m => m.id)).size).toBe(31);
-    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('서른한 관측 미션 완성하기');
-    for (const id of ['real-sky', 'moon-phases', 'moon-landing', 'surface-expeditions', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
+    expect(MISSIONS).toHaveLength(35);
+    expect(new Set(MISSIONS.map(m => m.id)).size).toBe(35);
+    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('서른다섯 관측 미션 완성하기');
+    for (const id of ['real-sky', 'moon-phases', 'moon-landing', 'probe-landing', 'surface-expeditions', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
       const chapter = RULEBOOK_CHAPTERS.find(chapter => chapter.id === id);
       expect(chapter, id).toBeDefined();
       expect(chapter!.sections.length, id).toBeGreaterThanOrEqual(3);
       expect(new Set(chapter!.sections.flatMap(section => section.illustrations.map(figure => figure.src))).size, id)
         .toBeGreaterThanOrEqual(3);
     }
+  });
+  it('explains probe landing methods and fair comparisons, separating direct Moon and gas-giant descent',()=>{
+    const chapter=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='probe-landing')!;
+    expect(chapter.sections).toHaveLength(6);
+    const copy=chapter.sections.flatMap(section=>[...section.paragraphs,...(section.steps??[]),section.tip??'']).join(' ');
+    for(const term of ['역추진','대기 제동','접안','대기 강하','열 방패','초속 900 m','40 m','1 bar','단단한 땅','19개 천체','3D 없이 보기','견주기 미션','17개 천체'])expect(copy).toContain(term);
+    for(const mission of MISSIONS.slice(31))expect(copy).toContain(mission.title);
+    expect(chapter.sections.flatMap(section=>section.sourceIds??[])).toEqual(['mars-2020-edl','titan-huygens-descent','galileo-probe-entry']);
+    for(const name of ['probe-landing-rehearsal','probe-landing-record'])expect(chapter.sections.flatMap(s=>s.illustrations).some(i=>i.src===`/rulebook/${name}.webp`)).toBe(true);
   });
   it('distinguishes measured orbital data, calculated locations and illustrated tails', () => {
     const explanation = RULEBOOK_CHAPTERS.find(row => row.id === 'real-sky')!.sections

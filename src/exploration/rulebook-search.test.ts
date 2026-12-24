@@ -269,10 +269,35 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all thirty-one actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(31);
+  it('keeps all thirty-five actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(35);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
+    }
+  });
+
+  it.each([
+    ['탐사선 내려보내기','도착부터 착륙 계획 세우기'],
+    ['착륙 계획','도착부터 착륙 계획 세우기'],
+    ['대기 제동','네 가지 착륙·강하 방식'],
+    ['저중력 접안','네 가지 착륙·강하 방식'],
+    ['1 bar','네 가지 착륙·강하 방식'],
+    ['열 방패','도구 순서 직접 고르기와 예행연습'],
+    ['parachute','도구 순서 직접 고르기와 예행연습'],
+    ['감속의 몫','감속 장면과 착륙 기록 읽기'],
+    ['탐사선에 다시 연결','착륙 수첩과 탐사선에 다시 연결하기'],
+    ['3D 없이 보기','착륙 수첩과 탐사선에 다시 연결하기'],
+    ['견주기 미션','견주기 미션 · 두 천체의 착륙 조건 비교'],
+  ])('ranks the probe landing guide for "%s"',(query,sectionTitle)=>{
+    expect(searchRulebook(query)[0]).toMatchObject({chapterId:'probe-landing',sectionTitle,approximate:false});
+  });
+
+  it('finds all four landing comparison mission titles and preserves mission numbers 32–35',()=>{
+    expect(MISSIONS.slice(31).map(m=>m.id)).toEqual(['landing-fuel','landing-atmosphere','landing-dock','landing-entry']);
+    for(let n=32;n<=35;n++){
+      for(const query of ['미션 '+n,MISSIONS[n-1].title])expect(searchRulebook(query)[0]).toMatchObject({
+        chapterId:'probe-landing',sectionTitle:'견주기 미션 · 두 천체의 착륙 조건 비교',approximate:false,
+      });
     }
   });
 

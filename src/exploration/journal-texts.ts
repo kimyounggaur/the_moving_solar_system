@@ -4,6 +4,7 @@ import type { EvidenceKind, InstrumentId, Mission } from './types';
 import { BELT_MISSION_COPY } from './asteroid-belt-texts';
 import { JOVIAN_MISSION_COPY } from './jupiter-system-texts';
 
+import { PROBE_LANDING_MISSIONS } from './probe-landing-mission-copy';
 import { SOLAR_MISSIONS } from './solarTimeEvidence';
 
 export const MISSION_COPY = [
@@ -66,6 +67,7 @@ export const MISSION_COPY = [
   ...SOLAR_MISSIONS,
   { ...VENUS, title:'금성의 세 층', prompt:VENUS.title+' '+VENUS.prompt },
   ...SURFACE_MISSIONS,
+  ...PROBE_LANDING_MISSIONS,
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {

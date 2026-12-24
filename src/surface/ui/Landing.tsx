@@ -11,13 +11,15 @@ import {createTerrain,loadTerrain,type TerrainSource} from '../core/terrain/sour
 import {newVehicle} from '../core/vehicles/state';
 import {createSurfaceStage,type SurfaceStage} from '../stage/surface-stage';
 import {Planet,duration,Sheet} from './Chrome';
+import {LandingComparisons} from './LandingComparisons';
 import {listProbeLandings,saveProbeLanding} from './landing-journal';
 import {METHOD_TEXT,TOOL_TEXT,TOOL_KEYS,FINAL_TEXT,num,speedText,shareText,atmosphereText,highText,finalText} from './landing-texts';
+import {createLandingAudio,highLandingCue,finalLandingCue,type LandingAudio} from './landing-audio';
 import './landing.css';
 
 type Props={bodyId:string;onExit:()=>void;onStart:()=>void;reduced:boolean;forceFallback:boolean;extra?:ReactNode;returnLabel?:string};
 type Phase='plan'|'build'|'high'|'final'|'record';
-type Run={plan:Rehearsal;engine:ReturnType<typeof createFinal>;auto:boolean};
+type Run={plan:Rehearsal;engine:ReturnType<typeof createFinal>;auto:boolean;audio?:LandingAudio};
 const labels={plan:'착륙 계획',build:'순서 고르기',high:'높은 곳',final:'마지막 구간',record:'착륙 기록'} as const;
 const PUSH_OPTIONS=[{value:0,label:'살짝 놓기'},{value:1,label:'초속 1 m로 밀기'},{value:5,label:'초속 5 m로 던지기'},{value:20,label:'초속 20 m로 던지기'}] as const;
 
@@ -78,6 +80,7 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
   const [watched,setWatched]=useState(true);
   const [saved,setSaved]=useState<'pending'|'saved'|'temporary'>('pending');
   const [notebook,setNotebook]=useState(false);
+  const [comparisons,setComparisons]=useState(false);
   const activeRun=useRef<Run|undefined>(undefined);
   const done=useRef(false);
   const alive=useRef(true);
@@ -89,9 +92,9 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
   useEffect(()=>{
     const el=dialog.current!;
     alive.current=true;el.showModal();
-    return ()=>{alive.current=false;el.close();};
+    return ()=>{alive.current=false;activeRun.current?.audio?.dispose();el.close();};
   },[]);
-  useEffect(()=>{heading.current?.focus({preventScroll:true});dialog.current?.querySelector('.sl-scroll')?.scrollTo(0,0);},[phase]);
+  useEffect(()=>{if(phase==='plan')activeRun.current?.audio?.dispose();heading.current?.focus({preventScroll:true});dialog.current?.querySelector('.sl-scroll')?.scrollTo(0,0);},[phase]);
   useEffect(()=>{
     const abort=new AbortController();
     void loadTerrain(card,site,abort.signal).then(value=>{if(!abort.signal.aborted)setTerrain(value);})
@@ -102,6 +105,7 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
   function finish(current:Run,seen:boolean){
     if(activeRun.current!==current||done.current)return;
     done.current=true;
+    current.audio?.finish(seen);
     current.engine.finish();
     const result=current.engine.summary;
     setSummary(result);setWatched(seen);setSaved('pending');setPhase('record');setPrior(true);
@@ -111,7 +115,12 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
   }
   function begin(plan:Rehearsal,auto:boolean){
     if(!plan.ok)return;
-    const current={plan,auto,engine:createFinal(card,plan.final,{pushMs:plan.pushMs,chute:plan.tools.includes('chute')})};
+    activeRun.current?.audio?.dispose();
+    const current:Run={plan,auto,engine:createFinal(card,plan.final,{pushMs:plan.pushMs,chute:plan.tools.includes('chute')})};
+    if(!motionOff){
+      const audio=createLandingAudio();
+      if(audio.unlockFromGesture())current.audio=audio;else audio.dispose();
+    }
     activeRun.current=current;done.current=false;setRun(current);setSummary(undefined);setWatched(true);
     if(motionOff){finish(current,false);return;}
     setPhase(plan.method==='dock'?'final':'high');
@@ -144,6 +153,7 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
           {prior?<><button className="sx-main" data-testid="landing-reconnect" onClick={onStart}>탐사선에 다시 연결</button><button data-testid="landing-auto" onClick={()=>begin(expected,true)}>새로 내려보내기</button></>:
           <button className="sx-main" data-testid="landing-auto" onClick={()=>begin(expected,true)}>자동으로 내려보내기</button>}
           <button data-testid="landing-build" onClick={build}>순서 직접 고르기</button>{!prior&&<button data-testid="landing-direct" onClick={onStart}>바로 탐사 시작</button>}
+          <button data-testid="landing-comparisons" onClick={()=>setComparisons(true)}>견주기 미션</button>
         </footer>
       </>}
       {phase==='build'&&<>
@@ -176,16 +186,17 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
         <div className="sl-record-note"><Badge>물리식 계산</Badge><Badge>교육용 모형</Badge>{!watched&&<small>장면은 건너뛰었어요.</small>}
           <p role="status" data-testid="landing-save-status">{saved==='saved'?'착륙 기록을 저장했어요.':saved==='temporary'?'기록을 저장하지 못해 이번 접속에서만 보관해요.':'착륙 기록을 저장하는 중이에요.'}</p></div>
         <footer className="sx-row"><button className="sx-main" data-testid="landing-start" onClick={onStart}>{run.plan.method==='probe'?'대기 탐사 시작':'탐사 시작'}</button>
-          <button data-testid="landing-replay" onClick={()=>setPhase('plan')}>한 번 더 보기</button><button data-testid="landing-notebook" disabled={saved==='pending'} onClick={()=>setNotebook(true)}>착륙 수첩</button>{extra}</footer>
+          <button data-testid="landing-replay" onClick={()=>setPhase('plan')}>한 번 더 보기</button><button data-testid="landing-notebook" disabled={saved==='pending'} onClick={()=>setNotebook(true)}>착륙 수첩</button><button data-testid="landing-comparisons" disabled={saved==='pending'} onClick={()=>setComparisons(true)}>견주기 미션</button>{extra}</footer>
       </>}
     </div></div>}
-    {notebook&&<LandingNotebook onClose={()=>setNotebook(false)}/>}
+    {notebook&&<LandingNotebook onClose={()=>setNotebook(false)} onCompare={()=>{setNotebook(false);setComparisons(true);}}/>}
+    {comparisons&&<LandingComparisons onClose={()=>setComparisons(false)}/>}
   </dialog>;
 }
 
 type NotebookEntry={count:number;latest:string;at:string};
 const NOTEBOOK_GROUPS:readonly LandingMethod[]=['retro','aero','dock','probe'];
-function LandingNotebook({onClose}:{onClose:()=>void}){
+function LandingNotebook({onClose,onCompare}:{onClose:()=>void;onCompare:()=>void}){
   const [entries,setEntries]=useState<Map<string,NotebookEntry>>();
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
@@ -208,6 +219,7 @@ function LandingNotebook({onClose}:{onClose:()=>void}){
     {failed?<p role="alert">기록을 불러오지 못했어요. 다시 수첩을 열어 보세요.</p>:!entries?<p role="status">착륙 수첩을 불러오는 중이에요.</p>:<>
       <div className="sl-notebook-total"><strong data-testid="landing-notebook-visits">방문 {entries.size} / {SURFACE_CARDS.length}</strong><Badge>관측일지</Badge></div>
       <p>달은 우주선으로 직접 착륙하고 금성에는 샛별호를 보내요.</p>
+      <button type="button" data-testid="landing-notebook-comparisons" onClick={onCompare}>견주기 미션</button>
       {NOTEBOOK_GROUPS.map(method=><section className="sl-notebook-group" key={method}><h3>{METHOD_TEXT[method].name}</h3><ul>
         {SURFACE_CARDS.filter(c=>landingMethod(c)===method).map(c=>{const entry=entries.get(c.bodyId);return <li key={c.bodyId} data-testid={'landing-notebook-body-'+c.bodyId} data-visited={!!entry}>
           <div><strong>{entry&&<span aria-hidden="true">✓ </span>}{c.name}</strong><small>{entry?entry.count+'회':'방문 전'}</small></div>{entry&&<small>최근 · {entry.latest}</small>}
@@ -227,13 +239,18 @@ function HighScene({card,run,onComplete}:{card:SurfaceBodyCard;run:Run;onComplet
     let frame=0,last=performance.now(),time=0;
     function animate(now:number){
       const dt=Math.max(0,(now-last)/1000);last=now;
-      if(!document.hidden)time=Math.min(total,time+dt);
+      if(!document.hidden){
+        time=Math.min(total,time+dt);
+        run.audio?.setCue(highLandingCue(steps,time,run.plan.method));
+      }
       setElapsed(time);
-      if(time>=total){complete.current();return;}
+      if(time>=total){run.audio?.setCue(null);complete.current();return;}
       frame=requestAnimationFrame(animate);
     }
-    frame=requestAnimationFrame(animate);return ()=>cancelAnimationFrame(frame);
-  },[total]);
+    const reset=()=>{last=performance.now();};
+    document.addEventListener('visibilitychange',reset);frame=requestAnimationFrame(animate);
+    return ()=>{document.removeEventListener('visibilitychange',reset);cancelAnimationFrame(frame);};
+  },[run,total]);
   const index=Math.max(0,Math.min(steps.length-1,Math.floor((elapsed-.65)/2.3)));
   const step=steps[index];
   const f=Math.min(1,Math.max(0,(elapsed-.65-index*2.3)/2.3));
@@ -289,6 +306,7 @@ function FinalScene({card,site,terrain,run,forceFallback,onComplete}:{card:Surfa
       if(!document.hidden){
         run.engine.advanceVisual(dt);
         const next=run.engine.view;
+        run.audio?.setCue(finalLandingCue(run.plan,next));
         s.pose.y=next.kind==='probe'?12:terrain.height(s.pose.x,s.pose.z)+Math.max(0,next.heightM);
         s.vy=-next.speedMs;s.flying=next.kind==='rotor'&&!next.finished;s.speed=0;
         s.pressureBar=next.pressureBar;
