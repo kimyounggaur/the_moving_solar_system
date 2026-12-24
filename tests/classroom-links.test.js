@@ -9,8 +9,6 @@ test('KST and UTC links preserve the same moment, including numeric offsets', ()
   }
   assert.deepEqual(parseClassroomLink('?go=mars'), {go:'mars'});
   assert.deepEqual(parseClassroomLink('?lesson=moon-phases'), {lesson:'moon-phases'});
-  assert.deepEqual(parseClassroomLink('?lesson=comet-escort'), {lesson:'comet-escort'});
-  assert.deepEqual(parseClassroomLink('?lesson=comet-escort-3'), {lesson:'comet-escort-3'});
 });
 test('malformed, contradictory, duplicate, and capture requests never start a lesson', () => {
   for (const query of ['?t=0&go=mars','?capture&go=mars','?view=unknown','?go=mars&go=mars',
@@ -31,4 +29,14 @@ test('teacher page only links to validated local scenes', () => {
 test('absolute shared instants also have to fit the classroom KST picker',()=>{
   assert.equal(parseClassroomLink('?view=light&date=2070-12-31T15:00Z'),null);
   assert.equal(parseClassroomLink('?view=light&date=2070-12-31T14:59Z').utcMs,Date.parse('2070-12-31T23:59+09:00'));
+});
+
+test('comet escort classroom links are explicit and do not bypass capture or conflicts', () => {
+  for (const lesson of ['comet-escort', 'comet-escort-3']) {
+    assert.deepEqual(parseClassroomLink('?lesson=' + lesson), {lesson});
+    for (const suffix of ['&capture=1','&lesson=moon-phases','&go=mars','&date=2027-01-01T12:00']) {
+      assert.equal(parseClassroomLink('?lesson=' + lesson + suffix), null);
+    }
+  }
+  assert.equal(parseClassroomLink('?lesson=comet-escort-4'), null);
 });

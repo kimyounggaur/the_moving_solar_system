@@ -1,61 +1,77 @@
-export type Action = 'weigh' | 'front' | 'back' | 'watch';
-export type Round = 1 | 2 | 3 | 4;
-export type Side = 'front' | 'back';
-export type Spot = 'peri' | 'departure' | 'far';
-export type Outcome = 'clear' | 'observed' | 'insufficient';
-export type CaseId = '가' | '나' | '다' | '라';
-export interface Preparation { round: Round; caseIndex: number; early: boolean; ships: 1 | 2 }
-export interface Card { accord: 'early' | 'late'; spot: Spot; side: Side; strengthCms: number }
-export interface EscortRecord {
-  version: 1; modelVersion: 'comet-escort-v1'; round: Round; caseId: CaseId; caseIndex: number;
-  early: boolean; ships: 1 | 2; actions: Action[]; card: Card | null; diameterM: number;
-  weighed: boolean; bandBeforeMin: 2 | 28; bandAfterMin: 2; blindMin: number; informedMin: number;
-  cardMin: number; finalOffsetMin: number; startClear: boolean; outcome: Outcome;
+export type EscortAction = 'weigh' | 'front' | 'back' | 'watch';
+export type EscortSide = 'front' | 'back';
+export type EscortOutcome = 'deflected' | 'survey' | 'insufficient';
+export type EscortCardSpot = 'peri' | 'outbound' | 'far';
+export interface EscortCard { accord: 'early' | 'late'; spot: EscortCardSpot; side: EscortSide; strengthCms: number }
+export interface EscortSetup { round: number; caseIndex: number; early: boolean; ships: 1 | 2 }
+export interface EscortCase { readonly id: string; readonly label: string; readonly offsetMin: number }
+export interface EscortRound { readonly round: number; readonly diameterM: number; readonly cases: readonly EscortCase[] }
+export interface EscortSegment {
+  readonly id: number; readonly label: string;
+  readonly days: number; readonly years: number;
+  readonly remainingYears: number; readonly endRemainingYears: number;
+  readonly startTime: number; readonly endTime: number; readonly durationSec: number;
+  readonly startDistanceAU: number; readonly endDistanceAU: number;
+  readonly sides: readonly EscortSide[]; readonly sensitivityMinPerMS2: number;
 }
-export interface Segment {
-  readonly id: number; readonly label: string; readonly startTime: number; readonly endTime: number;
-  readonly durationSeconds: number; readonly allowedSides: readonly Side[];
-  readonly startYears: number; readonly endYears: number; readonly lengthYears: number;
-  readonly speedKmS: number; readonly accelerationCoefficient: number;
+export interface EscortBand {
+  center: number; low: number; high: number; overlapMin: number;
+  probability: number; clear: boolean; status: 'clear' | 'impact' | 'possible';
+  geometricProbability: number; geometricClear: boolean; estimated: boolean
 }
-export interface RoundDefinition { readonly id: Round; readonly diameterM: number; readonly cases: readonly { readonly id: CaseId; readonly offsetMin: number }[] }
-export interface Capacity { early: boolean; ships: 1 | 2; frontMin: number; backMin: number; needFrontMin: number; needBackMin: number; possible: boolean }
-export interface CardGate { allowed: boolean; reason: string }
-export interface CardPreview extends CardGate {
-  limitCms: number; maxCms: number; requiredCms: number; coefficientMin: number; expectedMin: number;
-  minMin: number; maxMin: number; actualMin: number; percent: number; projectedOffsetMin: number; clear: boolean;
+export interface EscortRemaining {
+  lateMin: number; earlyMin: number; lateNeedMin: number; earlyNeedMin: number; canClear: boolean
 }
-export interface WeighOrbit { distanceM: number; speedCms: number; periodHours: number }
 export interface EscortState {
-  prep: Preparation; round: Round; caseIndex: number; caseId: CaseId; diameterM: number; massKg: number;
-  weighed: boolean; informed: boolean; bandBeforeMin: 2 | 28; bandAfterMin: 2 | 28;
-  blindMin: number; informedMin: number; cardMin: number; finalOffsetMin: number; startClear: boolean;
-  outcome: Outcome | null; phase: 'result' | 'peri' | 'choose'; nextIndex: number; actions: Action[]; card: Card | null;
-  centerMin: number; widthMin: 2 | 28; probability: number; clear: boolean; classification: 'clear' | 'hit' | 'possible';
-  lowerMin: number; upperMin: number; riskBefore: number; weighOrbit: WeighOrbit;
-  options: { current: Capacity; rewinds: (Capacity & {id: 'early' | 'two' | 'both'})[] };
-  needsMore: boolean; autoWatch: boolean;
-  allowedActions: {id: Action; enabled: boolean; reason: string; deltaMin: number; known: boolean; blind: boolean}[];
+  setup: EscortSetup; round: number; roundData: EscortRound; case: EscortCase;
+  diameterM: number; massKg: number; actions: EscortAction[]; card: EscortCard | null;
+  segmentIndex: number; complete: boolean; known: boolean; weighed: boolean; bandMin: number;
+  band: EscortBand; blindMin: number; informedMin: number; cardMin: number;
+  finalOffsetMin: number; startClear: boolean; outcome: EscortOutcome | null; canAutoPass: boolean;
+  remaining: EscortRemaining;
+}
+export interface EscortActionChoice {
+  id: EscortAction; enabled: boolean; reason: string; shiftMin: number; rangeMin: [number, number];
+}
+export interface EscortRewindChoice {
+  id: 'early' | 'ships' | 'both'; setup: EscortSetup; earlyMin: number; lateMin: number;
+  canClear: boolean; enabled: boolean
+}
+export interface EscortCardGate { allowed: boolean; reason: string }
+export interface EscortCardPreview extends EscortCardGate {
+  capCms: number; requiredCms: number; expectedMin: number; minShiftMin: number;
+  maxShiftMin: number; actualMin: number; percent: number; minPerCms: number
+}
+export interface CometEscortRecord extends EscortSetup {
+  version: 1; modelVersion: 'comet-escort-v1'; caseId: string; actions: EscortAction[];
+  card: EscortCard | null; diameterM: number; weighed: boolean;
+  bandBeforeMin: number; bandAfterMin: number; blindMin: number; informedMin: number;
+  cardMin: number; finalOffsetMin: number; startClear: boolean; outcome: EscortOutcome;
 }
 export const MODEL_VERSION: 'comet-escort-v1';
-export const RULER: Readonly<{earthMin: 7; blindWidthMin: 28; informedWidthMin: 2; knownRequiredMin: 4.5; blindRequiredMin: 17.5; extentMin: 26}>;
-export const COMET: Readonly<{eccentricity: number; perihelionAU: number; semimajorAU: number; aphelionAU: number; densityKgM3: number; periodYears: number; periodSeconds: number; modelPeriodSeconds: number}>;
-export const LASER: Readonly<{thrustN: number; powerKW: number}>;
-export const MASS_GUESS: Readonly<{min: number; max: number}>;
-export const DUST_ZONE: Readonly<{minFactor: number; maxFactor: number}>;
-export const IMPULSE: Readonly<{escapeFraction: number; lower: number; upper: number; actualFactor: number}>;
-export const SEGMENTS: readonly Segment[];
-export const ROUNDS: readonly RoundDefinition[];
-export function dustRadiusFactor(activity: number): number;
-export function massFor(diameterM: number): number;
-export function weighOrbit(diameterM: number): WeighOrbit;
-export function limitCmsFor(diameterM: number): number;
-export function laserShiftMin(diameterM: number, index: number, ships?: 1 | 2): number;
-export function impulseCoefficientMin(spot: Spot): number;
-export function initialize(round?: Round, caseIndex?: number, early?: boolean, ships?: 1 | 2): Preparation;
-export function laserCapacity(diameterM: number, ships: 1 | 2, fromIndex: number, centerMin: number, early?: boolean): Capacity;
-export function derive(prep: Preparation, actions?: readonly Action[], card?: Card | null): EscortState;
-export function cardGate(prep: Preparation, actions: readonly Action[]): CardGate;
-export function cardPreview(prep: Preparation, actions: readonly Action[], input: Card): CardPreview;
-export function makeRecord(prep: Preparation, actions: readonly Action[], card?: Card | null): EscortRecord;
-export function replay(record: unknown): EscortRecord | null;
+export const RULER: Readonly<{ earthMin: number; beforeMin: number; afterMin: number; extentMin: number; measuredNeedMin: number; unmeasuredNeedMin: number }>;
+export const COMET: Readonly<{ eccentricity: number; perihelionAU: number; aphelionAU: number; semiMajorAU: number; densityKgM3: number; periodYears: number; periodSec: number; modelPeriodSec: number; perihelionSpeedKms: number; aphelionSpeedKms: number; quadratureSpeedKms: number }>;
+export const LASER: Readonly<{ thrustN: number; powerKw: number }>;
+export const MASS_GUESS: Readonly<{ min: number; max: number }>;
+export const IMPULSE: Readonly<{ cap: number; minFactor: number; maxFactor: number; actualFactor: number }>;
+export const DUST_ZONE: Readonly<{ minRadius: number; maxRadius: number }>;
+export const SEGMENTS: readonly EscortSegment[];
+export const ROUNDS: readonly EscortRound[];
+export const ACTIONS: readonly EscortAction[];
+export const CARD_SPOTS: readonly Readonly<{ id: EscortCardSpot; label: string; minPerCms: number; sides: readonly EscortSide[] }>[];
+export function massKg(diameterM: number): number;
+export function escapeSpeedCms(diameterM: number): number;
+export function dustRadius(activity: number): number;
+export function activityAt(distanceAU: number): number;
+export function weighingOrbit(diameterM: number): {radiusM: number; speedCms: number; periodHours: number};
+export function makeSetup(round?: number, caseIndex?: number, early?: boolean, ships?: 1|2): EscortSetup;
+export function segmentShiftMin(diameterM: number, segmentIndex: number, ships?: 1|2): number;
+export function bandAt(center: number, width?: number): EscortBand;
+export function derive(setup: EscortSetup, actions?: readonly EscortAction[], card?: EscortCard|null): EscortState;
+export function actionChoices(setup: EscortSetup, actions?: readonly EscortAction[], card?: EscortCard|null): EscortActionChoice[];
+export function rewindChoices(setup: EscortSetup): EscortRewindChoice[];
+export function cardGate(setup: EscortSetup, actions: readonly EscortAction[], card?: EscortCard|null): EscortCardGate;
+export function cardPreview(setup: EscortSetup, actions: readonly EscortAction[], card: EscortCard): EscortCardPreview;
+export function periGate(setup: EscortSetup, actions: readonly EscortAction[]): { atPeri: boolean; narrowed: boolean; canClear: boolean; canAutoPass: boolean; rewinds: EscortRewindChoice[] };
+export function makeRecord(setup: EscortSetup, actions: readonly EscortAction[], card?: EscortCard|null): CometEscortRecord;
+export function replay(record: unknown): CometEscortRecord|null;

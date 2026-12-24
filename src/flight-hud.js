@@ -33,9 +33,9 @@ export function createFlightHUD({ onObserve, onLand, onMission }) {
   const distance = course.querySelector('#flight-distance');
   const observe = course.querySelector('#flight-observe');
   const land = course.querySelector('#flight-land');
-  if (onLand) land.addEventListener('click', onLand);
   const mission = course.querySelector('#flight-mission');
   if (onMission) mission.addEventListener('click', onMission);
+  if (onLand) land.addEventListener('click', onLand);
   const phobosSpeed = course.querySelector('#phobos-relative-speed');
   const phobosHint = course.querySelector('#phobos-navigation-hint');
   const deimosSpeed = course.querySelector('#deimos-relative-speed');
@@ -165,13 +165,13 @@ export function createFlightHUD({ onObserve, onLand, onMission }) {
     course.setAttribute('aria-label', marsMoon ? target.name + ' 안전 경계까지의 거리와 상대속도' : '비행 목표와 표면까지의 모형 거리');
     distance.title = marsMoon ? '안전 경계까지의 거리 · 모형 단위' : '기체에서 천체 표면까지의 모형 거리';
     const observing = anchorId === target.id;
-    mission.hidden = !(observing && onMission && target.id === 'comet' && !landingBlocked);
     const landingCard = onLand && landingCardForFlight({targetId: target.id, anchorId, mode, blocked: landingBlocked, opticalOpen, explorationEnabled});
     land.hidden = !landingCard;
     if (landingCard) {
       writeText(land, landingCard.button);
       land.setAttribute('aria-label', target.name + ' · ' + landingCard.button);
     }
+    mission.hidden = !(observing && target.id === 'comet' && onMission && !landingBlocked);
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
     if (changed || anchorId !== lastAnchor) {
@@ -222,6 +222,7 @@ export function createFlightHUD({ onObserve, onLand, onMission }) {
     resize.disconnect();
     observe.removeEventListener('click', onObserve);
     if (onLand) land.removeEventListener('click', onLand);
+    if (onMission) mission.removeEventListener('click', onMission);
     course.remove();
     lane.remove();
     message.remove();

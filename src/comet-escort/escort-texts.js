@@ -1,21 +1,93 @@
-export const CASE_NAMES = ['가','나','다','라'];
-export const ROUND_TITLES = ['재고 나서 밀기', '더 일찍 또는 더 많이', '두 가지 준비', '다른 방법이 없다면'];
-export const ACTIONS = {
+// All display language for the separate Comet Escort scenario. Numeric labels
+// receive values from the rules instead of carrying a parallel physical model.
+export const T = Object.freeze({
+  title: '혜성 길동무', badge: '가설 재현', exit: '비행 복귀', fictional: '지어낸 혜성',
+  briefing: '임무 안내', rounds: '판을 고르세요', start: '임무 시작', why: '왜?', cards: '카드',
+  intro: [
+    '지어낸 이야기예요.',
+    '어떤 혜성이 먼 훗날 지구가 지나는 길에 올 수 있어요.',
+    '먼저 혜성과 함께 가며 도착할 때를 재고, 필요할 때만 살짝 밀어 봐요.',
+    '부서지는 장면도 실패도 없어요. 결과를 보고 같은 혜성을 다시 만날 수 있어요.',
+  ],
+  roundIntro: ['가벼운 혜성부터 함께 가요.', '더 큰 혜성에는 다른 준비가 필요할 수 있어요.',
+    '일찍 도착하고 더 많은 우주선을 보내는 방법을 함께 견줘 봐요.', '다른 방법이 충분하지 않을 때의 가설을 살펴봐요.'],
+  ruler: '도착 시각 자', rulerLeft: '◀ 일찍', rulerRight: '늦게 ▶', earthSlot: '지구 7분',
+  choice: '이 구간에서 할 일을 하나 고르세요.', depart: '출발 ▶', skip: '건너뛰기', continue: '계속 ▶',
   weigh: '무게 재기', front: '앞에서 데우기', back: '뒤에서 데우기', watch: '지켜보기',
-};
-export const WHY = [
-  ['시각 자는 왜 7분일까?', '지구가 지나가는 길목을 통과하는 시간의 어림값이에요. 게임의 28분과 2분은 관측 전후의 가설 범위예요. 실제 혜성의 충돌 가능성을 계산하는 도구가 아니에요.'],
-  ['모르는 채 밀면 왜 소용이 없을까?', '처음에는 지구 칸의 어느 쪽으로 올지 몰라요. 띠가 통째로 옮겨져 비켜 갈 혜성을 맞게 만들 수도 있어요. 이 모형에서는 그 경우 맞을 가능성이 25%로 그대로예요. 실제 비율을 설명하기 위해 15개 중 10개를 지구 칸에 드는 혜성으로 골랐어요. 실제 모형의 처음 자리 전체에서는 넷 중 하나쯤이에요.'],
-  ['먼지 길은 왜 생길까?', '태양 가까이에서 혜성의 겉이 따뜻해지면 기체와 먼지가 나와요. 모형의 점선 먼지 구역은 자동 조종이 피해 가는 가정의 거리예요.'],
-  ['앞에서 데우면 왜 일찍 올까?', '기체가 나오는 반대 방향으로 천천히 밀려요. 이 게임에서는 앞에서 데우면 일찍, 뒤에서 데우면 늦게 도착하는 모형을 사용해요.'],
-  ['레이저는 진짜 있을까?', '레이저로 혜성의 겉을 데워 궤도를 바꿀 가능성을 연구한 설계가 있지만, 이 임무처럼 사용한 실제 혜성 방위 사례는 아니에요.'],
-];
-export const CARDS = [
-  ['갑자기 나타난 혜성', '오래 함께 관측할 시간이 없으면 정확한 예측과 작은 변화가 모두 어려워져요. 이 임무에서는 미리 발견한 혜성을 가정해요.'],
-  ['충돌선은 왜 안 될까', '작은 우주선이 부딪히며 운동량을 전해 궤도를 바꾸는 방법도 있지만, 빠르고 활동적인 혜성에는 정확한 접근과 결과 예측이 어렵다는 문제가 있어요.'],
-  ['돋보기는 왜 안 통할까', '햇빛을 모으는 방법도 연구할 수 있지만 혜성은 아주 먼 곳까지 돌아요. 태양에서 먼 곳에서는 햇빛이 약해져 이 게임의 레이저처럼 일정한 힘을 낼 수 없어요.'],
-];
-export const RESULT = { clear:'비켜 갔어요', observed:'탐사 임무 완료', insufficient:'이대로는 모자라요' };
-export const direction = n => n < 0 ? '일찍' : '늦게';
-export const minutes = n => `${Math.abs(n).toFixed(1)}분 ${direction(n)}`;
-export const num = n => Number.isFinite(n) ? n.toFixed(1) : '—';
+  watchSecond: '함께 가며 지켜보기', stopPushing: '그만 밀기', blind: '모르는 채 ',
+  blindWarning: '어느 쪽으로 올지 모르고 밀어요. 비켜 갈 혜성을 맞게 만들 수도 있어요. 띠가 통째로 밀릴 뿐, 맞을 가능성은 그대로예요.',
+  notEnoughWarning: '이 일로는 띠가 지구 칸을 벗어나지 못해요. 기록을 남기고 되감아 다른 방법을 살펴볼 수 있어요.',
+  measured: '핵을 부수지 않고 끌어당기는 힘을 재요.', stable: '밀지 않고 함께 지나가요.',
+  periTitle: '근일점을 함께 지났어요', periNarrow: '혜성이 스스로 미는 양을 쟀어요. 띠가 28분에서 2분으로 좁아졌어요.',
+  periKnown: '앞서 띠를 좁혔어요. 잰 값으로 이제 남은 길을 살펴봐요.', undo: '되돌리기', autoClear: '비켜 가는 혜성은 더 밀지 않아요. 남은 구간을 지켜봐요.',
+  rewindTitle: '준비를 바꿔 다시 가 볼까요?', rewindEarly: '한 바퀴 일찍 도착했다면', rewindShips: '우주선이 두 대였다면',
+  rewindBoth: '한 바퀴 일찍, 두 대였다면', canClear: '띠를 벗어날 수 있어요', notEnough: '이 준비로는 모자라요',
+  resultDay: '그날', deflected: '비켜 갔어요', survey: '탐사 임무 완료', insufficient: '이대로는 모자라요',
+  impact: '이대로면 맞아요', possible: '이대로면 맞을 수 있어요', clear: '이대로도 비켜 가요',
+  mass: '무게', band: '띠', blindPush: '모르는 채 민 양', informedPush: '재고 나서 민 양', cardPush: '카드로 민 양', arrival: '지나는 때',
+  weighed: '무게를 쟀어요', notWeighed: '무게를 재지 않았어요', initialClearWarning: '처음에는 비켜 갈 혜성이었어요. 모르는 채 민 결과를 비교해 봐요.', lessonResult: '재고 나면 4.5분만 밀면 돼요. 모르는 채였다면 17.5분을 밀어야 했어요.',
+  comparison: '지어낸 작은 혜성이에요. 사람이 다녀온 혜성(67P)이었다면 이 모형에서 도착 시각을 약 1.5초밖에 바꾸지 못해요.',
+  saving: '관측일지에 기록하는 중이에요.', saved: '관측일지에 기록했어요.', temporary: '이번 접속에서만 기록을 볼 수 있어요.',
+  rerun: '같은 혜성 다시', next: '다음 혜성', other: '다른 판', backPeri: '근일점으로 되감기',
+  no3D: '3D를 켤 수 없어 그림으로 보여 줘요.', orbit: '혜성의 길', sun: '태양', dust: '먼지 구역', ship: '우주선',
+  dustHint: '핵 반지름의 배수', dustRetreat: '먼지가 짙어져 자동 조종이 물러나요.', dustApproach: '먼지가 줄어 자동 조종이 다가가요.', close: '닫기', lastCard: '마지막 수단 카드 보기',
+  lastTitle: '마지막 수단: 멀찍이서 터뜨리기', hypothetical: '만약에', world: '세계가 함께 정했다면',
+  lastIntro: '혜성을 부수지 않고 아주 조금만 속도를 바꾼다는 가설이에요. 실제로 쓸 수 있는 방법을 가르치는 카드가 아니며 국제 약속과 실제 검증이 필요한 상황이에요.',
+  lastDisclaimer: '게임은 가설 속 속도 변화를 비교해요. 폭발의 크기나 장치는 다루지 않아요.',
+  accord: '함께 정하는 일', accordEarly: '미리 정해 두었다', accordLate: '그때 가서 정한다',
+  timing: '언제', spotPeri: '근일점 직후', spotOutbound: '멀어짐', spotFar: '먼 곳', side: '어느 쪽',
+  sideBack: '늦게 지나게', sideFront: '일찍 지나게', strength: '가설 모형 속 속도 변화', fit: '필요한 만큼 맞추기',
+  capDanger: '이 세기는 혜성을 쪼갤 수 있어요. 터뜨리지 않아요.', burst: '가설 적용',
+  confirm: '정말 이 가설을 적용할까요? 한 판에 한 번이에요.', confirmYes: '적용하기', rewindAccord: '되감기: 미리 정해 두었다면',
+  burstFrames: ['우주선은 안전한 곳으로 물러나요.', '짧은 빛으로 가설을 살펴봐요.', '혜성은 부서지지 않고 그대로 지나가요.'],
+  stageLabels: ['①', '②', '③', '④'], stageDays: '일째', remaining: '문제의 날까지',
+  cardLocked: '다른 방법이 있을 때는 쓰지 않아요.',
+});
+
+export const WHY = Object.freeze([
+  ['시각 자는 왜 7분일까?', '이 모형의 지구 칸은 지구가 궤도 위 자기 크기만큼 지나가는 데 걸리는 시간을 어림한 7분이에요. 실제 위험을 판정하는 기준은 아니에요.'],
+  ['모르는 채 밀면 왜 소용이 없을까?', '넓은 띠는 어느 쪽으로 올지 모르는 상태예요. 띠가 지구 칸을 다 덮고 있는 동안에는 겹치는 비율이 그대로예요. 먼저 재면 훨씬 작은 변화로도 비켜 가는 때를 찾을 수 있어요.'],
+  ['먼지 길은 왜 생길까?', '태양 가까이 가면 혜성의 얼음에서 기체와 먼지가 나와요. 가는 길을 지켜보며 먼지 구역을 피하는 자동 조종을 보여 주는 모형이에요.'],
+  ['앞에서 데우면 왜 일찍 올까?', '게임은 혜성이 스스로 내뿜는 기체와 오랜 궤도 시간의 관계를 단순한 규칙으로 비교해요. 실제 혜성의 반응은 자전·표면·활동도에 따라 달라요.'],
+  ['레이저는 진짜 있을까?', '빛으로 표면을 데워 궤도를 바꾸는 아이디어는 연구된 가설이에요. 실제 장비가 혜성을 밀어 본 관측은 아니에요. 28분 띠에서 고르게 놓으면 넷 중 하나쯤이 지구 칸에 들어요. 실제 위험을 뜻하지 않아요. 혜성 15개 중 10개는 비교 학습용으로 일부러 지구 칸에 오도록 놓았어요.'],
+]);
+export const CARDS = Object.freeze([
+  ['갑자기 나타난 혜성', '아주 늦게 발견한 천체에는 관측할 시간도, 궤도를 바꿀 시간도 적어요. 더 일찍 찾고 여러 관측을 모으는 것이 중요해요.'],
+  ['충돌선은 왜 안 될까?', '충돌을 이용한 궤도 변경 연구도 있지만, 혜성은 쉽게 부서질 수 있어요. 이 게임에서는 충돌 도구를 사용하지 않아요.'],
+  ['돋보기는 왜 안 통할까?', '태양빛을 모으는 아이디어에는 태양과의 거리와 목표 방향, 장기간 관측 같은 여러 제약이 있어요. 이 판에서는 실제 도구가 아니라 카드로만 만나 봐요.'],
+]);
+
+export const num = (n, places = 1) => Number(n).toLocaleString('ko-KR', { minimumFractionDigits:places, maximumFractionDigits:places });
+export const arrivalText = (n, places = 1) => Math.abs(n) < .5 * 10 ** -places ? '한가운데' : `${num(Math.abs(n), places)}분 ${n < 0 ? '일찍' : '늦게'}`;
+export const signedText = (n, places = 1) => Math.abs(n) < .5 * 10 ** -places ? '0분' : arrivalText(n, places);
+export const diameterText = n => n >= 1000 ? `${num(n / 1000, 0)} km` : `${num(n, 0)} m`;
+export const caseTitle = state => `판 ${state.round} · 혜성 ${state.case.label}`;
+export const profileText = state => `${T.fictional} · 지름 ${diameterText(state.diameterM)} · 레이저 우주선 ${state.setup.ships === 2 ? '두 대' : '한 대'}${state.setup.early ? ' · 한 바퀴 일찍 도착' : ''}`;
+export const statusText = band => T[band.status] || T.possible;
+export const durationText = segment => segment.days < 120 ? `${Math.round(segment.days)}일` : `${Math.floor(segment.years)}년 ${Math.round((segment.years % 1) * 12)}개월`;
+export const segmentTitle = segment => `${segment.label} · ${durationText(segment)}`;
+export function actionLabel(action, state) {
+  if (action === 'watch') return state.segmentIndex === 1 ? T.watchSecond : state.segmentIndex === 3 && (state.blindMin || state.informedMin) ? T.stopPushing : T.watch;
+  if ((action === 'front' || action === 'back') && !state.known) return T.blind + T[action];
+  return T[action];
+}
+export function actionDetail(choice, state) {
+  if (!choice.enabled) return choice.reason;
+  if (choice.id === 'weigh') return T.measured;
+  if (choice.id === 'watch') return T.stable;
+  if (!state.weighed) {
+    const magnitudes = choice.rangeMin?.map(Math.abs).sort((a, b) => a - b);
+    if (magnitudes) return `약 ${signedText(choice.shiftMin)} (무게를 몰라 ${num(magnitudes[0])}~${num(magnitudes[1])}분 사이)`;
+  }
+  return signedText(choice.shiftMin);
+}
+export function bandText(band, state) {
+  if (state.bandMin >= 28) return state.blindMin ? '띠 28분쯤 · 맞을 가능성은 넷 중 하나쯤' : `띠 28분 · 맞을 가능성 ${num(band.probability * 100, 0)}%`;
+  return `띠 2분 · ${arrivalText(band.low)} ~ ${arrivalText(band.high)} · ${statusText(band)}`;
+}
+export function remainingText(state) {
+  const r = state.remaining;
+  if (state.band.clear) return T.autoClear;
+  return r.canClear ? `남은 구간으로 벗어날 수 있어요. 늦추는 쪽으로 ${num(r.lateMin)}분까지, 당기는 쪽으로 ${num(r.earlyMin)}분까지 밀 수 있어요.`
+    : `이 준비로는 모자라요. 늦추려면 ${num(r.lateNeedMin)}분이 필요한데 ${num(r.lateMin)}분, 당기려면 ${num(r.earlyNeedMin)}분이 필요한데 ${num(r.earlyMin)}분까지 바꿀 수 있어요.`;
+}

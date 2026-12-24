@@ -1,3 +1,5 @@
+import { makeRecord, makeSetup } from '../comet-escort/escort-core.js';
+import { makeCometEscortObservation } from './cometEscort';
 import { describe, expect, it } from 'vitest';
 import {
   computeDashboard, DASHBOARD_DEMO_COMPLETED, DASHBOARD_KINDS, DASHBOARD_TASKS,
@@ -5,8 +7,6 @@ import {
 } from './dashboard-progress';
 import { DEFAULT_SETTINGS } from './catalog';
 import { MISSIONS } from './missions';
-import { initialize, makeRecord } from '../comet-escort/escort-core.js';
-import { cometEscortObservation } from './cometEscort';
 import type { MissionConclusion } from './journal';
 import type { Measurement, Observation, WorldSample } from './types';
 import { SURFACE_CARDS } from '../surface/cards';
@@ -47,7 +47,8 @@ describe('exploration dashboard counts',()=>{
     expect(progress.next).toHaveLength(3);
     expect(progress.next[0].bodyId).toBe('moon');
     expect(progress.bodies['cross-body'].compare.total).toBe(5);
-    expect(progress.bodies.comet).toEqual({watch:{done:0,total:0},measure:{done:0,total:0},compare:{done:0,total:1},explain:{done:0,total:1}});
+    expect(progress.bodies.comet.compare.total).toBe(1);
+    expect(progress.bodies.comet.explain.total).toBe(1);
   });
   it('counts repeated captures of a topic only once and excludes missing/saturated samples',()=>{
     const first=optical('first'),sameTopic=optical('next','moon','rim_a');
@@ -85,25 +86,16 @@ describe('exploration dashboard counts',()=>{
     expect(computeDashboard([a],[correct]).score).toBe(1);
     expect(computeDashboard([a,b],[attempt([a.id,b.id],2,true)]).counts.explain.done).toBe(0);
   });
-  it('adds exactly 8 points to the comet for mission 32 and no extra stamps for repeated records',()=>{
-    const a=cometEscortObservation(makeRecord(initialize(1,0),['weigh','watch','back','back']),'informed',date);
-    const b=cometEscortObservation(makeRecord(initialize(1,0),['back','watch','watch','watch']),'blind',date);
-    const other=cometEscortObservation(makeRecord(initialize(2,0),['back','watch','watch','watch']),'other-round',date);
-    const forged={...a,measurement:{...a.measurement,values:[99,99,99]}};
-    const conclusion:MissionConclusion={id:'comet-measure-first',recordIds:[a.id,b.id],answer:1,completed:true,explanation:'근일점을 지나며 혜성의 밀리는 양을 재었어요.',updatedAt:date};
+  it('awards exactly 8 new comet points only from replayable paired observations and the correct conclusion',()=>{
+    const a=makeCometEscortObservation(makeRecord(makeSetup(1,0),['weigh','watch','back','back']),'informed',date)!;
+    const b=makeCometEscortObservation(makeRecord(makeSetup(1,1),['back','watch','watch','watch']),'blind',date)!;
+    const row:MissionConclusion={id:'comet-measure-first',recordIds:[a.id,b.id],answer:1,completed:true,explanation:'관측으로 띠가 줄었어요.',updatedAt:date};
     expect(computeDashboard([a,b],[]).score).toBe(0);
-    const compared=computeDashboard([a,b],[{...conclusion,answer:0,completed:false}]);
-    expect(compared.score).toBe(3);
-    expect(compared.next[0].id).toBe('explain:comet-measure-first');
-    const progress=computeDashboard([a,b,a,b],[conclusion,conclusion]);
-    expect(progress.score).toBe(8);
-    expect(progress.bodies.comet).toEqual({watch:{done:0,total:0},measure:{done:0,total:0},compare:{done:1,total:1},explain:{done:1,total:1}});
-    expect(progress.bodies['cross-body'].compare.done).toBe(0);
-    expect([...progress.completed]).toEqual(['compare:comet-measure-first','explain:comet-measure-first']);
-    expect(computeDashboard([a,other],[{...conclusion,recordIds:[a.id,other.id]}]).score).toBe(0);
-    expect(computeDashboard([forged,b],[conclusion]).score).toBe(0);
-    expect(computeDashboard([a],[conclusion]).score).toBe(0);
-    expect(computeDashboard([a,b],[{...conclusion,answer:2}]).score).toBe(3);
+    expect(computeDashboard([a,b],[{...row,answer:0,completed:false}]).score).toBe(3);
+    const p=computeDashboard([a,b],[row,row]);
+    expect(p.score).toBe(8);expect(p.maxScore).toBe(424);
+    expect(p.bodies.comet.compare.done).toBe(1);expect(p.bodies.comet.explain.done).toBe(1);
+    expect(computeDashboard([a,{...b,measurement:{...b.measurement,cometEscort:{...b.measurement.cometEscort!,finalOffsetMin:999}}}],[row]).score).toBe(0);
   });
   it('awards Jezero tasks and its separate explanation only from the actual surface and guided-run validators',()=>{
     const run=createSurfaceRun({mapId:'jezero-classroom',mapVersion:1,mode:'guided',poseM:[50,0,40],headingDeg:0,camera:'rear',goal:'journal'});

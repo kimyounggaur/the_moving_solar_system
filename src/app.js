@@ -1912,7 +1912,7 @@ function setSurfaceCap(maxTexturePx = Infinity) {
 }
 let previousDeviceClass = isHandheld();
 function resizeSurface() {
-  if (document.body.classList.contains('landing-active') || document.body.classList.contains('escort-active')) return;
+  if (document.body.matches('.landing-active,.escort-active')) return;
   const ratio = resolveRenderDpr();
   if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
   if (previousDeviceClass !== isHandheld()) {
@@ -2834,81 +2834,101 @@ async function landOnTarget() {
     }
   }
 }
+// The escort is a separate, lazy-loaded lesson. No flight position, orbit
+// clock or navigation target is ever written by this scene.
+async function openCometEscort({ classroom = false, roundLimit = 4 } = {}) {
+  if (!explorationEnabled || !exploring || !flight || !shipView || captureMode || contextLost ||
+      document.hidden || kuiperPauses.size || explorationActive || explorationLoading ||
+      nativeRulebookActive || remasterActive || realSkyReturn || isShowcaseActive() || cinematic?.active ||
+      habitableUI?.isDialogOpen() || document.querySelector('dialog[open], #kbd-help.show')) return;
+  if (!classroom && (!isFlightView() || flight.anchorId !== 'comet' || flight.targetId !== 'comet')) return;
 
-async function openCometEscort({ classroom = false, maxRound = 4 } = {}) {
-  if ((!classroom && (flight?.anchorId !== 'comet' || flight.targetId !== 'comet' || !isFlightView())) ||
-      !explorationEnabled || landingBlocked()) return;
   const ui = document.getElementById('ui');
+  const experience = document.getElementById('experience');
   const button = classroom ? document.getElementById('viewport') : document.getElementById('flight-mission');
+  const saved = { uiInert: ui.inert, experienceInert: experience.inert, labelsHidden: labLayer.hidden,
+    ratio: renderer.getPixelRatio() };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cover = document.createElement('dialog');
   cover.id = 'escort-loading';
-  cover.setAttribute('aria-label', '혜성 길동무 준비');
-  cover.innerHTML = '<span role="status">혜성 곁으로 갈 준비를 하고 있어요.</span><button type="button">취소</button>';
+  cover.setAttribute('aria-label', '혜성 곁 임무 준비');
+  cover.innerHTML = '<span role="status">혜성과 길을 함께 갈 준비를 하고 있어요.</span><button type="button">취소</button>';
   document.body.append(cover);
-  let cancel;
-  const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
+  const controller = new AbortController();
+  let pending = true;
+  const cancel = () => controller.abort();
+  const cancelIfHidden = () => { if (pending && document.hidden) cancel(); };
+  const cancelIfLost = () => { if (pending) cancel(); };
+  const cancelled = new Promise(resolve => controller.signal.addEventListener('abort', () => resolve(null), { once: true }));
   cover.oncancel = event => { event.preventDefault(); cancel(); };
   cover.querySelector('button').onclick = cancel;
   cover.onkeydown = event => event.stopPropagation();
-  let first, final;
-  const ratio = renderer.getPixelRatio();
-  const wasInert = ui.inert, wasHidden = labLayer.hidden;
+  document.addEventListener('visibilitychange', cancelIfHidden);
+  renderer.domElement.addEventListener('webglcontextlost', cancelIfLost);
+  window.addEventListener('pagehide', cancel, { once: true });
+  let first, final, error;
   shipUI?.clearInput();
   pauseKuiper('escort', true);
-  ui.inert = true;
+  renderer.setAnimationLoop(null);
+  ui.inert = experience.inert = true;
   labLayer.hidden = true;
   document.body.classList.add('escort-active');
   try {
     if (!reduced) {
-      renderFlightScene(activeCamera());
-      first = snapshot(renderer.domElement);
-      cover.prepend(first);
+      try {
+        renderFlightScene(activeCamera());
+        first = snapshot(renderer.domElement);
+        cover.prepend(first);
+      } catch { /* The lightweight lesson can still open without a transition. */ }
     }
     cover.showModal();
     const assets = await Promise.race([cancelled, Promise.all([
-      import('./comet-escort/escort-ui.js'), Promise.resolve(shipView?.requestExterior()).catch(() => null),
+      import('./comet-escort/escort-ui.js'), import('./exploration/cometEscort.ts'),
+      Promise.resolve().then(() => shipView.requestExterior()).catch(() => null),
     ])]);
-    if (!assets) return;
-    const [{ runCometEscort }, ship] = assets;
+    if (!assets || controller.signal.aborted || document.hidden || contextLost) return;
+    const [{ runCometEscort }, { saveCometEscort }, ship] = assets;
+    pending = false;
     cover.close();
-    final = await runCometEscort({ renderer, ship, first, reduced, maxRound,
-      mobile: isMobile || matchMedia('(pointer: coarse)').matches });
-  } catch (error) {
-    console.warn('혜성 곁 임무 준비 실패', error);
-    showError('혜성 곁 임무를 시작할 수 없어요. 다시 시도해 주세요.', () => openCometEscort({ classroom, maxRound }));
+    final = await runCometEscort({
+      renderer, ship, first, reduced, qualityLevel: shotLevel(), mobile: isHandheld(),
+      roundLimit, signal: controller.signal,
+      onRecord: async summary => (await saveCometEscort(summary)).persistent,
+    });
+  } catch (cause) {
+    if (!controller.signal.aborted) { error = cause; console.warn('혜성 곁 임무 준비 실패', cause); }
   } finally {
+    document.removeEventListener('visibilitychange', cancelIfHidden);
+    renderer.domElement.removeEventListener('webglcontextlost', cancelIfLost);
+    window.removeEventListener('pagehide', cancel);
     cover.remove();
-    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     document.body.classList.remove('escort-active');
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    shipView?.resize();
-    renderer.setSize(innerWidth, innerHeight);
-    resizeSurface();
-    labLayer.hidden = wasHidden;
-    ui.inert = wasInert;
+    // The scene can change pixel ratio/viewport while rendering its own camera.
+    if (renderer.getPixelRatio() !== saved.ratio) renderer.setPixelRatio(saved.ratio);
+    ui.inert = saved.uiInert;
+    experience.inert = saved.experienceInert;
+    labLayer.hidden = saved.labelsHidden;
     pauseKuiper('escort', false);
-    if (!contextLost) {
-      const view = activeCamera();
-      updateFlightHUD(view, performance.now(), true);
-      renderFlightScene(view);
-      if (!reduced) dissolve(final, document.body);
+    window.dispatchEvent(new Event('resize'));
+    if (!contextLost && !document.hidden) {
+      try { updateFlightHUD(activeCamera(), performance.now(), true); renderFlightScene(activeCamera()); if (!reduced) dissolve(final, document.body); }
+      catch (cause) { console.warn('비행 장면 복귀 렌더 실패', cause); }
     }
-    // Native dialog focus restoration runs after close; retry after the
-    // top-layer removal, without stealing focus from a newer user action.
+    if (!contextLost && exploring && !explorationActive && !nativeRulebookActive) renderer.setAnimationLoop(frame);
+    let attempts = 0;
     const restoreFocus = () => {
-      if (button && !kuiperPauses.size && !explorationActive && !nativeRulebookActive &&
-          !button.hidden && (document.activeElement === document.body ||
-            document.activeElement === document.getElementById('viewport') ||
-            document.activeElement === button)) button.focus({ preventScroll: true });
+      if (kuiperPauses.size || explorationActive || nativeRulebookActive || document.querySelector('dialog[open]')) return;
+      const active = document.activeElement;
+      const viewport = document.getElementById('viewport');
+      if (active && ![document.body, document.documentElement, viewport, button].includes(active)) return;
+      const destination = button?.isConnected && !button.hidden ? button : viewport;
+      destination?.focus({ preventScroll: true });
+      if (document.activeElement !== button && ++attempts < 60) requestAnimationFrame(restoreFocus);
     };
-    restoreFocus();
-    requestAnimationFrame(() => requestAnimationFrame(restoreFocus));
-    setTimeout(restoreFocus, 150);
+    requestAnimationFrame(restoreFocus);
+    if (error) showError('혜성 곁 임무를 시작할 수 없어요. 다시 시도해 주세요.', () => openCometEscort({ classroom, roundLimit }));
   }
 }
-
 let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
 let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
 function phobosOpticalInputs(stage, first) {
@@ -3820,7 +3840,7 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onLand: landOnTarget, onMission: explorationEnabled ? () => void openCometEscort() : undefined, onObserve: () => {
+    flightHUD = createFlightHUD({ onLand: landOnTarget, onMission: explorationEnabled && !captureMode ? () => void openCometEscort() : undefined, onObserve: () => {
       flight?.toggleObserve();
       // The cockpit loads its near exterior only on demand. Warm the shared
       // hull and its attached optical pod while the Moon is being followed.
@@ -4880,7 +4900,7 @@ navSettings.onclick = () => {
 const remasterEntry = document.getElementById('remaster-open');
 remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0';
 async function launchRemaster(trigger, bodyId = currentId) {
-  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   remasterActive = true;
   updateTravelPauses(performance.now());
   hideHabitable();
@@ -5480,7 +5500,7 @@ function drawDue(now, force, animating) {
 function frame(now, _xrFrame, frozenIntroFrame = false) {
   updateTravelPauses(now);
   if (!(innerWidth > 0 && innerHeight > 0)) return;
-  pinShot(travel.moving || kuiperPauses.has('warp') || kuiperPauses.has('landing') || kuiperPauses.has('escort') || !!camAnim || !!cinematic?.active ||
+  pinShot(travel.moving || kuiperPauses.has('warp') || kuiperPauses.has('landing') || !!camAnim || !!cinematic?.active ||
     document.body.classList.contains('showcase-active'));
   noteUpdate();
   if (habitable.active && !habitableAvailable()) hideHabitable();
@@ -5680,7 +5700,7 @@ function resetFrameClock(event) {
   heldInputs.clear();
   lastInteraction = performance.now();
   clearFrameHistory();
-  pinShot(kuiperPauses.has('warp') || kuiperPauses.has('landing') || kuiperPauses.has('escort'));
+  pinShot(kuiperPauses.has('warp') || kuiperPauses.has('landing'));
   if (contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type)) {
     warpController?.interrupt();
     cinematic?.reset();
@@ -5715,13 +5735,13 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   deimosOptics?.invalidateAssessment();
   resetFrameClock();
   if (captureMode) renderStill(simOrbit);
-  else if (exploring && !explorationActive && !nativeRulebookActive) renderer.setAnimationLoop(frame);
+  else if (exploring && !explorationActive && !nativeRulebookActive && !kuiperPauses.has('escort')) renderer.setAnimationLoop(frame);
 });
 
 /* ================= resize ================= */
 addEventListener('resize', () => {
-  if (!(innerWidth > 0 && innerHeight > 0)) { resetFrameClock(); return; }
   if (kuiperPauses.has('escort')) return;
+  if (!(innerWidth > 0 && innerHeight > 0)) { resetFrameClock(); return; }
   resizeSurface();
   if (travel.active) travelLayoutDirty = true;
   if (explorationActive && !stagedSurvey) { explorationNeedsResize = true; return; }
@@ -6172,7 +6192,7 @@ function publishIntroDestination(route, { failedSurvey } = {}) {
     const link = classroomLink;
     classroomLink = null;
     if (link.go) audioAction(() => select(link.go, 'default'), { quiet:true });
-    else if (link.lesson?.startsWith('comet-escort')) void openCometEscort({ classroom: true, maxRound: link.lesson === 'comet-escort-3' ? 3 : 4 });
+    else if (link.lesson === 'comet-escort' || link.lesson === 'comet-escort-3') void openCometEscort({ classroom: true, roundLimit: link.lesson === 'comet-escort-3' ? 3 : 4 });
     else if (link.lesson) void openExploration({ bodyId:'moon', activityId:recommendedActivity('moon').id }, explorationEntry);
     else document.dispatchEvent(new CustomEvent('solar-time:open', { detail:link }));
   } else scheduleInitialMoonDetail();

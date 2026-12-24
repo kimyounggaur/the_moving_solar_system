@@ -1,328 +1,419 @@
-import { initialize, derive, SEGMENTS, ROUNDS, cardGate, cardPreview, makeRecord } from './escort-core.js';
+import {
+  ROUNDS, SEGMENTS, RULER, CARD_SPOTS, IMPULSE, makeSetup, derive, actionChoices, bandAt,
+  rewindChoices, cardGate, cardPreview, makeRecord,
+} from './escort-core.js';
+import {
+  T, WHY, CARDS, num, arrivalText, signedText, diameterText, caseTitle, profileText,
+  statusText, segmentTitle, actionLabel, actionDetail, bandText, remainingText,
+} from './escort-texts.js';
 import { createEscortScene } from './escort-scene.js';
-import { createEscortFlat, createEscortOrbitMap } from './escort-flat.js';
+import { createEscortFlat, renderOrbit } from './escort-flat.js';
 import { snapshot, dissolve } from '../landing/landing-transition.js';
-import { CASE_NAMES, ROUND_TITLES, ACTIONS, WHY, CARDS, RESULT, minutes, num } from './escort-texts.js';
 import './escort.css';
 
-const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-const bandPosition = x => clamp((x + 26) / 52 * 100, 0, 100);
-const names = ['①','②','③','④'];
-const durations = [9,7.5,7.5,9];
-function button(action, label, extra='') { return `<button type="button" data-do="${action}" ${extra}>${label}</button>`; }
-function bandText(center, width, informed) {
-  if (!informed) return '띠 28분쯤 · 맞을 가능성은 넷 중 하나쯤';
-  return `띠 ${width}분 · ${minutes(center - width / 2)} ~ ${minutes(center + width / 2)}`;
-}
-function ruler(center, width, informed, preview) {
-  const interval = (c,w,cls) => {
-    const a = bandPosition(c-w/2), b = bandPosition(c+w/2);
-    return `<i class="${cls}" style="left:${a}%;width:${Math.max(.5,b-a)}%"></i>`;
-  };
-  const clear = Math.abs(center) >= (7+width)/2;
-  return `<div class="es-ruler" aria-label="지구와 혜성의 통과 시각">
-    <div class="es-ruler-label"><span>◀ 일찍</span><b>지구 7분</b><span>늦게 ▶</span></div>
-    <div class="es-track"><i class="es-earth"></i>${interval(center,width,'es-band '+(clear?'clear':'risk')+(informed?'':' unknown'))}${preview ? interval(preview.centerMin, preview.widthMin, 'es-ghost') : ''}
-    ${[-21,-14,-7,0,7,14,21].map(n=>`<span style="left:${bandPosition(n)}%">${Math.abs(n)}</span>`).join('')}</div>
-    <div class="es-ruler-copy">${Math.abs(center)>26?'자 밖 · '+minutes(center)+' · ':''}${bandText(center,width,informed)}</div></div>`;
-}
-function brief(round, maxRound) {
-  return `<h2>혜성 곁으로 가 볼까요?</h2><p>지어낸 이야기예요. 지구 근처를 지나갈 작은 혜성을 만나 오래 관측하고, 필요하다면 아주 조금 궤도를 바꿔 보세요.</p>
-    <div class="es-rounds" role="group" aria-label="판 고르기">${ROUNDS.slice(0,maxRound).map((r,i)=>
-      button('round:'+r.id,`판 ${r.id} · ${r.diameterM>=1000?'1 km':r.diameterM+' m'}<small>${ROUND_TITLES[i]}</small>`,`aria-pressed="${round===r.id}"`)).join('')}</div>
-    <p>한 구간에 한 가지 일만 할 수 있어요. 이미 비켜 갈 혜성은 밀지 않아요.</p>
-    <div class="es-actions">${button('cards','카드')}${button('why','왜?')}${button('begin','임무 시작','class="es-primary"')}</div>`;
-}
-function optionMessage(o) {
-  return `${o.possible?'됩니다':'그래도 모자라요'} · 늦추기 ${num(Math.abs(o.backMin))}분 / 당기기 ${num(Math.abs(o.frontMin))}분`;
-}
-function choiceLabel(id, state, index) {
-  if (id==='watch') return index===1?'함께 가며 지켜보기':index===3&&(state.blindMin||state.informedMin)?'그만 밀기':'지켜보기';
-  if (id==='weigh') return ACTIONS[id];
-  return (state.informed?'':'모르는 채 ')+ACTIONS[id];
+const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a,v));
+const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const button = (id, text, primary=false, disabled=false) =>
+  `<button type="button" id="escort-${id}"${primary?' class="ce-primary"':''}${disabled?' disabled':''}>${escape(text)}</button>`;
+const row = (...items) => `<div class="ce-row">${items.join('')}</div>`;
+const text = (value, cls='') => `<p${cls ? ` class="${cls}"` : ''}>${escape(value)}</p>`;
+const coords = min => (min+RULER.extentMin)/(2*RULER.extentMin)*100;
+
+function rulerTemplate() {
+  return `<section class="ce-ruler" aria-label="${T.ruler}">
+    <div class="ce-ruler-head"><span>${T.rulerLeft}</span><strong>${T.ruler}</strong><span>${T.rulerRight}</span></div>
+    <div class="ce-track" aria-hidden="true"><div class="ce-axis"></div>
+      ${[-21,-14,-7,0,7,14,21].map(min=>`<span class="ce-tick" style="left:${coords(min)}%"><span>${Math.abs(min)}</span></span>`).join('')}
+      <div class="ce-earth"><span>${T.earthSlot}</span></div>
+      <div class="ce-band" id="escort-band"></div><div class="ce-band ce-preview" id="escort-preview" hidden></div>
+      <div class="ce-band-off" id="escort-band-off" hidden></div>
+    </div>
+    <p id="escort-band-note" role="status"></p>
+  </section>`;
 }
 
-export async function runCometEscort({ renderer, ship, first, reduced=false, mobile=false, maxRound=4 }={}) {
-  maxRound = maxRound === 3 ? 3 : 4;
-  const dialog = document.createElement('dialog');
-  dialog.id = 'comet-escort';
-  dialog.setAttribute('aria-label','혜성 길동무');
-  dialog.innerHTML = `<header class="es-head"><div><small class="es-badge">가설 재현</small><h1>혜성 길동무</h1><div data-part="subtitle"></div></div>${button('exit',renderer?'비행 복귀':'닫기')}</header>
-    <div class="es-stage"><div data-part="flat" class="es-flat" hidden></div><div class="es-orbit" data-part="orbit"></div><div class="es-scene-status" data-part="status"></div></div>
-    <section class="es-panel" data-part="panel"></section><section class="es-overlay" data-part="overlay" hidden></section>`;
-  const get = k => dialog.querySelector('[data-part="'+k+'"]');
-  document.body.append(dialog);
-  dialog.showModal();
-  const aborter = new AbortController(), evt = {signal:aborter.signal};
-  let scene=null, flat=null, orbit=null, raf=0, done=false, timer=0, resolveDone;
-  const finished = new Promise(resolve => {resolveDone=resolve;});
-  let prep=initialize(), actions=[], card=null, state=derive(prep,actions,card);
-  let phase='brief', choice=null, overlay=null, viewTime=0, saving='', resultToken=0, cardShown=false;
-  let cardDraft={accord:'early',spot:'peri',side:'back',strengthCms:0.1};
-  let animation=null, progress=0, previousFrame=0, auto=false, periBand=null, overlayFocus=null, cardConfirmed=false;
+export async function runCometEscort(options={}) {
+  const { renderer, ship, first, mobile=false, qualityLevel=0, onRecord, signal } = options;
+  const reduced = options.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const roundLimit = options.roundLimit===3 ? 3 : 4;
+  if (signal?.aborted) return null;
+  const dialog=document.createElement('dialog');
+  dialog.id='comet-escort';dialog.setAttribute('aria-label',T.title);
+  dialog.innerHTML=`<div class="ce-shell">
+    <header class="ce-head"><div><div class="ce-headline"><span class="ce-badge">${T.badge}</span><h1>${T.title}</h1></div>
+    <div class="ce-case" id="escort-case"></div><div id="escort-profile"></div></div>${button('exit',T.exit)}</header>
+    <main class="ce-main">
+      <section class="ce-stage" aria-label="${T.orbit}"><div class="ce-render"></div>
+        <aside class="ce-top-stage" aria-label="${T.orbit}"><canvas style="width:100%;height:72px;display:block" aria-label="${T.orbit}" role="img"></canvas></aside>
+        <div class="ce-stage-note"><span id="escort-dust"></span><span id="escort-flat-note" hidden>${T.no3D}</span></div><div class="ce-flash"></div>
+      </section><section class="ce-panel"><div class="ce-panel-inner"></div></section>
+    </main>
+  </div><div class="ce-overlay" role="dialog" aria-modal="true" hidden><div class="ce-overlay-inner"></div></div>`;
+  const el = id=>dialog.querySelector('#escort-'+id);
+  const shell=dialog.querySelector('.ce-shell'), renderHost=dialog.querySelector('.ce-render');
+  const panel=dialog.querySelector('.ce-panel'), inner=dialog.querySelector('.ce-panel-inner');
+  const overlay=dialog.querySelector('.ce-overlay'), overlayInner=dialog.querySelector('.ce-overlay-inner');
+  const orbit=dialog.querySelector('.ce-top-stage canvas'), flash=dialog.querySelector('.ce-flash');
+  const abort=new AbortController(), events={signal:abort.signal};
+  const canvas=renderer?.domElement;
+  const oldParent=canvas?.parentNode, oldSibling=canvas?.nextSibling, oldStyle=canvas?.getAttribute('style');
+  const oldRatio=renderer?.getPixelRatio();
+  let oldWidth, oldHeight;
+  if (renderer && canvas){oldWidth=canvas.width/oldRatio;oldHeight=canvas.height/oldRatio;}
+  let gpu, flat, frameId, observer, finished=false, doneResolve, overlayFocus;
+  const done=new Promise(resolve=>{doneResolve=resolve;});
+  let setup=makeSetup(), actions=[], card=null, phase='brief', selected=null;
+  let sceneTime=0, sceneAction='watch', run=null, afterBurst=null, pendingCard=false;
+  let viewDirty=true, saveStatus='', lastSave=0, lastFrame=null;
 
-  function switchFlat() {
-    if (flat) return;
-    try { scene?.dispose(); } catch {}
-    scene=null;
-    get('flat').hidden=false;
-    flat=createEscortFlat({container:get('flat')});
+  const ordinal=new Map();
+  const state=()=>derive(setup,actions,card);
+  const getView=()=>({time:sceneTime,action:sceneAction,phase,progress:run?run.progress:0,
+    running:phase==='run'||phase==='burst',ships:setup.ships});
+  function focus(id){queueMicrotask(()=>{if(!finished)el(id)?.focus({preventScroll:true});});}
+  function gpuOff(){
+    if(flat)return;
+    gpu?.dispose();gpu=null;
+    if(canvas)canvas.hidden=true;
+    flat=createEscortFlat(renderHost);
     dialog.dataset.flat='true';
+    el('flat-note').hidden=false;viewDirty=true;
   }
-  try {
-    if (renderer && !renderer.getContext().isContextLost()) scene=createEscortScene({renderer,ship,mobile});
-    else switchFlat();
-  } catch { switchFlat(); }
-  orbit=createEscortOrbitMap({container:get('orbit')});
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const isReduced=()=>reduced || motion.matches;
-  function focusPart() {
-    const node=get('panel').querySelector('h2');
-    if (node) { node.tabIndex=-1; node.focus({preventScroll:true}); }
-  }
-  function reset(p, next='choose') {
-    resultToken++;
-    prep=p; actions=[]; card=null; cardShown=false; state=derive(prep,actions,card);
-    phase=next; choice=null; auto=false; animation=null; periBand=null; progress=0; viewTime=0; saving='';
-    closeOverlay(false); paint(true);
-  }
-  function sync() { state=derive(prep,actions,card); }
-  function result() {
-    phase='result'; auto=false; animation=null; progress=1;
-    const token=++resultToken;
-    saving='기록을 저장하는 중이에요.';
-    paint(true);
+  function paint(){
+    if(finished)return;
     try {
-      const record=makeRecord(prep,actions,card);
-      import('../exploration/cometEscort.ts').then(m=>m.saveCometEscort(record)).then(receipt=>{
-        if (done || token!==resultToken) return;
-        saving=receipt.persistent?'관측일지에 기록을 남겼어요.':'이번 접속에서만 기록을 볼 수 있어요.';
-        const node=get('panel').querySelector('[data-save]'); if(node) node.textContent=saving;
-      }).catch(()=>{if(token===resultToken&&!done){saving='이번 접속에서만 기록을 볼 수 있어요.';const node=get('panel').querySelector('[data-save]');if(node)node.textContent=saving;}});
-    } catch { saving='기록을 만들지 못했어요.'; paint(); }
-  }
-  function enterPeri(before) {
-    phase='peri';
-    periBand=isReduced()?null:{before,at:performance.now()};
-    paint(true);
-  }
-  function goAfterRun() {
-    const a=animation;
-    if (!a) return;
-    animation=null; progress=1; viewTime=a.end;
-    if (a.phase==='burst') { cardShown=true; auto=true; advanceAuto(); return; }
-    const before=actions.length===1&&!prep.early?{...state,centerMin:state.centerMin+(state.allowedActions.find(o=>o.id===a.action)?.deltaMin||0)}:state;
-    actions=[...actions,a.action]; sync(); choice=null;
-    if (card&&!cardShown) { advanceAuto();return; }
-    if (actions.length===4) {result();return;}
-    if (actions.length===2) {enterPeri(before);return;}
-    if (state.autoWatch || auto) { advanceAuto();return;}
-    phase='choose'; paint(true);
-  }
-  function startRun(action, automatic=false) {
-    const seg=SEGMENTS[actions.length];
-    if (!seg || !state.allowedActions.some(o=>o.id===action && o.enabled)) return;
-    auto=automatic;
-    phase='run'; progress=0; viewTime=seg.startTime;
-    animation={phase:'run',action,start:seg.startTime,end:seg.endTime,elapsed:0,duration:isReduced()?350:durations[actions.length]*1000,
-      next:derive(prep,[...actions,action],card)};
-    paint(true);
-  }
-  function advanceAuto() {
-    if(card&&!cardShown&&actions.length===({peri:2,departure:3,far:4}[card.spot])) {
-      phase='burst'; progress=0;
-      const moment={peri:90,departure:94.68,far:180}[card.spot];
-      viewTime=moment;
-      animation={phase:'burst',action:'watch',start:moment,end:moment,elapsed:0,duration:isReduced()?350:3500};
-      paint(true);return;
+      const view=getView(), rendered=(gpu||flat)?.render(view);
+      renderOrbit(orbit,view.time);
+      if(rendered)el('dust').textContent=`${T.dust} ${num(rendered.dust)}배 · ${T.ship} ${num(rendered.distance)}배 (${T.dustHint})`;
+      // One restrained flash, and no fragments or weapon representation.
+      flash.style.opacity=!reduced && phase==='burst' && view.progress>.41 && view.progress<.53 ? String(Math.sin((view.progress-.41)/.12*Math.PI)*.45):'0';
+    } catch {
+      if(gpu){ gpuOff(); try{paint();}catch{} }
     }
-    if(actions.length===4)result(); else startRun('watch',true);
   }
-  function continuePeri() {
-    periBand=null;
-    if(state.autoWatch){advanceAuto();return;}
-    phase='choose';choice=null;paint(true);
+  function bandDisplay(s, band=s.band, preview=null) {
+    const draw=(id,b,w)=>{
+      const node=el(id);if(!node)return;
+      const outside=b.high < -RULER.extentMin || b.low > RULER.extentMin;
+      node.hidden=outside;
+      if(outside)return;
+      const a=clamp(coords(b.low),0,100),z=clamp(coords(b.high),0,100);
+      node.style.left=a+'%';node.style.width=Math.max(.8,z-a)+'%';
+      node.dataset.clear=String(b.clear);node.dataset.unknown=String(w>=RULER.beforeMin-.01);
+    };
+    draw('band',band,s.bandMin);
+    if(preview)draw('preview',preview,s.bandMin);else if(el('preview'))el('preview').hidden=true;
+    const off=el('band-off'), outside=band.low<-RULER.extentMin||band.high>RULER.extentMin;
+    if(off){off.hidden=!outside;if(outside){
+      off.textContent=band.center<0?'◀':'▶';off.style.left=band.center<0?'0':'auto';off.style.right=band.center<0?'auto':'0';
+    }}
+    const note=el('band-note');if(note)note.textContent=(outside?`자 밖 · ${arrivalText(band.center)} · `:'')+bandText(band,s);
   }
-  function showOverlay(which) {
-    overlayFocus=document.activeElement;
-    overlay=which; get('panel').inert=true; get('overlay').hidden=false; renderOverlay(true);
-  }
-  function closeOverlay(restore=true) {
-    overlay=null; cardConfirmed=false; get('overlay').hidden=true;get('overlay').innerHTML='';get('panel').inert=false;
-    if(restore&&overlayFocus?.isConnected)overlayFocus.focus({preventScroll:true});overlayFocus=null;
-  }
-  function renderOverlay(focus=false) {
-    let body='';
-    if(overlay==='why'||overlay==='cards') {
-      const list=overlay==='why'?WHY:CARDS;
-      body=`<h2>${overlay==='why'?'왜?':'함께 생각할 카드'}</h2>${list.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}`;
-    } else if(overlay==='last') {
-      const preview=cardPreview(prep,actions,cardDraft);
-      const limit=preview.limitCms||1;
-      const option=(field,id,label,disabled=false)=>button('card:'+field+':'+id,label,`aria-pressed="${cardDraft[field]===id}" ${disabled?'disabled':''}`);
-      body=`<h2>마지막 수단: 멀찍이서 터뜨리기</h2><p class="es-badge">가설 재현 · 만약에 · 세계가 함께 정했다면</p>
-      <p>실제 혜성에서 쓰인 방법이 아니에요. 혜성을 부수지 않는 가상의 속도 변화만 비교합니다. 지금의 국제 약속으로는 사용할 수 없는 방법이에요.</p>
-      <fieldset><legend>함께 정하는 일</legend><div class="es-actions">${option('accord','early','미리 정해 두었다')}${option('accord','late','그때 가서 정한다')}</div></fieldset>
-      <fieldset><legend>언제</legend><div class="es-actions">${option('spot','peri','근일점 직후',cardDraft.accord==='late')}${option('spot','departure','멀어짐',cardDraft.accord==='late')}${option('spot','far','먼 곳')}</div></fieldset>
-      <fieldset><legend>어느 쪽</legend><div class="es-actions">${option('side','front','앞에서',cardDraft.spot!=='far')}${option('side','back','뒤에서')}</div></fieldset>
-      <label class="es-range">세기 · 초속 cm (가설)<input type="range" data-strength min="0.001" max="${Math.max(.001,preview.maxCms||limit*1.3)}" step=".001" value="${cardDraft.strengthCms}"></label>
-      <div data-card-preview class="es-card-preview" role="status"></div>
-      <div class="es-actions">${button('required','필요한 만큼 맞추기')}${button('rewind-agree','되감기: 미리 정해 두었다면', cardDraft.accord==='late'?'':'hidden')}${button('confirm-card','터뜨리기','class="es-primary"')}</div>
-      <p class="es-muted">게임은 속도의 작은 변화를 다뤄요. 폭발의 크기나 장치는 다루지 않아요.</p>`;
-      if(cardConfirmed) body+=`<div class="es-confirm"><p>정말 터뜨릴까요? 한 판에 한 번이에요.</p><div class="es-actions">${button('cancel-confirm','취소')}${button('apply-card','확인','class="es-primary"')}</div></div>`;
-    }
-    get('overlay').innerHTML=`<div class="es-overlay-top">${button('close-overlay','닫기')}</div>${body}`;
-    if(overlay==='last') updateCardPreview();
-    if(focus) get('overlay').querySelector('button')?.focus({preventScroll:true});
-  }
-  function updateCardPreview() {
-    const p=cardPreview(prep,actions,cardDraft);
-    const node=get('overlay').querySelector('[data-card-preview]');
-    if (!node) return;
-    node.textContent=`초속 ${cardDraft.strengthCms.toFixed(3)} cm · 한도의 ${num(p.percent)}% · 약 ${num(Math.abs(p.expectedMin))}분 (덜 밀리면 ${num(Math.abs(p.minMin))}분, 더 밀리면 ${num(Math.abs(p.maxMin))}분). ${p.reason || (p.clear?'띠가 벗어나요.':'이대로는 모자라요.')}`;
-    get('overlay').querySelector('[data-do="confirm-card"]').disabled=!p.allowed;
-    const apply=get('overlay').querySelector('[data-do="apply-card"]'); if(apply)apply.disabled=!p.allowed;
-  }
-  function chooseHTML() {
-    const i=actions.length, seg=SEGMENTS[i];
-    const selected=state.allowedActions.find(o=>o.id===choice);
-    return `<h2>${names[i]} ${seg.label}</h2><p>문제의 날까지 ${num(seg.startYears)}년 · ${i===1||i===2?'91일':'4년 6개월'}</p>
-      <div class="es-choices" role="group" aria-label="할 일 고르기">${state.allowedActions.map(o=>button('action:'+o.id,choiceLabel(o.id,state,i)+
-      (!o.enabled?`<small>${o.reason}</small>`:''),`aria-pressed="${choice===o.id}" ${o.enabled?'':'disabled'}`)).join('')}</div>
-      ${selected && ['front','back'].includes(choice)?`<p>약 ${minutes(selected.deltaMin)}${!state.weighed?` (무게를 몰라 ${num(Math.abs(selected.deltaMin)/2)}~${num(Math.abs(selected.deltaMin)*2)}분 사이)`:''}</p>`:''}
-      ${selected&&['front','back'].includes(choice)&&!state.informed?'<p class="es-warning">어느 쪽으로 올지 모르고 밀어요. 비켜 갈 혜성을 맞게 만들 수도 있어요. 띠가 통째로 밀릴 뿐 맞을 가능성은 그대로예요.</p>':''}
-      ${choice==='weigh'?'<p>핵 반지름 3배 거리에서 혜성이 끄는 힘을 재요.</p>':''}
-      ${i===3&&selected&&!derive(prep,[...actions,choice],card).clear?'<p class="es-warning">이 일로는 띠가 지구 칸을 벗어나지 못해요.</p>':''}
-      <div class="es-actions">${button('why','왜?')}${button('undo','되돌리기',actions.length?'':'disabled')}${button('start','출발 ▶','class="es-primary" '+(selected?.enabled?'':'disabled'))}</div>`;
-  }
-  function periHTML() {
-    const o=state.options.current, gate=cardGate(prep,actions);
-    return `<h2>근일점을 함께 지났어요</h2><p>혜성이 스스로 미는 양을 쟀어요. ${prep.early?'지난 바퀴에 이미 재어 띠는 2분이에요.':'띠가 28분에서 2분으로 좁아졌어요.'}</p>
-      <p class="es-verdict">${state.classification==='clear'?'이대로도 비켜 가요':state.classification==='hit'?'이대로면 맞아요':'이대로면 맞을 수 있어요'}</p>
-      ${state.startClear&&!state.clear&&state.blindMin?'<p class="es-warning">밀지 않았다면 비켜 갈 혜성이었어요. 모르고 민 탓에 지구 칸으로 들어왔어요.</p>':''}
-      ${!state.weighed?'<p>무게를 재지 않아 얼마나 밀릴지 미리 알 수 없어요.</p>':''}
-      ${state.clear?'<p>비켜 가는 혜성은 더 밀지 않아요. 남은 구간은 저절로 지나갑니다.</p>':`<p>${o.possible?'남은 구간으로 벗어날 수 있어요.':'이 준비로는 모자라요.'} 늦추기 ${num(Math.abs(o.backMin))}분 · 당기기 ${num(Math.abs(o.frontMin))}분까지.</p>`}
-      ${!state.clear&&state.needsMore?'<div class="es-rewinds">'+state.options.rewinds.map((v,i)=>button('rewind:'+v.id,['한 바퀴 일찍 도착했다면','우주선이 두 대였다면','한 바퀴 일찍, 두 대였다면'][i]+`<small>${optionMessage(v)}</small>`)).join('')+'</div>':''}
-      ${prep.round===4&&!state.clear?`<p>${gate.allowed?'레이저로 해결되지 않는 가설이에요.':gate.reason}</p>${button('last','마지막 수단 카드 보기',gate.allowed?'':'disabled')}`:''}
-      <div class="es-actions">${button('undo','되돌리기')}${button('why','왜?')}${button('continue',state.needsMore?'그래도 해 보기':'계속 ▶','class="es-primary"')}</div>`;
-  }
-  function resultHTML() {
-    const more=prep.caseIndex+1<ROUNDS.find(r=>r.id===prep.round).cases.length;
-    const gate=prep.round===4&&cardGate(prep,actions.slice(0,2)).allowed;
-    return `<h2>${RESULT[state.outcome]||'그날'}</h2><p>혜성은 지구보다 ${minutes(state.finalOffsetMin)} 지나가요.</p>
-      <dl class="es-results"><div><dt>혜성 지름</dt><dd>${state.diameterM} m</dd></div><div><dt>무게</dt><dd>${state.weighed?num(state.massKg/1e8)+'억 kg':'재지 않음'}</dd></div><div><dt>띠</dt><dd>2분</dd></div><div><dt>모르는 채 민 양</dt><dd>${minutes(state.blindMin)}</dd></div><div><dt>재고 나서 민 양</dt><dd>${minutes(state.informedMin)}</dd></div>${card?`<div><dt>카드로 민 양</dt><dd>${minutes(state.cardMin)}</dd></div>`:''}</dl>
-      <p>재고 나면 4.5분을 밀어도 되지만 모르는 채였다면 17.5분이 필요했어요. 지어낸 작은 혜성이에요. 사람이 다녀온 67P 혜성이었다면 이 가설의 레이저로 약 1.5초만 바뀌어요. 실제 혜성에 적용할 수 있는 수치가 아니에요.</p><p data-save role="status">${saving}</p>
-      ${gate&&state.outcome==='insufficient'?button('return-peri','근일점으로 되감기'):''}
-      <div class="es-actions">${button('retry','같은 혜성 다시')}${button('next','다음 혜성',more?'':'disabled')}${button('other','다른 판')}${button('cards','카드')}</div>`;
-  }
-  function paint(focus=false) {
+  function renderPanel(html, ruler=true){
+    inner.innerHTML=(ruler?rulerTemplate():'')+html;
+    panel.scrollTop=0;
     dialog.dataset.phase=phase;
-    get('subtitle').textContent=`판 ${prep.round} · 혜성 ${CASE_NAMES[prep.caseIndex]} · 지어낸 혜성 · 지름 ${state.diameterM} m · 레이저 우주선 ${prep.ships===2?'두':'한'} 대`;
-    let preview=null;
-    if(phase==='choose'&&choice&&state.allowedActions.some(o=>o.id===choice&&o.enabled)) {
-      preview=derive(prep,[...actions,choice],card);
-      if(actions.length===1&&!prep.early)preview={...preview,widthMin:28,centerMin:state.centerMin+(state.allowedActions.find(o=>o.id===choice)?.deltaMin||0)};
-    }
-    const shown=card&&!cardShown?derive(prep,actions,null):state;
-    let html=phase==='brief'?brief(prep.round,maxRound):phase==='choose'?chooseHTML():phase==='peri'?periHTML():phase==='result'?resultHTML():
-      `<h2>${phase==='burst'?'가설 장면 · 멀찍이서':names[actions.length]+' '+SEGMENTS[actions.length].label}</h2><p data-run-copy role="status"></p><progress max="1" value="0" aria-label="구간 진행률"></progress><div class="es-actions">${button('skip','건너뛰기','class="es-primary"')}</div>`;
-    get('panel').innerHTML=`<div data-ruler>${ruler(shown.centerMin,shown.widthMin,shown.informed,preview)}</div>${html}`;
-    if(focus)focusPart();
+    const s=state();el('case').textContent=caseTitle(s);el('profile').textContent=profileText(s);
+    if(ruler)bandDisplay(s);
+    viewDirty=true;
   }
-  function finish() {
-    if(done)return;
-    done=true;let final=null;
-    if(scene && !isReduced() && renderer && !renderer.getContext().isContextLost()) {try{scene.render({time:viewTime,phase,progress,action:'watch',ships:prep.ships});final=snapshot(renderer.domElement);}catch{}}
-    cancelAnimationFrame(raf);aborter.abort();clearTimeout(timer);
-    try{scene?.dispose();flat?.dispose();orbit?.dispose();}finally{dialog.close();dialog.remove();resolveDone(final);}
+  function openOverlay(title, html, type, focusId='overlay-close'){
+    overlayFocus=document.activeElement;
+    shell.inert=true;overlay.hidden=false;overlay.dataset.type=type;
+    overlay.setAttribute('aria-label',title);
+    overlayInner.innerHTML=`<div class="ce-overlay-title"><h2>${escape(title)}</h2>${button('overlay-close',T.close)}</div>${html}`;
+    el('overlay-close').onclick=closeOverlay;
+    focus(focusId);
   }
-  dialog.addEventListener('cancel',e=>{e.preventDefault();if(overlay)closeOverlay();else finish();},evt);
-  dialog.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(overlay)closeOverlay();else finish();}},evt);
-  dialog.addEventListener('keyup',e=>e.stopPropagation(),evt);
-  dialog.addEventListener('input',e=>{
-    if(e.target.matches('[data-strength]')){cardDraft.strengthCms=Number(e.target.value);cardConfirmed=false;updateCardPreview();}
-  },evt);
-  dialog.addEventListener('click',e=>{
-    const btn=e.target.closest('[data-do]');if(!btn||btn.disabled)return;
-    const [cmd,a,b]=btn.dataset.do.split(':');
-    if(cmd==='exit'){finish();return;}
-    if(cmd==='close-overlay'){closeOverlay();return;}
-    if(cmd==='why'||cmd==='cards'){showOverlay(cmd);return;}
-    if(cmd==='round'){reset(initialize(+a), 'brief');return;}
-    if(cmd==='begin'){reset(initialize(prep.round));return;}
-    if(cmd==='action'){choice=a;paint();get('panel').querySelector('[data-do="action:'+a+'"]')?.focus();return;}
-    if(cmd==='start'){if(choice)startRun(choice);return;}
-    if(cmd==='skip'){goAfterRun();return;}
-    if(cmd==='continue'){continuePeri();return;}
-    if(cmd==='undo'&&actions.length&&!card){actions=actions.slice(0,-1);sync();phase='choose';choice=null;viewTime=SEGMENTS[actions.length].startTime;periBand=null;paint(true);return;}
-    if(cmd==='rewind'){const opt=state.options.rewinds.find(x=>x.id===a);if(opt)reset(initialize(prep.round,prep.caseIndex,opt.early,opt.ships));return;}
-    if(cmd==='retry'){reset(initialize(prep.round,prep.caseIndex,prep.early,prep.ships));return;}
-    if(cmd==='next'){reset(initialize(prep.round,prep.caseIndex+1));return;}
-    if(cmd==='other'){reset(initialize(prep.round), 'brief');return;}
-    if(cmd==='return-peri'){actions=actions.slice(0,2);card=null;cardShown=false;sync();phase='peri';viewTime=90;paint(true);return;}
-    if(cmd==='last'&&cardGate(prep,actions).allowed){cardDraft={accord:'early',spot:'peri',side:'back',strengthCms:.1};showOverlay('last');return;}
-    if(overlay!=='last')return;
-    if(cmd==='card'){
-      cardDraft={...cardDraft,[a]:b};if(cardDraft.accord==='late')cardDraft.spot='far';if(cardDraft.spot!=='far')cardDraft.side='back';cardConfirmed=false;renderOverlay();get('overlay').querySelector('[data-do="card:'+a+':'+b+'"]')?.focus();return;
+  function closeOverlay(){
+    if(overlay.hidden)return;
+    overlay.hidden=true;shell.inert=false;overlayInner.replaceChildren();
+    if(overlayFocus?.isConnected)overlayFocus.focus({preventScroll:true});
+    overlayFocus=null;
+  }
+  function showInfo(kind){
+    const items=kind==='why'?WHY:CARDS;
+    openOverlay(kind==='why'?T.why:T.cards,`<dl>${items.map(([q,a])=>`<div><dt>${escape(q)}</dt><dd>${escape(a)}</dd></div>`).join('')}</dl>`,kind);
+  }
+  const hookInfo=()=>{
+    if(el('why'))el('why').onclick=()=>showInfo('why');
+    if(el('cards'))el('cards').onclick=()=>showInfo('cards');
+  };
+  function showBrief(newSetup=setup) {
+    setup=newSetup;actions=[];card=null;phase='brief';selected=null;sceneTime=0;sceneAction='watch';run=null;pendingCard=false;
+    renderPanel(`
+      <div><div class="ce-kicker">${T.briefing}</div><h2>${T.rounds}</h2>
+      <div class="ce-rounds">${ROUNDS.slice(0,roundLimit).map(r=>`<button id="escort-round-${r.round}" type="button" aria-pressed="${r.round===setup.round}"><strong>판 ${r.round} · ${diameterText(r.diameterM)}</strong><small>혜성 ${r.cases.length}개</small></button>`).join('')}</div></div>
+      <div>${T.intro.map(v=>text(v)).join('')}${text(T.roundIntro[setup.round-1])}</div>
+      ${row(button('cards',T.cards),button('why',T.why))}
+      ${button('start',T.start,true)}
+    `,false);
+    for(const r of ROUNDS.slice(0,roundLimit)){
+      el('round-'+r.round).onclick=()=>{showBrief(makeSetup(r.round,ordinal.get(r.round)||0));focus('round-'+r.round);};
     }
-    if(cmd==='required'){
-      const p=cardPreview(prep,actions,cardDraft);cardDraft.strengthCms=clamp(p.requiredCms,.001,p.maxCms);cardConfirmed=false;renderOverlay();return;
+    el('start').onclick=()=>showChoose();
+    hookInfo();
+  }
+  function showChoose(){
+    const s=state();
+    if(s.complete){showResult();return;}
+    selected=null;phase='choose';sceneTime=SEGMENTS[s.segmentIndex].startTime;sceneAction='watch';
+    if(s.canAutoPass){startSegment('watch');return;}
+    const segment=SEGMENTS[s.segmentIndex], choices=actionChoices(setup,actions,card);
+    renderPanel(`
+      <div><div class="ce-kicker">${T.remaining} ${num(segment.remainingYears)}년</div><h2>${escape(segmentTitle(segment))}</h2>
+      ${text(T.choice)}</div>
+      <div class="ce-actions">${choices.map(c=>`<button type="button" id="escort-action-${c.id}" data-action="${c.id}" aria-pressed="false"${c.enabled?'':' disabled'}><strong>${escape(actionLabel(c.id,s))}</strong><small>${escape(actionDetail(c,s))}</small></button>`).join('')}</div>
+      <p id="escort-choice-warning" class="ce-note" hidden></p>
+      ${row(button('why',T.why),button('undo',T.undo,false,actions.length===0||!!card),button('depart',T.depart,true,true))}
+    `);
+    const choose=c=>{
+      selected=c.id;sceneAction=c.id;
+      for(const a of choices)el('action-'+a.id).setAttribute('aria-pressed',String(a.id===selected));
+      el('depart').disabled=false;
+      const expected=bandAt(s.band.center+c.shiftMin,s.bandMin);
+      bandDisplay(s,s.band,expected);
+      const warning=el('choice-warning');let message='';
+      if(!s.known && (c.id==='front'||c.id==='back'))message=T.blindWarning;
+      else if(s.segmentIndex===3&&!expected.clear)message=T.notEnoughWarning;
+      warning.hidden=!message;warning.textContent=message;viewDirty=true;
+    };
+    for(const choice of choices)if(choice.enabled)el('action-'+choice.id).onclick=()=>choose(choice);
+    el('depart').onclick=()=>{if(selected)startSegment(selected);};
+    el('undo').onclick=undo;
+    hookInfo();focus('action-'+choices.find(c=>c.enabled).id);
+  }
+  function undo(){
+    if(card||!actions.length)return;
+    actions=actions.slice(0,-1);run=null;showChoose();
+  }
+  function startSegment(action){
+    const s=state(), segment=SEGMENTS[s.segmentIndex];
+    if(!segment)return showResult();
+    const choice=actionChoices(setup,actions,card).find(c=>c.id===action);
+    if(!choice?.enabled)return showChoose();
+    const displayedBefore=pendingCard ? derive(setup,actions) : s;
+    run={kind:'segment',action,segment,before:displayedBefore,shift:choice.shiftMin,elapsed:0,progress:0,duration:reduced ? .35 : segment.durationSec};
+    phase='run';sceneAction=action;sceneTime=segment.startTime;
+    renderPanel(`
+      <div><div class="ce-kicker">${T.remaining} ${num(segment.remainingYears)}년</div><h2>${escape(segmentTitle(segment))}</h2>
+      <p id="escort-run-caption" aria-live="off">${escape(actionLabel(action,s))} 중</p></div>
+      <progress class="ce-progress" id="escort-progress" max="1" value="0"></progress>
+      ${s.canAutoPass?text(T.autoClear):''}${button('skip',T.skip,true)}
+    `);
+    if(pendingCard)bandDisplay(displayedBefore);
+    el('skip').onclick=finishRun;focus('skip');
+  }
+  function finishRun(){
+    if(!run)return;
+    const current=run;run=null;
+    if(current.kind==='burst'){
+      pendingCard=false;
+      const next=afterBurst;afterBurst=null;
+      next?.();return;
     }
-    if(cmd==='rewind-agree'){cardDraft={...cardDraft,accord:'early',spot:'peri',side:'back'};cardConfirmed=false;renderOverlay();return;}
-    if(cmd==='confirm-card'){if(cardPreview(prep,actions,cardDraft).allowed){cardConfirmed=true;renderOverlay();get('overlay').querySelector('[data-do="apply-card"]')?.focus();}return;}
-    if(cmd==='cancel-confirm'){cardConfirmed=false;renderOverlay();return;}
-    if(cmd==='apply-card'&&cardConfirmed&&cardPreview(prep,actions,cardDraft).allowed){card={...cardDraft};cardShown=false;sync();closeOverlay(false);advanceAuto();}
-  },evt);
+    actions.push(current.action);sceneTime=current.segment.endTime;sceneAction='watch';
+    if(actions.length===2&&!card){showPeri();return;}
+    if(card&&pendingCard&&((card.spot==='outbound'&&actions.length===3)||(card.spot==='far'&&actions.length===4))){
+      startBurst(()=>actions.length===4?showResult():showChoose());return;
+    }
+    if(actions.length===4){showResult();return;}
+    showChoose();
+  }
+  function applyRewind(rewind){
+    if(!rewind.enabled)return;
+    setup=rewind.setup;actions=[];card=null;pendingCard=false;run=null;showChoose();
+  }
+  function showPeri(){
+    const s=state();phase='peri';run=null;sceneAction='watch';sceneTime=90;
+    const rewinds=!s.remaining.canClear&&!s.band.clear ? rewindChoices(setup):[];
+    const gate=setup.round===4?cardGate(setup,actions):null;
+    renderPanel(`
+      <div><h2>${T.periTitle}</h2>${text(s.setup.early?T.periKnown:T.periNarrow)}
+      <div class="ce-status" data-clear="${s.band.clear}">${escape(statusText(s.band))}</div>${text(remainingText(s))}</div>
+      ${rewinds.length?`<section><h3>${T.rewindTitle}</h3><div class="ce-rewinds">${rewinds.map(r=>`<button type="button" id="escort-rewind-${r.id}"${r.enabled?'':' disabled'}>${escape(T[r.id==='early'?'rewindEarly':r.id==='ships'?'rewindShips':'rewindBoth'])}<small>${num(r.lateMin)}분 늦게 / ${num(r.earlyMin)}분 일찍 · ${r.canClear?T.canClear:T.notEnough}</small></button>`).join('')}</div></section>`:''}
+      ${gate?`<div>${button('last-card',T.lastCard,false,!gate.allowed)}${gate.allowed?'':text(gate.reason)}</div>`:''}
+      ${row(button('undo',T.undo),button('why',T.why),button('continue',T.continue,true))}
+    `);
+    // The run just ended with the earlier band. Only after entering this
+    // screen animate the uncertainty narrowing.
+    if(!reduced&&!s.setup.early&&el('band')?.animate) {
+      const before=bandAt(s.blindMin,RULER.beforeMin), actual=s.band, node=el('band');
+      node.animate([{left:clamp(coords(before.low),0,100)+'%',width:(clamp(coords(before.high),0,100)-clamp(coords(before.low),0,100))+'%'},
+        {left:clamp(coords(actual.low),0,100)+'%',width:(clamp(coords(actual.high),0,100)-clamp(coords(actual.low),0,100))+'%'}],{duration:650,easing:'ease-out'});
+    }
+    for(const r of rewinds)if(r.enabled)el('rewind-'+r.id).onclick=()=>applyRewind(r);
+    if(gate?.allowed)el('last-card').onclick=()=>showCard();
+    el('undo').onclick=undo;el('continue').onclick=showChoose;
+    hookInfo();focus('continue');
+  }
+  function showCard(){
+    const gate=cardGate(setup,actions);
+    if(!gate.allowed)return;
+    let draft={accord:'early',spot:'peri',side:'back',strengthCms:0},confirmed=false;
+    const preview=()=>cardPreview(setup,actions,draft);
+    function fit(){draft.strengthCms=Math.min(preview().requiredCms,preview().capCms*1.3);}
+    fit();
+    openOverlay(T.lastTitle,`
+      <div class="ce-headline"><span class="ce-badge">${T.badge}</span><span class="ce-badge">${T.hypothetical}</span><span class="ce-badge">${T.world}</span></div>
+      ${text(T.lastIntro)}
+      <fieldset><legend>${T.accord}</legend><div class="ce-row">${button('accord-early',T.accordEarly)}${button('accord-late',T.accordLate)}</div></fieldset>
+      <fieldset><legend>${T.timing}</legend><div class="ce-row">${CARD_SPOTS.map(spot=>button('spot-'+spot.id,spot.label+' · '+num(spot.minPerCms,1)+'분/cm/s')).join('')}</div></fieldset>
+      <fieldset><legend>${T.side}</legend><div class="ce-row">${button('side-back',T.sideBack)}${button('side-front',T.sideFront)}</div></fieldset>
+      <fieldset><legend>${T.strength}</legend>
+        <label class="ce-option-label" for="escort-strength" id="escort-strength-label"></label>
+        <input type="range" id="escort-strength" min="0" step="0.001" max="${preview().capCms*1.3}" aria-labelledby="escort-strength-label" />
+        ${button('fit',T.fit)}<p id="escort-card-preview" aria-live="polite"></p><p id="escort-card-error" class="ce-note" hidden></p>
+      </fieldset>${button('rewind-accord',T.rewindAccord)}
+      <div class="ce-row">${button('burst',T.burst,true)}</div>
+      ${text(T.lastDisclaimer)}`,'lastcard');
+    function refresh(){
+      const p=preview();
+      for(const a of ['early','late'])el('accord-'+a).setAttribute('aria-pressed',String(draft.accord===a));
+      for(const spot of CARD_SPOTS){const node=el('spot-'+spot.id);node.setAttribute('aria-pressed',String(draft.spot===spot.id));node.disabled=draft.accord==='late'&&spot.id!=='far';}
+      for(const side of ['back','front']){const node=el('side-'+side);node.setAttribute('aria-pressed',String(draft.side===side));node.disabled=!CARD_SPOTS.find(s=>s.id===draft.spot).sides.includes(side);}
+      el('strength').value=String(draft.strengthCms);
+      el('strength-label').textContent=`${num(draft.strengthCms,2)} cm/s · 가설 모형 한도의 ${num(p.percent,0)}%`;
+      const expected=arrivalText(p.expectedMin),lo=arrivalText(p.minShiftMin),hi=arrivalText(p.maxShiftMin);
+      el('card-preview').textContent=`예상: ${expected} · 가설의 범위 ${lo} ~ ${hi}`;
+      const msg=el('card-error');msg.hidden=p.allowed;msg.textContent=p.reason;
+      el('burst').disabled=!p.allowed;
+      el('burst').textContent=confirmed?T.confirmYes:T.burst;
+      el('rewind-accord').hidden=draft.accord!=='late';
+    }
+    function change(fn){confirmed=false;fn();refresh();}
+    for(const a of ['early','late'])el('accord-'+a).onclick=()=>change(()=>{draft.accord=a;if(a==='late')draft.spot='far';else if(draft.spot==='far')draft.spot='peri';if(draft.spot!=='far')draft.side='back';fit();});
+    for(const spot of CARD_SPOTS)el('spot-'+spot.id).onclick=()=>change(()=>{draft.spot=spot.id;if(!spot.sides.includes(draft.side))draft.side='back';fit();});
+    for(const side of ['front','back'])el('side-'+side).onclick=()=>change(()=>{draft.side=side;fit();});
+    el('strength').oninput=()=>change(()=>{draft.strengthCms=Number(el('strength').value);});
+    el('fit').onclick=()=>change(fit);
+    el('rewind-accord').onclick=()=>change(()=>{draft.accord='early';draft.spot='peri';draft.side='back';fit();});
+    el('burst').onclick=()=>{
+      if(!preview().allowed)return;
+      if(!confirmed){confirmed=true;el('card-error').hidden=false;el('card-error').textContent=T.confirm;el('burst').textContent=T.confirmYes;return;}
+      card={...draft};pendingCard=true;closeOverlay();
+      if(card.spot==='peri')startBurst(showChoose);else showChoose();
+    };
+    refresh();
+  }
+  function startBurst(next){
+    phase='burst';sceneAction='watch';afterBurst=next;
+    const before=derive(setup,actions);
+    run={kind:'burst',before,shift:state().cardMin,elapsed:0,progress:0,duration:reduced ? .35 : 3};
+    renderPanel(`<div><div class="ce-kicker">${T.hypothetical}</div><h2>${T.lastTitle}</h2><p id="escort-run-caption">${T.burstFrames[0]}</p></div>
+      <progress class="ce-progress" id="escort-progress" max="1" value="0"></progress>${button('skip',T.skip,true)}`);
+    if(!reduced)bandDisplay(before);
+    el('skip').onclick=finishRun;focus('skip');
+  }
+  function showResult(){
+    const s=state();phase='result';sceneAction='watch';sceneTime=180;run=null;
+    ordinal.set(setup.round,setup.caseIndex);
+    const record=makeRecord(setup,actions,card);
+    const items=[[T.fictional,diameterText(s.diameterM)],[T.mass,`${num(s.massKg/1e8,0)}억 kg · ${s.weighed?T.weighed:T.notWeighed}`],
+      [T.band,`${num(s.bandMin,0)}분`],[T.blindPush,signedText(s.blindMin)],[T.informedPush,signedText(s.informedMin)],
+      ...(card?[[T.cardPush,signedText(s.cardMin)]]:[]),[T.arrival,arrivalText(s.finalOffsetMin)]];
+    saveStatus=onRecord?T.saving:T.temporary;
+    renderPanel(`
+      <div><div class="ce-kicker">${T.resultDay}</div><h2 class="ce-status" data-clear="${s.band.clear}">${escape(T[s.outcome])}</h2>
+        ${text(`혜성은 지구보다 ${arrivalText(s.finalOffsetMin)} 지나가요.`)}</div>
+      <dl class="ce-result-table">${items.map(([a,b])=>`<div><dt>${escape(a)}</dt><dd>${escape(b)}</dd></div>`).join('')}</dl>
+      ${s.startClear&&s.blindMin?text(T.initialClearWarning):''}${text(T.lessonResult)}${text(T.comparison)}<p id="escort-record-status" role="status">${escape(saveStatus)}</p>
+      ${s.outcome==='insufficient'&&setup.round===4?button('back-peri',T.backPeri):''}
+      ${row(button('rerun',T.rerun),button('next',T.next,true))}
+      ${row(button('other-round',T.other),button('cards',T.cards))}
+    `);
 
-  function tick(now) {
-    if(done)return;
-    const dt=previousFrame?Math.min(100,now-previousFrame):0;previousFrame=now;
-    if(animation&&!document.hidden) {
-      animation.elapsed+=dt;
-      progress=clamp(animation.elapsed/animation.duration,0,1);
-      viewTime=animation.start+(animation.end-animation.start)*progress;
-      const pr=get('panel').querySelector('progress');if(pr)pr.value=progress;
-      const copy=get('panel').querySelector('[data-run-copy]');
-      if(copy)copy.textContent=phase==='burst'?(progress<.4?'우주선이 멀리 물러나요.':progress<.6?'짧은 섬광':'겉에서 기체가 나와요.'):
-        `${ACTIONS[animation.action]} · ${Math.round(progress*100)}% · 문제의 날까지 ${num(SEGMENTS[actions.length].startYears+(SEGMENTS[actions.length].endYears-SEGMENTS[actions.length].startYears)*progress)}년`;
-      if(animation.next) {
-        const next=animation.next;
-        const before=card&&!cardShown?derive(prep,actions,null):state;
-        const after=card&&!cardShown?derive(prep,[...actions,animation.action],null):next;
-        const target=actions.length===1&&!prep.early?before.centerMin+(state.allowedActions.find(o=>o.id===animation.action)?.deltaMin||0):after.centerMin;
-        const center=before.centerMin+(target-before.centerMin)*progress;
-        const width=actions.length===1&&!prep.early?28:state.widthMin;
-        get('panel').querySelector('[data-ruler]').innerHTML=ruler(center,width,state.informed);
-      }
-      if(progress>=1)goAfterRun();
-    }
-    if(phase==='burst'&&card&&!cardShown){
-      const before=derive(prep,actions,null);
-      const f=clamp((progress-.55)/.45,0,1);
-      get('panel').querySelector('[data-ruler]').innerHTML=ruler(before.centerMin+(state.centerMin-before.centerMin)*f,state.widthMin,true);
-    }
-    if(periBand) {
-      const f=clamp((now-periBand.at)/650,0,1), before=periBand.before;
-      get('panel').querySelector('[data-ruler]').innerHTML=ruler(before.centerMin+(state.centerMin-before.centerMin)*f,before.widthMin+(state.widthMin-before.widthMin)*f,f===1);
-      if(f===1)periBand=null;
-    }
-    if(!document.hidden){
-      const rect=get('panel').getBoundingClientRect(), stage=get('orbit').getBoundingClientRect(), head=dialog.querySelector('header').getBoundingClientRect();
-      const wide=innerWidth>=820||matchMedia('(orientation:landscape) and (max-height:500px)').matches;
-      const safeRect={left:0,top:head.bottom,right:wide?rect.left:innerWidth,bottom:wide?innerHeight:rect.top};
-      const v={time:viewTime,phase,action:animation?.action||choice||'watch',progress,ships:prep.ships,side:card?.side,reduced:isReduced(),safeRect};
-      let info;
-      try { if(scene)info=scene.render(v); }
-      catch {switchFlat();}
-      if(flat)info=flat.render(v);
-      orbit.render(v);
-      if(info)get('status').textContent=`${flat?'3D를 켤 수 없어 그림으로 보여 줘요. · ':''}먼지 구역 ${num(info.dustRadius)}배 · 우주선 ${num(info.shipRadius)}배 (핵 반지름 기준)`;
-    }
-    raf=requestAnimationFrame(tick);
+    const save=++lastSave;
+    if(onRecord)Promise.resolve().then(()=>onRecord(record)).then(value=>{
+      const persistent=typeof value==='object'?value?.persistent:!!value;
+      if(!finished&&phase==='result'&&save===lastSave)el('record-status').textContent=persistent?T.saved:T.temporary;
+    },()=>{if(!finished&&phase==='result'&&save===lastSave)el('record-status').textContent=T.temporary;});
+    el('rerun').onclick=()=>{setup=makeSetup(setup.round,setup.caseIndex);actions=[];card=null;pendingCard=false;showChoose();};
+    el('next').onclick=()=>{
+      const i=(setup.caseIndex+1)%s.roundData.cases.length;
+      ordinal.set(setup.round,i);setup=makeSetup(setup.round,i);actions=[];card=null;pendingCard=false;showChoose();
+    };
+    el('other-round').onclick=()=>showBrief(makeSetup(setup.round,setup.caseIndex));
+    if(el('back-peri'))el('back-peri').onclick=()=>{actions=actions.slice(0,2);card=null;pendingCard=false;showPeri();};
+    hookInfo();focus('rerun');
   }
-  renderer?.domElement.addEventListener('webglcontextlost',switchFlat,evt);
-  paint(true);
-  if(first&&!isReduced()){dissolve(first,dialog);}
-  raf=requestAnimationFrame(tick);
-  return finished;
+  function tick(now){
+    if(finished)return;
+    if(document.hidden){lastFrame=null;frameId=requestAnimationFrame(tick);return;}
+    const dt=lastFrame==null?0:Math.min(.08,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
+    if(run){
+      run.elapsed+=dt;run.progress=clamp(run.elapsed/run.duration);
+      if(run.kind==='segment'){
+        const {segment,before,shift,action,progress}=run;
+        sceneTime=segment.startTime+(segment.endTime-segment.startTime)*progress;
+        const rem=segment.remainingYears+(segment.endRemainingYears-segment.remainingYears)*progress;
+        el('run-caption').textContent=`${actionLabel(action,before)} 중 · ${Math.round(segment.days*progress)}${T.stageDays} · ${T.remaining} ${num(rem)}년${segment.id===2?' · '+T.dustRetreat:segment.id===3?' · '+T.dustApproach:''}`;
+        // Do not reveal the known band until the perihelion screen. During
+        // the segment only the selected shift moves the old band.
+        if(shift&&!reduced)bandDisplay(before,bandAt(before.band.center+shift*progress,before.bandMin));
+      }else {
+        el('run-caption').textContent=T.burstFrames[run.progress<.42?0:run.progress<.64?1:2];
+        if(!reduced)bandDisplay(run.before,bandAt(run.before.band.center+run.shift*clamp((run.progress-.45)/.4),run.before.bandMin));
+      }
+      el('progress').value=run.progress;viewDirty=true;
+      if(run.progress>=1)finishRun();
+    }
+    if(viewDirty){paint();viewDirty=false;}
+    frameId=requestAnimationFrame(tick);
+  }
+  function finish(){
+    if(finished)return;
+    let final=null;
+    if(gpu&&!reduced){try{paint();if(gpu)final=snapshot(canvas);}catch{}}
+    finished=true;doneResolve(final);
+  }
+  function dismiss(){if(!overlay.hidden)closeOverlay();else finish();}
+  function key(event){
+    if(event.key==='Escape'){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(!event.repeat)dismiss();return;
+    }
+    if(event.key==='Tab'&&!overlay.hidden){
+      const focusables=Array.from(overlayInner.querySelectorAll('button:not(:disabled):not([hidden]),input:not(:disabled),a[href]'));
+      if(!focusables.length)return;
+      const start=focusables[0],end=focusables.at(-1);
+      if(event.shiftKey&&document.activeElement===start){event.preventDefault();end.focus();}
+      else if(!event.shiftKey&&document.activeElement===end){event.preventDefault();start.focus();}
+    }
+    // Prevent gameplay shortcuts leaking behind the modal but leave normal
+    // controls, including the arrow keys on range inputs, usable.
+    event.stopPropagation();
+  }
+  try{
+    document.body.append(dialog);dialog.showModal();
+    dialog.oncancel=e=>{e.preventDefault();dismiss();};
+    el('exit').onclick=finish;
+    dialog.addEventListener('keydown',key,events);dialog.addEventListener('keyup',e=>e.stopPropagation(),events);
+    signal?.addEventListener('abort',finish,{...events,once:true});
+    document.addEventListener('visibilitychange',()=>{lastFrame=null;viewDirty=true;},events);
+    window.addEventListener('resize',()=>{viewDirty=true;},events);
+    if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(()=>{viewDirty=true;});observer.observe(renderHost);}
+    if(renderer&&canvas&&!renderer.getContext().isContextLost()){
+      renderHost.append(canvas);canvas.hidden=false;
+      Object.assign(canvas.style,{width:'100%',height:'100%',position:'absolute',inset:'0'});
+      canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gpuOff();},events);
+      if(qualityLevel>=3)renderer.setPixelRatio(oldRatio*.66);
+      try{gpu=createEscortScene({renderer,ship,mobile,reduced});}
+      catch{gpuOff();}
+    }else gpuOff();
+    showBrief();paint();
+    if(first&&!reduced&&gpu)dissolve(first,dialog);else first?.remove();
+    focus('start');frameId=requestAnimationFrame(tick);
+    if(signal?.aborted)finish();
+    return await done;
+  }finally{
+    finished=true;abort.abort();cancelAnimationFrame(frameId);observer?.disconnect();gpu?.dispose();flat?.dispose();
+    if(canvas&&oldParent){
+      const before=oldSibling?.parentNode===oldParent?oldSibling:null;
+      oldParent.insertBefore(canvas,before);canvas.hidden=false;
+      if(oldStyle==null)canvas.removeAttribute('style');else canvas.setAttribute('style',oldStyle);
+      if(renderer){renderer.setPixelRatio(oldRatio);renderer.setSize(oldWidth,oldHeight,false);}
+    }
+    first?.remove();dialog.close();dialog.remove();
+  }
 }

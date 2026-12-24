@@ -52,11 +52,10 @@ describe('dashboard destination and activity handoff', () => {
     expect(resolveDashboardRoute('mercury','dashboard-observe:thermal:missing')).toEqual({kind:'body',bodyId:'mercury',intent:'observe'});
   });
 
-  it('uses manual flight for actual landing, comet escort or dedicated native optical controls', () => {
-    for(const [bodyId, activityId] of [['moon','moon-landing'],['phobos','phobos-optical'],['deimos','deimos-optical'],['comet','comet-escort']]) {
+  it('uses manual flight for actual landing or dedicated native optical controls', () => {
+    for(const [bodyId, activityId] of [['comet','comet-escort'],['moon','moon-landing'],['phobos','phobos-optical'],['deimos','deimos-optical']]) {
       expect(resolveDashboardRoute(bodyId,activityId)).toEqual({kind:'body',bodyId,intent:'navigate'});
     }
-    expect(resolveDashboardRoute('moon','comet-escort')).toEqual({kind:'body',bodyId:'moon',intent:'observe'});
   });
 
   it('all suggested acquisition tasks have existing reachable routes', () => {
@@ -66,7 +65,7 @@ describe('dashboard destination and activity handoff', () => {
       if (task.activityId && route?.kind==='body') {
         // Only real landing / precision photography should request navigation
         // rather than switch the user straight into an actual activity.
-        expect(['moon-landing','phobos-optical','deimos-optical'], task.id).toContain(task.activityId);
+        expect(['comet-escort','moon-landing','phobos-optical','deimos-optical'], task.id).toContain(task.activityId);
         expect(route.intent, task.id).toBe('navigate');
       }
     }

@@ -1,5 +1,5 @@
-import { initialize,makeRecord } from '../comet-escort/escort-core.js';
-import { cometEscortObservation } from './cometEscort';
+import { makeRecord, makeSetup } from '../comet-escort/escort-core.js';
+import { makeCometEscortObservation } from './cometEscort';
 import { describe, expect, it } from 'vitest';
 import { BODY_BY_ID, DEFAULT_SETTINGS } from './catalog';
 import { measure, measureIoVolcano, measureTitanRain } from './instruments';
@@ -110,6 +110,8 @@ function experimentPair(kind:string, values:[number,number], condition?:number):
   return [sample('earth',values[0]),sample('moon',values[1])];
 }
 const pairs:Record<MissionId,[Observation,Observation]>={
+  'comet-measure-first':[makeCometEscortObservation(makeRecord(makeSetup(1,0),['weigh','watch','back','back']),'comet-informed')!,
+    makeCometEscortObservation(makeRecord(makeSetup(1,1),['back','watch','watch','watch']),'comet-blind')!],
   'surface-bump-compare':experimentPair('bump',[5.43,2.21],3),
   'surface-dust-compare':experimentPair('dust',[.36,2.45],2),
   'surface-hop-compare':experimentPair('hop',[.102,.616],.5),
@@ -143,10 +145,6 @@ const pairs:Record<MissionId,[Observation,Observation]>={
   'jupiter-cloud-day':[jovianRecord(buildJovianWinds('equator'),'jovian-c1'),jovianRecord(buildJovianWinds('midlat'),'jovian-c2')],
   'jupiter-oblate':[jovianRecord(buildJovianShape(9.925),'jovian-d1'),jovianRecord(buildJovianShape(50),'jovian-d2')],
   'jupiter-ring-glow':[jovianRecord(buildJovianRing(10),'jovian-e1'),jovianRecord(buildJovianRing(170),'jovian-e2')],
-  'comet-measure-first':[
-    cometEscortObservation(makeRecord(initialize(1,0),['weigh','watch','back','back']),'escort-informed'),
-    cometEscortObservation(makeRecord(initialize(1,0),['back','watch','watch','watch']),'escort-blind'),
-  ],
 };
 
 describe('evidence before interpretation',()=>{

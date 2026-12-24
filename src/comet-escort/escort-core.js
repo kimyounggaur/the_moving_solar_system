@@ -1,238 +1,333 @@
-// Educational hypothesis model, independent of Three.js and the live simulation.
-// AU, solar GM and Julian year use SI units; other assumptions are explicitly fictional.
+/**
+ * Comet Escort B educational model, v1.
+ *
+ * All forces, uncertainty intervals, and safety bounds here belong to the
+ * fictional lesson specified by the supplied design. They do not predict
+ * whether any real comet can be redirected. No browser or WebGL dependency.
+ */
 export const MODEL_VERSION = 'comet-escort-v1';
-export const RULER = Object.freeze({ earthMin: 7, blindWidthMin: 28, informedWidthMin: 2,
-  knownRequiredMin: 4.5, blindRequiredMin: 17.5, extentMin: 26 });
-const AU = 149597870700;
-const SOLAR_GM = 1.32712440018e20;
-const G = 6.67430e-11;
-const YEAR = 31557600;
-const E = 0.8;
-const A = 4.5 * AU;
-const N = Math.sqrt(SOLAR_GM / A ** 3);
-const PERIOD = 2 * Math.PI / N;
-const ECCENTRIC_ANOMALIES = [Math.PI, 2 * Math.PI - Math.acos(E), 2 * Math.PI,
-  2 * Math.PI + Math.acos(E), 3 * Math.PI];
-const MODEL_TIMES = [0, 85.32, 90, 94.68, 180];
-const LABELS = ['먼 곳 → 접근', '접근 → 근일점', '근일점 → 멀어짐', '멀어짐 → 먼 곳'];
-const SPEEDS = [10, 37, 37, 10];
-const SIDE_RULES = [['front', 'back'], ['front'], ['back'], ['front', 'back']];
-export const COMET = Object.freeze({ eccentricity: E, perihelionAU: 0.9,
-  semimajorAU: 4.5, aphelionAU: 8.1, densityKgM3: 533, periodYears: PERIOD / YEAR,
-  periodSeconds: PERIOD, modelPeriodSeconds: 180 });
-export const LASER = Object.freeze({ thrustN: 2.3, powerKW: 100 });
-export const MASS_GUESS = Object.freeze({ min: 0.5, max: 2 });
-export const DUST_ZONE = Object.freeze({ minFactor: 3, maxFactor: 12 });
-export const IMPULSE = Object.freeze({ escapeFraction: 0.1, lower: 0.8, upper: 1.2, actualFactor: 0.9 });
+export const RULER = Object.freeze({
+  earthMin: 7, beforeMin: 28, afterMin: 2, extentMin: 26,
+  measuredNeedMin: 4.5, unmeasuredNeedMin: 17.5,
+});
+export const LASER = Object.freeze({ thrustN: 2.3, powerKw: 100 });
+export const MASS_GUESS = Object.freeze({ min: .5, max: 2 });
+export const IMPULSE = Object.freeze({ cap: .1, minFactor: .8, maxFactor: 1.2, actualFactor: .9 });
+export const DUST_ZONE = Object.freeze({ minRadius: 3, maxRadius: 12 });
 
-const timeAt = anomaly => (anomaly - E * Math.sin(anomaly) - Math.PI) / N;
-const radiusAt = anomaly => A * (1 - E * Math.cos(anomaly));
-const speedAt = anomaly => Math.sqrt(SOLAR_GM * (2 / radiusAt(anomaly) - 1 / A));
-const untilEventAt = anomaly => 1.5 * PERIOD - timeAt(anomaly);
-const segmentIntegrand = anomaly => speedAt(anomaly) * untilEventAt(anomaly) * (1 - E * Math.cos(anomaly)) / N;
-function simpson(fn, lo, hi, steps = 2000) {
-  const h = (hi - lo) / steps;
-  let sum = fn(lo) + fn(hi);
-  for (let i = 1; i < steps; i++) sum += (i % 2 ? 4 : 2) * fn(lo + i * h);
-  return h * sum / 3;
+const AU = 149597870700;
+const YEAR = 365.25 * 86400;
+const MU = 1.32712440018e20;
+const G = 6.67430e-11;
+const A = 4.5 * AU, E = .8;
+const N = Math.sqrt(MU / A ** 3), P = Math.PI * 2 / N;
+const M = eccentric => eccentric - E * Math.sin(eccentric);
+const timeAt = eccentric => M(eccentric) / N;
+const distanceAt = eccentric => A * (1 - E * Math.cos(eccentric));
+const speedAt = eccentric => Math.sqrt(MU * (2 / distanceAt(eccentric) - 1 / A));
+export const COMET = Object.freeze({
+  eccentricity: E, perihelionAU: .9, aphelionAU: 8.1, semiMajorAU: 4.5,
+  densityKgM3: 533, periodYears: P / YEAR, periodSec: P, modelPeriodSec: 180,
+  perihelionSpeedKms: speedAt(0) / 1000, aphelionSpeedKms: speedAt(Math.PI) / 1000,
+  quadratureSpeedKms: speedAt(Math.acos(E)) / 1000,
+});
+const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+const validDiameter = value => Number.isFinite(value) && value > 0;
+export function massKg(diameterM) {
+  if (!validDiameter(diameterM)) throw new RangeError('Invalid diameter');
+  return 4 / 3 * Math.PI * (diameterM / 2) ** 3 * COMET.densityKgM3;
 }
-export const SEGMENTS = Object.freeze(LABELS.map((label, i) => {
-  const lo = ECCENTRIC_ANOMALIES[i], hi = ECCENTRIC_ANOMALIES[i + 1];
-  return Object.freeze({ id: i + 1, label, startTime: MODEL_TIMES[i], endTime: MODEL_TIMES[i + 1],
-    durationSeconds: [9, 7.5, 7.5, 9][i], allowedSides: Object.freeze(SIDE_RULES[i]),
-    startYears: untilEventAt(lo) / YEAR, endYears: untilEventAt(hi) / YEAR,
-    lengthYears: (timeAt(hi) - timeAt(lo)) / YEAR, speedKmS: SPEEDS[i],
-    accelerationCoefficient: 3 * A / SOLAR_GM * simpson(segmentIntegrand, lo, hi) });
+export function escapeSpeedCms(diameterM) {
+  return 100 * Math.sqrt(2 * G * massKg(diameterM) / (diameterM / 2));
+}
+export function dustRadius(activity) {
+  if (!Number.isFinite(activity)) throw new RangeError('Invalid activity');
+  return 3 * (1 + 3 * clamp(activity, 0, 1));
+}
+export function activityAt(distanceAU) {
+  if (!Number.isFinite(distanceAU) || distanceAU < 0) throw new RangeError('Invalid distance');
+  const x = clamp((distanceAU - 1.1 * COMET.perihelionAU) / (2.1 * COMET.perihelionAU), 0, 1);
+  return 1 - x * x * (3 - 2 * x);
+}
+export function weighingOrbit(diameterM) {
+  const radiusM = 1.5 * diameterM, grav = G * massKg(diameterM);
+  return { radiusM, speedCms: 100 * Math.sqrt(grav / radiusM), periodHours: 2 * Math.PI * Math.sqrt(radiusM ** 3 / grav) / 3600 };
+}
+
+const angles = [-Math.PI, -Math.acos(E), 0, Math.acos(E), Math.PI];
+const segmentLabels = ['① 먼 곳 → 접근', '② 접근 → 근일점', '③ 근일점 → 멀어짐', '④ 멀어짐 → 먼 곳'];
+const sides = [['front', 'back'], ['front'], ['back'], ['front', 'back']];
+const durations = [9, 7.5, 7.5, 9];
+function simpson(fn, a, b) {
+  const steps = 2000, h = (b - a) / steps;
+  let sum = fn(a) + fn(b);
+  for (let i = 1; i < steps; i++) sum += fn(a + i * h) * (i % 2 ? 4 : 2);
+  return sum * h / 3;
+}
+// The fictional lesson's linear timing-sensitivity model. Each segment is
+// integrated once in eccentric anomaly with d(t)/d(E); no physics in the UI.
+export const SEGMENTS = Object.freeze(angles.slice(0, 4).map((start, i) => {
+  const end = angles[i + 1];
+  const integral = simpson(x => speedAt(x) * (P - timeAt(x)) * (1 - E * Math.cos(x)) / N, start, end);
+  return Object.freeze({
+    id: i + 1, label: segmentLabels[i], days: (timeAt(end) - timeAt(start)) / 86400,
+    years: (timeAt(end) - timeAt(start)) / YEAR,
+    remainingYears: (P - timeAt(start)) / YEAR,
+    endRemainingYears: (P - timeAt(end)) / YEAR,
+    startTime: (M(start) + Math.PI) / (2 * Math.PI) * COMET.modelPeriodSec,
+    endTime: (M(end) + Math.PI) / (2 * Math.PI) * COMET.modelPeriodSec,
+    startDistanceAU: distanceAt(start) / AU, endDistanceAU: distanceAt(end) / AU,
+    durationSec: durations[i], sides: Object.freeze(sides[i]),
+    sensitivityMinPerMS2: 3 * A / MU * integral / 60,
+  });
 }));
-const CASE_LABELS = ['가', '나', '다', '라'];
-const OFFSETS_BY_ROUND = [[1, -9, -2, 9], [.5, 2, -8, -1], [0, 3, 10, -2.5], [0, 2.5, -11]];
-export const ROUNDS = Object.freeze([500, 650, 800, 1000].map((diameterM, i) => Object.freeze({
-  id: i + 1, diameterM, cases: Object.freeze(OFFSETS_BY_ROUND[i].map((offsetMin, j) => Object.freeze({ id: CASE_LABELS[j], offsetMin })))
-})));
-const ACTIONS = Object.freeze(['weigh', 'front', 'back', 'watch']);
-const SIDES = ['front', 'back'];
-const SPOTS = Object.freeze({ peri: 2, departure: 3, far: 4 });
-const validNumber = v => typeof v === 'number' && Number.isFinite(v);
-const isClear = x => Math.abs(x) >= RULER.knownRequiredMin - 1e-12;
-export const dustRadiusFactor = activity => DUST_ZONE.minFactor * (1 + 3 * Math.max(0, Math.min(1, activity)));
-export const massFor = diameterM => 4 / 3 * Math.PI * (diameterM / 2) ** 3 * COMET.densityKgM3;
-export function weighOrbit(diameterM) {
-  const distanceM = 1.5 * diameterM;
-  const speed = Math.sqrt(G * massFor(diameterM) / distanceM);
-  return { distanceM, speedCms: speed * 100, periodHours: 2 * Math.PI * distanceM / speed / 3600 };
-}
-export const limitCmsFor = diameterM => Math.sqrt(2 * G * massFor(diameterM) / (diameterM / 2)) * 100 * IMPULSE.escapeFraction;
-export function laserShiftMin(diameterM, index, ships = 1) {
-  if (!validNumber(diameterM) || diameterM <= 0 || !Number.isInteger(index) || index < 0 || index >= SEGMENTS.length || ![1, 2].includes(ships)) throw new Error('Invalid laser model parameters');
-  return SEGMENTS[index].accelerationCoefficient * LASER.thrustN * ships / massFor(diameterM) / 60;
-}
-export function impulseCoefficientMin(spot) {
-  if (!Object.hasOwn(SPOTS, spot)) throw new Error('Invalid fictional impulse spot');
-  const anomaly = ECCENTRIC_ANOMALIES[SPOTS[spot]];
-  return 3 * A / SOLAR_GM * speedAt(anomaly) * untilEventAt(anomaly) * .01 / 60;
-}
-export function initialize(round = 1, caseIndex = 0, early = false, ships = 1) {
-  if (!Number.isInteger(round) || round < 1 || round > ROUNDS.length || !Number.isInteger(caseIndex) ||
-      caseIndex < 0 || caseIndex >= ROUNDS[round - 1].cases.length || typeof early !== 'boolean' || ![1, 2].includes(ships)) {
-    throw new Error('Invalid escort preparation');
+
+const labels = ['가', '나', '다', '라'];
+const offsets = [[1, -9, -2, 9], [.5, 2, -8, -1], [0, 3, 10, -2.5], [0, 2.5, -11]];
+export const ROUNDS = Object.freeze([500, 650, 800, 1000].map((diameterM, i) =>
+  Object.freeze({ round: i + 1, diameterM, cases: Object.freeze(offsets[i].map((offsetMin, j) =>
+    Object.freeze({ id: `r${i + 1}-${'abcd'[j]}`, label: labels[j], offsetMin }))) })));
+export const ACTIONS = Object.freeze(['weigh', 'front', 'back', 'watch']);
+const validShips = n => n === 1 || n === 2;
+export function makeSetup(round = 1, caseIndex = 0, early = false, ships = 1) {
+  const data = ROUNDS[round - 1];
+  if (!Number.isInteger(round) || !data || !Number.isInteger(caseIndex) ||
+      !data.cases[caseIndex] || typeof early !== 'boolean' || !validShips(ships)) {
+    throw new RangeError('Invalid escort setup');
   }
   return { round, caseIndex, early, ships };
 }
-function readPrep(prep) {
-  if (!prep || !Object.hasOwn(prep, 'round') || !Object.hasOwn(prep, 'caseIndex') || !Object.hasOwn(prep, 'early') || !Object.hasOwn(prep, 'ships')) throw new Error('Invalid escort preparation');
-  return initialize(prep.round, prep.caseIndex, prep.early, prep.ships);
+function checkedSetup(setup) {
+  if (!setup || typeof setup !== 'object') throw new RangeError('Invalid escort setup');
+  const { round, caseIndex, early, ships } = setup;
+  if ([round, caseIndex, early, ships].some(v => v === undefined)) throw new RangeError('Incomplete escort setup');
+  return makeSetup(round, caseIndex, early, ships);
 }
-function band(centerMin, widthMin) {
-  const half = widthMin / 2;
-  const overlap = Math.max(0, Math.min(centerMin + half, RULER.earthMin / 2) - Math.max(centerMin - half, -RULER.earthMin / 2));
-  return { centerMin, widthMin, probability: overlap / widthMin, clear: overlap <= 1e-12,
-    classification: overlap <= 1e-12 ? 'clear' : overlap >= widthMin - 1e-12 ? 'hit' : 'possible',
-    lowerMin: centerMin - half, upperMin: centerMin + half };
+export function segmentShiftMin(diameterM, segmentIndex, ships = 1) {
+  const segment = SEGMENTS[segmentIndex];
+  if (!validShips(ships) || !Number.isInteger(segmentIndex) || !segment) throw new RangeError('Invalid segment or ships');
+  return ships * LASER.thrustN / massKg(diameterM) * segment.sensitivityMinPerMS2;
 }
-export function laserCapacity(diameterM, ships, fromIndex, centerMin, early = false) {
-  let frontMin = 0, backMin = 0;
-  for (let i = fromIndex; i < SEGMENTS.length; i++) {
-    const delta = laserShiftMin(diameterM, i, ships);
-    if (SEGMENTS[i].allowedSides.includes('front')) frontMin += delta;
-    if (SEGMENTS[i].allowedSides.includes('back')) backMin += delta;
+
+export function bandAt(center, width = RULER.afterMin) {
+  if (!Number.isFinite(center) || !Number.isFinite(width) || width <= 0) throw new RangeError('Invalid time band');
+  const low = center - width / 2, high = center + width / 2, half = RULER.earthMin / 2;
+  const overlapMin = Math.max(0, Math.min(high, half) - Math.max(low, -half));
+  const probability = overlapMin / width;
+  const clear = overlapMin <= 1e-10;
+  const status = clear ? 'clear' : overlapMin >= width - 1e-10 ? 'impact' : 'possible';
+  const geometricProbability = clear ? 0 : probability;
+  return { center, low, high, overlapMin, probability: geometricProbability, clear, status,
+    geometricProbability, geometricClear: clear, estimated: false };
+}
+function dataFor(setup) {
+  const roundData = ROUNDS[setup.round - 1];
+  return { roundData, cometCase: roundData.cases[setup.caseIndex], diameterM: roundData.diameterM };
+}
+function capacity(diameterM, index, ships) {
+  let lateMin = 0, earlyMin = 0;
+  for (let i = index; i < SEGMENTS.length; i++) {
+    const amount = segmentShiftMin(diameterM, i, ships);
+    if (SEGMENTS[i].sides.includes('back')) lateMin += amount;
+    if (SEGMENTS[i].sides.includes('front')) earlyMin += amount;
   }
-  const needFrontMin = Math.max(0, RULER.knownRequiredMin + centerMin);
-  const needBackMin = Math.max(0, RULER.knownRequiredMin - centerMin);
-  return { early, ships, frontMin, backMin, needFrontMin, needBackMin,
-    possible: isClear(centerMin) || frontMin + 1e-12 >= needFrontMin || backMin + 1e-12 >= needBackMin };
+  return { lateMin, earlyMin };
 }
-function enabledActions(prep, index, diameterM, current, weighed, informed, hasCard) {
-  if (index >= 4) return [];
-  const delta = laserShiftMin(diameterM, index, prep.ships);
+function remainingFor(diameterM, index, ships, center, clear, card = null) {
+  const { lateMin, earlyMin } = clear || card ? { lateMin: 0, earlyMin: 0 } : capacity(diameterM, index, ships);
+  const lateNeedMin = Math.max(0, RULER.measuredNeedMin - center);
+  const earlyNeedMin = Math.max(0, RULER.measuredNeedMin + center);
+  return { lateMin, earlyMin, lateNeedMin, earlyNeedMin,
+    canClear: clear || lateMin >= lateNeedMin - 1e-10 || earlyMin >= earlyNeedMin - 1e-10 };
+}
+function stateBand(setup, index, offset, shift) {
+  const known = setup.early || index >= 2;
+  const bandMin = known ? RULER.afterMin : RULER.beforeMin;
+  const geometric = bandAt((known ? offset : 0) + shift, bandMin);
+  // Before observing the perihelion interval the shifted drawing is not a
+  // measurement. Reachable single-ship lessons keep its intersection at 25%;
+  // an artificial two-ship setup can move the drawing farther. Do not turn
+  // that extrapolated geometry into an assurance or a lower displayed risk.
+  const band = known ? geometric : {
+    ...geometric, probability: RULER.earthMin / RULER.beforeMin,
+    clear: false, status: 'possible', estimated: true,
+  };
+  return { known, bandMin, band };
+}
+function optionsFor(setup, index, data, state, card) {
+  const segment = SEGMENTS[index];
+  const alreadySafe = state.known && state.band.clear;
   return ACTIONS.map(id => {
     let reason = '';
-    if (id === 'weigh' && (index !== 0 || weighed)) reason = weighed ? '이미 무게를 쟀어요.' : '①구간에서만 무게를 재요.';
-    if (SIDES.includes(id)) {
-      if (hasCard) reason = '마지막 수단을 정한 판은 더 밀지 않아요.';
-      else if (informed && current.clear) reason = '비켜 가는 혜성은 밀지 않아요.';
-      else if (!SEGMENTS[index].allowedSides.includes(id)) reason = '먼지 길이라 설 수 없어요.';
-    }
-    const deltaMin = id === 'front' ? -delta : id === 'back' ? delta : 0;
-    return { id, enabled: !reason, reason, deltaMin, known: weighed, blind: !informed && SIDES.includes(id) };
+    if (!segment) reason = '이미 임무가 끝났어요.';
+    else if (id === 'weigh' && (index !== 0 || state.weighed)) reason = '①구간에서 한 번 무게를 재요.';
+    else if ((id === 'front' || id === 'back') && card) reason = '마지막 수단을 선택했어요. 함께 지켜봐요.';
+    else if ((id === 'front' || id === 'back') && alreadySafe) reason = '비켜 가는 혜성은 밀지 않아요.';
+    else if ((id === 'front' || id === 'back') && !segment.sides.includes(id)) reason = '먼지 길이라 설 수 없어요.';
+    const shiftMin = segment && (id === 'front' || id === 'back')
+      ? segmentShiftMin(data.diameterM, index, setup.ships) * (id === 'front' ? -1 : 1) : 0;
+    const range = state.weighed ? [shiftMin, shiftMin] : [shiftMin * .5, shiftMin * 2];
+    return { id, enabled: !reason, reason, shiftMin, rangeMin: [Math.min(...range), Math.max(...range)] };
   });
 }
-// A single history is the source of truth. No hidden mutable simulation state.
-function calculate(prepInput, actionsInput, cardInput = null) {
-  const prep = readPrep(prepInput);
-  if (!Array.isArray(actionsInput) || actionsInput.length > 4) throw new Error('Invalid escort action history');
-  const actions = [...actionsInput];
-  const round = ROUNDS[prep.round - 1];
-  const selected = round.cases[prep.caseIndex];
-  const offset = selected.offsetMin;
-  const diameterM = round.diameterM;
-  let weighed = prep.early, informed = prep.early;
-  let blindMin = 0, informedMin = 0, cardMin = 0;
-  let card = null;
-  const getBand = () => informed ? band(offset + blindMin + informedMin + cardMin, RULER.informedWidthMin) : band(blindMin, RULER.blindWidthMin);
-  if (cardInput && actions.length < 2) throw new Error('Fictional impulse may only be chosen after perihelion');
+function runWithoutCard(setup, actions) {
+  if (!Array.isArray(actions) || actions.length > 4) throw new RangeError('Invalid escort actions');
+  const data = dataFor(setup);
+  let blindMin = 0, informedMin = 0, weighed = setup.early;
   for (let i = 0; i < actions.length; i++) {
-    // Card is chosen at perihelion, before the third action.
-    if (i === 2 && cardInput) {
-      const preview = cardPreview(prep, actions.slice(0, 2), cardInput);
-      if (!preview.allowed) throw new Error(preview.reason || 'Invalid fictional impulse');
-      card = canonicalCard(cardInput);
-      cardMin = preview.actualMin;
-    }
     const action = actions[i];
-    const allowed = enabledActions(prep, i, diameterM, getBand(), weighed, informed, !!card).find(item => item.id === action);
-    if (!allowed?.enabled) throw new Error(allowed?.reason || 'Invalid escort action');
+    const state = { ...stateBand(setup, i, data.cometCase.offsetMin, blindMin + informedMin), weighed };
+    const option = optionsFor(setup, i, data, state, null).find(v => v.id === action);
+    if (!option?.enabled) throw new RangeError(option?.reason || 'Invalid escort action');
     if (action === 'weigh') weighed = true;
-    if (informed) informedMin += allowed.deltaMin;
-    else blindMin += allowed.deltaMin;
-    if (i === 1) informed = true;
+    else if (state.known) informedMin += option.shiftMin;
+    else blindMin += option.shiftMin;
   }
-  if (actions.length === 2 && cardInput) {
-    const preview = cardPreview(prep, actions, cardInput);
-    if (!preview.allowed) throw new Error(preview.reason || 'Invalid fictional impulse');
-    card = canonicalCard(cardInput);
-    cardMin = preview.actualMin;
-  }
-  const current = getBand();
-  const nextIndex = actions.length;
-  const finalOffsetMin = offset + blindMin + informedMin + cardMin;
-  const options = {
-    current: laserCapacity(diameterM, prep.ships, nextIndex, current.centerMin, prep.early),
-    rewinds: [['early', true, prep.ships], ['two', prep.early, 2], ['both', true, 2]].map(([id, early, ships]) => ({
-      id, ...laserCapacity(diameterM, ships, early ? 0 : 2, offset, early)
-    }))
+  return { blindMin, informedMin, weighed };
+}
+
+const cardSpotsAt = [['peri', 0], ['outbound', Math.acos(E)], ['far', Math.PI]];
+export const CARD_SPOTS = Object.freeze(cardSpotsAt.map(([id, angle]) => Object.freeze({
+  id, label: { peri: '근일점 직후', outbound: '멀어짐', far: '먼 곳' }[id],
+  minPerCms: 3 * A / MU * speedAt(angle) * (P - timeAt(angle)) * .01 / 60,
+  sides: Object.freeze(id === 'far' ? ['front', 'back'] : ['back']),
+})));
+
+function no(reason) { return { allowed: false, reason }; }
+export function cardGate(setup, actions, card = null) {
+  setup = checkedSetup(setup);
+  if (setup.round !== 4) return no('다른 방법이 있을 때는 쓰지 않아요. 넷째 판에서만 열려요.');
+  if (!Array.isArray(actions) || actions.length !== 2) return no('근일점을 함께 지난 자리에서 정해요.');
+  const data = dataFor(setup), state = runWithoutCard(setup, actions);
+  if (card) return no('한 판에 한 번만 선택할 수 있어요.');
+  const offset = data.cometCase.offsetMin;
+  if (bandAt(offset).clear || bandAt(offset + state.blindMin + state.informedMin).clear)
+    return no('비켜 가는 혜성이에요. 쓰지 않아요.');
+  if (remainingFor(data.diameterM, 0, 2, offset, false).canClear)
+    return no('한 바퀴 일찍 가고 두 대를 보내면 레이저로 돼요. 마지막 수단은 쓰지 않아요.');
+  if (!state.weighed) return no('무게를 재야 넘지 않을 한도를 알 수 있어요. ①구간으로 되돌아가 무게를 재고 오세요.');
+  if (actions.some(a => a === 'front' || a === 'back')) return no('마지막 수단을 쓰려면 레이저 없이 다시 함께 와야 해요.');
+  return { allowed: true, reason: '' };
+}
+export function cardPreview(setup, actions, card) {
+  setup = checkedSetup(setup);
+  const { diameterM, cometCase } = dataFor(setup);
+  const capCms = escapeSpeedCms(diameterM) * IMPULSE.cap;
+  const gate = cardGate(setup, actions);
+  const spot = CARD_SPOTS.find(v => v.id === card?.spot);
+  const sign = card?.side === 'front' ? -1 : 1;
+  const valid = !!spot && (card?.accord === 'early' || card?.accord === 'late') &&
+    (card?.side === 'front' || card?.side === 'back') && Number.isFinite(card?.strengthCms) &&
+    card.strengthCms >= 0;
+  const factor = spot?.minPerCms ?? 0;
+  const expectedMin = valid ? card.strengthCms * factor * sign : 0;
+  const shiftLow = expectedMin * IMPULSE.minFactor, shiftHigh = expectedMin * IMPULSE.maxFactor;
+  const need = Math.max(0, RULER.measuredNeedMin - sign * cometCase.offsetMin);
+  const requiredCms = factor > 0 ? need / factor / IMPULSE.minFactor : 0;
+  const preview = {
+    allowed: false, reason: gate.reason, capCms, requiredCms, expectedMin,
+    minShiftMin: Math.min(shiftLow, shiftHigh), maxShiftMin: Math.max(shiftLow, shiftHigh),
+    actualMin: expectedMin * IMPULSE.actualFactor,
+    percent: valid ? card.strengthCms / capCms * 100 : 0,
+    minPerCms: factor,
   };
-  const moved = actions.some(id => SIDES.includes(id)) || !!card;
-  const outcome = nextIndex === 4 ? current.clear ? moved ? 'clear' : 'observed' : 'insufficient' : null;
-  return { prep, round: prep.round, caseIndex: prep.caseIndex, caseId: selected.id, diameterM, massKg: massFor(diameterM),
-    weighed, informed, bandBeforeMin: prep.early ? RULER.informedWidthMin : RULER.blindWidthMin, bandAfterMin: current.widthMin,
-    blindMin, informedMin, cardMin, finalOffsetMin, startClear: isClear(offset), outcome,
-    phase: nextIndex >= 4 ? 'result' : nextIndex === 2 ? 'peri' : 'choose', nextIndex, actions, card,
-    ...current, riskBefore: band(0, RULER.blindWidthMin).probability, weighOrbit: weighOrbit(diameterM), options,
-    needsMore: informed && !current.clear && !options.current.possible && !card,
-    autoWatch: nextIndex < 4 && (informed && current.clear || !!card),
-    allowedActions: enabledActions(prep, nextIndex, diameterM, current, weighed, informed, !!card) };
+  if (!gate.allowed) return preview;
+  if (!valid) preview.reason = '먼저 가설의 조건을 골라 주세요.';
+  else if (card.accord === 'late' && spot.id !== 'far') preview.reason = '그때 가서 정하면 먼 곳에서만 쓸 수 있어요.';
+  else if (!spot.sides.includes(card.side)) preview.reason = '먼지 길이라 그 자리에 설 수 없어요.';
+  else if (card.strengthCms <= 0) preview.reason = '가상의 변화량을 먼저 정해 주세요.';
+  else if (card.strengthCms > capCms + 1e-10) preview.reason = '이 세기는 혜성을 쪼갤 수 있어요. 터뜨리지 않아요.';
+  else { preview.allowed = true; preview.reason = ''; }
+  return preview;
 }
-export function derive(prep, actions = [], card = null) { return calculate(prep, actions, card); }
-export function cardGate(prep, actions) {
-  const current = calculate(prep, actions);
-  let reason = '';
-  if (current.round !== 4) reason = '다른 방법이 있을 때는 쓰지 않아요. 넷째 판에서만 열려요.';
-  else if (current.nextIndex !== 2) reason = '근일점을 함께 지난 자리에서 정해요.';
-  else if (current.clear || current.startClear) reason = '비켜 가는 혜성이에요. 쓰지 않아요.';
-  else if (current.options.rewinds[2].possible) reason = '한 바퀴 일찍 가고 두 대를 보내면 레이저로 돼요. 마지막 수단은 쓰지 않아요.';
-  else if (!current.weighed) reason = '무게를 재야 쪼개지지 않을 한도를 알 수 있어요. ①구간으로 되돌아가 무게를 재고 오세요.';
-  return { allowed: !reason, reason };
+
+export function derive(setup, actions = [], card = null) {
+  setup = checkedSetup(setup);
+  const data = dataFor(setup), offset = data.cometCase.offsetMin;
+  let calculated, cardMin = 0;
+  if (card) {
+    if (!Array.isArray(actions) || actions.length < 2 || actions.length > 4 ||
+        actions.slice(2).some(action => action !== 'watch')) throw new RangeError('Invalid card action history');
+    const first = actions.slice(0, 2);
+    calculated = runWithoutCard(setup, first);
+    const preview = cardPreview(setup, first, card);
+    if (!preview.allowed) throw new RangeError(preview.reason);
+    cardMin = preview.actualMin;
+    card = { accord: card.accord, spot: card.spot, side: card.side, strengthCms: card.strengthCms };
+  } else {
+    calculated = runWithoutCard(setup, actions);
+    card = null;
+  }
+  const { blindMin, informedMin, weighed } = calculated;
+  const segmentIndex = actions.length, shift = blindMin + informedMin + cardMin;
+  const complete = segmentIndex === SEGMENTS.length;
+  const { known, band, bandMin } = stateBand(setup, segmentIndex, offset, shift);
+  const startClear = bandAt(offset).clear;
+  const moved = actions.some(v => v === 'front' || v === 'back') || !!card;
+  const outcome = complete ? (band.clear ? (moved ? 'deflected' : 'survey') : 'insufficient') : null;
+  const remaining = remainingFor(data.diameterM, segmentIndex, setup.ships,
+    offset + shift, known && band.clear, card);
+  return {
+    setup, round: setup.round, roundData: data.roundData, case: data.cometCase,
+    diameterM: data.diameterM, massKg: massKg(data.diameterM),
+    actions: [...actions], card, segmentIndex, complete, known, weighed, bandMin, band,
+    blindMin, informedMin, cardMin, finalOffsetMin: offset + shift, startClear, outcome,
+    canAutoPass: !complete && ((known && band.clear) || !!card),
+    remaining,
+  };
 }
-function canonicalCard(card) {
-  return { accord: card.accord, spot: card.spot, side: card.side, strengthCms: card.strengthCms };
+export function actionChoices(setup, actions = [], card = null) {
+  const state = derive(setup, actions, card);
+  return optionsFor(state.setup, state.segmentIndex, dataFor(state.setup), state, state.card);
 }
-// The final educational card only models a hypothetical speed change, not a device.
-export function cardPreview(prep, actions, input) {
-  const current = calculate(prep, actions);
-  const gate = cardGate(prep, actions);
-  const limitCms = limitCmsFor(current.diameterM);
-  const maxCms = limitCms * 1.3;
-  const validSpot = !!input && Object.hasOwn(SPOTS, input.spot);
-  const validSide = !!input && SIDES.includes(input.side);
-  const validAccord = !!input && ['early', 'late'].includes(input.accord);
-  const coefficientMin = validSpot ? impulseCoefficientMin(input.spot) : 0;
-  const sign = input?.side === 'front' ? -1 : 1;
-  const needMin = sign === -1 ? Math.max(0, RULER.knownRequiredMin + current.centerMin) : Math.max(0, RULER.knownRequiredMin - current.centerMin);
-  const requiredCms = coefficientMin ? needMin / (coefficientMin * IMPULSE.lower) : 0;
-  const strength = validNumber(input?.strengthCms) ? input.strengthCms : 0;
-  const expectedMin = sign * coefficientMin * strength;
-  const low = expectedMin * IMPULSE.lower, high = expectedMin * IMPULSE.upper;
-  const actualMin = expectedMin * IMPULSE.actualFactor;
-  let reason = gate.reason;
-  if (!reason && (!validSpot || !validSide || !validAccord || !validNumber(input?.strengthCms) || strength <= 0)) reason = '고를 값을 확인해 주세요.';
-  if (!reason && input.accord === 'late' && input.spot !== 'far') reason = '그때 가서 정하면 먼 곳에서만 할 수 있어요.';
-  if (!reason && input.spot !== 'far' && input.side !== 'back') reason = '먼지 길이라 설 수 없어요.';
-  if (!reason && strength > limitCms + 1e-12) reason = '이 세기는 혜성을 쪼갤 수 있어요. 터뜨리지 않아요.';
-  return { allowed: !reason, reason, limitCms, maxCms, requiredCms, coefficientMin, expectedMin,
-    minMin: Math.min(low, high), maxMin: Math.max(low, high), actualMin,
-    percent: strength / limitCms * 100,
-    projectedOffsetMin: current.centerMin + actualMin,
-    clear: isClear(current.centerMin + actualMin) };
+export function rewindChoices(setup) {
+  setup = checkedSetup(setup);
+  return [
+    { id: 'early', early: true, ships: setup.ships },
+    { id: 'ships', early: setup.early, ships: 2 },
+    { id: 'both', early: true, ships: 2 },
+  ].map(({ id, early, ships }) => {
+    const next = makeSetup(setup.round, setup.caseIndex, early, ships);
+    const { cometCase, diameterM } = dataFor(next);
+    const { lateMin, earlyMin, canClear } = remainingFor(diameterM, early ? 0 : 2, ships, cometCase.offsetMin, bandAt(cometCase.offsetMin).clear);
+    return { id, setup: next, earlyMin, lateMin, canClear, enabled: next.early !== setup.early || next.ships !== setup.ships };
+  });
 }
-export function makeRecord(prep, actions, card = null) {
-  const state = derive(prep, actions, card);
-  if (state.phase !== 'result') throw new Error('Only a finished escort can be recorded');
-  return { version: 1, modelVersion: MODEL_VERSION, round: state.round, caseId: state.caseId, caseIndex: state.caseIndex,
-    early: state.prep.early, ships: state.prep.ships, actions: [...state.actions], card: state.card,
-    diameterM: state.diameterM, weighed: state.weighed, bandBeforeMin: state.bandBeforeMin, bandAfterMin: state.bandAfterMin,
-    blindMin: state.blindMin, informedMin: state.informedMin, cardMin: state.cardMin,
-    finalOffsetMin: state.finalOffsetMin, startClear: state.startClear, outcome: state.outcome };
+export function periGate(setup, actions) {
+  const s = derive(setup, actions);
+  return { atPeri: s.segmentIndex === 2, narrowed: s.known && !s.setup.early,
+    canClear: s.remaining.canClear, canAutoPass: s.canAutoPass, rewinds: rewindChoices(setup) };
 }
-function same(a, b) {
-  if (Object.is(a, b) || a === b) return true;
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && same(a[key], b[key]));
+
+export function makeRecord(setup, actions, card = null) {
+  const s = derive(setup, actions, card);
+  if (!s.complete) throw new RangeError('Escort record requires all four segments');
+  return {
+    version: 1, modelVersion: MODEL_VERSION, round: s.setup.round, caseId: s.case.id,
+    caseIndex: s.setup.caseIndex, early: s.setup.early, ships: s.setup.ships,
+    actions: s.actions, card: s.card, diameterM: s.diameterM, weighed: s.weighed,
+    bandBeforeMin: s.setup.early ? RULER.afterMin : RULER.beforeMin, bandAfterMin: s.bandMin,
+    blindMin: s.blindMin, informedMin: s.informedMin, cardMin: s.cardMin,
+    finalOffsetMin: s.finalOffsetMin, startClear: s.startClear, outcome: s.outcome,
+  };
+}
+function matches(value, expected) {
+  if (typeof expected === 'number') return Number.isFinite(value) && Math.abs(value - expected) <= 1e-9;
+  if (Array.isArray(expected)) return Array.isArray(value) && value.length === expected.length && expected.every((v, i) => matches(value[i], v));
+  if (expected && typeof expected === 'object') return !!value && typeof value === 'object' &&
+    !Array.isArray(value) && Object.keys(expected).every(key => matches(value[key], expected[key])) &&
+    Object.keys(value).length === Object.keys(expected).length;
+  return value === expected;
 }
 export function replay(record) {
+  if (!record || typeof record !== 'object' || record.version !== 1 ||
+      record.modelVersion !== MODEL_VERSION) return null;
   try {
-    if (!record || record.version !== 1 || record.modelVersion !== MODEL_VERSION) return null;
-    const canonical = makeRecord(initialize(record.round, record.caseIndex, record.early, record.ships), record.actions, record.card);
-    return same(record, canonical) ? canonical : null;
-  } catch { return null; }
+    const setup = checkedSetup(record);
+    if (record.card !== null && (!record.card || typeof record.card !== 'object')) return null;
+    const expected = makeRecord(setup, record.actions, record.card);
+    return matches(record, expected) ? expected : null;
+  } catch {
+    return null;
+  }
 }

@@ -179,7 +179,6 @@ export function ExplorationDashboard({records,conclusions,runs,readError,onNavig
         <a href={location.history.url} target="_blank" rel="noopener noreferrer">{location.history.source} 자료 보기 ↗</a>
       </div>
       {!demo&&<button type="button" className="journal-next" data-testid={'dashboard-travel-'+location.id} onClick={()=>onNavigate(location.id,location.id==='comet'?'comet-escort':undefined)}>{location.id==='comet'?'혜성 곁 임무 하러 가기':location.name+'로 이동'}</button>}
-      {location.id==='comet'&&<p className="dashboard-caption">혜성 곁 임무는 일반 비행에서 학습용 혜성을 따라갈 때 열려요. 같은 판에서 재고 나서 밀기와 모르는 채 밀기 기록을 모은 뒤 미션에 답해 보세요.</p>}
       <ul className="dashboard-task-list">
         {selectedTasks.map(task=><li key={task.id}>
           <span className="dashboard-stamp-icon" data-kind={task.kind}>{abbreviations[task.kind]}</span>

@@ -1,106 +1,116 @@
-import { MODEL_VERSION, replay, type EscortRecord } from '../comet-escort/escort-core.js';
+import { replay, type CometEscortRecord } from '../comet-escort/escort-core.js';
 import { DEFAULT_SETTINGS } from './catalog';
 import { COMET_ESCORT_JOURNAL as T, COMET_ESCORT_SOURCE_IDS } from './comet-escort-texts';
-import type { Measurement, Observation } from './types';
+import type { Observation } from './types';
 
-export type CometEscortMeasurement = EscortRecord;
-export const COMET_ESCORT_FEATURE = 'comet-escort';
-export type EscortRecordKind = keyof typeof T.labels;
+export const COMET_ESCORT_MODEL_VERSION = 'comet-escort-v1';
+export const COMET_ESCORT_FEATURE_ID = 'comet-escort';
+export type CometEscortRecordKind = 'survey' | 'informed' | 'blind' | 'card';
 
-// Classification uses the actual selected actions rather than net shift. Two opposing
-// pushes can cancel in the result while still constituting an uninformed decision.
-export function escortRecordKind(data:EscortRecord):EscortRecordKind {
+export function cometEscortRecordKind(data: CometEscortRecord): CometEscortRecordKind {
   if (data.card) return 'card';
-  if (!data.early && data.actions.slice(0,2).some(a=>a==='front'||a==='back')) return 'blind';
-  return data.actions.some(a=>a==='front'||a==='back') ? 'informed' : 'measure';
+  const pushed = (action: string) => action === 'front' || action === 'back';
+  // The mass reading and the arrival-time band are separate measurements:
+  // until perihelion, even a known mass leaves the arrival-time band unknown.
+  if (!data.early && data.actions.slice(0, 2).some(pushed)) return 'blind';
+  if (data.actions.some(pushed)) return 'informed';
+  return 'survey';
+}
+const CASE_NAMES = ['가','나','다','라'];
+export function cometEscortRecordName(data: CometEscortRecord): string {
+  return `판 ${data.round} · 혜성 ${CASE_NAMES[data.caseIndex] ?? '?'} · ${T[cometEscortRecordKind(data)]}`;
 }
 
-export function cometEscortOf(record:Observation):EscortRecord|null {
-  if (record?.bodyId!=='comet'||record.featureId!==COMET_ESCORT_FEATURE||record.instrument!=='gravity') return null;
-  const m=record.measurement;
-  if (m?.kind!=='hypothesis_reconstruction'||m.scenario!==MODEL_VERSION) return null;
-  const data=replay(m.cometEscort);
-  if (!data) return null;
-  if (!Array.isArray(m.values)||m.values.length!==3||m.values[0]!==data.blindMin||m.values[1]!==data.informedMin||m.values[2]!==data.finalOffsetMin) return null;
-  if (!Array.isArray(m.sourceIds)||m.sourceIds.length!==COMET_ESCORT_SOURCE_IDS.length||COMET_ESCORT_SOURCE_IDS.some(id=>!m.sourceIds.includes(id)))return null;
-  return data;
+function valueMinutes(n: number): string {
+  const rounded = Math.abs(n).toFixed(2);
+  return n === 0 ? '0분' : `${rounded}분 ${n > 0 ? '늦게' : '일찍'}`;
+}
+function numericValues(data: CometEscortRecord) {
+  return [data.blindMin, data.informedMin, data.finalOffsetMin];
+}
+function uniqueRecordId(): string {
+  return 'comet-escort-' + (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 }
 
-export function escortRecordName(data:EscortRecord):string {
-  return `판 ${data.round} · 혜성 ${data.caseId} · ${T.labels[escortRecordKind(data)]}`;
-}
-
-function pushBand(data:EscortRecord):string {
-  const pushIndices=data.actions.flatMap((a,i)=>a==='front'||a==='back'?[i]:[]);
-  const widths=[
-    ...(!data.early&&pushIndices.some(i=>i<2)?[data.bandBeforeMin]:[]),
-    ...(data.card||pushIndices.some(i=>data.early||i>=2)?[data.bandAfterMin]:[]),
-  ];
-  return widths.length?widths.map(width=>`${width}분`).join(' · '):'밀지 않음';
-}
-
-const minutes=(value:number)=>`${Math.abs(value).toFixed(1)}분${value<0?' 일찍':value>0?' 늦게':''}`;
-
-export function buildCometEscortMeasurement(raw:unknown):Measurement {
-  const data=replay(raw);
-  if (!data) throw new Error(T.invalid);
+/** Validate the replay first, and only store its canonical values (not UI-derived numbers). */
+export function makeCometEscortObservation(value: unknown, id = uniqueRecordId(), createdAt = new Date().toISOString()): Observation | null {
+  const data = replay(value);
+  if (!data || !id || !Number.isFinite(Date.parse(createdAt))) return null;
+  const featureId = COMET_ESCORT_FEATURE_ID;
+  const outcome = data.outcome === 'deflected' ? T.deflected : data.outcome === 'insufficient' ? T.insufficient : T.measured;
+  const name = cometEscortRecordName(data);
+  // The world is a stand-alone hypothetical activity; no live flight position is claimed.
   return {
-    cometEscort:data, title:escortRecordName(data), kind:'hypothesis_reconstruction', scenario:MODEL_VERSION, quality:'valid',
-    unit:'분', labels:['모르는 채 민 양','재고 나서 민 양','지나는 때'], values:[data.blindMin,data.informedMin,data.finalOffsetMin],
-    sourceIds:COMET_ESCORT_SOURCE_IDS,
-    summary:`가설 재현 · ${T.outcome[data.outcome]} · 혜성은 ${data.finalOffsetMin===0?'지구와 같은 시각에':`지구보다 ${minutes(data.finalOffsetMin)}`} 지나요.`,
-    details:[
-      {label:'혜성',value:`지름 ${data.diameterM} m`},
-      {label:'무게 재기',value:data.weighed?'측정함':'측정하지 않음'},
-      {label:'띠',value:`${data.bandBeforeMin}분 → ${data.bandAfterMin}분`},
-      {label:'밀 때 띠',value:pushBand(data)},
-      {label:'모르는 채 민 양',value:minutes(data.blindMin)},
-      {label:'재고 나서 민 양',value:minutes(data.informedMin)},
-      {label:'카드로 민 양',value:minutes(data.cardMin)},
-      {label:'지나는 때',value:minutes(data.finalOffsetMin)},
-      {label:'결과',value:T.outcome[data.outcome]},
-    ],
+    id, createdAt, bodyId: 'comet', featureId, instrument: 'optical',
+    settings: { ...DEFAULT_SETTINGS, hypothesis: true },
+    world: {
+      bodyId: 'comet', featureId, ship: [0,0,0], camera: [0,0,0], center: [0,0,0], sun: [1,0,0],
+      surfaceDistance: 0, radius: data.diameterM / 2, time: 0, aimed: false, visible: true,
+      mode: 1, region: 'comet-escort', available: true, viewKind: 'fixed',
+    },
+    evidenceIds: [],
+    measurement: {
+      title: name, kind: 'hypothesis_reconstruction', scenario: COMET_ESCORT_MODEL_VERSION, quality: 'valid',
+      summary: `${outcome} · 지어낸 혜성은 지구보다 ${valueMinutes(data.finalOffsetMin)} 지나가요. 실제 위험도나 궤도 예측이 아니에요.`,
+      unit: '분', labels: ['모르는 채 민 양','재고 나서 민 양','지나는 때'], values: numericValues(data),
+      sourceIds: [...COMET_ESCORT_SOURCE_IDS],
+      details: [
+        {label:'혜성 지름',value:`${data.diameterM} m`},
+        {label:'무게',value:data.weighed?'잼':'모름'},
+        {label:'지나는 때의 띠',value:`${data.bandBeforeMin}분 → ${data.bandAfterMin}분`},
+        {label:'모르는 채 민 양',value:valueMinutes(data.blindMin)},
+        {label:'재고 나서 민 양',value:valueMinutes(data.informedMin)},
+        ...(data.card ? [{label:'마지막 수단',value:valueMinutes(data.cardMin)}] : []),
+        {label:'준비',value:`${data.early?'한 바퀴 일찍 · ':''}우주선 ${data.ships}대`},
+        {label:'처음부터 비켜 감',value:data.startClear?'예':'아니요'},
+        {label:'지나는 때',value:valueMinutes(data.finalOffsetMin)},
+      ],
+      cometEscort: data,
+    },
   };
 }
 
-export function cometEscortObservation(raw:unknown,id:string,createdAt=new Date().toISOString()):Observation {
-  const measurement=buildCometEscortMeasurement(raw);
-  // The mission renders a separate education scene, so its journal world sample
-  // describes that fixed scene without pretending it is a flight snapshot.
-  const world:Observation['world']={bodyId:'comet',featureId:COMET_ESCORT_FEATURE,ship:[0,0,4],camera:[2,2,7],center:[0,0,0],sun:[10,0,0],surfaceDistance:3,radius:1,time:180,aimed:true,visible:true,available:true,mode:3,region:'교육용 임무 장면',viewKind:'fixed'};
-  return {id,createdAt,bodyId:'comet',featureId:COMET_ESCORT_FEATURE,instrument:'gravity',world,settings:{...DEFAULT_SETTINGS,hypothesis:true},measurement,evidenceIds:[...measurement.sourceIds]};
+/** Only a matching model version and fully replayable payload is eligible as new mission evidence.
+ * Old rows remain in the journal, but cannot be submitted as current evidence. */
+export function cometEscortOf(record: Observation): CometEscortRecord | null {
+  const m = record.measurement;
+  if (record.bodyId !== 'comet' || record.featureId !== COMET_ESCORT_FEATURE_ID ||
+      m?.kind !== 'hypothesis_reconstruction' || m.scenario !== COMET_ESCORT_MODEL_VERSION || m.quality !== 'valid' ||
+      m.unit !== '분') return null;
+  const data = replay(m.cometEscort);
+  const expected = data && numericValues(data);
+  return expected && Array.isArray(m.values) && m.values.length === expected.length && expected.every((v,i)=>m.values[i]===v) ? data : null;
 }
 
-export async function saveCometEscort(raw:unknown):Promise<{id:string,persistent:boolean}> {
-  const id='comet-escort-'+(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2));
-  const record=cometEscortObservation(raw,id);
-  const {saveObservation}=await import('./journal');
-  return {id,...await saveObservation(record)};
+export async function saveCometEscort(value: unknown): Promise<{ record: Observation; persistent: boolean }> {
+  const record = makeCometEscortObservation(value);
+  if (!record) throw new Error(T.invalid);
+  // Lazy dependency keeps the same write path, source snapshots and session-only
+  // fallback as all other observations, and avoids a journal import cycle.
+  const { saveObservation } = await import('./journal');
+  return { record, ...(await saveObservation(record)) };
 }
 
-export function cometEscortEvidence(a:Observation,b:Observation):string|null {
-  const first=cometEscortOf(a), second=cometEscortOf(b);
-  if (!first||!second) return T.invalid;
-  if (first.round!==second.round) return T.sameRound;
-  const kinds=[escortRecordKind(first),escortRecordKind(second)];
-  if(!kinds.includes('blind')) return T.missingBlind;
-  if(!kinds.includes('informed')) return T.missingInformed;
+export function cometEscortEvidence(a: Observation, b: Observation): string | null {
+  const x = cometEscortOf(a), y = cometEscortOf(b);
+  if (!x || !y) return T.invalid;
+  if (x.round !== y.round) return T.needRound;
+  const kinds = [cometEscortRecordKind(x),cometEscortRecordKind(y)];
+  if (!kinds.includes('blind')) return T.needBlind;
+  if (!kinds.includes('informed')) return T.needInformed;
   return null;
 }
-
-export function incompleteEscortEvidence(records:readonly Observation[]):string {
-  const kinds=records.flatMap(r=>{const data=cometEscortOf(r);return data?[escortRecordKind(data)]:[];});
-  return kinds.includes('blind') ? T.missingInformed : T.missingBlind;
+export function cometEscortMissionRecords(records: readonly Observation[]): Observation[] {
+  return records.filter(r=>cometEscortOf(r)).sort((a,b)=>(b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
 }
-
-export function escortMissionRecords(records:readonly Observation[]):Observation[] {
-  return records.filter(r=>Boolean(cometEscortOf(r))).sort((a,b)=>(b.createdAt??'').localeCompare(a.createdAt??''));
-}
-
-export function suggestedEscortRecords(records:readonly Observation[]):string[]|null {
-  const sorted=escortMissionRecords(records);
-  for (let i=0;i<sorted.length;i++) {
-    for(let j=i+1;j<sorted.length;j++) if(!cometEscortEvidence(sorted[i],sorted[j]))return [sorted[i].id,sorted[j].id];
+export function suggestedCometEscortRecords(records: readonly Observation[]): [string,string] | null {
+  const candidates = cometEscortMissionRecords(records);
+  for (let i=0; i<candidates.length; i++) {
+    for (let j=i+1; j<candidates.length; j++) {
+      if (candidates[i].id!==candidates[j].id && !cometEscortEvidence(candidates[i],candidates[j])) {
+        return cometEscortRecordKind(cometEscortOf(candidates[i])!) === 'blind' ? [candidates[i].id,candidates[j].id] : [candidates[j].id,candidates[i].id];
+      }
+    }
   }
   return null;
 }

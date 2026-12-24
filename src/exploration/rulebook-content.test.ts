@@ -75,6 +75,14 @@ describe('in-game illustrated field guide', () => {
       expect(SOURCES[id].description).toBeTruthy();
     }
   });
+  it('documents the fictional comet escort activity and links its five sources',()=>{
+    const escort=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='rings-comet')!.sections.find(section=>section.title==='혜성 곁 임무 · 혜성 길동무')!;
+    expect(escort).toBeTruthy();
+    expect(escort.sourceIds).toHaveLength(5);
+    for(const id of escort.sourceIds!)expect(SOURCES[id].url).toMatch(/^https:\/\//);
+    expect(escort.illustrations[0].src).toBe('/rulebook/comet-escort.webp');
+    expect(RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='missions')!.sections.at(-1)?.title).toBe('미션 32 · 혜성 길동무');
+  });
   it('uses described local illustrations for deployment', () => {
     const figures = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections.flatMap(section => section.illustrations));
     const sources = new Set(figures.map(figure => figure.src));

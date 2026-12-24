@@ -321,7 +321,10 @@ it.each(['미션 23','미션 24','미션 25'])('finds the new observation guide 
 it('keeps the Venus lesson at 26 and opens the five comparison missions from search',()=>{
   expect(MISSIONS[25].id).toBe('venus-three-layers');
   for(let n=27;n<=31;n++)expect(searchRulebook('미션 '+n)[0]).toMatchObject({chapterId:'missions',sectionTitle:'미션 27~31 · 천체별 표면 실험'});
-  expect(searchRulebook('미션 32')[0]).toMatchObject({chapterId:'missions',sectionTitle:'미션 32 · 혜성 길동무'});
-  expect(searchRulebook('혜성 곁 임무').some(result=>result.sectionTitle==='혜성 길동무 · 혜성 곁 임무')).toBe(true);
   expect(searchRulebook('표면 탐사 목록')[0].chapterId).toBe('surface-expeditions');
+});
+
+it('finds the new comet escort activity and mission 32 without changing older mission numbers',()=>{
+  expect(searchRulebook('혜성 곁 임무')[0]).toMatchObject({chapterId:'rings-comet',sectionTitle:'혜성 곁 임무 · 혜성 길동무'});
+  expect(searchRulebook('미션 32')[0]).toMatchObject({chapterId:'missions',sectionTitle:'미션 32 · 혜성 길동무'});
 });
