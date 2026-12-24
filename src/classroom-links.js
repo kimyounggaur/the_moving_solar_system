@@ -29,7 +29,7 @@ export function parseClassroomLink(search) {
   if (p.has('date') && !p.has('view')) return null;
   const go = p.get('go'), lesson = p.get('lesson'), view = p.get('view');
   if (planets.has(go)) return { go };
-  if (lesson === 'moon-phases') return { lesson };
+  if (['moon-phases','comet-escort','comet-escort-3'].includes(lesson)) return { lesson };
   if (!sky.has(view)) return null;
   if (!p.has('date')) return { view };
   const utcMs = parseTime(p.get('date'));

@@ -9,7 +9,7 @@ function writeText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
 
-export function createFlightHUD({ onObserve, onLand }) {
+export function createFlightHUD({ onObserve, onLand, onMission }) {
   const ui = document.getElementById('ui');
   const course = document.createElement('section');
   course.id = 'flight-course';
@@ -26,12 +26,15 @@ export function createFlightHUD({ onObserve, onLand }) {
       <span id="deimos-navigation-hint" hidden></span>
     </div>
     <button type="button" id="flight-observe" hidden>천체 따라가기</button>
-    <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>`;
+    <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>
+    <button type="button" id="flight-mission" aria-haspopup="dialog" hidden>혜성 곁 임무</button>`;
   ui.appendChild(course);
   const name = course.querySelector('.flight-name');
   const distance = course.querySelector('#flight-distance');
   const observe = course.querySelector('#flight-observe');
   const land = course.querySelector('#flight-land');
+  const mission = course.querySelector('#flight-mission');
+  if (onMission) mission.addEventListener('click', onMission);
   if (onLand) land.addEventListener('click', onLand);
   const phobosSpeed = course.querySelector('#phobos-relative-speed');
   const phobosHint = course.querySelector('#phobos-navigation-hint');
@@ -134,7 +137,7 @@ export function createFlightHUD({ onObserve, onLand }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
-      land.hidden = true;
+      land.hidden = mission.hidden = true;
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
       waypointMarker.hidden = !(direction && mode >= 1 && mode <= 3 && camera);
@@ -168,6 +171,7 @@ export function createFlightHUD({ onObserve, onLand }) {
       writeText(land, landingCard.button);
       land.setAttribute('aria-label', target.name + ' · ' + landingCard.button);
     }
+    mission.hidden = !(observing && target.id === 'comet' && onMission && !landingBlocked);
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
     if (changed || anchorId !== lastAnchor) {
@@ -218,6 +222,7 @@ export function createFlightHUD({ onObserve, onLand }) {
     resize.disconnect();
     observe.removeEventListener('click', onObserve);
     if (onLand) land.removeEventListener('click', onLand);
+    if (onMission) mission.removeEventListener('click', onMission);
     course.remove();
     lane.remove();
     message.remove();

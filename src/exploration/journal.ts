@@ -1,3 +1,4 @@
+import { cometEscortOf } from './cometEscort';
 import { forStorage, marsResult, readObservation } from '../surface/core/records';
 import {validProbe} from './venus-probe/measurement';
 import { SOURCES } from './catalog';
@@ -153,7 +154,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
 export function observationAtCapture(record: Observation): Observation {
   record = forStorage(record);
   return { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-    sourceCatalogVersion: record.measurement?.solarTime?.version ?? (record.measurement?.landing ? '2026-12-13.landing-v1'
+    sourceCatalogVersion: record.measurement?.solarTime?.version ?? (record.measurement?.cometEscort ? '2026-12-24.comet-escort-v1' : record.measurement?.landing ? '2026-12-13.landing-v1'
       : record.measurement?.surface ? '2026-12-16.surface-v2' : '2026-12-09.v7'),
     sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
   };
@@ -166,6 +167,7 @@ export function cachePersistedObservation(record: Observation): void {
 }
 
 export function saveObservation(record: Observation): Promise<SaveStatus> {
+  if (record.measurement?.cometEscort && !cometEscortOf(record)) throw Error('올바르지 않은 혜성 길동무 기록');
   if(record.measurement?.venusProbe&&!validProbe(record))throw Error('올바르지 않은 샛별호 기록');
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }

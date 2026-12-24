@@ -1,0 +1,110 @@
+body.escort-active #flight-hud { visibility:hidden; }
+#comet-escort {
+  --ce-ink:#e9f4ff; --ce-muted:#a9bfd2; --ce-cyan:#a9e3ff; --ce-gold:#ffcb8b;
+  --ce-panel:#0d1b29; --ce-line:#304a63; --ce-bg:#050b13;
+  display:none; position:fixed; inset:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none;
+  margin:0; padding:0; border:0; overflow:hidden; color:var(--ce-ink); background:var(--ce-bg);
+  font: 14px/1.55 system-ui, -apple-system, 'Noto Sans KR', sans-serif; font-variant-numeric:tabular-nums;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+#comet-escort[open] { display:block; }
+#comet-escort::backdrop { background:#060b13; }
+#comet-escort *, #comet-escort *::before, #comet-escort *::after { box-sizing:border-box; }
+#comet-escort [hidden] { display:none!important; }
+#comet-escort :focus-visible { outline:3px solid #fff1b1; outline-offset:3px; }
+#comet-escort button { font:inherit; font-weight:650; border-radius:10px; color:var(--ce-ink); background:#182f42;
+  border:1px solid #446079; min-height:44px; min-width:44px; padding:8px 12px; cursor:pointer; touch-action:manipulation; }
+#comet-escort button:not(:disabled):hover { background:#28475e; }
+#comet-escort button:disabled { opacity:.48; cursor:default; }
+#comet-escort button.ce-primary { background:var(--ce-cyan); border-color:transparent; color:#101f30; }
+#comet-escort button.ce-primary:not(:disabled):hover { background:#d0f0ff; }
+#comet-escort h1,#comet-escort h2,#comet-escort h3,#comet-escort p { margin:0; }
+#comet-escort h1 { font-size:clamp(20px,3vw,28px); line-height:1.25; }
+#comet-escort h2 { font-size:21px; line-height:1.3; margin:8px 0; }
+#comet-escort h3 { font-size:15px; }
+#comet-escort p { color:var(--ce-muted); margin:6px 0; }
+#comet-escort small { color:var(--ce-muted); }
+#comet-escort .ce-shell { display:grid; height:100%; grid-template-rows:auto minmax(0,1fr); }
+#comet-escort .ce-head {
+  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));
+  background:#0a1421; border-bottom:1px solid var(--ce-line); display:flex; justify-content:space-between; align-items:center; gap:12px; z-index:1;
+}
+#comet-escort .ce-headline { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#comet-escort .ce-badge { display:inline-flex; background:#153341; border:1px solid #46798f; color:#9be6f4; border-radius:7px; font-weight:700; font-size:11px; padding:2px 7px; }
+#comet-escort .ce-case { margin-top:3px; font-size:12px; color:var(--ce-gold); }
+#comet-escort #escort-profile { font-size:12px; line-height:1.3; color:var(--ce-muted); }
+#comet-escort #escort-exit { flex-shrink:0; }
+#comet-escort .ce-main { min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,430px); }
+#comet-escort .ce-stage { position:relative; min-height:0; overflow:hidden; background:radial-gradient(ellipse at 40% 45%,#0d1d2c 0%,#050b13 72%); }
+#comet-escort .ce-render { position:absolute; inset:0; overflow:hidden; }
+#comet-escort .ce-render > canvas { display:block!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important; position:absolute!important; inset:0!important; }
+#comet-escort .ce-top-stage { position:absolute; top:12px; right:12px; width:min(185px,38%); padding:8px; background:#081421d9; border:1px solid #3f596e; border-radius:11px; pointer-events:none; z-index:1; }
+#comet-escort .ce-top-stage svg { width:100%; display:block; height:auto; }
+#comet-escort .ce-stage-note { position:absolute; bottom:11px; left:12px; right:12px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; pointer-events:none; }
+#comet-escort .ce-stage-note span { background:#07101bdc; border:1px solid #394f68; border-radius:7px; padding:4px 8px; font-size:11px; }
+#comet-escort .ce-panel { border-left:1px solid var(--ce-line); background:var(--ce-panel); overflow:auto; min-height:0; overscroll-behavior:contain; display:flex; flex-direction:column; }
+#comet-escort .ce-panel-inner { padding:16px; display:grid; gap:12px; align-content:start; }
+#comet-escort .ce-kicker { font-size:11px; color:var(--ce-cyan); font-weight:700; }
+#comet-escort .ce-ruler { padding:8px 10px; background:#0a1522; border:1px solid #35506a; border-radius:12px; }
+#comet-escort .ce-ruler-head { display:flex; justify-content:space-between; align-items:center; gap:5px; margin:0 0 8px; font-size:12px; }
+#comet-escort .ce-ruler-head strong { font-size:13px; }
+#comet-escort .ce-track { margin:0 6px; height:58px; position:relative; isolation:isolate; }
+#comet-escort .ce-axis { position:absolute; inset:12px 0 14px; border-bottom:1px solid #96a9bb; background:linear-gradient(0deg,#183045 0%,#0b1927 80%); border-radius:4px 4px 0 0; }
+#comet-escort .ce-tick { position:absolute; top:32px; height:7px; border-left:1px solid #91a4ba; }
+#comet-escort .ce-tick span { position:absolute; top:7px; left:0; font-size:10px; transform:translateX(-50%); white-space:nowrap; color:#bbcbdc; }
+#comet-escort .ce-earth { position:absolute; left:43.269%; width:13.462%; top:0; height:39px; background:#87394c77; border:1px solid #ff8e9e; border-radius:4px; }
+#comet-escort .ce-earth span { display:block; text-align:center; font-size:9px; color:#ffcbcb; white-space:nowrap; }
+#comet-escort .ce-band { position:absolute; top:19px; height:16px; border-radius:3px; min-width:3px; background:#eb737ba8; border:1px solid #ffc0bc; }
+#comet-escort .ce-band[data-clear=true] { background:#2cba8fa9; border-color:#a7f5d4; }
+#comet-escort .ce-band[data-unknown=true], #comet-escort .ce-band.ce-preview { border:1px dashed #c1e2ff; background:#82b3e04d; }
+#comet-escort .ce-band.ce-preview { top:21px; height:12px; background:#b7d4ff26; z-index:2; }
+#comet-escort .ce-band-off { position:absolute; font-weight:bold; color:var(--ce-cyan); top:15px; z-index:4; }
+#comet-escort #escort-band-note { min-height:19px; font-size:12px; margin:2px 0 0; }
+#comet-escort .ce-rounds, #comet-escort .ce-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+#comet-escort .ce-actions button, #comet-escort .ce-rounds button { text-align:left; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; }
+#comet-escort .ce-actions button small, #comet-escort .ce-rounds button small { font-weight:400; font-size:11px; line-height:1.35; }
+#comet-escort button[aria-pressed=true] { border:2px solid var(--ce-cyan); background:#20415a; padding:7px 11px; }
+#comet-escort .ce-row { display:flex; gap:6px; flex-wrap:wrap; align-items:stretch; }
+#comet-escort .ce-row > button { flex:1; }
+#comet-escort .ce-note { border-left:3px solid #efb86e; background:#332719; color:#ffdb9e; padding:8px 10px; border-radius:3px 8px 8px 3px; margin:0; font-size:12px; }
+#comet-escort .ce-status { color:var(--ce-gold); font-size:19px; font-weight:750; }
+#comet-escort .ce-status[data-clear=true] { color:#93edc5; }
+#comet-escort .ce-rewinds { display:grid; gap:6px; }
+#comet-escort .ce-rewinds button { text-align:left; }
+#comet-escort .ce-rewinds small { display:block; font-weight:400; }
+#comet-escort .ce-progress { width:100%; height:10px; accent-color:#9de1ff; }
+#comet-escort .ce-result-table { margin:0; display:grid; border-top:1px solid var(--ce-line); }
+#comet-escort .ce-result-table div { display:flex; align-items:baseline; justify-content:space-between; gap:12px; border-bottom:1px solid var(--ce-line); padding:6px 0; }
+#comet-escort .ce-result-table dt { color:var(--ce-muted); font-size:12px; }
+#comet-escort .ce-result-table dd { margin:0; font-weight:700; text-align:right; }
+#comet-escort .ce-overlay { z-index:5; position:absolute; inset:0; background:#01070dcc; padding:16px; display:grid; place-items:center; }
+#comet-escort .ce-overlay-inner { width:min(100%,580px); max-height:100%; overflow:auto; border-radius:16px; padding:20px; background:#122334; border:1px solid #44627b; box-shadow:0 20px 70px #000b; }
+#comet-escort .ce-overlay-title { display:flex; gap:10px; justify-content:space-between; align-items:flex-start; }
+#comet-escort .ce-overlay dl { display:grid; gap:10px; }
+#comet-escort .ce-overlay dt { font-weight:700; color:var(--ce-cyan); }
+#comet-escort .ce-overlay dd { margin:4px 0 6px; color:var(--ce-muted); }
+#comet-escort .ce-overlay fieldset { margin:8px 0; padding:8px; border:1px solid var(--ce-line); border-radius:8px; }
+#comet-escort .ce-overlay legend { color:var(--ce-cyan); font-weight:700; font-size:13px; }
+#comet-escort .ce-option-label { color:var(--ce-muted); display:flex; align-items:center; gap:8px; min-height:44px; }
+#comet-escort input[type=range] { width:100%; min-height:44px; accent-color:var(--ce-cyan); }
+#comet-escort .ce-overlay .ce-row { margin-top:10px; }
+#comet-escort .ce-flash { position:absolute; inset:0; background:#fff8cc; opacity:0; pointer-events:none; }
+@media (max-width:750px) and (orientation:portrait) {
+  #comet-escort .ce-main { grid-template-columns:1fr; grid-template-rows:minmax(138px,34%) minmax(0,1fr); }
+  #comet-escort .ce-panel { border-left:0; border-top:1px solid var(--ce-line); }
+  #comet-escort .ce-panel-inner { padding:12px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); gap:8px; }
+  #comet-escort .ce-head { padding-left:10px; padding-right:10px; gap:6px; }
+  #comet-escort .ce-headline { gap:6px; }
+  #comet-escort .ce-head h1 { font-size:20px; }
+  #comet-escort .ce-top-stage { width:115px; top:6px; right:6px; padding:3px; }
+  #comet-escort .ce-stage-note { bottom:4px; left:5px; right:5px; }
+  #comet-escort .ce-stage-note span { font-size:10px; padding:3px 5px; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  #comet-escort .ce-main { grid-template-columns:minmax(0,1fr) minmax(300px,52%); }
+  #comet-escort .ce-panel-inner { padding:8px; gap:6px; }
+  #comet-escort .ce-top-stage { width:115px; top:6px; right:6px; padding:3px; }
+}
+@media (prefers-reduced-motion: reduce) { #comet-escort *, #comet-escort *::before, #comet-escort *::after { animation:none!important; transition:none!important; } }
+
+#comet-escort .ce-render > canvas[hidden] { display:none!important; }

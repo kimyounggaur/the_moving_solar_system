@@ -142,6 +142,7 @@ const landingRules:readonly Rule[] = [
 ];
 
 const missionBodies:Partial<Record<MissionId,string>> = {
+  'comet-measure-first':'comet',
   'arrokoth-shape':'arrokoth',rings:'saturn',magnetosphere:'earth',io:'io',ice:'europa',gravity:'moon',
   'earth-inclination':'earth','earth-pressure':'earth','titan-cycle':'titan','jupiter-io-footprint':'jupiter',
   'moon-phases':'moon','mars-seasons':'mars','venus-three-layers':'venus',

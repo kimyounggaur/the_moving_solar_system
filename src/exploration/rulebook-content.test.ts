@@ -23,11 +23,11 @@ describe('in-game illustrated field guide', () => {
       'seasonal-constellations', 'eclipse-comparison', 'galilean-positions',
       'arrokoth-shape', 'moon-phases', 'mars-seasons',
       'belt-crossing','kirkwood-gap','vesta-meteorite','jupiter-trojans','dimorphos-deflection',
-      'laplace-resonance','light-travel-time','jupiter-cloud-day','jupiter-oblate','jupiter-ring-glow',
+      'laplace-resonance','light-travel-time','jupiter-cloud-day','jupiter-oblate','jupiter-ring-glow','comet-measure-first',
     ]));
-    expect(MISSIONS).toHaveLength(31);
-    expect(new Set(MISSIONS.map(m => m.id)).size).toBe(31);
-    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('서른한 관측 미션 완성하기');
+    expect(MISSIONS).toHaveLength(32);
+    expect(new Set(MISSIONS.map(m => m.id)).size).toBe(32);
+    expect(RULEBOOK_CHAPTERS.find(chapter => chapter.id === 'missions')?.title).toBe('서른두 관측 미션 완성하기');
     for (const id of ['real-sky', 'moon-phases', 'moon-landing', 'surface-expeditions', 'mars-seasons', 'kuiper-navigation', 'phobos-exploration', 'deimos-exploration','asteroid-belt']) {
       const chapter = RULEBOOK_CHAPTERS.find(chapter => chapter.id === id);
       expect(chapter, id).toBeDefined();
@@ -74,6 +74,14 @@ describe('in-game illustrated field guide', () => {
       expect(SOURCES[id].url).toMatch(/^https:\/\//);
       expect(SOURCES[id].description).toBeTruthy();
     }
+  });
+  it('documents the fictional comet escort activity and links its five sources',()=>{
+    const escort=RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='rings-comet')!.sections.find(section=>section.title==='혜성 곁 임무 · 혜성 길동무')!;
+    expect(escort).toBeTruthy();
+    expect(escort.sourceIds).toHaveLength(5);
+    for(const id of escort.sourceIds!)expect(SOURCES[id].url).toMatch(/^https:\/\//);
+    expect(escort.illustrations[0].src).toBe('/rulebook/comet-escort.webp');
+    expect(RULEBOOK_CHAPTERS.find(chapter=>chapter.id==='missions')!.sections.at(-1)?.title).toBe('미션 32 · 혜성 길동무');
   });
   it('uses described local illustrations for deployment', () => {
     const figures = RULEBOOK_CHAPTERS.flatMap(chapter => chapter.sections.flatMap(section => section.illustrations));
