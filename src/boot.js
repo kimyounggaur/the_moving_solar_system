@@ -94,7 +94,38 @@ import('./app.js').catch(error => {
   retry.onclick = () => location.reload();
   retry.focus({ preventScroll: true });
   const link = parseClassroomLink(location.search);
+  const showFlatComet = async (roundLimit = 4) => {
+    intro.inert = true;
+    intro.style.display = 'none';
+    try {
+      const [{ runCometEscort }, { saveCometEscort }] = await Promise.all([
+        import('./comet-escort/escort-ui.js'), import('./exploration/cometEscort.ts'),
+      ]);
+      await runCometEscort({
+        roundLimit, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        onRecord: async record => (await saveCometEscort(record)).persistent,
+      });
+    } catch {
+      document.getElementById('introStatus').textContent = '혜성 곁 임무를 준비하지 못했어요. 다시 시도해 주세요.';
+    } finally {
+      intro.inert = false;
+      intro.style.display = '';
+      document.getElementById('comet-escort-flat')?.focus({ preventScroll: true });
+    }
+  };
+  if (import.meta.env.VITE_EXPLORATION_ENABLED !== '0') {
+    const comet = document.createElement('button');
+    comet.type = 'button';
+    comet.id = 'comet-escort-flat';
+    comet.textContent = '혜성 곁 임무 · 평면 보기';
+    comet.onclick = () => void showFlatComet();
+    retry.before(comet);
+  }
   if (link?.view || link?.go) void showFlatSky(link);
+  else if ((link?.lesson === 'comet-escort' || link?.lesson === 'comet-escort-3') &&
+           import.meta.env.VITE_EXPLORATION_ENABLED !== '0') {
+    void showFlatComet(link.lesson === 'comet-escort-3' ? 3 : 4);
+  }
   else if (link?.lesson && import.meta.env.VITE_EXPLORATION_ENABLED !== '0') {
     // The existing Moon Phases lesson supplies its own flat graphics.
     const host = document.getElementById('exploration-host');

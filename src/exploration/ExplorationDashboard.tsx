@@ -178,7 +178,7 @@ export function ExplorationDashboard({records,conclusions,runs,readError,onNavig
         <small>{DASHBOARD_HISTORY_DATE} 기준 · 게임 속 탐사 활동과 별개예요.</small>
         <a href={location.history.url} target="_blank" rel="noopener noreferrer">{location.history.source} 자료 보기 ↗</a>
       </div>
-      {!demo&&<button type="button" className="journal-next" data-testid={'dashboard-travel-'+location.id} onClick={()=>onNavigate(location.id)}>{location.name}로 이동</button>}
+      {!demo&&<button type="button" className="journal-next" data-testid={'dashboard-travel-'+location.id} onClick={()=>onNavigate(location.id,location.id==='comet'?'comet-escort':undefined)}>{location.id==='comet'?'혜성 곁 임무 하러 가기':location.name+'로 이동'}</button>}
       <ul className="dashboard-task-list">
         {selectedTasks.map(task=><li key={task.id}>
           <span className="dashboard-stamp-icon" data-kind={task.kind}>{abbreviations[task.kind]}</span>
