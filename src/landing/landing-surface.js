@@ -1,6 +1,7 @@
-import { MOON, sky } from './landing-core.js';
-import { addPhoto, readLandings, recordDrop } from './landing-journal.ts';
+import { MOON, sky, siteSky } from './landing-core.js';
+import { addPhoto, readLandings, readLandingVisits, recordDrop } from './landing-journal.ts';
 
+import { LANDING_CARDS } from './landing-cards.js';
 import {listObservations} from '../exploration/journal';
 import {siteById} from '../exploration/venus-probe/atmosphere';
 const groups = [
@@ -14,6 +15,7 @@ const actions = {
   sky: ['하늘 보기', 'M19 14a8 8 0 0 1-9-10A8.5 8.5 0 1 0 19 14ZM18 3v6m-3-3h6'],
   drop: ['낙하 실험', 'M2 21h20M6 3a3 3 0 1 0 .01 0M17 3a3 3 0 1 0 .01 0M6 12v5m-2-2 2 2 2-2m9-3v5m-2-2 2 2 2-2'],
   photo: ['사진 찍기', 'M3 7h4l2-3h6l2 3h4v13H3ZM12 10a3.5 3.5 0 1 0 .01 0'],
+  deploy: ['탐사선 내보내기', 'M4 16h16M7 12h10l3 4H4ZM10 12V6h4v6M6 19h2m8 0h2'],
   journal: ['착륙 수첩', 'M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h4'],
   takeoff: ['이륙', 'M3 21h18M12 17V3m-6 6 6-6 6 6'],
 };
@@ -31,11 +33,11 @@ const skyText = `<div class="ld-label">물리식 계산 · 서쪽 하늘 ${sky.e
   <p>달은 늘 같은 면을 지구로 향해요. 그래서 이곳에서는 지구가 하늘의 거의 같은 자리에 머물러요.</p>
   <small>달의 흔들림을 뺀 평균 위치예요. 지구 무늬의 방향과 기울기는 교육용 모형이에요.</small>`;
 
-function experiment(flat) {
+function experiment(flat, card) {
   return `<div class="ld-label">물리식 계산 · 진공</div><h2>2 m 높이에서 놓으면</h2>
     <p>같은 높이에서 두 공을 동시에 놓아 보세요. 공기 저항이 없을 때 어느 쪽이 먼저 닿을까요?</p>
     ${flat ? '<div class="ld-rig" aria-hidden="true"><i></i><i></i></div>' : ''}
-    <div class="ld-times"><span>흰 공 · 달 <b id="landing-white">—</b></span>
+    <div class="ld-times"><span>흰 공 · ${card.name} <b id="landing-white">—</b></span>
     <span>푸른 공 · 지구라면 <b id="landing-blue">—</b></span></div>
     <button id="landing-release" class="ld-primary">공 놓기</button>
     <p id="landing-observation" role="status"></p>`;
@@ -59,20 +61,41 @@ const stamp = date => new Date(date).toLocaleString('ko-KR', {
 async function notebook(container, pending) {
   await pending;
   const entries = await readLandings();
+  const visits = await readLandingVisits();
+  const visited = new Set(visits.map(row => row.bodyId));
   const venus=(await listObservations()).map(o=>o.measurement?.venusProbe).filter(v=>v?.stage==='surface');
   if (!container.isConnected) return;
-  container.innerHTML = `<div class="ld-label">관측일지 · 방문 ${Number(!!entries.length)+Number(!!venus.length)} / 19</div>
+  container.innerHTML = `<div class="ld-label">관측일지 · 방문 ${visited.size} / 19</div>
     <h2>착륙 수첩</h2>
     ${groups.map(([title, bodies]) => `<div class="ld-group"><strong>${title}</strong><div>
-      ${bodies.split(' ').map(name => name==='금성'&&venus.length ? '<span>✓ 금성</span>' : name === '달' && entries.length ?
-        '<a href="#landing-records">✓ 달</a>' : '<span>' + name + '</span>').join('')}
+      ${bodies.split(' ').map(name => { const card = Object.values(LANDING_CARDS).find(c => c.name === name); return `<span>${card && visited.has(card.id) ? '✓ ' : ''}${name}</span>`; }).join('')}
     </div></div>`).join('')}
-    <small>달은 직접 착륙하고 금성에는 샛별호를 보내요.</small>
+    <small>착륙·접안, 샛별호 지표 도달 또는 탐사정의 20 bar 도달을 기록해요.</small>
     ${venus.length?'<p>금성 · 샛별호 '+venus.length+'회 · 최근 '+siteById(venus[0].siteId).name+' '+venus[0].temperatureC+'°C · '+venus[0].lastSignalMin+'분 (교육용 모형)</p>':''}
     <section id="landing-records" tabindex="-1"><h3>달 · ${MOON.site} (${entries.length}회)</h3>
       <p>${MOON.history} · <a target="_blank" rel="noopener" href="${MOON.siteSource}">착륙지 자료 ↗</a></p>
       ${entries.length ? '<p>물리식 계산 · 풍경 사진은 교육용 모형</p>' : '착륙을 마치면 이곳에 기록이 남아요.'}
     </section>`;
+  const other = document.createElement('section');
+  const heading = document.createElement('h3'); heading.textContent = '다른 천체의 방문 기록'; other.append(heading);
+  for (const row of visits.filter(row => row.bodyId !== 'moon')) {
+    const item = document.createElement('article');
+    const card = LANDING_CARDS[row.bodyId];
+    const data = row.measurement?.landing;
+    const title = document.createElement('strong'); title.textContent = (card?.name || row.bodyId) + ' · ' + (data?.site || card?.site || '탐사');
+    const detail = document.createElement('p');
+    detail.textContent = data ? `${stamp(row.createdAt)} · ${(data.result === 'soft' ? '부드러운 ' : '거친 ') + (card?.mode === 'dock' ? '접안' : '착륙')} · ${data.speed.toFixed(2)} m/s · ${data.elapsed.toFixed(1)}초` : `${stamp(row.createdAt)} · 탐사 완료`;
+    item.append(title, detail);
+    if (row.photo?.size) {
+      const image=new Image();
+      const photo=URL.createObjectURL(row.photo);
+      image.alt=(card?.name || row.bodyId)+' 착륙지 사진 · 교육용 모형';
+      image.onload=image.onerror=()=>URL.revokeObjectURL(photo);
+      image.src=photo; item.append(image);
+    }
+    other.append(item);
+  }
+  container.append(other);
   const list = container.querySelector('section');
   const link = container.querySelector('a[href="#landing-records"]');
   if (link) link.onclick = event => { event.preventDefault(); list.focus(); };
@@ -99,9 +122,18 @@ async function notebook(container, pending) {
   }
 }
 
-function photograph(scene, view, canvas) {
+function photograph(scene, view, canvas, card) {
   // Copy immediately after rendering, and keep only the reduced journal image.
   const photo = document.createElement('canvas');
+  if (!scene || !canvas) {
+    photo.width = 480; photo.height = 270;
+    const ctx = photo.getContext('2d');
+    ctx.fillStyle = card.atmosphere?.sky?.top || '#080d1b'; ctx.fillRect(0,0,480,150);
+    ctx.fillStyle = card.ground?.base || '#494953'; ctx.fillRect(0,150,480,120);
+    ctx.fillStyle = '#fff'; ctx.font = '18px sans-serif'; ctx.fillText(`${card.name} · ${card.site}`, 20, 35);
+    ctx.font = '13px sans-serif'; ctx.fillText('교육용 모형', 20, 57);
+    return photo.toDataURL('image/jpeg', .88);
+  }
   const scale = Math.min(1, 480 / Math.max(canvas.width, canvas.height));
   photo.width = Math.round(canvas.width * scale);
   photo.height = Math.round(canvas.height * scale);
@@ -110,17 +142,19 @@ function photograph(scene, view, canvas) {
   return photo.toDataURL('image/jpeg', .88);
 }
 
-export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, landing, state, takeoff }) {
+export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, landing, state, takeoff, deploy, card = MOON }) {
+  const info = siteSky(card);
+  const fallTime = info.dropTime || info.moonDrop;
   const nav = stage.querySelector('nav');
-  const names = scene ? Object.keys(actions) : ['sky', 'drop', 'journal'];
+  const names = Object.keys(actions).filter(name => name !== 'deploy' || deploy);
   nav.innerHTML = names.map(action).join('');
   nav.setAttribute('aria-label', '지표 활동');
   if (scene) stage.insertAdjacentHTML('beforeend', `
-    <div class="ld-arrow" id="landing-earth" hidden><i>→</i> 지구</div>
+    <div class="ld-arrow" id="landing-earth" hidden><i>→</i> ${card.skyBody?.name || '하늘'}</div>
     <div class="ld-arrow" id="landing-sun" hidden><i>→</i> 해</div>`);
   const panel = document.createElement('section');
   panel.className = 'ld-panel ld-card';
-  let pending = landing;
+  let pending = Promise.resolve(landing || {id:'', saved:false});
   function close() {
     const from = view.panel;
     view.panel = null;
@@ -133,7 +167,8 @@ export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, l
   }
   function open(name) {
     if (name === 'takeoff') { takeoff(); return; }
-    const photo = name === 'photo' ? photograph(scene, view, canvas) : null;
+    if (name === 'deploy') { deploy?.(); return; }
+    const photo = name === 'photo' ? photograph(scene, view, canvas, card) : null;
     view.panel = dialog.dataset.panel = name;
     view.panelTime = 0;
     nav.hidden = true;
@@ -141,11 +176,11 @@ export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, l
     panel.innerHTML = '<button id="landing-close" aria-label="카드 닫기">닫기</button><div></div>';
     dialog.append(panel);
     const content = panel.lastElementChild;
-    if (name === 'sky') content.innerHTML = skyText;
+    if (name === 'sky') content.innerHTML = card.id === 'moon' ? skyText : `<div class="ld-label">물리식 계산 · 교육용 모형</div><h2>${card.name}의 하늘</h2><p>${info.visible === false || !card.skyBody ? '대기와 안개로 천체가 보이지 않아요.' : `${info.name || card.skyBody.name || '하늘 천체'}의 겉보기 지름은 약 ${(info.diameter || 0).toFixed(2)}°예요.`}</p>`;
     if (name === 'drop') {
-      content.innerHTML = experiment(!scene);
+      content.innerHTML = experiment(!scene || card.id!=='moon', card);
       ui('release').onclick = () => {
-        if (view.dropTime >= 0 && view.dropTime < sky.moonDrop) return;
+        if (view.dropTime >= 0 && view.dropTime < fallTime) return;
         view.dropTime = 0;
         ui('release').disabled = true;
         ui('observation').textContent = '';
@@ -153,9 +188,9 @@ export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, l
     }
     if (name === 'photo') {
       audio?.playCue('landing-shutter');
-      content.innerHTML = `<div class="ld-label">풍경 · 교육용 모형</div><h2>달 · 고요의 바다</h2>
+      content.innerHTML = `<div class="ld-label">풍경 · 교육용 모형</div><h2>${card.name} · ${card.site}</h2>
         <img alt="착륙지에서 바라본 풍경">
-        <p>${stamp(Date.now())} · 닿은 속도 ${state.speed.toFixed(2)} m/s</p>
+        <p>${stamp(Date.now())} · 닿은 속도 ${Number.isFinite(state?.speed) ? state.speed.toFixed(2) + ' m/s' : '기록 없음'}</p>
         <p role="status">관측일지에 사진을 남기고 있어요.</p>`;
       content.querySelector('img').src = photo;
       const status = content.querySelector('[role="status"]');
@@ -176,16 +211,16 @@ export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, l
   names.forEach(name => { ui(name).onclick = () => open(name); });
 
   function update(dt, points) {
-    if (!view.panel && points) {
+    if (!view.panel && points && ui('earth') && ui('sun')) {
       placement(ui('earth'), points.earth);
       placement(ui('sun'), points.sun);
     }
     if (view.panel !== 'drop' || view.dropTime < 0) return;
     const elapsed = view.dropTime;
     view.dropTime += dt;
-    const done = view.dropTime >= sky.moonDrop;
-    if (elapsed >= sky.moonDrop) return;
-    for (const [i, time] of [sky.moonDrop, sky.earthDrop].entries()) {
+    const done = view.dropTime >= fallTime;
+    if (elapsed >= fallTime) return;
+    for (const [i, time] of [fallTime, sky.earthDrop].entries()) {
       const ratio = Math.min(1, view.dropTime / time);
       ui(i ? 'blue' : 'white').textContent = Math.min(view.dropTime, time).toFixed(2) + '초';
       const ball = panel.querySelectorAll('.ld-rig i')[i];
@@ -195,8 +230,8 @@ export function createSurface({ dialog, stage, ui, view, scene, canvas, audio, l
       ui('release').disabled = false;
       ui('release').textContent = '다시 놓기';
       const status = ui('observation');
-      recordDrop().then(saved => {
-        status.textContent = '달에서 약 ' + (sky.moonDrop / sky.earthDrop).toFixed(2) +
+      recordDrop(card).then(saved => {
+        status.textContent = card.name + '에서 약 ' + (fallTime / sky.earthDrop).toFixed(2) +
           '배 오래 걸려요.' + (saved ? ' 관측일지에 남겼어요.' : ' 이번 접속에서만 볼 수 있어요.');
       });
     }

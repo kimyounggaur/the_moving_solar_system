@@ -42,6 +42,7 @@ import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
 import { createFlightHUD } from './flight-hud.js';
 import { snapshot, dissolve } from './landing/landing-transition.js';
+import { landingCardForFlight } from './landing/landing-access.js';
 import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
 import { createKuiperFlightWorld } from './kuiper-flight-world.js';
@@ -2727,64 +2728,110 @@ function pauseKuiper(reason, paused) {
   resetFrameClock();
 }
 
-async function landOnMoon() {
-  if (flight?.anchorId !== 'moon' || flight.targetId !== 'moon' || !isFlightView() ||
-      captureMode || contextLost || document.hidden || kuiperPauses.size ||
-      explorationActive || explorationLoading || nativeRulebookActive) return;
+// Keep the flight integration and clock paused through the surface-lesson
+// module load, including the existing Venus lesson.
+function landingBlocked() {
+  return captureMode || contextLost || document.hidden || kuiperPauses.size > 0 ||
+    explorationActive || explorationLoading || nativeRulebookActive || remasterActive || !!realSkyReturn ||
+    Boolean(cinematic?.active) || isShowcaseActive();
+}
+function landingOpticalOpen(id) {
+  return (id === 'phobos' && Boolean(phobosOptics?.opticalOpen)) ||
+    (id === 'deimos' && Boolean(deimosOptics?.opticalOpen));
+}
+
+async function landOnTarget() {
+  const bodyId = flight?.targetId;
+  const card = landingCardForFlight({
+    targetId: bodyId, anchorId: flight?.anchorId, mode: shipView?.mode ?? 4,
+    blocked: landingBlocked(), opticalOpen: landingOpticalOpen(bodyId), explorationEnabled,
+  });
+  if (!card) return;
   const ui = document.getElementById('ui');
   const button = document.getElementById('flight-land');
+  if (card.vehicle === 'venus') {
+    pauseKuiper('landing-transfer', true);
+    ui.inert = true;
+    try {
+      await openExploration({ bodyId, activityId:'venus-recommended' }, button);
+    } finally {
+      if (!explorationActive) { ui.inert = false; button.focus({ preventScroll: true }); }
+      pauseKuiper('landing-transfer', false);
+    }
+    return;
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cover = document.createElement('dialog');
   cover.id = 'landing-loading';
-  cover.innerHTML = '<span role="status">고요의 바다로 갈 준비를 하고 있어요.</span><button>취소</button>';
+  cover.innerHTML = '<span role="status"></span><button>취소</button>';
+  cover.querySelector('span').textContent = card.site + '으로 갈 준비를 하고 있어요.';
   document.body.append(cover);
   let cancel;
   const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
-  cover.oncancel = cover.querySelector('button').onclick = cancel;
+  cover.oncancel = event => { event.preventDefault(); cancel(); };
+  cover.querySelector('button').onclick = cancel;
   cover.onkeydown = event => event.stopPropagation();
-  let first, final, deployRover = false;
+  let first, final, deploy = false, landingProbe;
   const ratio = renderer.getPixelRatio();
+  const previousLabVisibility = labLayer.hidden;
   pauseKuiper('landing', true);
   ui.inert = true;
   labLayer.hidden = true;
   document.body.classList.add('landing-active');
   try {
     if (!reduced) {
-      renderFlightScene(activeCamera());
-      first = snapshot(renderer.domElement);
-      cover.prepend(first);
+      try {
+        renderFlightScene(activeCamera());
+        first = snapshot(renderer.domElement);
+        cover.prepend(first);
+      } catch { /* The landing module can still use the lightweight scene. */ }
     }
     cover.showModal();
     const assets = await Promise.race([cancelled, Promise.all([
-      import('./landing/landing-ui.js'), shipView.requestExterior(),
+      import('./landing/landing-ui.js'), Promise.resolve(shipView.requestExterior()).catch(() => null),
     ])]);
     if (!assets) return;
     const [{ runLanding }, ship] = assets;
     cover.close();
+    const skyNode = card.id === 'moon' ? nodes.earth : nodes[card.skyBody?.id];
     final = await runLanding({
-      onDeploy: explorationEnabled ? () => { deployRover = true; } : undefined,
+      card,
+      onDeploy: explorationEnabled ? payload => {
+        deploy = true;
+        if (payload?.kind === 'gas-probe') landingProbe = payload;
+      } : undefined,
       renderer, ship, first, reduced, audio, qualityLevel:shotLevel(), mobile: isMobile || matchMedia('(pointer: coarse)').matches,
-      moonMap: nodes.moon.body.material.map, earthMap: nodes.earth.body.material.map,
-      cloudMap: nodes.earth.clouds?.material.alphaMap,
+      moonMap: nodes[bodyId]?.body?.material?.map, earthMap: skyNode?.body?.material?.map,
+      cloudMap: skyNode?.clouds?.material?.alphaMap,
     });
-  } catch {
-    showError('달 착륙을 시작할 수 없어요. 다시 시도해 주세요.', landOnMoon);
+  } catch (error) {
+    console.warn(card.name + ' 착륙 준비 실패', error);
+    showError(card.name + ' 탐사를 시작할 수 없어요. 다시 시도해 주세요.', landOnTarget);
   } finally {
     cover.remove();
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     document.body.classList.remove('landing-active');
     resizeSurface();
-    labLayer.hidden = false;
-    ui.inert = false;
+    labLayer.hidden = previousLabVisibility;
+    // Establish the next pause before releasing the landing pause so no
+    // simulation frame can run between touchdown/deployment and exploration.
+    if (deploy) pauseKuiper('landing-transfer', true);
+    else ui.inert = false;
     pauseKuiper('landing', false);
-    // Paint the original pose before the first simulation step on return.
     if (!contextLost) {
-      renderFlightScene(activeCamera());
-      dissolve(final, document.body);
+      try { renderFlightScene(activeCamera()); if (!deploy) dissolve(final, document.body); }
+      catch (error) { console.warn('비행 장면 복귀 렌더 실패', error); }
     }
-    button.focus({ preventScroll: true });
+    if (!deploy) button.focus({ preventScroll: true });
   }
-  if (deployRover) await openExploration({ bodyId:'moon', activityId:'surface-moon' }, button);
+  if (deploy) {
+    try {
+      await openExploration({ bodyId, activityId:'surface-' + bodyId, landingProbe }, button);
+    } finally {
+      if (!explorationActive) { ui.inert = false; button.focus({ preventScroll: true }); }
+      pauseKuiper('landing-transfer', false);
+    }
+  }
 }
 let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
 let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
@@ -3124,6 +3171,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
     explorationCleanup = mountExploration(host, {
       initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
       initialActivityId: intent?.activityId,
+      landingProbe: intent?.landingProbe,
       initialReferenceRecordId: typeof intent?.recordId === 'string' ? intent.recordId : undefined,
       canKuiperObserve: explorationEnabled,
       onKuiperFlightTarget: flight && !captureMode ? () => {
@@ -3696,11 +3744,11 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onLand: landOnMoon, onObserve: () => {
+    flightHUD = createFlightHUD({ onLand: landOnTarget, onObserve: () => {
       flight?.toggleObserve();
       // The cockpit loads its near exterior only on demand. Warm the shared
       // hull and its attached optical pod while the Moon is being followed.
-      if (flight?.anchorId === 'moon') void shipView.requestExterior();
+      if (landingCardForFlight({targetId:flight?.targetId,anchorId:flight?.anchorId,mode:shipView.mode,explorationEnabled})?.vehicle === 'ship') void Promise.resolve(shipView.requestExterior()).catch(() => {});
       syncAudioEvents();
     } });
     if (!captureMode) {
@@ -5258,6 +5306,7 @@ function updateFlightHUD(view, now, force = false) {
   flightHUD.update({
     camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
     canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now, force,
+    landingBlocked: landingBlocked(), opticalOpen: landingOpticalOpen(flight.targetId), explorationEnabled,
     waypoint: nav.active ? nav.waypoint : null,
     direction: nav.entryPosition && flight.targetId !== 'arrokoth' ? warpTarget : null,
     phobosApproach: flight.targetId === 'phobos' ? flight.approachMetrics : null,

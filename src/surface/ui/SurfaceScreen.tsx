@@ -6,11 +6,13 @@ import SurfaceList, { type Filters } from './SurfaceList';
 import Expedition from './Expedition';
 import { getSurfaceCard } from '../cards';
 
+import type { LandingCard } from '../../landing/landing-journal';
 import { loadVenus } from '../../exploration/venus-probe/load';
 type Probe = Awaited<ReturnType<typeof loadVenus>>['default'];
 
 type Props = {
   destination: string;
+  landingProbe?: {card:LandingCard; kind:'gas-probe'; state?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number}};
   world?: WorldSample;
   settings?: Settings;
   onBack: () => void;
@@ -25,11 +27,11 @@ type Props = {
 function localWorld(bodyId:string, original?:WorldSample):WorldSample {
   if (original?.bodyId===bodyId) return original;
   return {bodyId, featureId:null, ship:[0,0,0], camera:[0,0,0], center:[0,0,0], sun:[0,0,0],
-    surfaceDistance:0, radius:BODY_BY_ID[bodyId].radius, time:0, aimed:false, visible:true,
+    surfaceDistance:0, radius:BODY_BY_ID[bodyId]?.radius ?? (getSurfaceCard(bodyId)?.radiusM ?? 0) * (BODY_BY_ID.earth.radius / 6371000), time:0, aimed:false, visible:true,
     mode:1, region:'surface', available:true, viewKind:'fixed'};
 }
 
-export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
+export default function SurfaceScreen({destination,landingProbe,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
   const [place,setPlace] = useState(destination);
   const [filters,setFilters]=useState<Filters>({vehicle:'',search:''});
   const [probe,setProbe]=useState(false);
@@ -79,5 +81,5 @@ export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTIN
       onExit={()=>setProbe(false)} onJournal={onProbeJournal} returnLabel="금성 탐사로 돌아가기"/>;
   }
   return <Expedition returnLabel={returnLabel} key={place} bodyId={bodyId} onExit={leave} reduced={reduced} largeText={false}
-    forceFallback={forceLightweight} onVenus={()=>setProbe(true)}/>;
+    forceFallback={forceLightweight} landingProbe={landingProbe?.card.id===bodyId ? landingProbe : undefined} onVenus={()=>setProbe(true)}/>;
 }

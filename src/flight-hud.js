@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { LANDING_CARDS } from './landing/landing-cards.js';
+import { landingCardForFlight } from './landing/landing-access.js';
 import './flight-hud.css';
 
 const DISTANCE_INTERVAL_MS = 125;
@@ -130,7 +130,7 @@ export function createFlightHUD({ onObserve, onLand }) {
     return turnDirection;
   }
 
-  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now(), phobosApproach, phobosOccluded, deimosApproach, deimosOccluded, deimosInside }) {
+  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now(), phobosApproach, phobosOccluded, deimosApproach, deimosOccluded, deimosInside, landingBlocked = false, opticalOpen = false, explorationEnabled = true }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
@@ -162,8 +162,12 @@ export function createFlightHUD({ onObserve, onLand }) {
     course.setAttribute('aria-label', marsMoon ? target.name + ' 안전 경계까지의 거리와 상대속도' : '비행 목표와 표면까지의 모형 거리');
     distance.title = marsMoon ? '안전 경계까지의 거리 · 모형 단위' : '기체에서 천체 표면까지의 모형 거리';
     const observing = anchorId === target.id;
-    const canLand = observing && onLand && Object.hasOwn(LANDING_CARDS, target.id);
-    if (land.hidden !== !canLand) land.hidden = !canLand;
+    const landingCard = onLand && landingCardForFlight({targetId: target.id, anchorId, mode, blocked: landingBlocked, opticalOpen, explorationEnabled});
+    land.hidden = !landingCard;
+    if (landingCard) {
+      writeText(land, landingCard.button);
+      land.setAttribute('aria-label', target.name + ' · ' + landingCard.button);
+    }
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
     if (changed || anchorId !== lastAnchor) {
