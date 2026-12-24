@@ -61,7 +61,7 @@ try{
   await fresh(1440,900,async p=>{
     await start(p);await openDashboard(p);
     assert.equal(await by(p,'dashboard-score').textContent(),'0');
-    assert.match(await p.getByTestId('exploration-dashboard').textContent(),/416점/);
+    assert.match(await p.getByTestId('exploration-dashboard').textContent(),/424점/);
     assert.equal(await p.locator('[data-testid^="dashboard-body-"]:not([data-testid="dashboard-body-detail"])').count(),23);
     assert.equal(await p.locator('[data-testid^="dashboard-map-"]').count(),23);
     const before=await Promise.all(['observations','conclusions','surfaceRuns'].map(s=>storeCount(p,s)));
@@ -69,8 +69,8 @@ try{
     await by(p,'dashboard-demo-toggle').click();assert.equal(await by(p,'dashboard-score').textContent(),'12');
     assert.match(await by(p,'dashboard-kind-watch').textContent(),/3\s*\/\s*37/);
     assert.match(await by(p,'dashboard-kind-measure').textContent(),/3\s*\/\s*63/);
-    assert.match(await by(p,'dashboard-kind-compare').textContent(),/1\s*\/\s*31/);
-    assert.match(await by(p,'dashboard-kind-explain').textContent(),/0\s*\/\s*32/);
+    assert.match(await by(p,'dashboard-kind-compare').textContent(),/1\s*\/\s*32/);
+    assert.match(await by(p,'dashboard-kind-explain').textContent(),/0\s*\/\s*33/);
     await shot(p,'desktop-demo');
     await p.locator('[data-testid^="dashboard-next-"]').first().click();
     assert.ok(Number(await by(p,'dashboard-score').textContent())>12);
@@ -80,7 +80,7 @@ try{
     assert.match(await by(p,'dashboard-body-detail').textContent(),/퍼서비어런스/);
     await shot(p,'desktop-mars-detail');
     await by(p,'dashboard-missions').click();await wait(by(p,'mission-moon-phases'));
-    assert.equal(await p.locator('.journal-records button[data-testid^="mission-"]').count(),31);
+    assert.equal(await p.locator('.journal-records button[data-testid^="mission-"]').count(),32);
     await by(p,'journal-dashboard-tab').click();await wait(by(p,'exploration-dashboard'));
     await p.setViewportSize({width:1920,height:1080});
     const classroom=await checkLayout(p,'classroom');

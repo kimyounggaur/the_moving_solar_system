@@ -1,3 +1,4 @@
+import { COMET_ESCORT_MISSION } from './comet-escort-texts';
 import { SURFACE_MISSIONS } from '../surface/core/records';
 import {MISSION as VENUS} from './venus-probe/atmosphere';
 import type { EvidenceKind, InstrumentId, Mission } from './types';
@@ -66,6 +67,7 @@ export const MISSION_COPY = [
   ...SOLAR_MISSIONS,
   { ...VENUS, title:'금성의 세 층', prompt:VENUS.title+' '+VENUS.prompt },
   ...SURFACE_MISSIONS,
+  COMET_ESCORT_MISSION,
 ] as const satisfies readonly Mission[];
 
 export const JOURNAL_LABELS = {
