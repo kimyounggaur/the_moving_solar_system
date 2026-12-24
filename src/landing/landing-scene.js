@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createShipModel } from '../ship-model.js';
 import { createShipThrusters } from '../ship-thrusters.js';
-import { MOON, sky, fov, approach } from './landing-core.js';
+import { MOON, sky, fov, approach, siteSky } from './landing-core.js';
 import { createSky, createGlobe, sunlight } from './landing-sky.js';
 import { createTerrain } from './landing-terrain.js';
 
@@ -259,4 +259,88 @@ export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap
       for (const resource of resources) resource.dispose();
     },
   };
+}
+
+// Lightweight, explicitly schematic worlds for sites without a bespoke scene.
+export function createPlanetLandingScene({ renderer, card, ship, earthMap, mobile = false }) {
+  const world = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 1, .1, 5000);
+  const resources = [];
+  const keep = resource => (resources.push(resource), resource);
+  world.background = new THREE.Color(card.atmosphere?.sky?.top || '#080d1b');
+  world.add(new THREE.HemisphereLight(0xdbe8ff, 0x51483d, 1.4));
+  const sunLight = new THREE.DirectionalLight(0xffecc9, 2.2);
+  const azimuth = rad(card.sunAzimuth), elevation = rad(card.sunElevation);
+  sunLight.position.set(100*Math.sin(azimuth)*Math.cos(elevation),100*Math.sin(elevation),-100*Math.cos(azimuth)*Math.cos(elevation));
+  world.add(sunLight);
+  if(card.atmosphere?.sky) world.fog = new THREE.FogExp2(card.atmosphere.sky.horizon, Math.min(.016,card.atmosphere.sky.fogDensity || .001));
+  // Low-poly terrain follows the card colors, with a level landing pad and
+  // distinct deterministic relief instead of borrowing lunar geography.
+  const terrain = keep(new THREE.PlaneGeometry(2000,2000,mobile?48:72,mobile?48:72));
+  const pos=terrain.attributes.position;
+  const seedAngle=[...card.id].reduce((n,c)=>n+c.charCodeAt(0),0)*.017;
+  for(let i=0;i<pos.count;i++) {
+    const x=pos.getX(i), y=pos.getY(i), d=Math.hypot(x,y);
+    const weight=THREE.MathUtils.smoothstep(d,15,90);
+    pos.setZ(i, weight*(1.8*Math.sin(x*.027+seedAngle)*Math.cos(y*.021-seedAngle)+.9*Math.sin((x+y)*.071)));
+  }
+  terrain.computeVertexNormals();
+  const ground = new THREE.Mesh(terrain, keep(new THREE.MeshStandardMaterial({color:card.ground?.base || '#777777', roughness:1})));
+  ground.rotation.x = -Math.PI / 2; world.add(ground);
+  const rockGeo = keep(new THREE.DodecahedronGeometry(1, 0));
+  const rockMat = keep(new THREE.MeshStandardMaterial({color:card.ground?.dark || '#555555', roughness:1}));
+  let seed = 1583; const random = () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0)/4294967296);
+  for (let i=0; i<(mobile ? (card.mobileRocks || 60) : (card.rocks || 110)); i++) {
+    const angle = random()*Math.PI*2, distance = 15 + random()*240, size=.5 + random()*3;
+    const rock = new THREE.Mesh(rockGeo, rockMat); rock.position.set(Math.sin(angle)*distance, size*.25, Math.cos(angle)*distance); rock.scale.set(size,size*.5,size); world.add(rock);
+  }
+  const vessel = new THREE.Group();
+  const body = ship ? ship.clone() : createShipModel();
+  body.scale.setScalar(10); body.position.y=2.6;
+  if(!ship) body.traverse(object=>{ if(object.isMesh){ if(object.geometry) keep(object.geometry); for(const material of Array.isArray(object.material)?object.material:[object.material]) if(material) keep(material); } });
+  vessel.add(body); world.add(vessel);
+  const canopy = new THREE.Group();
+  const fabric=new THREE.Mesh(keep(new THREE.SphereGeometry(12,32,12,0,Math.PI*2,0,Math.PI/2)),keep(new THREE.MeshStandardMaterial({color:0xe7b76a,side:THREE.DoubleSide,roughness:.9})));
+  fabric.position.y=18; canopy.add(fabric);
+  const lines=[];
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;lines.push(Math.cos(a)*12,18,Math.sin(a)*12,0,5,0);}
+  const lineGeo=keep(new THREE.BufferGeometry()); lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+  canopy.add(new THREE.LineSegments(lineGeo,keep(new THREE.LineBasicMaterial({color:0xf2eee0}))));
+  vessel.add(canopy);
+  const info = card.skyBody;
+  let planet = null;
+  if (info) {
+    const distance=600, diameter=Math.min(70, Math.max(.05, info.diameter || 2));
+    planet = new THREE.Mesh(keep(new THREE.SphereGeometry(distance*Math.tan(THREE.MathUtils.degToRad(diameter/2)), 32, 20)), keep(new THREE.MeshBasicMaterial({color: info.id==='sun' ? 0xffe8a8 : earthMap ? 0xffffff : 0x9eb4d2,map:info.id==='sun'?null:earthMap??null,fog:false})));
+    const skyData = siteSky(card);
+    const az=THREE.MathUtils.degToRad(skyData.azimuth || 0), el=THREE.MathUtils.degToRad(skyData.elevation || 0);
+    planet.position.set(distance*Math.sin(az)*Math.cos(el), distance*Math.sin(el), -distance*Math.cos(az)*Math.cos(el)); world.add(planet);
+    if(info.id==='saturn') {
+      const r=distance*Math.tan(THREE.MathUtils.degToRad(diameter/2));
+      const ring=new THREE.Mesh(keep(new THREE.RingGeometry(r*1.22,r*2.25,64)),keep(new THREE.MeshBasicMaterial({color:0xd5c298,side:THREE.DoubleSide,transparent:true,opacity:.87,fog:false})));
+      ring.rotation.set(1.14,.15,.1); planet.add(ring);
+    }
+  }
+  function render(view) {
+    const canvas=renderer.domElement, width=canvas.clientWidth||canvas.width, height=canvas.clientHeight||canvas.height;
+    camera.aspect=width/height; camera.updateProjectionMatrix();
+    vessel.position.y=Math.max(0,view.height || 0);
+    canopy.visible=view.phase==='descent' && !!view.parachute;
+    if (view.phase === 'surface') {
+      camera.position.set(16, 3, 13);
+      const yaw=THREE.MathUtils.degToRad(view.yaw || 0), pitch=THREE.MathUtils.degToRad(view.pitch || 0);
+      camera.lookAt(camera.position.x+Math.sin(yaw)*Math.cos(pitch)*100, camera.position.y+Math.sin(pitch)*100, camera.position.z-Math.cos(yaw)*Math.cos(pitch)*100);
+    } else {
+      camera.position.set(28,Math.max(12,vessel.position.y+14),40); camera.lookAt(0,vessel.position.y+3,0);
+    }
+    renderer.render(world,camera);
+    const point={x:width*.5,y:height*.5,visible:true};
+    function screenPoint(object) {
+      if(!object)return point;
+      const projected=object.getWorldPosition(new THREE.Vector3()).project(camera);
+      return {x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:Math.abs(projected.x)<=1&&Math.abs(projected.y)<=1&&projected.z<1&&projected.z>=-1};
+    }
+    return {earth:screenPoint(planet),sun:point,earthRing:point,site:point};
+  }
+  return {render, ready:Promise.resolve(), dispose(){new Set(resources).forEach(resource=>resource.dispose());}};
 }

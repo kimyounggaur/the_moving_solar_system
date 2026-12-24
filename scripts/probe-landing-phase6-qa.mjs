@@ -90,11 +90,25 @@ async function mobile(page,size){
   await waitSaved(page);
   assert.equal(await page.evaluate(()=>window.__dbgState().viewMode),before);
   await fits(page,mode(page),'.sl-scroll');
+  // Seed records in the production journal through the already-existing
+  // manual landing and gas probe APIs, then inspect the combined notebook UI.
+  const manual=await page.evaluate(async()=>{
+    const [{recordLanding,recordDescent},{LANDING_CARDS}]=await Promise.all([
+      import('/src/landing/landing-journal.ts'),import('/src/landing/landing-cards.js')
+    ]);
+    const landed=await recordLanding({speed:.5,elapsed:20,result:'soft',usedAuto:true,rescues:0},LANDING_CARDS.mercury);
+    const gas=await recordDescent(LANDING_CARDS.jupiter,{pressureBar:20,elapsed:120});
+    return {landed:landed.saved,gas:gas.saved};
+  });
+  assert.deepEqual(manual,{landed:true,gas:true});
   await by(page,'landing-notebook').tap();
   const notebook=by(page,'landing-notebook-sheet');
   await notebook.waitFor({state:'visible'});
   await by(page,'landing-notebook-body-mars').waitFor({state:'attached'});
   assert.equal(await by(page,'landing-notebook-body-mars').getAttribute('data-visited'),'true');
+  assert.equal(await by(page,'landing-notebook-body-mercury').getAttribute('data-visited'),'true');
+  assert.equal(await by(page,'landing-notebook-body-jupiter').getAttribute('data-visited'),'true');
+  assert.match(await by(page,'landing-notebook-visits').textContent(),/3\s*\/\s*19/);
   await fits(page,notebook.locator('xpath=ancestor::dialog[1]'),'.sx-content');
   const active=await page.evaluate(()=>document.activeElement?.closest('dialog')?.getAttribute('aria-label'));
   assert.equal(active,'착륙 수첩');

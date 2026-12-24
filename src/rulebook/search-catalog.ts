@@ -30,6 +30,7 @@ const destinations = {
   neptune: ['rings-comet', '해왕성의 희미한 고리와 호'],
   pluto: ['rings-comet', '명왕성과 카론의 공통 무게중심'],
   comet: ['rings-comet', '혜성의 두 꼬리'],
+  cometEscort: ['rings-comet','혜성 곁 임무 · 혜성 길동무'],
   realSky: ['real-sky', '오늘의 태양계 열기와 날짜 바꾸기'],
   realPaths: ['real-sky', '핼리와 성간 혜성의 길 비교하기'],
   realLessons: ['real-sky', '관측 미션과 두 꼬리 비교하기'],
@@ -220,6 +221,9 @@ const controls = [
     ['comet-tails','혜성의 두 꼬리',['이온 꼬리','먼지 꼬리','태양 반대 방향','ion tail','dust tail']],
     ['comet-path','혜성 궤도 위치',['먼 곳','접근','근일점','멀어짐','혜성 궤도 재생','perihelion','공전 방향']],
     ['comet-wind','태양풍 방향 보기',['진행과 이온 꼬리 사이 각도','혜성 범례와 설명','관측 종료']],
+  ]),
+  ...group(D.cometEscort, [
+    ['comet-escort','혜성 곁 임무',['혜성 길동무','따라가기 임무','재고 나서 밀기','모르는 채 밀기','근일점 함께 지나기','도착 시각 띠','comet escort']],
   ]),
   ...group(D.realSky, [
     ['sky-season-lesson','계절 별자리',['뱀주인자리','태양 뒤쪽 별자리','밤 방향','계절별 별자리']],
@@ -676,6 +680,7 @@ type RegisteredMission = typeof MISSION_COPY[number]['id'];
 const missionDestinations: Record<RegisteredMission, Destination> = {
   'landing-fuel':D.probeCompare, 'landing-atmosphere':D.probeCompare,
   'landing-dock':D.probeCompare, 'landing-entry':D.probeCompare,
+  'comet-measure-first':['missions','미션 32 · 혜성 길동무'],
   'surface-bump-compare':['missions','미션 27~31 · 천체별 표면 실험'],
   'surface-dust-compare':['missions','미션 27~31 · 천체별 표면 실험'],
   'surface-hop-compare':['missions','미션 27~31 · 천체별 표면 실험'],
@@ -693,10 +698,11 @@ const missionDestinations: Record<RegisteredMission, Destination> = {
   'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
 const missionAliases: Record<RegisteredMission, readonly string[]> = {
-  'landing-fuel':['연료 비교 미션','같은 엔진 비교','미션 32'],
-  'landing-atmosphere':['대기 제동 비교 미션','낙하산 비교','미션 33'],
-  'landing-dock':['접안 비교 미션','낙하와 튐 비교','미션 34'],
-  'landing-entry':['대기 진입 비교 미션','최대 감속 비교','미션 35'],
+  'comet-measure-first':['혜성 길동무 미션','미션 32','먼저 근일점을 함께 지나기'],
+  'landing-fuel':['연료 비교 미션','같은 엔진 비교','미션 33'],
+  'landing-atmosphere':['대기 제동 비교 미션','낙하산 비교','미션 34'],
+  'landing-dock':['접안 비교 미션','낙하와 튐 비교','미션 35'],
+  'landing-entry':['대기 진입 비교 미션','최대 감속 비교','미션 36'],
   'surface-bump-compare':['둔덕 비교','미션 27'],
   'surface-dust-compare':['흙 던지기 비교','미션 28'],
   'surface-hop-compare':['제자리 뛰기 비교','미션 29'],

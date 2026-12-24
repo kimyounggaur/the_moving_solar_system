@@ -1,5 +1,5 @@
 import type {SurfaceBodyCard} from '../../cards/types';
-import {createDescent,advance as advanceLegs,STEP} from '../../../landing/landing-core.js';
+import {createDescent,advance as advanceLegs,STEP,LANDING_CARDS} from '../../../landing/landing-core.js';
 import {envFor} from '../environment';
 import {descentProfile} from '../descent';
 import {LANDING,bounceSeries,chuteSpeed,dropFall,entryCurve,probeSpeedAt,scaleHeight} from './model';
@@ -25,7 +25,7 @@ function legsData(card:SurfaceBodyCard) {
   const cached=legsCache.get(card);
   if(cached)return cached;
   if(envFor(card).g>=LANDING.legsThrust) throw new RangeError('이 착륙선의 분사력이 중력보다 작아요.');
-  const state=createDescent({auto:true,card:{gm:card.gmM3s2,radius:card.radiusM,startHeight:LANDING.legsHeightM,startSpeed:LANDING.legsSpeedMs,thrust:LANDING.legsThrust,soft:LANDING.softMs,rough:LANDING.roughMs}});
+  const state=createDescent({auto:true,card:{...LANDING_CARDS[card.bodyId],mode:'retro',atmosphere:null,entryHeight:undefined,entrySpeed:undefined,gm:card.gmM3s2,radius:card.radiusM,startHeight:LANDING.legsHeightM,startSpeed:LANDING.legsSpeedMs,thrust:LANDING.legsThrust,soft:LANDING.softMs,rough:LANDING.roughMs}});
   const samples:LegSample[]=[{height:state.height,speed:state.speed,power:state.power}];
   let burnSeconds=0;
   for(let i=0;i<120*180&&!state.result;i++) {

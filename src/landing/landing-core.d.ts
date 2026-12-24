@@ -1,16 +1,48 @@
-export const MOON: Readonly<{
-  id: 'moon'; name: string; site: string; latitude: number; longitude: number;
+import type { SurfaceBodyCard, TerrainSpec } from '../surface/cards/types';
+
+export type LandingCard = Readonly<{
+  id: string; name: string; site: string; siteId: string; latitude: number; longitude: number;
+  mode: 'retro' | 'atmosphere' | 'dock' | 'probe';
+  method: '역추진' | '대기 제동' | '접안' | '대기 강하';
+  vehicle: 'ship' | 'venus' | 'probe'; button: string;
   gm: number; radius: number; sunAzimuth: number; sunElevation: number;
+  skyBody: null | {
+    id: string; name: string; diameter: number; radius: number; distance: number;
+    azimuth?: number; elevation?: number;
+  };
+  assumed: boolean; visited: boolean; history: string; sourceIds: readonly string[];
+  atmosphere: SurfaceBodyCard['atmosphere']; ground: SurfaceBodyCard['ground'];
+  terrain: string; surfaceTerrain: TerrainSpec; rocks: number; mobileRocks: number;
   startHeight: number; startSpeed: number; thrust: number; soft: number; rough: number;
+  entryHeight?: number; entrySpeed?: number; terminalSpeed?: number; parachuteSpeed?: number; chuteSpeed?: number;
 }>;
-export const sky: Readonly<{
-  azimuth: number; elevation: number; distanceKm: number; diameter: number;
+export const MOON: LandingCard & Readonly<{
+  id: 'moon'; siteSource: string; sunSource: string; gearSource: string;
+}>;
+export const LANDING_CARDS: Readonly<Record<string, LandingCard>>;
+export const STEP: number;
+export type LandingSky = Readonly<{
+  name: string; visible: boolean; azimuth: number; elevation: number; distanceKm: number; diameter: number;
   moonDiameter: number; ratio: number; lit: number; shadowRatio: number;
-  horizon: number; moonDrop: number; earthDrop: number;
+  horizon: number; moonDrop: number; earthDrop: number; dropTime: number; escapeSpeed: number;
 }>;
-export function gravity(height?: number): number;
-export const STEP:number;
-export type DescentCard = {gm:number; radius:number; startHeight:number; startSpeed:number; thrust:number; soft:number; rough:number};
-export type DescentState = {card:DescentCard; height:number; speed:number; power:number; elapsed:number; auto:boolean; usedAuto:boolean; rescues:number; safety:null|'brake'|'rise'; result:null|'soft'|'rough'; autoBurn:boolean; remainder:number};
-export function createDescent(options?:{auto?:boolean; card?:DescentCard}):DescentState;
-export function advance(state:DescentState,dt:number,held?:boolean):DescentState;
+export const sky: LandingSky;
+export type DescentState = {
+  card: LandingCard; height: number; speed: number; power: number; elapsed: number;
+  stage: 'chute' | 'burn' | 'coast' | 'dock'; parachute: boolean; locked: boolean; bounceTime: number;
+  auto: boolean; usedAuto: boolean; rescues: number; safety: null | 'brake' | 'rise' | 'bounce';
+  result: null | 'soft' | 'rough' | 'released'; autoBurn: boolean; remainder: number;
+};
+export function gravity(height?: number, card?: Pick<LandingCard, 'gm' | 'radius'>): number;
+export function siteSky(card?: LandingCard): LandingSky;
+export function approach(u: number, card?: LandingCard): {
+  latitude: number; longitude: number; altitude: number; heightKm: number; distanceKm: number;
+};
+export function fov(aspect: number): number;
+export function recommended(height: number, card?: LandingCard): number;
+export function dangerSpeed(state: DescentState): number;
+export function speedBand(state: DescentState): 'green' | 'yellow' | 'red';
+export function createDescent(options?: { auto?: boolean; card?: LandingCard }): DescentState;
+export function canDeploy(state: DescentState): boolean;
+export function deployParachute(state: DescentState): boolean;
+export function advance(state: DescentState, dt: number, input?: boolean | {burn?: boolean; approach?: boolean}): DescentState;

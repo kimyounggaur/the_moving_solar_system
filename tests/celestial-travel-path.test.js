@@ -23,7 +23,7 @@ function phaseFor(text) {
 
 // Same hierarchy as applySceneTime(). None of these samples modify a renderer,
 // the ship or any earlier frame. Model time and camera elapsed time are separate.
-function snapshot(t) {
+function snapshotNodes(t) {
   const comet = sampleCometAt(t), binary = plutoSystem.sample(t);
   const nodes = {};
   for (const cfg of configs) {
@@ -44,6 +44,18 @@ function snapshot(t) {
     }
     nodes[id] = { id, cfg, center, angle, orbitRadius, radius: cfg.R * K };
   }
+  return { nodes, comet };
+}
+function snapshot(t, rate = 1) {
+  const { nodes, comet } = snapshotNodes(t);
+  // Match the actual flight sample's tangent velocity. A small deterministic
+  // difference uses the same orbital hierarchy without copying its dynamics.
+  if (rate !== 0) {
+    const delta = 1e-5;
+    const after = snapshotNodes(t + delta).nodes;
+    for (const node of Object.values(nodes)) node.velocity =
+      after[node.id].center.clone().sub(node.center).multiplyScalar(rate / delta);
+  }
   nodes.saturn.ringNormal = tilt('saturn').applyAxisAngle(Y, nodes.saturn.angle);
   const rings = { uranusRing: true, jupiterRing: true, neptuneNormal: tilt('neptune'),
     uranusNormal: tilt('uranus').applyAxisAngle(Y, nodes.uranus.angle + t * Math.PI * 2 / (SPIN_T.uranus * 3)) };
@@ -55,7 +67,7 @@ const layouts = [[390,844,28,120,362,560], [844,390,128,72,696,322],
   [1280,800,458,72.828,1098,788], [1920,1080,84,88,1556,968]]
   .map(([viewportWidth,viewportHeight,left,top,right,bottom]) =>
     ({ viewportWidth,viewportHeight,safeRect:{left,top,right,bottom} }));
-function runPath(sourceId, id, layout, at, fps = 60, gap = false) {
+function runPath(sourceId, id, layout, at, fps = 60, gap = false, lateVisibility = null) {
   const start = at(0);
   const from = resolveFraming({ ...start, ...layout, id: sourceId });
   if (!from) return 'missing source';
@@ -75,6 +87,20 @@ function runPath(sourceId, id, layout, at, fps = 60, gap = false) {
     if (!pose || !result.safe || !(result.minClearance >= 0)) return 'unsafe ' + result.blocker + ' ' + i;
     if (plan.replans > 2 || plan.durationMs !== durationMs) return 'timing';
     if (Math.abs(pose.quaternion.lengthSq() - 1) > 1e-6 || pose.quaternion.dot(previous.quaternion) < 0) return 'rotation';
+    if (lateVisibility && pose.progress >= .62) {
+      lateVisibility.samples++;
+      const target = bodies.find(b => b.id === id);
+      const occultingId = occludingBody(pose.eye, target.center, bodies, id);
+      if (occultingId) {
+        lateVisibility.center++;
+        const blocker = bodies.find(b => b.id === occultingId);
+        const targetRelative = target.center.clone().sub(pose.eye);
+        const blockerRelative = blocker.center.clone().sub(pose.eye);
+        const targetAngular = Math.asin(Math.min(1,target.radius / targetRelative.length()));
+        const blockerAngular = Math.asin(Math.min(1,blocker.radius / blockerRelative.length()));
+        if (blockerAngular >= targetAngular + targetRelative.angleTo(blockerRelative)) lateVisibility.full++;
+      }
+    }
     if (pose.done) {
       const target = bodies.find(b => b.id === id);
       if (Math.abs(elapsed - durationMs) > 1e-6) return 'duration';
@@ -88,10 +114,11 @@ function runPath(sourceId, id, layout, at, fps = 60, gap = false) {
   return 'timeout';
 }
 
-test('M1 · all 420 directed routes × four screen sizes × four epochs, 60 Hz moving worlds', () => {
+test('M1 · all 420 directed routes × four screen sizes × four epochs, 60 Hz moving worlds', t => {
   assert.deepEqual([...ids].sort(), Object.keys(CELESTIAL_PROFILES).sort());
   assert.equal(ids.length, 21);
   let count = 0;
+  const lateVisibility = {samples:0, center:0, full:0};
   const errors = [];
   for (const t of [0, 45, 90, 135]) {
     const cache = new Map();
@@ -102,7 +129,7 @@ test('M1 · all 420 directed routes × four screen sizes × four epochs, 60 Hz m
     for (const layout of layouts) {
       for (const source of ids) for (const id of ids) {
         if (source === id) continue;
-        const failure = runPath(source, id, layout, at);
+        const failure = runPath(source, id, layout, at, 60, false, lateVisibility);
         count++;
         if (failure) errors.push([t,layout.viewportWidth,source,id,failure].join(' '));
       }
@@ -110,6 +137,9 @@ test('M1 · all 420 directed routes × four screen sizes × four epochs, 60 Hz m
   }
   assert.equal(count, 6720);
   assert.equal(errors.length, 0, errors.length + ' failed\n' + errors.slice(0, 30).join('\n'));
+  assert.ok(lateVisibility.samples > 0);
+  assert.equal(lateVisibility.full, 0, 'Full target occultation during final 38%');
+  t.diagnostic('Late-phase visibility: ' + JSON.stringify(lateVisibility));
 });
 
 test('M2 · 6 routes at three orbit rates × three frame rates and a rate change with a 250ms stall', () => {
@@ -118,7 +148,8 @@ test('M2 · 6 routes at three orbit rates × three frame rates and a rate change
     ['mars','phobos'],['pluto','charon'],['sun','comet']]) {
     for (const fps of [30,60,120]) for (const rate of [0,1,4,'change']) {
       const failure = runPath(source, id, layouts[2],
-        dt => snapshot(rate === 'change' ? dt + 3 * Math.max(0, dt - .5) : dt * rate), fps, rate === 'change');
+        dt => snapshot(rate === 'change' ? dt + 3 * Math.max(0, dt - .5) : dt * rate,
+          rate === 'change' ? dt > .5 ? 4 : 1 : rate), fps, rate === 'change');
       if (failure) errors.push([source,id,rate,fps,failure].join(' '));
     }
   }
@@ -245,4 +276,72 @@ test('motion reduction, logarithmic lens interpolation, bounded velocity carry a
   assert.equal(advanceTravel(fallback, 0, bodies, trapped, bodies).pose.done, true);
   const blocked = [...bodies, { id:'blocker', center:framing.eye, radius:.1 }];
   assert.equal(advanceTravel(fallback, 0, blocked, trapped, bodies).pose, null);
+});
+
+test('malformed viewport, focus, target radius and direction are rejected before planning', () => {
+  const start = snapshot(0);
+  const from = resolveFraming({ ...start, ...layouts[2], id:'earth' });
+  const framing = resolveFraming({ ...start, ...layouts[2], id:'moon' });
+  const params = { from, framing, bodies:start.bodies, sourceId:'earth' };
+  for (const invalid of [
+    { viewportWidth: 0 }, { viewportHeight: Infinity }, { focusDistance: NaN },
+    { focusDistance: -1 }, { distance: 0 }, { direction:new Vector3() },
+    { principalPointPx: [0, NaN] },
+  ]) assert.equal(planTravel({ ...params, framing:{ ...framing, ...invalid } }), null);
+  assert.equal(planTravel({ ...params, from:{ ...from, focusDistance:NaN } }), null);
+  assert.equal(planTravel({ ...params, bodies:null }), null);
+  assert.equal(planTravel({ ...params, bodies:start.bodies.map(body => body.id === framing.id
+    ? { ...body, radius: NaN } : body) }), null);
+  assert.equal(planTravel({ ...params, framing:{ ...framing, direction:{x:0,y:1,z:0} } }), null);
+  assert.equal(cameraMargin({ ...framing, viewportHeight:0 }), Infinity);
+});
+
+test('zero-time travel preserves the last drawn pose even after the world has advanced', () => {
+  const start = snapshot(0), later = snapshot(.25);
+  const from = resolveFraming({ ...start, ...layouts[2], id:'earth' });
+  const framing = resolveFraming({ ...start, ...layouts[2], id:'moon' });
+  const plan = planTravel({ from, framing, bodies:start.bodies, sourceId:'earth' });
+  const moon = later.bodies.find(b => b.id === 'moon');
+  const earth = later.bodies.find(b => b.id === 'earth');
+  const first = sampleTravel(plan, 0, moon.center, from, earth.center);
+  assert.deepEqual(first.eye, from.eye);
+  assert.ok(first.quaternion.angleTo(from.quaternion) < 1e-7);
+  assert.equal(first.fovY, from.fovY);
+  assert.equal(first.zoom, from.zoom);
+  assert.deepEqual(first.principalPointPx, from.principalPointPx);
+});
+
+test('effective lens interpolation also works when the goal lens retains a non-unit zoom', () => {
+  const start = snapshot(0);
+  const from = { ...resolveFraming({ ...start, ...layouts[2], id:'earth' }), fovY:64, zoom:1.4 };
+  const framing = { ...resolveFraming({ ...start, ...layouts[2], id:'mars' }), fovY:50, zoom:1.6 };
+  const plan = planTravel({ from, framing, bodies:start.bodies, sourceId:'earth' });
+  const tan = pose => Math.tan(radians(pose.fovY * .5)) / pose.zoom;
+  const mid = sampleTravel(plan, plan.durationMs * .5, framing.center);
+  const last = sampleTravel(plan, plan.durationMs, framing.center);
+  assert.ok(Math.abs(tan(mid) - Math.sqrt(tan(from) * tan(framing))) < 1e-8);
+  assert.equal(last.zoom, 1.6);
+  assert.equal(last.fovY, 50);
+});
+
+test('advisory forecast falls back safely for malformed velocities and cyclical body parents', () => {
+  const start = snapshot(0, 0);
+  const from = resolveFraming({ ...start, ...layouts[2], id:'earth' });
+  const framing = resolveFraming({ ...start, ...layouts[2], id:'mars' });
+  const params = { from, framing, bodies:start.bodies, sourceId:'earth' };
+  const staticPlan = planTravel(params);
+  assert.ok(staticPlan.durationMs > 0);
+  const variants = [
+    start.bodies.map(b => b.id === 'mercury' ? { ...b, velocity: new Vector3(NaN,0,0) } : b),
+    start.bodies.map(b => b.id === 'mercury' ? { ...b, velocity: new Vector3(Number.MAX_VALUE,0,0) } : b),
+    start.bodies.map(b => b.id === 'mercury' ? { ...b, cfg:{ ...b.cfg, of:'venus' }, velocity:new Vector3(.1,0,0) }
+      : b.id === 'venus' ? { ...b, cfg:{ ...b.cfg, of:'mercury' } } : b),
+    start.bodies.map(b => b.id === 'mercury' ? { ...b, cfg:{ ...b.cfg, of:'mercury' }, velocity:new Vector3(.1,0,0) } : b)
+  ];
+  for (const bodies of variants) {
+    const result = planTravel({ ...params, bodies });
+    assert.ok(result);
+    assert.equal(result.durationMs, staticPlan.durationMs);
+    assert.deepEqual(result.points, staticPlan.points);
+  }
 });

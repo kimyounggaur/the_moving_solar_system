@@ -196,7 +196,7 @@ async function chapters(page) {
       assert.ok(figureCount>=3,'Not enough explanatory illustrations in '+ids[n]);
       await screenshot(page,'chapter-'+ids[n]);
     }
-    if(ids[n]==='missions')assert.equal(title,'서른다섯 관측 미션 완성하기');
+    if(ids[n]==='missions')assert.equal(title,'서른여섯 관측 미션 완성하기');
     if(title.includes('목성')||n===0)await screenshot(page,'chapter-'+n);
     chapterList.push({id:ids[n],title,sections:sectionCount,figures:figureCount});
   }

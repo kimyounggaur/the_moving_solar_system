@@ -2,18 +2,20 @@ import { BODY_BY_ID, DEFAULT_SETTINGS } from '../exploration/catalog';
 import { measure } from '../exploration/instruments';
 import { attachLandingPhoto, isSessionObservation, listObservations, saveObservation } from '../exploration/journal';
 import type { LandingMeasurement, Measurement, Observation, WorldSample } from '../exploration/types';
-import { gravity, MOON, sky } from './landing-core.js';
+import { gravity, MOON, sky, type LandingCard } from './landing-core.js';
+export type { LandingCard } from './landing-core.js';
+import { getSurfaceCard } from '../surface/cards';
 
 type Touchdown = Pick<LandingMeasurement, 'speed' | 'elapsed' | 'result' | 'usedAuto' | 'rescues'>;
 const siteId = 'mare-tranquillitatis';
 
 // Positions in the journal use the exploration scale. Only the local scene uses metres.
-function siteSample(featureId: string, height: number, time: number): WorldSample {
-  const { radius } = BODY_BY_ID[MOON.id];
-  const unit = radius / MOON.radius;
-  const sunAngle = MOON.sunElevation * Math.PI / 180;
+function siteSample(featureId: string, height: number, time: number, card:LandingCard=MOON): WorldSample {
+  const radius = BODY_BY_ID[card.id]?.radius ?? card.radius * (BODY_BY_ID.earth.radius / 6371000);
+  const unit = radius / card.radius;
+  const sunAngle = card.sunElevation * Math.PI / 180;
   return {
-    bodyId: MOON.id, featureId, region: siteId, time, radius,
+    bodyId: card.id, featureId, region: card.siteId ?? siteId, time, radius,
     center: [0, -radius, 0], ship: [0, height * unit, 0], surfaceDistance: height * unit,
     camera: [21 * unit, 2 * unit, 0], sun: [Math.cos(sunAngle), Math.sin(sunAngle), 0],
     mode: 3, viewKind: 'fixed', available: true, visible: true, aimed: true,
@@ -30,15 +32,21 @@ async function write(world: WorldSample, measurement: Measurement) {
   return { id, saved: status.persistent };
 }
 
-function isTouchdown(data: Touchdown) {
-  return Number.isFinite(data.speed) && data.speed >= 0 && data.speed <= MOON.rough
-    && data.result === (data.speed <= MOON.soft ? 'soft' : 'rough')
+function isTouchdown(data: Touchdown, card:LandingCard=MOON) {
+  return Number.isFinite(data.speed) && data.speed >= 0 && data.speed <= card.rough
+    && data.result === (data.speed <= card.soft ? 'soft' : 'rough')
     && typeof data.usedAuto === 'boolean' && Number.isInteger(data.rescues) && data.rescues >= 0
     && Number.isFinite(data.elapsed) && data.elapsed >= 0;
 }
 
-export async function recordLanding(data: Touchdown) {
-  if (!isTouchdown(data)) return { id: '', saved: false };
+export async function recordLanding(data: Touchdown, card:LandingCard=MOON) {
+  if (!getSurfaceCard(card.id) || card.vehicle !== 'ship' || !isTouchdown(data,card)) return { id: '', saved: false };
+  if (card.id !== 'moon') {
+    const surface = getSurfaceCard(card.id);
+    const g = card.gm / card.radius ** 2;
+    const landing:LandingMeasurement = { bodyId:card.id, siteId:card.siteId, method:card.mode==='dock'?'접안':card.mode==='atmosphere'?'대기 제동':'역추진', speed:data.speed, elapsed:data.elapsed, result:data.result, usedAuto:data.usedAuto, rescues:data.rescues, site:card.site, latitude:card.latitude, longitude:card.longitude, gravity:g, dropTime:Math.sqrt(4/g) };
+    return write(siteSample(card.siteId ?? card.id, 0, data.elapsed, card), { title:card.name+' '+(card.mode==='dock'?'접안':'착륙'), scenario:'surface-landing-v2', landing, kind:'physical_calculation', quality:'valid', unit:'m/s', labels:['닿은 속도'], values:[data.speed], sourceIds:surface?.sourceIds ?? ['jpl-parameters'], summary:'속도와 중력은 계산값이며 지형과 풍경은 교육용 모형이에요.', details:[{label:'착륙지',value:card.site},{label:'방식',value:card.method},{label:'조종',value:data.usedAuto?'자동':'직접'},{label:'안전 장치 도움',value:data.rescues+'회'},{label:'판정',value:(data.result==='soft'?'부드러운 ':'거친 ')+(card.mode==='dock'?'접안':'착륙')},{label:'닿은 속도',value:data.speed.toFixed(2)+' m/s'},{label:'강하 시간',value:data.elapsed.toFixed(1)+'초'}] });
+  }
   const { speed, elapsed, result, usedAuto, rescues } = data;
   const landing: LandingMeasurement = {
     speed, elapsed, result, usedAuto, rescues, site: MOON.site, latitude: MOON.latitude, longitude: MOON.longitude,
@@ -58,14 +66,16 @@ export async function recordLanding(data: Touchdown) {
       { label: '안전 장치 도움', value: rescues ? rescues + '회' : '없음' },
       { label: '표면 중력', value: landing.gravity.toFixed(2) + ' m/s²' },
       { label: '2 m 진공 낙하', value: landing.dropTime.toFixed(2) + '초' },
-      { label: '하늘의 지구', value: '고도 ' + landing.earthElevation.toFixed(1) + '° · 지름 ' + landing.earthDiameter.toFixed(2) + '°' },
+      { label: '하늘의 지구', value: '고도 ' + landing.earthElevation!.toFixed(1) + '° · 지름 ' + landing.earthDiameter!.toFixed(2) + '°' },
     ],
   });
 }
 
-export async function recordDrop() {
-  const world = siteSample('gravity', 2, sky.moonDrop);
-  const measurement = measure('gravity', world, { ...DEFAULT_SETTINGS, height: 2 });
+export async function recordDrop(card:LandingCard=MOON) {
+  if (!getSurfaceCard(card.id)) return false;
+  const time = card.id === 'moon' ? sky.moonDrop : Math.sqrt(4 / (card.gm / card.radius ** 2));
+  const world = siteSample('gravity', 2, time, card);
+  const measurement = BODY_BY_ID[card.id] ? measure('gravity', world, { ...DEFAULT_SETTINGS, height: 2 }) : { title:'2 m 진공 낙하', scenario:'landing-drop-v2', kind:'physical_calculation' as const, unit:'s', labels:['낙하 시간'], values:[time], sourceIds:getSurfaceCard(card.id)?.sourceIds ?? ['jpl-parameters'], details:[], summary:'공기 저항을 제외한 낙하 시간 계산값이에요.', experiment:{initialSpeed:0,vacuum:true,dropTime:time,height:2} };
   if (!measurement.experiment) return false;
   return (await write(world, measurement)).saved;
 }
@@ -107,4 +117,21 @@ export async function readLandings() {
     ...row.measurement.landing, id: row.id, date: row.createdAt,
     saved: !isSessionObservation(row.id), photo: await preview(row.photo),
   })));
+}
+
+/** Completed visits; releasing a probe alone does not count as atmospheric descent. */
+export async function readLandingVisits() {
+  const rows = await listObservations();
+  return rows.filter(row => {
+    if (row.measurement?.scenario === 'lunar-landing-v1') return lunarRecord(row);
+    if (row.measurement?.scenario === 'surface-landing-v2') return !!row.measurement.landing && !!getSurfaceCard(row.bodyId);
+    if (row.bodyId === 'venus' && row.measurement?.venusProbe?.stage === 'surface') return true;
+    return row.measurement?.scenario === 'atmosphere-descent-v1' && ['jupiter','saturn','uranus','neptune'].includes(row.bodyId) && (row.measurement.landingDescent?.pressureBar ?? 0) >= 20 - 1e-6;
+  });
+}
+
+export async function recordDescent(card:LandingCard, data:{pressureBar:number; elapsed:number; release?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number}}) {
+  if (!['jupiter','saturn','uranus','neptune'].includes(card.id) || !Number.isFinite(data.pressureBar) || data.pressureBar < 20 - 1e-6 || !Number.isFinite(data.elapsed) || data.elapsed < 0) return {id:'',saved:false};
+  const surface=getSurfaceCard(card.id);
+  return write(siteSample(card.siteId ?? card.id,0,data.elapsed,card), {title:card.name+' 대기 강하',scenario:'atmosphere-descent-v1',landingDescent:{pressureBar:data.pressureBar,elapsed:data.elapsed,site:card.site},kind:'physical_calculation',quality:'valid',unit:'bar',labels:['도달 기압'],values:[data.pressureBar],sourceIds:surface?.sourceIds ?? ['jpl-parameters'],summary:'고체 표면이 없는 대기에서 20 bar에 도달한 교육용 강하 모형이에요.',details:[{label:'경과 시간',value:data.elapsed.toFixed(1)+'초'},{label:'기압',value:data.pressureBar.toFixed(2)+' bar'}, ...(data.release && Number.isFinite(data.release.elapsed) && Number.isFinite(data.release.speed) ? [{label:'탐사정 분리',value:data.release.elapsed.toFixed(1)+'초 · '+data.release.speed.toFixed(2)+' m/s · '+(data.release.usedAuto?'자동 조종':'직접 조종')+' · 안전 장치 '+data.release.rescues+'회'}] : [])]});
 }

@@ -7,10 +7,13 @@ import { beltViewOf } from './asteroid-belt-routing';
 import { BeltEntry } from './BeltEntry';
 import { JupiterSystemEntry } from './JupiterSystemEntry';
 import { jovianViewOf } from './jupiter-system-routing';
-import { getSurfaceCard } from '../surface/cards';
+import type { LandingCard } from '../landing/landing-journal';
+import { dashboardSurfaceDestination } from './dashboard-route';
 
 export interface MountExplorationOptions {
   onBack: () => void;
+  probeArrival?: boolean;
+  landingProbe?: { card:LandingCard; kind:'gas-probe'; state?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number} };
   canKuiperObserve?: boolean;
   initialTarget?: string;
   initialActivityId?: string;
@@ -24,7 +27,7 @@ export interface MountExplorationOptions {
 
 /** Mount only while the original application's scene is suspended. The caller
  * owns the host and uses the returned cleanup before resuming its own scene. */
-export function mountExploration(container: HTMLElement, { onBack, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onFirstViewError, canKuiperObserve=true, onKuiperFlightTarget, kuiperFlight, onBeltArchive }: MountExplorationOptions) {
+export function mountExploration(container: HTMLElement, { onBack, landingProbe, probeArrival, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onFirstViewError, canKuiperObserve=true, onKuiperFlightTarget, kuiperFlight, onBeltArchive }: MountExplorationOptions) {
   let disposed = false;
   let awaitingFirstView = true;
   const root = createRoot(container, onFirstViewError ? {
@@ -50,10 +53,9 @@ export function mountExploration(container: HTMLElement, { onBack, initialTarget
   container.classList.add('exploration-mount');
   const beltView=beltViewOf(initialActivityId);
   const jovianView=jovianViewOf(initialActivityId);
-  const body = initialActivityId?.startsWith('surface-') ? initialActivityId.slice(8) : '';
-  const destination = body==='list' ? 'list' : getSurfaceCard(body) ? body : null;
-  const arrival = destination!==null && destination!=='list' && destination!=='moon';
-  root.render(destination ? <SurfaceEntry destination={destination} arrival={arrival} reduced={reduced} forceLightweight={!gl} onBack={onBack}/> : jovianView ? <JupiterSystemEntry onBack={onBack} initialView={jovianView}/> : beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
+  const destination = dashboardSurfaceDestination(initialActivityId);
+  const kuiperView = initialActivityId==='kuiper-end' ? 'end' : initialActivityId==='kuiper-side' ? 'side' : undefined;
+  root.render(destination ? <SurfaceEntry destination={destination} landingProbe={landingProbe} arrival={Boolean(probeArrival)} reduced={reduced} forceLightweight={!gl} onBack={onBack}/> : jovianView ? <JupiterSystemEntry onBack={onBack} initialView={jovianView}/> : beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'||kuiperView?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} initialObserve={Boolean(kuiperView)} initialView={kuiperView} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
   return () => {
     if(disposed)return;
     disposed=true;

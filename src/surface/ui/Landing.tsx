@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {listObservations} from '../../exploration/journal';
-import {readLandings} from '../../landing/landing-journal';
+import {readLandings,readLandingVisits} from '../../landing/landing-journal';
 import {siteById} from '../../exploration/venus-probe/atmosphere';
 import {SOURCES} from '../../exploration/catalog';
 import {getSurfaceCard,SURFACE_CARDS,VEHICLE_LABELS,type SurfaceBodyCard,type SurfaceSite,type VehicleKind} from '../cards';
@@ -201,12 +201,21 @@ function LandingNotebook({onClose,onCompare}:{onClose:()=>void;onCompare:()=>voi
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
     let live=true;
-    void Promise.all([listProbeLandings(),readLandings(),listObservations()]).then(([probe,moon,observations])=>{
+    void Promise.all([listProbeLandings(),readLandings(),listObservations(),readLandingVisits()]).then(([probe,moon,observations,visits])=>{
       const rows=new Map<string,NotebookEntry>();
       for(const record of probe){
         const old=rows.get(record.bodyId);
         if(old&&old.at>=record.at){old.count++;continue;}
         rows.set(record.bodyId,{count:(old?.count??0)+1,at:record.at,latest:record.method==='probe'?'1 bar에 도착':speedText(record.touchdownMs)+'로 닿음'});
+      }
+      // The manual landing expansion stores a separate observation format.
+      // Count each visit once and retain whichever kind of record is newest.
+      for(const row of visits.filter(record=>record.bodyId!=='moon'&&record.bodyId!=='venus')) {
+        if(!getSurfaceCard(row.bodyId))continue;
+        const old=rows.get(row.bodyId), landing=row.measurement.landing, descent=row.measurement.landingDescent;
+        const latest=landing?speedText(landing.speed)+'로 직접 착륙':descent?descent.pressureBar.toFixed(0)+' bar까지 강하':'탐사 완료';
+        if(old&&old.at>=row.createdAt){old.count++;continue;}
+        rows.set(row.bodyId,{count:(old?.count??0)+1,at:row.createdAt,latest});
       }
       if(moon.length){const recent=moon[0];rows.set('moon',{count:moon.length,at:recent.date,latest:speedText(recent.speed)+'로 직접 착륙'});}
       const venus=observations.filter(row=>row.measurement.venusProbe?.stage==='surface');

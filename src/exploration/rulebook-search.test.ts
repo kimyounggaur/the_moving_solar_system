@@ -269,8 +269,8 @@ describe('rulebook integrated search', () => {
     expect(suggestions.every(result => result.approximate)).toBe(true);
   });
 
-  it('keeps all thirty-five actual mission names discoverable', () => {
-    expect(MISSIONS).toHaveLength(35);
+  it('keeps all thirty-six actual mission names discoverable', () => {
+    expect(MISSIONS).toHaveLength(36);
     for (const mission of MISSIONS) {
       expect(searchRulebook(mission.title).some(result => result.chapterId === 'missions'), mission.title).toBe(true);
     }
@@ -292,9 +292,9 @@ describe('rulebook integrated search', () => {
     expect(searchRulebook(query)[0]).toMatchObject({chapterId:'probe-landing',sectionTitle,approximate:false});
   });
 
-  it('finds all four landing comparison mission titles and preserves mission numbers 32–35',()=>{
-    expect(MISSIONS.slice(31).map(m=>m.id)).toEqual(['landing-fuel','landing-atmosphere','landing-dock','landing-entry']);
-    for(let n=32;n<=35;n++){
+  it('finds all four landing comparison mission titles and preserves mission numbers 33–36',()=>{
+    expect(MISSIONS.slice(32).map(m=>m.id)).toEqual(['landing-fuel','landing-atmosphere','landing-dock','landing-entry']);
+    for(let n=33;n<=36;n++){
       for(const query of ['미션 '+n,MISSIONS[n-1].title])expect(searchRulebook(query)[0]).toMatchObject({
         chapterId:'probe-landing',sectionTitle:'견주기 미션 · 두 천체의 착륙 조건 비교',approximate:false,
       });
@@ -347,4 +347,9 @@ it('keeps the Venus lesson at 26 and opens the five comparison missions from sea
   expect(MISSIONS[25].id).toBe('venus-three-layers');
   for(let n=27;n<=31;n++)expect(searchRulebook('미션 '+n)[0]).toMatchObject({chapterId:'missions',sectionTitle:'미션 27~31 · 천체별 표면 실험'});
   expect(searchRulebook('표면 탐사 목록')[0].chapterId).toBe('surface-expeditions');
+});
+
+it('finds the new comet escort activity and mission 32 without changing older mission numbers',()=>{
+  expect(searchRulebook('혜성 곁 임무')[0]).toMatchObject({chapterId:'rings-comet',sectionTitle:'혜성 곁 임무 · 혜성 길동무'});
+  expect(searchRulebook('미션 32')[0]).toMatchObject({chapterId:'missions',sectionTitle:'미션 32 · 혜성 길동무'});
 });

@@ -1,4 +1,6 @@
 import { probeLandingEvidence, probeLandingMission, isProbeLandingMissionId } from './probeLandingComparison';
+import { cometEscortEvidence, cometEscortOf, cometEscortRecordKind } from './cometEscort';
+import { COMET_ESCORT_JOURNAL } from './comet-escort-texts';
 import { SURFACE_EVIDENCE } from '../surface/core/records';
 import {venusProbeEvidence} from './venus-probe/measurement';
 import {MISSION as VENUS} from './venus-probe/atmosphere';
@@ -79,6 +81,7 @@ function titanEvidence(a: Observation,b: Observation): string | null {
 }
 
 const conditions: Record<MissionId,(a: Observation,b: Observation) => string | null> = {
+  'comet-measure-first':cometEscortEvidence,
   'venus-three-layers':venusProbeEvidence,
   'arrokoth-shape': evidencePair, rings: ringEvidence, magnetosphere: fieldEvidence, io: thermalEvidence, ice: iceEvidence, gravity: gravityEvidence,
   'earth-inclination': inclinationEvidence, 'earth-pressure': pressureEvidence, 'titan-cycle': titanEvidence,
@@ -98,8 +101,11 @@ const conditions: Record<MissionId,(a: Observation,b: Observation) => string | n
 export function missionEvidence(id: MissionId, records: readonly Observation[]): MissionVerdict {
   const [a,b] = records;
   let reason: string | null;
-  if (records.length !== 2 || !a?.id || !b?.id || a.id === b.id) reason = T.chooseTwo;
-  else if (isBeltMissionId(id) || isJovianMissionId(id)) reason = conditions[id](a,b);
+  if (id === 'comet-measure-first' && records.length < 2) {
+    const current = a && cometEscortOf(a);
+    reason = current && cometEscortRecordKind(current) === 'blind' ? COMET_ESCORT_JOURNAL.needInformed : COMET_ESCORT_JOURNAL.needBlind;
+  } else if (records.length !== 2 || !a?.id || !b?.id || a.id === b.id) reason = T.chooseTwo;
+  else if (isBeltMissionId(id) || isJovianMissionId(id) || id === 'comet-measure-first') reason = conditions[id](a,b);
   else if (!a.measurement?.scenario || !b.measurement?.scenario || [a,b].some(r => r.measurement.scenario === 'unavailable')) reason = T.previousMethod;
   else if (id !== 'ice' && a.measurement.scenario !== b.measurement.scenario) reason = T.scenario;
   else reason = conditions[id] ? conditions[id](a,b) : T.unknownMission;
@@ -114,6 +120,7 @@ export function validateMission(id: MissionId, records: readonly Observation[], 
   const correct = MISSIONS.find(m => m.id === id)?.answer === answer;
   let reason: string = correct ? T.submitted : T.review;
   if(isProbeLandingMissionId(id)){const mission=probeLandingMission(id)!;reason=correct?T.submitted+' '+mission.explanation:mission.review;}
+  if (id === 'comet-measure-first') reason = correct ? T.submitted + ' ' + COMET_ESCORT_JOURNAL.explained : (answer === 0 ? COMET_ESCORT_JOURNAL.reviewMass : COMET_ESCORT_JOURNAL.reviewGravity);
   if(id==='venus-three-layers' && !correct && (answer===0||answer===2)) reason=VENUS.review[answer];
   if (id === 'titan-cycle' && !correct) {
     if (answer === 0) reason = T.titanReviewRain;

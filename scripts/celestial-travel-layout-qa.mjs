@@ -10,7 +10,10 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODUL
 const url = process.env.QA_URL || 'http://127.0.0.1:4173';
 const out = process.env.QA_OUTPUT_DIR || '/tmp/celestial-travel-layout';
 const logicOnly = process.env.QA_LOGIC_ONLY === '1';
-const sizes = [[320,568],[390,844],[568,320],[844,390],[1280,720],[1920,1080]];
+// Preserve the previously measured layouts and include the additional
+// small-phone, tablet, laptop and classroom viewports in design §5.6.
+const sizes = [[320,568],[360,800],[390,844],[568,320],[844,390],[768,1024],
+  [1024,768],[1280,720],[1280,800],[1366,768],[1920,1080],[3840,2160]];
 const report = { url, logicOnly, measurements: [], errors: [] };
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({

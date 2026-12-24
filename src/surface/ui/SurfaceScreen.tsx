@@ -7,12 +7,14 @@ import Expedition from './Expedition';
 import Landing from './Landing';
 import { getSurfaceCard } from '../cards';
 
+import type { LandingCard } from '../../landing/landing-journal';
 import { loadVenus } from '../../exploration/venus-probe/load';
 type Probe = Awaited<ReturnType<typeof loadVenus>>['default'];
 
 type Props = {
   destination: string;
   arrival?: boolean;
+  landingProbe?: {card:LandingCard; kind:'gas-probe'; state?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number}};
   world?: WorldSample;
   settings?: Settings;
   onBack: () => void;
@@ -27,11 +29,11 @@ type Props = {
 function localWorld(bodyId:string, original?:WorldSample):WorldSample {
   if (original?.bodyId===bodyId) return original;
   return {bodyId, featureId:null, ship:[0,0,0], camera:[0,0,0], center:[0,0,0], sun:[0,0,0],
-    surfaceDistance:0, radius:BODY_BY_ID[bodyId]?.radius ?? getSurfaceCard(bodyId)?.radiusM ?? 0, time:0, aimed:false, visible:true,
+    surfaceDistance:0, radius:BODY_BY_ID[bodyId]?.radius ?? (getSurfaceCard(bodyId)?.radiusM ?? 0) * (BODY_BY_ID.earth.radius / 6371000), time:0, aimed:false, visible:true,
     mode:1, region:'surface', available:true, viewKind:'fixed'};
 }
 
-export default function SurfaceScreen({destination,arrival=false,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
+export default function SurfaceScreen({destination,arrival=false,landingProbe,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
   const [place,setPlace] = useState(arrival && destination==='mars' ? 'mars-lab' : destination);
   const [landing,setLanding] = useState(arrival && destination!=='venus' && destination!=='moon' && destination!=='list');
   const [landed,setLanded] = useState(false);
@@ -87,5 +89,5 @@ export default function SurfaceScreen({destination,arrival=false,world,settings=
     reduced={reduced} forceFallback={forceLightweight} onStart={()=>{setLanding(false);setLanded(true);}}
     extra={bodyId==='mars'&&import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'?<button onClick={()=>{setLanding(false);setPlace('mars');}}>퍼서비어런스 운전 수업 열기</button>:undefined}/>;
   return <Expedition autoStart={landed} returnLabel={returnLabel} key={place} bodyId={bodyId} onExit={leave} reduced={reduced} largeText={false}
-    forceFallback={forceLightweight} onVenus={()=>setProbe(true)} onLanding={destination==='list' && bodyId!=='moon' && bodyId!=='venus' ? ()=>setLanding(true):undefined}/>;
+    forceFallback={forceLightweight} landingProbe={landingProbe?.card.id===bodyId ? landingProbe : undefined} onVenus={()=>setProbe(true)} onLanding={destination==='list' && bodyId!=='moon' && bodyId!=='venus' ? ()=>setLanding(true):undefined}/>;
 }

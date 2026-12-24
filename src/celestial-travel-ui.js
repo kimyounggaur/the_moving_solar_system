@@ -14,6 +14,15 @@ export function travelText({ name, targetName, phase, free }) {
   };
 }
 
+export function travelActions(state, nucleusEnabled = false) {
+  const tracking = state.phase === 'tracking' || Boolean(state.free);
+  return {
+    skip: !tracking,
+    previous: Boolean(state.previous && tracking),
+    nucleus: Boolean(nucleusEnabled && state.nucleusAction && tracking && !state.free),
+  };
+}
+
 export function setFlightGoalBadge(element, active) {
   const badge = element.querySelector('.body-flight-goal');
   if (!active) {
@@ -30,7 +39,7 @@ function visible(element) {
   return element?.getClientRects().length && getComputedStyle(element).visibility === 'visible';
 }
 
-export function createCelestialTravelUI({ enabled, onSkip, onReturn, onPrevious, onLayout }) {
+export function createCelestialTravelUI({ enabled, onSkip, onReturn, onPrevious, onNucleus, onLayout }) {
   const byId = id => document.getElementById(id);
   const selector = byId('selector');
   const choices = byId('body-choice-intent');
@@ -40,6 +49,8 @@ export function createCelestialTravelUI({ enabled, onSkip, onReturn, onPrevious,
   const goal = byId('body-travel-goal');
   const note = byId('body-travel-note');
   const skip = byId('body-travel-skip');
+  const nucleus = byId('body-travel-nucleus');
+  const marker = byId('body-comet-nucleus-marker');
   const previous = byId('body-travel-previous');
   const back = byId('body-travel-return');
   const caption = document.querySelector('#ui .caption');
@@ -78,7 +89,9 @@ export function createCelestialTravelUI({ enabled, onSkip, onReturn, onPrevious,
     if (!enabled) return;
     const { status: message, goal: flightGoal } = travelText(state);
     const tracking = state.phase === 'tracking' || state.free;
+    const actions = travelActions(state, Boolean(onNucleus));
     const skipFocused = document.activeElement === skip;
+    const nucleusFocused = document.activeElement === nucleus;
     bar.dataset.phase = state.free ? 'free' : tracking ? 'tracking' : 'travel';
     bar.hidden = false;
     // Only #body-name announces a committed arrival. Buttons and goal changes
@@ -91,15 +104,18 @@ export function createCelestialTravelUI({ enabled, onSkip, onReturn, onPrevious,
     const detail = tracking && !state.free ? state.note || '' : '';
     if (note.textContent !== detail) note.textContent = detail;
     note.hidden = !detail;
-    previous.hidden = !(state.previous && tracking);
-    skip.hidden = Boolean(tracking);
-    if (skipFocused && tracking) back.focus({ preventScroll: true });
+    previous.hidden = !actions.previous;
+    skip.hidden = !actions.skip;
+    nucleus.hidden = !actions.nucleus;
+    if (nucleus.hidden) marker.hidden = true;
+    if ((skipFocused && tracking) || (nucleusFocused && nucleus.hidden)) back.focus({ preventScroll: true });
   }
 
   function hide() {
     if (!enabled || bar.hidden) return;
     const restore = bar.contains(document.activeElement);
     bar.hidden = true;
+    marker.hidden = true;
     status.textContent = '';
     caption.setAttribute('aria-live', document.body.classList.contains('piloting') ? 'off' : 'polite');
     if (restore) focusTrigger();
@@ -122,6 +138,7 @@ export function createCelestialTravelUI({ enabled, onSkip, onReturn, onPrevious,
     choices.hidden = help.hidden = false;
     choices.addEventListener('change', updateHelp);
     skip.addEventListener('click', onSkip);
+    if (onNucleus) nucleus.addEventListener('click', onNucleus);
     back.addEventListener('click', onReturn);
     previous.addEventListener('click', onPrevious);
     window.visualViewport?.addEventListener('resize', fitSheet);

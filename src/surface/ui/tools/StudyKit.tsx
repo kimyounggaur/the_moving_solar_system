@@ -154,7 +154,7 @@ export function StudyKit({sim,stage,vehicle,initial,onClose,onSave,big}:Props) {
     if(busy)return;
     setBusy(true);
     try {
-      await onSave({...sample,taskId:site.tasks.includes(sample.kind as SurfaceTaskId)?sample.kind:undefined});
+      await onSave({...sample,taskId:site.tasks.includes(sample.kind as SurfaceTaskId) && (sample.kind !== 'descent' || sim.state.pressureBar >= 20 - 1e-6) ? sample.kind : undefined});
     } finally { setBusy(false); }
   }
   return <Sheet title={tool?TASK_LABELS[tool]:'탐사 도구'} onClose={onClose}>
@@ -172,8 +172,8 @@ export function StudyKit({sim,stage,vehicle,initial,onClose,onSave,big}:Props) {
         {tool==='sample'&&<><p>시추 팔로 표면을 긁어 시료를 채취합니다. 채취한 시료의 성분은 분광 도구에서 비교할 수 있어요.</p>
           <button className="sx-main" onClick={()=>void save({kind:tool,title:'시료 분석',summary:'교육용 모형 · '+sampleText})}>시료 채취 및 기록</button></>}
         {tool==='descent'&&<><p>고체 지표가 없는 대기 속을 내려가요. 아래로 갈수록 기압이 높아지는 모습을 관찰하세요. 1 bar에서 시작해 20 bar에서 멈추는 수업용 모형이에요.{card.bodyId==='jupiter'&&' 실제 갈릴레오 탐사정과 약 58분의 신호 수신 시간을 비교해 보세요.'}</p>
-          <b>강하 {(depth/1000).toFixed(2)} km · 기압 {data.pressure.toFixed(3)} bar</b>
-          <button className="sx-main" disabled={depth<=0} onClick={()=>void save({kind:tool,title:'대기 강하',value:depth,unit:'m',
+          <b>강하 {(depth/1000).toFixed(2)} km · 기압 {data.pressure.toFixed(3)} bar</b><p>{data.pressure >= 20 - 1e-6 ? '목표 압력에 도달했어요.' : '20 bar에 도달하면 강하 과제가 완료돼요.'}</p>
+          <button className="sx-main" disabled={depth<=0} onClick={()=>void save({kind:tool,title:'대기 강하',value:depth,unit:'m',condition:data.pressure,
             summary:'교육용 대기 · '+duration(sim.time)+' 동안 '+depth.toFixed(1)+' m 강하 · '+data.pressure.toFixed(3)+' bar'})}>현재 깊이 기록</button></>}
         {tool==='environment'&&<><div className="sx-facts">
           <div><small>햇빛 · 지구 기준</small><b>{data.sun.toFixed(3)}%</b></div>

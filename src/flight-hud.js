@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { LANDING_CARDS } from './landing/landing-cards.js';
+import { landingCardForFlight } from './landing/landing-access.js';
 import './flight-hud.css';
 
 export const PROBE_LABELS = Object.freeze(Object.fromEntries([
@@ -15,7 +15,7 @@ function writeText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
 
-export function createFlightHUD({ onObserve, onLand, onProbe }) {
+export function createFlightHUD({ onObserve, onLand, onProbe, onMission }) {
   const ui = document.getElementById('ui');
   const course = document.createElement('section');
   course.id = 'flight-course';
@@ -33,7 +33,8 @@ export function createFlightHUD({ onObserve, onLand, onProbe }) {
     </div>
     <button type="button" id="flight-observe" hidden>천체 따라가기</button>
     <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>
-    <button type="button" id="flight-probe" aria-haspopup="dialog" hidden>탐사선 내려보내기</button>`;
+    <button type="button" id="flight-probe" aria-haspopup="dialog" hidden>탐사선 내려보내기</button>
+    <button type="button" id="flight-mission" aria-haspopup="dialog" hidden>혜성 곁 임무</button>`;
   ui.appendChild(course);
   const name = course.querySelector('.flight-name');
   const distance = course.querySelector('#flight-distance');
@@ -41,6 +42,8 @@ export function createFlightHUD({ onObserve, onLand, onProbe }) {
   const land = course.querySelector('#flight-land');
   const probe = course.querySelector('#flight-probe');
   if (onProbe) probe.addEventListener('click', onProbe);
+  const mission = course.querySelector('#flight-mission');
+  if (onMission) mission.addEventListener('click', onMission);
   if (onLand) land.addEventListener('click', onLand);
   const phobosSpeed = course.querySelector('#phobos-relative-speed');
   const phobosHint = course.querySelector('#phobos-navigation-hint');
@@ -139,12 +142,11 @@ export function createFlightHUD({ onObserve, onLand, onProbe }) {
     return turnDirection;
   }
 
-  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now(), phobosApproach, phobosOccluded, deimosApproach, deimosOccluded, deimosInside }) {
+  function update({ camera, position, target, canObserve, anchorId, waypoint, direction, mode, force = false, now = performance.now(), phobosApproach, phobosOccluded, deimosApproach, deimosOccluded, deimosInside, landingBlocked = false, opticalOpen = false, explorationEnabled = true }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
-      land.hidden = true;
-      probe.hidden = true;
+      land.hidden = probe.hidden = mission.hidden = true;
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
       waypointMarker.hidden = !(direction && mode >= 1 && mode <= 3 && camera);
@@ -172,16 +174,22 @@ export function createFlightHUD({ onObserve, onLand, onProbe }) {
     course.setAttribute('aria-label', marsMoon ? target.name + ' 안전 경계까지의 거리와 상대속도' : '비행 목표와 표면까지의 모형 거리');
     distance.title = marsMoon ? '안전 경계까지의 거리 · 모형 단위' : '기체에서 천체 표면까지의 모형 거리';
     const observing = anchorId === target.id;
-    const canLand = observing && onLand && Object.hasOwn(LANDING_CARDS, target.id);
-    if (land.hidden !== !canLand) land.hidden = !canLand;
+    const landingCard = onLand && landingCardForFlight({targetId: target.id, anchorId, mode, blocked: landingBlocked, opticalOpen, explorationEnabled});
+    land.hidden = !landingCard;
+    if (landingCard) {
+      writeText(land, landingCard.button);
+      land.setAttribute('aria-label', target.name + ' · ' + landingCard.button);
+    }
     const probeName = Object.hasOwn(PROBE_LABELS, target.id) ? PROBE_LABELS[target.id] : null;
-    const canProbe = !!onProbe && !!probeName && (observing || canObserve);
+    const canProbe = !!onProbe && !!probeName && !landingBlocked && !opticalOpen && (observing || canObserve) && !(target.id === 'venus' && landingCard);
     probe.hidden = !canProbe;
     if (canProbe) {
-      writeText(probe, probeName + ' 내려보내기');
-      probe.setAttribute('aria-label', target.name + ' ' + probeName + ' 내려보내기');
+      const label = target.id === 'venus' ? '샛별호 내려보내기' : probeName + ' 착륙 계획';
+      writeText(probe, label);
+      probe.setAttribute('aria-label', target.name + ' ' + label);
     }
-    const arrivalMessage = target.name + (canProbe ? ' 도착. 따라가거나 ' + probeName + (probeName === '탐사정' ? '을' : '를') + ' 내려보낼 수 있습니다.' : ' 도착. 이 천체를 따라갈 수 있습니다.');
+    mission.hidden = !(observing && target.id === 'comet' && onMission && !landingBlocked);
+    const arrivalMessage = target.name + (canProbe ? ' 도착. 따라가거나 착륙 계획을 열 수 있습니다.' : ' 도착. 이 천체를 따라갈 수 있습니다.');
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
     if (changed || anchorId !== lastAnchor) {
@@ -233,6 +241,7 @@ export function createFlightHUD({ onObserve, onLand, onProbe }) {
     observe.removeEventListener('click', onObserve);
     if (onProbe) probe.removeEventListener('click', onProbe);
     if (onLand) land.removeEventListener('click', onLand);
+    if (onMission) mission.removeEventListener('click', onMission);
     course.remove();
     lane.remove();
     message.remove();
