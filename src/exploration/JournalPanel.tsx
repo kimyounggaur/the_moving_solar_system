@@ -31,11 +31,15 @@ import { JOVIAN_MISSION_VIEW } from './jupiter-system-routing';
 import { JOVIAN_TEXT, JOVIAN_JOURNAL } from './jupiter-system-texts';
 import { SurfaceRecordDetail, surfaceInstrumentName, surfaceRecordName } from './mars-surface/SurfaceRecordDetail';
 import { listSurfaceRuns, type SurfaceRun } from './mars-surface/storage';
+import { navigateFromDashboard } from './dashboard-navigation';
 import './journal.css';
+
+const ExplorationDashboard = React.lazy(()=>import('./ExplorationDashboard').then(module=>({default:module.ExplorationDashboard})));
 
 type Observe = (mission: MissionId, siteId: string, pressure?: PressureLevel, comparisonId?: string, reference?: Observation, phase?: 'A'|'B') => void;
 type Props = { records: Observation[]; onClose: () => void; onSaveNote?: (id: string, note: string) => void | Promise<void>; onReload: () => void | Promise<void>;
   onDeimosLighting?:(recordId?:string)=>void;
+  onNavigateBody?: (bodyId:string,activityId?:string)=>void;
   initialMission?: MissionId | null; initialRecordId?:string; comparisonId?:string; onObserve?: Observe;
   returnLabel?: string; onReturnToActivity?: () => void; onStartObservation?: () => void;
   activeActivity?: { bodyId:string; comparisonId?:string; phase?:'A'|'B' } };
@@ -615,7 +619,7 @@ function unfinishedRecord(records:Observation[], active:Props['activeActivity'])
 }
 
 export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMission, initialRecordId, comparisonId, onObserve,
-  returnLabel=T.dismiss,onReturnToActivity,onStartObservation,activeActivity,onDeimosLighting }: Props) {
+  returnLabel=T.dismiss,onReturnToActivity,onStartObservation,activeActivity,onDeimosLighting,onNavigateBody }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const visits=useRef(new Map<string,{scroll:number;focus:HTMLElement|null;testId:string|undefined}>());
@@ -623,6 +627,7 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
   const [detailId,setDetailId] = useState<string|null>(initialRecordId??null);
   const [missionId,setMissionId] = useState<MissionId|null>(initialMission??null);
   const [missionView,setMissionView] = useState(Boolean(initialMission));
+  const [dashboardView,setDashboardView] = useState(false);
   const [conclusions,setConclusions] = useState<MissionConclusion[]>([]);
   const [surfaceRuns,setSurfaceRuns]=useState<SurfaceRun[]>([]);
   const [surfaceOnly,setSurfaceOnly]=useState(false);
@@ -633,7 +638,7 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
   const reloadRef=useRef(onReload);
   useLayoutEffect(()=>{reloadRef.current=onReload;},[onReload]);
   const detail = records.find(r=>r.id===detailId);
-  const screen=detailId?'record/'+detailId:missionId?'mission/'+missionId:missionView?'missions':surfaceOnly?'surface-records':'records';
+  const screen=detailId?'record/'+detailId:missionId?'mission/'+missionId:missionView?'missions':dashboardView?'dashboard':surfaceOnly?'surface-records':'records';
   const partial=React.useMemo(()=>unfinishedRecord(records,activeActivity),[records,activeActivity]);
   const jupiter=partial&&jupiterMagneticOf(partial);
   const titan=partial&&titanRainOf(partial);
@@ -677,17 +682,24 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
     else (onReturnToActivity??onClose)();
   }
   function switchTab(missions:boolean) {
-    remember();setMissionView(missions);setMissionId(null);setSurfaceOnly(false);
+    remember();setMissionView(missions);setDashboardView(false);setMissionId(null);setSurfaceOnly(false);
+  }
+  function showDashboard() {
+    remember();setDashboardView(true);setMissionView(false);setMissionId(null);setSurfaceOnly(false);
+  }
+  function openDashboardMission(id:MissionId) {
+    switchTab(true);setMissionId(id);
   }
   const backLabel=detailId?(missionId?'비교 중인 미션으로':'관측 기록으로'):missionId?'관측 미션 목록으로':returnLabel;
-  return <dialog ref={dialog} className="discovery-journal" data-testid="journal-dialog" aria-labelledby="journal-heading"
+  return <dialog ref={dialog} className={'discovery-journal'+(dashboardView&&!detailId?' discovery-journal--dashboard':'')} data-testid="journal-dialog" aria-labelledby="journal-heading"
     onCancel={e=>{e.preventDefault();goBack();}} onKeyDown={e=>e.stopPropagation()}>
     <header><h2 id="journal-heading">{T.title}</h2>
       <button type="button" ref={back} data-testid="journal-back" onClick={goBack}>{backLabel}</button></header>
     {(detailId||missionId)&&onReturnToActivity&&<button className="journal-origin" type="button" data-testid="journal-return-activity" onClick={onReturnToActivity}>{returnLabel}</button>}
     {!detailId && <nav aria-label={T.title}>
-      <button type="button" aria-pressed={!missionView&&!surfaceOnly} onClick={()=>switchTab(false)}>{T.observations} ({records.length})</button>
-      {(import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'||records.some(item=>item.measurement?.marsSurface)||surfaceRuns.some(run=>run.conclusion))&&<button type="button" aria-pressed={!missionView&&surfaceOnly} data-testid="journal-surface-filter" onClick={()=>{remember();setMissionView(false);setMissionId(null);setSurfaceOnly(true);}}>화성 표면 ({records.filter(item=>item.measurement?.marsSurface).length})</button>}
+      <button type="button" aria-pressed={dashboardView} data-testid="journal-dashboard-tab" onClick={showDashboard}>탐사 현황</button>
+      <button type="button" aria-pressed={!dashboardView&&!missionView&&!surfaceOnly} onClick={()=>switchTab(false)}>{T.observations} ({records.length})</button>
+      {(import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'||records.some(item=>item.measurement?.marsSurface)||surfaceRuns.some(run=>run.conclusion))&&<button type="button" aria-pressed={!dashboardView&&!missionView&&surfaceOnly} data-testid="journal-surface-filter" onClick={()=>{remember();setDashboardView(false);setMissionView(false);setMissionId(null);setSurfaceOnly(true);}}>화성 표면 ({records.filter(item=>item.measurement?.marsSurface).length})</button>}
       <button type="button" aria-pressed={missionView} onClick={()=>switchTab(true)}>{T.missions}</button>
     </nav>}
     {!ready&&<p role="status">{T.loading}</p>}
@@ -697,7 +709,10 @@ export function JournalPanel({ records, onClose, onSaveNote, onReload, initialMi
     {detail && <RecordDetail key={detail.id} record={detail} records={records} onSaveNote={onSaveNote} onReload={onReload} onObserve={onObserve} onDeimosLighting={onDeimosLighting??((recordId)=>{onClose();document.dispatchEvent(new CustomEvent('solar:observe-activity',{detail:{bodyId:'mars',activityId:'deimos-lighting',recordId}}));})}/>}
     {ready&&detailId&&!detail&&<p role="status">이 기록을 찾을 수 없어요. 관측 기록에서 다시 선택하세요.</p>}
     <div hidden={Boolean(detailId)||!ready}>
-      {!missionView ? <div className="journal-records">
+      {dashboardView&&ready ? <React.Suspense fallback={<p role="status">탐사 현황을 계산하는 중</p>}><ExplorationDashboard records={records} conclusions={conclusions} runs={surfaceRuns} readError={readError}
+        onNavigate={onNavigateBody??((id,activityId)=>navigateFromDashboard(id,onClose,activityId))}
+        onMission={openDashboardMission} onMissions={()=>switchTab(true)}/></React.Suspense>
+        : !missionView ? <div className="journal-records">
         {surfaceOnly&&surfaceRuns.filter(run=>run.conclusion).map(run=><details key={run.id} className="journal-prior journal-surface-conclusion" data-testid={'journal-surface-conclusion-'+run.id}>
           <summary>탐구 결과 · {date(run.conclusion?.completedAt)}</summary>
           <h4>내가 본 것</h4><p className="journal-free-text">{run.conclusion?.observed}</p>

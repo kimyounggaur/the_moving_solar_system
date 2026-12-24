@@ -17,6 +17,8 @@ import { availability, dropTime, measure, measureIoVolcano, measureTitanRain, me
 import { InstrumentPanel } from './InstrumentPanel';
 import { EarthLessonStatic } from './EarthLessonPanel';
 import { JournalPanel } from './JournalPanel';
+import { navigateFromDashboard } from './dashboard-navigation';
+import { dashboardObservationActivity } from './dashboard-route';
 import { listObservations, saveObservation, linkObservationSource, retryObservation } from './journal';
 import { createStaticController, staticImage } from './staticController';
 import { SCAN_MS, SITE_INSTRUMENTS, sameAcquisition } from './session';
@@ -103,7 +105,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
   const restoreCardFocus=useRef(false);
   const cameraButton=useRef<HTMLButtonElement>(null);
   const [pendingActivity,setPendingActivity]=useState<{activity:ObservationActivity; comparisonId?:string; reference?:Observation; enterLesson:boolean; fromCard:boolean; trigger?:HTMLButtonElement}|null>(()=>{
-    const activity=initialTarget?otherLessons(initialTarget).find(item=>item.id===initialActivityId)??recommendedActivity(initialTarget):null;
+    const activity=initialTarget?dashboardObservationActivity(initialTarget,initialActivityId):null;
     return activity&&activity.id===initialActivityId?{activity,enterLesson:Boolean(activity.lesson),fromCard:true}:null;
   });
   const directActivity=useRef(false);
@@ -1517,7 +1519,7 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <JupiterMagneticPanel onOpenJovian={trigger=>openJovian('winds',trigger)} onOpenRulebook={trigger=>void openGuide(trigger,'jupiter-lesson')} onExit={()=>endJupiterMagnetic()} onJournal={id=>openJournal('jupiter-io-footprint',id,{bodyId:'jupiter',comparisonId:id})} onOpenJournal={(id,phase,view)=>openJournal(null,id,{bodyId:'jupiter',comparisonId:id,phase,view})} journalOpen={surfaceOpen||journal||rulebookOpen||jovianOpen} returnLabel={returnLabel} resumePhase={jupiterResumePhase} onSave={saveJupiterMagnetic} onLink={linkJupiterSource} onRetry={retryJupiterRecord} records={records} reducedMotion={reduced} forceFallback={fallback} initialComparisonId={jupiterInitialComparison}/>
     </Suspense>}
     </div>
-    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} onDeimosLighting={openLightingFromJournal} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal}
+    {journal&&<JournalPanel records={records} onClose={closeJournal} onReload={reloadJournal} initialMission={journalMission} initialRecordId={journalRecord} onDeimosLighting={openLightingFromJournal} comparisonId={journalComparison??(settings.earthLesson?.experiment==='pressure'?settings.earthLesson.comparisonId:undefined)} onObserve={observeFromJournal} onNavigateBody={(id,activityId)=>{if(!saving.current)navigateFromDashboard(id,leave,activityId);}}
       returnLabel={jupiterMagnetic?(journalActivity?.view==='connection'?'이오와 빛점의 연결로 돌아가기':journalActivity?.phase?'목성 북극 지도로 돌아가기':journalActivity?.view==='rotation'?'목성 자력계로 돌아가기':'목성 관측으로 돌아가기'):classroomOpen?body.name+' 관측으로 돌아가기':panel?'탐사 장비로 돌아가기':'탐사 비행으로 돌아가기'} onReturnToActivity={classroomOpen?closeJournal:undefined} activeActivity={journalActivity} onStartObservation={()=>{closeJournal();if(!classroomOpen&&!needsTargetChoice&&recommended)prepareActivity(recommended,{fromCard:true,comparisonId:incompleteJupiter});}}/>}
   </main>
   {surfaceEntry&&<SurfaceEntry {...surfaceEntry} reduced={reduced} onBack={closeSurface} forceLightweight={fallback}
