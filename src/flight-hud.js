@@ -9,7 +9,7 @@ function writeText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
 
-export function createFlightHUD({ onObserve, onLand }) {
+export function createFlightHUD({ onObserve, onLand, onMission }) {
   const ui = document.getElementById('ui');
   const course = document.createElement('section');
   course.id = 'flight-course';
@@ -26,13 +26,16 @@ export function createFlightHUD({ onObserve, onLand }) {
       <span id="deimos-navigation-hint" hidden></span>
     </div>
     <button type="button" id="flight-observe" hidden>천체 따라가기</button>
-    <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>`;
+    <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>
+    <button type="button" id="flight-mission" aria-haspopup="dialog" hidden>혜성 곁 임무</button>`;
   ui.appendChild(course);
   const name = course.querySelector('.flight-name');
   const distance = course.querySelector('#flight-distance');
   const observe = course.querySelector('#flight-observe');
   const land = course.querySelector('#flight-land');
   if (onLand) land.addEventListener('click', onLand);
+  const mission = course.querySelector('#flight-mission');
+  if (onMission) mission.addEventListener('click', onMission);
   const phobosSpeed = course.querySelector('#phobos-relative-speed');
   const phobosHint = course.querySelector('#phobos-navigation-hint');
   const deimosSpeed = course.querySelector('#deimos-relative-speed');
@@ -134,7 +137,7 @@ export function createFlightHUD({ onObserve, onLand }) {
     const show = mode >= 1 && mode <= 3 && camera && position && target?.center &&
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
-      land.hidden = true;
+      land.hidden = mission.hidden = true;
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
       waypointMarker.hidden = !(direction && mode >= 1 && mode <= 3 && camera);
@@ -162,6 +165,7 @@ export function createFlightHUD({ onObserve, onLand }) {
     course.setAttribute('aria-label', marsMoon ? target.name + ' 안전 경계까지의 거리와 상대속도' : '비행 목표와 표면까지의 모형 거리');
     distance.title = marsMoon ? '안전 경계까지의 거리 · 모형 단위' : '기체에서 천체 표면까지의 모형 거리';
     const observing = anchorId === target.id;
+    mission.hidden = !(observing && onMission && target.id === 'comet' && !landingBlocked);
     const landingCard = onLand && landingCardForFlight({targetId: target.id, anchorId, mode, blocked: landingBlocked, opticalOpen, explorationEnabled});
     land.hidden = !landingCard;
     if (landingCard) {

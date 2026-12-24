@@ -95,6 +95,14 @@ import('./app.js').catch(error => {
   retry.focus({ preventScroll: true });
   const link = parseClassroomLink(location.search);
   if (link?.view || link?.go) void showFlatSky(link);
+  else if (link?.lesson?.startsWith('comet-escort') && import.meta.env.VITE_EXPLORATION_ENABLED !== '0') {
+    intro.inert = true;
+    intro.style.display = 'none';
+    import('./comet-escort/escort-ui.js').then(({runCometEscort}) =>
+      runCometEscort({maxRound: link.lesson === 'comet-escort-3' ? 3 : 4, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches})
+    ).catch(() => { document.getElementById('introStatus').textContent = '혜성 곁 임무를 준비하지 못했습니다.'; })
+      .finally(() => { intro.inert = false; intro.style.display = ''; retry.focus({preventScroll:true}); });
+  }
   else if (link?.lesson && import.meta.env.VITE_EXPLORATION_ENABLED !== '0') {
     // The existing Moon Phases lesson supplies its own flat graphics.
     const host = document.getElementById('exploration-host');

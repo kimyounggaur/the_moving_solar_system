@@ -5,6 +5,8 @@ import {
 } from './dashboard-progress';
 import { DEFAULT_SETTINGS } from './catalog';
 import { MISSIONS } from './missions';
+import { initialize, makeRecord } from '../comet-escort/escort-core.js';
+import { cometEscortObservation } from './cometEscort';
 import type { MissionConclusion } from './journal';
 import type { Measurement, Observation, WorldSample } from './types';
 import { SURFACE_CARDS } from '../surface/cards';
@@ -32,19 +34,20 @@ function attempt(recordIds:string[],answer:number,completed:boolean):MissionConc
 }
 
 describe('exploration dashboard counts',()=>{
-  it('derives the exact 416 point budget from unique observation groups, catalog tasks and 31 live missions',()=>{
+  it('derives the exact 424 point budget from unique observation groups, catalog tasks and 32 live missions',()=>{
     const progress=computeDashboard([],[]);
-    expect(progress.counts).toEqual({watch:{done:0,total:37},measure:{done:0,total:63},compare:{done:0,total:31},explain:{done:0,total:32}});
-    expect(progress.score).toBe(0);expect(progress.maxScore).toBe(416);
-    expect(DASHBOARD_TASKS).toHaveLength(163);
-    expect(new Set(DASHBOARD_TASKS.map(t=>t.id)).size).toBe(163);
-    expect(MISSIONS).toHaveLength(31);
+    expect(progress.counts).toEqual({watch:{done:0,total:37},measure:{done:0,total:63},compare:{done:0,total:32},explain:{done:0,total:33}});
+    expect(progress.score).toBe(0);expect(progress.maxScore).toBe(424);
+    expect(DASHBOARD_TASKS).toHaveLength(165);
+    expect(new Set(DASHBOARD_TASKS.map(t=>t.id)).size).toBe(165);
+    expect(MISSIONS).toHaveLength(32);
     expect(SURFACE_CARDS).toHaveLength(19);
     expect(SURFACE_CARDS.flatMap(c=>c.sites)).toHaveLength(20);
     for(const kind of DASHBOARD_KINDS)expect(Object.values(progress.bodies).reduce((sum,b)=>sum+b[kind].total,0)).toBe(progress.counts[kind].total);
     expect(progress.next).toHaveLength(3);
     expect(progress.next[0].bodyId).toBe('moon');
     expect(progress.bodies['cross-body'].compare.total).toBe(5);
+    expect(progress.bodies.comet).toEqual({watch:{done:0,total:0},measure:{done:0,total:0},compare:{done:0,total:1},explain:{done:0,total:1}});
   });
   it('counts repeated captures of a topic only once and excludes missing/saturated samples',()=>{
     const first=optical('first'),sameTopic=optical('next','moon','rim_a');
@@ -82,6 +85,26 @@ describe('exploration dashboard counts',()=>{
     expect(computeDashboard([a],[correct]).score).toBe(1);
     expect(computeDashboard([a,b],[attempt([a.id,b.id],2,true)]).counts.explain.done).toBe(0);
   });
+  it('adds exactly 8 points to the comet for mission 32 and no extra stamps for repeated records',()=>{
+    const a=cometEscortObservation(makeRecord(initialize(1,0),['weigh','watch','back','back']),'informed',date);
+    const b=cometEscortObservation(makeRecord(initialize(1,0),['back','watch','watch','watch']),'blind',date);
+    const other=cometEscortObservation(makeRecord(initialize(2,0),['back','watch','watch','watch']),'other-round',date);
+    const forged={...a,measurement:{...a.measurement,values:[99,99,99]}};
+    const conclusion:MissionConclusion={id:'comet-measure-first',recordIds:[a.id,b.id],answer:1,completed:true,explanation:'근일점을 지나며 혜성의 밀리는 양을 재었어요.',updatedAt:date};
+    expect(computeDashboard([a,b],[]).score).toBe(0);
+    const compared=computeDashboard([a,b],[{...conclusion,answer:0,completed:false}]);
+    expect(compared.score).toBe(3);
+    expect(compared.next[0].id).toBe('explain:comet-measure-first');
+    const progress=computeDashboard([a,b,a,b],[conclusion,conclusion]);
+    expect(progress.score).toBe(8);
+    expect(progress.bodies.comet).toEqual({watch:{done:0,total:0},measure:{done:0,total:0},compare:{done:1,total:1},explain:{done:1,total:1}});
+    expect(progress.bodies['cross-body'].compare.done).toBe(0);
+    expect([...progress.completed]).toEqual(['compare:comet-measure-first','explain:comet-measure-first']);
+    expect(computeDashboard([a,other],[{...conclusion,recordIds:[a.id,other.id]}]).score).toBe(0);
+    expect(computeDashboard([forged,b],[conclusion]).score).toBe(0);
+    expect(computeDashboard([a],[conclusion]).score).toBe(0);
+    expect(computeDashboard([a,b],[{...conclusion,answer:2}]).score).toBe(3);
+  });
   it('awards Jezero tasks and its separate explanation only from the actual surface and guided-run validators',()=>{
     const run=createSurfaceRun({mapId:'jezero-classroom',mapVersion:1,mode:'guided',poseM:[50,0,40],headingDeg:0,camera:'rear',goal:'journal'});
     const ctx:SurfaceContext={runId:run.id,mapId:run.mapId,mapVersion:run.mapVersion,origin:'simulation',poseM:run.poseM,headingDeg:0};
@@ -96,9 +119,9 @@ describe('exploration dashboard counts',()=>{
     expect(computeDashboard([a],[],[guided]).score).toBe(2);
     expect(computeDashboard([{...a,photo:undefined},b],[],[guided]).score).toBe(2);
   });
-  it('keeps the sample lesson exactly 12/416 and independent of real rows or storage',()=>{
+  it('keeps the sample lesson exactly 12/424 and independent of real rows or storage',()=>{
     const preview=previewDashboard();
-    expect(preview.score).toBe(12);expect(preview.maxScore).toBe(416);
+    expect(preview.score).toBe(12);expect(preview.maxScore).toBe(424);
     expect(DASHBOARD_KINDS.map(k=>preview.counts[k].done)).toEqual([3,3,1,0]);
     const next=preview.next[0];
     const after=previewDashboard(new Set([...preview.completed,next.id,'unknown']));
@@ -108,6 +131,6 @@ describe('exploration dashboard counts',()=>{
     expect(DASHBOARD_DEMO_COMPLETED.size).toBe(7);
     expect(computeDashboard([],[]).score).toBe(0);
     const full=previewDashboard(new Set(DASHBOARD_TASKS.map(task=>task.id)));
-    expect(full.score).toBe(416);expect(full.next).toEqual([]);
+    expect(full.score).toBe(424);expect(full.next).toEqual([]);
   });
 });

@@ -70,7 +70,8 @@ export function resolveDashboardRoute(bodyId: string, activityId?: string): Dash
     if (bodyId === 'arrokoth' && activityId === 'arrokoth-recommended') return { kind: 'activity', bodyId, activityId: 'kuiper-end' };
     if (jovianRoutes.has(activityId) && bodyId === 'jupiter') return { kind: 'activity', bodyId, activityId };
     if (beltRoutes.has(activityId) && (bodyId === 'mars' || bodyId === 'jupiter')) return { kind: 'activity', bodyId, activityId };
-    if ((bodyId === 'moon' && activityId === 'moon-landing') ||
+    if ((bodyId === 'comet' && activityId === 'comet-escort') ||
+        (bodyId === 'moon' && activityId === 'moon-landing') ||
         (bodyId === 'phobos' && activityId === 'phobos-optical') ||
         (bodyId === 'deimos' && activityId === 'deimos-optical')) {
       return { kind: 'body', bodyId, intent: 'navigate' };

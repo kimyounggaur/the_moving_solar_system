@@ -9,6 +9,8 @@ test('KST and UTC links preserve the same moment, including numeric offsets', ()
   }
   assert.deepEqual(parseClassroomLink('?go=mars'), {go:'mars'});
   assert.deepEqual(parseClassroomLink('?lesson=moon-phases'), {lesson:'moon-phases'});
+  assert.deepEqual(parseClassroomLink('?lesson=comet-escort'), {lesson:'comet-escort'});
+  assert.deepEqual(parseClassroomLink('?lesson=comet-escort-3'), {lesson:'comet-escort-3'});
 });
 test('malformed, contradictory, duplicate, and capture requests never start a lesson', () => {
   for (const query of ['?t=0&go=mars','?capture&go=mars','?view=unknown','?go=mars&go=mars',

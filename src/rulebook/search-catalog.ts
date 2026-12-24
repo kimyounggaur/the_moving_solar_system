@@ -645,6 +645,7 @@ const activities = observationBodies.flatMap(body => {
 
 type RegisteredMission = typeof MISSION_COPY[number]['id'];
 const missionDestinations: Record<RegisteredMission, Destination> = {
+  'comet-measure-first':['missions','미션 32 · 혜성 길동무'],
   'surface-bump-compare':['missions','미션 27~31 · 천체별 표면 실험'],
   'surface-dust-compare':['missions','미션 27~31 · 천체별 표면 실험'],
   'surface-hop-compare':['missions','미션 27~31 · 천체별 표면 실험'],
@@ -662,6 +663,7 @@ const missionDestinations: Record<RegisteredMission, Destination> = {
   'jupiter-oblate':D.mission6,'jupiter-ring-glow':D.mission6,
 };
 const missionAliases: Record<RegisteredMission, readonly string[]> = {
+  'comet-measure-first':['미션 32','혜성 무게 재기 미션','모르는 채 밀기 미션','근일점을 함께 지나기'],
   'surface-bump-compare':['둔덕 비교','미션 27'],
   'surface-dust-compare':['흙 던지기 비교','미션 28'],
   'surface-hop-compare':['제자리 뛰기 비교','미션 29'],
@@ -703,5 +705,6 @@ export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
   feature(['surface-expeditions','바퀴와 도약 다리, 회전익 바꾸기'],['surface-vehicles','탐사선 부품',['도약 다리','회전익','타이탄 비행','바퀴 탐사선','포보스 도약','평면 보기']]),
   feature(['surface-expeditions','착륙선과 대기 탐사정'],['surface-probe','대기 탐사정',['목성 강하','착륙선','시료 분석']]),
   feature(['surface-expeditions','교사용 안내 · 지구와 달 비교 실험'],['surface-teaching','지구와 달 비교 실험',['중력 끄기','흙 던지기','표면 비교 수업']]),
+  feature(['rings-comet','혜성 길동무 · 혜성 곁 임무'],['comet-escort','혜성 길동무',['혜성 곁 임무','혜성 곁 임무 시작','시각 자','혜성 무게 재기','재고 나서 밀기','모르는 채 밀기','되감기','comet escort']]),
   ...controls, ...bodyFeatures, ...bodyShortcuts, ...highlights, ...instruments, ...points, ...activities, ...missions,
 ];

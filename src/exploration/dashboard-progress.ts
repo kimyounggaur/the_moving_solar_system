@@ -149,6 +149,8 @@ const missionBodies:Partial<Record<MissionId,string>> = {
   'jupiter-trojans':'asteroid-belt','dimorphos-deflection':'asteroid-belt',
   'laplace-resonance':'jupiter','light-travel-time':'jupiter','jupiter-cloud-day':'jupiter','jupiter-oblate':'jupiter','jupiter-ring-glow':'jupiter',
   'seasonal-constellations':'earth','eclipse-comparison':'moon','galilean-positions':'jupiter',
+  // One comet escort mission: standard 3+5 points, not a second set of capture stamps.
+  'comet-measure-first':'comet',
 };
 const missionTasks = MISSIONS.flatMap((m):DashboardTask[] => (['compare','explain'] as const).map(kind=>({
   id:kind+':'+m.id,kind,missionId:m.id,bodyId:missionBodies[m.id]??DASHBOARD_CROSS_BODY_ID,label:m.title,

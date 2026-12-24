@@ -1912,7 +1912,7 @@ function setSurfaceCap(maxTexturePx = Infinity) {
 }
 let previousDeviceClass = isHandheld();
 function resizeSurface() {
-  if (document.body.classList.contains('landing-active')) return;
+  if (document.body.classList.contains('landing-active') || document.body.classList.contains('escort-active')) return;
   const ratio = resolveRenderDpr();
   if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
   if (previousDeviceClass !== isHandheld()) {
@@ -2834,6 +2834,81 @@ async function landOnTarget() {
     }
   }
 }
+
+async function openCometEscort({ classroom = false, maxRound = 4 } = {}) {
+  if ((!classroom && (flight?.anchorId !== 'comet' || flight.targetId !== 'comet' || !isFlightView())) ||
+      !explorationEnabled || landingBlocked()) return;
+  const ui = document.getElementById('ui');
+  const button = classroom ? document.getElementById('viewport') : document.getElementById('flight-mission');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cover = document.createElement('dialog');
+  cover.id = 'escort-loading';
+  cover.setAttribute('aria-label', '혜성 길동무 준비');
+  cover.innerHTML = '<span role="status">혜성 곁으로 갈 준비를 하고 있어요.</span><button type="button">취소</button>';
+  document.body.append(cover);
+  let cancel;
+  const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
+  cover.oncancel = event => { event.preventDefault(); cancel(); };
+  cover.querySelector('button').onclick = cancel;
+  cover.onkeydown = event => event.stopPropagation();
+  let first, final;
+  const ratio = renderer.getPixelRatio();
+  const wasInert = ui.inert, wasHidden = labLayer.hidden;
+  shipUI?.clearInput();
+  pauseKuiper('escort', true);
+  ui.inert = true;
+  labLayer.hidden = true;
+  document.body.classList.add('escort-active');
+  try {
+    if (!reduced) {
+      renderFlightScene(activeCamera());
+      first = snapshot(renderer.domElement);
+      cover.prepend(first);
+    }
+    cover.showModal();
+    const assets = await Promise.race([cancelled, Promise.all([
+      import('./comet-escort/escort-ui.js'), Promise.resolve(shipView?.requestExterior()).catch(() => null),
+    ])]);
+    if (!assets) return;
+    const [{ runCometEscort }, ship] = assets;
+    cover.close();
+    final = await runCometEscort({ renderer, ship, first, reduced, maxRound,
+      mobile: isMobile || matchMedia('(pointer: coarse)').matches });
+  } catch (error) {
+    console.warn('혜성 곁 임무 준비 실패', error);
+    showError('혜성 곁 임무를 시작할 수 없어요. 다시 시도해 주세요.', () => openCometEscort({ classroom, maxRound }));
+  } finally {
+    cover.remove();
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    document.body.classList.remove('escort-active');
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    shipView?.resize();
+    renderer.setSize(innerWidth, innerHeight);
+    resizeSurface();
+    labLayer.hidden = wasHidden;
+    ui.inert = wasInert;
+    pauseKuiper('escort', false);
+    if (!contextLost) {
+      const view = activeCamera();
+      updateFlightHUD(view, performance.now(), true);
+      renderFlightScene(view);
+      if (!reduced) dissolve(final, document.body);
+    }
+    // Native dialog focus restoration runs after close; retry after the
+    // top-layer removal, without stealing focus from a newer user action.
+    const restoreFocus = () => {
+      if (button && !kuiperPauses.size && !explorationActive && !nativeRulebookActive &&
+          !button.hidden && (document.activeElement === document.body ||
+            document.activeElement === document.getElementById('viewport') ||
+            document.activeElement === button)) button.focus({ preventScroll: true });
+    };
+    restoreFocus();
+    requestAnimationFrame(() => requestAnimationFrame(restoreFocus));
+    setTimeout(restoreFocus, 150);
+  }
+}
+
 let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
 let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
 function phobosOpticalInputs(stage, first) {
@@ -3140,7 +3215,7 @@ function loadExploration() {
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
-  if (kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if ((!explorationEnabled && intent?.activityId !== 'kuiper-map') || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
   if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
@@ -3211,7 +3286,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
 }
 
 async function openNativeRulebook(trigger, requestedSection) {
-  if (kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
   updateTravelPauses(performance.now());
@@ -3745,7 +3820,7 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onLand: landOnTarget, onObserve: () => {
+    flightHUD = createFlightHUD({ onLand: landOnTarget, onMission: explorationEnabled ? () => void openCometEscort() : undefined, onObserve: () => {
       flight?.toggleObserve();
       // The cockpit loads its near exterior only on demand. Warm the shared
       // hull and its attached optical pod while the Moon is being followed.
@@ -4805,7 +4880,7 @@ navSettings.onclick = () => {
 const remasterEntry = document.getElementById('remaster-open');
 remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0';
 async function launchRemaster(trigger, bodyId = currentId) {
-  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   remasterActive = true;
   updateTravelPauses(performance.now());
   hideHabitable();
@@ -4901,7 +4976,7 @@ addEventListener('keydown', event => {
     if (!realSkyReturn.ready && event.key === 'Escape') endRealSkyObservation();
     return;
   }
-  if (habitableUI?.isDialogOpen() || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (habitableUI?.isDialogOpen() || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -5405,7 +5480,7 @@ function drawDue(now, force, animating) {
 function frame(now, _xrFrame, frozenIntroFrame = false) {
   updateTravelPauses(now);
   if (!(innerWidth > 0 && innerHeight > 0)) return;
-  pinShot(travel.moving || kuiperPauses.has('warp') || kuiperPauses.has('landing') || !!camAnim || !!cinematic?.active ||
+  pinShot(travel.moving || kuiperPauses.has('warp') || kuiperPauses.has('landing') || kuiperPauses.has('escort') || !!camAnim || !!cinematic?.active ||
     document.body.classList.contains('showcase-active'));
   noteUpdate();
   if (habitable.active && !habitableAvailable()) hideHabitable();
@@ -5605,7 +5680,7 @@ function resetFrameClock(event) {
   heldInputs.clear();
   lastInteraction = performance.now();
   clearFrameHistory();
-  pinShot(kuiperPauses.has('warp') || kuiperPauses.has('landing'));
+  pinShot(kuiperPauses.has('warp') || kuiperPauses.has('landing') || kuiperPauses.has('escort'));
   if (contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type)) {
     warpController?.interrupt();
     cinematic?.reset();
@@ -5646,6 +5721,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 /* ================= resize ================= */
 addEventListener('resize', () => {
   if (!(innerWidth > 0 && innerHeight > 0)) { resetFrameClock(); return; }
+  if (kuiperPauses.has('escort')) return;
   resizeSurface();
   if (travel.active) travelLayoutDirty = true;
   if (explorationActive && !stagedSurvey) { explorationNeedsResize = true; return; }
@@ -6096,6 +6172,7 @@ function publishIntroDestination(route, { failedSurvey } = {}) {
     const link = classroomLink;
     classroomLink = null;
     if (link.go) audioAction(() => select(link.go, 'default'), { quiet:true });
+    else if (link.lesson?.startsWith('comet-escort')) void openCometEscort({ classroom: true, maxRound: link.lesson === 'comet-escort-3' ? 3 : 4 });
     else if (link.lesson) void openExploration({ bodyId:'moon', activityId:recommendedActivity('moon').id }, explorationEntry);
     else document.dispatchEvent(new CustomEvent('solar-time:open', { detail:link }));
   } else scheduleInitialMoonDetail();

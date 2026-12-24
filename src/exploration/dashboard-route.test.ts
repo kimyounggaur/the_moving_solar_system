@@ -52,10 +52,11 @@ describe('dashboard destination and activity handoff', () => {
     expect(resolveDashboardRoute('mercury','dashboard-observe:thermal:missing')).toEqual({kind:'body',bodyId:'mercury',intent:'observe'});
   });
 
-  it('uses manual flight for actual landing or dedicated native optical controls', () => {
-    for(const [bodyId, activityId] of [['moon','moon-landing'],['phobos','phobos-optical'],['deimos','deimos-optical']]) {
+  it('uses manual flight for actual landing, comet escort or dedicated native optical controls', () => {
+    for(const [bodyId, activityId] of [['moon','moon-landing'],['phobos','phobos-optical'],['deimos','deimos-optical'],['comet','comet-escort']]) {
       expect(resolveDashboardRoute(bodyId,activityId)).toEqual({kind:'body',bodyId,intent:'navigate'});
     }
+    expect(resolveDashboardRoute('moon','comet-escort')).toEqual({kind:'body',bodyId:'moon',intent:'observe'});
   });
 
   it('all suggested acquisition tasks have existing reachable routes', () => {

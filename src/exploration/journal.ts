@@ -1,4 +1,6 @@
 import { forStorage, marsResult, readObservation } from '../surface/core/records';
+import { cometEscortOf, COMET_ESCORT_FEATURE } from './cometEscort';
+import { MODEL_VERSION as ESCORT_VERSION } from '../comet-escort/escort-core.js';
 import {validProbe} from './venus-probe/measurement';
 import { SOURCES } from './catalog';
 import type { MissionId, Observation } from './types';
@@ -86,6 +88,13 @@ async function listRows<T extends { id: string }>(store: string, cache: Map<stri
 export async function listObservations(): Promise<Observation[]> {
   return (await listRows('observations', recordsInSession, pendingRecords))
     .filter(r=>!r.measurement?.venusProbe||validProbe(r))
+    // Obsolete model records remain readable, but altered current-model records are rejected.
+    .filter(r=>{
+      const escort=r.measurement?.cometEscort;
+      if (!escort && r.featureId!==COMET_ESCORT_FEATURE) return true;
+      if (typeof escort?.modelVersion==='string' && escort.modelVersion!==ESCORT_VERSION) return true;
+      return Boolean(cometEscortOf(r));
+    })
     .map(readObservation)
     .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
 }
@@ -153,7 +162,7 @@ async function storeObservation(id: string, change: (previous?: Observation) => 
 export function observationAtCapture(record: Observation): Observation {
   record = forStorage(record);
   return { ...record, schemaVersion: 2, evidenceIds: [...(record.evidenceIds ?? [])],
-    sourceCatalogVersion: record.measurement?.solarTime?.version ?? (record.measurement?.landing ? '2026-12-13.landing-v1'
+    sourceCatalogVersion: record.measurement?.solarTime?.version ?? (record.measurement?.cometEscort ? '2026-12-23.comet-escort-v1' : record.measurement?.landing ? '2026-12-13.landing-v1'
       : record.measurement?.surface ? '2026-12-16.surface-v2' : '2026-12-09.v7'),
     sourcesAtCapture: (record.measurement?.sourceIds ?? []).map(id => SOURCES[id]).filter(Boolean).map(card => ({ ...card })),
   };
@@ -166,6 +175,7 @@ export function cachePersistedObservation(record: Observation): void {
 }
 
 export function saveObservation(record: Observation): Promise<SaveStatus> {
+  if((record.featureId===COMET_ESCORT_FEATURE||record.measurement?.cometEscort)&&!cometEscortOf(record))throw Error('올바르지 않은 혜성 길동무 기록');
   if(record.measurement?.venusProbe&&!validProbe(record))throw Error('올바르지 않은 샛별호 기록');
   return storeObservation(record.id, (previous) => previous
     ? { ...previous, ...(record.note !== undefined && { note: record.note }) }
