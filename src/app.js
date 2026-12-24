@@ -42,6 +42,7 @@ import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
 import { createFlightHUD } from './flight-hud.js';
 import { snapshot, dissolve } from './landing/landing-transition.js';
+import { landingCardForFlight } from './landing/landing-access.js';
 import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
 import { createKuiperFlightWorld } from './kuiper-flight-world.js';
@@ -2139,10 +2140,13 @@ let travelPlan = null, travelLastPose = null, travelPreviousBodies = null, trave
 let travelArrival = null, travelLayoutDirty = false, travelPlanElapsedOffset = 0, travelMinClearance = Infinity, travelWide = false;
 let travelFallbackReason = null, travelCompletionCount = 0, travelInternal = false, travelSpecial = false;
 let travelStartLight = null, travelCompact = false;
+let travelManualTracking = false, travelCometFit = null;
 const travelObstacleBuffers = [[],[]];
 let travelUI = null, uranusTravelRings = null;
 const travelY = new THREE.Vector3(0, 1, 0);
 const travelForward = new THREE.Vector3(0, 0, -1);
+const travelCometProjection = new THREE.Vector3();
+const travelCometMarker = document.getElementById('body-comet-nucleus-marker');
 const movingTravel = () => travel.active && (travel.moving || travel.state.phase === 'preparing' || (travel.state.phase === 'paused' && travel.state.resumePhase !== 'tracking'));
 const travelOwnsCamera = () => movingTravel() && !travelSpecial;
 const travelBodyId = () => travel.state.trackingKind === 'free' ? null : travel.state.pendingId ?? travel.state.committedId;
@@ -2188,9 +2192,38 @@ function syncTravelUI() {
   travelUI.sync({targetId: flight?.targetId ?? null, anchored: !!flight?.anchorId});
   if (!travel.active || (travelSpecial && (realSkyReturn || europaObservation?.active || cometObservation?.active || enceladusObservation?.active || magnetosphereState.active || windState.overviewActive))) { travelUI.hide(); return; }
   const id = travelBodyId();
+  const comet = id === 'comet' && !travelSpecial && travel.state.trackingKind === 'body';
+  const cometTail = comet && (travelPlan?.framing?.tail ? cometSystem.state.activity > .05 : cometSystem.state.activity >= .10);
   travelUI.show({name: travelName(id), targetName: travelName(flight?.targetId), previous: travel.state.origin?.mode === 4,
     phase: movingTravel() ? 'travel' : 'tracking', free: travel.state.trackingKind === 'free',
-    note: id === 'uranus' ? uranusTravelRings ? URANUS_RING_NOTE : '본체 관측 · 대표 고리를 표시할 수 없습니다.' : ''});
+    note: id === 'uranus' ? uranusTravelRings ? URANUS_RING_NOTE : '본체 관측 · 대표 고리를 표시할 수 없습니다.' :
+      comet && !cometTail ? '지금은 꼬리가 희미해요.' : '',
+    nucleusAction: !!cometTail});
+}
+// Match the label to the actual drawn view rather than assume the nucleus is
+// still centered after the learner has rotated or zoomed the camera.
+function updateCometNucleusMarker(view) {
+  const marker = travelCometMarker;
+  if (!marker) return;
+  const body = flightBodies.byId.get('comet');
+  const frame = travelPlan?.framing;
+  if (!travel.active || travelSpecial || travel.state.phase !== 'tracking' || travelBodyId() !== 'comet' ||
+      !frame?.tail || cometSystem.state.activity <= .05 || !body || view !== camera || !innerWidth || !innerHeight) {
+    marker.hidden = true; return;
+  }
+  const distance = view.position.distanceTo(body.center);
+  const angular = Math.asin(Math.min(1, body.radius / distance));
+  const diameter = Math.tan(angular) * innerHeight * view.zoom / Math.tan(THREE.MathUtils.degToRad(view.fov / 2));
+  travelCometProjection.copy(body.center).project(view);
+  const x = (travelCometProjection.x + 1) * innerWidth / 2;
+  const y = (1 - travelCometProjection.y) * innerHeight / 2;
+  const r = frame.safeRect;
+  marker.hidden = !(Number.isFinite(diameter + x + y) && diameter < 24 && travelCometProjection.z >= -1 &&
+    travelCometProjection.z <= 1 && r && x >= r.left + 10 && x <= r.right - 10 && y >= r.top + 10 && y <= r.bottom - 10);
+  if (!marker.hidden) {
+    marker.style.left = `${x}px`; marker.style.top = `${y}px`;
+    marker.dataset.side = x + 45 > r.right ? 'left' : 'right';
+  }
 }
 function ringNormal(frame) { return frame ? travelY.clone().applyQuaternion(frame.getWorldQuaternion(new THREE.Quaternion())) : undefined; }
 function travelRingOptions(id = travelBodyId()) {
@@ -2241,6 +2274,7 @@ function clearTravelSession(reason) {
   const origin = travel.end(reason);
   travelPlan = travelLastPose = travelPreviousBodies = travelArrival = null;
   travelLayoutDirty = travelFirstFrame = travelSpecial = false;
+  travelManualTracking = false; travelCometFit = null;
   document.body.classList.remove('celestial-travel-moving');
   uranusTravelRings?.setVisible(false);
   travelUI?.hide();
@@ -2272,6 +2306,19 @@ function endTravel(reason = 'return', mode = null, restoreVelocity = true) {
         } else pose.eye.copy(center).add(origin.freeRelative);
         pose.target = center;
         focused.prev.copy(center);
+      } else if (origin.observedId && !currentId) {
+        // A dynamically registered object may disappear while visiting a
+        // different body. Do not restore its obsolete (possibly unsafe) eye.
+        camera.fov = 50; camera.zoom = 1; camera.clearViewOffset();
+        const extent = PLUTO_CONFIG.semiMajorAxis * (1 + PLUTO_CONFIG.eccentricity) + .5;
+        const distance = safeViewDistance(extent);
+        pose.eye.set(0,6.5,13.5).normalize().multiplyScalar(distance);
+        pose.target = new THREE.Vector3(); pose.focusDistance = distance;
+        pose.up = travelY.clone(); pose.fovY = 50; pose.zoom = 1;
+        pose.principalPointPx = [innerWidth / 2,innerHeight / 2];
+        pose.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(pose.eye,pose.target,pose.up));
+        controls.minDistance = .01; controls.maxDistance = 300;
+        showStatus('이전 천체를 표시할 수 없어 전체 보기로 돌아왔습니다.');
       } else pose.target = origin.freeTarget;
       applyTravelPose(pose);
     } else {
@@ -2287,7 +2334,7 @@ function endTravel(reason = 'return', mode = null, restoreVelocity = true) {
     }
     if (kuiperNavigation.state.active) kuiperNavigation.resetMotionBaseline(flight.position,flightBodies.byId.get('sun').center);
     syncUI(bodyNode(currentId)?.cfg ?? null); notifySelection(bodyNode(currentId)?.cfg ?? null);
-    if (previous) foldTargetCard(origin.folded);
+    if (previous || currentId === origin.observedId) foldTargetCard(origin.folded);
     controls.enabled = !isFlightView();
     if (panelMode) closePanel();
     focusFlight();
@@ -2297,6 +2344,7 @@ function endTravel(reason = 'return', mode = null, restoreVelocity = true) {
 function rejectTravel(message) { showStatus(message); return false; }
 function canStartTravel() {
   return celestialTravelEnabled && exploring && flight && shipView && !contextLost && !document.hidden
+    && innerWidth > 0 && innerHeight > 0
     && !explorationActive && !explorationLoading && !nativeRulebookActive && !remasterActive
     && !kuiperPauses.size && !cinematic?.active && !realSkyReturn && !isShowcaseActive() && !habitableUI?.isDialogOpen()
     && !document.querySelector('dialog[open]') && !document.querySelector('#kbd-help.show');
@@ -2331,6 +2379,7 @@ function requestBodyChoice(id, intent = 'observe', source = 'list') {
   const request = travel.begin(id,origin,source);
   if (request === null) return false;
   travelSpecial = false; travelArrival = null; travelCompact = false;
+  travelManualTracking = false; travelCometFit = null;
   clearTimeout(captionTimer); document.querySelector('.caption').classList.remove('fading');
   if (surfaceOwner) restoreSurface();
   document.body.classList.add('celestial-travel-moving');
@@ -2368,7 +2417,7 @@ function skipTravel() {
 function updateTravelPauses(now) {
   if (!travel.active) return;
   const reasons = {
-    hidden: document.hidden, context: contextLost,
+    hidden: document.hidden, context: contextLost, viewport: !(innerWidth > 0 && innerHeight > 0),
     lesson: explorationActive || explorationLoading || nativeRulebookActive || remasterActive,
     dialog: !!document.querySelector('dialog[open]') || !!document.querySelector('#kbd-help.show') || !!habitableUI?.isDialogOpen(),
     exclusive: kuiperPauses.size > 0
@@ -2439,30 +2488,53 @@ function commitTravelDraw() {
   controls.enableDamping = false; controls.update(); controls.enableDamping = damping;
   applyTravelPose(arrival.pose);
   controls.enabled = true;
+  travelManualTracking = false; travelCometFit = null;
   document.body.classList.remove('celestial-travel-moving');
   syncTravelUI(); syncUI(n.cfg); notifySelection(n.cfg);
   if (currentId !== 'arrokoth') applyQualityToBody(n.cfg);
   travelLayoutDirty = true;
   invalidateScene();
 }
-function refitTravelTracking(reset = false) {
+function refitTravelTracking(reset = false, now = performance.now()) {
   if (!travel.active || travelSpecial || travel.state.trackingKind === 'free') { travelLayoutDirty = false; return; }
   if (isShowcaseActive()) return;
   if (travel.state.phase !== 'tracking') return;
+  if (reset) travelManualTracking = false;
+  let dynamicFit = false;
   if (travel.state.committedId === 'comet' && travelPlan?.framing) {
     const tail = !!travelPlan.framing.tail;
-    if (tail ? cometSystem.state.activity <= .05 : cometSystem.state.activity >= .10) { travelLayoutDirty = true; reset = true; }
+    const {activity, out} = cometSystem.state;
+    if (!travelCometFit || now - travelCometFit.at >= 250) {
+      const changed = !travelCometFit || Math.abs(activity - travelCometFit.activity) >= .025 ||
+        out.dot(travelCometFit.out) < .998;
+      if (changed) {
+        travelCometFit = {at:now, activity, out:out.clone()};
+        syncTravelUI();
+        dynamicFit = !travelManualTracking && (tail || activity >= .10);
+      }
+    }
+    if (!travelManualTracking && (tail ? activity <= .05 : activity >= .10)) { dynamicFit = true; reset = true; }
   }
-  if (!travelLayoutDirty) return;
+  if (!travelLayoutDirty && !dynamicFit) return;
+  // A student's own comet zoom/rotation is preserved until an explicit reset.
+  // Recompute only on a real layout change in that case, not on orbital motion.
   travelLayoutDirty = false;
   const id = travel.state.committedId, framing = resolveTravelFraming(id,camera.position,camera.near,camera.far,!reset);
   if (!framing) return;
   const priorRect = travelPlan?.framing?.safeRect;
-  if (!reset && priorRect && ['left','top','right','bottom'].every(k=>Math.abs(priorRect[k]-framing.safeRect[k])<1)) return;
+  if (!reset && !dynamicFit && priorRect && ['left','top','right','bottom'].every(k=>Math.abs(priorRect[k]-framing.safeRect[k])<1)) return;
   const bodies = travelObstacles(flightBodies.list,travelRingOptions(id));
   const check = checkTravelSegment(camera.position,framing.eye,bodies,bodies,cameraMargin(framing));
-  const safe = check.safe || checkTravelSegment(framing.eye,framing.eye,bodies,bodies,cameraMargin(framing)).safe;
-  if (safe) { applyTravelPose(framing); if (travelPlan) travelPlan.framing = framing; if (focused) focused.prev.copy(focusPoint()); invalidateScene(); }
+  // Automatic updates may not jump through an obstacle just to obtain a
+  // better fit; keep following the current view if the intervening arc is unsafe.
+  const safe = check.safe || (!dynamicFit && checkTravelSegment(framing.eye,framing.eye,bodies,bodies,cameraMargin(framing)).safe);
+  if (safe) {
+    applyTravelPose(framing);
+    if (travelPlan) travelPlan.framing = framing;
+    if (focused) focused.prev.copy(focusPoint());
+    if (id === 'comet' && dynamicFit) syncTravelUI();
+    invalidateScene();
+  }
 }
 function freeTravelCamera() {
   if (!travelOwnsCamera()) return;
@@ -2657,64 +2729,110 @@ function pauseKuiper(reason, paused) {
   resetFrameClock();
 }
 
-async function landOnMoon() {
-  if (flight?.anchorId !== 'moon' || flight.targetId !== 'moon' || !isFlightView() ||
-      captureMode || contextLost || document.hidden || kuiperPauses.size ||
-      explorationActive || explorationLoading || nativeRulebookActive) return;
+// Keep the flight integration and clock paused through the surface-lesson
+// module load, including the existing Venus lesson.
+function landingBlocked() {
+  return captureMode || contextLost || document.hidden || kuiperPauses.size > 0 ||
+    explorationActive || explorationLoading || nativeRulebookActive || remasterActive || !!realSkyReturn ||
+    Boolean(cinematic?.active) || isShowcaseActive();
+}
+function landingOpticalOpen(id) {
+  return (id === 'phobos' && Boolean(phobosOptics?.opticalOpen)) ||
+    (id === 'deimos' && Boolean(deimosOptics?.opticalOpen));
+}
+
+async function landOnTarget() {
+  const bodyId = flight?.targetId;
+  const card = landingCardForFlight({
+    targetId: bodyId, anchorId: flight?.anchorId, mode: shipView?.mode ?? 4,
+    blocked: landingBlocked(), opticalOpen: landingOpticalOpen(bodyId), explorationEnabled,
+  });
+  if (!card) return;
   const ui = document.getElementById('ui');
   const button = document.getElementById('flight-land');
+  if (card.vehicle === 'venus') {
+    pauseKuiper('landing-transfer', true);
+    ui.inert = true;
+    try {
+      await openExploration({ bodyId, activityId:'venus-recommended' }, button);
+    } finally {
+      if (!explorationActive) { ui.inert = false; button.focus({ preventScroll: true }); }
+      pauseKuiper('landing-transfer', false);
+    }
+    return;
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cover = document.createElement('dialog');
   cover.id = 'landing-loading';
-  cover.innerHTML = '<span role="status">고요의 바다로 갈 준비를 하고 있어요.</span><button>취소</button>';
+  cover.innerHTML = '<span role="status"></span><button>취소</button>';
+  cover.querySelector('span').textContent = card.site + '으로 갈 준비를 하고 있어요.';
   document.body.append(cover);
   let cancel;
   const cancelled = new Promise(resolve => { cancel = () => resolve(null); });
-  cover.oncancel = cover.querySelector('button').onclick = cancel;
+  cover.oncancel = event => { event.preventDefault(); cancel(); };
+  cover.querySelector('button').onclick = cancel;
   cover.onkeydown = event => event.stopPropagation();
-  let first, final, deployRover = false;
+  let first, final, deploy = false, landingProbe;
   const ratio = renderer.getPixelRatio();
+  const previousLabVisibility = labLayer.hidden;
   pauseKuiper('landing', true);
   ui.inert = true;
   labLayer.hidden = true;
   document.body.classList.add('landing-active');
   try {
     if (!reduced) {
-      renderFlightScene(activeCamera());
-      first = snapshot(renderer.domElement);
-      cover.prepend(first);
+      try {
+        renderFlightScene(activeCamera());
+        first = snapshot(renderer.domElement);
+        cover.prepend(first);
+      } catch { /* The landing module can still use the lightweight scene. */ }
     }
     cover.showModal();
     const assets = await Promise.race([cancelled, Promise.all([
-      import('./landing/landing-ui.js'), shipView.requestExterior(),
+      import('./landing/landing-ui.js'), Promise.resolve(shipView.requestExterior()).catch(() => null),
     ])]);
     if (!assets) return;
     const [{ runLanding }, ship] = assets;
     cover.close();
+    const skyNode = card.id === 'moon' ? nodes.earth : nodes[card.skyBody?.id];
     final = await runLanding({
-      onDeploy: explorationEnabled ? () => { deployRover = true; } : undefined,
+      card,
+      onDeploy: explorationEnabled ? payload => {
+        deploy = true;
+        if (payload?.kind === 'gas-probe') landingProbe = payload;
+      } : undefined,
       renderer, ship, first, reduced, audio, qualityLevel:shotLevel(), mobile: isMobile || matchMedia('(pointer: coarse)').matches,
-      moonMap: nodes.moon.body.material.map, earthMap: nodes.earth.body.material.map,
-      cloudMap: nodes.earth.clouds?.material.alphaMap,
+      moonMap: nodes[bodyId]?.body?.material?.map, earthMap: skyNode?.body?.material?.map,
+      cloudMap: skyNode?.clouds?.material?.alphaMap,
     });
-  } catch {
-    showError('달 착륙을 시작할 수 없어요. 다시 시도해 주세요.', landOnMoon);
+  } catch (error) {
+    console.warn(card.name + ' 착륙 준비 실패', error);
+    showError(card.name + ' 탐사를 시작할 수 없어요. 다시 시도해 주세요.', landOnTarget);
   } finally {
     cover.remove();
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     document.body.classList.remove('landing-active');
     resizeSurface();
-    labLayer.hidden = false;
-    ui.inert = false;
+    labLayer.hidden = previousLabVisibility;
+    // Establish the next pause before releasing the landing pause so no
+    // simulation frame can run between touchdown/deployment and exploration.
+    if (deploy) pauseKuiper('landing-transfer', true);
+    else ui.inert = false;
     pauseKuiper('landing', false);
-    // Paint the original pose before the first simulation step on return.
     if (!contextLost) {
-      renderFlightScene(activeCamera());
-      dissolve(final, document.body);
+      try { renderFlightScene(activeCamera()); if (!deploy) dissolve(final, document.body); }
+      catch (error) { console.warn('비행 장면 복귀 렌더 실패', error); }
     }
-    button.focus({ preventScroll: true });
+    if (!deploy) button.focus({ preventScroll: true });
   }
-  if (deployRover) await openExploration({ bodyId:'moon', activityId:'surface-moon' }, button);
+  if (deploy) {
+    try {
+      await openExploration({ bodyId, activityId:'surface-' + bodyId, landingProbe }, button);
+    } finally {
+      if (!explorationActive) { ui.inert = false; button.focus({ preventScroll: true }); }
+      pauseKuiper('landing-transfer', false);
+    }
+  }
 }
 let phobosOptics = null, phobosOpticsLoading = null, phobosBrake = false;
 let phobosOpticsFailed = false, phobosWasActive = false, phobosPreviousFov = null;
@@ -3054,6 +3172,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
     explorationCleanup = mountExploration(host, {
       initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
       initialActivityId: intent?.activityId,
+      landingProbe: intent?.landingProbe,
       initialReferenceRecordId: typeof intent?.recordId === 'string' ? intent.recordId : undefined,
       canKuiperObserve: explorationEnabled,
       onKuiperFlightTarget: flight && !captureMode ? () => {
@@ -3138,6 +3257,8 @@ function closeExploration() {
     explorationActive = false;
     shipView?.startAssets();
     const now = performance.now();
+    updateTravelPauses(now);
+    if (travel.active) travelLayoutDirty = true;
     if (camAnim) camAnim.t0 += now - explorationStart;
     last = now;
     resetMotionSamples = true;
@@ -3377,6 +3498,7 @@ for (const type of ['pointerup','pointercancel']) window.addEventListener(type,(
 renderer.domElement.addEventListener('wheel',()=>{ if (travelOwnsCamera()) freeTravelCamera(); },{capture:true,passive:true});
 controls.addEventListener('start', () => {
   if (europaObservation?.active) { europaObservation.controlStart(); return; }
+  if (travel.active && !travelSpecial && travel.state.phase === 'tracking') travelManualTracking = true;
   if (focused?.localTarget) focused.localOffset = null;
   camAnim = null;
   followHold = false;
@@ -3623,11 +3745,11 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onLand: landOnMoon, onObserve: () => {
+    flightHUD = createFlightHUD({ onLand: landOnTarget, onObserve: () => {
       flight?.toggleObserve();
       // The cockpit loads its near exterior only on demand. Warm the shared
       // hull and its attached optical pod while the Moon is being followed.
-      if (flight?.anchorId === 'moon') void shipView.requestExterior();
+      if (landingCardForFlight({targetId:flight?.targetId,anchorId:flight?.anchorId,mode:shipView.mode,explorationEnabled})?.vehicle === 'ship') void Promise.resolve(shipView.requestExterior()).catch(() => {});
       syncAudioEvents();
     } });
     if (!captureMode) {
@@ -4069,12 +4191,19 @@ if (celestialTravelEnabled) {
   try { uranusTravelRings = createUranusRings({radius:nodes.uranus.cfg.R*K,body:nodes.uranus.body}); }
   catch (error) { console.warn('천왕성 대표 고리를 준비하지 못했습니다.',error); }
   travelUI = createCelestialTravelUI({enabled:true,onSkip:skipTravel,onReturn:()=>endTravel('return'),
-    onPrevious:()=>endTravel('previous'),onLayout:()=>{ if (travel.active) travelLayoutDirty = true; }});
+    onPrevious:()=>endTravel('previous'),onNucleus:()=>{
+      if (travel.active && travel.state.phase === 'tracking' && travelBodyId() === 'comet') {
+        select('comet','comet-nucleus');
+      }
+    },onLayout:()=>{ if (travel.active) travelLayoutDirty = true; }});
 }
 function handTravelToExhibit() {
   if (!travel.active || travelInternal) return;
   if (movingTravel()) freeTravelCamera();
-  travelSpecial = true; travelArrival = travelPlan = null; travelLayoutDirty = false;
+  // A settled body's framing is still needed after the exhibit restores the
+  // observation camera (notably the continuously changing comet envelope).
+  travelSpecial = true; travelArrival = null; travelLayoutDirty = false;
+  if (travel.state.trackingKind !== 'body') travelPlan = null;
   uranusTravelRings?.setVisible(false);
   travelUI?.hide(); controls.enabled = true;
 }
@@ -4678,9 +4807,12 @@ remasterEntry.hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED
 async function launchRemaster(trigger, bodyId = currentId) {
   if (!exploring || remasterActive || nativeRulebookActive || explorationActive || explorationLoading || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   remasterActive = true;
+  updateTravelPauses(performance.now());
   hideHabitable();
   shipUI?.clearInput();
-  const restore = () => { remasterActive = false; shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
+  const restore = () => { remasterActive = false; updateTravelPauses(performance.now());
+    if (travel.active) travelLayoutDirty = true;
+    shipUI?.clearInput(); if (trigger === remasterEntry) { nativeMenu.open = true; } trigger.focus({preventScroll:true}); };
   try { const { openRemaster } = await import('./remaster/panel.js'); openRemaster({bodyId,trigger,onClose:restore}); }
   catch(error) { restore(); showStatus('실제 관측 자료를 열지 못했어요.'); }
 }
@@ -5207,6 +5339,7 @@ function renderFlightScene(view, now) {
     previousTravelPose = displayedTravelPose; previousTravelAt = displayedTravelAt;
     displayedTravelPose = readTravelPose(view,recycled); displayedTravelAt = Number.isFinite(now) ? now : performance.now();
     if (view === camera && travelOwnsCamera()) { travelFirstFrame = false; commitTravelDraw(); }
+    updateCometNucleusMarker(view);
   }
 }
 
@@ -5216,6 +5349,7 @@ function updateFlightHUD(view, now, force = false) {
   flightHUD.update({
     camera: view, position: flight.position, target: flightBodies.byId.get(flight.targetId),
     canObserve: flight.canObserve, anchorId: flight.anchorId, mode: shipView.mode, now, force,
+    landingBlocked: landingBlocked(), opticalOpen: landingOpticalOpen(flight.targetId), explorationEnabled,
     waypoint: nav.active ? nav.waypoint : null,
     direction: nav.entryPosition && flight.targetId !== 'arrokoth' ? warpTarget : null,
     phobosApproach: flight.targetId === 'phobos' ? flight.approachMetrics : null,
@@ -5270,6 +5404,7 @@ function drawDue(now, force, animating) {
 }
 function frame(now, _xrFrame, frozenIntroFrame = false) {
   updateTravelPauses(now);
+  if (!(innerWidth > 0 && innerHeight > 0)) return;
   pinShot(travel.moving || kuiperPauses.has('warp') || kuiperPauses.has('landing') || !!camAnim || !!cinematic?.active ||
     document.body.classList.contains('showcase-active'));
   noteUpdate();
@@ -5362,7 +5497,7 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
   if (!travelOwnsCamera()) {
     showcase?.update(now);
     controls.update();
-    refitTravelTracking();
+    refitTravelTracking(false, now);
   }
   if (europaObservation?.active) { try { europaObservation.afterControls(); } catch (error) { failEuropaObservation(error); } }
   guardSaturnCamera();
@@ -5510,6 +5645,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 
 /* ================= resize ================= */
 addEventListener('resize', () => {
+  if (!(innerWidth > 0 && innerHeight > 0)) { resetFrameClock(); return; }
   resizeSurface();
   if (travel.active) travelLayoutDirty = true;
   if (explorationActive && !stagedSurvey) { explorationNeedsResize = true; return; }

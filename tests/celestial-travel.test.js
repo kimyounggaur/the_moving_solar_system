@@ -86,6 +86,27 @@ test('active elapsed time excludes overlapping pauses and survives non-monotonic
   assert.equal(t.state.pauseReasons.size, 0);
 });
 
+test('stale RAF timestamps during overlapping pause/resume events never double-count active time', () => {
+  const t = createCelestialTravel(), id = t.begin('earth', { mode: 1 });
+  t.start(id, 2100, 100);
+  assert.equal(t.tick(300), 200);
+  // The last presentation sample was newer than this queued event timestamp.
+  assert.equal(t.pause('hidden', 250), true);
+  assert.equal(t.pause('dialog', 500), false);
+  assert.equal(t.resume('hidden', 530), false);
+  assert.equal(t.resume('dialog', 400), true);
+  assert.equal(t.state.pausedMs, 230);
+  assert.equal(t.tick(450), 200);
+  assert.equal(t.tick(550), 220);
+  // An unknown resume timestamp must restart its baseline on the next frame,
+  // rather than treating the entire hidden interval as active motion.
+  assert.equal(t.pause('hidden'), true);
+  assert.equal(t.resume('hidden', NaN), true);
+  assert.equal(t.tick(520), 220);
+  assert.equal(t.tick(10000), 220);
+  assert.equal(t.tick(10020), 240);
+});
+
 test('manual camera takeover invalidates pending completion and can reselect the previous body', () => {
   const t = createCelestialTravel(), origin = { mode: 4, observedId: 'earth' };
   const id = t.begin('mars', origin);
@@ -300,6 +321,30 @@ test('resume rejects moving obstacles, braking within 125 ms and an annular slab
     assert.equal(f.restoreTravelMotion(token), expected);
     assert.deepEqual(f.velocity, expected ? velocity : v());
   }
+});
+
+test('momentum restoration rejects non-finite snapshots and overflow in the swept contact calculation', () => {
+  for (const nonfinite of [Infinity, NaN]) {
+    const { f } = fixture();
+    f.velocity.x = nonfinite;
+    assert.equal(f.captureTravelMotion(), null);
+  }
+  const hugeVelocity = fixture().f;
+  hugeVelocity.velocity.x = 1e200; // finite components, nonfinite speed squared
+  const hugeToken = park(hugeVelocity);
+  hugeVelocity.setParked(false);
+  assert.equal(hugeVelocity.restoreTravelMotion(hugeToken), false);
+  assert.deepEqual(hugeVelocity.velocity, v());
+
+  // The moving body's position and velocity components are finite, but the
+  // old quadratic discriminant would overflow and miss the crossing between
+  // samples at 0.100 and 0.10833... seconds.
+  const { f } = fixture([{ id: 'invalid-body', radius: .1,
+    center: v(1e200), velocity: v(-1e200 / .105) }]);
+  const token = park(f);
+  f.setParked(false);
+  assert.equal(f.restoreTravelMotion(token), false);
+  assert.deepEqual(f.velocity, v());
 });
 
 test('Kuiper baseline handoff updates motion samples only, without false crossings or segment resets', () => {

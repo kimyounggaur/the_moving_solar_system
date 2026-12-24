@@ -11,8 +11,9 @@ import { Pad, usePilot } from './controls/Pad';
 import { StudyKit, toolCost, type Tool } from './tools/StudyKit';
 import { Planet, duration, Sheet } from './Chrome';
 import './expedition.css';
+import { recordDescent, type LandingCard } from '../../landing/landing-journal';
 
-type Props={returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void};
+type Props={landingProbe?:{card:LandingCard;kind:'gas-probe';state?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number}}; returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void};
 type Options={card:SurfaceBodyCard; site:SurfaceSite; terrain:TerrainSource; initial:ExpeditionRun};
 type Panel='tools'|'settings'|'journal'|'conflict'|'goals'|'views'|'storage'|null;
 const views = {chase:'뒤에서',side:'옆에서',sky:'하늘 보기',flat:'평면 보기'} as const;
@@ -108,7 +109,7 @@ export default function Expedition(props:Props) {
   </dialog>;
 }
 
-function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLabel,reopen,largeText,setLarge}:Props & Options & {
+function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLabel,reopen,largeText,setLarge,landingProbe}:Props & Options & {
   reopen:()=>void; setLarge:(v:boolean)=>void;
 }) {
   const canvas=useRef<HTMLCanvasElement>(null);
@@ -141,6 +142,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
   const [generation,rebuild]=useState(0);
   const [error,setError]=useState('');
   const [status,refresh]=useState(0);
+  const descentSaved=useRef(false);
   const flight=useRef({at:0,distance:0,maxHeight:0});
   const hop=useRef({angle:90,velocity:.5});
   const trackResult=useRef({auto:false,lifted:false,legacy:false,speed:1.2});
@@ -208,7 +210,13 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
       case 'wouldLift':trackResult.current.legacy=true;notify('중력이 적용됐다면 이곳에서 떠올랐을 거예요.');break;
       case 'blocked':notify(event.text);break;
       case 'battery':notify('배터리가 다 닳아 내려가요.');break;
-      case 'finished':notify('마지막 신호를 받았어요.');void persist();break;
+      case 'finished':
+        notify('마지막 신호를 받았어요.');
+        if (landingProbe && landingProbe.card.id===card.bodyId && state.pressureBar>=20-1e-6 && !descentSaved.current) {
+          descentSaved.current=true;
+          void recordDescent(landingProbe.card,{pressureBar:state.pressureBar,elapsed:engine.time,release:landingProbe.state}).then(result=>{ if(!result.saved) notify('이번 접속에서만 강하 기록을 볼 수 있어요.'); });
+        }
+        void persist();break;
       case 'escaped':notify('탈출 속도 '+fmt(event.vEsc)+' m/s를 넘어섰어요.');break;
       case 'landed':
         if(event.kind==='hop'){

@@ -117,16 +117,32 @@ function tailSamples(comet, radius) {
   const points = [], length = cometTailLength(comet);
   const side = unit(new Vector3().crossVectors(comet.normal, comet.out));
   const fade = 1 - MathUtils.smoothstep(comet.distance, 2.9 * COMET_CONFIG.perihelion, 3.6 * COMET_CONFIG.perihelion);
+  // Ribbons are billboarded relative to the actual eye, not fixed to the
+  // orbital plane. Enclose each centerline cross-section in an octahedron
+  // that contains its whole uncertainty sphere. Every view direction then
+  // sees the ribbon and scattered grains inside these conservative samples.
+  const include = (center, thickness) => {
+    const reach = thickness * Math.sqrt(3);
+    for (const axis of [X, UP, Z]) for (const sign of [-1, 1]) {
+      points.push(center.clone().addScaledVector(axis, reach * sign));
+    }
+  };
   for (let n = 0; n <= 24; n++) {
     const t = n / 24;
     const ion = comet.out.clone().multiplyScalar(t * length);
-    const width = radius * (1 + 1.5 * Math.sin(t * Math.PI));
-    for (const sign of [-1, 1]) points.push(ion.clone().addScaledVector(side, sign * width));
+    const sine = Math.sin(t * Math.PI);
+    // Same cross-section scale as createCometVisuals.fillIon; include the
+    // maximum six-strand lateral spread and wave in addition to ribbon width.
+    const width = radius * .95 * (.30 + 1.5 * sine) * (1 - .72 * t);
+    const spread = (radius * .75 + .004 * length) * sine;
+    for (const sign of [-1, 1]) include(ion.clone().addScaledVector(side, sign * spread), width);
     if (!Number.isFinite(comet.time) || fade < .001) continue;
     for (const [lane, beta] of COMET_DUST_CONFIG.betas.entries()) {
       const dust = sampleDustPoint(comet.time, t * COMET_DUST_CONFIG.maxAge, beta,
         new Vector3(), { seed: lane + 1 }).sub(comet.center);
-      for (const sign of [-1, 1]) points.push(dust.clone().addScaledVector(side, sign * t * (.025 + .16 * t) * fade));
+      const ribbonWidth = t * (.025 + .16 * t) * fade;
+      const grainScatter = Math.hypot(1, .4) * (.008 + .085 * t);
+      include(dust, Math.max(ribbonWidth, grainScatter));
     }
   }
   return points;
@@ -249,10 +265,10 @@ export function resolveFraming(options) {
   const boundary = ring ? ringSamples(ring, id === 'saturn' ? 128 : 96) : tail ? tailSamples(comet, radius) : [];
   const focal = h / (2 * Math.tan(radians(fovY / 2)));
   const displayRadius = id === 'earth' ? radius * 1.03 : tail ? radius * (1 + 3 * comet.activity) : radius;
-  const extentRadius = id === 'saturn' ? radius * 2.4 : ring ? ring.outer : displayRadius;
+  const extentRadius = id === 'saturn' ? radius * 2.4 : ring ? ring.outer
+    : boundary.reduce((r, point) => Math.max(r, point.length()), displayRadius);
   const bodyFill = ringPriority ? .92 : fill;
-  const minDistance = Math.max(sphereFitDistance(displayRadius, bodyFill, rect.width, rect.height, h),
-    displayRadius + Math.max(near * 2, radius * .02));
+  const bodyFit = sphereFitDistance(displayRadius, bodyFill, rect.width, rect.height, h);
   for (const direction of directions(body, bodies, options, ring, tail)) {
     if (!valid(direction) || Math.abs(direction.y) > .998) continue;
     const right = new Vector3().crossVectors(UP, direction).normalize();
@@ -261,6 +277,18 @@ export function resolveFraming(options) {
     if (tail) {
       principalPointPx[0] -= .20 * rect.width * MathUtils.clamp(comet.out.dot(right) * 2, -1, 1);
     }
+    // An asymmetric projection can put the nearest frustum corner much
+    // farther from the eye than the nominal near plane. Use the same
+    // conservative clearance as the travel-segment guard. Also account for
+    // the narrower half of the safe rectangle after a tail center offset.
+    const [px, py] = principalPointPx;
+    const cameraMargin = near * Math.max(2, Math.hypot(1,
+      Math.max(px, w - px) / focal, Math.max(py, h - py) / focal));
+    const sphereClearance = sphereFitDistance(displayRadius, 1,
+      2 * Math.min(px - rect.left, rect.right - px),
+      2 * Math.min(py - rect.top, rect.bottom - py), h);
+    const minDistance = Math.max(bodyFit, sphereClearance,
+      displayRadius + Math.max(cameraMargin, radius * .02));
     const fit = extentDistance(boundary, direction, right, up, focal, rect, principalPointPx,
       ring && !ringPriority ? .97 : fill);
     // The Uranus display plane follows the body's rotating Y axis. Enclose
@@ -269,7 +297,7 @@ export function resolveFraming(options) {
     const distance = Math.max(minDistance, fit, swept, ...boundary.map(p => p.dot(direction) + near * 2));
     if (!Number.isFinite(distance) || distance + extentRadius >= far) continue;
     const eye = center.clone().addScaledVector(direction, distance);
-    if (occludingBody(eye, center, bodies, id, near * 2)) continue;
+    if (occludingBody(eye, center, bodies, id, cameraMargin)) continue;
     const quaternion = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(right, up, direction)).normalize();
     return { id, center, eye, quaternion, direction, distance, focusDistance: distance,
       principalPointPx, fovY, zoom: 1, near, far, tail, viewportWidth: w, viewportHeight: h,

@@ -48,8 +48,9 @@ export type WorldSample = {
 export type Settings = { zoom: number; exposure: number; focus: 'near' | 'auto' | 'far'; hypothesis: boolean; globalField: boolean; height: number; earthLesson?: EarthLessonSettings };
 export type LandingMeasurement = {
   site: string; latitude: number; longitude: number;
+  bodyId?: string; siteId?: string; method?: '역추진' | '대기 제동' | '접안';
   speed: number; elapsed: number; result: 'soft' | 'rough'; usedAuto: boolean; rescues: number;
-  gravity: number; dropTime: number; earthDiameter: number; earthElevation: number;
+  gravity: number; dropTime: number; earthDiameter?: number; earthElevation?: number;
 };
 export type Measurement = { title: string; kind: EvidenceKind; summary: string; unit: string; labels: readonly string[]; values: readonly (number | null)[]; range?: readonly [number, number]; sourceIds: readonly string[]; details: readonly {label: string; value: string}[]; scenario: string;
   series?: readonly { name: string; unit: string; values: readonly (number | null)[] }[];
@@ -80,6 +81,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   marsSurface?: SurfaceResult;
   solarTime?: import('./solarTimeEvidence').SolarTimeMeasurement;
   landing?: LandingMeasurement;
+  landingDescent?: { pressureBar:number; elapsed:number; site:string };
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;

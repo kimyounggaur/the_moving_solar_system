@@ -184,3 +184,8 @@
 @media (prefers-reduced-motion: reduce) {
   #landing button:active { transform: none; }
 }
+
+/* Lightweight educational representation when a dedicated 3D scene is unavailable. */
+#landing[data-flat="true"] { background: linear-gradient(to bottom, var(--ld-sky, #080d1b) 0%, var(--ld-sky, #080d1b) 54%, var(--ld-ground, #494953) 55%, var(--ld-ground, #494953) 100%); }
+#landing-chute, #landing-forward { position: absolute; right: 1rem; bottom: 7.5rem; z-index: 4; }
+#landing-forward { right: 9rem; }

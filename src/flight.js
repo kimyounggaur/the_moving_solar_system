@@ -350,7 +350,11 @@ export function createFlight({ reduceMotion = false } = {}) {
     for (const body of records.values()) {
       relative.subVectors(position, body.center);
       delta.subVectors(speed, body.speed).multiplyScalar(RESUME_STEPS * STEP);
-      if (!finite(relative) || !finite(delta) ||
+      // Components can be finite even when the contact discriminant would
+      // overflow. Treat such a sample as unsafe, not as a clear sweep.
+      const distanceSq = relative.lengthSq(), displacementSq = delta.lengthSq();
+      if (!finite(relative) || !finite(delta) || !Number.isFinite(distanceSq) ||
+          !Number.isFinite(displacementSq) || !Number.isFinite(distanceSq * displacementSq) ||
           firstContact(relative, delta, body, HULL + padding(body)) <= 1) return false;
     }
     for (let i = 0; i <= RESUME_STEPS; i++) {
@@ -360,8 +364,12 @@ export function createFlight({ reduceMotion = false } = {}) {
       if (!Number.isFinite(gap) || gap <= SKIN) return false;
       const brake = brakeAtCruise(cruiseAtGap(gap));
       for (const body of records.values()) {
-        if (approachExcess(body, false, brake, proposed, speed, ahead) > 0 ||
-            (body.ring && approachExcess(body, true, brake, proposed, speed, ahead) > 0)) return false;
+        const hullExcess = approachExcess(body, false, brake, proposed, speed, ahead);
+        if (!Number.isFinite(hullExcess) || hullExcess > 0) return false;
+        if (body.ring) {
+          const ringExcess = approachExcess(body, true, brake, proposed, speed, ahead);
+          if (!Number.isFinite(ringExcess) || ringExcess > 0) return false;
+        }
       }
     }
     return true;

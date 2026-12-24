@@ -1,10 +1,10 @@
 import regions from './regional.json' with { type: 'json' };
-import type {SurfaceBodyCard, SurfaceSite, VehicleKind} from './types';
-import {MARS_CARD} from './mars';
-import {MOON_CARD} from './moon';
-import {hashString} from '../core/random';
+import type {SurfaceBodyCard, SurfaceSite, VehicleKind} from './types.ts';
+import {MARS_CARD} from './mars/index.ts';
+import {MOON_CARD} from './moon/index.ts';
+import {hashString} from '../core/random.ts';
 export {MARS_CARD, MOON_CARD};
-export * from './types';
+export * from './types.ts';
 
 type Air = NonNullable<SurfaceBodyCard['atmosphere']>;
 function air(label:string, pressureBar:number, densityKgM3:number, grainTerminalMs:number, top:string, horizon:string, fogDensity:number):Air {
