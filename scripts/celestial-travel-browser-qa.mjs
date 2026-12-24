@@ -177,6 +177,23 @@ async function freeze(p) {
   const before = await get(p), after = await step(p,2);
   assert.equal(before.simOrbit,after.simOrbit,'test requires paused orbit');
 }
+async function advanceActiveComet(p,quiet) {
+  // Advance the actual astronomical model through the public time controls
+  // instead of selecting an internal target or injecting a model position.
+  await p.locator('#native-menu summary').click();
+  await p.locator('#flight-tools-toggle').click();
+  await p.locator('#spd').focus(); await p.keyboard.press('End');
+  assert.equal(await p.locator('#spd').inputValue(),'4');
+  await p.locator('#pp').click();
+  await p.locator('#native-time-close').click();
+  let moving=quiet;
+  for(let i=0;i<160;i++) {
+    moving=await step(p,10);
+    if(moving.comet.normal.activity>=.98) break;
+  }
+  assert.ok(moving.comet.normal.activity>=.98,'4× time controls never reached an active comet');
+  return moving;
+}
 async function finish(p,id,{ render = false }={}) {
   let state;
   for(let i=0;i<30;i++) {
@@ -227,8 +244,8 @@ async function repeatCycles(p) {
   const samples=[], fallbacks=[];
   let expectedCompletions=0, visibleSkips=0;
   const count=Math.max(1,Math.min(200,Number(process.env.QA_CYCLES || 50)));
-  const note = (cycle, s) => {
-    if (tr(s).fallbackReason) fallbacks.push({cycle,id:tr(s).pendingId ?? tr(s).committedId,reason:tr(s).fallbackReason});
+  const note = (cycle, s, explicitSkip = false) => {
+    if (tr(s).fallbackReason) fallbacks.push({cycle,id:tr(s).pendingId ?? tr(s).committedId,reason:tr(s).fallbackReason,explicitSkip});
   };
   for(let i=0;i<count;i++) {
     const firstId=i%2?'jupiter':'saturn';
@@ -246,16 +263,18 @@ async function repeatCycles(p) {
       const secondId=i%2?'io':'titan';
       await choose(p,secondId);
       const second=await step(p,1);
+      let explicitSkip=false;
       if (tr(second).phase==='moving') {
         assert.equal(tr(second).pendingId,secondId);
         await p.locator('#body-travel-skip').click();
         visibleSkips++;
+        explicitSkip=true;
       } else {
         assert.equal(tr(second).phase,'tracking');
         assert.equal(tr(second).committedId,secondId);
       }
       const settled=await finish(p,secondId);
-      note(i+1,settled);
+      note(i+1,settled,explicitSkip);
       expectedCompletions++;
     }
     await forceReturn(p);
@@ -281,6 +300,7 @@ async function repeatCycles(p) {
   const final=await get(p);
   assert.equal(tr(final).completionCount-tr(baselineState).completionCount,expectedCompletions);
   assert.ok(visibleSkips>0,'repeat QA must exercise the visible skip control');
+  if(!realtime) assert.ok(fallbacks.every(entry=>entry.explicitSkip),'unexpected automatic fallback in this fixed-time repetition');
   return { count,visibleSkips,expectedCompletions,fallbacks,samples };
 }
 const desktop={width:1280,height:800}, mobile={width:390,height:844};
@@ -293,6 +313,11 @@ try {
         await step(p,70,true); await capture(p,id+'-saturn');
         await choose(p,'titan'); await step(p,70,true); await capture(p,id+'-titan');
         const s=await get(p);
+        assert.equal(s.targetId,'titan');
+        assert.equal(s.viewMode,4);
+        for(const id of ['#body-choice-intent','#body-travel-bar','#body-travel-nucleus','#body-comet-nucleus-marker']) {
+          assert.ok(!await p.locator(id).isVisible(),'disabled feature exposed '+id);
+        }
         return { viewport, mode:s.viewMode, currentId:s.currentId, targetId:s.targetId };
       }));
     }
@@ -478,6 +503,341 @@ try {
       await p.locator('#flight-pad [data-steer=forward]').waitFor({state:'visible'});
       await capture(p,'mobile-return');
       return { saturn:tr(saturn), initialBox, horizontalBox };
+    }));
+    await run('keyboard-menu',()=>withPage(desktop,{},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      const baselineState=await get(p);
+      await p.locator('#navBodies').focus();
+      await p.keyboard.press('Enter');
+      await p.locator('#selector').waitFor({state:'visible'});
+      const search=p.locator('#body-search');
+      assert.ok(await search.evaluate(el=>document.activeElement===el),'keyboard menu opening must focus search');
+      const navigate=p.locator('#body-choice-intent [value="navigate"]');
+      const observe=p.locator('#body-choice-intent [value="observe"]');
+      await navigate.focus();
+      await p.keyboard.press('ArrowLeft');
+      assert.ok(await observe.isChecked());
+      await p.keyboard.press('ArrowRight');
+      assert.ok(await navigate.isChecked());
+      await p.keyboard.press('ArrowLeft');
+      assert.equal((await get(p)).input.yaw,baselineState.input.yaw);
+      assert.equal(nav(await get(p)),'mars');
+      await search.fill('타이탄');
+      // Simulate an IME-composition key event, because headless Chromium
+      // has no Korean OS keyboard installed. The final Enter remains real.
+      await search.evaluate(el=>{
+        for(const key of ['Enter','Escape']) el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,isComposing:true}));
+      });
+      assert.equal(tr(await get(p)).requestId,tr(baselineState).requestId);
+      assert.ok(await p.locator('#selector').isVisible());
+      await p.keyboard.press('Escape');
+      assert.ok(!await p.locator('#selector').isVisible());
+      assert.ok(await p.locator('#navBodies').evaluate(el=>document.activeElement===el),'menu closure must restore trigger focus');
+      await p.keyboard.press('Enter');
+      await search.fill('titan');
+      await p.keyboard.press('Enter');
+      const titan=await finish(p,'titan');
+      assert.equal(nav(titan),'mars');
+      assert.equal(tr(titan).completionCount,tr(baselineState).completionCount+1);
+      await p.locator('#navBodies').focus();
+      await p.keyboard.press('Enter');
+      await p.locator('#next').focus();
+      await p.keyboard.press('Enter');
+      const next=await step(p,1);
+      const nextId=tr(next).pendingId ?? tr(next).committedId;
+      assert.notEqual(nextId,'titan');
+      await p.locator('#navBodies').focus();
+      await p.keyboard.press('Enter');
+      await p.locator('#previous').focus();
+      await p.keyboard.press('Enter');
+      const returned=await finish(p,'titan');
+      assert.equal(nav(returned),'mars');
+      await forceReturn(p);
+      return {keyboardFocus:true,imeFaultInjection:true,nextId,completionCount:tr(returned).completionCount};
+    }));
+    await run('pause-overlay',()=>withPage(desktop,{},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      await choose(p,'saturn','observe');
+      const before=await step(p,10);
+      await p.keyboard.press('h');
+      await p.locator('#kbd-help').waitFor({state:'visible'});
+      const paused=await step(p,1);
+      assert.equal(tr(paused).phase,'paused');
+      assert.ok(tr(paused).pauseReasons.includes('dialog'));
+      const elapsed=tr(paused).elapsedMs;
+      const waiting=await step(p,120);
+      assert.equal(tr(waiting).elapsedMs,elapsed,'help must pause presentation time');
+      assert.equal(tr(waiting).requestId,tr(before).requestId);
+      // Inject the same visibility event a background tab emits. Headless
+      // Chromium does not reliably mark tabs hidden, so this is a lifecycle
+      // fault-injection check, not proof of a physical-device tab switch.
+      await p.evaluate(()=>{
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      assert.deepEqual([...tr(await get(p)).pauseReasons].sort(),['dialog','hidden']);
+      await p.evaluate(()=>{
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      const stillPaused=await step(p,60);
+      assert.equal(tr(stillPaused).elapsedMs,elapsed);
+      assert.deepEqual(tr(stillPaused).pauseReasons,['dialog']);
+      await p.getByRole('button',{name:'조작법 닫기',exact:true}).click();
+      await step(p,1);
+      const resumed=await finish(p,'saturn');
+      assert.equal(tr(resumed).requestId,tr(before).requestId);
+      assert.equal(tr(resumed).completionCount,tr(before).completionCount+1);
+      assert.equal(nav(resumed),'mars');
+      return { pausedElapsedMs:elapsed,pausedMs:tr(resumed).pausedMs,completionCount:tr(resumed).completionCount,lifecycleFaultInjection:true };
+    }));
+    await run('surface-list-handoff',()=>withPage(desktop,{},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      await choose(p,'saturn','observe');
+      const before=await step(p,10);
+      await p.locator('#native-menu summary').click();
+      await p.locator('#native-surface-list').click();
+      const list=p.getByTestId('surface-list');
+      await list.waitFor({state:'visible',timeout:45000});
+      assert.equal(await list.locator('[data-testid^="surface-place-"]').count(),20);
+      assert.ok(await p.locator('#ui').evaluate(el=>el.inert));
+      const paused=await get(p);
+      assert.equal(tr(paused).phase,'paused');
+      assert.ok(tr(paused).pauseReasons.includes('lesson'));
+      const waiting=await step(p,90);
+      assert.equal(tr(waiting).elapsedMs,tr(paused).elapsedMs);
+      assert.equal(tr(waiting).completionCount,tr(before).completionCount);
+      assert.equal(nav(waiting),'mars');
+      await list.getByTestId('surface-return').click();
+      await list.waitFor({state:'detached',timeout:40000});
+      const settled=await finish(p,'saturn');
+      assert.equal(tr(settled).requestId,tr(before).requestId);
+      assert.equal(tr(settled).completionCount,tr(before).completionCount+1);
+      assert.equal(nav(settled),'mars');
+      assert.ok(!await p.locator('#ui').evaluate(el=>el.inert));
+      await forceReturn(p);
+      assert.equal(nav(await get(p)),'mars');
+      return { places:20, pausedElapsedMs:tr(paused).elapsedMs,completionCount:tr(settled).completionCount };
+    }));
+    await run('anchored-landing-handoff',()=>withPage(desktop,{reduced:true},async p=>{
+      await freeze(p);
+      assert.equal(nav(await get(p)),'moon');
+      assert.ok(!await p.locator('#flight-land').isVisible());
+      await p.locator('#viewport').focus();
+      await p.keyboard.down('ArrowUp');
+      try {
+        for(let i=0;i<80;i++) {
+          const sample=await step(p,2);
+          if(sample.clearance<=.023) break;
+        }
+      } finally { await p.keyboard.up('ArrowUp'); }
+      await step(p,60);
+      await p.locator('#flight-observe').click();
+      const anchored=await step(p,5);
+      assert.equal(anchored.anchorId,'moon');
+      await p.locator('#flight-land').waitFor({state:'visible'});
+      await choose(p,'saturn','observe');
+      const remote=await finish(p,'saturn');
+      assert.equal(remote.anchorId,'moon');
+      assert.equal(nav(remote),'moon');
+      assert.ok(!await p.locator('#flight-land').isVisible());
+      await forceReturn(p);
+      const returned=await get(p);
+      assert.equal(returned.anchorId,'moon');
+      assert.equal(nav(returned),'moon');
+      assert.equal(tr(returned).phase,'idle');
+      await p.locator('#flight-land').waitFor({state:'visible'});
+      await p.locator('#flight-land').click();
+      await p.locator('#landing-exit').waitFor({state:'visible',timeout:45000});
+      await p.locator('#landing-exit').click();
+      await p.locator('#landing').waitFor({state:'detached',timeout:45000});
+      const back=await step(p,4);
+      assert.equal(back.anchorId,'moon');
+      assert.equal(nav(back),'moon');
+      assert.equal(tr(back).phase,'idle');
+      return {anchorBefore:anchored.anchorId,anchorDuring:remote.anchorId,anchorAfter:back.anchorId,landingEntry:true,landingExit:true};
+    }));
+    await run('comet-activity',()=>withPage(desktop,{reduced:true},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      await choose(p,'comet','observe');
+      const quiet=await finish(p,'comet');
+      assert.ok(quiet.comet.normal.activity <= .05);
+      assert.match(await p.locator('#body-travel-note').innerText(),/꼬리가 희미/);
+      assert.ok(!await p.locator('#body-travel-nucleus').isVisible());
+      assert.ok(!await p.locator('#body-comet-nucleus-marker').isVisible());
+      await capture(p,'comet-quiet');
+      await advanceActiveComet(p,quiet);
+      await freeze(p);
+      const active=await step(p,12);
+      assert.equal(nav(active),'mars');
+      assert.equal(tr(active).phase,'tracking');
+      assert.equal(tr(active).requestId,tr(quiet).requestId);
+      assert.equal(tr(active).completionCount,tr(quiet).completionCount);
+      const nucleus=p.locator('#body-travel-nucleus');
+      await nucleus.waitFor({state:'visible'});
+      assert.ok(!await p.locator('#body-travel-note').isVisible());
+      const marker=p.locator('#body-comet-nucleus-marker');
+      await marker.waitFor({state:'visible'});
+      const markerPosition=await marker.evaluate(el=>[parseFloat(el.style.left),parseFloat(el.style.top)]);
+      const r=tr(active).safeRect;
+      assert.ok(markerPosition[0]>=r.left && markerPosition[0]<=r.right && markerPosition[1]>=r.top && markerPosition[1]<=r.bottom,'nucleus marker outside visible safe area');
+      await capture(p,'comet-active');
+      await nucleus.click();
+      const close=await step(p,60);
+      assert.equal(nav(close),'mars');
+      assert.equal(close.viewMode,4);
+      assert.equal(close.currentId,'comet');
+      assert.ok(!await marker.isVisible());
+      assert.ok(!await nucleus.isVisible());
+      assert.equal(tr(close).completionCount,tr(quiet).completionCount);
+      assert.ok(euclid(close.viewPosition,close.comet.normal.center) < euclid(active.viewPosition,active.comet.normal.center),'nucleus action did not zoom toward the comet');
+      await capture(p,'comet-nucleus');
+      await forceReturn(p);
+      assert.equal(nav(await get(p)),'mars');
+      return {quietActivity:quiet.comet.normal.activity,activeActivity:active.comet.normal.activity,modelTime:active.simOrbit,markerPosition,nucleusAction:true};
+    }));
+    await run('comet-activity-mobile',()=>withPage(mobile,{mobile:true,reduced:true},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      await choose(p,'comet','observe');
+      const quiet=await finish(p,'comet');
+      await advanceActiveComet(p,quiet); await freeze(p);
+      const frames=[];
+      const nucleus=p.locator('#body-travel-nucleus');
+      const marker=p.locator('#body-comet-nucleus-marker');
+      for(const viewport of [mobile,{width:844,height:390},{width:320,height:568}]) {
+        await p.setViewportSize(viewport); const active=await step(p,20);
+        assert.equal(tr(active).phase,'tracking');
+        assert.equal(nav(active),'mars');
+        assert.equal(tr(active).completionCount,tr(quiet).completionCount);
+        await nucleus.waitFor({state:'visible'});
+        const button=await nucleus.boundingBox();
+        assert.ok(button.width>=44 && button.height>=44,'nucleus action touch target too small');
+        assert.ok(button.x>=0 && button.y>=0 && button.x+button.width<=viewport.width+1 && button.y+button.height<=viewport.height+1,'nucleus button clipped');
+        await marker.waitFor({state:'visible'});
+        const position=await marker.evaluate(el=>[parseFloat(el.style.left),parseFloat(el.style.top)]);
+        const r=tr(active).safeRect;
+        assert.ok(position[0]>=r.left && position[0]<=r.right && position[1]>=r.top && position[1]<=r.bottom,'mobile marker outside safe area');
+        frames.push({viewport,button,marker:position,safeRect:r});
+        await capture(p,'comet-mobile-'+viewport.width);
+      }
+      const before=await get(p);
+      await nucleus.tap(); const close=await step(p,60);
+      assert.equal(nav(close),'mars');
+      assert.equal(close.currentId,'comet');
+      assert.ok(!await marker.isVisible());
+      assert.ok(euclid(close.viewPosition,close.comet.normal.center)<euclid(before.viewPosition,before.comet.normal.center));
+      await forceReturn(p);
+      assert.equal(nav(await get(p)),'mars');
+      return {viewports:frames,nucleusTap:true};
+    }));
+    await run('comet-manual-tracking',()=>withPage(desktop,{reduced:true},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      await choose(p,'comet','observe');
+      const quiet=await finish(p,'comet');
+      const active=await advanceActiveComet(p,quiet);
+      const relative=s=>s.viewPosition.map((v,i)=>v-s.comet.normal.center[i]);
+      const distance=s=>Math.hypot(...relative(s));
+      const direction=s=>relative(s).map(v=>v/distance(s));
+      const c=await p.locator('#viewport').boundingBox();
+      const x=c.x+c.width*.60, y=c.y+c.height*.43;
+      await p.mouse.move(x,y); await p.mouse.wheel(0,-160);
+      const zoomed=await step(p,30);
+      assert.ok(distance(zoomed)<distance(active)*.99,'manual wheel zoom did not move in');
+      await p.mouse.move(x,y); await p.mouse.down();
+      await p.mouse.move(x+55,y+22,{steps:3}); await p.mouse.up();
+      const moved=await step(p,40);
+      assert.ok(euclid(direction(zoomed),direction(moved))>.01,'manual drag did not change relative camera direction');
+      const later=await step(p,30);
+      assert.ok(later.simOrbit>moved.simOrbit);
+      assert.ok(euclid(direction(moved),direction(later))<.02,'autoframing overwrote the manual direction');
+      assert.ok(Math.abs(distance(moved)-distance(later))/distance(moved)<.025,'autoframing overwrote manual zoom');
+      assert.equal(tr(later).requestId,tr(active).requestId);
+      assert.equal(tr(later).completionCount,tr(active).completionCount);
+      assert.equal(nav(later),'mars');
+      return {activeTime:active.simOrbit, laterTime:later.simOrbit,wheelScale:distance(zoomed)/distance(active),
+        relativeDirectionDrift:euclid(direction(moved),direction(later)),relativeZoomDrift:Math.abs(distance(moved)-distance(later))/distance(moved)};
+    }));
+    await run('comet-exhibit-return',()=>withPage(desktop,{reduced:true},async p=>{
+      await freeze(p);
+      await choose(p,'mars','navigate');
+      await choose(p,'comet','observe');
+      const quiet=await finish(p,'comet');
+      await advanceActiveComet(p,quiet); await freeze(p);
+      const active=await step(p,5);
+      await p.locator('#native-activities').click();
+      await p.locator('#panel.open').waitFor({state:'visible'});
+      await p.locator('[data-hl="comet-tails"]').click();
+      await p.locator('#comet-observation').waitFor({state:'visible'});
+      const exhibit=await step(p,3);
+      assert.ok(exhibit.comet.observation.active);
+      assert.equal(nav(exhibit),'mars');
+      assert.ok(!await p.locator('#body-travel-bar').isVisible());
+      await p.locator('[data-comet-preset="far"]').click();
+      const far=await step(p,3);
+      await p.locator('[data-comet-preset="perihelion"]').click();
+      const near=await step(p,3);
+      assert.notEqual(far.comet.observation.localOrbitTime,near.comet.observation.localOrbitTime);
+      assert.equal(near.simOrbit,active.simOrbit,'two-tail lesson changed the main astronomical clock');
+      await p.locator('#comet-exit').click();
+      await p.locator('#comet-observation').waitFor({state:'hidden'});
+      if(await p.locator('#panel.open').isVisible()) await p.locator('#close-panel').click();
+      const returned=await step(p,14);
+      assert.equal(returned.currentId,'comet');
+      assert.equal(returned.viewMode,4);
+      assert.equal(nav(returned),'mars');
+      assert.equal(tr(returned).requestId,tr(active).requestId);
+      assert.equal(tr(returned).completionCount,tr(active).completionCount);
+      assert.ok(tr(returned).safeRect,'exhibit discarded the ordinary tracking plan');
+      await p.locator('#body-travel-nucleus').waitFor({state:'visible'});
+      // The ordinary framing must keep responding to the model after return.
+      await p.locator('#native-menu summary').click();
+      await p.locator('#flight-tools-toggle').click();
+      await p.locator('#pp').click();
+      await p.locator('#native-time-close').click();
+      let leaving=returned;
+      for(let i=0;i<120;i++) { leaving=await step(p,10); if(leaving.comet.normal.activity<=.05) break; }
+      assert.ok(leaving.comet.normal.activity<=.05);
+      await freeze(p); const weak=await step(p,10);
+      assert.match(await p.locator('#body-travel-note').innerText(),/꼬리가 희미/);
+      assert.ok(!await p.locator('#body-travel-nucleus').isVisible());
+      assert.equal(tr(weak).requestId,tr(active).requestId);
+      assert.equal(nav(weak),'mars');
+      await forceReturn(p);
+      return {localLessonTimes:[far.comet.observation.localOrbitTime,near.comet.observation.localOrbitTime], mainTime:active.simOrbit,
+        returnedActivity:returned.comet.normal.activity, weakActivity:weak.comet.normal.activity, finalTime:weak.simOrbit};
+    }));
+    await run('nasa-modal-handoff',()=>withPage(desktop,{},async p=>{
+      await freeze(p);
+      await choose(p,'earth','navigate');
+      await choose(p,'saturn','observe');
+      const before=await step(p,10);
+      const records=await p.evaluate(()=>localStorage.getItem('movingSolarSystem.nasaObservation.v1'));
+      await p.locator('#native-menu summary').click();
+      await p.locator('#remaster-open').click();
+      const dialog=p.locator('.remaster-dialog[open]');
+      await dialog.waitFor({state:'visible',timeout:45000});
+      const paused=await step(p,1);
+      assert.equal(tr(paused).phase,'paused');
+      assert.ok(tr(paused).pauseReasons.includes('lesson'));
+      const waiting=await step(p,120);
+      assert.equal(tr(waiting).elapsedMs,tr(paused).elapsedMs);
+      assert.equal(nav(waiting),'earth');
+      await dialog.locator('[data-close]').click();
+      await dialog.waitFor({state:'detached'});
+      assert.ok(await p.locator('#remaster-open').evaluate(el=>document.activeElement===el),'NASA return focus not restored');
+      if(await p.locator('#native-menu').getAttribute('open')!==null) await p.locator('#native-menu summary').click();
+      const settled=await finish(p,'saturn');
+      assert.equal(tr(settled).requestId,tr(before).requestId);
+      assert.equal(tr(settled).completionCount,tr(before).completionCount+1);
+      assert.equal(nav(settled),'earth');
+      assert.equal(await p.evaluate(()=>localStorage.getItem('movingSolarSystem.nasaObservation.v1')),records,'observation-only transition created NASA records');
+      return { pausedElapsedMs:tr(paused).elapsedMs,completionCount:tr(settled).completionCount,recordPreserved:true };
     }));
     if (selectedCases.has('jovian-retry')) await run('jovian-retry',()=>withPage(desktop,{},async p=>{
       await freeze(p);

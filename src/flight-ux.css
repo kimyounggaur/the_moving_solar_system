@@ -92,6 +92,22 @@
 }
 #body-travel-bar button:hover {background:#29333b}
 #body-travel-bar #body-travel-skip {background:var(--native-text); color:var(--native-panel); font-weight:700}
+/* The comet's nucleus can be much smaller than its visible tails. Mark its
+   position without intercepting pointer input or drawing over the nucleus. */
+#ui #body-comet-nucleus-marker:not([hidden]) {
+  position:fixed; z-index:6; transform:translate(-50%,-50%); width:18px; height:18px;
+  border-radius:50%; border:1px dashed var(--ux-info,#5bc4e8); color:var(--native-text);
+  box-shadow:0 0 0 1px #050505; pointer-events:none;
+  font:600 13px/1.1 var(--body-cn);
+}
+#body-comet-nucleus-marker span {
+  position:absolute; left:calc(100% + 4px); top:50%; transform:translateY(-50%);
+  white-space:nowrap; padding:3px 5px; border-radius:4px; background:var(--native-panel);
+}
+#body-comet-nucleus-marker[data-side="left"] span {left:auto; right:calc(100% + 4px)}
+#ui:has(#body-travel-bar[hidden],#body-travel-bar:not([data-phase="tracking"])) #body-comet-nucleus-marker,
+#ui:has(#selector:not(.hidden),#kbd-help.show,#native-menu[open],#panel.open,#ship-view-toggle[aria-expanded="true"]) #body-comet-nucleus-marker,
+body.flight-tools-open #ui #body-comet-nucleus-marker {visibility:hidden}
 #ui:has(#body-travel-bar:not([hidden]):is([data-phase="travel"],[data-phase="free"])) .caption,
 #ui:has(#selector:not(.hidden),#kbd-help.show,#native-menu[open]) #body-travel-bar,
 body.flight-tools-open #ui #body-travel-bar {visibility:hidden}

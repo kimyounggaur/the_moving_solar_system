@@ -3,7 +3,7 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 import { occludingBody } from './celestial-framing.js';
 
-const EPS = 1e-8, UP = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), BACK = new Vector3(0, 0, 1);
+const FORECAST_COLLISION_COST = 100, EPS = 1e-8, UP = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), BACK = new Vector3(0, 0, 1);
 const finite = v => !!v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
 const clamp01 = x => MathUtils.clamp(x, 0, 1);
 const smooth = u => u * u * u * (10 + u * (6 * u - 15));
@@ -35,8 +35,11 @@ export function travelDuration({ from, framing, bodies, sourceId, reduceMotion, 
 }
 
 // Distance of the furthest near-plane corner including off-center projection.
-export function cameraMargin(pose, width = pose.viewportWidth, height = pose.viewportHeight) {
+export function cameraMargin(pose, width = pose?.viewportWidth, height = pose?.viewportHeight) {
+  if (!pose || ![width, height, pose.near, pose.fovY, pose.zoom].every(x => Number.isFinite(x) && x > 0) ||
+      pose.fovY >= 180) return Infinity;
   const [x, y] = pose.principalPointPx ?? [width / 2, height / 2];
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return Infinity;
   const k = 2 * tangent(pose) / height;
   return pose.near * Math.max(2, Math.hypot(1, k * Math.max(x, width - x), k * Math.max(y, height - y)));
 }
@@ -152,7 +155,108 @@ function clearCurve(points, bodies, margin, framing) {
   return obscured ? 1 : 2;
 }
 
-function chooseCurve(from, framing, bodies, source, short, margin, escape = false) {
+
+// A short look-ahead ranks already collision-free candidates; it never moves
+// the live scene and never overrides the actual swept segment check. Circular
+// motion is estimated from the shared center/velocity snapshot. Unmodelled
+// sources (e.g. the comet) keep a short linear prediction.
+function prepareVisibilityForecast(bodies, duration) {
+  const validVelocity = body => body.velocity == null || (body.velocity.isVector3 && finite(body.velocity) &&
+    Number.isFinite(body.velocity.lengthSq()));
+  if (!bodies.every(validVelocity) || !bodies.some(b => b.velocity?.lengthSq() > EPS * EPS)) return null;
+  const members = new Map(bodies.map(body => [body.id, body]));
+  if (members.size !== bodies.length) return null;
+  const predictors = new Map(), visiting = new Set();
+  function predictor(body) {
+    if (predictors.has(body.id)) return predictors.get(body.id);
+    if (visiting.has(body.id) || visiting.size >= 64) return null;
+    visiting.add(body.id);
+    const velocity = body.velocity ?? new Vector3();
+    const parent = members.get(body.cfg?.of ?? (body.id === 'sun' ? null : 'sun'));
+    let predict;
+    if (parent === body) return null;
+    if (parent && body.id !== 'comet' && body.id !== 'pluto') {
+      const radial = body.center.clone().sub(parent.center);
+      const relativeVelocity = velocity.clone().sub(parent.velocity ?? new Vector3());
+      const axis = new Vector3().crossVectors(radial, relativeVelocity);
+      const radiusSq = radial.lengthSq();
+      const omega = radiusSq > EPS * EPS ? axis.length() / radiusSq : 0;
+      const parentPosition = predictor(parent);
+      if (!parentPosition) return null;
+      if (omega > EPS && Number.isFinite(omega) && Math.abs(radial.dot(relativeVelocity)) <= .25 * radial.length() * relativeVelocity.length()) {
+        axis.normalize();
+        predict = (seconds, cache) => radial.clone().applyAxisAngle(axis, omega * seconds).add(parentPosition(seconds, cache));
+      } else predict = (seconds, cache) => radial.clone().addScaledVector(relativeVelocity, seconds).add(parentPosition(seconds, cache));
+    } else predict = seconds => body.center.clone().addScaledVector(velocity, seconds);
+    visiting.delete(body.id);
+    const cached = (seconds, cache) => {
+      if (!cache.has(body.id)) cache.set(body.id, predict(seconds, cache));
+      return cache.get(body.id);
+    };
+    predictors.set(body.id, cached);
+    return cached;
+  }
+  if (!bodies.every(predictor)) return null;
+  // 24 samples bound forecast cost. They include 10 samples from the last
+  // 38%; the actual collision checks remain continuous per rendered frame.
+  const frames = [];
+  for (let i = 0; i <= 24; i++) {
+    const elapsed = duration * i/24, cache = new Map();
+    const world = bodies.map(body => ({
+      id:body.id, radius:body.radius, center:predictors.get(body.id)(elapsed/1000, cache)
+    }));
+    if (!world.every(body => finite(body.center))) return null;
+    frames.push({ elapsed, bodies:world });
+  }
+  return frames;
+}
+
+function forecastPose(points, from, framing, source, host, duration, frames) {
+  const plan = {
+    from, framing, points, durationMs:duration, startMs:0,
+    table:arcTable(points, framing.center, framing.distance),
+    hostCenter:host?.center,
+    initialRadial:host && framing.center.clone().sub(host.center).normalize(),
+    sourceCenter:source?.center
+  };
+  return frames.map(frame => {
+    const current = byId(frame.bodies, framing.id);
+    const currentHost = host && byId(frame.bodies, host.id);
+    const currentSource = source && byId(frame.bodies, source.id);
+    let goal = framing;
+    if (currentHost && plan.initialRadial) {
+      const radial = current.center.clone().sub(currentHost.center);
+      const orbitRadius = Math.max(EPS, radial.length());
+      const turn = new Quaternion().setFromUnitVectors(plan.initialRadial, radial.normalize());
+      goal = { ...framing, direction:framing.direction.clone().applyQuaternion(turn),
+        orbitalTurn:turn, hostCenter:currentHost.center, orbitRadius };
+    }
+    const {eye} = sampleTravelEye(plan, frame.elapsed, current.center, currentSource?.center, goal);
+    return { ...frame, current, eye };
+  });
+}
+
+function forecastScore(frames, targetId, margin, duration) {
+  if (!frames.every(frame => finite(frame.eye))) return Infinity;
+  let score = 0;
+  for (let i=1;i<frames.length;i++) {
+    const frame=frames[i], previous=frames[i-1];
+    const sweep = checkTravelSegment(previous.eye, frame.eye, previous.bodies, frame.bodies, margin);
+    if (!sweep.safe) score += FORECAST_COLLISION_COST;
+    if (frame.elapsed < duration*.62) continue;
+    const blockerId = occludingBody(frame.eye, frame.current.center, frame.bodies, targetId);
+    if (!blockerId) continue;
+    const blocker = byId(frame.bodies, blockerId);
+    const targetDirection = frame.current.center.clone().sub(frame.eye);
+    const blockerDirection = blocker.center.clone().sub(frame.eye);
+    const targetRadius = Math.asin(Math.min(1,frame.current.radius / Math.max(EPS,targetDirection.length())));
+    const blockerRadius = Math.asin(Math.min(1,blocker.radius / Math.max(EPS,blockerDirection.length())));
+    if (blockerRadius >= targetRadius + targetDirection.angleTo(blockerDirection)) score++;
+  }
+  return score;
+}
+
+function chooseCurve(from, framing, bodies, source, short, margin, duration, escape = false) {
   const p0 = from.eye.clone(), p3 = framing.eye.clone();
   const length = p3.distanceTo(p0);
   if (length < EPS) return [p0, p0, p3, p3];
@@ -180,7 +284,10 @@ function chooseCurve(from, framing, bodies, source, short, margin, escape = fals
     return Math.min(p0.distanceTo(body.center), p3.distanceTo(body.center)) > radius * 1.03
       ? { ...body, radius, ring: null } : body;
   });
-  let obscured = null;
+  let obscured = null, obscuredScore = Infinity, preferred = null, preferredScore = Infinity;
+  let originalObscured = null, originalPreferred = null;
+  let forecast;
+  const host = byId(bodies, target.cfg?.of);
   // The primary 7/10 candidates cannot bridge opposite satellites when the
   // parent fills most of the chord. Permit a bounded, high-clearance replan.
   const heights = escape ? [.5, .9, 1.5] : short ? [0, .04, .10] : [0, .10, .22, .36];
@@ -189,32 +296,63 @@ function chooseCurve(from, framing, bodies, source, short, margin, escape = fals
     for (const w of directions) {
       const points = [p0, p1.clone().addScaledVector(w, ratio * length), p2.clone().addScaledVector(w, ratio * length), p3];
       const grade = clearCurve(points, obstacles, margin, framing);
-      if (grade === 2) return points;
-      if (grade === 1) obscured ??= points;
+      if (grade) {
+        if (grade === 2) originalPreferred ??= points;
+        else originalObscured ??= points;
+        forecast ??= prepareVisibilityForecast(bodies, duration) || false;
+        if (!forecast) {
+          if (grade === 2) return originalPreferred;
+          obscured ??= points;
+        } else {
+          const score = forecastScore(forecastPose(points, from, framing, source, host, duration, forecast), framing.id, margin, duration);
+          if (!Number.isFinite(score)) {
+            // Malformed forecasts are advisory only. Fall back to the
+            // original static-safe ordering instead of rejecting a route.
+            forecast = false;
+            if (originalPreferred) return originalPreferred;
+            obscured = originalObscured;
+          } else if (grade === 2 && score < preferredScore) {
+            preferred = points; preferredScore = score;
+            if (!score) return points;
+          } else if (grade === 1 && score < obscuredScore) {
+            obscured = points; obscuredScore = score;
+          }
+        }
+      }
       if (!ratio) break;
     }
   }
-  return obscured;
+  if (!forecast) return originalPreferred ?? originalObscured;
+  if (preferred && preferredScore < FORECAST_COLLISION_COST) return preferred;
+  return obscured && obscuredScore < preferredScore ? obscured : preferred ?? obscured;
 }
 
 function validPose(p) {
-  return finite(p?.eye) && finite(p.quaternion) && Number.isFinite(p.quaternion.w) &&
+  return p?.eye?.isVector3 === true && finite(p.eye) && p.quaternion?.isQuaternion === true &&
+    finite(p.quaternion) && Number.isFinite(p.quaternion.w) &&
     Math.abs(p.quaternion.lengthSq() - 1) < 1e-4 && p.fovY > 0 && p.fovY < 180 && p.zoom > 0 &&
     p.near > 0 && p.far > p.near && p.principalPointPx?.length === 2 &&
-    [...p.principalPointPx, p.fovY, p.zoom, p.near, p.far].every(Number.isFinite);
+    [...p.principalPointPx, p.fovY, p.zoom, p.near, p.far].every(Number.isFinite) &&
+    Number.isFinite(p.focusDistance) && p.focusDistance > 0;
 }
 
 export function planTravel({ from, framing, bodies, sourceId = null, reduceMotion = false, captureMode = false,
   velocity = null, durationMs, replans = 0 }) {
-  if (!validPose(from) || !validPose(framing) || !finite(framing.center) || !finite(framing.direction) ||
+  if (!validPose(from) || !validPose(framing) || framing.center?.isVector3 !== true || !finite(framing.center) ||
+      framing.direction?.isVector3 !== true || !finite(framing.direction) ||
+      !(framing.distance > 0 && Number.isFinite(framing.distance)) ||
+      !(Math.abs(framing.direction.lengthSq() - 1) < 1e-4) ||
+      !Array.isArray(bodies) || bodies.some(body => !body?.id || body.center?.isVector3 !== true ||
+        !finite(body.center) || !(body.radius > 0 && Number.isFinite(body.radius))) ||
       !byId(bodies, framing.id)) return null;
   const duration = reduceMotion || captureMode ? 0 : durationMs ?? travelDuration({ from, framing, bodies, sourceId });
   if (!(duration >= 0 && Number.isFinite(duration))) return null;
   const margin = Math.max(cameraMargin(from, framing.viewportWidth, framing.viewportHeight), cameraMargin(framing));
+  if (!Number.isFinite(margin)) return null;
   const source = byId(bodies, sourceId);
-  let points = duration ? chooseCurve(from, framing, bodies, source, duration <= 1300, margin) : null;
+  let points = duration ? chooseCurve(from, framing, bodies, source, duration <= 1300, margin, duration) : null;
   if (duration && !points && replans < 2) {
-    points = chooseCurve(from, framing, bodies, source, false, margin, true);
+    points = chooseCurve(from, framing, bodies, source, false, margin, duration, true);
     replans++;
   }
   const host = byId(bodies, byId(bodies, framing.id).cfg?.of);
@@ -237,13 +375,13 @@ function aligned(q, reference) {
 
 // Start from the last rendered pose. Account for both moving endpoints so a
 // rapidly orbiting departure moon cannot sweep through the camera on takeoff.
-export function sampleTravel(plan, elapsedMs, center, previousPose = null, sourceCenter = null, liveFraming = null) {
+function sampleTravelEye(plan, elapsedMs, center, sourceCenter, goal) {
   const { from, framing, startMs, durationMs, points } = plan;
-  const goal = liveFraming ?? framing;
   const u = durationMs <= startMs ? 1 : clamp01((elapsedMs - startMs) / (durationMs - startMs));
   const k = clamp01(smooth(u)), s = parameterAt(plan.table, k);
   const eye = goal.direction.clone().multiplyScalar(goal.distance).add(center);
-  if (u !== 1) {
+  if (u === 0) eye.copy(from.eye);
+  else if (u !== 1) {
     const shift = eye.clone().sub(framing.eye);
     const follow = smooth(s);
     bezier(points, s, eye);
@@ -264,6 +402,13 @@ export function sampleTravel(plan, elapsedMs, center, previousPose = null, sourc
       eye.add(plan.velocity.clone().multiplyScalar(dt * (1 - smooth(dt * 10))).clampLength(0, .03 * points[0].distanceTo(points[3])));
     }
   }
+  return {eye, u, k};
+}
+
+export function sampleTravel(plan, elapsedMs, center, previousPose = null, sourceCenter = null, liveFraming = null) {
+  const { from, framing, durationMs } = plan;
+  const goal = liveFraming ?? framing;
+  const {eye,u,k} = sampleTravelEye(plan, elapsedMs, center, sourceCenter, goal);
   const direction = eye.clone().sub(center);
   const length = Math.max(EPS, direction.length());
   const prev = previousPose?.quaternion ?? from.quaternion;
@@ -281,7 +426,7 @@ export function sampleTravel(plan, elapsedMs, center, previousPose = null, sourc
   }
   const quaternion = aligned(from.quaternion.clone().slerp(look, smooth(clamp01(u / .62))), prev);
   const fovY = u === 0 ? from.fovY : u === 1 ? goal.fovY :
-    MathUtils.radToDeg(2 * Math.atan(Math.exp(mix(Math.log(tangent(from)), Math.log(tangent(goal)), k))));
+    MathUtils.radToDeg(2 * Math.atan(goal.zoom * Math.exp(mix(Math.log(tangent(from)), Math.log(tangent(goal)), k))));
   const focusDistance = mix(from.focusDistance || length, length, k);
   const target = u >= .62 ? center.clone() : new Vector3(0, 0, -focusDistance).applyQuaternion(quaternion).add(eye);
   return { eye, quaternion, fovY, zoom: u === 0 ? from.zoom : goal.zoom, focusDistance, target,

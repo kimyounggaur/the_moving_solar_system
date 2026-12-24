@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { choiceHelp, travelText } from '../src/celestial-travel-ui.js';
+import { choiceHelp, travelText, travelActions } from '../src/celestial-travel-ui.js';
 import { isManualDirectionKey } from '../src/ui-extras.js';
 
 test('the choice explanation follows intent and the ship’s actual anchor', () => {
@@ -23,4 +23,14 @@ test('the camera status distinguishes the pilot target, pending focus and free c
 
 test('IME compatibility key events never initiate direction takeover', () => {
   assert.equal(isManualDirectionKey({ code: 'ArrowDown', keyCode: 229 }), false);
+});
+
+test('the comet nucleus action is available only for an applicable settled body view', () => {
+  const request = { phase: 'travel', previous: true, nucleusAction: true };
+  const settled = { ...request, phase: 'tracking' };
+  assert.deepEqual(travelActions(request, true), { skip: true, previous: false, nucleus: false });
+  assert.deepEqual(travelActions(settled, true), { skip: false, previous: true, nucleus: true });
+  assert.equal(travelActions(settled).nucleus, false, 'feature callback unavailable');
+  assert.equal(travelActions({ ...settled, nucleusAction: false }, true).nucleus, false, 'faint / unavailable tail');
+  assert.deepEqual(travelActions({ ...settled, free: true }, true), { skip: false, previous: true, nucleus: false });
 });
