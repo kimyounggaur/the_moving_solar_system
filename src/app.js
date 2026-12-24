@@ -40,7 +40,7 @@ import { createDeimosModel } from './deimos-model.js';
 import { applyMinorMoonMotion } from './minor-moon-motion.js';
 import { createEuropaSurface } from './europa-surface.js';
 import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js';
-import { createFlightHUD } from './flight-hud.js';
+import { createFlightHUD, PROBE_LABELS } from './flight-hud.js';
 import { snapshot, dissolve } from './landing/landing-transition.js';
 import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
@@ -2656,6 +2656,17 @@ function pauseKuiper(reason, paused) {
   resetFrameClock();
 }
 
+async function sendProbe() {
+  const id = flight?.targetId;
+  if (!explorationEnabled || !id || !Object.hasOwn(PROBE_LABELS, id) || !isFlightView() ||
+      captureMode || contextLost || document.hidden || kuiperPauses.size ||
+      explorationActive || explorationLoading || nativeRulebookActive || !exploring) return;
+  // Anchor first so the survey suspends an already stable flight pose.
+  if (flight.anchorId !== id && (!flight.canObserve || !flight.toggleObserve())) return;
+  syncAudioEvents();
+  await openExploration({ bodyId:id, activityId:'surface-' + id }, document.getElementById('flight-probe'));
+}
+
 async function landOnMoon() {
   if (flight?.anchorId !== 'moon' || flight.targetId !== 'moon' || !isFlightView() ||
       captureMode || contextLost || document.hidden || kuiperPauses.size ||
@@ -3622,7 +3633,7 @@ function startShipViews() {
         shipUI.update(1, shipView.cockpitFov);
       },
     });
-    flightHUD = createFlightHUD({ onLand: landOnMoon, onObserve: () => {
+    flightHUD = createFlightHUD({ onLand: landOnMoon, onProbe: explorationEnabled ? sendProbe : undefined, onObserve: () => {
       flight?.toggleObserve();
       // The cockpit loads its near exterior only on demand. Warm the shared
       // hull and its attached optical pod while the Moon is being followed.
@@ -5715,6 +5726,27 @@ function renderStill(t = simOrbit) {
   solarUI.update(!playing || !timeScale);
   updateLabels(camera);
   renderer.render(scene, camera);
+}
+// Local browser QA: place the ship outside the real collision margin, then
+// let the ordinary flight solver establish arrival and handle the button.
+if (import.meta.env.DEV) {
+  window.__probeLandingQA = id => {
+    if (!flight || !shipView || explorationActive || !flightBodies.byId.has(id)) return false;
+    setPlaying(false);
+    if (['phobos','deimos'].includes(id)) selectMarsMoonTarget(id);
+    else select(id);
+    changeView(1,true,false);
+    const bodies=flightBodies.sample(0), target=flightBodies.byId.get(id);
+    const distance=target.radius+Math.max(.004,target.radius*.06)+.009+.027;
+    const directions=[target.ringNormal?.clone(),new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0),new THREE.Vector3(1,0,0),new THREE.Vector3(-1,0,0)].filter(Boolean);
+    for(const outward of directions){
+      const position=target.center.clone().addScaledVector(outward.normalize(),distance);
+      if(!flight.arriveAtWaypoint({position,forward:target.center.clone().sub(position),bodies}))continue;
+      flight.velocity.copy(target.velocity);
+      resetMotionSamples=true;invalidateScene();return true;
+    }
+    return false;
+  };
 }
 // Enabled only in dedicated local QA builds. Shipping builds have no pose setter.
 if (import.meta.env.DEV || import.meta.env.VITE_PHOBOS_QA === '1') {

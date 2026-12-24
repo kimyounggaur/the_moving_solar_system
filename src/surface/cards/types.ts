@@ -23,6 +23,10 @@ export type SurfaceSite = {
   tasks:readonly [SurfaceTaskId, SurfaceTaskId, SurfaceTaskId];
   taskLabels:readonly [string,string,string];
 };
+export type LandingData = {
+  entryMs?:number;
+  record?:{mission:string; year:number; sourceId:string; shares?:readonly [number,number,number]; peakG?:number; lines:readonly string[]};
+};
 export type SurfaceBodyCard = {
   bodyId:string; name:string; shortName:string;
   gmM3s2:number; radiusM:number;
@@ -38,6 +42,7 @@ export type SurfaceBodyCard = {
   sites:readonly SurfaceSite[];
   realMissions:readonly {year:number|null; text:string; sourceId:string}[];
   notes:readonly string[]; sourceIds:readonly string[];
+  landing?:LandingData;
   ground:{base:string; dark:string; light:string}; exposure:number;
   text:{briefTitle:string; description:string; duration:string; start:string};
 };

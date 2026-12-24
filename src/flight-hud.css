@@ -18,11 +18,11 @@
   transform: rotate(45deg);
 }
 #flight-distance { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-#ui #flight-land {
+#ui :is(#flight-land,#flight-probe) {
   padding: 6px 12px; border-radius: 7px; min-height: 44px; white-space: nowrap;
   font-size: 15px; font-weight: 700; color: #11202a; background: #ffda8b;
 }
-#ui #flight-land[hidden] { display: none; }
+#ui :is(#flight-land,#flight-probe)[hidden] { display: none; }
 body.landing-active #ui { visibility: hidden; }
 #landing-loading {
   border: none; color: #fff; background: transparent; text-align: center;
@@ -33,12 +33,12 @@ body.landing-active #ui { visibility: hidden; }
   position: relative; z-index: 32; padding: 12px; background: #101e2b; border-radius: 8px;
 }
 #landing-loading button { color: #ffda8b; margin-left: 6px; }
-#ui #flight-course:has(#flight-land:not([hidden])) { flex-wrap: wrap; }
+#ui #flight-course:has(:is(#flight-land,#flight-probe):not([hidden])) { flex-wrap: wrap; }
 @media (max-width: 480px) {
-  #ui #flight-course:has(#flight-land:not([hidden])) #flight-observe {
+  #ui #flight-course:has(:is(#flight-land,#flight-probe):not([hidden])) #flight-observe {
     padding-inline: 5px; font-size: 13px;
   }
-  #ui #flight-land { padding-inline: 8px; font-size: 14px; }
+  #ui :is(#flight-land,#flight-probe) { padding-inline: 8px; font-size: 14px; }
 }
 .flight-name { font-weight: 600; white-space: nowrap; }
 #ship-views #flight-observe {
@@ -142,3 +142,7 @@ body.landing-active #ui { visibility: hidden; }
 
 #flight-marker.deimos-occluded .flight-bracket {border-style:dashed; opacity:.65;}
 #flight-marker.deimos-occluded .flight-label {color:#ffe0a6;}
+
+/* Keep the probe launcher on its own row without covering precision controls. */
+#ui #flight-course:has(#flight-probe:not([hidden])) { flex-wrap:wrap; justify-content:flex-end; }
+#ui #flight-probe:not([hidden]) { flex-basis:100%; white-space:normal; }

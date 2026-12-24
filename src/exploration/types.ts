@@ -80,6 +80,7 @@ export type Measurement = { title: string; kind: EvidenceKind; summary: string; 
   marsSurface?: SurfaceResult;
   solarTime?: import('./solarTimeEvidence').SolarTimeMeasurement;
   landing?: LandingMeasurement;
+  probeLanding?: import('../surface/ui/landing-journal').ProbeLandingMeasurement;
 };
 export type Observation = {
   id: string; createdAt: string; bodyId: string; featureId: string | null; instrument: InstrumentId; world: WorldSample;

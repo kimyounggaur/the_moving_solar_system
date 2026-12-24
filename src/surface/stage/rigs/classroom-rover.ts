@@ -59,18 +59,22 @@ export function classroomRig({card, rig, terrain}:StageMount) {
     chassis.rod(gold,vec(0,.59,0),vec(0,.76,0),.36,.19,24);
     chassis.rod(graphite,vec(0,.76,0),vec(0,1.29,0),.038);
     chassis.rod(white,vec(0,1.1,0),vec(0,1.23,0),.04,.27,18);
+    const canopy=new T.Group();canopy.name='canopy';canopy.position.y=.34;
+    const lines=assembly('canopy-lines');
     for (let i=0; i<8; i++) {
       const a=i*Math.PI/4, x=Math.sin(a), z=Math.cos(a);
-      chassis.rod(metal,vec(x*.47,.34,z*.47),vec(x*1.4,2.8,z*1.4),.008);
+      lines.rod(metal,vec(x*.47,0,z*.47),vec(x*1.4,2.8-.34,z*1.4),.008);
     }
+    canopy.add(lines.finish());
     // The cut of the canopy lets the shell remain visible from behind.
     for (let i=0; i<16; i++) {
       const petal = new T.Mesh(new T.SphereGeometry(1.42,4,6,i*Math.PI/8,.39,0,Math.PI*.48),
         new T.MeshLambertMaterial({color:i%2?orange:white,side:T.DoubleSide}));
-      petal.position.y=2.74;
+      petal.position.y=2.74-.34;
       petal.scale.y=.64;
-      root.add(petal);
+      canopy.add(petal);
     }
+    root.add(canopy);
   } else {
     chassis.box(graphite,0,.52,0,.92,.25,1.38);
     chassis.box(white,0,.73,0,1,.32,1.5);
@@ -155,7 +159,8 @@ export function classroomRig({card, rig, terrain}:StageMount) {
   function sync(view:StageView, elapsed:number) {
     const {pose,air,flying}=view.state;
     const h=pose.headingDeg*DEG;
-    const grounded=rig!=='probe'&&!air&&!flying;
+    const grounded=rig!=='probe'&&!air&&!flying&&(!view.landing||
+      (view.landing.heightM<=.015&&!(view.landing.kind==='legs'&&view.landing.platform&&view.landing.rollout<1)));
     const normal = grounded ? upAxis.fromArray(terrain.normal(pose.x,pose.z)).normalize() : up;
     align.setFromUnitVectors(up,normal);
     root.position.set(pose.x,pose.y,pose.z);
@@ -168,7 +173,7 @@ export function classroomRig({card, rig, terrain}:StageMount) {
       mesh.rotation.set(-view.state.wheels[name].rollRad,-view.state.wheels[name].steerRad,0,'YXZ');
     }
     if(rig==='hopper') for(const leg of legs) leg.scale.y=air?1+Math.min(.32,Math.max(0,pose.y-terrain.height(pose.x,pose.z))):1;
-    rotation=(rotation+elapsed*(flying?23:0))%(2*Math.PI);
+    rotation=view.landing?.kind==='rotor' ? view.landing.elapsed*23%(2*Math.PI) : (rotation+elapsed*(flying?23:0))%(2*Math.PI);
     rotors.forEach((r,i)=>{
       r.rotation.y=i?Math.PI/2-rotation:rotation;
       r.scale.x=view.big?1.9:1;

@@ -143,6 +143,7 @@ function place(record: Observation) {
   if(record.measurement?.solarTime)return record.measurement.title+' · '+(record.measurement.details?.[0]?.value??'');
   if(record.bodyId===JOVIAN_BODY_ID)return JOVIAN_JOURNAL.place+' · '+featureName(record);
   if(record.measurement?.venusProbe)return record.measurement.title;
+  if(record.measurement?.probeLanding)return record.measurement.title+' · '+record.measurement.probeLanding.site;
   if(record.measurement?.surface?.format === 'experiment')return record.measurement.title;
   if(record.measurement?.marsSurface)return '화성 표면 · '+surfaceRecordName(record);
   if(record.bodyId===BELT_BODY_ID)return BELT_JOURNAL.place+' · '+featureName(record);
@@ -157,7 +158,7 @@ function isMarsSeasonsClassroomRecord(record: Observation) {
 }
 function instrumentName(record: Observation) {
   if(record.measurement?.solarTime)return record.measurement.solarTime.mode==='model'?'모형 비교':'실제 날짜 계산';
-  if (record.measurement?.landing) return '착륙 기록';
+  if (record.measurement?.landing || record.measurement?.probeLanding) return '착륙 기록';
   if(record.measurement?.surface?.format === 'experiment')return '표면 탐사';
   if(record.measurement?.marsSurface)return surfaceInstrumentName(record);
   return isJupiterClassroomRecord(record)?'북극 자외선 재현':T.instrumentNames[record.instrument]??T.dataUnknown;

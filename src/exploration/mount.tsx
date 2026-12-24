@@ -7,6 +7,7 @@ import { beltViewOf } from './asteroid-belt-routing';
 import { BeltEntry } from './BeltEntry';
 import { JupiterSystemEntry } from './JupiterSystemEntry';
 import { jovianViewOf } from './jupiter-system-routing';
+import { getSurfaceCard } from '../surface/cards';
 
 export interface MountExplorationOptions {
   onBack: () => void;
@@ -49,8 +50,10 @@ export function mountExploration(container: HTMLElement, { onBack, initialTarget
   container.classList.add('exploration-mount');
   const beltView=beltViewOf(initialActivityId);
   const jovianView=jovianViewOf(initialActivityId);
-  const destination = initialActivityId==='surface-list' ? 'list' : initialActivityId==='surface-moon' ? 'moon' : null;
-  root.render(destination ? <SurfaceEntry destination={destination} reduced={reduced} forceLightweight={!gl} onBack={onBack}/> : jovianView ? <JupiterSystemEntry onBack={onBack} initialView={jovianView}/> : beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
+  const body = initialActivityId?.startsWith('surface-') ? initialActivityId.slice(8) : '';
+  const destination = body==='list' ? 'list' : getSurfaceCard(body) ? body : null;
+  const arrival = destination!==null && destination!=='list' && destination!=='moon';
+  root.render(destination ? <SurfaceEntry destination={destination} arrival={arrival} reduced={reduced} forceLightweight={!gl} onBack={onBack}/> : jovianView ? <JupiterSystemEntry onBack={onBack} initialView={jovianView}/> : beltView ? <BeltEntry onBack={onBack} initialView={beltView} onOpenArchive={onBeltArchive}/> : initialActivityId==='kuiper-map'||initialActivityId==='kuiper-journal'?<KuiperScreen onBack={onBack} canObserve={canKuiperObserve} initialJournal={initialActivityId==='kuiper-journal'} onFlightTarget={onKuiperFlightTarget} kuiperFlight={kuiperFlight}/>:<ExplorationScreen gl={gl} reduced={reduced} onBack={onBack} initialTarget={initialTarget} initialActivityId={initialActivityId} initialReferenceRecordId={initialReferenceRecordId} onFirstViewReady={firstViewReady} onKuiperFlightTarget={onKuiperFlightTarget} />);
   return () => {
     if(disposed)return;
     disposed=true;

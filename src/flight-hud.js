@@ -2,6 +2,12 @@ import { Vector3 } from 'three';
 import { LANDING_CARDS } from './landing/landing-cards.js';
 import './flight-hud.css';
 
+export const PROBE_LABELS = Object.freeze(Object.fromEntries([
+  ...['mercury','earth','mars','phobos','deimos','io','europa','ganymede','callisto','titan','enceladus','pluto','charon'].map(id => [id, '탐사선']),
+  ...['jupiter','saturn','uranus','neptune'].map(id => [id, '탐사정']),
+  ['venus', '샛별호'],
+]));
+
 const DISTANCE_INTERVAL_MS = 125;
 const HALF_TURN_DEADBAND = Math.sin(Math.PI / 90);
 
@@ -9,7 +15,7 @@ function writeText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
 
-export function createFlightHUD({ onObserve, onLand }) {
+export function createFlightHUD({ onObserve, onLand, onProbe }) {
   const ui = document.getElementById('ui');
   const course = document.createElement('section');
   course.id = 'flight-course';
@@ -26,12 +32,15 @@ export function createFlightHUD({ onObserve, onLand }) {
       <span id="deimos-navigation-hint" hidden></span>
     </div>
     <button type="button" id="flight-observe" hidden>천체 따라가기</button>
-    <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>`;
+    <button type="button" id="flight-land" aria-haspopup="dialog" hidden>착륙하기</button>
+    <button type="button" id="flight-probe" aria-haspopup="dialog" hidden>탐사선 내려보내기</button>`;
   ui.appendChild(course);
   const name = course.querySelector('.flight-name');
   const distance = course.querySelector('#flight-distance');
   const observe = course.querySelector('#flight-observe');
   const land = course.querySelector('#flight-land');
+  const probe = course.querySelector('#flight-probe');
+  if (onProbe) probe.addEventListener('click', onProbe);
   if (onLand) land.addEventListener('click', onLand);
   const phobosSpeed = course.querySelector('#phobos-relative-speed');
   const phobosHint = course.querySelector('#phobos-navigation-hint');
@@ -135,6 +144,7 @@ export function createFlightHUD({ onObserve, onLand }) {
       Number.isFinite(target.radius) && Number.isFinite(position.distanceToSquared(target.center));
     if (!show) {
       land.hidden = true;
+      probe.hidden = true;
       if (!course.hidden) course.hidden = true;
       if (!marker.hidden) marker.hidden = true;
       waypointMarker.hidden = !(direction && mode >= 1 && mode <= 3 && camera);
@@ -164,6 +174,14 @@ export function createFlightHUD({ onObserve, onLand }) {
     const observing = anchorId === target.id;
     const canLand = observing && onLand && Object.hasOwn(LANDING_CARDS, target.id);
     if (land.hidden !== !canLand) land.hidden = !canLand;
+    const probeName = Object.hasOwn(PROBE_LABELS, target.id) ? PROBE_LABELS[target.id] : null;
+    const canProbe = !!onProbe && !!probeName && (observing || canObserve);
+    probe.hidden = !canProbe;
+    if (canProbe) {
+      writeText(probe, probeName + ' 내려보내기');
+      probe.setAttribute('aria-label', target.name + ' ' + probeName + ' 내려보내기');
+    }
+    const arrivalMessage = target.name + (canProbe ? ' 도착. 따라가거나 ' + probeName + (probeName === '탐사정' ? '을' : '를') + ' 내려보낼 수 있습니다.' : ' 도착. 이 천체를 따라갈 수 있습니다.');
     const displayingAction = observing || canObserve;
     if (observe.hidden !== !displayingAction) observe.hidden = !displayingAction;
     if (changed || anchorId !== lastAnchor) {
@@ -172,11 +190,11 @@ export function createFlightHUD({ onObserve, onLand }) {
     }
     if (changed) {
       writeText(name, marsMoon ? target.name : target.name + '까지');
-      writeText(message, target.name + ' 목표 선택');
+      writeText(message, canObserve ? arrivalMessage : target.name + ' 목표 선택');
     } else if (lastAnchor && !observing) {
       writeText(message, target.name + ' 따라가기 해제');
     } else if (canObserve && !arrived && !observing) {
-      writeText(message, target.name + ' 도착. 이 천체를 따라갈 수 있습니다.');
+      writeText(message, arrivalMessage);
     }
     if (force || changed || now >= nextDistanceUpdate) {
       const remaining = Math.max(0, marsMoon ? (approach?.clearance ?? 0) : position.distanceTo(target.center) - target.radius);
@@ -213,6 +231,7 @@ export function createFlightHUD({ onObserve, onLand }) {
   function dispose() {
     resize.disconnect();
     observe.removeEventListener('click', onObserve);
+    if (onProbe) probe.removeEventListener('click', onProbe);
     if (onLand) land.removeEventListener('click', onLand);
     course.remove();
     lane.remove();

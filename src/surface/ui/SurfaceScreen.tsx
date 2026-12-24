@@ -4,6 +4,7 @@ import type { Settings, WorldSample } from '../../exploration/types';
 import JezeroDrive from './JezeroDrive';
 import SurfaceList, { type Filters } from './SurfaceList';
 import Expedition from './Expedition';
+import Landing from './Landing';
 import { getSurfaceCard } from '../cards';
 
 import { loadVenus } from '../../exploration/venus-probe/load';
@@ -11,6 +12,7 @@ type Probe = Awaited<ReturnType<typeof loadVenus>>['default'];
 
 type Props = {
   destination: string;
+  arrival?: boolean;
   world?: WorldSample;
   settings?: Settings;
   onBack: () => void;
@@ -25,14 +27,16 @@ type Props = {
 function localWorld(bodyId:string, original?:WorldSample):WorldSample {
   if (original?.bodyId===bodyId) return original;
   return {bodyId, featureId:null, ship:[0,0,0], camera:[0,0,0], center:[0,0,0], sun:[0,0,0],
-    surfaceDistance:0, radius:BODY_BY_ID[bodyId].radius, time:0, aimed:false, visible:true,
+    surfaceDistance:0, radius:BODY_BY_ID[bodyId]?.radius ?? getSurfaceCard(bodyId)?.radiusM ?? 0, time:0, aimed:false, visible:true,
     mode:1, region:'surface', available:true, viewKind:'fixed'};
 }
 
-export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
-  const [place,setPlace] = useState(destination);
+export default function SurfaceScreen({destination,arrival=false,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
+  const [place,setPlace] = useState(arrival && destination==='mars' ? 'mars-lab' : destination);
+  const [landing,setLanding] = useState(arrival && destination!=='venus' && destination!=='moon' && destination!=='list');
+  const [landed,setLanded] = useState(false);
   const [filters,setFilters]=useState<Filters>({vehicle:'',search:''});
-  const [probe,setProbe]=useState(false);
+  const [probe,setProbe]=useState(arrival && destination==='venus');
   const [Venus,setVenus]=useState<Probe|null>(null);
   const [failed,setFailed]=useState(false);
   const [attempt,retry]=useState(0);
@@ -57,6 +61,7 @@ export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTIN
     if(destination==='list' && place!=='list') {
       lastPlace.current=place;
       setPlace('list');
+      setLanding(false);setLanded(false);
     } else onBack();
   }
   const returnLabel=destination==='list'?'목록으로':'우주선으로 복귀';
@@ -73,11 +78,14 @@ export default function SurfaceScreen({destination,world,settings=DEFAULT_SETTIN
     if (!Venus) return <section className="exploration-surface-loading">
       <p role="status">{failed?'샛별호를 열지 못했어요.':'샛별호를 준비하고 있어요.'}</p>
       {failed&&<button onClick={()=>retry(n=>n+1)}>다시 시도</button>}
-      <button onClick={()=>setProbe(false)}>취소</button>
+      <button onClick={()=>arrival?leave():setProbe(false)}>취소</button>
     </section>;
     return <Venus world={localWorld('venus',world)} settings={settings} reduced={reduced} forceFallback={forceLightweight}
-      onExit={()=>setProbe(false)} onJournal={onProbeJournal} returnLabel="금성 탐사로 돌아가기"/>;
+      onExit={()=>arrival?leave():setProbe(false)} onJournal={onProbeJournal} returnLabel={arrival?returnLabel:"금성 탐사로 돌아가기"}/>;
   }
-  return <Expedition returnLabel={returnLabel} key={place} bodyId={bodyId} onExit={leave} reduced={reduced} largeText={false}
-    forceFallback={forceLightweight} onVenus={()=>setProbe(true)}/>;
+  if(landing) return <Landing key={place} bodyId={bodyId} returnLabel={returnLabel} onExit={leave}
+    reduced={reduced} forceFallback={forceLightweight} onStart={()=>{setLanding(false);setLanded(true);}}
+    extra={bodyId==='mars'&&import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'?<button onClick={()=>{setLanding(false);setPlace('mars');}}>퍼서비어런스 운전 수업 열기</button>:undefined}/>;
+  return <Expedition autoStart={landed} returnLabel={returnLabel} key={place} bodyId={bodyId} onExit={leave} reduced={reduced} largeText={false}
+    forceFallback={forceLightweight} onVenus={()=>setProbe(true)} onLanding={destination==='list' && bodyId!=='moon' && bodyId!=='venus' ? ()=>setLanding(true):undefined}/>;
 }

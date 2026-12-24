@@ -12,7 +12,7 @@ import { StudyKit, toolCost, type Tool } from './tools/StudyKit';
 import { Planet, duration, Sheet } from './Chrome';
 import './expedition.css';
 
-type Props={returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void};
+type Props={autoStart?:boolean; returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void;onLanding?:()=>void};
 type Options={card:SurfaceBodyCard; site:SurfaceSite; terrain:TerrainSource; initial:ExpeditionRun};
 type Panel='tools'|'settings'|'journal'|'conflict'|'goals'|'views'|'storage'|null;
 const views = {chase:'뒤에서',side:'옆에서',sky:'하늘 보기',flat:'평면 보기'} as const;
@@ -56,6 +56,13 @@ export default function Expedition(props:Props) {
     setFlat(forceFlat);
     setSession(previous??{...createExpedition(card.bodyId,site.id,card.families[0]),mode:free?'free':'guided'});
   }
+  const autoStarted=useRef(false);
+  useEffect(()=>{
+    if(props.autoStart && ready && !autoStarted.current){
+      autoStarted.current=true;
+      start(ready.resume);
+    }
+  },[props.autoStart,ready]);
   function reopen(){
     setSession(undefined);
     setReady(undefined);
@@ -93,6 +100,7 @@ export default function Expedition(props:Props) {
             <button aria-pressed={!free} onClick={()=>setFree(false)}>안내 수업</button>
             <button aria-pressed={free} onClick={()=>setFree(true)}>자유 탐사</button>
             {card.bodyId==='venus'&&<button onClick={props.onVenus}>샛별호로 구름부터 탐사</button>}
+            {props.onLanding&&<button onClick={props.onLanding}>착륙 장면 보기</button>}
           </div>
           {ready?.resume&&<p className="sx-label">저장된 회차 · {ready.resume.mode==='guided'?'안내 수업':'자유 탐사'} · 과제 {ready.resume.completed.length}/3</p>}
           <footer className="sx-row">
