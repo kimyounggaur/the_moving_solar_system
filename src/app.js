@@ -43,6 +43,7 @@ import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js
 import { createFlightHUD, PROBE_LABELS } from './flight-hud.js';
 import { snapshot, dissolve } from './landing/landing-transition.js';
 import { landingCardForFlight } from './landing/landing-access.js';
+import { LANDING_CARDS } from './landing/landing-cards.js';
 import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
 import { createKuiperFlightWorld } from './kuiper-flight-world.js';
@@ -2758,8 +2759,14 @@ async function landOnTarget() {
     blocked: landingBlocked(), opticalOpen: landingOpticalOpen(bodyId), explorationEnabled,
   });
   if (!card) return;
+  return landForCard(card, document.getElementById('flight-land'));
+}
+
+// The observation exercise uses the selected body, not the flight target.
+async function landForCard(card, button) {
+  const bodyId = card.id;
+  if (!exploring || landingBlocked() || !button?.isConnected) return;
   const ui = document.getElementById('ui');
-  const button = document.getElementById('flight-land');
   if (card.vehicle === 'venus') {
     pauseKuiper('landing-transfer', true);
     ui.inert = true;
@@ -2817,7 +2824,7 @@ async function landOnTarget() {
     });
   } catch (error) {
     console.warn(card.name + ' 착륙 준비 실패', error);
-    showError(card.name + ' 탐사를 시작할 수 없어요. 다시 시도해 주세요.', landOnTarget);
+    showError(card.name + ' 탐사를 시작할 수 없어요. 다시 시도해 주세요.', () => landForCard(card, button));
   } finally {
     cover.remove();
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
@@ -4320,6 +4327,21 @@ function syncUI(cfg) {
   flightLight?.sync(cfg?.id);
   if (changed) foldTargetCard(travel.active && travelCompact);
   const primary = document.getElementById('native-primary-activity');
+  const selectedLanding = document.getElementById('native-landing');
+  const landingCard = cfg?.id && Object.hasOwn(LANDING_CARDS, cfg.id) ? LANDING_CARDS[cfg.id] : null;
+  selectedLanding.hidden = !explorationEnabled || captureMode || !landingCard;
+  if (landingCard) {
+    const action = landingCard.vehicle === 'venus' ? '원격 샛별호 체험'
+      : landingCard.mode === 'probe' ? '원격 대기 강하 체험'
+      : landingCard.mode === 'dock' ? '원격 접안 체험' : '원격 착륙 체험';
+    selectedLanding.textContent = action;
+    selectedLanding.setAttribute('aria-label', cfg.cn + ' · ' + action);
+    selectedLanding.title = '선택한 천체의 체험 화면을 엽니다. 우주선 위치는 바뀌지 않습니다.';
+    selectedLanding.onclick = () => {
+      if (currentId !== cfg.id || landingBlocked()) return;
+      void landForCard(landingCard, selectedLanding);
+    };
+  }
   document.getElementById('remaster-card').hidden = captureMode || import.meta.env.VITE_NASA_REMASTER_ENABLED === '0' || !cfg?.id;
   const extra = document.getElementById('native-activities');
   document.getElementById('native-breadcrumb').textContent = cfg?.cn ?? '태양계';
