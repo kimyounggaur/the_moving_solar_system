@@ -1,0 +1,105 @@
+{
+  "productionTravel": true,
+  "venusMode": "skip-controls",
+  "viewport": [
+    1280,
+    720
+  ],
+  "passed": [
+    {
+      "origin": "observation",
+      "id": "jupiter",
+      "record": {
+        "id": "landing-descent-jupiter-67e4b720-64d9-4beb-9c4f-fe9fcd797397-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "saturn",
+      "record": {
+        "id": "landing-descent-saturn-521a1136-373a-4f13-942b-707acf5a08b6-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "uranus",
+      "record": {
+        "id": "landing-descent-uranus-9007aa24-df73-497f-98f8-96c67d5e30f2-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "neptune",
+      "record": {
+        "id": "landing-descent-neptune-f16e8ed8-dfb3-4d93-b801-6648af953cae-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "venus",
+      "record": {
+        "id": "venus:63973d1d-9b1b-45c0-afbc-23dbc387c78e:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "jupiter",
+      "record": {
+        "id": "landing-descent-jupiter-2ebcae41-37e2-4240-b115-3956f4df1d95-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "saturn",
+      "record": {
+        "id": "landing-descent-saturn-53e96184-96ae-4bf9-abb6-4504da484a09-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "uranus",
+      "record": {
+        "id": "landing-descent-uranus-69927020-e1cc-4905-a7cc-c456422756db-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "neptune",
+      "record": {
+        "id": "landing-descent-neptune-5b5bd889-4ac8-475f-b15b-b1487ecedb0c-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "venus",
+      "record": {
+        "id": "venus:77cfacbf-39aa-49fe-8233-8ea2e95ab6d0:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    }
+  ],
+  "failed": [],
+  "errors": [],
+  "screenshots": [],
+  "method": "Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark",
+  "browser": "158.0.8127.0"
+}

@@ -47,8 +47,29 @@ export function buildGround(scene:T.Scene, {card,site,terrain,rig}:StageMount, l
       clouds.setMatrixAt(i,dummy.matrix);
       clouds.setColorAt(i,dusk.clone().lerp(noon,random()));
     }
-    scene.add(clouds);
-    return (depth:number,y:number) => { clouds.position.y=y+depth*.05%30-15; };
+    const material=clouds.material;
+    // Close particles and distant cloud banks move at distinct visual rates.
+    // Both are atmospheric markers, not a ground surface or measured winds.
+    const points=low?100:240, positions=new Float32Array(points*3);
+    for(let i=0;i<points;i++){
+      positions.set([(random()-.5)*25,(random()-.5)*34,(random()-.5)*25],i*3);
+    }
+    const particles=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(positions.slice(),3)),new T.PointsMaterial({color:noon,size:.12,transparent:true,opacity:0,depthWrite:false}));
+    particles.frustumCulled=false;
+    scene.add(clouds,particles);
+    return (depth:number,y:number,pressure=1) => {
+      clouds.position.y=y+depth*.05%30-15;
+      const deep=T.MathUtils.clamp(Math.log(Math.max(1,pressure))/Math.log(20),0,1);
+      material.opacity=.26+deep*.26;
+      particles.material.opacity=.22*T.MathUtils.smoothstep(pressure,2,5)*(1-.7*deep);
+      const a=particles.geometry.attributes.position;
+      for(let i=0;i<points;i++) {
+        const dy=((positions[i*3+1]+depth*.014)%34+34)%34;
+        a.setY(i,dy-17+y);
+      }
+      // Preserve deterministic base coordinates while updating the attribute.
+      a.needsUpdate=true;
+    };
   }
   const xs=axis(120,.25), zs=axis(100,.5);
   const g=new T.BufferGeometry();

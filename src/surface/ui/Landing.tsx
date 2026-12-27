@@ -204,9 +204,10 @@ function LandingNotebook({onClose,onCompare}:{onClose:()=>void;onCompare:()=>voi
     void Promise.all([listProbeLandings(),readLandings(),listObservations(),readLandingVisits()]).then(([probe,moon,observations,visits])=>{
       const rows=new Map<string,NotebookEntry>();
       for(const record of probe){
+        if (record.method==='probe') continue; // 1 bar starts the gas survey; only 20 bar counts.
         const old=rows.get(record.bodyId);
         if(old&&old.at>=record.at){old.count++;continue;}
-        rows.set(record.bodyId,{count:(old?.count??0)+1,at:record.at,latest:record.method==='probe'?'1 bar에 도착':speedText(record.touchdownMs)+'로 닿음'});
+        rows.set(record.bodyId,{count:(old?.count??0)+1,at:record.at,latest:speedText(record.touchdownMs)+'로 닿음'});
       }
       // The manual landing expansion stores a separate observation format.
       // Count each visit once and retain whichever kind of record is newest.
@@ -227,7 +228,7 @@ function LandingNotebook({onClose,onCompare}:{onClose:()=>void;onCompare:()=>voi
   return <Sheet title="착륙 수첩" onClose={onClose} wide><div className="sl-notebook" data-testid="landing-notebook-sheet">
     {failed?<p role="alert">기록을 불러오지 못했어요. 다시 수첩을 열어 보세요.</p>:!entries?<p role="status">착륙 수첩을 불러오는 중이에요.</p>:<>
       <div className="sl-notebook-total"><strong data-testid="landing-notebook-visits">방문 {entries.size} / {SURFACE_CARDS.length}</strong><Badge>관측일지</Badge></div>
-      <p>달은 우주선으로 직접 착륙하고 금성에는 샛별호를 보내요.</p>
+      <p>달의 직접 착륙, 금성의 샛별호 지표 도달, 가스 행성의 20 bar 도달을 기록해요.</p>
       <button type="button" data-testid="landing-notebook-comparisons" onClick={onCompare}>견주기 미션</button>
       {NOTEBOOK_GROUPS.map(method=><section className="sl-notebook-group" key={method}><h3>{METHOD_TEXT[method].name}</h3><ul>
         {SURFACE_CARDS.filter(c=>landingMethod(c)===method).map(c=>{const entry=entries.get(c.bodyId);return <li key={c.bodyId} data-testid={'landing-notebook-body-'+c.bodyId} data-visited={!!entry}>

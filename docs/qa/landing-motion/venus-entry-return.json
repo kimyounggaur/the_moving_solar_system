@@ -1,0 +1,32 @@
+{
+  "productionTravel": false,
+  "viewport": [
+    1280,
+    720
+  ],
+  "passed": [
+    {
+      "origin": "observation",
+      "id": "venus",
+      "record": {
+        "id": "venus:0042001a-3689-4fa8-8ea3-768012e10d65:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "venus",
+      "record": {
+        "id": "venus:a762886a-a6b1-4e67-94ca-8447cd3479ad:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    }
+  ],
+  "failed": [],
+  "errors": [],
+  "screenshots": [],
+  "method": "Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark",
+  "browser": "158.0.8127.0"
+}

@@ -64,3 +64,30 @@ it.each(C.SITES)('reuses one surface lander from descent through the last signal
   expect(end.effects.filter(effect=>effect.name==='save')).toHaveLength(1);
   expect(step(end,5).effects.filter(effect=>effect.name==='save')).toHaveLength(0);
 });
+
+it.each(C.SITES)('settles the 3D lander at $id without using its surface clock',site=>{
+  let s=act(act(act(initial('contact-'+site.id,false,'webgl'),'start'),'site',site.id),'launch');
+  s=act(s,'skip-entry');
+  s=act(s,'lander');
+  const body=s.landing!;
+  s=step(s,s.profile!.total/56+.01);
+  expect(s.stage).toBe('surface');
+  expect(s.descent.z).toBeCloseTo(C.siteWeather(site).z,6);
+  expect(s.surface.contactRemaining).toBeGreaterThan(0);
+  const duration=s.surface.contactRemaining;
+  s=step(s,duration/2);
+  expect(s.landing!.vehicle.remainingMin).toBe(body.vehicle.remainingMin);
+  expect(act(s,'task','drill').surface.running).toBeNull();
+  s=step(s,duration/2+.5);
+  expect(s.landing!.vehicle.remainingMin).toBeCloseTo(body.vehicle.remainingMin-.5,5);
+  expect(s.records.B).toBeNull();
+  expect(act(s,'end-now').records.B?.siteId).toBe(site.id);
+});
+it('skipping a 3D descent advances directly to the final contact pose',()=>{
+  let s=act(act(act(initial('skip',false,'webgl'),'start'),'site','venera13'),'launch');
+  s=act(act(s,'skip-entry'),'lander');
+  s=step(act(s,'skip-descent'),.1);
+  expect(s.stage).toBe('surface');
+  expect(s.surface.contactRemaining).toBe(0);
+  expect(s.surface.min).toBe(0);
+});

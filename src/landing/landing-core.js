@@ -97,6 +97,7 @@ export function createDescent({auto = false, card = MOON} = {}) {
     card, height: card.entryHeight ?? card.startHeight, speed: card.entrySpeed ?? card.startSpeed,
     stage: card.atmosphere ? 'chute' : card.mode === 'dock' ? 'dock' : 'burn',
     parachute: false, locked: false, bounceTime: 0, power: 0, elapsed: 0,
+    dockCommand: 0, impactMps: null, motionSeq: 0, motionEvent: null,
     auto, usedAuto: auto, rescues: 0, safety: null, result: null,
     autoBurn: false, remainder: 0,
   };
@@ -106,14 +107,36 @@ export function canDeploy(state) {
   return state.stage === 'chute' && state.speed <= state.card.chuteSpeed;
 }
 
+// Rendering may hold an event at the exact fixed step where it occurs. The
+// calculation itself is unchanged and the unused step time stays in remainder.
+function motionEvent(state, kind, fromHeight, fromSpeed) {
+  state.motionEvent = Object.freeze({
+    seq: ++state.motionSeq, kind, fromHeight, fromSpeed,
+    toHeight: state.height, toSpeed: state.speed,
+  });
+}
+
+export function sampleMotion(event, seconds) {
+  const duration = event.kind === 'chute' ? 1.2 : .4;
+  const t = clamp(seconds / duration, 0, 1);
+  const ease = t * t * (3 - 2 * t);
+  return {
+    duration, done: t >= 1,
+    visualHeight: t === 1 ? event.toHeight : event.fromHeight + (event.toHeight - event.fromHeight) * ease,
+    canopy01: event.kind === 'chute' ? clamp((seconds - .18) / .77, 0, 1) : 0,
+  };
+}
+
 export function deployParachute(state) {
   if (!canDeploy(state)) return false;
   // As in the lesson, skip the long, uncontrolled canopy inflation and
   // settling interval. Resume at the stated final height and terminal speed.
+  const fromHeight = state.height, fromSpeed = state.speed;
   state.parachute = true;
   state.stage = state.card.thrust ? 'burn' : 'coast';
   state.height = state.card.startHeight;
   state.speed = state.card.parachuteSpeed;
+  motionEvent(state, 'chute', fromHeight, fromSpeed);
   return true;
 }
 
@@ -148,19 +171,23 @@ function burnRequested(state, g, held) {
 function dockTick(state, brake, approachHeld, g) {
   const {card} = state;
   if (state.safety === 'bounce') {
+    state.dockCommand = 0;
     state.height -= state.speed * STEP;
     state.bounceTime += STEP;
     if (state.bounceTime >= 1.5) {
+      const fromHeight = state.height, fromSpeed = state.speed;
       state.height = card.startHeight;
       state.speed = card.startSpeed;
       state.safety = null;
       state.bounceTime = 0;
+      motionEvent(state, 'bounce-reset', fromHeight, fromSpeed);
     }
     return;
   }
   const error = state.speed - recommended(state.height, card);
   const direction = state.auto ? (Math.abs(error) > .002 ? -Math.sign(error) : 0)
     : Number(approachHeld) - Number(brake);
+  state.dockCommand = direction;
   state.power = Math.abs(direction);
   state.speed += (g + direction * card.thrust) * STEP;
   state.height = Math.max(0, state.height - state.speed * STEP);
@@ -170,6 +197,8 @@ function dockTick(state, brake, approachHeld, g) {
   }
   if (state.height > 0) return;
   state.power = 0;
+  state.dockCommand = 0;
+  state.impactMps = state.speed;
   if (state.speed > card.rough) {
     state.speed = -.45 * state.speed;
     state.safety = 'bounce';
@@ -208,6 +237,7 @@ function tick(state, held, approachHeld) {
   state.speed += (g - state.power * card.thrust - drag) * STEP;
   state.height = Math.max(0, height - state.speed * STEP);
   if (state.height === 0) {
+    if (card.mode !== 'probe') state.impactMps = state.speed;
     state.result = card.mode === 'probe' ? 'released' : state.speed <= card.soft ? 'soft' : 'rough';
     state.power = 0;
     state.safety = null;
@@ -218,7 +248,7 @@ function tick(state, held, approachHeld) {
   }
 }
 
-export function advance(state, dt, input = false) {
+export function advance(state, dt, input = false, { stopOnEvent = false } = {}) {
   if (state.result || !Number.isFinite(dt) || dt <= 0) return state;
   const held = input === true || !!input?.burn;
   const approachHeld = !!input?.approach;
@@ -226,7 +256,12 @@ export function advance(state, dt, input = false) {
   const steps = Math.floor((elapsed + 1e-12) / STEP);
   state.remainder = elapsed - steps * STEP;
   for (let i = 0; i < steps && !state.result; i++) {
+    const seq = state.motionSeq;
     tick(state, held, approachHeld);
+    if (stopOnEvent && seq !== state.motionSeq) {
+      state.remainder += (steps - i - 1) * STEP;
+      break;
+    }
   }
   return state;
 }

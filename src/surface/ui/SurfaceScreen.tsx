@@ -7,14 +7,15 @@ import Expedition from './Expedition';
 import Landing from './Landing';
 import { getSurfaceCard } from '../cards';
 
-import type { LandingCard } from '../../landing/landing-journal';
+import { matchesGasHandoff, returnToOrigin, type LandingOrigin, type GasLandingHandoff } from './probe-handoff';
 import { loadVenus } from '../../exploration/venus-probe/load';
 type Probe = Awaited<ReturnType<typeof loadVenus>>['default'];
 
 type Props = {
   destination: string;
   arrival?: boolean;
-  landingProbe?: {card:LandingCard; kind:'gas-probe'; state?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number}};
+  landingProbe?: GasLandingHandoff;
+  landingOrigin?: LandingOrigin;
   world?: WorldSample;
   settings?: Settings;
   onBack: () => void;
@@ -33,7 +34,7 @@ function localWorld(bodyId:string, original?:WorldSample):WorldSample {
     mode:1, region:'surface', available:true, viewKind:'fixed'};
 }
 
-export default function SurfaceScreen({destination,arrival=false,landingProbe,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
+export default function SurfaceScreen({destination,arrival=false,landingProbe,landingOrigin,world,settings=DEFAULT_SETTINGS,onBack,onBegin,onProbeJournal,reduced,forceLightweight}:Props) {
   const [place,setPlace] = useState(arrival && destination==='mars' ? 'mars-lab' : destination);
   const [landing,setLanding] = useState(arrival && destination!=='venus' && destination!=='moon' && destination!=='list');
   const [landed,setLanded] = useState(false);
@@ -66,7 +67,7 @@ export default function SurfaceScreen({destination,arrival=false,landingProbe,wo
       setLanding(false);setLanded(false);
     } else onBack();
   }
-  const returnLabel=destination==='list'?'목록으로':'우주선으로 복귀';
+  const returnLabel=destination==='list'?'목록으로':returnToOrigin(landingOrigin??landingProbe?.origin);
   if(place==='list') return <SurfaceList initialFilters={filters} onExit={onBack}
     onSelect={(id,next)=>{setFilters(next);setPlace(id);}}/>;
   if(place==='mars' && import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0') {
@@ -89,5 +90,5 @@ export default function SurfaceScreen({destination,arrival=false,landingProbe,wo
     reduced={reduced} forceFallback={forceLightweight} onStart={()=>{setLanding(false);setLanded(true);}}
     extra={bodyId==='mars'&&import.meta.env.VITE_MARS_SURFACE_ENABLED!=='0'?<button onClick={()=>{setLanding(false);setPlace('mars');}}>퍼서비어런스 운전 수업 열기</button>:undefined}/>;
   return <Expedition autoStart={landed} returnLabel={returnLabel} key={place} bodyId={bodyId} onExit={leave} reduced={reduced} largeText={false}
-    forceFallback={forceLightweight} landingProbe={landingProbe?.card.id===bodyId ? landingProbe : undefined} onVenus={()=>setProbe(true)} onLanding={destination==='list' && bodyId!=='moon' && bodyId!=='venus' ? ()=>setLanding(true):undefined}/>;
+    forceFallback={forceLightweight} landingProbe={matchesGasHandoff(landingProbe,bodyId) ? landingProbe : undefined} onVenus={()=>setProbe(true)} onLanding={destination==='list' && bodyId!=='moon' && bodyId!=='venus' ? ()=>setLanding(true):undefined}/>;
 }

@@ -66,7 +66,7 @@ const controls = [
 const modeValues: CameraMode[] = [1,2,3,4];
 const defaultInstrument = (id:string):InstrumentId => BODY_BY_ID[id]?.instruments[0] ?? 'optical';
 
-export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onKuiperFlightTarget }: { gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; initialReferenceRecordId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void; onKuiperFlightTarget?:()=>void }) {
+export function ExplorationScreen({ landingOrigin, gl, reduced, onBack, initialTarget, initialActivityId, initialReferenceRecordId, onFirstViewReady, onKuiperFlightTarget }: { landingOrigin?:'observation'|'flight';gl:boolean; reduced:boolean; onBack:()=>void; initialTarget?:string; initialActivityId?:string; initialReferenceRecordId?:string; onFirstViewReady?:(focusTarget:HTMLElement)=>void; onKuiperFlightTarget?:()=>void }) {
   const firstBody = BODY_BY_ID[initialTarget ?? 'moon'] ?? moon;
   const [kuiperOpen,setKuiperOpen]=useState(false);
   const [kuiperDirect,setKuiperDirect]=useState(false);
@@ -712,9 +712,10 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
     setClassroom('venusProbe');
     if(!Venus)requestProbe();
   }
-  function endProbe(){
+  function endProbe(returnToParent=true){
     const entry=probe.current;
     if(!entry)return;
+    if(returnToParent&&landingOrigin){onBack();return;}
     probe.current=null;setClassroom(null);
 
     restoreAfterLesson(entry.trigger);
@@ -1507,9 +1508,9 @@ export function ExplorationScreen({ gl, reduced, onBack, initialTarget, initialA
       <IoVolcanoPanel onOpenJovian={trigger=>openJovian('resonance',trigger)} onOpenRulebook={trigger=>void openGuide(trigger,'io')} onExit={()=>endIoVolcano()} onJournal={()=>openJournal('io')} onOpenJournal={()=>openJournal()} journalOpen={surfaceOpen||journal||rulebookOpen||jovianOpen} returnLabel={returnLabel} onSave={saveIoVolcano} reducedMotion={reduced} forceFallback={fallback}/>
     </Suspense>}
     {classroom==='venusProbe'&&probe.current&&(Venus?
-      <Venus world={probe.current.world} settings={probe.current.settings} returnLabel={returnLabel} onExit={endProbe} reduced={reduced} forceFallback={fallback}
-        onJournal={()=>{endProbe();openJournal('venus-three-layers')}}/>:
-      <div className="mars-sunset-loading" role="status">{venusFailed?<button onClick={requestProbe}>샛별호 다시 불러오기</button>:'샛별호를 준비하고 있어요.'}<button onClick={endProbe}>{returnLabel}</button></div>)}
+      <Venus world={probe.current.world} settings={probe.current.settings} returnLabel={landingOrigin==='flight'?'우주선으로 복귀':landingOrigin==='observation'?'천체 관측으로 복귀':returnLabel} onExit={()=>endProbe()} reduced={reduced} forceFallback={fallback}
+        onJournal={()=>{endProbe(false);openJournal('venus-three-layers')}}/>:
+      <div className="mars-sunset-loading" role="status">{venusFailed?<button onClick={requestProbe}>샛별호 다시 불러오기</button>:'샛별호를 준비하고 있어요.'}<button onClick={()=>endProbe()}>{landingOrigin==='flight'?'우주선으로 복귀':landingOrigin==='observation'?'천체 관측으로 복귀':returnLabel}</button></div>)}
     {titanRain&&!titanRecordsReady&&<div className="mars-sunset-loading" role="status"><p>관측일지를 확인하고 있어요.</p><button onClick={()=>endTitanRain()}>{returnLabel}</button></div>}
     {titanRain&&titanRecordsReady&&<Suspense fallback={<div className="mars-sunset-loading" role="status"><p>타이탄의 유역과 대기를 준비하고 있어요.</p><button onClick={()=>endTitanRain()}>{returnLabel}</button></div>}>
       <TitanRainPanel onOpenRulebook={trigger=>void openGuide(trigger,'titan-lesson')} onExit={()=>endTitanRain()} onJournal={id=>openJournal('titan-cycle',id,{bodyId:'titan',comparisonId:id})} onOpenJournal={id=>openJournal(null,id,{bodyId:'titan',comparisonId:id})} journalOpen={surfaceOpen||journal||rulebookOpen} returnLabel={returnLabel} initialComparisonId={titanInitialComparison} resumeChannel={titanResumeChannel} onSave={saveTitanRain} onLink={linkTitanSource} onRetry={retryTitanRecord} records={records} reducedMotion={reduced} forceFallback={fallback}/>

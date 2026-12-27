@@ -174,8 +174,9 @@ function renderPanel() {
   }
   if (st === 'descent') {
     const D = S.descent;
-    html += `<p class="lead">착륙선이 낙하산을 떼고 제동판으로 내려가요. 실제 약 ${fmt(S.profile.total / 60, 1)}분이 화면에서 약 1분이에요.</p>` + gauges([
+    html += `<p class="lead">모선에서 보낸 별도 착륙선이 47 km에서 낙하산을 떼고 제동판으로 내려가요. 실제 약 ${fmt(S.profile.total / 60, 1)}분이 화면에서 약 1분이에요.</p>` + gauges([
       { label: '높이', unit: 'km', badge: 'physical_calculation', value: () => fmt(S.descent.z, 1) },
+      { label: '착륙지까지', unit: 'm', badge: 'physical_calculation', value: () => fmt(Math.max(0,(S.descent.z-S.landing.weather.z)*1000)) },
       { label: '온도', unit: '°C', badge: 'public_observation', value: () => fmt(C.tempC(S.descent.z)), cls: () => C.tempC(S.descent.z) > 327.5 ? 'hot' : '' },
       { label: '기압', unit: 'bar', badge: 'public_observation', value: () => fmt(C.pressBar(S.descent.z), C.pressBar(S.descent.z) < 10 ? 1 : 0) },
       { label: '빠르기', unit: 'm/s', badge: 'physical_calculation', value: () => fmt(C.descentSpeed(S.descent.z), 1) },
@@ -186,12 +187,12 @@ function renderPanel() {
   }
   if (st === 'surface' || st === 'end') {
     const F = S.surface, w = S.landing.weather;
-    html += `<p class="lead">${site.name}. ${st === 'end' ? '착륙선이 조용해졌어요.' : '남은 시간 안에 할 일을 골라요. 한 번에 하나씩 해요.'}</p>` + gauges([
+    html += `<p class="lead">${site.name}. ${st === 'end' ? '착륙선이 조용해졌어요.' : F.contactRemaining>0?'지표 신호를 받았어요. 접촉 자세를 확인하고 있어요.':'남은 시간 안에 할 일을 골라요. 한 번에 하나씩 해요.'}</p>` + gauges([
       { label: '바깥 온도', unit: '°C', badge: 'physical_calculation', value: () => fmt(w.T), cls: () => 'hot' },
       { label: '기압', unit: 'bar', badge: 'physical_calculation', value: () => fmt(S.landing.vehicle.pressureBar, 1) },
       { label: '남은 시간', unit: '분', badge: 'education_model', value: () => fmt(S.landing.vehicle.remainingMin) },
     ]) + `<div><div class="heat" role="img" aria-label="열 여유"><i></i></div><p class="note" data-live="heat"></p></div>`;
-    if (st === 'surface') html += `<div class="tasks">${C.TASKS.map(t => `<button class="btn ${F.tasks.includes(t.id) ? 'done' : ''} ${F.running === t.id ? 'running' : ''}" data-task="${t.id}" ${F.running || F.tasks.includes(t.id) ? 'disabled' : ''}>${t.name}<small>${F.tasks.includes(t.id) ? '했어요 ✓' : F.running === t.id ? '하는 중…' : t.minutes + '분'}</small></button>`).join('')}</div>
+    if (st === 'surface') html += `<div class="tasks">${C.TASKS.map(t => `<button class="btn ${F.tasks.includes(t.id) ? 'done' : ''} ${F.running === t.id ? 'running' : ''}" data-task="${t.id}" ${F.contactRemaining>0 || F.running || F.tasks.includes(t.id) ? 'disabled' : ''}>${t.name}<small>${F.tasks.includes(t.id) ? '했어요 ✓' : F.running === t.id ? '하는 중…' : t.minutes + '분'}</small></button>`).join('')}</div>
       <div class="row"><button class="btn" data-act="eye" aria-pressed="${S.surfaceView === 'lander'}">${S.surfaceView === 'lander' ? '밖에서 보기' : '착륙선 눈으로'}</button><button class="btn" data-act="ff" aria-pressed="${S.fastForward}">빨리 감기</button><button class="btn" data-act="end-now">끝까지 건너뛰기</button></div>`;
     html += `<div class="results">${F.results.map(id => resultCard(id, site, w)).join('')}${F.running === 'drop' ? '' : ''}</div>`;
     if (F.running === 'drop' || F.tasks.includes('drop')) html += `<div class="drop-box"><canvas id="drop-canvas" width="720" height="440" aria-label="2 m에서 떨어뜨린 공 세 개, 금성과 지구"></canvas><div class="row" style="margin-top:6px"><button class="btn" data-act="drop-again">다시 떨어뜨리기</button></div></div>`;

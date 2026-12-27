@@ -1,0 +1,104 @@
+{
+  "browser": "158.0.8127.0",
+  "errors": [],
+  "contrast": {
+    "approach": {
+      "ratio": 10.58283710027992,
+      "sample": "소리 켜짐"
+    },
+    "descent": {
+      "ratio": 10.85800389628618,
+      "sample": "권장 12.0 m/s · 중력 1.62 m/s²"
+    },
+    "landscape": {
+      "ratio": 10.85800389628618,
+      "sample": "권장 12.0 m/s · 중력 1.62 m/s²"
+    },
+    "compact": {
+      "ratio": 10.85800389628618,
+      "sample": "권장 12.0 m/s · 중력 1.62 m/s²"
+    },
+    "result": {
+      "ratio": 10.85800389628618,
+      "sample": "닿은 속도"
+    },
+    "surface": {
+      "ratio": 10.85800389628618,
+      "sample": "달 · 고요의 바다땅 모양은 모형"
+    },
+    "surface-compact": {
+      "ratio": 10.85800389628618,
+      "sample": "달 · 고요의 바다땅 모양은 모형"
+    },
+    "sky": {
+      "ratio": 10.85800389628618,
+      "sample": "지구의 겉보기 지름은 1.91°예요. 금빛 고리는 지구에서 본 보"
+    },
+    "drop": {
+      "ratio": 9.786408180101894,
+      "sample": "공 놓기"
+    },
+    "photo": {
+      "ratio": 10.85800389628618,
+      "sample": "2026년 12월 27일 오전 11:17 · 닿은 속도 1.13 "
+    },
+    "journal": {
+      "ratio": 8.64703781228607,
+      "sample": "수성"
+    },
+    "takeoff": {
+      "ratio": 12.488311117964686,
+      "sample": "달 궤도로 복귀"
+    },
+    "departure": {
+      "ratio": 12.488311117964686,
+      "sample": "달 궤도로 복귀"
+    },
+    "flat-loss": {
+      "ratio": 10.85800389628618,
+      "sample": "달 · 고요의 바다땅 모양은 모형"
+    },
+    "flat-landscape": {
+      "ratio": 10.85800389628618,
+      "sample": "달 · 고요의 바다정지 그림 · 3D 착륙 체험이 아닙니다."
+    },
+    "flat-portrait": {
+      "ratio": 10.85800389628618,
+      "sample": "달 · 고요의 바다정지 그림 · 3D 착륙 체험이 아닙니다."
+    },
+    "flat-drop": {
+      "ratio": 10.85800389628618,
+      "sample": "같은 높이에서 두 공을 동시에 놓아 보세요. 공기 저항이 없을 때"
+    }
+  },
+  "assets": [
+    "/assets/ship/lunar-surveyor/landing-gear.glb",
+    "/assets/landing/poster-p.jpg"
+  ],
+  "photo": [
+    360,
+    480
+  ],
+  "restored": {
+    "shipPosition": [
+      5.494041265908312,
+      0,
+      -0.18595343259207622
+    ],
+    "shipVelocity": [
+      -0.0242785208250451,
+      0,
+      -0.7667623455659791
+    ],
+    "anchorId": "moon",
+    "heading": -2.116939091210466,
+    "viewMode": 1,
+    "simOrbit": 0.19999999999999815,
+    "simSpin": 0.19999999999999815,
+    "ratio": 1,
+    "exposure": 1.05,
+    "toneMapping": 4
+  },
+  "automatic": "닿은 속도\n0.80 m/s\n강하 시간\n26.2초",
+  "reopened": 4
+}

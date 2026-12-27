@@ -217,13 +217,22 @@ export function createFlatStage(canvas:HTMLCanvasElement, mount:StageMount) {
       ctx.fillStyle='#fdebae';
       for(const p of view.dust??[]){ctx.beginPath();ctx.arc(u(p.x,p.z),v(p.y),2.5,0,Math.PI*2);ctx.fill();}
     } else {
-      ctx.fillStyle=card.ground.light;ctx.globalAlpha=.18;
+      const deep=l?0:Math.min(1,Math.max(0,Math.log(Math.max(1,state.pressureBar))/Math.log(20)));
+      ctx.fillStyle=card.ground.light;ctx.globalAlpha=.18+deep*.12;
       for(const [x,y,b] of stars.slice(0,30)){
         ctx.beginPath();
         ctx.ellipse(x*w,(((y+(view.depthM??state.depthM)*.00008)%1+1)%1)*h,(.07+b*.19)*w,.025*h,0,0,Math.PI*2);
         ctx.fill();
       }
       ctx.globalAlpha=1;
+      if(!l){
+        ctx.fillStyle=card.ground.dark;ctx.globalAlpha=deep*.65;ctx.fillRect(0,0,w,h);
+        ctx.fillStyle=card.ground.light;ctx.globalAlpha=.35*Math.min(1,Math.max(0,(state.pressureBar-2)/3));
+        for(const [x,y,b] of stars.slice(30)){
+          ctx.fillRect(x*w,(((y+state.depthM*.00017)%1+1)%1)*h,1+b,1+b);
+        }
+        ctx.globalAlpha=1;
+      }
     }
     if(l?.kind==='rotor')phase=l.elapsed*13;
     else if(state.flying)phase+=dt*13;

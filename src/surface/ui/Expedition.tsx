@@ -11,9 +11,11 @@ import { Pad, usePilot } from './controls/Pad';
 import { StudyKit, toolCost, type Tool } from './tools/StudyKit';
 import { Planet, duration, Sheet } from './Chrome';
 import './expedition.css';
-import { recordDescent, type LandingCard } from '../../landing/landing-journal';
+import { recordDescent } from '../../landing/landing-journal';
 
-type Props={autoStart?:boolean; landingProbe?:{card:LandingCard;kind:'gas-probe';state?:{elapsed:number; speed:number; usedAuto:boolean; rescues:number}}; returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void;onLanding?:()=>void};
+import { matchesGasHandoff, crossedPressure, descentComplete, PRESSURE_STAGES, PRESSURE_CUES, type GasLandingHandoff } from './probe-handoff';
+
+type Props={autoStart?:boolean; landingProbe?:GasLandingHandoff; returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void;onLanding?:()=>void};
 type Options={card:SurfaceBodyCard; site:SurfaceSite; terrain:TerrainSource; initial:ExpeditionRun};
 type Panel='tools'|'settings'|'journal'|'conflict'|'goals'|'views'|'storage'|null;
 const views = {chase:'뒤에서',side:'옆에서',sky:'하늘 보기',flat:'평면 보기'} as const;
@@ -33,6 +35,9 @@ export default function Expedition(props:Props) {
   const host = useRef<HTMLDialogElement>(null);
   const [ready,setReady]=useState<{terrain:TerrainSource;resume?:ExpeditionRun}>();
   const [session,setSession]=useState<ExpeditionRun>();
+  const [activeHandoff,setActiveHandoff]=useState<GasLandingHandoff>();
+  const [handoffUsed,setHandoffUsed]=useState(false);
+  const handoff=matchesGasHandoff(props.landingProbe,props.bodyId)&&!handoffUsed?props.landingProbe:undefined;
   const [failed,setFailed]=useState(false);
   const [attempt,retry]=useState(0);
   const [flat,setFlat]=useState(props.forceFallback);
@@ -52,20 +57,25 @@ export default function Expedition(props:Props) {
       .catch(()=>{if(!abort.signal.aborted)setFailed(true);});
     return ()=>abort.abort();
   },[card,site,attempt]);
-  function start(previous?:ExpeditionRun,forceFlat=props.forceFallback) {
+  function start(previous?:ExpeditionRun,forceFlat=props.forceFallback,linked?:GasLandingHandoff) {
     if(!ready||!card||!site)return;
     setFlat(forceFlat);
+    // The prior saved run is never assigned the new capsule release.
+    setActiveHandoff(!previous&&linked?linked:undefined);
+    if (handoff) setHandoffUsed(true);
     setSession(previous??{...createExpedition(card.bodyId,site.id,card.families[0]),mode:free?'free':'guided'});
   }
   const autoStarted=useRef(false);
   useEffect(()=>{
-    if(props.autoStart && ready && !autoStarted.current){
-      autoStarted.current=true;
-      start(ready.resume);
-    }
-  },[props.autoStart,ready]);
+    if(!ready||autoStarted.current)return;
+    if(handoff){
+      // No prior expedition: begin at the 1 bar reference, paused for the model notice.
+      if(!ready.resume){autoStarted.current=true;start(undefined,props.forceFallback,handoff);}
+    }else if(props.autoStart){autoStarted.current=true;start(ready.resume);}
+  },[props.autoStart,ready,handoff]);
   function reopen(){
     setSession(undefined);
+    setActiveHandoff(undefined);
     setReady(undefined);
     retry(n=>n+1);
   }
@@ -97,6 +107,10 @@ export default function Expedition(props:Props) {
               <small>{site.assumed?'가정한 탐사지 · ':''}탐사선과 화면 밝기는 교육용 모형입니다.</small>
             </div>
           </div>
+          {handoff&&<div className="sx-probe-brief" data-testid="gas-handoff-model">
+            <div><b>1 bar 탐사정 인계</b><p>기압 측정 모형으로 전환합니다. 같은 고도에서 질량·저항 설정이 달라 속도가 바뀝니다. 최종 성공은 20 bar 자료 수신입니다.</p>
+            {ready?.resume&&<small>이전 회차는 남겨 두고 이번 탐사정으로 별도 새 회차를 준비합니다. 기존 탐사를 이어도 이번 인계에는 연결되지 않습니다.</small>}</div>
+          </div>}
           <div className="sx-row">
             <button aria-pressed={!free} onClick={()=>setFree(false)}>안내 수업</button>
             <button aria-pressed={free} onClick={()=>setFree(true)}>자유 탐사</button>
@@ -106,13 +120,13 @@ export default function Expedition(props:Props) {
           {ready?.resume&&<p className="sx-label">저장된 회차 · {ready.resume.mode==='guided'?'안내 수업':'자유 탐사'} · 과제 {ready.resume.completed.length}/3</p>}
           <footer className="sx-row">
             {failed?<button onClick={()=>retry(n=>n+1)}>다시 시도</button>:<>
-              {ready?.resume&&<button data-testid="surface-resume" className="sx-main" onClick={()=>start(ready.resume)}>이어서 탐사</button>}
-              <button data-testid="surface-start" className={ready?.resume?'':'sx-main'} disabled={!ready} onClick={()=>start()}>{ready?.resume?'새 회차 시작':mars?'화성 실험 시작':card.text.start}</button>
-              {!props.forceFallback&&<button data-testid="surface-lightweight" disabled={!ready} onClick={()=>start(ready?.resume,true)}>경량 보기</button>}
+              {ready?.resume&&<button data-testid="surface-resume" className={handoff?'':'sx-main'} onClick={()=>start(ready.resume)}>{handoff?'기존 탐사 이어서':'이어서 탐사'}</button>}
+              <button data-testid="surface-start" className={ready?.resume&&!handoff?'':'sx-main'} disabled={!ready} onClick={()=>start(undefined,props.forceFallback,handoff)}>{handoff?'이번 탐사정으로 시작':ready?.resume?'새 회차 시작':mars?'화성 실험 시작':card.text.start}</button>
+              {!props.forceFallback&&<button data-testid="surface-lightweight" disabled={!ready} onClick={()=>handoff?start(undefined,true,handoff):start(ready?.resume,true)}>경량 보기</button>}
             </>}
           </footer>
         </div>
-      </div>:<Field key={session.id} {...props} forceFallback={flat} largeText={large} setLarge={setLarge}
+      </div>:<Field key={session.id} {...props} landingProbe={activeHandoff} forceFallback={flat} largeText={large} setLarge={setLarge}
         card={card} site={site} terrain={ready.terrain} initial={session} reopen={reopen}/>}
   </dialog>;
 }
@@ -136,7 +150,10 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
   const [tool,setTool]=useState<Tool>();
   const [notice,notify]=useState('');
   const [flat,setFlat]=useState(forceFallback);
-  const [paused,pause]=useState(false);
+  const [paused,pause]=useState(Boolean(landingProbe));
+  const [hasStarted,setHasStarted]=useState(!landingProbe);
+  const [pressureStages,setPressureStages]=useState<number[]>([1]);
+  const [descentRecord,setDescentRecord]=useState<'saving'|'saved'|'unsaved'|null>(null);
   const [scale,setScale]=useState<number>(1);
   const [slow,setSlow]=useState(false);
   const [oneHand,setOneHand]=useState(false);
@@ -151,6 +168,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
   const [error,setError]=useState('');
   const [status,refresh]=useState(0);
   const descentSaved=useRef(false);
+  const descentPending=useRef<Promise<void>|null>(null);
   const flight=useRef({at:0,distance:0,maxHeight:0});
   const hop=useRef({angle:90,velocity:.5});
   const trackResult=useRef({auto:false,lifted:false,legacy:false,speed:1.2});
@@ -193,7 +211,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
   },[site,terrain]);
 
   async function leave() {
-    if(leaving)return;
+    if(leaving||descentPending.current)return;
     setLeaving(true);
     if(await persist()||!live.current)onExit();
     else {setLeaving(false);if(!conflict.current)show('storage');}
@@ -220,9 +238,13 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
       case 'battery':notify('배터리가 다 닳아 내려가요.');break;
       case 'finished':
         notify('마지막 신호를 받았어요.');
-        if (landingProbe && landingProbe.card.id===card.bodyId && state.pressureBar>=20-1e-6 && !descentSaved.current) {
+        if (landingProbe && descentComplete(landingProbe,card.bodyId,state.pressureBar,engine.finished,descentSaved.current)) {
           descentSaved.current=true;
-          void recordDescent(landingProbe.card,{pressureBar:state.pressureBar,elapsed:engine.time,release:landingProbe.state}).then(result=>{ if(!result.saved) notify('이번 접속에서만 강하 기록을 볼 수 있어요.'); });
+          setDescentRecord('saving');
+          descentPending.current=recordDescent(landingProbe.card,{pressureBar:state.pressureBar,elapsed:engine.time,release:landingProbe.state,
+            sessionId:landingProbe.sessionId??initial.id,attempt:landingProbe.attempt??1}).then(result=>{
+              setDescentRecord(result.saved?'saved':'unsaved');
+            }).catch(()=>setDescentRecord('unsaved')).finally(()=>{descentPending.current=null;});
         }
         void persist();break;
       case 'escaped':notify('탈출 속도 '+fmt(event.vEsc)+' m/s를 넘어섰어요.');break;
@@ -302,8 +324,16 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
         engine.ctx.physics=flags.legacy?'legacy':'gravity';
         engine.ctx.governor=!track&&flags.limit;
         engine.setBigWing(flags.big);
+        const previousPressure=s.pressureBar;
         const result=engine.advance(dt,flags.scale,test.auto?{throttle:1}:pilot.input.current);
         if(result.slow)slowUntil=now+2000;
+        if(vehicle==='probe'&&!engine.ctx.testTrack){
+          const crossed=crossedPressure(previousPressure,s.pressureBar);
+          if(crossed.length){
+            setPressureStages(previous=>Array.from(new Set([...previous,...crossed])));
+            notify(PRESSURE_CUES[crossed[crossed.length-1]]);
+          }
+        }
         for(const e of result.events)events.current(e,engine);
         if(s.flying)flight.current.maxHeight=Math.max(flight.current.maxHeight,relativeHeight(engine));
         if(track&&test.auto&&(s.pose.z<=-5||s.warning)){
@@ -358,11 +388,11 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
     '주행 '+fmt(state?.distance??0)+' m · 안전 속도 '+fmt(env.safeSpeed)+' m/s · 중력 '+fmt(env.g)+' m/s²';
   const motion=state?.air?'공중':state?.flying?'비행 중':isProbe?'강하 중':state?.moving?'이동 중':'정지';
   return <div className={'sx-cockpit'+(swap?' sx-swap':'')} ref={root} tabIndex={-1} data-testid="expedition" data-phase={sim?'active':'loading'}
-    data-body={card.bodyId} data-vehicle={vehicle} data-speed={speed.toFixed(4)} data-view={view} data-x={pose?.x} data-z={pose?.z} data-tick={status}>
+    data-body={card.bodyId} data-vehicle={vehicle} data-speed={speed.toFixed(4)} data-view={view} data-x={pose?.x} data-z={pose?.z} data-tick={status} data-pressure={isProbe?state?.pressureBar:undefined} data-landing-handoff={landingProbe?'gas-probe':undefined}>
     <canvas key={generation+'-'+flat} ref={canvas} className="sx-canvas" data-testid="surface-canvas" aria-label={card.name+' '+VEHICLE_LABELS[vehicle]+' 탐사 장면'}/>
     <div className="sx-top">
       <header className="sx-header">
-        <button data-testid="surface-return" disabled={leaving} onClick={()=>void leave()}>‹ {returnLabel??'우주선으로 복귀'}</button>
+        <button data-testid="surface-return" disabled={leaving||descentRecord==='saving'} onClick={()=>void leave()}>‹ {returnLabel??'우주선으로 복귀'}</button>
         <div className="sx-title"><b>{card.name}<span> · {VEHICLE_LABELS[vehicle]}</span></b><small>{track?'교실 시험로':site.name}</small></div>
         <button data-testid="surface-time" onClick={()=>setScale(TIME_SCALES[(TIME_SCALES.indexOf(scale as typeof TIME_SCALES[number])+1)%TIME_SCALES.length])}>시간 ×{scale}</button>
         <button data-testid="surface-settings" onClick={()=>show('settings')}>설정<span> · 실험</span></button>
@@ -377,10 +407,18 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
         </div>
         <div className="sx-top-actions">
           <button onClick={()=>show('goals')}>{run.mode==='guided'&&task&&<span>{site.taskLabels[site.tasks.indexOf(task)]} · </span>}과제 {run.completed.length}/3</button>
-          <button onClick={()=>pause(v=>!v)} aria-pressed={paused}>{paused?'계속':'멈춤'}</button>
+          <button disabled={!!sim?.finished} onClick={()=>{if(!hasStarted)setHasStarted(true);pause(v=>!v);}} aria-pressed={paused}>{!hasStarted?'대기 측정 시작':paused?'계속':'멈춤'}</button>
         </div>
       </div>
     </div>
+    {isProbe&&landingProbe&&<aside className="sx-probe-model" data-testid="gas-pressure-progress" aria-label="대기 강하 진행">
+      {!hasStarted?<div data-testid="gas-handoff-model"><strong>1 bar에 도착했어요 · 기압 측정 모형으로 전환</strong><small>
+        인계 직전 {landingProbe.state?fmt(landingProbe.state.speed)+' m/s':'속도 자료 없음'} → 측정 시작 {state?fmt(state.speed):'—'} m/s. 측정 구간은 질량 300 kg · 유효 저항 면적 34 m²의 교육용 모형입니다. 20 bar에서 마지막 신호를 받습니다.
+      </small></div>:<div><strong>{sim?.finished?'20 bar에서 마지막 자료를 받았어요':'기압 측정 · 고체 지표 없음'}</strong>
+        <small>{sim?.finished?'탐사정은 상승하지 않아요. 복귀하면 모선의 자료 수신 시점에서 원래 화면으로 전환해요.':PRESSURE_CUES[pressureStages.at(-1)??1]}</small></div>}
+      <div className="sx-pressure-steps">{PRESSURE_STAGES.map(bar=><span key={bar} data-reached={pressureStages.includes(bar)}>{bar} bar</span>)}</div>
+      {sim?.finished&&<small role="status">{descentRecord==='saving'?'자료 기록 중…':descentRecord==='saved'?'강하 기록 저장 완료':descentRecord==='unsaved'?'자료 수신 완료 · 기록은 이번 접속에서만 확인할 수 있어요.':'자료 요약'} · {fmt((state?.depthM??0)/1000)} km · {duration(sim.time)}</small>}
+    </aside>}
     {error&&<div className="sx-error" role="alert">{error}<button onClick={()=>rebuild(n=>n+1)}>다시 시도</button></div>}
     {sim&&<>
       <div className="sx-foot">
@@ -403,7 +441,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
         </div>
       </div>
       {panel==='views'&&<Sheet title="카메라 시점" onClose={close}>
-        <div className="sx-tool-grid">{viewKeys.map(key=><button key={key} data-testid={'surface-view-'+key} aria-pressed={view===key}
+        <div className="sx-tool-grid">{viewKeys.filter(key=>!landingProbe||key!=='sky').map(key=><button key={key} data-testid={'surface-view-'+key} aria-pressed={view===key}
           onClick={()=>{chooseView(key);close();}}>{views[key]}</button>)}</div>
         <p>{flat?'경량 평면 무대에서 관측합니다.':'장면을 좌우로 끌어 둘러보고 두 번 눌러 원래 방향으로 돌아가세요.'}</p>
         {site.skyFeature&&<small>{site.assumed?'가정한 하늘 위치':'계산한 하늘 위치'} · {site.skyFeature.name} 고도 {fmt(site.skyFeature.altitudeDeg)}° · 지름 {fmt(site.skyFeature.diameterDeg)}°</small>}

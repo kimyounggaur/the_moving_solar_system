@@ -28,7 +28,7 @@ import('./app.js').catch(error => {
     flat.disabled = true;
     try {
       const { runLanding } = await import('./landing/landing-ui.js');
-      await runLanding({ reduced: true });
+      await runLanding({ reduced: true, posterOnly: true });
     } catch {
       document.getElementById('introStatus').textContent = '달 착륙지 자료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
     } finally {
