@@ -1,0 +1,1634 @@
+{
+  "version": 1,
+  "units": "metres, clockwise radians from north, slope/ankle degrees",
+  "compressionFractions": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "rows": [
+    {
+      "bodyId": "earth",
+      "siteId": "earth-test",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/model",
+      "sourceIds": [],
+      "evidence": "education",
+      "seed": 2811006421,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": 0.0040147,
+      "slopeDeg": 2.55223475,
+      "tiltNormal": [
+        -0.03076283,
+        0.99900804,
+        0.03219603
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00427773,
+      "correctionM": 0.00956481,
+      "clearanceM": 0.3909666,
+      "stabilityM": 1.67030201,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0.12209423,
+          "z": -3.65,
+          "normal": [
+            0.07723056,
+            0.99650083,
+            0.03196144
+          ],
+          "residualM": 0.00284699,
+          "passes": 3,
+          "correctionM": 0.0010936,
+          "strokeM": [
+            2.01886464,
+            1.97590401,
+            1.9331558,
+            1.89063442,
+            1.84835554
+          ],
+          "ankleDeg": 6.19226029
+        },
+        {
+          "x": -3.65,
+          "y": -0.21970099,
+          "z": 3.25,
+          "normal": [
+            -0.00649831,
+            0.99756136,
+            0.06949173
+          ],
+          "residualM": 0.00409668,
+          "passes": 2,
+          "correctionM": 0.00956481,
+          "strokeM": [
+            2.87904211,
+            2.84897421,
+            2.81938595,
+            2.79029259,
+            2.76170976
+          ],
+          "ankleDeg": 2.55088905
+        },
+        {
+          "x": 3.65,
+          "y": 0.01780105,
+          "z": 3.25,
+          "normal": [
+            -0.01542194,
+            0.99983475,
+            -0.00962505
+          ],
+          "residualM": 0.00427773,
+          "passes": 2,
+          "correctionM": -0.00607082,
+          "strokeM": [
+            2.86340649,
+            2.83338553,
+            2.80384788,
+            2.77480896,
+            2.74628461
+          ],
+          "ankleDeg": 2.55294805
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "mercury",
+      "siteId": "mercury-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+      "sourceIds": [
+        "surface-mercury-dem"
+      ],
+      "evidence": "mixed",
+      "seed": 680264440,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": 0.00408709,
+      "slopeDeg": 2.29219672,
+      "tiltNormal": [
+        -0.00762552,
+        0.99919985,
+        0.03926205
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00090957,
+      "correctionM": 0.00283025,
+      "clearanceM": 0.56142546,
+      "stabilityM": 1.73936288,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0.14792818,
+          "z": -3.65,
+          "normal": [
+            0.00935701,
+            0.99919165,
+            0.03909582
+          ],
+          "residualM": 0.00081559,
+          "passes": 2,
+          "correctionM": 0.00084048,
+          "strokeM": [
+            2.01861152,
+            1.97566114,
+            1.93292367,
+            1.89041354,
+            1.84814646
+          ],
+          "ankleDeg": 0.97308531
+        },
+        {
+          "x": -3.65,
+          "y": -0.15220047,
+          "z": 3.25,
+          "normal": [
+            -0.00275968,
+            0.99894948,
+            0.04574186
+          ],
+          "residualM": 0.00049308,
+          "passes": 2,
+          "correctionM": 0.00283025,
+          "strokeM": [
+            2.87230755,
+            2.84226801,
+            2.81270984,
+            2.7836484,
+            2.75509939
+          ],
+          "ankleDeg": 0.46451088
+        },
+        {
+          "x": 3.65,
+          "y": -0.09545287,
+          "z": 3.25,
+          "normal": [
+            -0.01175787,
+            0.99953015,
+            0.02830609
+          ],
+          "residualM": 0.00090957,
+          "passes": 2,
+          "correctionM": -0.00021607,
+          "strokeM": [
+            2.86926123,
+            2.83920671,
+            2.80963379,
+            2.78055781,
+            2.75199455
+          ],
+          "ankleDeg": 0.67116796
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "moon",
+      "siteId": "apollo11",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+      "sourceIds": [
+        "surface-apollo11-lroc"
+      ],
+      "evidence": "mixed",
+      "seed": 2343838213,
+      "anchor": {
+        "x": -6.25,
+        "z": 2.25
+      },
+      "headingRad": 0,
+      "datumY": -0.00809289,
+      "offsetY": -0.02856569,
+      "slopeDeg": 1.18190178,
+      "tiltNormal": [
+        0.01564711,
+        0.99978725,
+        0.01343969
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 2295,
+        "rejected": {
+          "obstacle": 305,
+          "pad-rim": 142,
+          "hull": 25,
+          "ankle": 27,
+          "slope": 28
+        },
+        "valid": 1768,
+        "reason": "lowest-cost"
+      },
+      "residualM": 0.00354684,
+      "correctionM": 0.00279432,
+      "clearanceM": 0.48933488,
+      "stabilityM": 1.65231108,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0.01407,
+          "z": -3.31,
+          "normal": [
+            0.0573686,
+            0.99829223,
+            -0.01102136
+          ],
+          "residualM": 0.00255305,
+          "passes": 2,
+          "correctionM": 0.00279432,
+          "strokeM": [
+            1.90253115,
+            1.85683631,
+            1.81123436,
+            1.76573249,
+            1.72033865
+          ],
+          "ankleDeg": 2.77261714
+        },
+        {
+          "x": -3.6347575,
+          "y": -0.01048647,
+          "z": 2.89786,
+          "normal": [
+            0.02901346,
+            0.99779057,
+            0.05976794
+          ],
+          "residualM": 0.0019866,
+          "passes": 2,
+          "correctionM": 0.00212164,
+          "strokeM": [
+            2.6637922,
+            2.6313867,
+            2.59944523,
+            2.56798512,
+            2.53702427
+          ],
+          "ankleDeg": 2.7653183
+        },
+        {
+          "x": 3.6347575,
+          "y": -0.12269501,
+          "z": 2.89786,
+          "normal": [
+            -0.01229691,
+            0.99828894,
+            0.05716626
+          ],
+          "residualM": 0.00354684,
+          "passes": 2,
+          "correctionM": 0.00070879,
+          "strokeM": [
+            2.66237935,
+            2.62998425,
+            2.59805371,
+            2.56660504,
+            2.53565619
+          ],
+          "ankleDeg": 2.97482193
+        }
+      ],
+      "exitPose": {
+        "x": -6.25,
+        "z": -5.75,
+        "headingRad": 0
+      },
+      "triangles": 95758,
+      "raw": {
+        "padHeightsM": [
+          -0.34857969,
+          -0.08352364,
+          0.65265321
+        ],
+        "rangeM": 1.0012329,
+        "samples": [
+          {
+            "x": 0,
+            "z": 0,
+            "originalM": 0,
+            "meshM": 0
+          },
+          {
+            "x": -120,
+            "z": 0,
+            "originalM": 3.44,
+            "meshM": 3.44001198
+          },
+          {
+            "x": 118,
+            "z": 0,
+            "originalM": -1.7,
+            "meshM": -1.69866085
+          },
+          {
+            "x": 0,
+            "z": -100,
+            "originalM": 0.06,
+            "meshM": 0.06022819
+          },
+          {
+            "x": -120,
+            "z": -100,
+            "originalM": 0.87,
+            "meshM": 0.87014878
+          },
+          {
+            "x": 118,
+            "z": -100,
+            "originalM": -2.75,
+            "meshM": -2.75051332
+          },
+          {
+            "x": 0,
+            "z": 98,
+            "originalM": -0.96,
+            "meshM": -0.95992094
+          },
+          {
+            "x": -120,
+            "z": 98,
+            "originalM": 3.43,
+            "meshM": 3.43018293
+          },
+          {
+            "x": 118,
+            "z": 98,
+            "originalM": -2.53,
+            "meshM": -2.53125739
+          }
+        ]
+      }
+    },
+    {
+      "bodyId": "mars",
+      "siteId": "jezero-real",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+      "sourceIds": [
+        "surface-jezero-hirise"
+      ],
+      "evidence": "mixed",
+      "seed": 2530402104,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.0180512,
+      "slopeDeg": 0.86953179,
+      "tiltNormal": [
+        0.01430485,
+        0.99988484,
+        -0.00506661
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.0045326,
+      "correctionM": 0.00155422,
+      "clearanceM": 0.50711618,
+      "stabilityM": 1.66167451,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.0379731,
+          "z": -3.65,
+          "normal": [
+            -0.01657017,
+            0.99982516,
+            -0.00866523
+          ],
+          "residualM": 0.0045326,
+          "passes": 2,
+          "correctionM": 0.00155422,
+          "strokeM": [
+            2.01932526,
+            1.97634505,
+            1.93357634,
+            1.8910335,
+            1.84873211
+          ],
+          "ankleDeg": 1.78105851
+        },
+        {
+          "x": -3.65,
+          "y": 0.05111562,
+          "z": 3.25,
+          "normal": [
+            0.03188518,
+            0.99946058,
+            -0.0078666
+          ],
+          "residualM": 0.0032953,
+          "passes": 2,
+          "correctionM": -0.00114932,
+          "strokeM": [
+            2.86832799,
+            2.83826628,
+            2.80868617,
+            2.77960303,
+            2.75103262
+          ],
+          "ankleDeg": 1.02027773
+        },
+        {
+          "x": 3.65,
+          "y": -0.0528546,
+          "z": 3.25,
+          "normal": [
+            0.02110766,
+            0.99977591,
+            0.00161239
+          ],
+          "residualM": 0.00300269,
+          "passes": 2,
+          "correctionM": 0.00033459,
+          "strokeM": [
+            2.86981189,
+            2.83977393,
+            2.81021781,
+            2.7811589,
+            2.75261294
+          ],
+          "ankleDeg": 0.54626579
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 121476,
+      "raw": {
+        "padHeightsM": [
+          -0.0376375,
+          0.05063297,
+          -0.05338652
+        ],
+        "rangeM": 0.1040195,
+        "samples": [
+          {
+            "x": 0,
+            "z": 0,
+            "originalM": 0,
+            "meshM": 0
+          },
+          {
+            "x": -120,
+            "z": 0,
+            "originalM": 4.56,
+            "meshM": 4.56000757
+          },
+          {
+            "x": 119,
+            "z": 0,
+            "originalM": 0.57,
+            "meshM": 0.5698148
+          },
+          {
+            "x": 0,
+            "z": -100,
+            "originalM": 0.85,
+            "meshM": 0.85014832
+          },
+          {
+            "x": -120,
+            "z": -100,
+            "originalM": 1.2,
+            "meshM": 1.20009673
+          },
+          {
+            "x": 119,
+            "z": -100,
+            "originalM": 0.26,
+            "meshM": 0.25978577
+          },
+          {
+            "x": 0,
+            "z": 99,
+            "originalM": 1.25,
+            "meshM": 1.24815834
+          },
+          {
+            "x": -120,
+            "z": 99,
+            "originalM": 0.18,
+            "meshM": 0.17823094
+          },
+          {
+            "x": 119,
+            "z": 99,
+            "originalM": 1.26,
+            "meshM": 1.26171768
+          }
+        ]
+      }
+    },
+    {
+      "bodyId": "phobos",
+      "siteId": "phobos-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+      "sourceIds": [
+        "phobos-pds"
+      ],
+      "evidence": "mixed",
+      "seed": 1388721195,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.21083978,
+      "slopeDeg": 5.86086218,
+      "tiltNormal": [
+        0.07764247,
+        0.9961947,
+        -0.03959508
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.01546555,
+      "correctionM": 0.03844357,
+      "clearanceM": 0.43891782,
+      "stabilityM": 1.44527798,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.39206543,
+          "z": -3.65,
+          "normal": [
+            0.03867588,
+            0.99339611,
+            -0.10802008
+          ],
+          "residualM": 0.01178845,
+          "passes": 3,
+          "correctionM": 0.03828778,
+          "strokeM": [
+            2.05605882,
+            2.04585208,
+            2.03565634,
+            2.02547176,
+            2.01529851
+          ],
+          "ankleDeg": 4.5156278
+        },
+        {
+          "x": -3.65,
+          "y": 0.27888632,
+          "z": 3.25,
+          "normal": [
+            0.02870491,
+            0.99930232,
+            -0.02389355
+          ],
+          "residualM": 0.01546555,
+          "passes": 2,
+          "correctionM": -0.02607828,
+          "strokeM": [
+            2.84339902,
+            2.83647159,
+            2.82957194,
+            2.82270025,
+            2.81585674
+          ],
+          "ankleDeg": 2.95040786
+        },
+        {
+          "x": 3.65,
+          "y": -0.40606319,
+          "z": 3.25,
+          "normal": [
+            0.16672248,
+            0.98513976,
+            0.04127065
+          ],
+          "residualM": 0.0153047,
+          "passes": 3,
+          "correctionM": 0.03844357,
+          "strokeM": [
+            2.90792087,
+            2.90069661,
+            2.89349806,
+            2.8863254,
+            2.87917883
+          ],
+          "ankleDeg": 6.92651672
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 53324,
+      "raw": {}
+    },
+    {
+      "bodyId": "deimos",
+      "siteId": "deimos-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+      "sourceIds": [
+        "deimos-pds"
+      ],
+      "evidence": "mixed",
+      "seed": 2141378736,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": 0,
+      "slopeDeg": 0,
+      "tiltNormal": [
+        0,
+        1,
+        0
+      ],
+      "adjustment": {
+        "innerM": 6,
+        "outerM": 15,
+        "deltaM": 2.48388071,
+        "rejected": {
+          "tested": 1,
+          "rejected": {
+            "pad-rim": 1
+          },
+          "valid": 0
+        }
+      },
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0,
+      "correctionM": 0,
+      "clearanceM": 0.735,
+      "stabilityM": 1.70671588,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": -3.65,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "residualM": 0,
+          "passes": 2,
+          "correctionM": 0,
+          "strokeM": [
+            2.01777105,
+            2.00757355,
+            1.99738736,
+            1.98721264,
+            1.97704957
+          ],
+          "ankleDeg": 0
+        },
+        {
+          "x": -3.65,
+          "y": 0,
+          "z": 3.25,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "residualM": 0,
+          "passes": 2,
+          "correctionM": 0,
+          "strokeM": [
+            2.8694773,
+            2.86231577,
+            2.8551806,
+            2.84807199,
+            2.84099014
+          ],
+          "ankleDeg": 0
+        },
+        {
+          "x": 3.65,
+          "y": 0,
+          "z": 3.25,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "residualM": 0,
+          "passes": 2,
+          "correctionM": 0,
+          "strokeM": [
+            2.8694773,
+            2.86231577,
+            2.8551806,
+            2.84807199,
+            2.84099014
+          ],
+          "ankleDeg": 0
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 53324,
+      "raw": {}
+    },
+    {
+      "bodyId": "io",
+      "siteId": "io-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+      "sourceIds": [
+        "surface-io-dem"
+      ],
+      "evidence": "mixed",
+      "seed": 1412452306,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": 0.01940895,
+      "slopeDeg": 4.68826773,
+      "tiltNormal": [
+        -0.08091089,
+        0.99665414,
+        0.01157344
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00506003,
+      "correctionM": 0.00846499,
+      "clearanceM": 0.58762704,
+      "stabilityM": 1.50838887,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0.06334672,
+          "z": -3.65,
+          "normal": [
+            -0.07492331,
+            0.99707013,
+            0.01541612
+          ],
+          "residualM": 0.00506003,
+          "passes": 2,
+          "correctionM": -0.0014823,
+          "strokeM": [
+            2.01628875,
+            1.97331531,
+            1.93055402,
+            1.88801928,
+            1.84572677
+          ],
+          "ankleDeg": 0.40833245
+        },
+        {
+          "x": -3.65,
+          "y": -0.31744413,
+          "z": 3.25,
+          "normal": [
+            -0.05430349,
+            0.99836018,
+            0.01811312
+          ],
+          "residualM": 0.00102776,
+          "passes": 2,
+          "correctionM": 0.00846499,
+          "strokeM": [
+            2.8779423,
+            2.84792714,
+            2.81839292,
+            2.7893549,
+            2.76082875
+          ],
+          "ankleDeg": 1.57295354
+        },
+        {
+          "x": 3.65,
+          "y": 0.27922921,
+          "z": 3.25,
+          "normal": [
+            -0.06194136,
+            0.99806097,
+            -0.00612853
+          ],
+          "residualM": 0.00223887,
+          "passes": 2,
+          "correctionM": 0.00309649,
+          "strokeM": [
+            2.87257379,
+            2.84256933,
+            2.81304694,
+            2.78402196,
+            2.75551011
+          ],
+          "ankleDeg": 1.48883049
+        }
+      ],
+      "exitPose": null,
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "europa",
+      "siteId": "europa-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+      "sourceIds": [
+        "surface-europa-dem"
+      ],
+      "evidence": "mixed",
+      "seed": 3457210499,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.00599675,
+      "slopeDeg": 2.81525153,
+      "tiltNormal": [
+        0.04846402,
+        0.9987931,
+        -0.00797403
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00789666,
+      "correctionM": 0.00545277,
+      "clearanceM": 0.53985258,
+      "stabilityM": 1.56701169,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.03313886,
+          "z": -3.65,
+          "normal": [
+            0.08701877,
+            0.99605511,
+            -0.01737657
+          ],
+          "residualM": 0.00789666,
+          "passes": 3,
+          "correctionM": -0.00119799,
+          "strokeM": [
+            2.01657306,
+            1.97361438,
+            1.93086847,
+            1.88834978,
+            1.84607401
+          ],
+          "ankleDeg": 2.27932256
+        },
+        {
+          "x": -3.65,
+          "y": 0.19437701,
+          "z": 3.25,
+          "normal": [
+            0.04854781,
+            0.99880421,
+            0.00576774
+          ],
+          "residualM": 0.00077983,
+          "passes": 2,
+          "correctionM": 0.00545277,
+          "strokeM": [
+            2.87493007,
+            2.84488554,
+            2.81532184,
+            2.78625428,
+            2.75769854
+          ],
+          "ankleDeg": 0.78736604
+        },
+        {
+          "x": 3.65,
+          "y": -0.15647497,
+          "z": 3.25,
+          "normal": [
+            0.05336644,
+            0.99839324,
+            -0.01905178
+          ],
+          "residualM": 0.00272182,
+          "passes": 2,
+          "correctionM": 0.0003857,
+          "strokeM": [
+            2.86986301,
+            2.83982109,
+            2.81026093,
+            2.78119788,
+            2.75264769
+          ],
+          "ankleDeg": 0.69446672
+        }
+      ],
+      "exitPose": null,
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "ganymede",
+      "siteId": "ganymede-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/model",
+      "sourceIds": [],
+      "evidence": "education",
+      "seed": 456068187,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.05903775,
+      "slopeDeg": 2.91220344,
+      "tiltNormal": [
+        0.04832564,
+        0.99870856,
+        -0.01567951
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.01571142,
+      "correctionM": 0.01266303,
+      "clearanceM": 0.46921036,
+      "stabilityM": 1.55656954,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.11673144,
+          "z": -3.65,
+          "normal": [
+            0.00805307,
+            0.99949689,
+            -0.03067757
+          ],
+          "residualM": 0.00089913,
+          "passes": 2,
+          "correctionM": 0.0014072,
+          "strokeM": [
+            2.01917825,
+            1.9762185,
+            1.93347119,
+            1.89095071,
+            1.84867273
+          ],
+          "ankleDeg": 2.46287038
+        },
+        {
+          "x": -3.65,
+          "y": 0.1751788,
+          "z": 3.25,
+          "normal": [
+            -0.02995033,
+            0.99823432,
+            -0.05129544
+          ],
+          "residualM": 0.01571142,
+          "passes": 2,
+          "correctionM": 0.0018376,
+          "strokeM": [
+            2.8713149,
+            2.84137946,
+            2.81192775,
+            2.78297514,
+            2.75453737
+          ],
+          "ankleDeg": 4.92890573
+        },
+        {
+          "x": 3.65,
+          "y": -0.1908162,
+          "z": 3.25,
+          "normal": [
+            0.14729797,
+            0.98905299,
+            0.00880276
+          ],
+          "residualM": 0.01099341,
+          "passes": 3,
+          "correctionM": 0.01266303,
+          "strokeM": [
+            2.88214034,
+            2.85210316,
+            2.82254575,
+            2.79348332,
+            2.76493148
+          ],
+          "ankleDeg": 5.87031908
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "callisto",
+      "siteId": "callisto-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/model",
+      "sourceIds": [],
+      "evidence": "education",
+      "seed": 2069670714,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.00359452,
+      "slopeDeg": 2.22343165,
+      "tiltNormal": [
+        -0.02605443,
+        0.99924713,
+        -0.02874599
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00047738,
+      "correctionM": 0.00279793,
+      "clearanceM": 0.57760252,
+      "stabilityM": 1.59729962,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.10896458,
+          "z": -3.65,
+          "normal": [
+            -0.02098196,
+            0.99937081,
+            -0.02859613
+          ],
+          "residualM": 0.00040945,
+          "passes": 2,
+          "correctionM": 0.00096833,
+          "strokeM": [
+            2.01873938,
+            1.97577322,
+            1.93301927,
+            1.89049191,
+            1.84820678
+          ],
+          "ankleDeg": 0.29084458
+        },
+        {
+          "x": -3.65,
+          "y": -0.00532381,
+          "z": 3.25,
+          "normal": [
+            -0.02938286,
+            0.99926662,
+            -0.02455357
+          ],
+          "residualM": 0.00047738,
+          "passes": 2,
+          "correctionM": 0.00052545,
+          "strokeM": [
+            2.87000275,
+            2.83995014,
+            2.81037902,
+            2.78130477,
+            2.75274312
+          ],
+          "ankleDeg": 0.30670798
+        },
+        {
+          "x": 3.65,
+          "y": 0.18549264,
+          "z": 3.25,
+          "normal": [
+            -0.0214528,
+            0.99934895,
+            -0.02900791
+          ],
+          "residualM": 0.00042552,
+          "passes": 2,
+          "correctionM": 0.00279793,
+          "strokeM": [
+            2.87227523,
+            2.8422546,
+            2.81271575,
+            2.78367402,
+            2.75514514
+          ],
+          "ankleDeg": 0.26414565
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "titan",
+      "siteId": "huygens",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/model",
+      "sourceIds": [],
+      "evidence": "education",
+      "seed": 3240548567,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.0023743,
+      "slopeDeg": 4.07051948,
+      "tiltNormal": [
+        -0.06841165,
+        0.99747744,
+        -0.01893689
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00296418,
+      "correctionM": 0.00612451,
+      "clearanceM": 0.44623682,
+      "stabilityM": 1.49873546,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.07190581,
+          "z": -3.65,
+          "normal": [
+            0.00416255,
+            0.99981327,
+            -0.0188705
+          ],
+          "residualM": 0.00165735,
+          "passes": 2,
+          "correctionM": 0.0007867,
+          "strokeM": [
+            2.01855774,
+            1.97558323,
+            1.93282056,
+            1.89028412,
+            1.84798953
+          ],
+          "ankleDeg": 4.16126438
+        },
+        {
+          "x": -3.65,
+          "y": -0.19494299,
+          "z": 3.25,
+          "normal": [
+            -0.06123911,
+            0.99809184,
+            0.00790288
+          ],
+          "residualM": 0.00296418,
+          "passes": 2,
+          "correctionM": 0.00612451,
+          "strokeM": [
+            2.87560181,
+            2.84554296,
+            2.81596452,
+            2.78688179,
+            2.75831045
+          ],
+          "ankleDeg": 1.59221025
+        },
+        {
+          "x": 3.65,
+          "y": 0.31383253,
+          "z": 3.25,
+          "normal": [
+            -0.05598549,
+            0.99749638,
+            -0.04320404
+          ],
+          "residualM": 0.00293901,
+          "passes": 2,
+          "correctionM": 0.00334144,
+          "strokeM": [
+            2.87281874,
+            2.84286561,
+            2.81339559,
+            2.78442403,
+            2.75596662
+          ],
+          "ankleDeg": 1.56213779
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "enceladus",
+      "siteId": "enceladus-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+      "sourceIds": [
+        "surface-enceladus-dem"
+      ],
+      "evidence": "mixed",
+      "seed": 2589992882,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.06132123,
+      "slopeDeg": 6.0846811,
+      "tiltNormal": [
+        0.08193109,
+        0.9961947,
+        0.02972237
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.01545509,
+      "correctionM": 0.08035556,
+      "clearanceM": 0.51752656,
+      "stabilityM": 1.53114242,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0.07778504,
+          "z": -3.65,
+          "normal": [
+            0.06598999,
+            0.99761289,
+            0.02034322
+          ],
+          "residualM": 0.00071589,
+          "passes": 2,
+          "correctionM": -0.02565131,
+          "strokeM": [
+            1.99211974,
+            1.94930857,
+            1.90671951,
+            1.86436776,
+            1.82226988
+          ],
+          "ankleDeg": 1.06284594
+        },
+        {
+          "x": -3.65,
+          "y": 0.198598,
+          "z": 3.25,
+          "normal": [
+            0.0272045,
+            0.9996289,
+            0.00140344
+          ],
+          "residualM": 0.01545509,
+          "passes": 2,
+          "correctionM": -0.03115794,
+          "strokeM": [
+            2.83831936,
+            2.80888,
+            2.77994055,
+            2.75151677,
+            2.72362481
+          ],
+          "ankleDeg": 3.53657728
+        },
+        {
+          "x": 3.65,
+          "y": -0.54537905,
+          "z": 3.25,
+          "normal": [
+            0.19166654,
+            0.9800157,
+            0.05322755
+          ],
+          "residualM": 0.01106139,
+          "passes": 3,
+          "correctionM": 0.08035556,
+          "strokeM": [
+            2.94983286,
+            2.91918186,
+            2.88898669,
+            2.85926179,
+            2.83002196
+          ],
+          "ankleDeg": 6.49995798
+        }
+      ],
+      "exitPose": null,
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "pluto",
+      "siteId": "pluto-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+      "sourceIds": [
+        "surface-pluto-dem"
+      ],
+      "evidence": "mixed",
+      "seed": 4256403685,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.03879855,
+      "slopeDeg": 3.20172327,
+      "tiltNormal": [
+        0.05311764,
+        0.99843908,
+        -0.01726007
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00270676,
+      "correctionM": 0.0054607,
+      "clearanceM": 0.51392118,
+      "stabilityM": 1.54164479,
+      "contacts": [
+        {
+          "x": 0,
+          "y": -0.10419373,
+          "z": -3.65,
+          "normal": [
+            0.03096887,
+            0.99931057,
+            -0.02047718
+          ],
+          "residualM": 0.00260628,
+          "passes": 2,
+          "correctionM": 0.00251651,
+          "strokeM": [
+            2.02028756,
+            1.97730809,
+            1.93454006,
+            1.89199782,
+            1.84969692
+          ],
+          "ankleDeg": 1.28334661
+        },
+        {
+          "x": -3.65,
+          "y": 0.21359684,
+          "z": 3.25,
+          "normal": [
+            0.01851487,
+            0.99972562,
+            -0.01434845
+          ],
+          "residualM": 0.00197615,
+          "passes": 2,
+          "correctionM": 0.0054607,
+          "strokeM": [
+            2.874938,
+            2.84497108,
+            2.81548661,
+            2.78649991,
+            2.75802668
+          ],
+          "ankleDeg": 1.9910642
+        },
+        {
+          "x": 3.65,
+          "y": -0.17653066,
+          "z": 3.25,
+          "normal": [
+            0.08424855,
+            0.99641323,
+            0.00792889
+          ],
+          "residualM": 0.00270676,
+          "passes": 3,
+          "correctionM": 0.00449615,
+          "strokeM": [
+            2.87397345,
+            2.84396657,
+            2.81444147,
+            2.78541348,
+            2.7568983
+          ],
+          "ankleDeg": 2.29750827
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    },
+    {
+      "bodyId": "charon",
+      "siteId": "charon-field",
+      "mapVersion": 2,
+      "terrainVersion": "terrain-v1.1/84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+      "sourceIds": [
+        "surface-charon-dem"
+      ],
+      "evidence": "mixed",
+      "seed": 1790422833,
+      "anchor": {
+        "x": 0,
+        "z": 0
+      },
+      "headingRad": 0,
+      "datumY": 0,
+      "offsetY": -0.00020562,
+      "slopeDeg": 3.75089393,
+      "tiltNormal": [
+        0.01287234,
+        0.9978579,
+        0.06413976
+      ],
+      "adjustment": null,
+      "report": {
+        "tested": 1,
+        "rejected": {},
+        "valid": 1,
+        "reason": "origin"
+      },
+      "residualM": 0.00804583,
+      "correctionM": 0.0047936,
+      "clearanceM": 0.55765193,
+      "stabilityM": 1.75901814,
+      "contacts": [
+        {
+          "x": 0,
+          "y": 0.23694115,
+          "z": -3.65,
+          "normal": [
+            0.04552156,
+            0.99743465,
+            0.05524402
+          ],
+          "residualM": 0.00804583,
+          "passes": 2,
+          "correctionM": 0.00147982,
+          "strokeM": [
+            2.01925087,
+            1.97636384,
+            1.93369244,
+            1.89125128,
+            1.8490562
+          ],
+          "ankleDeg": 1.93909952
+        },
+        {
+          "x": -3.65,
+          "y": -0.16468437,
+          "z": 3.25,
+          "normal": [
+            0.0169798,
+            0.99728373,
+            0.07167184
+          ],
+          "residualM": 0.00048465,
+          "passes": 2,
+          "correctionM": 0.00478768,
+          "strokeM": [
+            2.87426498,
+            2.8442139,
+            2.81464361,
+            2.78556945,
+            2.7570071
+          ],
+          "ankleDeg": 0.49265543
+        },
+        {
+          "x": 3.65,
+          "y": -0.25606436,
+          "z": 3.25,
+          "normal": [
+            0.01210754,
+            0.99856215,
+            0.052221
+          ],
+          "residualM": 0.00255643,
+          "passes": 2,
+          "correctionM": 0.0047936,
+          "strokeM": [
+            2.87427091,
+            2.8442663,
+            2.81474348,
+            2.78571776,
+            2.75720483
+          ],
+          "ankleDeg": 0.68549165
+        }
+      ],
+      "exitPose": {
+        "x": 0,
+        "z": -8,
+        "headingRad": 0
+      },
+      "triangles": 61156,
+      "raw": {}
+    }
+  ]
+}

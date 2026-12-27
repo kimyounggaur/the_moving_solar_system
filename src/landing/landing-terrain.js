@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { MOON } from './landing-core.js';
+import { drawLandingGround } from './remaster/ground-art.js';
+import { makeSurfaceEffects } from './motion/terrain.js';
+import { sunDirection } from './motion/camera.js';
 
 const { smoothstep, degToRad } = THREE.MathUtils;
 const ringCount = 150, sectors = 192;
@@ -247,7 +250,29 @@ function spray(group, count, random) {
   };
 }
 
-export function createTerrain({ scene, ship, mobile, gearFactory }) {
+export function createTerrain({ scene, ship, mobile, gearFactory, remaster }) {
+  if (remaster?.ground) {
+    const patch=drawLandingGround(scene,MOON,mobile,remaster);
+    const gear=gearFactory?.(ship);
+    const fx=makeSurfaceEffects(scene,ship,MOON,sunDirection(MOON),patch.heightAt,mobile,remaster);
+    return {
+      ...patch,
+      ready:gear?.ready??Promise.resolve(),
+      update(view) { gear?.update(view); fx.update(view); },
+      dispose() {
+        fx.dispose();
+        gear?.dispose();
+        patch.group.removeFromParent();
+        const owned=new Set();
+        patch.group.traverse(node=>{
+          if (node.isInstancedMesh) owned.add(node);
+          if (node.geometry) owned.add(node.geometry);
+          if (node.material) owned.add(node.material);
+        });
+        for (const res of owned) if (!remaster.borrowed?.has(res)) res.dispose();
+      },
+    };
+  }
   let seed = 19690720;
   const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
   const group = new THREE.Group();

@@ -64,8 +64,9 @@ function Shares({card,plan,showHistory=false}:{card:SurfaceBodyCard;plan:Rehears
 
 export default function Landing(props:Props){
   const card=getSurfaceCard(props.bodyId);
-  if(!card)return <section className="exploration-surface-loading" role="alert">이 착륙 장소를 열 수 없어요.<button onClick={props.onExit}>돌아가기</button></section>;
-  return <LandingDialog key={card.bodyId} card={card} site={card.sites[card.bodyId==='mars'?1:0]} {...props}/>;
+  const selected=card?.sites.find(s=>s.id===(card.bodyId==='mars'?'jezero-real':card.sites[0].id));
+  if(!card||!selected)return <section className="exploration-surface-loading" role="alert">이 착륙 장소를 열 수 없어요.<button onClick={props.onExit}>돌아가기</button></section>;
+  return <LandingDialog key={card.bodyId} card={card} site={selected} {...props}/>;
 }
 function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,returnLabel='우주선으로 복귀'}:Props & {card:SurfaceBodyCard;site:SurfaceSite}){
   const dialog=useRef<HTMLDialogElement>(null);
@@ -97,7 +98,13 @@ function LandingDialog({card,site,onExit,onStart,reduced,forceFallback,extra,ret
   useEffect(()=>{if(phase==='plan')activeRun.current?.audio?.dispose();heading.current?.focus({preventScroll:true});dialog.current?.querySelector('.sl-scroll')?.scrollTo(0,0);},[phase]);
   useEffect(()=>{
     const abort=new AbortController();
-    void loadTerrain(card,site,abort.signal).then(value=>{if(!abort.signal.aborted)setTerrain(value);})
+    void loadTerrain(card,site,abort.signal).then(async value=>{
+      if(import.meta.env.VITE_LANDING_REMASTER==='1' && card.bodyId==='mars' && !forceFallback){
+        const {equip}=await import('../../landing/remaster/recreate');
+        await equip('mars',value,abort.signal,'crane');
+      }
+      if(!abort.signal.aborted)setTerrain(value);
+    })
       .catch(()=>{if(!abort.signal.aborted)setTerrain(createTerrain(card,site));});
     void listProbeLandings(card.bodyId).then(rows=>{if(!abort.signal.aborted)setPrior(rows.length>0);}).catch(()=>{});
     return ()=>abort.abort();

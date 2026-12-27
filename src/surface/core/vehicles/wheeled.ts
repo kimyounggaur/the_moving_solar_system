@@ -1,3 +1,4 @@
+import { sweepHazard, type TerrainSource } from '../terrain/source';
 import { SITES, sweptWarning, terrainHeight, terrainSlope, trafficWarning } from '../terrain/recipe';
 import { MARS_CARD } from '../../cards/mars';
 import { envFor } from '../environment';
@@ -21,8 +22,19 @@ export const SPAWN_POSE:SurfacePose = {
   ...SITES.spawn, y:terrainHeight(SITES.spawn.x,SITES.spawn.z), headingDeg:Math.atan2(17,10)*180/Math.PI,
 };
 
-export function validatePose(pose: SurfacePose|undefined, terrain: DriveTerrain = classroomTerrain): SurfacePose {
-  const safe = pose && [pose.x,pose.y,pose.z,pose.headingDeg].every(Number.isFinite) && !terrain.warning(pose.x,pose.z) ? pose : SPAWN_POSE;
+type DriveMap = DriveTerrain | TerrainSource;
+
+function driveTerrain(map:DriveMap):DriveTerrain {
+  if ('warning' in map) return map;
+  return {height:map.height,slope:map.slope,warning:(x,z)=>map.hazard(x,z,1.65),
+    sweep:(a,b)=>sweepHazard(map,a,b,1.65)};
+}
+
+export function validatePose(pose: SurfacePose|undefined, map: DriveMap = classroomTerrain): SurfacePose {
+  const terrain=driveTerrain(map);
+  const exit='exitPose' in map?map.exitPose:null;
+  const fallback=exit ? {x:exit.x,z:exit.z,headingDeg:exit.headingRad/RAD} : SPAWN_POSE;
+  const safe = pose && [pose.x,pose.y,pose.z,pose.headingDeg].every(Number.isFinite) && !terrain.warning(pose.x,pose.z) ? pose : fallback;
   return {...safe,y:terrain.height(safe.x,safe.z),headingDeg:heading(safe.headingDeg)};
 }
 
@@ -114,9 +126,10 @@ export function stepWheeled(s:VehicleState, input:PilotInput, ctx:MotionCtx, dt=
 }
 
 /** Backwards-compatible adapter for Perseverance, including its sensor offset. */
-export function createDrive(initialPose?:SurfacePose,terrain:DriveTerrain=classroomTerrain,geometry=WHEEL_GEOMETRY,
+export function createDrive(initialPose?:SurfacePose,map:DriveMap=classroomTerrain,geometry=WHEEL_GEOMETRY,
   antennaOffset={right:0,forward:-1.021}, physics:MotionCtx['physics']='gravity') {
-  const s = newVehicle(validatePose(initialPose,terrain));
+  const terrain=driveTerrain(map);
+  const s = newVehicle(validatePose(initialPose,map));
   const ctx:MotionCtx = {
     env:envFor(MARS_CARD),target:1.2,governor:true,physics,geometry,
     terrain:{height:terrain.height,slope:terrain.slope,hazard:terrain.warning},sweep:terrain.sweep,
@@ -137,6 +150,6 @@ export function createDrive(initialPose?:SurfacePose,terrain:DriveTerrain=classr
       return snapshot();
     },
     stop() { stopDrive(s); },
-    recover() { s.safePose=validatePose(s.safePose,terrain); recoverDrive(s); return snapshot(); },
+    recover() { s.safePose=validatePose(s.safePose,map); recoverDrive(s); return snapshot(); },
   };
 }

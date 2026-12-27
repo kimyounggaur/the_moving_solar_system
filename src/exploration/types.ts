@@ -48,6 +48,8 @@ export type WorldSample = {
 };
 export type Settings = { zoom: number; exposure: number; focus: 'near' | 'auto' | 'far'; hypothesis: boolean; globalField: boolean; height: number; earthLesson?: EarthLessonSettings };
 export type LandingMeasurement = {
+  terrain?: Pick<import('../landing/remaster/contracts').GroundSnapshot,
+    'siteId'|'mapId'|'mapVersion'|'terrainVersion'|'seed'|'evidence'|'sourceIds'> & {label:string};
   site: string; latitude: number; longitude: number;
   bodyId?: string; siteId?: string; method?: '역추진' | '대기 제동' | '접안';
   speed: number; elapsed: number; result: 'soft' | 'rough'; usedAuto: boolean; rescues: number;

@@ -184,7 +184,7 @@ function makeControls(el, o) {
   return st;
 }
 
-export async function createView3D(canvas, { reduced = false, onPickSite } = {}) {
+export async function createView3D(canvas, { signal=new AbortController().signal, reduced = false, onPickSite } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const gl=renderer.getContext(), debug=gl.getExtension('WEBGL_debug_renderer_info');
   const software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)??''));
@@ -193,6 +193,10 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.autoClear = false;
+  const models=import.meta.env.VITE_LANDING_REMASTER==='1'
+    ? await import('../../landing/remaster/assets.js').then(({loadAssets,limitedLoad,mobileTier})=>
+      limitedLoad(signal,active=>loadAssets('venus',mobileTier(),active,'venus'))).catch(()=>null)
+    : null;
   const imgs = await loadImages(light);
   const loader = new THREE.TextureLoader();
   const load = (src, srgb = true) => new Promise((ok, no) => loader.load(src, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, no));
@@ -208,6 +212,20 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
   const puff = puffTexture(), glow = glowTexture(), dustGlow = glowTexture('220,170,120');
   const el = canvas.parentElement;
   let stageName = 'intro', W = 1, H = 1;
+
+  canvas.dataset.assetTier=models?.tier??'basic';
+  function equipment(id,keys,fallback) {
+    const item=models?.part('venus-'+id);
+    if(!item||keys.some(k=>!item.getObjectByName(k)))return fallback();
+    for(const key of keys)item.userData[key]=item.getObjectByName(key);
+    if(item.userData.band){
+      const band=item.userData.band;
+      band.material=band.material.clone();
+    }
+    return item;
+  }
+  const landerModel=()=>equipment('lander',['armPivot','band','plate'],makeLander);
+  const balloonModel=()=>equipment('balloon',['env','lamp'],makeBalloon);
   function resize() {
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight;
     if(software)renderer.setPixelRatio(Math.min(devicePixelRatio||1,1,880/Math.max(W,H)));
@@ -386,7 +404,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     // 앞 장면
     const sky = skyDome(20000); scene.add(sky);
     const hemi = new THREE.HemisphereLight('#fff3df', '#4a3a28', 1.2), key = new THREE.DirectionalLight('#ffffff', 1.3); key.position.set(-3, 5, 4); scene.add(hemi, key);
-    const cap = makeCapsule(); scene.add(cap);
+    const cap = equipment('entry',['shield'],makeCapsule); scene.add(cap);
     const plasma = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
@@ -409,7 +427,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     chute.add(canopy);
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, l = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 4.6, 4), std('#e8e2d6')); l.position.set(Math.cos(a) * 1.1, -2.2, Math.sin(a) * 1.1); l.lookAt(0, -4.5, 0); l.rotateX(Math.PI / 2); chute.add(l); }
     scene.add(chute);
-    const balloon = makeBalloon(); scene.add(balloon);
+    const balloon = balloonModel(); scene.add(balloon);
     const entryClouds = makeCloudField(scene, 160);
     const shield = cap.userData.shield;
     const fwd = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -518,7 +536,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     scene.fog = new THREE.Fog('#ffffff', 60, 4000);
     const hemi = new THREE.HemisphereLight('#ffffff', '#ccbb99', 1.4), sunL = new THREE.DirectionalLight('#fff6e6', 1.2); sunL.position.set(3, 10, 4);
     scene.add(hemi, sunL);
-    const balloon = makeBalloon(); scene.add(balloon);
+    const balloon = balloonModel(); scene.add(balloon);
     const fill = new THREE.PointLight('#b9c6ff', 0, 0, 0); scene.add(fill);
     const clouds = makeCloudField(scene, 420);
     const near = [];
@@ -573,12 +591,17 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     // Both scales use the site's shared height field and the same slab texture.
     // Keep the lander's contact patch flat for the drill and ball experiments.
     const hf = (x,z) => localDetail(x,z) + landing.height(x,z)*smooth(2.2,4.8,Math.hypot(x,z));
+    // Keep the same central sample lattice for the 2400 m and 160 m views.
     const geo = new THREE.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, uv = geo.attributes.uv, colors = new Float32Array(pos.count * 3);
     const tint = { plains: [1, 0.96, 0.9], tessera: [0.95, 0.9, 0.86], mountain: [0.9, 0.88, 0.86], volcano: [0.78, 0.74, 0.72] }[kind] ?? [1, 1, 1];
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      pos.setY(i, hf(x, z));
+      const warp=v=>{
+        const cells=Math.abs(v)*seg/size;
+        return Math.sign(v)*(cells<=16?cells*.25:4+(size/2-4)*((cells-16)/(seg/2-16))**1.65);
+      };
+      const x = warp(pos.getX(i)), z = warp(pos.getZ(i));
+      pos.setXYZ(i,x,hf(x,z),z);
       uv.setXY(i, x / 5, z / 5);
       const v = 0.82 + 0.3 * fbm(x / 25, z / 25, 31);
       colors.set([tint[0] * v, tint[1] * v, tint[2] * v], i * 3);
@@ -596,6 +619,12 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
       rocks.setMatrixAt(i, m4);
     }
     const g = new THREE.Group(); g.add(mesh, rocks); g.userData.height = hf;
+    const ring=Array.from({length:16},(_,i)=>hf(1.15*Math.cos(i*Math.PI/8),1.15*Math.sin(i*Math.PI/8)));
+    canvas.dataset.ringGap=String(Math.max(...ring)-Math.min(...ring));
+    for(const [x,z,yaw] of [[-4.1,-1,.4],[3.7,2.1,-.9],[-1.5,5.4,1.4]]){
+      const patch=models?.part('venus-slab');
+      if(patch){patch.position.set(x,hf(x,z),z);patch.rotation.y=yaw;g.add(patch);}
+    }
     return g;
   }
   function makeDescentScene() {
@@ -604,7 +633,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     scene.fog = new THREE.Fog('#ffffff', 50, 4000);
     const hemi = new THREE.HemisphereLight('#ffffff', '#887766', 1.3), key = new THREE.DirectionalLight('#fff0dc', 1.0); key.position.set(4, 10, 2);
     scene.add(hemi, key);
-    const lander = makeLander(); lander.name='descending-lander'; scene.add(lander);
+    const lander = landerModel(); lander.name='descending-lander'; scene.add(lander);
     const clouds = makeCloudField(scene, 300);
     const chute = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2.2), new THREE.MeshStandardMaterial({ color: '#e8742c', side: THREE.DoubleSide, roughness: 0.8, transparent: true }));
     scene.add(chute);
@@ -667,7 +696,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     scene.fog = new THREE.Fog('#b47a3e', 25, 520);
     scene.add(new THREE.HemisphereLight('#ffcf90', '#3b2515', 1.35));
     const key = new THREE.DirectionalLight('#ffdcab', 0.7); key.position.set(-6, 14, 4); scene.add(key);
-    const lander = makeLander(); scene.add(lander);
+    const lander = landerModel(); scene.add(lander);
     let ground = null, groundKind = null;
     const balls = C.BALLS.map((b, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(b.d / 2 * 2.2, 20, 12), std(['#c9d0d6', '#d8f05a', '#fff6e8'][i], { metalness: i === 0 ? 0.8 : 0, roughness: i === 0 ? 0.25 : 0.7 })); m.visible = false; scene.add(m); return m; });
     const motesGeo = new THREE.BufferGeometry(), mp = new Float32Array(260 * 3);
@@ -771,8 +800,8 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
   }
 
   function release(root){
-    root?.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();
-      for(const m of [o.material].flat())if(m){if(m.map?.isCanvasTexture)m.map.dispose();m.dispose();}
+    root?.traverse(o=>{if(!models?.borrowed.has(o.geometry))o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();
+      for(const m of [o.material].flat())if(m&&!models?.borrowed.has(m)){if(m.map?.isCanvasTexture)m.map.dispose();m.dispose();}
     });
   }
   const scenes = { orbit: null, entry: null, balloon: null, descent: null, surface: null };
@@ -789,6 +818,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     dispose(){
       for(const sc of Object.values(scenes)){release(sc?.scene);release(sc?.bg)}
       for(const tex of [radarTex,cloudTex,heightTex,groundTex,puff,glow,dustGlow])tex.dispose();
+      models?.dispose();
       renderer.dispose();renderer.forceContextLoss();
     },
     setStage(name, S) {
@@ -810,6 +840,10 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
       renderer.clear();
       if (current.bg && current.useBg !== false) { renderer.render(current.bg, current.bgCamera); renderer.clearDepth(); }
       renderer.render(current.scene, current.camera);
+      if(models && canvas.dataset.drawnCount!==String(models.drawn.size)){
+        canvas.dataset.drawnCount=String(models.drawn.size);
+        canvas.dataset.drawn=[...models.drawn].join(',');
+      }
     },
     resize,
     projectSites: S => (stageName === 'orbit' ? scenes.orbit?.project(S) ?? [] : []),

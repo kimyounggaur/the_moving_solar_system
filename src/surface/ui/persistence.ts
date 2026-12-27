@@ -17,7 +17,10 @@ const uid = () => globalThis.crypto?.randomUUID?.() ?? 'exp-' + Date.now() + '-'
 function compatible(run: ExpeditionRun) {
   if (!validRunBase(run) || !Array.isArray(run.completed) || !Number.isFinite(run.elapsed) || run.elapsed < 0) return false;
   const site = findSurfaceSite(run.bodyId,run.siteId);
-  return !!site && site.id === run.siteId && site.mapId === run.mapId && site.mapVersion === run.mapVersion
+  const g=run.landingSurface?.ground;
+  if(run.landingSurface && (!g || g.bodyId!==run.bodyId || g.siteId!==run.siteId ||
+    g.mapId!==run.mapId || g.mapVersion!==run.mapVersion || !g.terrainVersion || !Number.isInteger(g.seed)))return false;
+  return !!site && site.id === run.siteId && site.mapId === run.mapId && site.mapVersion+(g?1:0) === run.mapVersion
     && run.completed.every(id => site.tasks.some(task => task === id));
 }
 

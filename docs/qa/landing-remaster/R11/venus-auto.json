@@ -1,0 +1,51 @@
+{
+  "deploy": false,
+  "remaster": true,
+  "metrics": {
+    "observation-venus": {
+      "engine": "three.js r180",
+      "assetTier": "mobile",
+      "drawnCount": "4",
+      "drawn": "venus-entry,venus-balloon,venus-lander,venus-slab",
+      "ringGap": "0"
+    },
+    "flight-venus": {
+      "engine": "three.js r180",
+      "assetTier": "mobile",
+      "drawnCount": "4",
+      "drawn": "venus-entry,venus-balloon,venus-lander,venus-slab",
+      "ringGap": "0"
+    }
+  },
+  "productionTravel": true,
+  "venusMode": "automatic",
+  "viewport": [
+    390,
+    844
+  ],
+  "passed": [
+    {
+      "origin": "observation",
+      "id": "venus",
+      "record": {
+        "id": "venus:8b5eaaef-fef7-4ac4-b554-d38c368a3f5d:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "venus",
+      "record": {
+        "id": "venus:a0e7ed5d-a7ec-4afc-b4bd-8faf76df648d:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    }
+  ],
+  "failed": [],
+  "errors": [],
+  "screenshots": [],
+  "method": "Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark",
+  "browser": "158.0.8127.0"
+}

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { drawExpeditionGround } from '../../landing/remaster/ground-art.js';
+import { makeGasClouds } from '../../landing/remaster/rig-clouds.js';
 import { hashString, mulberry32 } from '../core/random';
 import type { StageMount } from './types';
 
@@ -34,6 +36,12 @@ export function buildGround(scene:T.Scene, {card,site,terrain,rig}:StageMount, l
   const {dark,base,light}=card.ground;
   const dusk=new T.Color(dark), noon=new T.Color(light), soil=new T.Color(base);
   const dummy=new T.Object3D();
+  if(rig==='probe' && terrain.remasterPart) {
+    const clouds=makeGasClouds(scene,card.bodyId,low,true);
+    return (depth:number,height:number,pressure=1,reduced=false) => {
+      clouds.update({depth,height,pressure,reduced,sceneTime:depth*.003});
+    };
+  }
   if(rig==='probe') {
     // Layered cloud banks move past the capsule. There is no surface plane.
     const clouds=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
@@ -70,6 +78,10 @@ export function buildGround(scene:T.Scene, {card,site,terrain,rig}:StageMount, l
       // Preserve deterministic base coordinates while updating the attribute.
       a.needsUpdate=true;
     };
+  }
+  if (!track && terrain.remasterSnapshot && terrain.remasterField) {
+    drawExpeditionGround(scene,terrain,card.ground,low);
+    return null;
   }
   const xs=axis(120,.25), zs=axis(100,.5);
   const g=new T.BufferGeometry();

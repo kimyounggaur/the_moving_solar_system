@@ -9,7 +9,10 @@ import { LANDING_CARDS } from './landing-cards.js';
 
 type Touchdown = Pick<LandingMeasurement, 'speed' | 'elapsed' | 'result' | 'usedAuto' | 'rescues'>;
 const siteId = 'mare-tranquillitatis';
-type AttemptKey = { sessionId?: string; attempt?: number };
+type AttemptKey = {
+  sessionId?:string; attempt?:number;
+  ground?:import('./remaster/contracts').GroundSnapshot; label?:string;
+};
 function attemptId(card:LandingCard, key:AttemptKey | undefined, kind:string) {
   if (!key?.sessionId || key.sessionId.length > 160 || !Number.isSafeInteger(key.attempt) || key.attempt! < 1) return;
   return 'landing-'+kind+'-'+card.id+'-'+encodeURIComponent(key.sessionId)+'-'+key.attempt;
@@ -58,23 +61,32 @@ function isTouchdown(data: Touchdown, card:LandingCard=MOON) {
 
 export async function recordLanding(data: Touchdown, card:LandingCard=MOON, key?:AttemptKey) {
   if (!getSurfaceCard(card.id) || card.vehicle !== 'ship' || !isTouchdown(data,card)) return { id: '', saved: false };
+  const ground=key?.ground;
+  if(ground && (ground.bodyId!==card.id || ground.siteId!==card.siteId))return {id:'',saved:false};
+  const terrain=ground ? {mapId:ground.mapId,mapVersion:ground.mapVersion,terrainVersion:ground.terrainVersion,
+    siteId:ground.siteId,seed:ground.seed,evidence:ground.evidence,sourceIds:ground.sourceIds,label:key?.label??''} : undefined;
+  const terrainDetail=terrain ? [{label:'지형 근거',value:terrain.label}] : [];
+  const summary=key?.label?'속도와 중력은 계산값이에요. '+key.label:'속도와 중력은 계산값이며 지형과 풍경은 교육용 모형이에요.';
   if (card.id !== 'moon') {
     const surface = getSurfaceCard(card.id);
     const g = card.gm / card.radius ** 2;
-    const landing:LandingMeasurement = { bodyId:card.id, siteId:card.siteId, method:card.mode==='dock'?'접안':card.mode==='atmosphere'?'대기 제동':'역추진', speed:data.speed, elapsed:data.elapsed, result:data.result, usedAuto:data.usedAuto, rescues:data.rescues, site:card.site, latitude:card.latitude, longitude:card.longitude, gravity:g, dropTime:Math.sqrt(4/g) };
-    return write(siteSample(card.siteId ?? card.id, 0, data.elapsed, card), { title:card.name+' '+(card.mode==='dock'?'접안':'착륙'), scenario:'surface-landing-v2', landing, kind:'physical_calculation', quality:'valid', unit:'m/s', labels:['닿은 속도'], values:[data.speed], sourceIds:surface?.sourceIds ?? ['jpl-parameters'], summary:'속도와 중력은 계산값이며 지형과 풍경은 교육용 모형이에요.', details:[{label:'착륙지',value:card.site},{label:'방식',value:card.method},{label:'조종',value:data.usedAuto?'자동':'직접'},{label:'안전 장치 도움',value:data.rescues+'회'},{label:'판정',value:(data.result==='soft'?'부드러운 ':'거친 ')+(card.mode==='dock'?'접안':'착륙')},{label:'닿은 속도',value:data.speed.toFixed(2)+' m/s'},{label:'강하 시간',value:data.elapsed.toFixed(1)+'초'}] }, attemptId(card,key,'touchdown'));
+    const baseSources=surface?.sourceIds??['jpl-parameters'];
+    const sourceIds=[...new Set([...baseSources.filter(id=>!id.startsWith('surface-')&&!id.endsWith('-pds')&&id!=='mars-surface-terrain'),...(ground?.sourceIds??[])])];
+    const landing:LandingMeasurement = { terrain, bodyId:card.id, siteId:card.siteId, method:card.mode==='dock'?'접안':card.mode==='atmosphere'?'대기 제동':'역추진', speed:data.speed, elapsed:data.elapsed, result:data.result, usedAuto:data.usedAuto, rescues:data.rescues, site:card.site, latitude:card.latitude, longitude:card.longitude, gravity:g, dropTime:Math.sqrt(4/g) };
+    return write(siteSample(card.siteId ?? card.id, 0, data.elapsed, card), { title:card.name+' '+(card.mode==='dock'?'접안':'착륙'), scenario:'surface-landing-v2', landing, kind:'physical_calculation', quality:'valid', unit:'m/s', labels:['닿은 속도'], values:[data.speed], sourceIds, summary, details:[...terrainDetail,{label:'착륙지',value:card.site},{label:'방식',value:card.method},{label:'조종',value:data.usedAuto?'자동':'직접'},{label:'안전 장치 도움',value:data.rescues+'회'},{label:'판정',value:(data.result==='soft'?'부드러운 ':'거친 ')+(card.mode==='dock'?'접안':'착륙')},{label:'닿은 속도',value:data.speed.toFixed(2)+' m/s'},{label:'강하 시간',value:data.elapsed.toFixed(1)+'초'}] }, attemptId(card,key,'touchdown'));
   }
   const { speed, elapsed, result, usedAuto, rescues } = data;
   const landing: LandingMeasurement = {
-    speed, elapsed, result, usedAuto, rescues, site: MOON.site, latitude: MOON.latitude, longitude: MOON.longitude,
+    terrain, speed, elapsed, result, usedAuto, rescues, site: MOON.site, latitude: MOON.latitude, longitude: MOON.longitude,
     gravity: gravity(), dropTime: sky.moonDrop, earthDiameter: sky.diameter, earthElevation: sky.elevation,
   };
   return write(siteSample(siteId, 0, elapsed), {
     title: '달 착륙', scenario: 'lunar-landing-v1', landing,
     kind: 'physical_calculation', quality: 'valid', unit: 'm/s', labels: ['닿은 속도'], values: [speed],
-    sourceIds: ['apollo-landing-sites', 'apollo-landing-gear', 'jpl-satellites', 'nssdc-moon', 'nasa-fall'],
-    summary: '닿은 속도와 낙하 시간, 지구의 겉보기 크기는 물리식으로 계산했어요. 지형과 풍경 사진은 교육용 모형이에요.',
+    sourceIds: [...(ground?.sourceIds??[]),'apollo-landing-sites', 'apollo-landing-gear', 'jpl-satellites', 'nssdc-moon', 'nasa-fall'],
+    summary: terrain?summary:'닿은 속도와 낙하 시간, 지구의 겉보기 크기는 물리식으로 계산했어요. 지형과 풍경 사진은 교육용 모형이에요.',
     details: [
+      ...terrainDetail,
       { label: '착륙지', value: MOON.site + ' · 북위 ' + MOON.latitude + '° 동경 ' + MOON.longitude + '°' },
       { label: '판정', value: result === 'soft' ? '부드러운 착륙' : '거친 착륙' },
       { label: '닿은 속도', value: speed.toFixed(2) + ' m/s' },

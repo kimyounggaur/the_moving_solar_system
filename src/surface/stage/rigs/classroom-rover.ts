@@ -1,3 +1,4 @@
+import {bindPerseverance} from './perseverance';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { StageMount, StageView } from '../types';
@@ -47,18 +48,49 @@ function assembly(name: string) {
 export function classroomRig({card, rig, terrain}:StageMount) {
   const root = new T.Group();
   root.name = 'classroom-'+rig;
+  const rover=rig==='wheeled' && card.bodyId==='mars' && terrain.remasterPart?.('perseverance-deploy');
+  if(rover){
+    const tilt=new T.Group();
+    tilt.add(rover);
+    root.add(tilt);
+    const drive=bindPerseverance(rover,root,tilt,new T.Object3D(),terrain.height);
+    return {root,sync(view:StageView){
+      drive.updateRig(view.state,0,-7);
+      if(!view.landing && view.state.air){
+        const p=view.state.pose;
+        root.position.y+=p.y-terrain.height(p.x,p.z);
+      }
+    }};
+  }
   const chassis = assembly('instrument-bay');
   const wheels: {mesh:T.Mesh; side:number; z:number; name:keyof StageView['state']['wheels']}[]=[];
   const rotors:T.Mesh[]=[];
   const legs:T.Mesh[]=[];
+  const capsule=rig==='probe' && terrain.remasterPart?.('probe-core');
   if (rig === 'probe') {
+    if(capsule){
+      const shield=capsule.getObjectByName('Shield');
+      if(shield)shield.visible=false;
+      const sensors=terrain.remasterPart?.('sensor-pack');
+      if(sensors){
+        (capsule.getObjectByName('SensorSocket')??capsule).add(sensors);
+        for(const side of ['L','R']){
+          const intake=sensors.getObjectByName('Intake'+side);
+          if(intake)intake.position.x=(side==='L'?-1:1)*1.81;
+        }
+      }
+      capsule.scale.setScalar(.39);
+      capsule.position.y=.52;
+      root.add(capsule);
+    }else{
     // An atmospheric vehicle has no ground contact and never receives legs.
-    chassis.rod(graphite,vec(0,.03,0),vec(0,.26,0),.18,.52,24);
-    chassis.rod(white,vec(0,.26,0),vec(0,.59,0),.52,.36,24);
-    chassis.rod(orange,vec(0,.35,0),vec(0,.43,0),.49,.45,24);
-    chassis.rod(gold,vec(0,.59,0),vec(0,.76,0),.36,.19,24);
-    chassis.rod(graphite,vec(0,.76,0),vec(0,1.29,0),.038);
-    chassis.rod(white,vec(0,1.1,0),vec(0,1.23,0),.04,.27,18);
+      chassis.rod(graphite,vec(0,.03,0),vec(0,.26,0),.18,.52,24);
+      chassis.rod(white,vec(0,.26,0),vec(0,.59,0),.52,.36,24);
+      chassis.rod(orange,vec(0,.35,0),vec(0,.43,0),.49,.45,24);
+      chassis.rod(gold,vec(0,.59,0),vec(0,.76,0),.36,.19,24);
+      chassis.rod(graphite,vec(0,.76,0),vec(0,1.29,0),.038);
+      chassis.rod(white,vec(0,1.1,0),vec(0,1.23,0),.04,.27,18);
+    }
     const canopy=new T.Group();canopy.name='canopy';canopy.position.y=.34;
     const lines=assembly('canopy-lines');
     for (let i=0; i<8; i++) {
@@ -153,7 +185,7 @@ export function classroomRig({card, rig, terrain}:StageMount) {
       }
     }
   }
-  root.add(chassis.finish());
+  if(!capsule)root.add(chassis.finish());
   let rotation=0;
   const upAxis = new T.Vector3(), align = new T.Quaternion(), north = new T.Quaternion();
   function sync(view:StageView, elapsed:number) {

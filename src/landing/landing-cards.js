@@ -73,8 +73,8 @@ const skyBodies = {
   charon: skyFeature('pluto', 7.2, 180, 89),
 };
 
-function makeCard(body) {
-  const {bodyId: id, name, ground, atmosphere, sites: [site]} = body;
+function makeCard(body, site=body.sites[0]) {
+  const {bodyId: id, name, ground, atmosphere} = body;
   const probe = body.families[0] === 'probe';
   const profile = profiles[id] ?? atmosphereProfile(body, probe);
   const isDock = profile.mode === 'dock';
@@ -101,3 +101,10 @@ function makeCard(body) {
 
 export const LANDING_CARDS = Object.freeze(Object.fromEntries(SURFACE_CARDS.map(body => [body.bodyId, makeCard(body)])));
 export const MOON = LANDING_CARDS.moon;
+
+export function cardForSite(card, siteId) {
+  const body = getSurfaceCard(card.id);
+  const site = body?.sites.find(item=>item.id===siteId);
+  if (!site) throw Error('알 수 없는 착륙 지점');
+  return makeCard(body,site);
+}

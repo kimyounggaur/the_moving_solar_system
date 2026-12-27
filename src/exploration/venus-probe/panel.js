@@ -70,7 +70,7 @@ async function setupView() {
       const canvas = document.createElement('canvas');
       stageEl.prepend(canvas);
       if(!canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'}))throw Error('WebGL2 unavailable');
-      view = await createView3D(canvas, { reduced, onPickSite: id => pickSite(id) });
+      view = await createView3D(canvas, { signal, reduced, onPickSite: id => pickSite(id) });
       S.renderMode = 'webgl';
       canvas.addEventListener('webglcontextlost',async()=>{
         if(signal.aborted)return;

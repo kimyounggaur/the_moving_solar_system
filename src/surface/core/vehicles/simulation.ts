@@ -35,9 +35,12 @@ export function createSimulation(card:SurfaceBodyCard,site:SurfaceSite,terrain:T
     card,site,terrain,env,physics:'gravity',governor:true,target:1.2,rotor:standardRotor,
     testTrack:options.testTrack,geometry:CLASSROOM_WHEELS,
   };
-  const candidate = options.pose ?? site.spawn;
+  const exit=terrain.exitPose, arrival=terrain.remasterSnapshot;
+  const spawn=exit ? {x:exit.x,z:exit.z,headingDeg:exit.headingRad*180/Math.PI} :
+    arrival ? {...arrival.anchor,headingDeg:arrival.headingRad*180/Math.PI} : site.spawn;
+  const candidate = options.pose ?? spawn;
   const start = [candidate.x,candidate.z,candidate.headingDeg].every(Number.isFinite)
-    && !terrain.hazard(candidate.x,candidate.z) ? candidate : site.spawn;
+    && !terrain.hazard(candidate.x,candidate.z) ? candidate : spawn;
   const state = newVehicle({...start,y:terrain.height(start.x,start.z)});
   state.pressureBar = card.atmosphere?.pressureBar ?? 0;
   state.remainingMin = options.remainingMin ?? (card.bodyId === 'venus' ? 127 : 60);

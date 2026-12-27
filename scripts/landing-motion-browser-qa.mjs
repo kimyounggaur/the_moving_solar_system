@@ -15,16 +15,22 @@ const [width,height]=(process.env.QA_VIEWPORT||'1280x720').split('x').map(Number
 const out=process.env.QA_OUTPUT_DIR||'/tmp/landing-motion-qa';
 const productionTravel=process.env.QA_PRODUCTION_TRAVEL==='1';
 if(productionTravel)process.env.VITE_CELESTIAL_TRAVEL_ENABLED='1';
-const report={productionTravel,venusMode:process.env.QA_VENUS_AUTO==='1'?'automatic':'skip-controls',viewport:[width,height],passed:[],failed:[],errors:[],screenshots:[],method:'Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark'};
+const remaster=process.env.QA_REMASTER==='1';
+const deploy=process.env.QA_DEPLOY==='1';
+if(remaster)process.env.VITE_LANDING_REMASTER='1';
+const report={deploy,remaster,metrics:{},productionTravel,venusMode:process.env.QA_VENUS_AUTO==='1'?'automatic':'skip-controls',viewport:[width,height],passed:[],failed:[],errors:[],screenshots:[],method:'Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark'};
 let browser,server;
 await mkdir(out,{recursive:true});
 try {
-  server=await createServer({cacheDir:'node_modules/.vite-motion-qa',server:{host:'127.0.0.1',hmr:false,watch:null},optimizeDeps:{include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom/client','three','three/addons/utils/BufferGeometryUtils.js']}});
+  server=await createServer({cacheDir:'node_modules/.vite-motion-qa-'+width+'-'+origins.length,server:{host:'127.0.0.1',hmr:false,watch:null},optimizeDeps:{include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom/client','three','three/addons/utils/BufferGeometryUtils.js']}});
   await server.listen();
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   report.browser=browser.version();
   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
   page.setDefaultTimeout(18000);
+  const requests=[];
+  page.on('request',r=>{if(r.url().includes('/remaster/landing/v1/'))requests.push(new URL(r.url()).pathname);});
+  page.on('console',m=>{if(m.type()==='error'||(m.type()==='warning'&&m.text().includes('실패')))console.log(m.text().slice(0,320));});
   page.on('pageerror',error=>report.errors.push(error.message));
   await page.addInitScript(()=>{
     localStorage.setItem('movingSolarSystem.intro.v1',JSON.stringify({seen:true}));
@@ -133,6 +139,14 @@ try {
       }
       await frame.getByText('마지막 신호를 받았어요',{exact:true}).waitFor({timeout:45000});
     }
+    if(remaster){
+      const stats=await frame.locator('#stage canvas').first().evaluate(el=>({...el.dataset}));
+      console.log('ASSET',origin+'-venus',JSON.stringify(stats));
+      assert.equal(stats.assetTier,width<=768?'mobile':'high');
+      assert.ok(stats.drawn?.includes('venus-lander'));
+      assert.equal(Number(stats.ringGap),0);
+      report.metrics[origin+'-venus']=stats;
+    }
     const exit=page.getByRole('button',{name:origin==='observation'?/천체 관측으로 복귀/:/우주선으로 복귀/}).first();
     await exit.and(page.locator('button:not([disabled])')).evaluate(el=>el.click());
     await page.locator('#exploration-host').waitFor({state:'hidden'});
@@ -178,6 +192,8 @@ try {
       assert.equal(before.viewMode,origin==='observation'?4:1);
       if(origin==='observation'&&(productionTravel||id==='deimos'))assert.equal(before.targetId,seed);
       console.log('enter',name,JSON.stringify(before));
+      if(remaster && !report.passed.length)assert.equal(requests.length,0,'no deployment assets at boot');
+      requests.length=0;
       await click(launcher);
       if(id==='venus')await venus(origin);
       else {
@@ -194,6 +210,20 @@ try {
         assert.notEqual(await page.locator('#landing').getAttribute('data-flat'),'true');
         await page.keyboard.press('5');await step('landing',8);
         assert.match(await page.locator('#landing-camera').innerText(),/5/);
+        if(remaster){
+          const values=await page.locator('#landing').evaluate(el=>({...el.dataset}));
+          report.metrics[name]=values;
+          console.log('ASSET',name,JSON.stringify(values));
+          assert.equal(values.assetTier,width<=768?'mobile':'high');
+          assert.ok(values.drawn?.includes(['jupiter','saturn','uranus','neptune'].includes(id)?'probe-core':'surveyor-hull'),'GLB in renderer');
+          assert.equal(values.fallbackReason,'');
+          if(id==='mars')assert.equal(values.site,'jezero-real');
+          if(values.evidence!=='atmosphere')assert.ok(values.terrainVersion);
+          for(const path of requests.filter(p=>p.endsWith('.glb'))){
+            assert.ok(path.includes('/v1/'+id+'/')||path.includes('/v1/common/'),path);
+            assert.ok(path.endsWith('/'+values.assetTier+'.glb'),path);
+          }
+        }
         await page.keyboard.press('6');
         await click('landing-auto');
         // The long solver stays unchanged; sample real rendering every batch.
@@ -209,11 +239,33 @@ try {
           assert.equal(await phase(),'result',name+' touchdown');
           assert.notEqual(await page.locator('#landing').getAttribute('data-flat'),'true');
           await page.getByText('관측일지에 기록했어요.',{exact:true}).waitFor();
+          if(remaster)report.metrics[name]=await page.locator('#landing').evaluate(el=>({...el.dataset}));
           await shot(name+'-touchdown');
+          if(deploy){
+            if(origin==='flight'){ await click('landing-look');await step('landing',3); }
+            await click('landing-deploy');
+            const start=page.getByTestId('surface-start');
+            await start.waitFor({timeout:30000});
+            assert.match(await start.textContent(),/이번 착륙지/);
+            await start.click({timeout:30000});
+            const field=page.locator('[data-testid=expedition][data-phase=active]');
+            await field.waitFor({timeout:30000});
+            const actual=await field.evaluate(el=>({...el.dataset}));
+            assert.equal(actual.site,report.metrics[name].site);
+            assert.equal(actual.terrainVersion,report.metrics[name].terrainVersion);
+            assert.equal(actual.touchdownId,(await visitRows(id)).find(r=>!old.some(o=>o.id===r.id))?.id);
+            assert.notEqual(await page.getByTestId('surface-canvas').getAttribute('data-surface-quality'),'flat');
+            await shot(name+'-deploy');
+            await page.getByTestId('surface-return').click();
+            const confirm=page.getByRole('button',{name:/저장하고 복귀|저장하고 돌아가기/});
+            if(await confirm.count())await confirm.first().click();
+            await page.locator('#exploration-host').waitFor({state:'hidden'});
+          }else{
           await click('landing-look');await step('landing',3);
           await click('landing-takeoff');
           await step('landing',300);
           if(await page.locator('#landing').count())await step('landing',200);
+          }
           await page.locator('#landing').waitFor({state:'detached'});
         }
       }

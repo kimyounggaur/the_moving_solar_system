@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { validateSurfaceData } from './scripts/surface-terrain/validate.mjs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
@@ -55,7 +56,12 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   plugins: [explorationEntryUrl(), {
     name: 'solar-build-identity',
-    async buildStart() { await validateSurfaceData(); },
+    async buildStart() {
+      await validateSurfaceData();
+      if (process.env.NODE_ENV === 'production' || (process.env.NODE_ENV !== 'test' && !existsSync('public/remaster/landing/v1/index.json'))) {
+        execFileSync(process.execPath, ['scripts/landing-remaster/build-assets.mjs', '--verify'], { stdio: 'inherit' });
+      }
+    },
     generateBundle() {
       this.emitFile({type:'asset', fileName:'version.json', source:JSON.stringify(build)});
     },

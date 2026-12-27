@@ -1,0 +1,13 @@
+PASS camera menu, clock, observation origin and context-loss fallback
+PASS canopy animation and cancellation
+PASS gas release with no surface contact
+PASS crane mobile {"poses":[{"phase":"crane-brake","triangles":2168,"crane":true},{"phase":"crane-lower","triangles":19914,"crane":true},{"phase":"flyaway","triangles":20845,"crane":true},{"phase":"flyaway","triangles":18853,"crane":false}],"drawn":["sky-crane","perseverance-deploy"]}
+PASS crane high {"poses":[{"phase":"crane-brake","triangles":11152,"crane":true},{"phase":"crane-lower","triangles":50673,"crane":true},{"phase":"flyaway","triangles":50673,"crane":true},{"phase":"flyaway","triangles":39697,"crane":false}],"drawn":["sky-crane","perseverance-deploy"]}
+PASS venus 10 entries and exits
+171 layouts, 6 camera inputs per body and tier []
+PASS moon 10 entries and exits
+PASS mars 10 entries and exits
+PASS phobos 10 entries and exits
+PASS titan 10 entries and exits
+PASS jupiter 10 entries and exits
+PASS numeric Moon fallback and explicit boot poster-only mode; no browser errors

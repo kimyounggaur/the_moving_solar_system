@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { WHEEL_NAMES, locateOnVehicle, type DriveState, type WheelGeometry, type WheelName } from '../../core/vehicles/wheeled';
-import { terrainHeight } from '../../core/terrain/recipe';
+import { terrainHeight as classroomHeight } from '../../core/terrain/recipe';
 
 const DEG = Math.PI / 180;
 const clamp = THREE.MathUtils.clamp;
 
 /** Bind the named glTF joints once. Use measured geometry for both contact and odometry. */
-export function bindPerseverance(model: THREE.Group, root: THREE.Group, tilt: THREE.Group, shadow: THREE.Mesh) {
+export function bindPerseverance(model: THREE.Group, root: THREE.Group, tilt: THREE.Group, shadow: THREE.Object3D, terrainHeight=classroomHeight) {
   model.updateMatrixWorld(true);
   const required = (name:string) => {const node=model.getObjectByName(name);if(!node)throw new Error(`필수 로버 관절 없음: ${name}`);return node;};
   const joints=Object.fromEntries(WHEEL_NAMES.map(name=>[name,required(`wheel_${name}`)])) as Record<WheelName,THREE.Object3D>;
@@ -28,7 +28,7 @@ export function bindPerseverance(model: THREE.Group, root: THREE.Group, tilt: TH
   const mastYawHome=mastYawNode.rotation.y,mastPitchHome=mastPitchNode.rotation.x;
   const rockerHome={L:rocker.L.rotation.x,R:rocker.R.rotation.x},bogieHome={L:bogie.L.rotation.x,R:bogie.R.rotation.x};
 
-  function updateRig(state:DriveState, mastYaw:number, mastPitch:number) {
+  function updateRig(state:Pick<DriveState,'pose'|'wheels'>, mastYaw:number, mastPitch:number) {
     const pose=state.pose;const contact={} as Record<WheelName,number>;
     for(const name of WHEEL_NAMES){const g=measured[name],p=locateOnVehicle(pose,g.right,g.forward);contact[name]=terrainHeight(p.x,p.z);}
     const left=(contact.LF+contact.LM+contact.LR)/3,right=(contact.RF+contact.RM+contact.RR)/3;
