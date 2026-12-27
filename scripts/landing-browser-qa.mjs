@@ -393,7 +393,14 @@ async function reducedAndLoss(p) {
   await p.locator('#landing').waitFor({state:'detached'});
   assert.deepEqual(await pose(p), before);
   await enter(p);
+  const lossAlt = await p.locator('#landing-alt').textContent();
   await p.evaluate(() => window.__renderer.getContext().getExtension('WEBGL_lose_context').loseContext());
+  await p.locator('#landing[data-flat="true"]').waitFor();
+  assert.equal(await phase(p), 'descent');
+  assert.equal(await p.locator('#landing-alt').textContent(), lossAlt);
+  await step(p, 880);
+  assert.equal(await phase(p), 'result');
+  await click(p, 'landing-look');
   await poster(p, 'loss');
 }
 
@@ -429,6 +436,8 @@ async function noGraphics(context) {
   });
   await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await click(p, 'landing-flat');
+  assert.equal(await phase(p), 'poster');
+  assert.equal(await p.locator('#landing-deploy').count(), 0);
   await poster(p, 'landscape');
   await p.setViewportSize(phone);
   await poster(p, 'portrait');
@@ -437,7 +446,10 @@ async function noGraphics(context) {
   await click(p, 'landing-journal');
   await p.locator('#landing-records article img').waitFor({state:'attached'});
   report.reopened = await p.locator('#landing-records article').count();
-  assert.equal(report.reopened, 3);
+  // Two baseline touchdowns, one reduced-motion touchdown, and one
+  // deliberately completed numeric descent after context loss. The
+  // boot poster itself must not create a fifth record.
+  assert.equal(report.reopened, 4);
   await p.keyboard.press('Escape');
   await click(p, 'landing-drop');
   await click(p, 'landing-release');

@@ -1,0 +1,95 @@
+{
+  "productionTravel": true,
+  "venusMode": "skip-controls",
+  "viewport": [
+    390,
+    844
+  ],
+  "passed": [
+    {
+      "origin": "observation",
+      "id": "earth",
+      "record": {
+        "id": "landing-touchdown-earth-19821d63-4fbc-4586-9038-d206a3a9959f-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "mars",
+      "record": {
+        "id": "landing-touchdown-mars-d6ce34a3-e67d-4be7-ba7a-52a6435ce231-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "titan",
+      "record": {
+        "id": "landing-touchdown-titan-a519fc36-67aa-46e7-a36e-190acc05893b-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "phobos",
+      "record": {
+        "id": "landing-touchdown-phobos-6adb316e-765f-4b03-bdbf-fd348fe0d595-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "deimos",
+      "record": {
+        "id": "landing-touchdown-deimos-8a8c5a19-5de2-4dfd-a23f-ecc0290fd006-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "earth",
+      "record": {
+        "id": "landing-touchdown-earth-b7ea36e1-d44b-4b6c-97d2-e60c7dc9046f-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "mars",
+      "record": {
+        "id": "landing-touchdown-mars-013a54ca-9f34-4ddb-b65f-ba66b31824a0-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "titan",
+      "record": {
+        "id": "landing-touchdown-titan-d8c9fd8b-c315-44f5-aac4-e5acd8b1cab0-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "phobos",
+      "record": {
+        "id": "landing-touchdown-phobos-c6bb57c4-79c0-4651-97c1-f08fcf933fd0-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "deimos",
+      "record": {
+        "id": "landing-touchdown-deimos-b7739831-a873-4380-8945-20c2971d9bc2-1",
+        "scenario": "surface-landing-v2"
+      }
+    }
+  ],
+  "failed": [],
+  "errors": [],
+  "screenshots": [],
+  "method": "Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark",
+  "browser": "158.0.8127.0"
+}

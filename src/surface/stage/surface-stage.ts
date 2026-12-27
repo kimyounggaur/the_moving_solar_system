@@ -31,6 +31,7 @@ function clearScene(scene:T.Scene) {
 function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,invalidate:()=>void) {
   const {site,terrain,rig}=mount;
   const sky=buildSky(scene,mount,low,invalidate);
+  const probeFog=new T.Color(mount.card.ground.dark);
   const moveClouds=buildGround(scene,mount,low,track);
   const craft=classroomRig(mount);
   const traceFrame=makeTraces(scene,low);
@@ -55,7 +56,19 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
     }
     descent?.sync(view);
     craft.root.visible=!skyward;
-    moveClouds?.(view.depthM??view.state.depthM,y);
+    moveClouds?.(view.depthM??view.state.depthM,y,view.landing?1:view.state.pressureBar);
+    if(isProbe&&!view.landing){
+      const pressure=Math.max(1,view.state.pressureBar);
+      const deep=T.MathUtils.clamp(Math.log(pressure)/Math.log(20),0,1);
+      const far=T.MathUtils.lerp(150,23,deep);
+      if(!(scene.fog instanceof T.Fog))scene.fog=new T.Fog(probeFog,6,far);
+      else {scene.fog.color.copy(probeFog);scene.fog.near=6;scene.fog.far=far;}
+      // Pressure is a data-driven visibility cue. Probe/camera stay in
+      // neighbouring local space instead of fictitiously descending into terrain.
+      if(view.view==='chase'){
+        craft.root.rotateZ(Math.sin(view.state.depthM*.001)*.035*(1-deep));
+      }
+    }
     shadow.visible=!isProbe&&!skyward&&height<45;
     if(shadow.visible) {
       const cx=craft.root.position.x, cz=craft.root.position.z;
@@ -246,7 +259,7 @@ export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOption
     if(disposed||!mounted||document.hidden) return;
     last=view;
     const s=view.state,p=s.pose;
-    const poseKey=[p.x,p.y,p.z,p.headingDeg,view.view,view.big,view.depthM??s.depthM,view.testTrack,s.wheels.LF.steerRad,s.flying,!!view.landing].join('/');
+    const poseKey=[p.x,p.y,p.z,p.headingDeg,view.view,view.big,view.depthM??s.depthM,s.pressureBar,view.testTrack,s.wheels.LF.steerRad,s.flying,!!view.landing].join('/');
     const dust=!!view.dust?.length;
     if(!view.landing&&!dirty&&!dust&&!hadDust&&!s.flying&&poseKey===lastPose)return;
     lastPose=poseKey;hadDust=dust;

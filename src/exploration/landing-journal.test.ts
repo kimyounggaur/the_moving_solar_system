@@ -6,7 +6,7 @@ vi.mock('./journal', () => ({
   isSessionObservation: () => false,
   attachLandingPhoto: async () => ({persistent:true}),
 }));
-import { readLandingVisits, recordDescent, recordLanding } from '../landing/landing-journal';
+import { completedVisitIds, readLandingVisits, recordDescent, recordLanding } from '../landing/landing-journal';
 import { LANDING_CARDS } from '../landing/landing-cards.js';
 const card = LANDING_CARDS.jupiter;
 describe('landing completion records', () => {
@@ -40,5 +40,29 @@ describe('landing card coverage', () => {
       const result = await recordLanding({speed:0.1,elapsed:5,result:'soft',usedAuto:false,rescues:0}, LANDING_CARDS[id]);
       expect(result.saved,id).toBe(true);
     }
+  });
+});
+
+describe('attempt identity and notebook counts', () => {
+  it('uses the same record ID for repeated completion of an attempt and a new ID on retry',async()=>{
+    const key={sessionId:'a-session',attempt:1};
+    const touchdown={speed:0.1,elapsed:5,result:'soft' as const,usedAuto:true,rescues:0};
+    const a=await recordLanding(touchdown,LANDING_CARDS.mars,key);
+    const b=await recordLanding(touchdown,LANDING_CARDS.mars,key);
+    const c=await recordLanding(touchdown,LANDING_CARDS.mars,{...key,attempt:2});
+    expect(a.id).toBe(b.id);expect(a.id).not.toBe(c.id);
+    const g=await recordDescent(card,{pressureBar:20,elapsed:40,...key});
+    expect(g.id).toBe((await recordDescent(card,{pressureBar:20,elapsed:40,...key})).id);
+    expect(g.id).not.toBe(a.id);
+  });
+  it('counts legacy solid-surface plans but not gas release or unknown targets',()=>{
+    const result=completedVisitIds([{bodyId:'moon'},{bodyId:'venus'},{bodyId:'moon'},{bodyId:'constructor'}],
+      [{bodyId:'mars',method:'aero'},{bodyId:'jupiter',method:'probe'},{bodyId:'moon',method:'retro'}, {bodyId:'saturn',method:'aero'}]);
+    expect([...result].sort()).toEqual(['mars','moon','venus']);
+  });
+  it('rejects invalid direct landing and nonfinite pressure visits',async()=>{
+    state.rows=[{bodyId:'mars',measurement:{scenario:'surface-landing-v2',landing:{speed:Infinity,result:'soft'}}},
+      {bodyId:'jupiter',measurement:{scenario:'atmosphere-descent-v1',landingDescent:{pressureBar:Infinity}}}];
+    expect(await readLandingVisits()).toHaveLength(0);
   });
 });

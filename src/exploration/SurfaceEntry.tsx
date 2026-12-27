@@ -1,5 +1,6 @@
 import { Component, useEffect, useState, type ComponentProps } from 'react';
 import surfaceUrl from 'virtual:surface-entry-url';
+import { returnToOrigin } from '../surface/ui/probe-handoff';
 import {retryableImport,retryEntry} from './retryable-import';
 import './mars-surface/surface.css';
 import '../surface/ui/expedition.css';
@@ -13,7 +14,7 @@ const load = retryableImport(
   attempt=>retryEntry<Module>(surfaceUrl,attempt),
 );
 
-function Status({mars,onBack,retry}:{mars:boolean;onBack:()=>void;retry?:()=>void}) {
+function Status({mars,onBack,retry,returnLabel}:{mars:boolean;onBack:()=>void;retry?:()=>void;returnLabel:string}) {
   useEffect(()=>{
     const escape=(event:KeyboardEvent)=>{
       if(!event.defaultPrevented && event.key==='Escape'){event.preventDefault();onBack();}
@@ -25,7 +26,7 @@ function Status({mars,onBack,retry}:{mars:boolean;onBack:()=>void;retry?:()=>voi
     <h2>{mars?'예제로 분화구':'표면 탐사'}</h2>
     <p role="status">{retry?(mars?'화성 표면 화면을 열지 못했어요.':'탐사 화면을 열지 못했어요.'):'탐사 안내를 불러오는 중…'}</p>
     {retry&&<button onClick={retry}>다시 시도</button>}
-    <button autoFocus onClick={onBack}>우주선으로 복귀</button>
+    <button autoFocus onClick={onBack}>{returnLabel}</button>
   </section>;
 }
 
@@ -40,7 +41,7 @@ function LoadScreen(props: Props) {
     return ()=>{active=false;};
   },[attempt]);
   return View ? <View {...props}/> :
-    <Status mars={props.destination==='mars'} onBack={props.onBack}
+    <Status returnLabel={returnToOrigin(props.landingOrigin)} mars={props.destination==='mars'} onBack={props.onBack}
       retry={failed?()=>{setFailed(false);setAttempt(n=>n+1);}:undefined}/>;
 }
 
@@ -50,7 +51,7 @@ export class SurfaceEntry extends Component<Props> {
   static getDerivedStateFromError(){return {failed:true};}
   render(){
     return this.state.failed
-      ? <Status mars={this.props.destination==='mars'} onBack={this.props.onBack} retry={()=>this.setState({failed:false})}/>
+      ? <Status returnLabel={returnToOrigin(this.props.landingOrigin)} mars={this.props.destination==='mars'} onBack={this.props.onBack} retry={()=>this.setState({failed:false})}/>
       : <LoadScreen {...this.props}/>;
   }
 }

@@ -1,0 +1,159 @@
+{
+  "productionTravel": true,
+  "venusMode": "skip-controls",
+  "viewport": [
+    390,
+    844
+  ],
+  "passed": [
+    {
+      "origin": "observation",
+      "id": "moon",
+      "record": {
+        "id": "landing-touchdown-moon-ddc9bc2e-8d97-4b61-8f4e-57957501ad17-1",
+        "scenario": "lunar-landing-v1"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "mercury",
+      "record": {
+        "id": "landing-touchdown-mercury-0276e341-2f57-4808-9113-5b972ebd54c1-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "io",
+      "record": {
+        "id": "landing-touchdown-io-1eb5e1ba-31e4-47a6-afb8-73a73cb2d5ad-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "europa",
+      "record": {
+        "id": "landing-touchdown-europa-dbd5b914-167b-45c4-8482-e5078e4215a2-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "ganymede",
+      "record": {
+        "id": "landing-touchdown-ganymede-ad695b71-b934-40ba-b632-ca611c3b5fca-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "callisto",
+      "record": {
+        "id": "landing-touchdown-callisto-fa9d8693-ef1e-4a33-a8ac-d68875f98098-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "enceladus",
+      "record": {
+        "id": "landing-touchdown-enceladus-fc566d19-56f5-4c5d-bb22-6f18cab66206-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "pluto",
+      "record": {
+        "id": "landing-touchdown-pluto-195b9847-47ec-414b-8dd5-9d63bcc09fe0-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "charon",
+      "record": {
+        "id": "landing-touchdown-charon-1a0eda22-e965-4986-9284-b3d143916524-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "moon",
+      "record": {
+        "id": "landing-touchdown-moon-9542db51-fd9a-43c2-9876-df77eaee6698-1",
+        "scenario": "lunar-landing-v1"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "mercury",
+      "record": {
+        "id": "landing-touchdown-mercury-e59a6fe8-cbf1-414d-a693-9f93e9aaa0a1-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "io",
+      "record": {
+        "id": "landing-touchdown-io-1dc5290a-ad85-418a-974a-82ab6431d08e-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "europa",
+      "record": {
+        "id": "landing-touchdown-europa-4d534e72-ee94-40af-97cf-117f3633d3c5-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "ganymede",
+      "record": {
+        "id": "landing-touchdown-ganymede-1fe07f05-2c8d-41c7-b45d-351089cad4ea-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "callisto",
+      "record": {
+        "id": "landing-touchdown-callisto-15ff6f97-5d57-40a5-b74c-32e48400f349-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "enceladus",
+      "record": {
+        "id": "landing-touchdown-enceladus-a28de88f-48ed-4bba-a899-f950c189931e-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "pluto",
+      "record": {
+        "id": "landing-touchdown-pluto-427f8a81-1164-450e-b81b-43834e58b6f3-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "charon",
+      "record": {
+        "id": "landing-touchdown-charon-44e3fac9-a38b-473a-a9be-00eb6bd36908-1",
+        "scenario": "surface-landing-v2"
+      }
+    }
+  ],
+  "failed": [],
+  "errors": [],
+  "screenshots": [],
+  "method": "Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark",
+  "browser": "158.0.8127.0"
+}

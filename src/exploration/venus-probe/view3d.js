@@ -2,6 +2,7 @@
 // 장차 게임에서는 scene-orbit.ts, scene-entry.ts, scene-cloud.ts(풍선·강하), scene-surface.ts, probe-models.ts로 나뉜다.
 import * as THREE from 'three';
 import * as C from './atmosphere';
+import { CONTACT_SECONDS } from './flow';
 import { groundShadow } from '../../surface/stage/ground';
 import { loadImages, drawMiniMap } from './maps.js';
 
@@ -184,8 +185,10 @@ function makeControls(el, o) {
 }
 
 export async function createView3D(canvas, { reduced = false, onPickSite } = {}) {
-  const light = innerWidth < 760 || navigator.hardwareConcurrency <= 4;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const gl=renderer.getContext(), debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)??''));
+  const light = software || innerWidth < 760 || navigator.hardwareConcurrency <= 4;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1.25 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -207,6 +210,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
   let stageName = 'intro', W = 1, H = 1;
   function resize() {
     W = el.clientWidth || innerWidth; H = el.clientHeight || innerHeight;
+    if(software)renderer.setPixelRatio(Math.min(devicePixelRatio||1,1,880/Math.max(W,H)));
     renderer.setSize(W, H, false);
     for (const sc of Object.values(scenes)) if (sc) { sc.camera.aspect = W / H; sc.camera.updateProjectionMatrix(); if (sc.bgCamera) { sc.bgCamera.aspect = W / H; sc.bgCamera.updateProjectionMatrix(); } }
   }
@@ -387,7 +391,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
       fragmentShader: `uniform float k; uniform float t; varying vec3 vN; varying vec3 vP;
-        void main(){ float f = pow(1.0 - abs(vN.z), 1.2); float flick = 0.85 + 0.15*sin(t*40.0 + vP.y*12.0 + vP.z*9.0);
+        void main(){ float f = pow(1.0 - abs(vN.z), 1.2); float flick = 0.97 + 0.03*sin(t*3.0 + vP.y*6.0 + vP.z*5.0);
           vec3 c = mix(vec3(1.0,0.42,0.12), vec3(1.0,0.93,0.78), f) * k * flick; gl_FragColor = vec4(c * 1.8, k * (0.25 + 0.75*f));
           #include <colorspace_fragment>
         }`,
@@ -431,9 +435,10 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
           stars.material.opacity = Math.min(0.85, Math.max(0, (zk - 72) / 50));
           // 앞 카메라 = 배경 카메라와 같은 방향, 캡슐 뒤 8 m
           const shake = reduced ? 0 : Math.min(0.05, E.g / 500);
-          camera.position.copy(fwd).multiplyScalar(-8.5).add(new THREE.Vector3(0, 1.9, 6.2));
+          const retreat=smooth(4.6,6.4,E.real);
+          camera.position.copy(fwd).multiplyScalar(-8.5-retreat*3).add(new THREE.Vector3(0, 1.9+retreat*1.2, 6.2+retreat*2));
           camera.up.set(0, 1, 0); camera.lookAt(fwd.clone().multiplyScalar(1.2).add(new THREE.Vector3(0, -0.4, 0)));
-          camera.position.add(new THREE.Vector3(Math.sin(t * 61) * shake, Math.sin(t * 47) * shake, Math.sin(t * 53) * shake));
+          camera.position.add(new THREE.Vector3(Math.sin(t * 5) * shake, Math.sin(t * 4) * shake, Math.sin(t * 6) * shake));
           bgCamera.quaternion.copy(camera.quaternion);
           cap.rotation.set(0, 0, Math.atan2(fwd.y, fwd.x)); cap.position.set(0, 0, 0);
           const heat = E.heat;
@@ -460,14 +465,20 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
           if (E.phase === 'chute') { shield.position.x = 0.21 + E.chute * 7; cap.visible = true; balloon.visible = false; cap.position.set(0, 0, 0);
             camera.position.set(-9, 1.5, 9); camera.lookAt(0, 2.6, 0); }
           else {
-            cap.visible = E.phase === 'inflate' && E.inflate < 0.35; cap.position.y = -E.inflate * 40;
+            cap.visible = E.phase === 'inflate' && E.inflate < 0.7; cap.position.y = -E.inflate * 20;
             balloon.visible = true;
             const s = Math.max(0.06, Math.min(1, E.phase === 'float' ? 1 : E.inflate));
             balloon.scale.set(s, s, s);
             let by = chuteY - 4.6 - 1.77 * s;
             if (E.phase === 'float') { const f = E.inflate === 1 ? Math.min(1, (S.entry.real - 9.1) / 0.9) : 0; chute.position.y = chuteY - f * 6; by += f * 3; chute.visible = f < 0.95; }
             balloon.position.set(0, by, 0);
-            camera.position.set(-15, by - 3, 14); camera.lookAt(0, by - 4, 0);
+            const floatBlend=E.phase==='float'?smooth(9.1,10,E.real):0;
+            // Match the first buoyant observation framing as inflation ends.
+            balloon.position.y*=1-floatBlend;
+            const bDist=fitDistance(camera,8.5,.75);
+            const floatCam=new THREE.Vector3(Math.cos(.05)*Math.sin(.6)*bDist,Math.sin(.05)*bDist-1.6,Math.cos(.05)*Math.cos(.6)*bDist);
+            camera.position.set(-15,by-3,14).lerp(floatCam,floatBlend);
+            camera.lookAt(new THREE.Vector3(0,by-4,0).lerp(new THREE.Vector3(0,-1.6,0),floatBlend));
           }
         }
         viewOffset(camera); viewOffset(bgCamera);
@@ -511,7 +522,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     const fill = new THREE.PointLight('#b9c6ff', 0, 0, 0); scene.add(fill);
     const clouds = makeCloudField(scene, 420);
     const near = [];
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < (light?75:150); i++) {
       const m = new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, fog: false, opacity: 0.6 });
       const sp = new THREE.Sprite(m);
       const a = hash(i, 11, 77) * Math.PI * 2, r = 70 + hash(i, 12, 77) * 900;
@@ -593,7 +604,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     scene.fog = new THREE.Fog('#ffffff', 50, 4000);
     const hemi = new THREE.HemisphereLight('#ffffff', '#887766', 1.3), key = new THREE.DirectionalLight('#fff0dc', 1.0); key.position.set(4, 10, 2);
     scene.add(hemi, key);
-    const lander = makeLander(); scene.add(lander);
+    const lander = makeLander(); lander.name='descending-lander'; scene.add(lander);
     const clouds = makeCloudField(scene, 300);
     const chute = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2.2), new THREE.MeshStandardMaterial({ color: '#e8742c', side: THREE.DoubleSide, roughness: 0.8, transparent: true }));
     scene.add(chute);
@@ -618,18 +629,29 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
         scene.fog.color.copy(sk.horizon); scene.fog.far = sk.vis + 300;
         hemi.color.copy(sk.top); hemi.groundColor.copy(sk.bottom); hemi.intensity = 0.3 + 1.2 * sk.light; key.intensity = 0.9 * sk.light;
         clouds.update(D.z, 0, sk.horizon.clone().lerp(new THREE.Color('#ffffff'), 0.4));
-        const above = (D.z - zG) * 1000;
-        ground.position.y = -above; ground.visible = above < sk.vis * 1.4;
+        const above = Math.max(0,(D.z - zG) * 1000);
+        const approach=1-smooth(30,500,above), contact=1-smooth(0,30,above);
+        ground.position.y = -above; ground.visible = above < Math.max(500,sk.vis * 1.4);
+        scene.fog.near=50*(1-approach)+9*approach;
+        scene.fog.far=Math.max(220,sk.vis+300);
         chute.visible = D.t < 120; chute.position.set(2, 12 + D.t * 0.35, -1); chute.material.opacity = Math.max(0, 1 - D.t / 120);
         const v = C.descentSpeed(D.z), pa = dustGeo.attributes.position.array, rise = dt * Math.min(60, v * 0.6) * (S.fastForward ? 3 : 1);
         for (let i = 0; i < 500; i++) { let y = pa[i * 3 + 1] + rise; if (y > 60) y -= 120; pa[i * 3 + 1] = y; }
         dustGeo.attributes.position.needsUpdate = true;
-        dust.material.opacity = 0.25 + 0.4 * Math.min(1, D.z < 48 ? 1 : 0.4);
-        if (!reduced) { lander.rotation.y += dt * 0.08; lander.position.x = Math.sin(t * 0.9) * 0.15; }
+        dust.material.opacity = (0.25 + 0.4 * Math.min(1, D.z < 48 ? 1 : 0.4))*(1-.75*contact);
+        if (!reduced) { lander.rotation.y += dt * 0.08*(1-contact); lander.position.x = Math.sin(t * 0.9) * 0.15*(1-contact); }
         if (!reduced && ctl.idle()) ctl.yaw += dt * 0.04;
-        const tgt = new THREE.Vector3(0, 1.4, 0), dist = fitDistance(camera, 3.4, 0.5) * ctl.dist / 13;
-        camera.position.set(Math.cos(ctl.pitch) * Math.sin(ctl.yaw) * dist, Math.sin(ctl.pitch) * dist + 1.4, Math.cos(ctl.pitch) * Math.cos(ctl.yaw) * dist);
-        if (above < 200) camera.position.y = Math.max(camera.position.y, -above + 1.5);
+        const tgt = new THREE.Vector3(0,1.4-approach*.45-contact*.35,0);
+        // 500 m: wide profile that reveals ground in the lower frame.
+        // 30 m: low contact framing, constrained above the actual local ground.
+        const wide=(1-smooth(250,500,above))*smooth(30,130,above);
+        const dist=fitDistance(camera,3.4,.5)*ctl.dist/13*(1+wide*2.6+contact*.2);
+        const pitch=THREE.MathUtils.lerp(ctl.pitch,-.025,contact);
+        camera.position.set(Math.cos(pitch)*Math.sin(ctl.yaw)*dist, Math.sin(pitch)*dist+tgt.y+wide*dist*.65,Math.cos(pitch)*Math.cos(ctl.yaw)*dist);
+        if(above<=500){
+          const gy=ground.userData.height(camera.position.x,camera.position.z)-above+.65;
+          camera.position.y=Math.max(camera.position.y,gy);
+        }
         camera.lookAt(tgt);
         viewOffset(camera);
       },
@@ -657,10 +679,11 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     const ctl = makeControls(el, { yaw: 0, pitch: 0, dist: 1, minDist: 0.5, maxDist: 3, minPitch: -0.6, maxPitch: 0.3, rotSpeed: 0.005 });
     const task = { id: null, p: 0, dropT: 0 };
     let dropTable = null, t = 0, panoramaYaw = null;
+    const contactEye=new THREE.Vector3(),contactTarget=new THREE.Vector3();
     return {
       scene, camera, ctl,
-      enter(S) {
-        ctl.enabled = true; ctl.yaw = 0; ctl.pitch = 0; ctl.dist = 1;
+      enter(S,previous) {
+        ctl.enabled = true; ctl.yaw = S.surface.contactRemaining>0?(previous?.ctl?.yaw??.9)-.6:0; ctl.pitch = 0; ctl.dist = 1;
         const {site, card, weather, vehicle} = S.landing;
         if (groundKind !== site.id) { if (ground) { scene.remove(ground); release(ground); } ground = makeTerrain(S.landing); groundKind = site.id; scene.add(ground); }
         sky.material.uniforms.top.value.set(card.atmosphere.sky.top);
@@ -671,6 +694,13 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
         lander.position.set(x, ground.userData.height(x,z), z);
         shadow.position.copy(lander.position);
         shadow.position.y += .015;
+        // Terminal descent camera expressed relative to the same landed craft.
+        const yaw=ctl.yaw+.6,cDist=fitDistance(camera,3.4,.5)*1.2;
+        contactTarget.set(x,lander.position.y+.60,z);
+        contactEye.set(x+Math.sin(yaw)*cDist,lander.position.y+.65,z+Math.cos(yaw)*cDist);
+        if(previous?.scene&&S.surface.contactRemaining>0) {
+          lander.rotation.y=previous.scene.getObjectByName('descending-lander')?.rotation.y??0;
+        } else lander.rotation.y=0;
       },
       task(id, on) { task.id = on ? id : null; task.p = 0; task.dropT = 0; if (id === 'panorama') panoramaYaw = on ? ctl.yaw : null; if (!on && id === 'panorama') ctl.yaw = 0; },
       taskProgress(id, p) { task.p = p; },
@@ -711,6 +741,12 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
           camera.position.set(tgt.x + Math.cos(pitch) * Math.sin(yaw) * dist, tgt.y + Math.sin(pitch) * dist, tgt.z + Math.cos(pitch) * Math.cos(yaw) * dist);
           const gy = ground.userData.height(camera.position.x, camera.position.z) + 0.6;
           if (camera.position.y < gy) camera.position.y = gy;
+          if(S.surface.contactRemaining>0&&S.stage==='surface'){
+            const f=smooth(0,1,1-S.surface.contactRemaining/CONTACT_SECONDS);
+            camera.position.lerp(contactEye,1-f);
+            camera.position.y=Math.max(camera.position.y,ground.userData.height(camera.position.x,camera.position.z)+.6);
+            tgt.lerp(contactTarget,1-f);
+          }
           camera.lookAt(tgt);
         }
         viewOffset(camera);
@@ -747,7 +783,7 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     return scenes[key];
   }
   resize();
-  let current = sceneFor('orbit');
+  let current = sceneFor('orbit'), paintNext=true, softwareFrames=0;
   return {
     kind: '3d',
     dispose(){
@@ -758,13 +794,18 @@ export async function createView3D(canvas, { reduced = false, onPickSite } = {})
     setStage(name, S) {
       stageName = name;
       for (const sc of Object.values(scenes)) if (sc?.ctl) sc.ctl.enabled = false;
+      const previous=current;
       current = sceneFor(name);
-      current.enter?.(S);
-      resize();
+      current.enter?.(S,previous);
+      paintNext=true;resize();
     },
     frame(S, dt) {
       if (el.clientWidth !== W || el.clientHeight !== H) resize();
       current.update(S, dt);
+      // On software GPUs, retain the same full simulation/camera update
+      // and sample every second display frame to keep the UI responsive.
+      if(software&&!paintNext&&++softwareFrames%2===1)return;
+      paintNext=false;
       renderer.setRenderTarget(null);
       renderer.clear();
       if (current.bg && current.useBg !== false) { renderer.render(current.bg, current.bgCamera); renderer.clearDepth(); }

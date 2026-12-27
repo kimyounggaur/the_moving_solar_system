@@ -189,3 +189,78 @@
 #landing[data-flat="true"] { background: linear-gradient(to bottom, var(--ld-sky, #080d1b) 0%, var(--ld-sky, #080d1b) 54%, var(--ld-ground, #494953) 55%, var(--ld-ground, #494953) 100%); }
 #landing-chute, #landing-forward { position: absolute; right: 1rem; bottom: 7.5rem; z-index: 4; }
 #landing-forward { right: 9rem; }
+
+/* Motion controls stay outside the inert simulation stage, so opening the
+   camera chooser pauses the lesson while leaving exit and sound accessible. */
+#landing .ld-tools { z-index: 6; max-width: calc(100% - 310px); align-items: start; }
+#landing #landing-camera-menu {
+  position: absolute; right: var(--right); top: calc(var(--top) + 51px);
+  display: grid; gap: 5px; width: min(220px, calc(100vw - var(--left) - var(--right)));
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 51px); overflow-y: auto;
+  padding: 9px; z-index: 7;
+}
+#landing #landing-camera-menu button { text-align: left; }
+#landing #landing-camera-menu button[aria-pressed="true"] { background: #344a60; border-color: var(--gold); color: var(--gold); }
+#landing .ld-origin {
+  position: absolute; top: calc(var(--top) + 51px); right: var(--right);
+  padding: 5px 9px; border-radius: 7px; margin: 0; color: var(--muted); font-size: 12px;
+  background: var(--panel); pointer-events: none; max-width: min(300px, 70vw);
+}
+#landing .ld-flat-note {
+  position: absolute; top: calc(var(--top) + 90px); right: var(--right);
+  font-size: 12px; padding: 5px 9px; border-radius: 7px; margin: 0; background: var(--panel);
+  color: var(--muted); pointer-events: none; max-width: 45vw;
+}
+#landing[data-mode="probe"][data-flat="true"] {
+  background: linear-gradient(163deg, #07111d, #23384a 32%, #43546a 52%, #6d6172 73%, #3d414f);
+}
+#landing button:disabled { cursor: not-allowed; opacity: .72; }
+#landing #landing-forward { right: calc(var(--right) + 120px); bottom: var(--bottom); touch-action: none; }
+#landing #landing-chute { right: var(--right); bottom: calc(var(--bottom) + 122px); }
+#landing[data-mode="probe"] #landing-chute { bottom: var(--bottom); }
+#landing[data-phase="result"] .ld-tools { display: flex; }
+#landing[data-phase="result"] .ld-result, #landing[data-phase="recovery"] .ld-result {
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 51px);
+  top: calc(50% + 26px);
+}
+#landing[data-phase="released"] .ld-path { max-width: min(340px, calc(100% - var(--left) - var(--right))); }
+@media (orientation: portrait), (max-width: 650px) {
+  #landing .ld-tools { max-width: calc(100% - var(--left) - var(--right)); }
+  #landing .ld-tools button { padding: 6px 8px; font-size: 13px; }
+  #landing #landing-camera-menu { top: calc(var(--top) + 51px); }
+  #landing .ld-origin { left: var(--left); right: auto; top: calc(var(--top) + 51px); }
+  #landing .ld-flat-note { left: var(--left); right: auto; top: calc(var(--top) + 76px); max-width: calc(100% - var(--left) - var(--right)); }
+  #landing .ld-path, #landing .ld-site { top: calc(var(--top) + 51px); }
+  #landing[data-origin="observation"] :is(.ld-path,.ld-site) { top: calc(var(--top) + 82px); }
+  #landing[data-flat="true"] :is(.ld-path,.ld-site) { top: calc(var(--top) + 108px); }
+  #landing .ld-instruments {
+    top: auto; bottom: calc(var(--bottom) + 128px); left: var(--left);
+    max-width: calc(100vw - var(--left) - var(--right));
+  }
+  #landing #landing-hint { font-size: 13px; max-width: min(280px, 82vw); }
+  #landing #landing-thrust { width: 104px; height: 104px; font-size: 20px; }
+  #landing #landing-forward { right: var(--right); bottom: calc(var(--bottom) + 110px); }
+  #landing #landing-chute { right: var(--right); bottom: var(--bottom); }
+  #landing:not([data-mode="probe"]) #landing-chute:not([hidden]) { bottom: calc(var(--bottom) + 110px); }
+  #landing:is([data-mode="dock"],[data-mode="atmosphere"]) .ld-instruments { bottom: calc(var(--bottom) + 166px); }
+  #landing[data-mode="probe"] .ld-instruments { bottom: calc(var(--bottom) + 62px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #landing .ld-tools { max-width: calc(100% - 240px); }
+  #landing #landing-forward { right: calc(var(--right) + 98px); }
+  #landing #landing-chute { bottom: calc(var(--bottom) + 101px); }
+  #landing[data-mode="probe"] #landing-chute { bottom: var(--bottom); }
+  #landing .ld-origin, #landing .ld-flat-note { font-size: 11px; }
+}
+#landing:not([data-panel=""]) :is(.ld-origin,.ld-flat-note) { display: none; }
+#landing[data-shot="4"]:is([data-phase="approach"],[data-phase="descent"]) .ld-stage {
+  cursor: grab; touch-action: none;
+}
+#landing[data-shot="4"]:is([data-phase="approach"],[data-phase="descent"]) .ld-stage:active { cursor: grabbing; }
+#landing #landing-forward.burn { background: #304d66; color: #fff3c8; border-color: var(--gold); }
+/* Scene dissolve is a visual layer only: the new stage's controls work from
+   its first frame instead of vanishing behind the previous scene snapshot. */
+#landing > canvas[aria-hidden="true"] { z-index: 0 !important; }
+#landing .ld-stage { z-index: 2; }
+#landing :is(.ld-origin,.ld-flat-note) { z-index: 5; }
+#landing .ld-card { z-index: 8; }

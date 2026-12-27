@@ -235,3 +235,14 @@ dialog.sx-sheet {
   .sx-app .sx-hold {transition:none}
 }
 .sx-sheet a {color:#9eeaff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+
+/* Compact pressure-route briefing shown on the same gas-probe stage. */
+.sx-probe-brief{padding:10px 14px;border:1px solid #648997;border-radius:10px;background:#132b38;color:#eff8ff}
+.sx-probe-brief p{margin:.4em 0}
+.sx-probe-model{position:absolute;top:clamp(140px,24%,210px);right:10px;z-index:3;max-width:min(385px,calc(100% - 20px));padding:10px 12px;border:1px solid #557382;border-radius:10px;background:#071420e8;color:#e6f0f5;font-size:13px;line-height:1.4;box-shadow:0 8px 30px #0003}
+.sx-probe-model strong,.sx-probe-model small{display:block}
+.sx-probe-model small{margin-top:4px;color:#c4d6e3}
+.sx-pressure-steps{display:flex;gap:5px;flex-wrap:wrap;margin:.5rem 0}
+.sx-pressure-steps span{border:1px solid #8095a055;border-radius:4px;padding:3px 6px;color:#b8c5ce}
+.sx-pressure-steps span[data-reached="true"]{border-color:#5bdbd4;color:#f0fffd;background:#24605d}
+@media(max-width:560px){.sx-probe-model{top:auto;bottom:150px;right:8px;max-width:calc(100% - 16px);padding:7px 9px;font-size:12px}}

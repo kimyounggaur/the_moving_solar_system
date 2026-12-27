@@ -10,6 +10,7 @@ const DESCENT_RATE = 56;                 // 실제 1초 = 강하 56초 (55.5분 
 
 const CLIMB_KM_PER_H = 1;                // 높이 조절 풍선이 오르내리는 빠르기 (가정값)
 const ENTRY_REAL_S = 10;
+export const CONTACT_SECONDS = .72;
 
 
 type Stage=keyof typeof TITLES;
@@ -27,9 +28,9 @@ return {
   view: 'optical', heightColor: false, sweep: 0, radarSeen: false, siteId: null as string|null,
   entry: { real: 0, sim: 0, z: C.ENTRY.startKm, v: ENTRY_SIM.v0, g: 0, phase: 'interface', chute: 0, inflate: 0, heat: 0 },
   balloon: { z: FLOAT_KM, target: 54, hours: 0, lon: 0, lon0: 0, sub0: 0, track: [] as number[][], record: null as Balloon|null, dawnNoted: false, vegaNoted: false },
-  descent: { t: 0, z: C.LANDER.separationKm, events: new Set<number>() },
+  descent: { t: 0, z: C.LANDER.separationKm, events: new Set<number>(), skipped: false },
   landing: null as VenusLanding|null,
-  surface: { min: 0, survival: 127, tasks: [] as string[], running: null as string|null, runStart: 0, results: [] as string[], ended: false, lastSignal: null as number|null },
+  surface: { min: 0, contactRemaining: 0, survival: 127, tasks: [] as string[], running: null as string|null, runStart: 0, results: [] as string[], ended: false, lastSignal: null as number|null },
   records: { A: null as Balloon|null, B: null as Surface|null }, answer: null as number|null, verdict: null as {ok:boolean;text:string}|null, note: '',
   renderMode: mode, effects: [] as Effect[], profile: null as ReturnType<typeof C.descentProfile>|null, surfaceView: 'out',
 };
@@ -58,7 +59,7 @@ function goto(stage:Stage) {
   if (stage === 'descent') {
     S.landing = venusLanding(S.siteId ?? 'venera13');
     S.profile = C.descentProfile(C.LANDER.separationKm, S.landing.weather.z);
-    S.descent.t = 0; S.descent.z = C.LANDER.separationKm; S.descent.events = new Set();
+    S.descent.t = 0; S.descent.z = C.LANDER.separationKm; S.descent.events = new Set(); S.descent.skipped=false;
   }
   if (stage === 'surface') startSurface();
   if (stage === 'journal') { S.answer = null; S.verdict = null; }
@@ -155,7 +156,7 @@ function recordA() {
   toast(`기록 A를 남겼어요 · ${fmt(B.record.altitudeKm, 1)} km, ${fmt(B.record.temperatureC, 1)}°C, ${fmt(B.record.pressureBar, 2)} bar`, 4);
   renderPanel();
 }
-function sendLander() { if (S.stage !== 'balloon') return; goto('descent'); toast('어미선이 착륙지 위를 지날 때 착륙 캡슐을 떨어뜨렸어요. 낙하산을 떼는 47 km부터 따라가요.', 5); }
+function sendLander() { if (S.stage !== 'balloon') return; goto('descent'); toast('모선에서 다른 착륙선을 보냈어요. 풍선은 계속 부유하고, 착륙선이 낙하산을 떼는 47 km부터 따라가요.', 5); }
 
 // ── 강하 ───────────────────────────────────────────────────────────
 const DESCENT_EVENTS = [
@@ -167,7 +168,7 @@ const DESCENT_EVENTS = [
 ];
 function stepDescent(dt:number) {
   const D = S.descent, zG = S.landing!.weather.z;
-  D.t += dt * DESCENT_RATE * (S.auto ? 2 : 1) * (S.fastForward ? 4 : 1);
+  D.t = Math.min(S.profile!.total, D.t + dt * DESCENT_RATE * (S.auto ? 2 : 1) * (S.fastForward ? 4 : 1));
   D.z = S.profile!.altitudeAt(D.t);
   for (const e of DESCENT_EVENTS) if (e.z!==null && D.z <= e.z && !D.events.has(e.z) && e.z > zG) { D.events.add(e.z); toast(e.text, 3.4); }
   if (D.t >= S.profile!.total) land();
@@ -177,16 +178,20 @@ function land() {
   const {target:site,weather} = S.landing!;
   sound.blip('land');
   toast(`땅에 닿았어요 · ${site.short} · 초속 ${fmt(C.descentSpeed(weather.z), 1)} m`, 4);
+  const easeContact=!S.reduced&&!S.descent.skipped&&S.renderMode==='webgl';
   goto('surface');
+  // Visual settling does not consume the measured surface lifetime or
+  // replay the last part of the physical descent.
+  S.surface.contactRemaining=easeContact?CONTACT_SECONDS:0;
 }
 
 // ── 땅 ─────────────────────────────────────────────────────────────
 function startSurface() {
-  Object.assign(S.surface, { min: 0, survival: S.landing!.vehicle.remainingMin, tasks: [], running: null, runStart: 0, results: [], ended: false, lastSignal: null });
+  Object.assign(S.surface, { min: 0, contactRemaining: 0, survival: S.landing!.vehicle.remainingMin, tasks: [], running: null, runStart: 0, results: [], ended: false, lastSignal: null });
 }
 function startTask(id:string) {
   const F = S.surface;
-  if (F.running || F.ended || F.tasks.includes(id)) return;
+  if (F.contactRemaining > 0 || F.running || F.ended || F.tasks.includes(id)) return;
   const task = C.TASKS.find(t => t.id === id)!;
   if (task.minutes > S.landing!.vehicle.remainingMin) { toast('남은 시간이 모자라요.'); return; }
   F.running = id; F.runStart = F.min;
@@ -199,6 +204,13 @@ function surfaceRate() { return (S.auto ? 2 : 1) * (S.fastForward ? 4 : 1); }
 function stepSurface(dt:number) {
   const F = S.surface;
   if (F.ended) return;
+  if(F.contactRemaining>0){
+    const settling=Math.min(F.contactRemaining,dt);
+    F.contactRemaining=Math.max(0,F.contactRemaining-settling);
+    dt-=settling;
+    if(F.contactRemaining===0)renderPanel();
+    if(dt<=0)return;
+  }
   S.landing = advanceVenusLander(S.landing!,dt * surfaceRate()); // 실제 1초 = 땅 1분
   F.min = F.survival - S.landing.vehicle.remainingMin;
   if (F.running) {
@@ -280,7 +292,7 @@ function act(name:string) {
   else if (name === 'ff') { S.fastForward = !S.fastForward; renderPanel(); }
   else if (name === 'eye') { S.surfaceView = S.surfaceView === 'lander' ? 'out' : 'lander'; renderPanel(); }
   else if (name === 'rewind') descentRewind();
-  else if (name === 'skip-descent') { S.descent.t = S.profile!.total; }
+  else if (name === 'skip-descent') { S.descent.t = S.profile!.total; S.descent.skipped=true; }
   else if (name === 'end-now') endSurface();
   else if (name === 'drop-again') startDropDemo(true);
   else if (name === 'journal') goto('journal');

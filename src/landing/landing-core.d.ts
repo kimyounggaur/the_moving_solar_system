@@ -27,10 +27,15 @@ export type LandingSky = Readonly<{
   horizon: number; moonDrop: number; earthDrop: number; dropTime: number; escapeSpeed: number;
 }>;
 export const sky: LandingSky;
+export type DescentMotionEvent = Readonly<{
+  seq: number; kind: 'chute' | 'bounce-reset';
+  fromHeight: number; fromSpeed: number; toHeight: number; toSpeed: number;
+}>;
 export type DescentState = {
   card: LandingCard; height: number; speed: number; power: number; elapsed: number;
   stage: 'chute' | 'burn' | 'coast' | 'dock'; parachute: boolean; locked: boolean; bounceTime: number;
   auto: boolean; usedAuto: boolean; rescues: number; safety: null | 'brake' | 'rise' | 'bounce';
+  dockCommand: -1 | 0 | 1; impactMps: number | null; motionSeq: number; motionEvent: DescentMotionEvent | null;
   result: null | 'soft' | 'rough' | 'released'; autoBurn: boolean; remainder: number;
 };
 export function gravity(height?: number, card?: Pick<LandingCard, 'gm' | 'radius'>): number;
@@ -44,5 +49,6 @@ export function dangerSpeed(state: DescentState): number;
 export function speedBand(state: DescentState): 'green' | 'yellow' | 'red';
 export function createDescent(options?: { auto?: boolean; card?: LandingCard }): DescentState;
 export function canDeploy(state: DescentState): boolean;
+export function sampleMotion(event: DescentMotionEvent, seconds: number): {duration: number;done: boolean;visualHeight: number;canopy01: number};
 export function deployParachute(state: DescentState): boolean;
-export function advance(state: DescentState, dt: number, input?: boolean | {burn?: boolean; approach?: boolean}): DescentState;
+export function advance(state: DescentState, dt: number, input?: boolean | {burn?: boolean; approach?: boolean}, options?: {stopOnEvent?: boolean}): DescentState;
