@@ -86,9 +86,11 @@ function schematicMap(card){
   return map;
 }
 
-export function makeGlobe(card,map,bodyGeometry,mobile) {
+export function makeGlobe(card,map,bodyGeometry,mobile,remaster) {
+  const frame=remaster?.ground?.dockFrame;
   let geometry;
-  if(card.mode==='dock'&&bodyGeometry){
+  if (frame) geometry=frame.makeGeometry();
+  else if(card.mode==='dock'&&bodyGeometry){
     geometry=bodyGeometry.clone();
     geometry.computeBoundingSphere();
     const radius=geometry.boundingSphere?.radius;
@@ -121,18 +123,20 @@ export function makeGlobe(card,map,bodyGeometry,mobile) {
   const mat=new THREE.MeshStandardMaterial({color:0xffffff,map:map??null,vertexColors:!map,
     roughness:1,metalness:0,emissive:0x171b24,emissiveIntensity:.32});
   const globe=new THREE.Mesh(geometry,mat);globe.name='approach globe '+card.id;
-  orientGlobe(globe,card);
+  if (frame) globe.quaternion.copy(frame.orientation);
+  else orientGlobe(globe,card);
   globe.updateMatrixWorld(true);
   // Landing-point radial intersection uses the same geometry as the globe
   // and prevents an approach ending inside an irregular moon.
   const ray=new THREE.Raycaster(new THREE.Vector3(0,3,0),new THREE.Vector3(0,-1,0),0,4);
   function radialHit(angle){
+    if (frame && angle===0) return {point:frame.point.clone().divideScalar(card.radius),normal:frame.normal.clone()};
     const axis=new THREE.Vector3(0,Math.cos(angle),Math.sin(angle));
     ray.set(axis.clone().multiplyScalar(3),axis.clone().negate());
     const hit=ray.intersectObject(globe)[0];
     return {point:hit?.point??axis,normal:hit?.face?.normal.clone().applyQuaternion(globe.quaternion).normalize()??axis};
   }
-  const contact=radialHit(0),contactY=contact.point.y;
+  const contact=radialHit(0),contactY=remaster && card.mode!=='dock'?1:contact.point.y;
   const arc=rad(card.latitude<-50?-40:40);
   // Cache a short radial profile only for irregular moons, avoiding repeated
   // intersection tests against the larger borrowed shape on every frame.
@@ -140,9 +144,30 @@ export function makeGlobe(card,map,bodyGeometry,mobile) {
   function sampleSurface(angle){
     if(!samples)return {point:new THREE.Vector3(0,Math.cos(angle),Math.sin(angle)),normal:new THREE.Vector3(0,Math.cos(angle),Math.sin(angle))};
     const p=THREE.MathUtils.clamp(angle/arc,0,1)*24,i=Math.min(23,Math.floor(p)),t=p-i;
-    return {point:samples[i].point.clone().lerp(samples[i+1].point,t),normal:samples[i].normal.clone().lerp(samples[i+1].normal,t).normalize()};
+    const normal=samples[i].normal.clone().lerp(samples[i+1].normal,t).normalize();
+    const point=samples[i].point.clone().lerp(samples[i+1].point,t);
+    if (!frame) return {point,normal};
+    const basis=frame.basis.clone();
+    basis.premultiply(new THREE.Quaternion().setFromUnitVectors(frame.normal,normal));
+    return {point,normal,basis};
   }
   const group=new THREE.Group();group.add(globe);
+  let updateMarker;
+  if (frame?.stickney) {
+    const {center,rim}=frame.stickney(geometry);
+    const edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rim),
+      new THREE.LineBasicMaterial({color:0xffd68e,transparent:true,opacity:.8,depthWrite:false}));
+    edge.name='Stickney rim';
+    edge.scale.setScalar(1.002);
+    edge.visible=false;
+    globe.add(edge);
+    const site=center.clone().applyQuaternion(globe.quaternion), eye=new THREE.Vector3();
+    updateMarker=camera=>{
+      // Only mark the near hemisphere. Depth testing hides occluded rim
+      // segments on this irregular surface without per-frame raycasts.
+      edge.visible=eye.copy(camera.position).sub(site).dot(site)>0;
+    };
+  }
   if(card.id==='saturn'){
     const ring=new THREE.Mesh(new THREE.RingGeometry(1.25,2.28,128,10),
       new THREE.MeshBasicMaterial({color:0xe1c69d,transparent:true,opacity:.77,side:THREE.DoubleSide,depthWrite:false}));
@@ -158,7 +183,7 @@ export function makeGlobe(card,map,bodyGeometry,mobile) {
         void main(){float a=.35*pow(1.-abs(dot(normalize(n),normalize(eye))),2.);gl_FragColor=vec4(color,a);}`
     }));group.add(glow);
   }
-  return {group,globe,contactY,sampleSurface,dispose(){generatedMap?.dispose();}};
+  return {group,globe,contactY,sampleSurface,updateMarker,dispose(){generatedMap?.dispose();}};
 }
 
 function cloudTexture() {

@@ -1,3 +1,4 @@
+import { surfaceArrival } from './remaster/arrival.js';
 import { createDescent, advance, speedBand, recommended, gravity, approach, sky, MOON, siteSky, canDeploy, deployParachute, dangerSpeed, sampleMotion } from './landing-core.js';
 import { sampleApproach } from './motion/path.js';
 import { createLandingScene, createPlanetLandingScene } from './landing-scene.js';
@@ -61,10 +62,10 @@ const instrument = `
 
 const verdict = state => (state.result === 'soft' ? '부드러운 ' : '거친 ') + (state.card.mode === 'dock' ? '접안' : '착륙');
 
-function resultCard(state, card) {
+function resultCard(state, card, terrainLabel) {
   return `<section class="ld-panel ld-result">
     <div class="ld-label">${card.name} · ${card.site}</div>
-    <small>하늘과 수치는 계산값 · 지형은 모형</small>
+    <small>하늘과 수치는 계산값 · ${terrainLabel}</small>
     <h2>${verdict(state)}</h2>
     <dl><div><dt>닿은 속도</dt><dd>${state.speed.toFixed(2)} m/s</dd></div>
       <div><dt>강하 시간</dt><dd>${state.elapsed.toFixed(1)}초</dd></div></dl>
@@ -100,15 +101,26 @@ export async function runLanding(options) {
   dialog.dataset.body = card.id;
   dialog.dataset.panel = '';
   dialog.dataset.origin = origin;
+  const {remaster}=options;
+  const ground=remaster?.ground;
+  const terrainLabel=card.mode==='probe'?'대기 강하 모형':ground?.provenance.label??'지형은 교육용 모형';
+  Object.assign(dialog.dataset,{site:card.siteId,assetTier:remaster?.tier??'basic',
+    terrainVersion:ground?.snapshot.terrainVersion??'',evidence:ground?.snapshot.evidence??(card.mode==='probe'?'atmosphere':'education'),
+    fallbackReason:remaster?remaster.missing.join(','):'basic'});
+  let drawnCount=0, cockpitReady=false;
+  const evidenceLabel=ground?.snapshot.evidence==='mixed'?
+    (card.mode==='dock'?'관측 형상 · 교육용 접안면':'관측 고도 · 교육용 세부 지형'):card.mode==='probe'?'교육용 대기 모형':'교육용 지형';
   dialog.setAttribute('aria-label', `${card.name} · ${card.site}`);
   dialog.style.setProperty('--ld-ground', card.ground?.base || '#494953');
   dialog.style.setProperty('--ld-sky', card.atmosphere?.sky?.top || '#080d1b');
   dialog.innerHTML = `<div class="ld-stage"></div>
     ${origin === 'observation' ? '<p class="ld-origin" role="status">원격 체험 · 우주선은 현재 위치에 있어요.</p>' : ''}
-    <div class="ld-tools"><button id="landing-camera" aria-expanded="false" aria-controls="landing-camera-menu" hidden></button><button id="landing-sound" hidden></button><button id="landing-exit">${returnLabel}</button></div>
+    <div class="ld-tools"><button id="landing-exit">${returnLabel}</button><button id="landing-camera" aria-expanded="false" aria-controls="landing-camera-menu" hidden></button><button id="landing-sound" hidden></button></div>
     <section id="landing-camera-menu" class="ld-panel" aria-label="시점 선택" hidden></section>
     <p class="ld-flat-note" hidden>3D 그림 대신 계산 모형으로 체험합니다.</p>`;
   const stage = dialog.firstElementChild;
+  // The buttons remain above the stage in the stacking order and precede it in tab order.
+  dialog.querySelector('.ld-tools').after(stage);
   const ui = key => dialog.querySelector('#landing-' + key);
   let resolveDone, finished = false, transferred = false;
   const done = new Promise(resolve => { resolveDone = resolve; });
@@ -138,9 +150,18 @@ export async function runLanding(options) {
   }
   function transfer(kind) {
     if (finished || transferred) return;
-    transferred = true;
-    options.onDeploy?.({ card, state: Object.freeze({ ...state }), kind,
-      sessionId: options.sessionId, attempt, origin });
+    const arrival = kind==='surface' && ground ?
+      surfaceArrival({ground,card,state,sessionId:options.sessionId,origin,attempt,view}) : undefined;
+    const accepted = arrival!==null && options.onDeploy?.({card,state:Object.freeze({...state}),kind,
+      sessionId:options.sessionId,attempt,origin,arrival});
+    if(accepted===false){
+      let error=dialog.querySelector('[data-transfer-error]');
+      if(!error){error=document.createElement('p');error.dataset.transferError='';error.setAttribute('role','alert');
+        (stage.querySelector('.ld-panel')??stage).append(error);}
+      error.textContent=arrival===null?'안전한 출구가 없어 이 자리에서 둘러볼 수 있어요.':'인계를 완료하지 못했어요. 다시 시도하거나 돌아가세요.';
+      return;
+    }
+    transferred=true;
     finish();
   }
 
@@ -149,6 +170,7 @@ export async function runLanding(options) {
     return ['approach', 'takeoff', 'departure'].includes(view.phase) ? pathShots : allShots;
   }
   function shotName(shot) {
+    if (shot===1 && remaster?.cockpitReady) return '조종석';
     if (shot === 5 && card.mode === 'dock') return '고정 장치';
     if (shot === 5 && card.mode === 'probe') return '하방 보기';
     return shotNames[shot - 1];
@@ -246,6 +268,7 @@ export async function runLanding(options) {
     motion.time += dt;
     const event = motion.event;
     const sampled = sampleMotion(event, motion.time);
+    view.motionTime = motion.time;
     view.motion = event.kind;
     dialog.dataset.motion = event.kind;
     view.visualHeight = sampled.visualHeight;
@@ -292,7 +315,7 @@ export async function runLanding(options) {
       stage.innerHTML = `<div class="ld-panel ld-path">
         <div class="ld-label">${inbound ? `${card.name} · ${card.site}` : card.id === 'titan' ? '타이탄 · 모선으로 복귀' : `${card.name} 궤도로 복귀`}</div>
         <strong id="landing-height"></strong>
-        ${inbound ? `<p>${card.mode === 'probe' ? '탐사정을 우주선에서 분리합니다.' : card.mode === 'dock' ? '접안 표면으로 천천히 접근합니다.' : '착륙지의 아침에 맞춰 갑니다.'}<br>하늘과 수치는 계산값 · 지형은 모형</p>` : ''}
+        ${inbound ? `<p>${card.mode === 'probe' ? '탐사정을 우주선에서 분리합니다.' : card.mode === 'dock' ? '접안 표면으로 천천히 접근합니다.' : '착륙지의 아침에 맞춰 갑니다.'}<br>${evidenceLabel}</p>` : ''}
         </div>${inbound && card.mode !== 'probe' && scene ? `<div id="landing-pin">◇ ${card.site}</div>` : ''}
         <button id="landing-skip">건너뛰기</button>`;
       if (inbound) ui('height').textContent = '고도 ' + sampleApproach(0, card).heightKm.toFixed(0) + ' km';
@@ -304,6 +327,7 @@ export async function runLanding(options) {
       view.lock01 = 0; view.unlocked01 = 0;
       syncDescentView();
       stage.innerHTML = instrument;
+      ui('auto').setAttribute('aria-describedby','landing-hint');
       stage.querySelector('.ld-label').textContent = `${card.name} · ${card.method}`;
       if (card.mode === 'probe') ui('distance-label').textContent = '1 bar까지';
       stage.querySelector('.ld-meter small').innerHTML = `권장 <b id="landing-target"></b> m/s · 중력 ${gravity(0,card).toFixed(2)} m/s²`;
@@ -341,7 +365,7 @@ export async function runLanding(options) {
       held.clear();
       view.lock01 = 0;
       audio?.playCue('landing-touchdown');
-      landing = recordLanding(state, card, { sessionId: options.sessionId, attempt }).catch(() => ({ id: '', saved: false }));
+      landing = recordLanding(state, card, { sessionId: options.sessionId, attempt, ground:ground?.snapshot, label:terrainLabel }).catch(() => ({ id: '', saved: false }));
     } else if (phase === 'released') {
       stage.innerHTML = '<div class="ld-panel ld-path"><div class="ld-label">탐사정 · 1 bar 도달</div><strong>1 bar</strong><p>이제 기압 변화로 깊이를 살펴봐요. 다음 모형에서 속도가 다시 계산됩니다.</p></div>';
     } else if (phase === 'result' || phase === 'recovery') {
@@ -349,7 +373,7 @@ export async function runLanding(options) {
         view.locked = false; view.lock01 = 0;
         stage.innerHTML = '<section class="ld-panel ld-result"><h2>접촉 속도 확인 필요</h2><p>안전 범위를 벗어났어요. 이번 시도는 완료로 기록하지 않습니다.</p><button id="landing-retry">한 번 더 내려 보기</button></section>';
       } else {
-        stage.innerHTML = resultCard(state, card);
+        stage.innerHTML = resultCard(state, card, terrainLabel);
         const receipt = document.createElement('small');
         receipt.setAttribute('role', 'status');
         ui('look').before(receipt);
@@ -366,7 +390,7 @@ export async function runLanding(options) {
         }
         ui('look').onclick = () => enter('surface');
       }
-      ui('retry').onclick = () => { ++attempt; enter('descent'); };
+      ui('retry').onclick = () => { ++attempt; options.onRetry?.(attempt); enter('descent'); };
     } else if (phase === 'poster' || phase === 'surface') {
       if (!scene && card.id === 'moon' && !dialog.querySelector('.ld-poster')) {
         const root = import.meta.env.BASE_URL + 'assets/landing/';
@@ -376,7 +400,7 @@ export async function runLanding(options) {
         </picture>`);
       }
       view.shot = preferredShot;
-      stage.innerHTML = `<div class="ld-panel ld-site"><b>${card.name} · ${card.site}</b><br>${phase === 'poster' ? '정지 그림 · 3D 착륙 체험이 아닙니다.' : '땅 모양은 모형'}</div>
+      stage.innerHTML = `<div class="ld-panel ld-site"><b>${card.name} · ${card.site}</b><br>${phase === 'poster' ? '정지 그림 · 3D 착륙 체험이 아닙니다.' : terrainLabel}</div>
         ${scene ? '' : `<section class="ld-panel ld-numbers"><b>착륙지 그림 · 물리식 계산</b>
           <p>${card.name} 중력 ${gravity(0,card).toFixed(2)} m/s² · 지평선 ${(site.horizon || 0).toFixed(2)} km</p>
           <p>하늘 천체 지름 ${(site.diameter || 0).toFixed(2)}° · 2 m 낙하 ${(site.dropTime || site.moonDrop).toFixed(2)}초</p></section>`}
@@ -531,10 +555,22 @@ export async function runLanding(options) {
         try {
           if (sample) sample(gap);
           points = scene.render(view);
+          if(remaster && drawnCount!==remaster.drawn.size){
+            drawnCount=remaster.drawn.size;
+            dialog.dataset.drawn=[...remaster.drawn].sort().join(',');
+          }
+          if(remaster?.cockpitReady&&!cockpitReady){cockpitReady=true;updateCamera();}
+          if(import.meta.env.DEV && renderer?.info){
+            const stats=renderer.info.render;
+            dialog.dataset.triangles=String(Math.max(Number(dialog.dataset.triangles||0),stats.triangles));
+            dialog.dataset.calls=String(Math.max(Number(dialog.dataset.calls||0),stats.calls));
+          }
           if (first) { dissolve(first, dialog); first = null; }
           const pin = ui('pin');
           if (pin && points?.site) {
-            pin.hidden = points.site.visible === false;
+            const panel=stage.querySelector('.ld-path')?.getBoundingClientRect();
+            const overPanel=panel && points.site.x<panel.right+80 && points.site.y<panel.bottom+20;
+            pin.hidden = points.site.visible === false || !!overPanel;
             pin.style.left = Math.max(76, Math.min(innerWidth - 76, points.site.x)) + 'px';
             pin.style.top = Math.max(124, Math.min(innerHeight - 76, points.site.y)) + 'px';
           }

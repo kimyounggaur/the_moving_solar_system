@@ -43,7 +43,7 @@ import { createEuropaObservation, EUROPA_PRESETS } from './europa-observation.js
 import { createFlightHUD, PROBE_LABELS } from './flight-hud.js';
 import { snapshot, dissolve } from './landing/landing-transition.js';
 import { landingCardForFlight } from './landing/landing-access.js';
-import { LANDING_CARDS } from './landing/landing-cards.js';
+import { LANDING_CARDS, cardForSite } from './landing/landing-cards.js';
 import { createLandingSession } from './landing/motion/session.js';
 import { arrokothPoint, createArrokothFlightBody, KUIPER_INNER_U } from './kuiper-data.js';
 import { createKuiperNavigation } from './kuiper-flight-navigation.js';
@@ -2771,6 +2771,8 @@ async function landForCard(card, button, origin = 'observation') {
       (origin === 'observation' && (currentId !== bodyId || isFlightView() || !explorationEnabled)) ||
       (origin === 'flight' && landingCardForFlight({targetId:flight?.targetId,anchorId:flight?.anchorId,mode:shipView?.mode,explorationEnabled,opticalOpen:landingOpticalOpen(bodyId)})?.id !== bodyId)) return;
   if (landingOpticalOpen(bodyId)) { showStatus('광학 관측을 닫은 뒤 체험을 시작하세요.'); return; }
+  const enhanced = import.meta.env.VITE_LANDING_REMASTER === '1';
+  if (enhanced && bodyId==='mars') card = cardForSite(card,'jezero-real');
   const session = createLandingSession(card, origin, button);
   activeLandingSession = session;
   const ui = document.getElementById('ui');
@@ -2807,7 +2809,7 @@ async function landForCard(card, button, origin = 'observation') {
   cover.oncancel = event => { event.preventDefault(); cancel(); };
   cover.querySelector('button').onclick = cancel;
   cover.onkeydown = event => event.stopPropagation();
-  let first, final, failed = false, shipTimer, delayTimer;
+  let first, final, failed = false, shipTimer, delayTimer, remaster, retry=false;
   const ratio = renderer.getPixelRatio();
   const previousLabVisibility = labLayer.hidden;
   pauseKuiper('landing', true);
@@ -2823,21 +2825,47 @@ async function landForCard(card, button, origin = 'observation') {
       } catch { /* The landing module can still use the lightweight scene. */ }
     }
     cover.showModal();
-    delayTimer = setTimeout(() => { status.textContent = card.name + ' 장면을 불러오고 있어요. 기본 모형으로 준비하거나 취소할 수 있어요.'; }, 8000);
+    const mobile = isMobile || matchMedia('(pointer: coarse), (max-width: 768px)').matches || (navigator.deviceMemory??8)<=4;
+    const deadline = performance.now()+4000;
+    const remaining = () => Math.max(0,deadline-performance.now());
+    const work = new AbortController();
+    const stop = () => work.abort();
+    session.signal.addEventListener('abort',stop,{once:true});
+    let useBasic;
+    const basic=new Promise(resolve=>{useBasic=()=>{stop();resolve(null);};});
+    const extra=enhanced ? import('./landing/remaster/runtime.js').then(async mod=>{
+      if (work.signal.aborted || !remaining()) return null;
+      const lease=await mod.prepareRemaster(card,mobile,work.signal,remaining());
+      if(work.signal.aborted){lease?.dispose();return null;}
+      remaster=lease;
+      return lease;
+    }).catch(()=>null) : null;
+    delayTimer = setTimeout(() => {
+      status.textContent = card.name + ' 장면을 불러오고 있어요.';
+      for(const label of ['다시 시도','기본 모형']){
+        const action=document.createElement('button');
+        action.textContent=label;
+        action.onclick=()=>{ if(label==='기본 모형'){ useBasic(); action.disabled=true; status.textContent='기본 장면을 준비하고 있어요.'; }
+          else { retry=true; cancel(); } };
+        cover.append(action);
+      }
+      cover.querySelector('button').textContent='돌아가기';
+    }, 8000);
     const exterior = Promise.resolve().then(() => shipView?.requestExterior()).catch(() => null);
+    const timeout = new Promise(resolve => { shipTimer = setTimeout(() => {if(!remaster)stop();resolve(null);},remaining()); });
     const assets = await Promise.race([cancelled, Promise.all([
-      import('./landing/landing-ui.js'),
-      Promise.race([exterior, new Promise(resolve => { shipTimer = setTimeout(() => resolve(null), 4000); })]),
+      import('./landing/landing-ui.js'), Promise.race([exterior,timeout,basic]), Promise.race([extra,timeout,basic]),
     ])]);
     if (!assets || session.signal.aborted) return;
     clearTimeout(delayTimer); clearTimeout(shipTimer);
-    const [{ runLanding }, ship] = assets;
+    const [{ runLanding }, ship, loaded] = assets;
     cover.close();
     const skyNode = card.id === 'moon' ? nodes.earth : nodes[card.skyBody?.id];
     final = await runLanding({
       card, origin, sessionId:session.id, signal:session.signal,
+      onRetry: next=>session.retry(next),
       onDeploy: explorationEnabled ? payload => session.accept(payload) : undefined,
-      renderer, ship, first, reduced, audio, qualityLevel:shotLevel(), mobile: isMobile || matchMedia('(pointer: coarse)').matches,
+      renderer, ship, first, reduced, audio, qualityLevel:shotLevel(), mobile, remaster:work.signal.aborted?null:loaded,
       moonMap: nodes[bodyId]?.body?.material?.map, earthMap: skyNode?.body?.material?.map,
       bodyGeometry: nodes[bodyId]?.body?.geometry,
       cloudMap: skyNode?.clouds?.material?.alphaMap,
@@ -2847,6 +2875,7 @@ async function landForCard(card, button, origin = 'observation') {
     console.warn(card.name + ' 착륙 준비 실패', error);
   } finally {
     clearTimeout(delayTimer); clearTimeout(shipTimer);
+    remaster?.dispose();
     cover.remove();
     // A captured still belongs to the transition, not to the shared renderer.
     first?.remove();
@@ -2868,6 +2897,7 @@ async function landForCard(card, button, origin = 'observation') {
       if (camAnim) camAnim.t0 += performance.now() - start;
       session.cancel(); activeLandingSession = null;
       restoreFocus();
+      if(retry)queueMicrotask(()=>landForCard(card,button,origin));
     }
   }
   if (failed) {
@@ -2878,6 +2908,7 @@ async function landForCard(card, button, origin = 'observation') {
     const payload = session.transfer;
     try {
       await openExploration({ bodyId, activityId:'surface-' + bodyId,
+        landingSurface:payload.arrival,
         landingProbe:payload.kind === 'gas-probe' ? payload : undefined,
         landingOrigin:origin }, button);
     } finally {
@@ -3323,6 +3354,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
       initialTarget: intent?.bodyId ?? currentId ?? flight?.targetId ?? 'moon',
       initialActivityId: intent?.activityId,
       landingProbe: intent?.landingProbe,
+      landingSurface: intent?.landingSurface,
       landingOrigin: intent?.landingOrigin,
       probeArrival: intent?.probeArrival === true,
       initialReferenceRecordId: typeof intent?.recordId === 'string' ? intent.recordId : undefined,

@@ -1,6 +1,6 @@
 import type { SurfaceBodyCard, SurfaceSite } from '../../cards/types';
-import { curvature } from '../frame';
-import { hashString, mulberry32 } from '../random';
+import { curvature } from '../frame.ts';
+import { hashString, mulberry32 } from '../random.ts';
 import type { ElevationPatch } from './dem';
 
 export type Rock = {x:number;z:number;r:number};

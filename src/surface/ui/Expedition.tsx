@@ -15,7 +15,7 @@ import { recordDescent } from '../../landing/landing-journal';
 
 import { matchesGasHandoff, crossedPressure, descentComplete, PRESSURE_STAGES, PRESSURE_CUES, type GasLandingHandoff } from './probe-handoff';
 
-type Props={autoStart?:boolean; landingProbe?:GasLandingHandoff; returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void;onLanding?:()=>void};
+type Props={landingSurface?:import('../../landing/remaster/contracts').SurfaceArrival; autoStart?:boolean; landingProbe?:GasLandingHandoff; returnLabel?:string; bodyId:string; onExit:()=>void; reduced:boolean; largeText:boolean; forceFallback:boolean; onVenus:()=>void;onLanding?:()=>void};
 type Options={card:SurfaceBodyCard; site:SurfaceSite; terrain:TerrainSource; initial:ExpeditionRun};
 type Panel='tools'|'settings'|'journal'|'conflict'|'goals'|'views'|'storage'|null;
 const views = {chase:'뒤에서',side:'옆에서',sky:'하늘 보기',flat:'평면 보기'} as const;
@@ -31,9 +31,10 @@ const flightFacts=(sim:Simulation,big:boolean)=>{
 
 export default function Expedition(props:Props) {
   const card = getSurfaceCard(props.bodyId);
-  const site = card?.sites[props.bodyId==='mars'?1:0];
+  const arrival=props.landingSurface;
+  const site = card?.sites.find(s=>s.id===(arrival?.ground.siteId??(props.bodyId==='mars'?'jezero-real':card.sites[0].id)));
   const host = useRef<HTMLDialogElement>(null);
-  const [ready,setReady]=useState<{terrain:TerrainSource;resume?:ExpeditionRun}>();
+  const [ready,setReady]=useState<{terrain:TerrainSource;resume?:ExpeditionRun;prior?:TerrainSource}>();
   const [session,setSession]=useState<ExpeditionRun>();
   const [activeHandoff,setActiveHandoff]=useState<GasLandingHandoff>();
   const [handoffUsed,setHandoffUsed]=useState(false);
@@ -52,18 +53,49 @@ export default function Expedition(props:Props) {
     if(!card||!site)return;
     const abort = new AbortController();
     setReady(undefined);setFailed(false);
-    Promise.all([loadTerrain(card,site,abort.signal),loadExpedition(card.bodyId,site.id)])
-      .then(([terrain,resume])=>{if(!abort.signal.aborted)setReady({terrain,resume});})
-      .catch(()=>{if(!abort.signal.aborted)setFailed(true);});
+    const {signal}=abort;
+    const restore=async (a?:typeof arrival)=>{
+      if(a){
+        const {recreate}=await import('../../landing/remaster/recreate');
+        return recreate(card.bodyId,site.id,a,signal);
+      }
+      const value=await loadTerrain(card,site,signal);
+      if(import.meta.env.VITE_LANDING_REMASTER==='1' && card.families[0]==='probe' && !props.forceFallback){
+        const {equip}=await import('../../landing/remaster/recreate');
+        return equip(card.bodyId,value,signal,'surface');
+      }
+      return value;
+    };
+    void Promise.all([restore(arrival),loadExpedition(card.bodyId,site.id)])
+      .then(async ([terrain,resume])=>{
+        if(signal.aborted)return;
+        let prior=terrain;
+        if(resume && arrival?.touchdownId!==resume.landingSurface?.touchdownId){
+          try{prior=await restore(resume.landingSurface);}catch{resume=undefined;}
+        }
+        if(!signal.aborted)setReady({terrain,resume,prior});
+      }).catch(()=>{if(!signal.aborted)setFailed(true);});
     return ()=>abort.abort();
-  },[card,site,attempt]);
+  },[card,site,attempt,arrival,props.forceFallback]);
+  const [priorMap,setPriorMap]=useState(false);
   function start(previous?:ExpeditionRun,forceFlat=props.forceFallback,linked?:GasLandingHandoff) {
     if(!ready||!card||!site)return;
     setFlat(forceFlat);
     // The prior saved run is never assigned the new capsule release.
     setActiveHandoff(!previous&&linked?linked:undefined);
     if (handoff) setHandoffUsed(true);
-    setSession(previous??{...createExpedition(card.bodyId,site.id,card.families[0]),mode:free?'free':'guided'});
+    setPriorMap(!!previous);
+    if(previous){setSession(previous);return;}
+    const run=createExpedition(card.bodyId,site.id,card.families[0]);
+    run.mode=free?'free':'guided';
+    if(arrival){
+      const {x,z,headingRad}=arrival.exitPose;
+      run.landingSurface=arrival;
+      run.mapVersion=arrival.ground.mapVersion;
+      run.poseM=[x,ready.terrain.height(x,z),z];
+      run.headingDeg=headingRad*180/Math.PI;
+    }
+    setSession(run);
   }
   const autoStarted=useRef(false);
   useEffect(()=>{
@@ -71,8 +103,8 @@ export default function Expedition(props:Props) {
     if(handoff){
       // No prior expedition: begin at the 1 bar reference, paused for the model notice.
       if(!ready.resume){autoStarted.current=true;start(undefined,props.forceFallback,handoff);}
-    }else if(props.autoStart){autoStarted.current=true;start(ready.resume);}
-  },[props.autoStart,ready,handoff]);
+    }else if(props.autoStart && !arrival){autoStarted.current=true;start(ready.resume);}
+  },[props.autoStart,ready,handoff,arrival]);
   function reopen(){
     setSession(undefined);
     setActiveHandoff(undefined);
@@ -102,7 +134,7 @@ export default function Expedition(props:Props) {
           <div className="sx-brief-body">
             <div><h2>현장 과제</h2><ol>{site.taskLabels.map((label,i)=><li key={i}>{label}</li>)}</ol></div>
             <div><h2>탐사 환경</h2>
-              <p>{ready?.terrain.provenance.label??(failed?'지형을 불러오지 못했어요.':'탐사 환경을 불러오는 중…')}</p>
+              <p>{ready?.terrain.provenance.label??(failed?'지형을 불러오지 못했거나 착륙 당시의 지도와 달라요.':'탐사 환경을 불러오는 중…')}</p>
               {!site.visited&&<p className="sx-warn">{card.families[0]==='probe'?'고체 표면이 없어 대기 속을 탐사해요.':'아직 아무도 내려앉지 않은 곳'}</p>}
               <small>{site.assumed?'가정한 탐사지 · ':''}탐사선과 화면 밝기는 교육용 모형입니다.</small>
             </div>
@@ -121,13 +153,13 @@ export default function Expedition(props:Props) {
           <footer className="sx-row">
             {failed?<button onClick={()=>retry(n=>n+1)}>다시 시도</button>:<>
               {ready?.resume&&<button data-testid="surface-resume" className={handoff?'':'sx-main'} onClick={()=>start(ready.resume)}>{handoff?'기존 탐사 이어서':'이어서 탐사'}</button>}
-              <button data-testid="surface-start" className={ready?.resume&&!handoff?'':'sx-main'} disabled={!ready} onClick={()=>start(undefined,props.forceFallback,handoff)}>{handoff?'이번 탐사정으로 시작':ready?.resume?'새 회차 시작':mars?'화성 실험 시작':card.text.start}</button>
-              {!props.forceFallback&&<button data-testid="surface-lightweight" disabled={!ready} onClick={()=>handoff?start(undefined,true,handoff):start(ready?.resume,true)}>경량 보기</button>}
+              <button data-testid="surface-start" className={ready?.resume&&!handoff&&!arrival?'':'sx-main'} disabled={!ready} onClick={()=>start(undefined,props.forceFallback,handoff)}>{arrival?'이번 착륙지에서 시작':handoff?'이번 탐사정으로 시작':ready?.resume?'새 회차 시작':mars?'화성 실험 시작':card.text.start}</button>
+              {!props.forceFallback&&<button data-testid="surface-lightweight" disabled={!ready} onClick={()=>handoff||arrival?start(undefined,true,handoff):start(ready?.resume,true)}>경량 보기</button>}
             </>}
           </footer>
         </div>
       </div>:<Field key={session.id} {...props} landingProbe={activeHandoff} forceFallback={flat} largeText={large} setLarge={setLarge}
-        card={card} site={site} terrain={ready.terrain} initial={session} reopen={reopen}/>}
+        card={card} site={site} terrain={priorMap&&ready.prior?ready.prior:ready.terrain} initial={session} reopen={reopen}/>}
   </dialog>;
 }
 
@@ -143,7 +175,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
   const [storage,setStorage]=useState('');
   const conflict=useRef(false);
   const [leaving,setLeaving]=useState(false);
-  const vehicles=lab.has(card.bodyId)?labKinds:card.families;
+  const vehicles=initial.landingSurface?card.families:lab.has(card.bodyId)?labKinds:card.families;
   const [vehicle,changeVehicle]=useState(vehicles.includes(initial.vehicle)?initial.vehicle:vehicles[0]);
   const [view,chooseView]=useState<StageCamera>(forceFallback?'flat':viewKeys.find(id=>id===initial.camera)??'chase');
   const [panel,show]=useState<Panel>(null);
@@ -387,7 +419,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
     isProbe?'강하 '+((state?.depthM??0)/1000).toFixed(2)+' km · '+fmt(state?.pressureBar??0)+' bar · 경과 '+duration(sim?.time??0):
     '주행 '+fmt(state?.distance??0)+' m · 안전 속도 '+fmt(env.safeSpeed)+' m/s · 중력 '+fmt(env.g)+' m/s²';
   const motion=state?.air?'공중':state?.flying?'비행 중':isProbe?'강하 중':state?.moving?'이동 중':'정지';
-  return <div className={'sx-cockpit'+(swap?' sx-swap':'')} ref={root} tabIndex={-1} data-testid="expedition" data-phase={sim?'active':'loading'}
+  return <div className={'sx-cockpit'+(swap?' sx-swap':'')} ref={root} tabIndex={-1} data-testid="expedition" data-site={site.id} data-terrain-version={terrain.remasterSnapshot?.terrainVersion} data-touchdown-id={initial.landingSurface?.touchdownId} data-phase={sim?'active':'loading'}
     data-body={card.bodyId} data-vehicle={vehicle} data-speed={speed.toFixed(4)} data-view={view} data-x={pose?.x} data-z={pose?.z} data-tick={status} data-pressure={isProbe?state?.pressureBar:undefined} data-landing-handoff={landingProbe?'gas-probe':undefined}>
     <canvas key={generation+'-'+flat} ref={canvas} className="sx-canvas" data-testid="surface-canvas" aria-label={card.name+' '+VEHICLE_LABELS[vehicle]+' 탐사 장면'}/>
     <div className="sx-top">

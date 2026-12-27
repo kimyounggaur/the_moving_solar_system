@@ -12,7 +12,7 @@ import {
 } from './types';
 export type { StageCamera, StageView, StageOptions, SurfaceStage } from './types';
 
-function clearScene(scene:T.Scene) {
+function clearScene(scene:T.Scene, borrowed?:StageMount['terrain']['remasterBorrowed']) {
   const resources = new Set<{dispose():void}>();
   scene.traverse(obj=>{
     if(obj instanceof T.InstancedMesh) resources.add(obj);
@@ -24,7 +24,7 @@ function clearScene(scene:T.Scene) {
       }
     }
   });
-  for (const res of resources) res.dispose();
+  for (const res of resources) if(!borrowed?.has(res))res.dispose();
   scene.clear();
 }
 
@@ -42,6 +42,8 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
   const up=new T.Vector3(0,1,0), face=new T.Vector3();
   const skyTarget=site.skyFeature??site.sun;
   let lastView:StageView['view']|undefined;
+  const landmark=terrain.remasterSnapshot?.landmarks.find(p=>p.id===terrain.remasterView?.landmarkId);
+  let orientFor=landmark?1.2:0;
   let descent:ReturnType<typeof descentKit>|undefined;
   function update(dt:number,view:StageView,aspect:number,orbit:number,instant:boolean,trace:Location[],traceChanged:boolean) {
     const {pose}=view.state;
@@ -56,7 +58,7 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
     }
     descent?.sync(view);
     craft.root.visible=!skyward;
-    moveClouds?.(view.depthM??view.state.depthM,y,view.landing?1:view.state.pressureBar);
+    moveClouds?.(view.depthM??view.state.depthM,y,view.landing?1:view.state.pressureBar,instant);
     if(isProbe&&!view.landing){
       const pressure=Math.max(1,view.state.pressureBar);
       const deep=T.MathUtils.clamp(Math.log(pressure)/Math.log(20),0,1);
@@ -116,6 +118,14 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
       if(!isProbe) eye.y=Math.max(eye.y,terrain.height(eye.x,eye.z)+1.05);
       target.set(x,y+(isProbe?1.47:.83)-Math.min(side?height*.36:height*.12,side?14:4),z);
     }
+    if(orientFor>0 && landmark){
+      orientFor=instant||orbit!==0||view.state.moving?0:Math.max(0,orientFor-dt);
+      const a=Math.atan2(landmark.x-x,z-landmark.z);
+      const r=orientFor/1.2, mix=r*r*(3-2*r);
+      const ex=x-7*Math.sin(a), ez=z+7*Math.cos(a);
+      eye.lerp(face.set(ex,Math.max(y,terrain.height(ex,ez))+4,ez),mix);
+      target.lerp(face.set(x+2*Math.sin(a),y+.9,z-2*Math.cos(a)),mix);
+    }
     if(instant||lastView!==view.view||camera.position.distanceToSquared(eye)>250) {
       camera.position.copy(eye);lens.copy(target);
     } else {
@@ -149,7 +159,7 @@ export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOption
   let lastPose='',hadDust=false;
 
   function clearWorld() {
-    if(scene) clearScene(scene);
+    if(scene) clearScene(scene,mounted?.terrain.remasterBorrowed);
     renderer?.renderLists.dispose();
     scene=undefined;world=undefined;
   }

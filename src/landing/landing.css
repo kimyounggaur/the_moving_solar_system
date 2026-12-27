@@ -79,7 +79,7 @@
 #landing :is(#landing-release, #landing-thrust):disabled {
   background: #28394b; color: #e1ebf4; border-color: #8797a7; cursor: default; opacity: 1;
 }
-#landing #landing-auto { position: absolute; bottom: var(--bottom); left: var(--left); min-height: 52px; }
+#landing #landing-auto { position: absolute; bottom: var(--bottom); left: var(--left); min-height: 64px; }
 #landing .ld-result {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   width: min(390px, 92vw); padding: clamp(16px, 3vmin, 28px); max-height: 92dvh; overflow: auto; touch-action: pan-y;

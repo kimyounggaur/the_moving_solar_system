@@ -49,6 +49,7 @@ export type MarsDraft = {
   payload?: unknown;
 };
 export type ExpeditionRun = SurfaceRunV2 & {
+  landingSurface?: import('../../landing/remaster/contracts').SurfaceArrival;
   elapsed: number;
   completed: string[];
   state?: unknown;

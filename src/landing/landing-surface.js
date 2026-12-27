@@ -100,6 +100,7 @@ async function notebook(container, pending) {
     const title = document.createElement('strong'); title.textContent = (card?.name || row.bodyId) + ' · ' + (data?.site || card?.site || '탐사');
     const detail = document.createElement('p');
     detail.textContent = data ? `${stamp(row.createdAt)} · ${(data.result === 'soft' ? '부드러운 ' : '거친 ') + (card?.mode === 'dock' ? '접안' : '착륙')} · ${data.speed.toFixed(2)} m/s · ${data.elapsed.toFixed(1)}초` : `${stamp(row.createdAt)} · 탐사 완료`;
+    if(data?.terrain?.label)detail.textContent+=' · '+data.terrain.label;
     item.append(title, detail);
     if (row.photo?.size) {
       const image=new Image();
@@ -125,6 +126,7 @@ async function notebook(container, pending) {
     details.textContent = (entry.usedAuto ? '자동 착륙' : '직접 조종') +
       (entry.rescues ? ' · 안전 장치 도움 ' + entry.rescues + '회' : '') +
       ` · 중력 ${entry.gravity.toFixed(2)} m/s² · 2 m 낙하 ${entry.dropTime.toFixed(2)}초 · 지구 지름 ${entry.earthDiameter.toFixed(2)}°`;
+    if(entry.terrain?.label)details.textContent+=' · '+entry.terrain.label;
     row.append(date, result, details);
     if (entry.photo) {
       const image = new Image();

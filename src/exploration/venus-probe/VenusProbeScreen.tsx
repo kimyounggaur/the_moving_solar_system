@@ -42,8 +42,8 @@ export default function VenusProbeScreen(props:Props){
  }
  return <section data-testid="venus-probe" aria-label="금성 탐사선 샛별호" style={{position:'absolute',inset:0,zIndex:100,background:'#05070c',color:'#eef2fa',display:'flex',flexDirection:'column'}}>
   <div style={{display:'flex',gap:6,padding:'max(4px,env(safe-area-inset-top)) 8px 4px',alignItems:'center',justifyContent:'space-between'}}>
-   <button disabled={busy} onClick={props.onExit}>‹ {props.returnLabel}</button>
-   {props.onJournal?<button disabled={busy} onClick={props.onJournal}>{busy?'저장 중…':'탐사 종료 후 전체 관측일지'}</button>:
+   <button style={{minHeight:44,minWidth:44}} disabled={busy} onClick={props.onExit}>‹ {props.returnLabel}</button>
+   {props.onJournal?<button style={{minHeight:44,minWidth:44}} disabled={busy} onClick={props.onJournal}>{busy?'저장 중…':'탐사 종료 후 전체 관측일지'}</button>:
      <small role="status">{busy?'저장 중…':'전체 관측일지는 장비 관측에서 열 수 있어요.'}</small>}
   </div>
   {failure?<p role="alert">탐사 화면을 불러오지 못했어요. <button onClick={()=>{setFailure(false);retry(n=>n+1)}}>다시 시도</button></p>:

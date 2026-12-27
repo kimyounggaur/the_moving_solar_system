@@ -1,0 +1,115 @@
+{
+  "productionTravel": true,
+  "venusMode": "skip-controls",
+  "viewport": [
+    390,
+    844
+  ],
+  "passed": [
+    {
+      "origin": "observation",
+      "id": "moon",
+      "record": {
+        "id": "landing-touchdown-moon-1678b2fb-f7ec-4639-a725-59c1f56b4c75-1",
+        "scenario": "lunar-landing-v1"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "mars",
+      "record": {
+        "id": "landing-touchdown-mars-c94a86ef-bdfa-4c3a-8e9a-267dd2b07ff1-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "phobos",
+      "record": {
+        "id": "landing-touchdown-phobos-822dacb0-be88-490b-af8a-44f5b739ae7d-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "titan",
+      "record": {
+        "id": "landing-touchdown-titan-33ac5225-5015-4ecd-9cc9-0348adde4114-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "jupiter",
+      "record": {
+        "id": "landing-descent-jupiter-4f87e595-9bc8-486e-90c5-290c2a56fec4-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "observation",
+      "id": "venus",
+      "record": {
+        "id": "venus:c4d7c302-c06f-49d6-bd76-43133bcde613:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "moon",
+      "record": {
+        "id": "landing-touchdown-moon-fad0a17a-5dbc-49a7-a4c2-61a8ff9be79e-1",
+        "scenario": "lunar-landing-v1"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "mars",
+      "record": {
+        "id": "landing-touchdown-mars-e0ec4ad0-3955-4042-98e2-2ae813a213e3-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "phobos",
+      "record": {
+        "id": "landing-touchdown-phobos-4fad95b9-5316-4a8b-9daf-97469274f2da-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "titan",
+      "record": {
+        "id": "landing-touchdown-titan-aa8372d9-8ad3-4f9d-8f94-d3c145abbd2c-1",
+        "scenario": "surface-landing-v2"
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "jupiter",
+      "record": {
+        "id": "landing-descent-jupiter-0c7dcc55-4a05-4c3c-b1b5-719b437447f7-1",
+        "scenario": "atmosphere-descent-v1",
+        "pressure": 20
+      }
+    },
+    {
+      "origin": "flight",
+      "id": "venus",
+      "record": {
+        "id": "venus:c0330e32-e703-4253-9e8a-7dd300070616:surface",
+        "scenario": "venus-probe-v1",
+        "stage": "surface"
+      }
+    }
+  ],
+  "failed": [],
+  "errors": [],
+  "screenshots": [],
+  "method": "Fixed-clock actual app routes with sampled WebGL, dev arrival fixture; no hardware benchmark",
+  "browser": "158.0.8127.0"
+}

@@ -91,3 +91,21 @@ it('skipping a 3D descent advances directly to the final contact pose',()=>{
   expect(s.surface.contactRemaining).toBe(0);
   expect(s.surface.min).toBe(0);
 });
+
+it.each(C.SITES)('remaster keeps $id touchdown and record timing stable with or without skipping',site=>{
+ for(const skip of [false,true]){
+   let s=act(act(act(initial('venus-'+site.id), 'start'),'site',site.id),'launch');
+   if(skip)s=act(s,'skip-entry');
+   for(let i=0;i<300&&s.stage==='entry';i++)s=step(s,.1);
+   expect(s.stage).toBe('balloon');
+   s=act(s,'lander');
+   if(skip)s=act(s,'skip-descent');
+   for(let i=0;i<1200&&s.stage==='descent';i++)s=step(s,.1);
+   expect(s.stage).toBe('surface');
+   expect(s.descent.z).toBeCloseTo(C.siteWeather(site).z,5);
+   expect(s.records.B).toBeFalsy();
+   const complete=act(s,'end-now');
+   expect(complete.records.B?.siteId).toBe(site.id);
+   expect(act(complete,'end-now').records.B).toEqual(complete.records.B);
+ }
+});

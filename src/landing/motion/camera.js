@@ -17,6 +17,7 @@ export function surfacePose(view, card, aspect = 1.7, probe = card.mode === 'pro
   let degrees = fov(aspect);
   const high = smooth01(h / 120);
   const rear = shot === 2 ? 20 : 38;
+  const ground=view.remaster?.ground;
   if (view.phase === 'surface') {
     const walking = view.reduced ? 1 : smooth01(time / 2.6);
     const yaw = rad(view.yaw ?? 285), pitch = rad(view.pitch ?? 2.7);
@@ -27,9 +28,13 @@ export function surfacePose(view, card, aspect = 1.7, probe = card.mode === 'pro
       look.lerp(new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)), view.reduced ? 1 : smooth01((view.panelTime ?? 0)/1.4)).normalize();
     }
     position.set(16, 2, 13).lerp(new THREE.Vector3(28, 11, 26), 1-walking);
+    if (ground) position.y+=ground.height(position.x,position.z);
     target.copy(position).addScaledVector(look, 40);
+  } else if (shot === 5 && view.downCamera) {
+    const down=view.downCamera;
+    return {position:center.clone().add(down.position),quaternion:down.quaternion.clone(),fov:degrees};
   } else if (shot === 1) {
-    position.copy(center).add(new THREE.Vector3(0, probe ? .1 : 1.4, probe ? -.8 : -4.8));
+    position.copy(center).add(new THREE.Vector3(0, probe ? .1 : 1.4, probe ? (view.downCamera ? -1.88 : -.8) : -4.8));
     target.copy(position).add(new THREE.Vector3(0, -Math.max(.5, Math.min(30, h*.18)), -22));
   } else if (shot === 4) {
     const a = rad(view.yaw ?? 135), e = rad(THREE.MathUtils.clamp(view.pitch ?? 12, -10, 80));
@@ -39,10 +44,18 @@ export function surfacePose(view, card, aspect = 1.7, probe = card.mode === 'pro
   } else if (shot === 5) {
     if(probe){
       position.set(2.6,h+1.9,2.6);target.set(0,h+.04,0);
+    } else if (view.device) {
+      // Follow the actual moving ankle. The folded pad first swings out
+      // from under the tank, so watch it from below before rising with it.
+      view.device.getWorldPosition(target);
+      const deployed=gearExtension(view,card.mode==='dock');
+      const distance=aspect<1?3.7:2.1;
+      position.set(distance,-.68+1.55*deployed,distance*.52).add(target);
     }else{
       const ex=gearExtension(view,card.mode==='dock');
-      const fx=THREE.MathUtils.lerp(2.74*.8,3.65,ex),fz=THREE.MathUtils.lerp(2.55,3.25,ex);
-      const fy=THREE.MathUtils.lerp(2,.065,ex);
+      const foot=ground?.contacts?.[2];
+      const fx=THREE.MathUtils.lerp(2.74*.8,foot?.x??3.65,ex),fz=THREE.MathUtils.lerp(2.55,foot?.z??3.25,ex);
+      const fy=THREE.MathUtils.lerp(2,.065+(foot?.y??0)*smooth01((5-h)/4.5),ex);
       position.set(fx+(aspect<1?2.65:2.05),h+fy+1.05,fz+1.05);
       target.set(fx-.23,h+fy-.32,fz-.17);
     }
@@ -55,9 +68,14 @@ export function surfacePose(view, card, aspect = 1.7, probe = card.mode === 'pro
     const side = view.reduced ? 1 : view.phase === 'descent' ? smooth01(time / 3.2) : 1;
     const azimuth = rad(180 - 45*side);
     const near=probe?0:(view.reduced?0:1-smooth01(h/(card.mode==='dock'?6:8)));
-    const distance = 32 + 6*side + 4*high + (view.parachute || probe ? 10 : 0) + (aspect < 1 ? 4 : 0)-near*(card.mode==='dock'?18:10);
+    const fabric=view.remaster && view.parachute ? (view.phase==='descent'?smooth01((view.canopy01??1)*2)
+      : view.phase==='touchdown'?(1-smooth01((view.time??0)/1.1)):0) : 0;
+    const distance = 32 + 6*side + 4*high + (probe?10:view.remaster?10*fabric:view.parachute?10:0) + (aspect < 1 ? 4 : 0)
+      -near*(card.mode==='dock'?18:10)+fabric*6*near;
     position.set(distance*Math.sin(azimuth), center.y + 8.5 - 4*side + 6*high-2*near, -distance*Math.cos(azimuth));
-    target.copy(center).add(new THREE.Vector3(0, view.parachute&&view.phase==='descent'?6:-Math.min(23,h*.12)-near, -3));
+    const sight=view.remaster ? THREE.MathUtils.lerp(-Math.min(probe?1.5:6,h*.12)-near,7.7,fabric)
+      : view.parachute&&view.phase==='descent'?6:-Math.min(23,h*.12)-near;
+    target.copy(center).add(new THREE.Vector3(0,sight,-3));
     if (view.phase === 'takeoff' && view.motion === 'recovery') {
       position.multiplyScalar(1+.7*smooth01(time/3)); target.copy(center);
     }
@@ -68,6 +86,14 @@ export function surfacePose(view, card, aspect = 1.7, probe = card.mode === 'pro
     position.y += .025*view.power*Math.sin(time*37);
   }
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(position, target, up));
+  if (ground && view.phase==='surface' && view.panel==='sky' && card.id==='charon') {
+    // At the zenith a conventional lookAt loses its right axis. Turn the
+    // existing viewing direction along a single shortest arc instead.
+    const yaw=rad(view.yaw??285), pitch=rad(view.pitch??2.7);
+    const initial=new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,-yaw,0,'YXZ'));
+    const from=new THREE.Vector3(0,0,-1).applyQuaternion(initial);
+    q.setFromUnitVectors(from,target.clone().sub(position).normalize()).multiply(initial);
+  }
   return { position, quaternion:q, fov:degrees };
 }
 
@@ -160,4 +186,72 @@ export function makeOrbitPoseApplier() {
     }
     last={position:local.clone(),quaternion:q.clone(),fov:target.fov};
   };
+}
+
+// Request the instrument frame only if the pilot actually enters shot 1.
+// The existing HTML instruments remain readable at every screen density.
+export function makeCockpit(scene,camera,remaster) {
+  let requested=false, disposed=false, frame;
+  scene.add(camera);
+  return {
+    update(view,aspect) {
+      const active=view.shot===1 && ['descent','touchdown','takeoff'].includes(view.phase);
+      if (active && !requested && remaster.requestCockpit) {
+        requested=true;
+        Promise.resolve(remaster.requestCockpit()).then(model=>{
+          const eye=model?.getObjectByName('Eye');
+          if (disposed || !eye) return;
+          frame=model;
+          frame.position.copy(eye.position).negate();
+          frame.visible=false;
+          camera.add(frame);
+          remaster.cockpitReady=true;
+        }).catch(()=>{ /* Keep the unobstructed forward camera. */ });
+      }
+      if (frame) {
+        frame.visible=active;
+        if (active) {
+          // The window sits 46 cm ahead of Eye. Fit its side and bottom
+          // pillars to the lens instead of clipping them on wide displays.
+          const half=.46*Math.tan(rad(camera.fov/2));
+          frame.scale.set(.88*half*aspect/.36,.84*half/.24,1);
+        }
+      }
+    },
+    dispose() {
+      disposed=true;
+      frame?.removeFromParent();
+      camera.removeFromParent();
+      remaster.cockpitReady=false;
+    },
+  };
+}
+
+export function keepAboveGround(camera,ground) {
+  if (!ground) return;
+  const p=camera.position;
+  p.y=Math.max(p.y,ground.height(p.x,p.z)+.25);
+}
+
+
+// Translate and rotate the globe under the approach endpoint, not the
+// physics origin. The contact sampler already presents vessel-local heights.
+export function orientSite(globe,card,ground) {
+  if (!ground || ground.dockFrame) return;
+  const {x,z}=ground.anchor??{x:0,z:0};
+  const radial=new THREE.Vector3(x/card.radius,1,z/card.radius).normalize();
+  globe.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(radial,up));
+  globe.rotateOnWorldAxis(up,ground.headingRad??0);
+}
+
+
+// Reserve the lower third of portrait screens for flight instruments.
+// Matching offsets in both metre and orbit space keep the join continuous.
+export function portraitLens(camera,view,height) {
+  if (!view.remaster || camera.aspect>=1 || view.shot===1 || view.phase==='surface') return;
+  const lift=THREE.MathUtils.clamp(260/height,.26,.44);
+  const arrival=view.phase==='approach'?smooth01(((view.time??0)-5.5)/1.5)
+    : view.phase==='departure'?1-smooth01((view.time??0)/.85):1;
+  camera.projectionMatrix.elements[9]=-lift*arrival*smooth01((1-camera.aspect)/.34);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }

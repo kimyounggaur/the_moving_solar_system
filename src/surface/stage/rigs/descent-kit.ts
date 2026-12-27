@@ -57,17 +57,24 @@ export function descentKit(mount:StageMount,craft:T.Group) {
   for(let j=0;j<8;j++) part(ramp,new T.BoxGeometry(1.73,.025,.045),dark,0,.017,-(j+.5)*RAMP_LENGTH/8);
 
   const crane=new T.Group();crane.name='sky-crane';frame.add(crane);
-  part(crane,new T.CylinderGeometry(.77,.83,.48,12),dark,0,.02,0);
-  part(crane,new T.CylinderGeometry(.69,.77,.15,12),foil,0,.31,0);
-  part(crane,new T.BoxGeometry(.96,.19,1.18),bright,0,.45,0);
-  for(const x of [-1,1]) for(const z of [-1,1]) {
-    segment(crane,silver,[x*.48,.12,z*.48],[x*.94,.04,z*.94],.08);
-    part(crane,new T.BoxGeometry(.46,.36,.46),foil,x*.9,.08,z*.9);
-    rocket(crane,x*.9-.12,z*.9,-.05);
-    rocket(crane,x*.9+.12,z*.9,-.05);
+  const craneModel=card.bodyId==='mars'?terrain.remasterPart?.('sky-crane'):null;
+  if(craneModel)crane.add(craneModel);
+  else {
+    part(crane,new T.CylinderGeometry(.77,.83,.48,12),dark,0,.02,0);
+    part(crane,new T.CylinderGeometry(.69,.77,.15,12),foil,0,.31,0);
+    part(crane,new T.BoxGeometry(.96,.19,1.18),bright,0,.45,0);
+    for(const x of [-1,1]) for(const z of [-1,1]) {
+      segment(crane,silver,[x*.48,.12,z*.48],[x*.94,.04,z*.94],.08);
+      part(crane,new T.BoxGeometry(.46,.36,.46),foil,x*.9,.08,z*.9);
+      rocket(crane,x*.9-.12,z*.9,-.05);
+      rocket(crane,x*.9+.12,z*.9,-.05);
+    }
   }
+  const cutter=craneModel?.getObjectByName('Cutter');
+  const bridles=[1,2,3].map(n=>craneModel?.getObjectByName('Bridle'+n));
+  const electrical=craneModel?.getObjectByName('Electrical');
   const ropeGeometry=new T.BufferGeometry();
-  const ropePositions=new T.BufferAttribute(new Float32Array(18),3).setUsage(T.DynamicDrawUsage);
+  const ropePositions=new T.BufferAttribute(new Float32Array(electrical?24:18),3).setUsage(T.DynamicDrawUsage);
   ropeGeometry.setAttribute('position',ropePositions);
   const ropes=new T.LineSegments(ropeGeometry,new T.LineBasicMaterial({color:0xfaf0d9,transparent:true,opacity:.95}));
   ropes.frustumCulled=false;
@@ -159,12 +166,19 @@ export function descentKit(mount:StageMount,craft:T.Group) {
     crane.position.set(0,craneY,-l.craneOffsetM);
     crane.rotation.z=-.12*l.flyAway;
     crane.visible=crane.visible && l.flyAway<1;
+    if(cutter)cutter.rotation.x=Math.min(1,l.flyAway*15)*Math.PI/2;
     ropes.visible=l.kind==='crane'&&l.ropeM>0&&l.flyAway<=0;
     if(ropes.visible) {
       for(let i=0;i<3;i++){
         const a=i*Math.PI*2/3;
         ropePositions.setXYZ(i*2,Math.cos(a)*.42,l.heightM+1.07,Math.sin(a)*.42);
-        ropePositions.setXYZ(i*2+1,Math.cos(a)*.52,craneY-.24,Math.sin(a)*.52-l.craneOffsetM);
+        const end=bridles[i]?.position;
+        ropePositions.setXYZ(i*2+1,end?.x??Math.cos(a)*.52,craneY+(end?.y??-.24),(end?.z??Math.sin(a)*.52)-l.craneOffsetM);
+      }
+      if(electrical){
+        const a=electrical.position;
+        ropePositions.setXYZ(6,0,l.heightM+1.04,.12);
+        ropePositions.setXYZ(7,a.x,craneY+a.y,a.z-l.craneOffsetM);
       }
       ropePositions.needsUpdate=true;
     }

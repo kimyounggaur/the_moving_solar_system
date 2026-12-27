@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { drawLandingGround } from '../remaster/ground-art.js';
 import { gravity } from '../landing-core.js';
 import { frameHeight, smooth01 } from './path.js';
 import { shadowOffset } from './camera.js';
@@ -41,7 +42,8 @@ export function terrainSample(card,x,z) {
   return {height:flatten*h-curve*flatten,tone:clamp(tone,-1,1)};
 }
 
-export function buildSurface(world,card,mobile) {
+export function buildSurface(world,card,mobile,remaster) {
+  if (remaster?.ground) return drawLandingGround(world,card,mobile,remaster);
   const group=new THREE.Group();group.name='terrain patch '+card.id;world.add(group);
   const size=card.mode==='dock'?1800:4200, cells=mobile?96:144;
   const geom=new THREE.PlaneGeometry(size,size,cells,cells).rotateX(-Math.PI/2);
@@ -98,12 +100,13 @@ export function buildSurface(world,card,mobile) {
   return {group,heightAt:(x,z)=>terrainSample(card,x,z).height+.006*smooth01(Math.hypot(x,z)/20),stones};
 }
 
-export function makeSurfaceEffects(world,vessel,card,sun,heightAt,mobile) {
+export function makeSurfaceEffects(world,vessel,card,sun,heightAt,mobile,remaster) {
+  const projected=remaster?.ground?.updateShadow;
   const shadeMat = new THREE.MeshBasicMaterial({color:new THREE.Color(card.ground.dark).multiplyScalar(.35),side:THREE.DoubleSide});
   const shade = new THREE.Group(); shade.name='projected contact silhouette'; world.add(shade);
   const parts=new Map();
   // Only the vessel/gear silhouettes; no dust, glowing jets or parachute.
-  vessel.traverse(node=>{
+  if (!projected) vessel.traverse(node=>{
     if(!node.isMesh||node.material?.transparent||node.material?.isShaderMaterial||node.name.includes('nozzle'))return;
     if(node.parent?.name==='Ship plasma thrusters')return;
     if(node.name.includes('parachute')||node.name==='radio dish')return;
@@ -128,6 +131,7 @@ export function makeSurfaceEffects(world,vessel,card,sun,heightAt,mobile) {
   world.add(dust);
   const g=gravity(0,card), dustStrength=card.mode==='dock'?.25:card.id==='europa'||card.id==='enceladus'?.5:1;
   const base=heightAt(0,0), sx=skyValid?sun.x/Math.max(.035,sun.y):0, sz=skyValid?sun.z/Math.max(.035,sun.y):0;
+  let lastJet=0,coast=0,lastTime=0;
   function update(view) {
     const h=frameHeight(view),delta=shadowOffset(h,sun);
     shade.visible=skyValid&&delta&&h<55&&!(view.phase==='approach'||view.phase==='departure');
@@ -146,32 +150,44 @@ export function makeSurfaceEffects(world,vessel,card,sun,heightAt,mobile) {
     }
     const jet = (card.thrust>0 && card.id!=='titan' && !(card.mode==='dock'&&view.dockCommand>0))
       ? (view.power??0)*(1-smooth01(h/11)) : 0;
-    const contact = view.phase!=='touchdown' ? 0 : (card.id==='titan'?.12:.72)*(1-smooth01((view.time??0)/1.05));
-    const intensity = dustStrength*Math.max(jet,contact);
+    projected?.(h,jet,shade.visible);
+    const contact = view.phase!=='touchdown'||card.id==='titan' ? 0 : .72*(1-smooth01((view.time??0)/1.05));
+    const now=view.sceneTime??view.time??0;
+    if (now<lastTime || view.reduced || h>12) { lastJet=0; coast=0; }
+    if (jet>.01) { lastJet=jet; coast=0; }
+    else coast+=Math.max(0,now-lastTime);
+    lastTime=now;
+    const fading=lastJet*(1-smooth01(coast/.75));
+    const intensity = dustStrength*Math.max(jet,contact,fading);
     dust.visible = intensity>.008&&!view.reduced;
     if(!dust.visible)return;
     material.opacity=.47*intensity;
     for(let i=0;i<count;i++){
       const j=i*3;
-      const t=contact>jet ? Math.max(0,view.time??0)*(.5+ages[i]*.5) : ((view.time??0)*.9+ages[i])%1;
+      const t=contact>Math.max(jet,fading) ? Math.max(0,view.time??0)*(.5+ages[i]*.5)
+        : ((now-coast)*.9+ages[i])%1+coast;
       const x=velocities[j]*t+Math.sign(velocities[j])*2.35;
       const z=velocities[j+2]*t;
       particles[j]=x;particles[j+2]=z;
-      particles[j+1]=heightAt(x,z)+.07+Math.max(0,velocities[j+1]*t-g*t*t*.5);
+      const ballistic=velocities[j+1]*t-g*t*t*.5;
+      particles[j+1]=heightAt(x,z)+(ballistic<0||t>1?-.6:.055+ballistic);
     }
     particleGeometry.attributes.position.needsUpdate=true;
   }
-  return {update,shade,dust,dispose(){shade.removeFromParent();shadeMat.dispose();}};
+  return {update,shade,dust,dispose(){shade.removeFromParent();shadeMat.dispose();dust.removeFromParent();particleGeometry.dispose();material.dispose();}};
 }
 
 // Small emissive remote plume in a didactic scene: never linked to the ship.
-export function makeRemotePlume(world,card,mobile,heightAt) {
+export function makeRemotePlume(world,card,mobile,heightAt,remaster) {
   if(!['io','enceladus'].includes(card.id))return ()=>{};
-  const x=card.id==='io'?280:-450,z=card.id==='io'?-450:-260,count=mobile?72:140;
+  const p=remaster?.ground?.plume;
+  const fallback=card.id==='io'?{x:280,z:-450}:{x:-450,z:-260};
+  const {x,z}=p??remaster?.ground?.toLocal(fallback.x,fallback.z)??fallback;
+  const count=mobile?72:140;
   const positions=new Float32Array(count*3), geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
   const mat=new THREE.PointsMaterial({color:card.id==='io'?0xe3a56b:0xc4e9f5,size:card.id==='io'?2.2:3,transparent:true,opacity:.48,depthWrite:false});
-  const dots=new THREE.Points(geo,mat);dots.frustumCulled=false;world.add(dots);const base=heightAt(x,z);
+  const dots=new THREE.Points(geo,mat);dots.frustumCulled=false;world.add(dots);const base=p?.y??heightAt(x,z);
   return view=>{
     dots.visible=true;
     const t=view.reduced?0:view.sceneTime??view.time??0;

@@ -17,7 +17,7 @@ html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); 
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; }
-.btn { min-height: 40px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 8px 11px; font-size: 13.5px; cursor: pointer; touch-action: manipulation; }
+.btn { min-height: 44px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 8px 11px; font-size: 13.5px; cursor: pointer; touch-action: manipulation; }
 .btn:hover { border-color: #4a5c82; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.primary { background: #3a2c17; border-color: #8a6a3a; color: var(--accent); font-weight: 700; }
@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; }
 #rail span { flex: 1; height: 4px; border-radius: 3px; background: #2a3448; }
 #rail span.done { background: #8a6a3a; } #rail span.now { background: var(--accent); }
 #tools { pointer-events: auto; display: grid; gap: 6px; }
-#tools .btn { min-height: 36px; padding: 5px 9px; font-size: 12px; background: var(--panel); backdrop-filter: blur(6px); }
+#tools .btn { min-width: 44px; min-height: 44px; padding: 5px 9px; font-size: 12px; background: var(--panel); backdrop-filter: blur(6px); }
 </style>
 <header id="top">
   <div id="title">
@@ -97,7 +97,7 @@ button { font: inherit; color: inherit; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips .btn { min-height: 36px; padding: 5px 9px; font-size: 12.5px; }
+.chips .btn { min-width: 44px; min-height: 44px; padding: 5px 9px; font-size: 12.5px; }
 .heat { height: 10px; border-radius: 6px; background: #1b2436; overflow: hidden; border: 1px solid #2b3852; }
 .heat i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #7ab8ff, #ffcf82 50%, #ff8a5c); }
 .tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

@@ -3,11 +3,12 @@ import { createShipModel } from '../ship-model.js';
 import { createShipThrusters } from '../ship-thrusters.js';
 import { MOON, sky, fov } from './landing-core.js';
 import { frameHeight } from './motion/path.js';
-import { makeOrbitPoseApplier, makePoseApplier, surfacePose } from './motion/camera.js';
+import { keepAboveGround, makeCockpit, orientSite, portraitLens, makeOrbitPoseApplier, makePoseApplier, surfacePose } from './motion/camera.js';
 import { orbitPose } from './motion/world-scene.js';
 export { createWorldLandingScene as createPlanetLandingScene } from './motion/world-scene.js';
 import { createSky, createGlobe, sunlight } from './landing-sky.js';
 import { createTerrain } from './landing-terrain.js';
+import { drapeGuide, makeSurveyor } from './remaster/rig-gear.js';
 
 const { degToRad: rad, lerp, smoothstep } = THREE.MathUtils;
 const HULL_HEIGHT = 2.6;
@@ -15,7 +16,7 @@ const eye = new THREE.Vector3(21 * Math.sin(rad(105)), 2, -21 * Math.cos(rad(105
 const dropBearing = 245;
 const stationDistance = 4.55;
 
-function createGuide(scene) {
+function createGuide(scene,ground) {
   const target = new THREE.Group();
   const gold = new THREE.MeshBasicMaterial({
     color: 0xffcc68, side: THREE.DoubleSide, transparent: true, toneMapped: false, depthWrite: false,
@@ -29,6 +30,7 @@ function createGuide(scene) {
     target.add(arc, tick);
   }
   target.position.y = .07;
+  drapeGuide(target,ground);
   const tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(), new THREE.Vector3(0, 1, 0),
   ]), new THREE.LineDashedMaterial({
@@ -45,11 +47,12 @@ function createGuide(scene) {
   };
 }
 
-function createExperiment(scene) {
+function createExperiment(scene,ground) {
   const frame = new THREE.Group();
   frame.rotation.y = -rad(dropBearing);
   frame.position.copy(eye).setY(0);
   frame.translateZ(-stationDistance);
+  if (ground) frame.position.y=ground.height(frame.position.x,frame.position.z);
   const metal = new THREE.MeshStandardMaterial({ color: 0xadbfc7, metalness: .55, roughness: .45 });
   const base = new THREE.MeshStandardMaterial({ color: 0x2c3842, roughness: .8 });
   const brass = new THREE.MeshBasicMaterial({ color: 0xecc07b, toneMapped: false });
@@ -80,6 +83,10 @@ function createExperiment(scene) {
       color, emissive: color, emissiveIntensity: .3, roughness: .24,
     }));
     ball.position.x = x;
+    if (ground) {
+      const floor=frame.localToWorld(new THREE.Vector3(x,0,0));
+      ball.userData.localHeight=ground.height(floor.x,floor.z)-frame.position.y;
+    }
     slab(.31, .045, .17, x, 2.37, 0, base);
     slab(.56, .025, .055, x, .064, .3, new THREE.MeshBasicMaterial({color, toneMapped: false}));
     frame.add(ball);
@@ -91,7 +98,7 @@ function createExperiment(scene) {
     if (!visible) return;
     for (let i = 0; i < 2; i++) {
       const ratio = Math.min(1, Math.max(0, time) / (i === 0 ? sky.moonDrop : sky.earthDrop));
-      balls[i].position.y = .23 + 2 * (1 - ratio ** 2);
+      balls[i].position.y = .23 + (balls[i].userData.localHeight??0) + 2 * (1 - ratio ** 2);
     }
   };
 }
@@ -125,6 +132,7 @@ function surfaceCamera(camera, aspect, view) {
   const above = lerp(8.5, 3.5 + 5.5 * high, side);
   camera.position.set(distance * Math.sin(rad(azimuth)),
     lerp(height + HULL_HEIGHT + above, eye.y, ground), -distance * Math.cos(rad(azimuth)));
+  if (ground && view.remaster?.ground) camera.position.y+=ground*view.remaster.ground.height(camera.position.x,camera.position.z);
   if (!reduced && power > 0) {
     camera.position.x += .03 * power * Math.sin(time * 29);
     camera.position.y += .03 * power * Math.sin(time * 41);
@@ -143,12 +151,13 @@ function surfaceCamera(camera, aspect, view) {
 }
 
 function positionInOrbit(camera, aspect, vessel, globe, view, endpointCamera) {
-  const {u}=orbitPose(camera,aspect,vessel,1,MOON,view,(next,card,ratio)=>{
+  const {u,point}=orbitPose(camera,aspect,vessel,1,MOON,view,(next,card,ratio)=>{
     if((next.shot??6)!==6)return surfacePose(next,card,ratio);
     surfaceCamera(endpointCamera,ratio,next);
     return {position:endpointCamera.position.clone(),quaternion:endpointCamera.quaternion.clone(),fov:endpointCamera.fov};
   });
   globe.material.uniforms.detail.value = smoothstep(u, .45, .95);
+  return point;
 }
 
 function createWorld() {
@@ -162,30 +171,47 @@ function createWorld() {
 
 // Shared textures and the original flight vessel stay owned by the flight
 // renderer. The two worlds use one clone, so even the optical pod stays intact.
-export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap, mobile, gearFactory }) {
+export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap, mobile, gearFactory, remaster }) {
   const surface = createWorld(), orbit = createWorld();
   const camera = new THREE.PerspectiveCamera(), endpointCamera = new THREE.PerspectiveCamera();
   const applyPose = makePoseApplier(), applyOrbitPose = makeOrbitPoseApplier();
   const vessel = new THREE.Group(), orbitalVessel = new THREE.Group();
   const body = new THREE.Group();
-  const hull = ship ? ship.clone() : createShipModel();
-  body.scale.setScalar(10);
-  body.position.y = HULL_HEIGHT;
-  body.add(hull);
   vessel.add(body);
   surface.add(vessel);
-  const terrain = createTerrain({scene: surface, ship: vessel, mobile, gearFactory});
-  const thrusters = createShipThrusters({ship: body});
-  thrusters.setPortsVisible(!ship);
-  const guide = createGuide(surface);
-  const experiment = createExperiment(surface);
+  const rig=remaster ? makeSurveyor(vessel,body,MOON,ship,remaster) : null;
+  const hull=rig?.hull ?? (ship ? ship.clone() : createShipModel());
+  if (!rig) {
+    body.scale.setScalar(10);
+    body.add(hull);
+  }
+  body.position.y = HULL_HEIGHT;
+  const terrain = createTerrain({scene: surface, ship: vessel, mobile, gearFactory:rig?undefined:gearFactory,remaster});
+  const thrusters = rig ? rig.engines : createShipThrusters({ship: body});
+  if (!rig) thrusters.setPortsVisible(!ship);
+  const cockpit=remaster && makeCockpit(surface,camera,remaster);
+  const guide = createGuide(surface,remaster?.ground);
+  const experiment = createExperiment(surface,remaster?.ground);
   const { dome, earth, ring, sun } = createSky(earthMap, cloudMap);
   const globe = createGlobe(moonMap);
+  orientSite(globe,MOON,remaster?.ground);
+  if (remaster && mobile) {
+    globe.geometry.dispose();
+    globe.geometry=new THREE.SphereGeometry(1,128,64);
+  }
   orbit.add(orbitalVessel, globe);
   const site = new THREE.Vector3(0, 1, 0);
   const scratch = new THREE.Vector3();
 
-  function render(view) {
+  const patch=new THREE.Group();
+  if (remaster && terrain.group) {
+    patch.name='near approach terrain';
+    patch.position.copy(site);
+    patch.scale.setScalar(1/MOON.radius);
+    orbit.add(patch);
+  }
+  function render(input) {
+    const view=remaster ? {...input,remaster} : input;
     const { phase, time, height, power, reduced, panel } = view;
     const flying = phase === 'approach' || phase === 'departure';
     const world = flying ? orbit : surface;
@@ -198,15 +224,26 @@ export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap
     ring.visible = panel === 'sky';
     if (flying) {
       body.position.y = HULL_HEIGHT;
-      positionInOrbit(camera, aspect, orbitalVessel, globe, view, endpointCamera);
+      const point=positionInOrbit(camera, aspect, orbitalVessel, globe, view, endpointCamera);
+      if (remaster && terrain.group) {
+        if (terrain.group.parent!==patch) patch.add(terrain.group);
+        terrain.group.visible=point.distanceKm<3;
+        globe.visible=point.distanceKm>1 || point.heightM>3000;
+      }
       applyOrbitPose(camera,orbitalVessel,view);
     } else {
+      if (remaster && terrain.group?.parent===patch) {
+        surface.add(terrain.group);
+        terrain.group.visible=true;
+      }
       vessel.position.y = frameHeight(view);
       const compression = phase === 'touchdown' && !reduced
         ? .19 * Math.sin(Math.min(1, time / .58) * Math.PI) : 0;
       body.position.y = HULL_HEIGHT - compression;
       guide(phase, height, time);
       experiment(panel === 'drop', view.dropTime ?? -1);
+      rig?.update(view);
+      if (rig) view.device=rig.legs[2].shoe;
       terrain.update(view);
       camera.near = .08;
       camera.far = 56000;
@@ -220,6 +257,11 @@ export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap
         applyPose(camera,pose,view,aspect);
       }
     }
+    if (flying) rig?.update(view);
+    else keepAboveGround(camera,remaster?.ground);
+    portraitLens(camera,view,pixels);
+    rig?.detail(camera,pixels,view);
+    cockpit?.update(view,aspect);
     thrusters.update(reduced ? 0 : time * 1000, flying ? {forward: .6} : {lift: power});
     dome.position.copy(camera.position);
     dome.scale.setScalar(flying ? 5 : 40000);
@@ -249,18 +291,26 @@ export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap
     };
   }
 
+  let disposed=false;
   return {
     render, ready: terrain.ready,
     dispose() {
+      if (disposed) return;
+      disposed=true;
+      cockpit?.dispose();
       terrain.dispose();
       thrusters.dispose();
-      if (ship) hull.removeFromParent();
+      if (ship && !rig) hull.removeFromParent();
       const resources = new Set();
       for (const world of [orbit, surface]) world.traverse(object => {
         if (object.geometry) resources.add(object.geometry);
         if (object.material) (Array.isArray(object.material)?object.material:[object.material]).forEach(material=>resources.add(material));
       });
-      for (const resource of resources) resource.dispose();
+      if (ship && rig) ship.traverse(node=>{
+        resources.delete(node.geometry);
+        for (const material of [node.material].flat()) resources.delete(material);
+      });
+      for (const resource of resources) if (!remaster?.borrowed?.has(resource)) resource.dispose();
     },
   };
 }
