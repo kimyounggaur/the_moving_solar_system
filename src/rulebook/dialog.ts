@@ -1,3 +1,4 @@
+import type { LabId } from './light-lab/model';
 import { RULEBOOK_CHAPTERS, type RulebookSection, type RulebookIllustration } from './content';
 import { SOURCES } from '../exploration/catalog';
 import { EVIDENCE_KIND_LABELS } from '../exploration/panel-text';
@@ -46,6 +47,8 @@ function button(className: string, label: string): HTMLButtonElement {
   return node;
 }
 
+type LabOpener = (id: LabId, trigger: HTMLButtonElement, host: HTMLElement, preview: HTMLElement | null) => void;
+
 type IllustrationViewer = (item: RulebookIllustration, trigger: HTMLButtonElement) => void;
 
 function illustration(item: RulebookIllustration, onView: IllustrationViewer, eager = false): HTMLElement {
@@ -73,7 +76,7 @@ function illustration(item: RulebookIllustration, onView: IllustrationViewer, ea
   return figure;
 }
 
-function articleSection(section: RulebookSection, index: number, onView: IllustrationViewer): HTMLElement {
+function articleSection(section: RulebookSection, index: number, onView: IllustrationViewer, onLab: LabOpener): HTMLElement {
   const node = element('section', 'rb-section');
   const heading = element('h3', '', section.title);
   heading.id = 'rulebook-section-' + index;
@@ -86,13 +89,28 @@ function articleSection(section: RulebookSection, index: number, onView: Illustr
     for (const step of section.steps) list.append(element('li', '', step));
     node.append(list);
   }
+  let preview: HTMLElement | null = null;
   if (section.illustrations.length) {
     const grid = element('div', 'rb-figures');
     grid.dataset.count = String(section.illustrations.length);
     for (const [i, item] of section.illustrations.entries()) {
       grid.append(illustration(item, onView, index === 0 && i === 0));
     }
+    preview = grid;
     node.append(grid);
+  }
+  if (section.labId) {
+    const open = button('light-lab-start', '실험 시작');
+    open.dataset.testid = 'light-lab-start-' + section.labId;
+    open.setAttribute('aria-describedby', heading.id);
+    open.setAttribute('aria-expanded', 'false');
+    const host = element('div', 'light-lab-host');
+    host.id = 'light-lab-host-' + section.labId;
+    host.hidden = true;
+    open.setAttribute('aria-controls', host.id);
+    open.addEventListener('click', () => onLab(section.labId!, open, host, preview));
+    node.insertBefore(open, preview);
+    node.insertBefore(host, preview);
   }
   if (section.tip) {
     const tip = element('aside', 'rb-tip');
@@ -153,6 +171,8 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   let closed = false;
   let coachId: string | undefined;
   let imageView: { panel: HTMLElement; trigger: HTMLButtonElement } | null = null;
+  let labView: { controller: AbortController; trigger: HTMLButtonElement; host: HTMLElement; preview: HTMLElement | null } | null = null;
+
 
   const dialog = element('dialog', 'rulebook-dialog');
   dialog.id = 'rulebook-dialog';
@@ -239,7 +259,50 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
     if (open) chapterButtons[chapterIndex]?.focus({ preventScroll: true });
   }
 
+  function closeLab(focus = false) {
+    if (!labView) return;
+    const { controller, trigger, host, preview } = labView;
+    labView = null;
+    controller.abort();
+    host.hidden = true;
+    host.replaceChildren();
+    trigger.parentElement?.removeAttribute('data-lab-open');
+    trigger.hidden = false;
+    trigger.setAttribute('aria-expanded','false');
+    if (preview) preview.hidden = false;
+    if (focus && trigger.isConnected) {
+      trigger.focus({preventScroll: true});
+      trigger.scrollIntoView({behavior:'auto',block:'nearest'});
+    }
+  }
+  async function openLab(id: LabId, trigger: HTMLButtonElement, host: HTMLElement, preview: HTMLElement | null) {
+    closeLab();
+    const controller = new AbortController();
+    labView = { controller, trigger, host, preview };
+    host.hidden = false;
+    trigger.setAttribute('aria-expanded','true');
+    const pending = element('p', 'rb-paragraph', '실험을 준비하고 있어요.');
+    pending.setAttribute('role','status');
+    const cancel = button('light-lab-close','실험 닫기');
+    cancel.dataset.testid = 'light-lab-close';
+    cancel.addEventListener('click', () => closeLab(true), {signal:controller.signal});
+    host.replaceChildren(pending,cancel);
+    trigger.hidden = true;
+    if (preview) preview.hidden = true;
+    cancel.focus({preventScroll:true});
+    try {
+      const { mountLightLab } = await import('./light-lab/runtime');
+      if (controller.signal.aborted || closed || !dialog.open || !host.isConnected) return;
+      mountLightLab(id, {host, signal: controller.signal, onClose: () => closeLab(true)});
+      trigger.parentElement?.setAttribute('data-lab-open','true');
+    } catch {
+      if (controller.signal.aborted || closed || !host.isConnected) return;
+      if (preview) preview.hidden = false;
+      pending.textContent = '지금은 그림과 설명으로 비교할 수 있어요.';
+    }
+  }
   function renderChapter(focus = false, sectionIndex?: number) {
+    closeLab();
     const chapter = chapters[chapterIndex];
     const intro = element('div', 'rb-intro');
     intro.append(element('p', 'rb-reading-position', String(chapterIndex + 1).padStart(2, '0') + ' / ' + String(chapters.length).padStart(2, '0')));
@@ -251,7 +314,7 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
       if (coach) intro.append(coach);
     }
     content.replaceChildren(intro);
-    for (const [index, section] of chapter.sections.entries()) content.append(articleSection(section, index, openIllustration));
+    for (const [index, section] of chapter.sections.entries()) content.append(articleSection(section, index, openIllustration, openLab));
     content.scrollTop = 0;
     lastChapter = chapterIndex;
     for (const [index, control] of chapterButtons.entries()) {
@@ -267,6 +330,11 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
       const sectionHeading = content.querySelector<HTMLElement>('#rulebook-section-' + sectionIndex);
       sectionHeading?.focus({ preventScroll: true });
       sectionHeading?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      const starter = sectionHeading?.parentElement?.querySelector<HTMLButtonElement>('.light-lab-start');
+      if (starter) {
+        starter.focus({preventScroll: true});
+        starter.scrollIntoView({behavior:'auto',block:'nearest'});
+      }
     } else if (focus) heading.focus({ preventScroll: true });
   }
 
@@ -281,6 +349,7 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   }
 
   function setQuery(value: string) {
+    closeLab();
     query = value.trim();
     clear.hidden = !query;
     if (!query) {
@@ -423,7 +492,8 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
       else if (tocOpen && window.matchMedia('(max-width: 780px)').matches) {
         setToc(false);
         tocToggle.focus({ preventScroll: true });
-      } else dialog.close();
+      } else if (labView) closeLab(true);
+      else dialog.close();
       return;
     }
     if (event.key !== 'Tab') return;
@@ -447,6 +517,7 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
   function cleanup(notify: boolean) {
     if (closed) return;
     closed = true;
+    closeLab();
     window.removeEventListener('keydown', isolateKeys, true);
     window.removeEventListener('keyup', isolateKeys, true);
     window.removeEventListener('keypress', isolateKeys, true);
@@ -505,7 +576,8 @@ export function openRulebook(options: RulebookOptions = {}): boolean {
     else if (tocOpen && window.matchMedia('(max-width: 780px)').matches) {
       setToc(false);
       tocToggle.focus({ preventScroll: true });
-    } else dialog.close();
+    } else if (labView) closeLab(true);
+    else dialog.close();
   });
   document.body.append(dialog);
   activeDialog = dialog;

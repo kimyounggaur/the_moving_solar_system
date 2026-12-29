@@ -54,7 +54,10 @@ export function classroomRig({card, rig, terrain}:StageMount) {
     tilt.add(rover);
     root.add(tilt);
     const drive=bindPerseverance(rover,root,tilt,new T.Object3D(),terrain.height);
-    return {root,sync(view:StageView){
+    const wheelContacts=Object.entries(drive.measured).map(([name,measure])=>({
+      node:rover.getObjectByName('wheel_'+name)!,radius:measure.radius,
+    }));
+    return {root,wheelContacts,sync(view:StageView){
       drive.updateRig(view.state,0,-7);
       if(!view.landing && view.state.air){
         const p=view.state.pose;
@@ -211,5 +214,5 @@ export function classroomRig({card, rig, terrain}:StageMount) {
       r.scale.x=view.big?1.9:1;
     });
   }
-  return {root,sync};
+  return {root,sync,wheelContacts:wheels.map(w=>({node:w.mesh,radius:.25}))};
 }

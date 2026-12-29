@@ -55,6 +55,9 @@ import { createKuiperWarp } from './kuiper-warp.js';
 import { createKuiperWarpUI } from './kuiper-warp-ui.js';
 import { createSolarActivity, prominencePoint } from './solar-activity.js';
 import { createSolarVisuals } from './solar-visuals.js';
+import { graphicsEnabled } from './graphics/config.js';
+import { visibleSolarDisk, solarScreenWeight } from './graphics/sun.js';
+import { createSaturnRingDensity } from './saturn-ring-mask.js';
 import { createSolarUI } from './solar-ui.js';
 import { createPlutoSystem, PLUTO_CONFIG } from './pluto-system.js';
 import { createPlutoVisuals, PLUTO_LANDMARKS } from './pluto-visuals.js';
@@ -354,10 +357,30 @@ const solarUI = createSolarUI({
     if (captureMode) window.__render();
   },
 });
+let gfxRecentPath=false,gfxSpeedBlur=true,gfxRingTexture=null,gfxRingDensity=null;
+const gfxReference=new THREE.Vector3(), gfxEye=new THREE.Vector3(), gfxSunDirection=new THREE.Vector3();
 function updateSolarVisuals(view) {
   if (!solarVisuals) return;
   try {
-    solarVisuals.update(view, innerHeight);
+    let optical=1;
+    if(graphicsEnabled('sunVisibility',currentId) && !captureMode && appliedLevel<5) {
+      const sun=flightBodies.byId.get('sun');
+      const ringBody=flightBodies.byId.get('saturn'), tex=nodes.saturn?.ring?.material?.map;
+      if(tex && gfxRingTexture!==tex){gfxRingTexture=tex;gfxRingDensity=createSaturnRingDensity(tex);}
+      const ring=ringBody&&gfxRingDensity?{center:ringBody.center,normal:ringBody.ringNormal,radius:ringBody.radius,sample:rr=>gfxRingDensity.sample(rr)}:null;
+      if(sun){
+        const bodies=flightBodies.list;
+        const visible=bodies.filter(b=>b.mesh&&isInView(b.mesh));
+        optical=visibleSolarDisk(view.getWorldPosition(gfxEye),sun,visible,nodes.saturn?.ring&&isInView(nodes.saturn.ring)?ring:null,32)
+          *solarScreenWeight(view,sun.center);
+        if(shipView?.mode===1&&flight){
+          const light=visibleSolarDisk(flight.position,sun,bodies,ring,32);
+          gfxSunDirection.copy(sun.center).sub(flight.position).applyQuaternion(flight.quaternion.clone().invert()).normalize();
+          shipView.setSunLight(light,gfxSunDirection);
+        }
+      }
+    } else shipView?.setSunLight(1,null);
+    solarVisuals.update(view, innerHeight,optical);
   } catch (error) {
     console.warn('태양 활동 표시를 기본 표면으로 복원했습니다.', error);
     solarVisuals.dispose();
@@ -2636,7 +2659,8 @@ function createWarpControls() {
   sunLight.layers.enable(1);
   ambient.layers.enable(1);
   cinematic = createWarpCinematic({ scene, renderer, shipView, flight,
-    sun: flightBodies.byId.get('sun').center, audio });
+    sun: flightBodies.byId.get('sun').center, audio,
+    allowBlur:()=>gfxSpeedBlur && !isHandheld() && !windMotionQuery.matches && !reduceMotion && appliedLevel<2 });
   warpController = createKuiperWarp({
     prepare: candidate => {
       if (!warpAvailable() || !candidate.position) return false;
@@ -2861,6 +2885,7 @@ async function landForCard(card, button, origin = 'observation') {
     const [{ runLanding }, ship, loaded] = assets;
     cover.close();
     const skyNode = card.id === 'moon' ? nodes.earth : nodes[card.skyBody?.id];
+    if(loaded) loaded.graphicsQualityLevel=shotLevel();
     final = await runLanding({
       card, origin, sessionId:session.id, signal:session.signal,
       onRetry: next=>session.retry(next),
@@ -3931,6 +3956,7 @@ function startShipViews() {
     });
     flightHUD = createFlightHUD({ onLand: landOnTarget, onProbe: explorationEnabled ? sendProbe : undefined, onMission: explorationEnabled && !captureMode ? () => void openCometEscort() : undefined, onObserve: () => {
       flight?.toggleObserve();
+      shipView?.clearTrail();
       // The cockpit loads its near exterior only on demand. Warm the shared
       // hull and its attached optical pod while the Moon is being followed.
       if (landingCardForFlight({targetId:flight?.targetId,anchorId:flight?.anchorId,mode:shipView.mode,explorationEnabled})?.vehicle === 'ship') void Promise.resolve(shipView.requestExterior()).catch(() => {});
@@ -4606,6 +4632,20 @@ function renderSettingsPanel() {
     setSurfaceQuality(q.value);
     display.save({quality: requestedQuality});
   };
+  if(graphicsEnabled('flightTrail') || graphicsEnabled('speedBlur')){
+    const effects=document.createElement('section');
+    effects.className='solar-settings';
+    const heading=document.createElement('h3');heading.textContent='비행 화면 효과';effects.append(heading);
+    function toggle(label, read, write){
+      const b=document.createElement('button');b.type='button';
+      const sync=()=>{b.textContent=label+' · '+(read()?'켜짐':'꺼짐');b.setAttribute('aria-pressed',String(read()));};
+      sync();b.onclick=()=>{write(!read());sync();invalidateScene();};effects.append(b);
+    }
+    if(graphicsEnabled('flightTrail'))toggle('최근 비행 경로 (후방 시점)',()=>gfxRecentPath,v=>{gfxRecentPath=v;if(!v)shipView?.clearTrail();});
+    if(graphicsEnabled('speedBlur'))toggle('워프 주변부 흐림 (PC)',()=>gfxSpeedBlur,v=>{gfxSpeedBlur=v;});
+    const help=document.createElement('p');help.className='kv';help.textContent='경로는 모형 기준계에서 잠깐 지나온 위치예요. 동작 줄이기에서는 생략해요.';effects.append(help);
+    panelBody.append(effects);
+  }
   const time = document.createElement('section');
   time.className = 'settings-time';
   time.innerHTML = '<h3>시간</h3><button type="button" aria-controls="time-toolbar">시간 조절 열기</button>';
@@ -4636,6 +4676,7 @@ function renderSettingsPanel() {
   panelBody.append(system);
   system.querySelector('#solar-reset').onclick = () => {
     display.reset();
+    gfxRecentPath=false;gfxSpeedBlur=true;shipView?.clearTrail();
     governor.setMode(display.value.qualityMode);
     warpStyle = display.value.warpStyle;
     setSurfaceQuality(display.value.quality);
@@ -5735,7 +5776,12 @@ function frame(now, _xrFrame, frozenIntroFrame = false) {
           mode: shipView.mode, time: kuiperFlightTime, shipId: shipView.ship.uuid});
       }
       if (input.brake) input = {};
-      shipView.update(now, flight, input);
+      shipView.update(now, flight, input, appliedLevel<5 && graphicsEnabled('nozzleBounce',currentId));
+      const showPath=!kuiperPauses.size && gfxRecentPath && graphicsEnabled('flightTrail',currentId) && appliedLevel<5 &&
+        [2,3].includes(shipView.mode) && !reduceMotion && !windMotionQuery.matches && !cinematic?.active &&
+        !['preparing','transit'].includes(warpController?.state?.phase) && recovery!=='recovered' && !flight.parked && !flight.anchorId &&
+        flight.copyVisualReference(gfxReference);
+      shipView.updateTrail({time:now/1000,position:flight.position,reference:gfxReference,epoch:flight.visualReferenceId,allowed:showPath});
       shipUI.updateThrust(shipView.thrusterOutput);
       audio.setThrust({ ...input, mode: shipView.mode, parked: flight.parked,
         anchored: !!flight.anchorId, recovered: recovery === 'recovered' });
@@ -5814,6 +5860,7 @@ function resetFrameClock(event) {
   last = performance.now();
   resetMotionSamples = true;
   flight?.resetSamples();
+  shipView?.clearTrail();
   shipUI?.clearInput();
   if (audioReady) audioEvents.prime(audioSnapshot());
   const stopped = explorationActive || nativeRulebookActive || kuiperPauses.size || contextLost || document.hidden || ['freeze', 'pagehide'].includes(event?.type);
@@ -5940,6 +5987,7 @@ window.__screenPosOf = (id) => {
 };
 window.__dbgState = () => ({
   adaptive: {...governor.info(),appliedLevel,targetFps,renderDprScale},
+  graphics: { trailVisible: !!shipView?.trailVisible, trailEnabled: gfxRecentPath, speedBlurEnabled: gfxSpeedBlur },
   habitableZone: { ...habitable, visuals: habitableVisuals?.getState() ?? null },
   realSky: { active: !!realSkyReturn?.ready, loading: !!realSkyReturn && !realSkyReturn.ready },
   asteroidBelt: asteroidBeltFlight.debug(),

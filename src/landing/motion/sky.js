@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { siteSky } from '../landing-core.js';
 import { sunDirection } from './camera.js';
+import { graphicsEnabled } from '../../graphics/config.js';
+import { makeScatteringDome } from '../../graphics/atmosphere.js';
 
 const rad=THREE.MathUtils.degToRad;
 export function direction(azimuth,elevation){
@@ -8,7 +10,7 @@ export function direction(azimuth,elevation){
   return new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
 }
 const skyColors={moon:0xaeabb3,jupiter:0xd5a888,saturn:0xd7ba82,mars:0xaf7154,earth:0x779ac6,pluto:0xb6a499,charon:0xc4c0bd};
-export function makeSky(card,map,hideAtmosphere=false) {
+export function makeSky(card,map,hideAtmosphere=false,mobile=false) {
   const dome=new THREE.Group(); dome.name='sky directions';
   const info=siteSky(card), sun=sunDirection(card);
   let seed=182619;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -24,6 +26,9 @@ export function makeSky(card,map,hideAtmosphere=false) {
   const stars=new THREE.Points(geom,new THREE.PointsMaterial({size:1.25,sizeAttenuation:false,depthWrite:false,vertexColors:true,fog:false,toneMapped:false}));
   stars.visible=!card.atmosphere||hideAtmosphere;
   dome.add(stars);
+  const scatter=card.atmosphere&&graphicsEnabled('scattering',card.id)
+    ?makeScatteringDome({bodyId:card.id,top:card.atmosphere.sky.top,horizon:card.atmosphere.sky.horizon,sun,mobile}):null;
+  if(scatter){scatter.setBlend(hideAtmosphere?0:1);dome.add(scatter.mesh);}
   // Keep angular diameter accurate under eye translation. A unit distance is
   // intentional: the sky will be centred on the camera and uniformly scaled.
   let feature=null, solar=null;
@@ -46,8 +51,11 @@ export function makeSky(card,map,hideAtmosphere=false) {
       feature.add(ring);
     }
   }
-  if(card.id==='titan'&&!hideAtmosphere)solar.visible=false;
-  return {dome,feature,solar,stars};
+  if(scatter&&card.id==='titan'&&!hideAtmosphere)solar.visible=false;
+  return {dome,feature,solar,stars,setAtmosphere(value){
+    scatter?.setBlend(value);
+    if(scatter&&card.id==='titan')solar.visible=hideAtmosphere&&value<.4;
+  }};
 }
 
 export function orientGlobe(mesh,card) {

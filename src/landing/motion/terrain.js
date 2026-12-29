@@ -3,6 +3,7 @@ import { drawLandingGround } from '../remaster/ground-art.js';
 import { gravity } from '../landing-core.js';
 import { frameHeight, smooth01 } from './path.js';
 import { shadowOffset } from './camera.js';
+import { graphicsEnabled } from '../../graphics/config.js';
 
 const clamp = THREE.MathUtils.clamp;
 const crater=(x,z,cx,cz,r,depth) => {
@@ -102,6 +103,8 @@ export function buildSurface(world,card,mobile,remaster) {
 
 export function makeSurfaceEffects(world,vessel,card,sun,heightAt,mobile,remaster) {
   const projected=remaster?.ground?.updateShadow;
+  const contactEnhanced=!!projected&&graphicsEnabled('contactShade',card.id);
+  const actualFeet=contactEnhanced?[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]:undefined;
   const shadeMat = new THREE.MeshBasicMaterial({color:new THREE.Color(card.ground.dark).multiplyScalar(.35),side:THREE.DoubleSide});
   const shade = new THREE.Group(); shade.name='projected contact silhouette'; world.add(shade);
   const parts=new Map();
@@ -150,7 +153,23 @@ export function makeSurfaceEffects(world,vessel,card,sun,heightAt,mobile,remaste
     }
     const jet = (card.thrust>0 && card.id!=='titan' && !(card.mode==='dock'&&view.dockCommand>0))
       ? (view.power??0)*(1-smooth01(h/11)) : 0;
-    projected?.(h,jet,shade.visible);
+    if(contactEnhanced){
+      const nodes=remaster.ground.graphicsContactNodes;
+      const visible = h<55&&!(view.phase==='approach'||view.phase==='departure');
+      // The rig lives in the current local landing surface while descending.
+      // Ignore hidden/stowed supports and read their exact bottom transforms.
+      if(visible&&nodes){
+        vessel.updateWorldMatrix(true,true);
+        for(let i=0;i<3;i++){
+          const n=nodes[i];
+          let shown=!!n;
+          for(let p=n;p&&p!==vessel;p=p.parent) shown=shown&&p.visible;
+          if(shown) n.getWorldPosition(actualFeet[i]);
+          else actualFeet[i].set(NaN,NaN,NaN);
+        }
+      }
+      projected(h,jet,visible,nodes?actualFeet:[]);
+    } else projected?.(h,jet,shade.visible);
     const contact = view.phase!=='touchdown'||card.id==='titan' ? 0 : .72*(1-smooth01((view.time??0)/1.05));
     const now=view.sceneTime??view.time??0;
     if (now<lastTime || view.reduced || h>12) { lastJet=0; coast=0; }

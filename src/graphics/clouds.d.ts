@@ -1,0 +1,13 @@
+import type { DataTexture } from 'three';
+export type CloudHandoff=Readonly<{bodyId:string;phase:number;seed:number;clock?:number;verticalOffset?:number}>;
+export const CLOUD_PERIOD:number;
+export function phaseAt(time:number):number;
+export function phaseBlend(phase:number):{a:number;b:number;wa:number;wb:number};
+export function flowDirection(body:string,x:number,y:number):[number,number];
+export function makeFlowTexture(body:string,mobile:boolean):DataTexture;
+export function pressureMix(pressure:number):number;
+export function cloudHandoff(body:string,phase:number,seed:number,clock?:number,verticalOffset?:number):CloudHandoff;
+export function validCloudHandoff(value:unknown,body:string,seed:number):value is CloudHandoff;
+export function continuationPhase(handoff:unknown,body:string,seed:number,depth:number):number;
+export function opticalTransmittance(density:number,distance:number,sigma?:number):number;
+export function venusCloudDensity(z:number,bounds?:{base?:number;top?:number;hazeBottom?:number}):number;

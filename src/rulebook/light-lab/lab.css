@@ -1,0 +1,63 @@
+.rulebook-dialog .light-lab-host { margin-top: 16px; min-width:0 }
+.rulebook-dialog button.light-lab-start {
+  min-width: 154px; min-height: 44px; border-color: #8bd0db; background: #204b59; color: #f0f8fa;
+}
+.rulebook-dialog .light-lab {
+  --lab-border: #486174;
+  display:grid; gap:12px; padding:16px; min-width:0;
+  background:#142430; border:1px solid var(--lab-border); border-radius:12px;
+  font-size:16px; line-height:1.45;
+}
+.rulebook-dialog .light-lab :is(p,figure,fieldset,h4) { margin:0; }
+.rulebook-dialog .light-lab-toolbar { display:flex; gap:12px; align-items:center; justify-content:space-between; }
+.rulebook-dialog .light-lab-title { flex:1; min-width:0; font-size:1.12rem; overflow-wrap:anywhere; }
+.rulebook-dialog .light-lab button { min-width:44px; min-height:44px; padding:8px 12px; font-size:16px; }
+.rulebook-dialog .light-lab button:focus-visible, .rulebook-dialog .light-lab-title:focus-visible {
+  outline:2px solid #f0cd8d; outline-offset:2px;
+}
+.rulebook-dialog .light-lab-question { font-weight:650; color:#f3dfb4; }
+.rulebook-dialog .light-lab-layout { display:grid; min-width:0; gap:12px; grid-template-columns:minmax(0,1fr); align-items:start; }
+.rulebook-dialog .light-lab-figure {
+  min-width:0; border:1px solid #526777; border-radius:8px; background:#0b1626; overflow:hidden;
+}
+.rulebook-dialog .light-lab-view-mode {
+  min-height:32px; padding:7px 10px; text-align:center; font-size:14px; font-weight:700;
+  color:#bce5eb; background:#1b3444;
+}
+.rulebook-dialog .light-lab-drawing { aspect-ratio:640 / 340; display:grid; place-items:center; }
+.rulebook-dialog .light-lab-drawing :is(svg,img) { display:block; width:100%; max-width:100%; height:100%; object-fit:contain; }
+.rulebook-dialog .light-lab-caption { padding:8px 10px; font-size:14px; color:#c9d6df; }
+.rulebook-dialog .light-lab-summary {
+  min-height:46px; padding:10px; font-size:16px; font-variant-numeric:tabular-nums;
+  border-top:1px solid #526777; color:#fff0d7; overflow-wrap:anywhere;
+}
+.rulebook-dialog .light-lab-options { min-width:0; display:grid; gap:10px; align-content:start; }
+.rulebook-dialog .light-lab-fieldset { min-width:0; border:1px solid #455d6e; border-radius:8px; padding:10px; }
+.rulebook-dialog .light-lab-fieldset legend { font-size:14px; padding:0 6px; color:#d2e1eb; }
+.rulebook-dialog .light-lab-buttons { display:flex; gap:6px; flex-wrap:wrap; min-width:0; align-items:stretch; }
+.rulebook-dialog .light-lab-buttons button { flex:1 1 auto; }
+.rulebook-dialog .light-lab button[aria-pressed="true"] { background:#305b68; border-color:#8be2ec; font-weight:700; color:#fff; }
+.rulebook-dialog .light-lab-comparison { display:grid; grid-template-columns:minmax(0,1fr); }
+.rulebook-dialog .light-lab-hold { touch-action:manipulation; user-select:none; }
+.rulebook-dialog .light-lab-range-row { display:grid; align-items:center; grid-template-columns:44px minmax(0,1fr) 44px; gap:8px; }
+.rulebook-dialog .light-lab-range-row button { width:44px; }
+.rulebook-dialog .light-lab-range-row input { width:100%; min-width:0; min-height:44px; accent-color:#9bd5dd; }
+.rulebook-dialog .light-lab-value { color:#ffdfaa; font-size:1.16rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.rulebook-dialog .light-lab-note { font-size:14px; line-height:1.4; color:#c9dbe6; overflow-wrap:anywhere; }
+.rulebook-dialog .light-lab-explanation {
+  color:#dbeaf1; padding:10px 12px; border-left:3px solid #9bdae5; background:#1d3342; word-break:keep-all; overflow-wrap:anywhere;
+}
+.rulebook-dialog .light-lab-reset { justify-self:stretch; }
+@media (min-width:1160px) {
+  .rulebook-dialog .light-lab-layout { grid-template-columns:minmax(0,1fr) minmax(220px,.65fr); }
+}
+@media (orientation:landscape) and (min-width:640px) and (max-width:780px) {
+  .rulebook-dialog .light-lab-layout { grid-template-columns:minmax(0,1fr) minmax(220px,.70fr); }
+}
+@media (orientation:landscape) and (max-height:480px) and (min-width:781px) {
+  .rulebook-dialog .light-lab-layout { grid-template-columns:minmax(0,1fr) minmax(180px,.8fr); }
+}
+@media (max-width:420px) {
+  .rulebook-dialog .light-lab { padding:10px; gap:10px; }
+  .rulebook-dialog .light-lab-toolbar { gap:6px; }
+}

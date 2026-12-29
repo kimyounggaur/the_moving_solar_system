@@ -4,6 +4,9 @@ import { createShipModel } from './ship-model.js';
 import { createShipThrusters } from './ship-thrusters.js';
 
 import { createLunarSurveyor } from './lunar-surveyor.mjs';
+import { graphicsEnabled } from './graphics/config.js';
+import { createNozzleBounce } from './graphics/nozzle.js';
+import { createFlightTrail } from './graphics/trail.js';
 
 const DEFAULT_FOV = 50;
 const TRANSITION_MS = 240;
@@ -40,7 +43,10 @@ export function createShipView({
   attitude.rotation.order = 'YXZ';
   ship.add(attitude);
   const legacyModel = [...attitude.children];
-  const thrusters = createShipThrusters({ ship: attitude, reduceMotion });
+  let bounce=null;
+  const thrusters = createShipThrusters({ ship: attitude, reduceMotion, onPower: power=>bounce?.update(power) });
+  if(graphicsEnabled('nozzleBounce')) bounce=createNozzleBounce(attitude,attitude.children.filter(n=>n.name==='Ship plasma thrusters'||n.name==='Maneuvering thruster ports'));
+  const trail=graphicsEnabled('flightTrail')?createFlightTrail(scene,{mobile:typeof window!=='undefined' && matchMedia('(pointer: coarse), (max-width: 768px)').matches}):null;
   const surveyor = enabled ? createLunarSurveyor({
     attitude, legacyModel, thrusters, reduceMotion, onChange, deferAssets,
   }) : null;
@@ -110,9 +116,11 @@ export function createShipView({
       start: now, eye: localEye.clone(), rotation: localRotation.clone(), fov: observation.fov,
     } : null;
     mode = next;
+    trail?.clear();
     clearThrust(now);
     ship.visible = mode === 2 || mode === 3;
     surveyor?.setMode(mode);
+    bounce?.sync(mode===2||mode===3);
     renderPose(now);
   }
 
@@ -120,7 +128,7 @@ export function createShipView({
     if (!disposed) thrusters.update(now);
   }
 
-  function update(now, pose, input = {}) {
+  function update(now, pose, input = {}, visualEffects = true) {
     if (disposed) return;
     if (!Number.isFinite(pose.position.lengthSq() + pose.quaternion.lengthSq()) || pose.quaternion.lengthSq() < 1e-12) {
       throw new Error('우주선의 비행 자세를 계산할 수 없습니다.');
@@ -142,6 +150,7 @@ export function createShipView({
     }
     thrusters.update(instant, effectiveInput);
     surveyor?.update(instant);
+    bounce?.sync(visualEffects&&(mode===2||mode===3));bounce?.update(thrusters.output);
     renderPose(instant);
   }
 
@@ -203,6 +212,7 @@ export function createShipView({
       ship.scale.z = length;
       ship.visible = visible;
       ship.updateMatrixWorld();
+      bounce?.update(thrusters.output);
     }
   }
   const identity = new THREE.Quaternion();
@@ -223,6 +233,10 @@ export function createShipView({
     get decorationAnimating() { return Boolean(surveyor?.decorationAnimating); },
     get thrusterOutput() { return thrusters.output; },
     setMode, update, clearThrust,
+    updateTrail(input){trail?.update(input);},
+    clearTrail(){trail?.clear();},
+    get trailVisible(){return !!trail?.visible;},
+    setSunLight(value,direction){surveyor?.setSunLight(value,direction);},
     snapPose(now, pose) {
       transition = null;
       lastUpdate = now;
@@ -240,6 +254,7 @@ export function createShipView({
       if (disposed) return;
       clearThrust();
       disposed = true;
+      bounce?.dispose();trail?.dispose();
       surveyor?.dispose();
       thrusters.dispose();
       for (const part of legacyModel) {

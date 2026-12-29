@@ -87,7 +87,7 @@ function makeLeg(i,group,hull,card,ground,part) {
   const stowed=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(-.3*side,-.16,side?-1:1).normalize());
   const aim=new THREE.Quaternion();
   return {
-    root, contact, ankle, shock, shoe,
+    root, contact, ankle, shock, shoe, contactNode:node(root,'Contact'),
     update(body,extend,tilt,lock,gap) {
       root.position.copy(mount).applyQuaternion(body.quaternion).add(body.position);
       footNormal.lerpVectors(up,normal,tilt).normalize();
@@ -198,6 +198,11 @@ export function makeSurveyor(vessel,body,card,ship,remaster,staticOnly=false) {
   if (shield) body.add(shield);
   const group=child(vessel,'landing hardware');
   const legs=names.map((_,i)=>makeLeg(i,group,hull,card,ground,part));
+  if(ground&&!staticOnly) {
+    // Read-only links for the projected shadow, including the animated sole.
+    // No values from these display nodes are used by the landing solver.
+    ground.graphicsContactNodes=legs.map(leg=>leg.contactNode);
+  }
   const tiltNormal=new THREE.Vector3().fromArray(ground?.tiltNormal??[0,1,0]).normalize();
   const tiltQ=new THREE.Quaternion().setFromUnitVectors(up,tiltNormal);
   const engines=makeEngines(body,hull,card,part,mobile,staticOnly);

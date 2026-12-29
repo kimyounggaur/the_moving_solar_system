@@ -1,3 +1,5 @@
+import { graphicsEnabled } from '../graphics/config.js';
+import { LABS, type LabId } from './light-lab/model';
 import { COMET_ESCORT_SOURCE_IDS } from '../exploration/comet-escort-texts';
 import { HABITABLE_ZONE_SOURCE_IDS } from '../exploration/catalog';
 
@@ -14,6 +16,7 @@ export interface RulebookSection {
   tip?: string;
   illustrations: readonly RulebookIllustration[];
   sourceIds?: readonly string[];
+  labId?: LabId;
 }
 
 export interface RulebookChapter {
@@ -1677,4 +1680,14 @@ export const RULEBOOK_CHAPTERS: readonly RulebookChapter[] = [
       },
     ],
   },
+  ...(graphicsEnabled('lightLab') ? [{
+    id: 'light-lab', title: '빛과 대기 실험실',
+    subtitle: '이 화면에서 바꾼 조건은 게임의 탐사 기록에 남지 않아요.',
+    sections: LABS.map(lab => ({
+      labId: lab.id, title: lab.title, paragraphs: [lab.question, ...lab.paragraphs],
+      ...(lab.id==='L05'?{sourceIds:['surface-jezero-hirise']}:{}),
+      illustrations: [{ src: '/rulebook/light-lab/' + lab.id.toLowerCase() + '.webp',
+        alt: lab.caption, caption: lab.caption }],
+    })),
+  }] : []),
 ];

@@ -226,7 +226,7 @@ export function createSolarVisuals({ sunMesh, sunGlow, activity, reduceMotion = 
   let projectedDiameter = 0;
   let needsAnimation = false;
 
-  function update(camera, viewportHeight) {
+  function update(camera, viewportHeight, opticalVisibility = 1) {
     const state = activity.sample();
     const { options, demo } = state;
     sunMesh.updateWorldMatrix(true, false);
@@ -254,7 +254,7 @@ export function createSolarVisuals({ sunMesh, sunGlow, activity, reduceMotion = 
     uniforms.solarRegionCount.value = state.regionCount;
     uniforms.solarFlare.value = demo?.type === 'flare' ? demo.intensity * (reduceMotion ? .4 : 1) : 0;
     uniforms.solarFlareIndex.value = demo?.regionIndex ?? 0;
-    sunGlow.material.opacity = options.enabled ? glowOpacity * (1 - .4 * mid) : glowOpacity;
+    sunGlow.material.opacity = (options.enabled ? glowOpacity * (1 - .4 * mid) : glowOpacity) * THREE.MathUtils.clamp(opticalVisibility,0,1);
     root.visible = enabled;
     corona.visible = enabled && options.corona && mid > 0;
     corona.material.uniforms.opacity.value = mid;

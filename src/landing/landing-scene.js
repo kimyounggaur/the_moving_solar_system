@@ -9,6 +9,8 @@ export { createWorldLandingScene as createPlanetLandingScene } from './motion/wo
 import { createSky, createGlobe, sunlight } from './landing-sky.js';
 import { createTerrain } from './landing-terrain.js';
 import { drapeGuide, makeSurveyor } from './remaster/rig-gear.js';
+import { graphicsEnabled } from '../graphics/config.js';
+import { aboveTerrainSun } from '../graphics/local-sun.js';
 
 const { degToRad: rad, lerp, smoothstep } = THREE.MathUtils;
 const HULL_HEIGHT = 2.6;
@@ -263,6 +265,11 @@ export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap
     rig?.detail(camera,pixels,view);
     cockpit?.update(view,aspect);
     thrusters.update(reduced ? 0 : time * 1000, flying ? {forward: .6} : {lift: power});
+    if(graphicsEnabled('sunVisibility','moon')){
+      const visibility=!flying&&terrain.heightAt?aboveTerrainSun(camera.position,sun.position,terrain.heightAt):1;
+      sun.visible=visibility>.001;
+      sun.material.uniforms.terrainVisibility.value=visibility;
+    }
     dome.position.copy(camera.position);
     dome.scale.setScalar(flying ? 5 : 40000);
     camera.updateMatrixWorld(true);
@@ -283,9 +290,11 @@ export function createLandingScene({ renderer, ship, moonMap, earthMap, cloudMap
         visible: !behind && Math.abs(x) <= 1 && Math.abs(y) <= 1,
       };
     }
+    const solarMarker=project(sun.getWorldPosition(scratch));
+    solarMarker.visible=solarMarker.visible&&sun.visible;
     return {
       earth: project(earth.getWorldPosition(scratch)),
-      sun: project(sun.getWorldPosition(scratch)),
+      sun: solarMarker,
       earthRing: project(ring.getWorldPosition(scratch)),
       site: project(flying ? site : new THREE.Vector3()),
     };

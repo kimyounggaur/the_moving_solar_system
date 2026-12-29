@@ -6,6 +6,11 @@ import { landingLayout } from './landing-layout';
 import { createFlatStage } from './flat/flat-stage';
 import { buildSky } from './sky';
 import { buildGround, groundShadow } from './ground';
+import { createCloudVolume } from '../../graphics/cloud-volume.js';
+import { graphicsEnabled } from '../../graphics/config.js';
+import { aboveTerrainSun } from '../../graphics/local-sun.js';
+import { pressureMix, phaseAt, continuationPhase } from '../../graphics/clouds.js';
+import { GAS_CLOUDS } from '../../landing/remaster/rig-clouds.js';
 import { makeTraces } from './traces';
 import {
   DEG, direction, appendTrace, type Location, type StageMount, type StageOptions, type StageView, type SurfaceStage,
@@ -31,9 +36,16 @@ function clearScene(scene:T.Scene, borrowed?:StageMount['terrain']['remasterBorr
 function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,invalidate:()=>void) {
   const {site,terrain,rig}=mount;
   const sky=buildSky(scene,mount,low,invalidate);
+  const localSun=sky.getObjectByName('local sun glow') as T.Sprite|undefined;
+  const sunDir=new T.Vector3(...direction(site.sun));
   const probeFog=new T.Color(mount.card.ground.dark);
   const moveClouds=buildGround(scene,mount,low,track);
   const craft=classroomRig(mount);
+  const updateRoverShade=scene.getObjectByName('terrain')?.userData.updateRoverShade as
+    ((feet?:{x:number;z:number;radius:number;gap:number}[])=>void)|undefined;
+  const wheelSamples=craft.wheelContacts.map(w=>({x:0,z:0,radius:w.radius,gap:0}));
+  const wheelPosition=new T.Vector3();
+  const hasWheelShade=!!updateRoverShade&&wheelSamples.length>0;
   const traceFrame=makeTraces(scene,low);
   const shadow=groundShadow();
   scene.add(craft.root,shadow);
@@ -45,7 +57,7 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
   const landmark=terrain.remasterSnapshot?.landmarks.find(p=>p.id===terrain.remasterView?.landmarkId);
   let orientFor=landmark?1.2:0;
   let descent:ReturnType<typeof descentKit>|undefined;
-  function update(dt:number,view:StageView,aspect:number,orbit:number,instant:boolean,trace:Location[],traceChanged:boolean) {
+  function update(dt:number,view:StageView,aspect:number,orbit:number,instant:boolean,trace:Location[],traceChanged:boolean,reduced=false) {
     const {pose}=view.state;
     const {x,y,z}=pose;
     const isProbe=rig==='probe', skyward=view.view==='sky';
@@ -58,7 +70,22 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
     }
     descent?.sync(view);
     craft.root.visible=!skyward;
-    moveClouds?.(view.depthM??view.state.depthM,y,view.landing?1:view.state.pressureBar,instant);
+    if(hasWheelShade){
+      if(skyward||view.state.air||view.state.flying||view.landing) updateRoverShade!();
+      else {
+        // Sample current, articulated wheel centres after the visual rig sync.
+        // The contact gap never enters vehicle dynamics or hazard queries.
+        craft.root.updateWorldMatrix(true,true);
+        for(let i=0;i<wheelSamples.length;i++){
+          const {node,radius}=craft.wheelContacts[i],sample=wheelSamples[i];
+          node.getWorldPosition(wheelPosition);
+          sample.x=wheelPosition.x;sample.z=wheelPosition.z;
+          sample.gap=wheelPosition.y-radius-terrain.height(sample.x,sample.z);
+        }
+        updateRoverShade!(wheelSamples);
+      }
+    }
+    moveClouds?.(view.depthM??view.state.depthM,y,view.landing?1:view.state.pressureBar,graphicsEnabled('cloudFlow',mount.card.bodyId)?reduced:instant,dt);
     if(isProbe&&!view.landing){
       const pressure=Math.max(1,view.state.pressureBar);
       const deep=T.MathUtils.clamp(Math.log(pressure)/Math.log(20),0,1);
@@ -71,7 +98,7 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
         craft.root.rotateZ(Math.sin(view.state.depthM*.001)*.035*(1-deep));
       }
     }
-    shadow.visible=!isProbe&&!skyward&&height<45;
+    shadow.visible=!isProbe&&!skyward&&height<45&&(!hasWheelShade||!!view.landing||!!view.state.air||!!view.state.flying);
     if(shadow.visible) {
       const cx=craft.root.position.x, cz=craft.root.position.z;
       shadow.position.set(cx,terrain.height(cx,cz)+.021,cz);
@@ -135,6 +162,12 @@ function worldFor(scene:T.Scene,mount:StageMount,low:boolean,track:boolean,inval
     lastView=view.view;
     camera.lookAt(lens);
     camera.updateProjectionMatrix();
+    if(localSun&&!isProbe&&graphicsEnabled('sunVisibility',mount.card.bodyId)){
+      const radius=.00465/Math.max(.3,mount.card.sunDistanceAu);
+      const visibility=aboveTerrainSun(camera.position,sunDir,terrain.height,radius,80);
+      localSun.visible=visibility>.001;
+      localSun.material.opacity=visibility;
+    }
     sky.position.copy(camera.position);
     return camera.position.distanceToSquared(eye)>1e-6||lens.distanceToSquared(target)>1e-6;
   }
@@ -153,12 +186,14 @@ export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOption
   let flat:ReturnType<typeof createFlatStage>|undefined, flatCanvas:HTMLCanvasElement|undefined;
   let detach:(()=>void)|undefined;
   let mounted:StageMount|undefined, last:StageView|undefined;
+  let volume:ReturnType<typeof createCloudVolume>|undefined;
   let software=false,disposed=false,inFlat=false,forceFlat=!!options.forceFlat;
   let width=0,height=0,desiredDpr=1,orbit=0,dirty=true,track=false;
   let drag:{id:number; start:number; origin:number}|undefined, lastTap=0;
   let lastPose='',hadDust=false;
 
   function clearWorld() {
+    volume?.dispose();volume=undefined;
     if(scene) clearScene(scene,mounted?.terrain.remasterBorrowed);
     renderer?.renderLists.dispose();
     scene=undefined;world=undefined;
@@ -290,8 +325,22 @@ export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOption
         world=worldFor(scene,mounted,software,track,()=>{dirty=true;});
         renderer.toneMappingExposure=mounted.card.exposure;
       }
-      dirty=world.update(dt,view,width/height,orbit,options.reducedMotion||!!drag,trace,changed);
+      dirty=world.update(dt,view,width/height,orbit,options.reducedMotion||!!drag,trace,changed,options.reducedMotion);
       renderer.render(scene!,world.camera);
+      // The local pressure view has opaque craft and no translucent canopy.
+      // Keep the billboard path for active landing scenes, software/mobile
+      // devices, reduced motion and unsupported buffers.
+      const highCloud=!software&&!matchMedia('(pointer:coarse)').matches&&width>768&&
+        !options.reducedMotion&&!view.landing&&mounted.rig==='probe'&&graphicsEnabled('cloudVolume',mounted.card.bodyId);
+      if(highCloud){
+        volume??=createCloudVolume(renderer);
+        const deep=pressureMix(s.pressureBar);
+        const profile=GAS_CLOUDS[mounted.card.bodyId];
+        scene!.userData.volumeVisible=volume.render(scene!,world.camera,{density:.24+.48*deep,
+          tint:mounted.card.ground.light,distance:90,phase:profile?continuationPhase(mounted.cloudHandoff,mounted.card.bodyId,profile.seed,s.depthM):phaseAt(s.depthM*.003),scale:.045});
+      } else {
+        volume?.dispose();volume=undefined;scene!.userData.volumeVisible=false;
+      }
     } catch(error) {
       fallback();
       changeMode(true);
@@ -304,7 +353,7 @@ export function createSurfaceStage(canvas:HTMLCanvasElement, options:StageOption
       if(disposed)return;
       clearWorld();flat=undefined;trace.length=0;last=undefined;
       orbit=0;dirty=true;lastPose='';
-      mounted={card,site,terrain,rig};
+      mounted={card,site,terrain,rig,cloudHandoff:options.cloudHandoff};
       prepareGL();
       canvas.dataset.surfaceQuality=forceFlat?'flat':software?'software-low':'standard';
       changeMode(forceFlat);

@@ -1,4 +1,5 @@
 import type { LandingCard } from '../../landing/landing-journal';
+import type { CloudHandoff } from '../../graphics/clouds.js';
 
 export type LandingOrigin = 'observation' | 'flight';
 export type GasLandingHandoff = {
@@ -8,6 +9,7 @@ export type GasLandingHandoff = {
   sessionId?: string;
   attempt?: number;
   origin?: LandingOrigin;
+  cloudHandoff?: CloudHandoff;
 };
 
 export const PRESSURE_STAGES = [1, 2, 5, 10, 20] as const;

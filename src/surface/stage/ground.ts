@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { drawExpeditionGround } from '../../landing/remaster/ground-art.js';
 import { makeGasClouds } from '../../landing/remaster/rig-clouds.js';
+import { graphicsEnabled } from '../../graphics/config.js';
 import { hashString, mulberry32 } from '../core/random';
 import type { StageMount } from './types';
 
@@ -31,15 +32,16 @@ function axis(limit:number, fine:number) {
   return [...result.slice(1).reverse().map(n=>-n),...result];
 }
 
-export function buildGround(scene:T.Scene, {card,site,terrain,rig}:StageMount, low:boolean, track:boolean) {
+export function buildGround(scene:T.Scene, {card,site,terrain,rig,cloudHandoff}:StageMount, low:boolean, track:boolean) {
   const random=mulberry32(hashString(site.id));
   const {dark,base,light}=card.ground;
   const dusk=new T.Color(dark), noon=new T.Color(light), soil=new T.Color(base);
   const dummy=new T.Object3D();
-  if(rig==='probe' && terrain.remasterPart) {
-    const clouds=makeGasClouds(scene,card.bodyId,low,true);
-    return (depth:number,height:number,pressure=1,reduced=false) => {
-      clouds.update({depth,height,pressure,reduced,sceneTime:depth*.003});
+  if(rig==='probe' && (terrain.remasterPart||graphicsEnabled('cloudFlow',card.bodyId))) {
+    const mobile=low||(graphicsEnabled('cloudFlow',card.bodyId)&&(matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<=768));
+    const clouds=makeGasClouds(scene,card.bodyId,mobile,true,cloudHandoff);
+    return (depth:number,height:number,pressure=1,reduced=false,dt=0) => {
+      clouds.update({depth,height,pressure,reduced,dt,sceneTime:depth*.003});
     };
   }
   if(rig==='probe') {

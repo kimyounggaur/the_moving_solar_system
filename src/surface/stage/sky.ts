@@ -2,6 +2,8 @@ import * as T from 'three';
 import tiers from '../../texture-tiers.json' with { type: 'json' };
 import { hashString, mulberry32 } from '../core/random';
 import { DEG, direction, type StageMount } from './types';
+import { graphicsEnabled } from '../../graphics/config.js';
+import { atmosphereProfile, makeScatteringDome } from '../../graphics/atmosphere.js';
 
 export function discArt(name:string) {
   const canvas = document.createElement('canvas');
@@ -70,8 +72,10 @@ export function buildSky(scene:T.Scene, {card,site}: StageMount, low:boolean, in
   if(air) {
     const {top,horizon,fogDensity} = air.sky;
     scene.background = new T.Color(horizon);
-    scene.fog = new T.FogExp2(horizon,fogDensity);
-    const dome = new T.Mesh(new T.SphereGeometry(500,32,16),
+    const scatter=graphicsEnabled('scattering',card.bodyId);
+    scene.fog = new T.FogExp2(horizon,fogDensity*(scatter?atmosphereProfile(card.bodyId).fogMultiplier:1));
+    const mobile=low||matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<=768;
+    const dome = scatter?makeScatteringDome({bodyId:card.bodyId,top,horizon,sun,mobile,radius:500}).mesh:new T.Mesh(new T.SphereGeometry(500,32,16),
       new T.ShaderMaterial({
         side:T.BackSide, depthWrite:false, toneMapped:false,
         uniforms:{zenith:{value:new T.Color(top)},horizon:{value:new T.Color(horizon)}},
@@ -132,7 +136,11 @@ export function buildSky(scene:T.Scene, {card,site}: StageMount, low:boolean, in
     }
   }
   const hazy = card.bodyId==='titan' || card.bodyId==='venus';
-  group.add(sprite(sunlight(hazy),hazy?256:Math.max(12,76/card.sunDistanceAu),sun.clone().multiplyScalar(375)));
+  if(card.bodyId!=='titan'||!graphicsEnabled('scattering',card.bodyId)){
+    const sunlightSprite=sprite(sunlight(hazy),hazy?256:Math.max(12,76/card.sunDistanceAu),sun.clone().multiplyScalar(375));
+    sunlightSprite.name='local sun glow';
+    group.add(sunlightSprite);
+  }
   const key=new T.DirectionalLight(air?0xffedcc:0xfff7ee,hazy?1.39:2.64);
   key.position.copy(sun).multiplyScalar(62);
   scene.add(group,key,new T.HemisphereLight(air?air.sky.horizon:0xe8ecff,card.ground.dark,hazy?2.1:1.35));

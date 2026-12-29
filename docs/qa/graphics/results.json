@@ -1,0 +1,1898 @@
+{
+  "dateKST": "2026-12-29",
+  "baseline": "c6d622197e823654f8a41fa146c819f3f4b62e47",
+  "method": "Candidate fixed-clock SwiftShader snapshots from incremental development runs, not frozen-build hardware benchmarks. Venus timeout and subsequent blocked arrival are retained in initial report; isolated reruns passed.",
+  "uniquePassed": 76,
+  "caseSources": {
+    "mobile-observation-moon": "candidate-mobile",
+    "mobile-observation-mercury": "candidate-mobile",
+    "mobile-observation-io": "candidate-mobile",
+    "mobile-observation-europa": "candidate-mobile",
+    "mobile-observation-ganymede": "candidate-mobile",
+    "mobile-observation-callisto": "candidate-mobile",
+    "mobile-observation-enceladus": "candidate-mobile",
+    "mobile-observation-pluto": "candidate-mobile",
+    "mobile-observation-charon": "candidate-mobile",
+    "mobile-observation-earth": "candidate-mobile",
+    "mobile-observation-mars": "candidate-mobile",
+    "mobile-observation-titan": "candidate-mobile",
+    "mobile-observation-phobos": "candidate-mobile",
+    "mobile-observation-deimos": "candidate-mobile",
+    "pc-observation-moon": "candidate-pc",
+    "pc-observation-mercury": "candidate-pc",
+    "pc-observation-io": "candidate-pc",
+    "pc-observation-europa": "candidate-pc",
+    "pc-observation-ganymede": "candidate-pc",
+    "pc-observation-callisto": "candidate-pc",
+    "pc-observation-enceladus": "candidate-pc",
+    "pc-observation-pluto": "candidate-pc",
+    "pc-observation-charon": "candidate-pc",
+    "pc-observation-earth": "candidate-pc",
+    "pc-observation-mars": "candidate-pc",
+    "pc-observation-titan": "candidate-pc",
+    "pc-observation-phobos": "candidate-pc",
+    "pc-observation-deimos": "candidate-pc",
+    "pc-observation-jupiter": "candidate-pc",
+    "pc-observation-saturn": "candidate-pc",
+    "pc-observation-uranus": "candidate-pc",
+    "pc-observation-neptune": "candidate-pc",
+    "pc-flight-moon": "candidate-pc",
+    "pc-flight-mercury": "candidate-pc",
+    "pc-flight-io": "candidate-pc",
+    "pc-flight-europa": "candidate-pc",
+    "pc-flight-ganymede": "candidate-pc",
+    "pc-flight-callisto": "candidate-pc",
+    "pc-flight-enceladus": "candidate-pc",
+    "pc-flight-pluto": "candidate-pc",
+    "pc-flight-charon": "candidate-pc",
+    "pc-flight-earth": "candidate-pc",
+    "pc-flight-mars": "candidate-pc",
+    "pc-flight-titan": "candidate-pc",
+    "pc-flight-phobos": "candidate-pc",
+    "pc-flight-deimos": "candidate-pc",
+    "pc-flight-jupiter": "candidate-pc",
+    "pc-flight-saturn": "candidate-pc",
+    "pc-flight-uranus": "candidate-pc",
+    "pc-flight-neptune": "candidate-pc",
+    "mobile-flight-moon": "candidate-mobile-flight",
+    "mobile-flight-mercury": "candidate-mobile-flight",
+    "mobile-flight-io": "candidate-mobile-flight",
+    "mobile-flight-europa": "candidate-mobile-flight",
+    "mobile-flight-ganymede": "candidate-mobile-flight",
+    "mobile-flight-callisto": "candidate-mobile-flight",
+    "mobile-flight-enceladus": "candidate-mobile-flight",
+    "mobile-flight-pluto": "candidate-mobile-flight",
+    "mobile-flight-charon": "candidate-mobile-flight",
+    "mobile-flight-earth": "candidate-mobile-flight",
+    "mobile-flight-mars": "candidate-mobile-flight",
+    "mobile-flight-titan": "candidate-mobile-flight",
+    "mobile-flight-phobos": "candidate-mobile-flight",
+    "mobile-flight-deimos": "candidate-mobile-flight",
+    "mobile-flight-jupiter": "candidate-mobile-flight",
+    "mobile-flight-saturn": "candidate-mobile-flight",
+    "mobile-flight-uranus": "candidate-mobile-flight",
+    "mobile-flight-neptune": "candidate-mobile-flight",
+    "mobile-observation-jupiter": "candidate-mobile-gas",
+    "mobile-observation-saturn": "candidate-mobile-gas",
+    "mobile-observation-uranus": "candidate-mobile-gas",
+    "mobile-observation-neptune": "candidate-mobile-gas",
+    "mobile-observation-venus": "graphics-atmosphere/venus-both",
+    "mobile-flight-venus": "graphics-atmosphere/venus-both",
+    "pc-observation-venus": "graphics-atmosphere/venus-both-pc",
+    "pc-flight-venus": "graphics-atmosphere/venus-both-pc"
+  },
+  "runs": {
+    "baseline-pc": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": false,
+      "passed": [
+        "observation-moon",
+        "observation-mars",
+        "observation-titan",
+        "observation-jupiter",
+        "observation-phobos",
+        "observation-deimos",
+        "observation-venus",
+        "flight-moon",
+        "flight-mars",
+        "flight-titan",
+        "flight-jupiter",
+        "flight-phobos",
+        "flight-deimos",
+        "flight-venus"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 265812,
+      "maxCallsAtSample": 78,
+      "metrics": {
+        "observation-moon": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "206622",
+          "calls": "35"
+        },
+        "observation-mars": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "265812",
+          "calls": "37"
+        },
+        "observation-titan": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "176820",
+          "calls": "46"
+        },
+        "observation-jupiter": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "56475",
+          "calls": "19"
+        },
+        "observation-phobos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "198418",
+          "calls": "78"
+        },
+        "observation-deimos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "194620",
+          "calls": "68"
+        },
+        "observation-venus": {
+          "assetTier": "high",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        },
+        "flight-moon": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "206622",
+          "calls": "35"
+        },
+        "flight-mars": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "265812",
+          "calls": "37"
+        },
+        "flight-titan": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "176820",
+          "calls": "46"
+        },
+        "flight-jupiter": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "56463",
+          "calls": "18"
+        },
+        "flight-phobos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "198418",
+          "calls": "78"
+        },
+        "flight-deimos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "194620",
+          "calls": "68"
+        },
+        "flight-venus": {
+          "assetTier": "high",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        }
+      }
+    },
+    "baseline-mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "observation-moon",
+        "observation-mars",
+        "observation-titan",
+        "observation-jupiter",
+        "observation-phobos",
+        "observation-deimos",
+        "observation-venus",
+        "flight-moon",
+        "flight-mars",
+        "flight-titan",
+        "flight-jupiter",
+        "flight-phobos",
+        "flight-deimos",
+        "flight-venus"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 139284,
+      "maxCallsAtSample": 77,
+      "metrics": {
+        "observation-moon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "113818",
+          "calls": "35"
+        },
+        "observation-mars": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "139284",
+          "calls": "35"
+        },
+        "observation-titan": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "79086",
+          "calls": "43"
+        },
+        "observation-jupiter": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33051",
+          "calls": "19"
+        },
+        "observation-phobos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77642",
+          "calls": "77"
+        },
+        "observation-deimos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77340",
+          "calls": "67"
+        },
+        "observation-venus": {
+          "assetTier": "mobile",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        },
+        "flight-moon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "113818",
+          "calls": "35"
+        },
+        "flight-mars": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "139284",
+          "calls": "35"
+        },
+        "flight-titan": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "79086",
+          "calls": "43"
+        },
+        "flight-jupiter": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33039",
+          "calls": "18"
+        },
+        "flight-phobos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77642",
+          "calls": "77"
+        },
+        "flight-deimos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77340",
+          "calls": "67"
+        },
+        "flight-venus": {
+          "assetTier": "mobile",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        }
+      }
+    },
+    "candidate-mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "observation-moon",
+        "observation-mercury",
+        "observation-io",
+        "observation-europa",
+        "observation-ganymede",
+        "observation-callisto",
+        "observation-enceladus",
+        "observation-pluto",
+        "observation-charon",
+        "observation-earth",
+        "observation-mars",
+        "observation-titan",
+        "observation-phobos",
+        "observation-deimos"
+      ],
+      "failed": [
+        {
+          "case": "observation-venus",
+          "error": "TimeoutError: locator.waitFor: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=venus-probe] iframe').contentFrame().locator('body[data-mode=webgl]') to be visible\u001b[22m\n"
+        },
+        {
+          "case": "flight-moon",
+          "error": "AssertionError [ERR_ASSERTION]: arrival fixture\n\nfalse !== true\n"
+        }
+      ],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 140244,
+      "maxCallsAtSample": 77,
+      "metrics": {
+        "observation-moon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "113818",
+          "calls": "35"
+        },
+        "observation-mercury": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "mercury-field",
+          "terrainVersion": "terrain-v1.1/e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "80304",
+          "calls": "41"
+        },
+        "observation-io": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "io-field",
+          "terrainVersion": "terrain-v1.1/93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "81878",
+          "calls": "51"
+        },
+        "observation-europa": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "europa-field",
+          "terrainVersion": "terrain-v1.1/c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "82710",
+          "calls": "50"
+        },
+        "observation-ganymede": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "ganymede-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "83246",
+          "calls": "51"
+        },
+        "observation-callisto": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "callisto-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "79008",
+          "calls": "41"
+        },
+        "observation-enceladus": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "enceladus-field",
+          "terrainVersion": "terrain-v1.1/472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "84904",
+          "calls": "44"
+        },
+        "observation-pluto": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "pluto-field",
+          "terrainVersion": "terrain-v1.1/8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "84366",
+          "calls": "51"
+        },
+        "observation-charon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "charon-field",
+          "terrainVersion": "terrain-v1.1/84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "83494",
+          "calls": "52"
+        },
+        "observation-earth": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "earth-test",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "80290",
+          "calls": "38"
+        },
+        "observation-mars": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "140244",
+          "calls": "36"
+        },
+        "observation-titan": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "80046",
+          "calls": "44"
+        },
+        "observation-phobos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77642",
+          "calls": "77"
+        },
+        "observation-deimos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77340",
+          "calls": "67"
+        }
+      }
+    },
+    "candidate-pc": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": false,
+      "passed": [
+        "observation-moon",
+        "observation-mercury",
+        "observation-io",
+        "observation-europa",
+        "observation-ganymede",
+        "observation-callisto",
+        "observation-enceladus",
+        "observation-pluto",
+        "observation-charon",
+        "observation-earth",
+        "observation-mars",
+        "observation-titan",
+        "observation-phobos",
+        "observation-deimos",
+        "observation-jupiter",
+        "observation-saturn",
+        "observation-uranus",
+        "observation-neptune",
+        "flight-moon",
+        "flight-mercury",
+        "flight-io",
+        "flight-europa",
+        "flight-ganymede",
+        "flight-callisto",
+        "flight-enceladus",
+        "flight-pluto",
+        "flight-charon",
+        "flight-earth",
+        "flight-mars",
+        "flight-titan",
+        "flight-phobos",
+        "flight-deimos",
+        "flight-jupiter",
+        "flight-saturn",
+        "flight-uranus",
+        "flight-neptune"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 266772,
+      "maxCallsAtSample": 78,
+      "metrics": {
+        "observation-moon": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "206622",
+          "calls": "35"
+        },
+        "observation-mercury": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "mercury-field",
+          "terrainVersion": "terrain-v1.1/e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "191436",
+          "calls": "35"
+        },
+        "observation-io": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "io-field",
+          "terrainVersion": "terrain-v1.1/93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "172698",
+          "calls": "44"
+        },
+        "observation-europa": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "europa-field",
+          "terrainVersion": "terrain-v1.1/c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "171882",
+          "calls": "42"
+        },
+        "observation-ganymede": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "ganymede-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "194826",
+          "calls": "45"
+        },
+        "observation-callisto": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "callisto-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "177608",
+          "calls": "34"
+        },
+        "observation-enceladus": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "enceladus-field",
+          "terrainVersion": "terrain-v1.1/472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "181396",
+          "calls": "37"
+        },
+        "observation-pluto": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "pluto-field",
+          "terrainVersion": "terrain-v1.1/8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "192586",
+          "calls": "44"
+        },
+        "observation-charon": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "charon-field",
+          "terrainVersion": "terrain-v1.1/84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "195786",
+          "calls": "46"
+        },
+        "observation-earth": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "earth-test",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "171096",
+          "calls": "43"
+        },
+        "observation-mars": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "266772",
+          "calls": "38"
+        },
+        "observation-titan": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "177780",
+          "calls": "47"
+        },
+        "observation-phobos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "198418",
+          "calls": "78"
+        },
+        "observation-deimos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "194620",
+          "calls": "68"
+        },
+        "observation-jupiter": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "56475",
+          "calls": "19"
+        },
+        "observation-saturn": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "saturn-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "62543",
+          "calls": "21"
+        },
+        "observation-uranus": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "uranus-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "57423",
+          "calls": "19"
+        },
+        "observation-neptune": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "neptune-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "57423",
+          "calls": "19"
+        },
+        "flight-moon": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "206622",
+          "calls": "35"
+        },
+        "flight-mercury": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "mercury-field",
+          "terrainVersion": "terrain-v1.1/e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "191436",
+          "calls": "35"
+        },
+        "flight-io": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "io-field",
+          "terrainVersion": "terrain-v1.1/93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "172698",
+          "calls": "44"
+        },
+        "flight-europa": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "europa-field",
+          "terrainVersion": "terrain-v1.1/c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "171882",
+          "calls": "42"
+        },
+        "flight-ganymede": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "ganymede-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "194826",
+          "calls": "45"
+        },
+        "flight-callisto": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "callisto-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "177608",
+          "calls": "34"
+        },
+        "flight-enceladus": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "enceladus-field",
+          "terrainVersion": "terrain-v1.1/472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "181396",
+          "calls": "37"
+        },
+        "flight-pluto": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "pluto-field",
+          "terrainVersion": "terrain-v1.1/8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "192586",
+          "calls": "44"
+        },
+        "flight-charon": {
+          "mode": "retro",
+          "assetTier": "high",
+          "site": "charon-field",
+          "terrainVersion": "terrain-v1.1/84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "195786",
+          "calls": "46"
+        },
+        "flight-earth": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "earth-test",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "171096",
+          "calls": "43"
+        },
+        "flight-mars": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "266772",
+          "calls": "38"
+        },
+        "flight-titan": {
+          "mode": "atmosphere",
+          "assetTier": "high",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "177780",
+          "calls": "47"
+        },
+        "flight-phobos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "198418",
+          "calls": "78"
+        },
+        "flight-deimos": {
+          "mode": "dock",
+          "assetTier": "high",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "194620",
+          "calls": "68"
+        },
+        "flight-jupiter": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "57423",
+          "calls": "19"
+        },
+        "flight-saturn": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "saturn-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "62543",
+          "calls": "21"
+        },
+        "flight-uranus": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "uranus-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "57423",
+          "calls": "19"
+        },
+        "flight-neptune": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "neptune-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "57423",
+          "calls": "19"
+        }
+      }
+    },
+    "candidate-mobile-flight": {
+      "viewport": [
+        390,
+        844
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "flight-moon",
+        "flight-mercury",
+        "flight-io",
+        "flight-europa",
+        "flight-ganymede",
+        "flight-callisto",
+        "flight-enceladus",
+        "flight-pluto",
+        "flight-charon",
+        "flight-earth",
+        "flight-mars",
+        "flight-titan",
+        "flight-phobos",
+        "flight-deimos",
+        "flight-jupiter",
+        "flight-saturn",
+        "flight-uranus",
+        "flight-neptune"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 140244,
+      "maxCallsAtSample": 77,
+      "metrics": {
+        "flight-moon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "113818",
+          "calls": "35"
+        },
+        "flight-mercury": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "mercury-field",
+          "terrainVersion": "terrain-v1.1/e77019e5f03349be2b2faa7ed5e22950590247fe13d04fdc99f27e0befb0a42e",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "80304",
+          "calls": "41"
+        },
+        "flight-io": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "io-field",
+          "terrainVersion": "terrain-v1.1/93fefa442d1ea5d2ff11c8a865ea4c13d2be3b0e74d63d9e48e2e246dd0b207f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "81878",
+          "calls": "51"
+        },
+        "flight-europa": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "europa-field",
+          "terrainVersion": "terrain-v1.1/c37c0f43710ccd672931ed721de5bea637732d33de52a245d12662561ff1f5c7",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "82710",
+          "calls": "50"
+        },
+        "flight-ganymede": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "ganymede-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "83246",
+          "calls": "51"
+        },
+        "flight-callisto": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "callisto-field",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "79008",
+          "calls": "41"
+        },
+        "flight-enceladus": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "enceladus-field",
+          "terrainVersion": "terrain-v1.1/472a3994db44384ebd6cb3d19b9b46277ac35e70d9f23a24ebb89f4a512e0627",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "84904",
+          "calls": "44"
+        },
+        "flight-pluto": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "pluto-field",
+          "terrainVersion": "terrain-v1.1/8bf1ed7b8808bd6d2f0935b515aba54a521ac0ddedec7a498f0792ea46d8d604",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "84366",
+          "calls": "51"
+        },
+        "flight-charon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "charon-field",
+          "terrainVersion": "terrain-v1.1/84addf1ad8b74b64b85ce8cfe7225c977339f948feca24e5424629694dafb74f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "83494",
+          "calls": "52"
+        },
+        "flight-earth": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "earth-test",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "80290",
+          "calls": "38"
+        },
+        "flight-mars": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "140244",
+          "calls": "36"
+        },
+        "flight-titan": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "huygens",
+          "terrainVersion": "terrain-v1.1/model",
+          "evidence": "education",
+          "fallbackReason": "",
+          "triangles": "80046",
+          "calls": "44"
+        },
+        "flight-phobos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "phobos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m1phobos-200202:mesh-1:stickney-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77642",
+          "calls": "77"
+        },
+        "flight-deimos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77340",
+          "calls": "67"
+        },
+        "flight-jupiter": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33999",
+          "calls": "19"
+        },
+        "flight-saturn": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "saturn-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "39119",
+          "calls": "21"
+        },
+        "flight-uranus": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "uranus-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33999",
+          "calls": "19"
+        },
+        "flight-neptune": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "neptune-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33999",
+          "calls": "19"
+        }
+      }
+    },
+    "candidate-mobile-gas": {
+      "viewport": [
+        390,
+        844
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "observation-jupiter",
+        "observation-saturn",
+        "observation-uranus",
+        "observation-neptune"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 40960,
+      "maxCallsAtSample": 21,
+      "metrics": {
+        "observation-jupiter": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33051",
+          "calls": "19"
+        },
+        "observation-saturn": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "saturn-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "40960",
+          "calls": "21"
+        },
+        "observation-uranus": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "uranus-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33999",
+          "calls": "19"
+        },
+        "observation-neptune": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "neptune-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33999",
+          "calls": "19"
+        }
+      }
+    },
+    "rollback-mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "observation-moon",
+        "observation-mars",
+        "observation-deimos",
+        "observation-jupiter",
+        "flight-moon",
+        "flight-mars",
+        "flight-deimos",
+        "flight-jupiter"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 139284,
+      "maxCallsAtSample": 67,
+      "metrics": {
+        "observation-moon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "113818",
+          "calls": "35"
+        },
+        "observation-mars": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "139284",
+          "calls": "35"
+        },
+        "observation-deimos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77340",
+          "calls": "67"
+        },
+        "observation-jupiter": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33051",
+          "calls": "19"
+        },
+        "flight-moon": {
+          "mode": "retro",
+          "assetTier": "mobile",
+          "site": "apollo11",
+          "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "113818",
+          "calls": "35"
+        },
+        "flight-mars": {
+          "mode": "atmosphere",
+          "assetTier": "mobile",
+          "site": "jezero-real",
+          "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "139284",
+          "calls": "35"
+        },
+        "flight-deimos": {
+          "mode": "dock",
+          "assetTier": "mobile",
+          "site": "deimos-field",
+          "terrainVersion": "terrain-v1.1/thomas-pds-v2.1-shape-m2deimos-200202:mesh-1",
+          "evidence": "mixed",
+          "fallbackReason": "",
+          "triangles": "77340",
+          "calls": "67"
+        },
+        "flight-jupiter": {
+          "mode": "probe",
+          "assetTier": "mobile",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "33039",
+          "calls": "18"
+        }
+      }
+    },
+    "graphics-atmosphere/venus-both": {
+      "viewport": [
+        390,
+        844
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "observation-venus",
+        "flight-venus"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 0,
+      "maxCallsAtSample": 0,
+      "metrics": {
+        "observation-venus": {
+          "assetTier": "mobile",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        },
+        "flight-venus": {
+          "assetTier": "mobile",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        }
+      }
+    },
+    "graphics-atmosphere/venus-both-pc": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": false,
+      "passed": [
+        "observation-venus",
+        "flight-venus"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 0,
+      "maxCallsAtSample": 0,
+      "metrics": {
+        "observation-venus": {
+          "assetTier": "high",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        },
+        "flight-venus": {
+          "assetTier": "high",
+          "engine": "three.js r180",
+          "drawnCount": "4",
+          "ringGap": "0"
+        }
+      }
+    },
+    "graphics-atmosphere/jupiter-volume": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "browser": "143.0.7499.0",
+      "deploy": true,
+      "passed": [
+        "observation-jupiter"
+      ],
+      "failed": [],
+      "pageErrors": [],
+      "maxTrianglesAtSample": 56475,
+      "maxCallsAtSample": 19,
+      "metrics": {
+        "observation-jupiter": {
+          "mode": "probe",
+          "assetTier": "high",
+          "site": "jupiter-clouds",
+          "terrainVersion": "",
+          "evidence": "atmosphere",
+          "fallbackReason": "",
+          "triangles": "56475",
+          "calls": "19"
+        },
+        "observation-jupiter-volume": {}
+      }
+    }
+  },
+  "ground": [
+    {
+      "mobile": true,
+      "place": "mars",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 2,
+          "triangles": 124396,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 2,
+          "triangles": 124396,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": [],
+      "vertexCount": 60827,
+      "indexCount": 364428
+    },
+    {
+      "mobile": true,
+      "place": "moon",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 2,
+          "triangles": 100598,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 2,
+          "triangles": 100598,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": [],
+      "vertexCount": 47980,
+      "indexCount": 287274
+    },
+    {
+      "mobile": true,
+      "place": "europa",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 2,
+          "triangles": 65956,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 2,
+          "triangles": 65956,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": [],
+      "vertexCount": 30711,
+      "indexCount": 183468
+    },
+    {
+      "mobile": true,
+      "place": "slopes",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 3,
+          "triangles": 24,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 3,
+          "triangles": 24,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "mobile": false,
+      "place": "mars",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 2,
+          "triangles": 131996,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 2,
+          "triangles": 131996,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": [],
+      "vertexCount": 60827,
+      "indexCount": 364428
+    },
+    {
+      "mobile": false,
+      "place": "moon",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 2,
+          "triangles": 106298,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 2,
+          "triangles": 106298,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": [],
+      "vertexCount": 47980,
+      "indexCount": 287274
+    },
+    {
+      "mobile": false,
+      "place": "europa",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 2,
+          "triangles": 71656,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 2,
+          "triangles": 71656,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": [],
+      "vertexCount": 30711,
+      "indexCount": 183468
+    },
+    {
+      "mobile": false,
+      "place": "slopes",
+      "captures": {
+        "before": {
+          "frame": 1,
+          "calls": 3,
+          "triangles": 24,
+          "points": 0,
+          "lines": 0
+        },
+        "after": {
+          "frame": 2,
+          "calls": 3,
+          "triangles": 24,
+          "points": 0,
+          "lines": 0
+        }
+      },
+      "errors": []
+    }
+  ],
+  "effectSmoke": {
+    "trail": true,
+    "blur": true,
+    "glError": 0,
+    "renderer": "WebKit WebGL",
+    "webgl2": true,
+    "errors": []
+  },
+  "cloudVolumeFixture": {
+    "result": {
+      "zero": false,
+      "high": true,
+      "zeroDiff": 0,
+      "cloudDiff": 121560,
+      "restore": {
+        "target": true,
+        "bg": "0a193a",
+        "cube": true,
+        "autoClear": true
+      },
+      "skies": [
+        159904,
+        159659
+      ]
+    },
+    "errors": []
+  },
+  "labMobile": {
+    "faultFallback": true,
+    "staleCaptureBlocked": true,
+    "mode": "mobile-only",
+    "desktop": null,
+    "mobileContext": "dialog-fixture",
+    "layouts": [
+      {
+        "width": 360,
+        "height": 780,
+        "overflow": 0,
+        "controls": [
+          [
+            90.171875,
+            44
+          ],
+          [
+            306,
+            44
+          ],
+          [
+            306,
+            44
+          ],
+          [
+            75.671875,
+            44
+          ],
+          [
+            90.671875,
+            44
+          ],
+          [
+            105.671875,
+            44
+          ],
+          [
+            306,
+            44
+          ]
+        ],
+        "columns": "306px"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "overflow": 0,
+        "controls": [
+          [
+            90.171875,
+            44
+          ],
+          [
+            211.34375,
+            44
+          ],
+          [
+            211.34375,
+            44
+          ],
+          [
+            44.109375,
+            44
+          ],
+          [
+            59.109375,
+            44
+          ],
+          [
+            74.109375,
+            44
+          ],
+          [
+            211.34375,
+            44
+          ]
+        ],
+        "columns": "264.156px 211.344px"
+      }
+    ]
+  },
+  "productionPreviewWarp": {
+    "timestamp": "2026-12-29T07:14:27.192Z",
+    "browser": "143.0.7499.0",
+    "environment": {
+      "renderer": "Chromium SwiftShader software WebGL",
+      "dpr": 1,
+      "logicOnly": false,
+      "introTimeout": 90000,
+      "timing": "KW02 uses the real browser animation loop; other cases drive the existing frame callback where stated"
+    },
+    "results": {
+      "KW05": {
+        "requestId": 1,
+        "destination": [
+          16.607599184008365,
+          1.3028255601045486,
+          13.988387820078364
+        ],
+        "warpEvents": 1
+      },
+      "KW06": [
+        {
+          "stage": "preparing",
+          "before": [
+            5.431418161806891,
+            0,
+            -0.04594458021517955
+          ],
+          "after": [
+            5.431418161806891,
+            0,
+            -0.04594458021517955
+          ],
+          "events": 0
+        },
+        {
+          "stage": "transit",
+          "before": [
+            5.431418161806891,
+            0,
+            -0.04594458021517955
+          ],
+          "after": [
+            5.431418161806891,
+            0,
+            -0.04594458021517955
+          ],
+          "events": 0
+        }
+      ],
+      "KW08": [
+        {
+          "mode": 1,
+          "fov": 37.040911034085894,
+          "before": [
+            5.431617978212607,
+            0,
+            -0.10852844702582785
+          ],
+          "arrival": [
+            16.607599184008365,
+            1.3028255601045486,
+            13.988387820078364
+          ],
+          "speed": 0,
+          "resumed": [
+            16.814106574575174,
+            1.3028255601045486,
+            14.162326595632543
+          ]
+        },
+        {
+          "mode": 2,
+          "fov": 50,
+          "before": [
+            5.43161797821552,
+            0,
+            -0.10852844668058587
+          ],
+          "arrival": [
+            16.607599184008365,
+            1.3028255601045486,
+            13.988387820078364
+          ],
+          "speed": 0,
+          "resumed": [
+            16.814106574575174,
+            1.3028255601045486,
+            14.162326595632543
+          ]
+        },
+        {
+          "mode": 3,
+          "fov": 50,
+          "before": [
+            5.43161797821552,
+            0,
+            -0.10852844668058587
+          ],
+          "arrival": [
+            16.607599184008365,
+            1.3028255601045486,
+            13.988387820078364
+          ],
+          "speed": 0,
+          "resumed": [
+            16.814106574575174,
+            1.3028255601045486,
+            14.162326595632543
+          ]
+        }
+      ]
+    },
+    "failures": {},
+    "limitations": [
+      "Mobile is viewport/touch emulation; actual device performance, OS screen reader and classroom usability require physical checks.",
+      "Visibility interruption dispatches the normal visibilitychange event with document.hidden overridden in the fixture; graphics-context interruption requests WEBGL_lose_context."
+    ],
+    "assets": [
+      "/assets/app-BWljv2pe.js",
+      "/assets/app-DKFH0leg.css"
+    ]
+  },
+  "productionPreviewFlight": {
+    "straight": {
+      "trailVisible": true,
+      "trailEnabled": true,
+      "speedBlurEnabled": true
+    },
+    "turn": {
+      "trailVisible": true,
+      "trailEnabled": true,
+      "speedBlurEnabled": true
+    },
+    "cleared": {
+      "trailVisible": false,
+      "trailEnabled": true,
+      "speedBlurEnabled": true
+    },
+    "errors": []
+  }
+}
