@@ -4,6 +4,10 @@ import { rockAsset, groundTone } from './ground-relief.js';
 import { makeSurveyor } from './rig-gear.js';
 import { attachGroundShadow } from './ground-shadow.js';
 import { sunDirection } from '../motion/camera.js';
+import { graphicsEnabled } from '../../graphics/config.js';
+import { attachSurfaceDetail,attachSurfaceOcclusion } from '../../graphics/surface.js';
+import { gradeMaterial } from '../../graphics/grade.js';
+import { siteTransform } from './site-solver.js';
 
 const UP=new T.Vector3(0,1,0);
 const TAU=2*Math.PI;
@@ -50,10 +54,26 @@ function groundMesh(terrain,palette,mobile) {
   material.addEventListener('dispose',()=>map.dispose());
   const mesh=new T.Mesh(g,material);
   mesh.name='terrain';
+  if(graphicsEnabled('surfaceDetail',bodyId)) attachSurfaceDetail(mesh,{bodyId,seed,mobile});
+  if(graphicsEnabled('contactShade',bodyId)){
+    const {anchor}=terrain.remasterSnapshot;
+    // Only nearby physical stones receive occlusion; no decoration changes
+    // the terrain hazard circles or consumes an extra draw call.
+    const rocks=terrain.rocks.filter(r=>!r.landmark&&r.r>=.15&&Math.hypot(r.x-anchor.x,r.z-anchor.z)<18)
+      .sort((a,b)=>Math.hypot(a.x-anchor.x,a.z-anchor.z)-Math.hypot(b.x-anchor.x,b.z-anchor.z))
+      .slice(0,mobile?3:6)
+      .map(r=>({...r,slope:1-Math.abs(terrain.normal(r.x,r.z)[1])}));
+    mesh.userData.updateRoverShade=attachSurfaceOcclusion(mesh,rocks,mobile);
+  }
   return mesh;
 }
 
-function addRocks(root,terrain,palette,part,mobile) {
+export function decorationBudget(bodyId,mobile,qualityLevel=0){
+  const count=mobile?(bodyId==='mars'?80:175):460;
+  return qualityLevel>=1?Math.floor(count/2):count;
+}
+
+function addRocks(root,terrain,palette,part,mobile,qualityLevel=0) {
   const {seed,bodyId,anchor}=terrain.remasterSnapshot;
   const asset=rockAsset(bodyId), bundle=part(asset), shapes=[];
   bundle?.traverse(n=>{if (n.isMesh && /^Rock\d+$/.test(n.name)) shapes.push(n);});
@@ -68,7 +88,7 @@ function addRocks(root,terrain,palette,part,mobile) {
     list.push({...b,yaw:i===0?0:random()*TAU});
   }
   const scatter=mulberry32(seed^0x15ec1);
-  const count=mobile?(bodyId==='mars'?80:175):460;
+  const count=decorationBudget(bodyId,mobile,graphicsEnabled('surfaceDetail',bodyId)?qualityLevel:0);
   for (let i=0;i<count;i++) {
     const a=scatter()*TAU,d=6.3+scatter()**2*54;
     const x=anchor.x+d*Math.cos(a), z=anchor.z+d*Math.sin(a);
@@ -117,19 +137,19 @@ function addLandmarks(root,terrain,part) {
   return vent;
 }
 
-function drawMap(terrain,palette,part,mobile) {
+function drawMap(terrain,palette,part,mobile,qualityLevel=0) {
   const map=new T.Group();
   map.name='site '+terrain.remasterSnapshot.siteId;
   const mesh=groundMesh(terrain,palette,mobile), stones=new T.Group();
   map.add(mesh,stones);
-  addRocks(stones,terrain,palette,part,mobile);
+  addRocks(stones,terrain,palette,part,mobile,qualityLevel);
   const vent=addLandmarks(map,terrain,part);
   return {map,mesh,vent,stones};
 }
 
 export function drawLandingGround(world,card,mobile,remaster) {
   const {ground,part}=remaster;
-  const {map,mesh,vent,stones}=drawMap(ground.terrain,card.ground,part,mobile);
+  const {map,mesh,vent,stones}=drawMap(ground.terrain,card.ground,part,mobile,remaster.graphicsQualityLevel);
   const origin=ground.toLocal(0,0);
   map.rotation.y=ground.headingRad;
   map.position.set(origin.x,-ground.datumY,origin.z);
@@ -140,7 +160,9 @@ export function drawLandingGround(world,card,mobile,remaster) {
   // the orbit or local scene, so the returned position is in vessel metres.
   const plume=vent?.getWorldPosition(new T.Vector3());
   ground.plume=plume;
-  ground.updateShadow=attachGroundShadow(mesh,ground,ground.anchor,ground.headingRad,sunDirection(card));
+  ground.updateShadow=attachGroundShadow(mesh,ground,ground.anchor,ground.headingRad,sunDirection(card),
+    {enhanced:graphicsEnabled('contactShade',card.id)});
+  gradeMaterial(mesh.material,card.id,true,!mobile&&remaster.graphicsQualityLevel===0);
   world.add(group);
   return {group,mesh,plume,stones,heightAt:ground.height};
 }
@@ -150,11 +172,21 @@ export function drawExpeditionGround(scene,terrain,palette,mobile) {
   const {map,mesh}=drawMap(terrain,palette,part,mobile);
   scene.add(map);
   const ground=terrain.remasterPose;
-  if (!ground || !terrain.exitPose) return;
   const {bodyId:id,anchor,headingRad}=terrain.remasterSnapshot;
+  if (!ground || !terrain.exitPose) {
+    gradeMaterial(mesh.material,id);
+    return;
+  }
   const dock=id==='phobos'||id==='deimos';
   const sun=terrain.remasterSun;
-  if(sun) attachGroundShadow(mesh,ground,anchor,headingRad,sunDirection(sun))(0,0,true);
+  if(sun) {
+    const enhanced=graphicsEnabled('contactShade',id);
+    const sampler=siteTransform(anchor,headingRad).localSampler(terrain.height);
+    const local={...ground,height:(x,z)=>sampler(x,z)-ground.datumY};
+    const light=enhanced?{...sun,sunAzimuth:sun.sunAzimuth-T.MathUtils.radToDeg(headingRad)}:sun;
+    attachGroundShadow(mesh,local,anchor,headingRad,sunDirection(light),{enhanced})(0,0,true);
+  }
+  gradeMaterial(mesh.material,id);
   const vessel=new T.Group(), body=new T.Group();
   vessel.name='landed surveyor';
   vessel.add(body);

@@ -153,7 +153,7 @@ export async function runLanding(options) {
     const arrival = kind==='surface' && ground ?
       surfaceArrival({ground,card,state,sessionId:options.sessionId,origin,attempt,view}) : undefined;
     const accepted = arrival!==null && options.onDeploy?.({card,state:Object.freeze({...state}),kind,
-      sessionId:options.sessionId,attempt,origin,arrival});
+      sessionId:options.sessionId,attempt,origin,arrival,cloudHandoff:kind==='gas-probe'?scene?.cloudSnapshot?.():undefined});
     if(accepted===false){
       let error=dialog.querySelector('[data-transfer-error]');
       if(!error){error=document.createElement('p');error.dataset.transferError='';error.setAttribute('role','alert');

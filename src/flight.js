@@ -539,6 +539,12 @@ export function createFlight({ reduceMotion = false } = {}) {
 
   return {
     position, velocity, quaternion,
+    // Visual-only copy, isolated from the motion integrator.
+    copyVisualReference(out) {
+      if (!hasReference || parked || anchorId) return false;
+      out.copy(previousReference); return finite(out);
+    },
+    get visualReferenceId() { return systemId; },
     captureTravelMotion, restoreTravelMotion, invalidateTravelMotion,
     get navigationRevision() { return navigationRevision; },
     get heading() { return heading; }, get pitch() { return pitch; }, get yawRate() { return yawRate; },

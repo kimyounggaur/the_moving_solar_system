@@ -3,6 +3,7 @@ import type { TerrainSource } from '../core/terrain/source';
 import type { VehicleState } from '../core/vehicles/state';
 import type { DustParticle } from '../core/dust';
 import type { LandingView } from '../core/landing/final';
+import type { CloudHandoff } from '../../graphics/clouds.js';
 
 export type StageCamera = 'chase' | 'side' | 'sky' | 'flat';
 export type StageView = {
@@ -19,10 +20,12 @@ export type StageMount = {
   site: SurfaceSite;
   terrain: TerrainSource;
   rig: VehicleKind;
+  cloudHandoff?: CloudHandoff;
 };
 export type StageOptions = {
   reducedMotion: boolean;
   forceFlat?: boolean;
+  cloudHandoff?: CloudHandoff;
   onFallback?: (reason: string) => void;
 };
 export type SurfaceStage = {

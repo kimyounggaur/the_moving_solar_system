@@ -481,3 +481,13 @@
   .rulebook-dialog :is(.rb-chapter, .rb-close, .rb-navigation, .rb-search input, .rb-clear-search) { font-size: 18px; }
   .rulebook-dialog .rb-content { padding-inline: clamp(24px, 3vw, 54px); }
 }
+
+.rulebook-dialog .light-lab-host { margin-top:16px; min-width:0; }
+.rulebook-dialog button.light-lab-start {
+  margin-top:8px; min-width:154px; min-height:44px;
+  border-color:#8bd0db; background:#204b59; color:#f0f8fa;
+}
+
+/* The lesson repeats the active title and question, so keep the overview only when closed. */
+.rulebook-dialog .rb-section[data-lab-open="true"] > :is(h3,.rb-paragraph) { display:none; }
+.rulebook-dialog .rb-section[data-lab-open="true"] > .light-lab-host { margin-top:0; }

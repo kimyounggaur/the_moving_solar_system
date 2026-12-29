@@ -1,0 +1,176 @@
+{
+  "l01-moon-off.webp": {
+    "heightM": -0.24425991158932447,
+    "siteId": "apollo11",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+    "evidence": "mixed",
+    "seed": 2343838213,
+    "markers": [
+      {
+        "x": 335.5110253577228,
+        "y": 306.4629861161692,
+        "caption": "10 m"
+      },
+      {
+        "x": 574.0506573051919,
+        "y": 186.25017608191706,
+        "caption": "150 m"
+      }
+    ],
+    "triangles": 107178
+  },
+  "l01-moon-on.webp": {
+    "heightM": -0.24425991158932447,
+    "siteId": "apollo11",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/918d4dd65d5b97542e1a6bf3fd03b776772073c70c8124ca70a2fcbb2cb8520c",
+    "evidence": "mixed",
+    "seed": 2343838213,
+    "markers": [
+      {
+        "x": 335.5110253577228,
+        "y": 306.4629861161692,
+        "caption": "10 m"
+      },
+      {
+        "x": 574.0506573051919,
+        "y": 186.25017608191706,
+        "caption": "150 m"
+      }
+    ],
+    "triangles": 107178
+  },
+  "l01-mars-off.webp": {
+    "heightM": -0.199330672621727,
+    "siteId": "jezero-real",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "evidence": "mixed",
+    "seed": 2530402104,
+    "markers": [
+      {
+        "x": 335.62758237011883,
+        "y": 340.56274669042983,
+        "caption": "10 m"
+      },
+      {
+        "x": 574.0581410007162,
+        "y": 182.87702951703076,
+        "caption": "150 m"
+      }
+    ],
+    "triangles": 133836
+  },
+  "l01-mars-on.webp": {
+    "heightM": -0.199330672621727,
+    "siteId": "jezero-real",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "evidence": "mixed",
+    "seed": 2530402104,
+    "markers": [
+      {
+        "x": 335.62758237011883,
+        "y": 340.56274669042983,
+        "caption": "10 m"
+      },
+      {
+        "x": 574.0581410007162,
+        "y": 182.87702951703076,
+        "caption": "150 m"
+      }
+    ],
+    "triangles": 133836
+  },
+  "l01-titan-off.webp": {
+    "heightM": -0.19228753447532654,
+    "siteId": "huygens",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/model",
+    "evidence": "education",
+    "seed": 3240548567,
+    "markers": [
+      {
+        "x": 335.66999573605295,
+        "y": 352.97114318042975,
+        "caption": "10 m"
+      },
+      {
+        "x": 574.0524549544295,
+        "y": 185.4399167212441,
+        "caption": "150 m"
+      }
+    ],
+    "triangles": 73476
+  },
+  "l01-titan-on.webp": {
+    "heightM": -0.19228753447532654,
+    "siteId": "huygens",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/model",
+    "evidence": "education",
+    "seed": 3240548567,
+    "markers": [
+      {
+        "x": 335.66999573605295,
+        "y": 352.97114318042975,
+        "caption": "10 m"
+      },
+      {
+        "x": 574.0524549544295,
+        "y": 185.4399167212441,
+        "caption": "150 m"
+      }
+    ],
+    "triangles": 72636
+  },
+  "l05-mars-height.webp": {
+    "heightM": -0.199330672621727,
+    "siteId": "jezero-real",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "evidence": "mixed",
+    "seed": 2530402104,
+    "markers": [
+      {
+        "x": 480,
+        "y": 207.84296846516736,
+        "caption": "고정 표식"
+      }
+    ],
+    "triangles": 132976
+  },
+  "l05-mars-base.webp": {
+    "heightM": -0.199330672621727,
+    "siteId": "jezero-real",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "evidence": "mixed",
+    "seed": 2530402104,
+    "markers": [
+      {
+        "x": 480,
+        "y": 207.84296846516736,
+        "caption": "고정 표식"
+      }
+    ],
+    "triangles": 132976
+  },
+  "l05-mars-detail.webp": {
+    "heightM": -0.199330672621727,
+    "siteId": "jezero-real",
+    "mapVersion": 2,
+    "terrainVersion": "terrain-v1.1/689d7a076c84c4d9aea2ef6356f7838e22f3a236aa6a1884835f4e16f960e26f",
+    "evidence": "mixed",
+    "seed": 2530402104,
+    "markers": [
+      {
+        "x": 480,
+        "y": 207.84296846516736,
+        "caption": "고정 표식"
+      }
+    ],
+    "triangles": 132976
+  }
+}

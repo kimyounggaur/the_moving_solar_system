@@ -30,7 +30,7 @@ try {
   page.setDefaultTimeout(18000);
   const requests=[];
   page.on('request',r=>{if(r.url().includes('/remaster/landing/v1/'))requests.push(new URL(r.url()).pathname);});
-  page.on('console',m=>{if(m.type()==='error'||(m.type()==='warning'&&m.text().includes('실패')))console.log(m.text().slice(0,320));});
+  page.on('console',m=>{if(m.type()==='error'&&/Shader Error|VALIDATE_STATUS|GL_INVALID/.test(m.text()))report.errors.push(m.text());if(m.type()==='error'||(m.type()==='warning'&&m.text().includes('실패')))console.log(m.text().slice(0,320));});
   page.on('pageerror',error=>report.errors.push(error.message));
   await page.addInitScript(()=>{
     localStorage.setItem('movingSolarSystem.intro.v1',JSON.stringify({seen:true}));

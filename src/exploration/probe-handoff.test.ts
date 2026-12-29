@@ -34,6 +34,36 @@ describe('19-body capsule handoff',()=>{
     expect(descentComplete(handoff,bodyId,sim.state.pressureBar,sim.finished,true)).toBe(false);
     expect(sim.advance(.05,1).events.filter(e=>e.type==='finished')).toHaveLength(0);
   });
+  it.each(giants)('keeps every pressure cue and terminal signal at 1, 5, 20 and 100x for %s',bodyId=>{
+    const card=getSurfaceCard(bodyId)!;
+    const profile=probeProfile(card.atmosphere!,envFor(card).gAt);
+    const arrival=[2,5,10,20].map(pressure=>{
+      // Find the crossing in the unchanged atmosphere integrator; exercise
+      // the actual fixed-step engine across it at each classroom time scale.
+      let lo=0,hi=profile.total;
+      for(let i=0;i<60;i++){
+        const mid=(lo+hi)/2;
+        if(profile.at(mid).pressureBar<pressure)lo=mid;else hi=mid;
+      }
+      return pressure===20?profile.total:hi;
+    });
+    for(const scale of [1,5,20,100]){
+      const sim=createSimulation(card,card.sites[0],createTestTrack(card),'probe');
+      const cues:number[]=[];
+      let signals=0;
+      for(const time of arrival){
+        sim.time=Math.max(0,time-.02);
+        const before=sim.state.pressureBar;
+        const result=sim.advance(.05,scale);
+        signals+=result.events.filter(e=>e.type==='finished').length;
+        cues.push(...crossedPressure(before,sim.state.pressureBar));
+      }
+      expect(cues).toEqual([2,5,10,20]);
+      expect(signals).toBe(1);
+      expect(sim.state.pressureBar).toBeCloseTo(20,6);
+      expect(sim.advance(.05,scale).events.filter(e=>e.type==='finished')).toHaveLength(0);
+    }
+  });
   it('does not link an unrelated body, absent handoff, invalid attempt, or non-finite pressure',()=>{
     const handoff:GasLandingHandoff={kind:'gas-probe',card:LANDING_CARDS.jupiter,sessionId:'unique',attempt:1};
     expect(matchesGasHandoff(handoff,'saturn')).toBe(false);

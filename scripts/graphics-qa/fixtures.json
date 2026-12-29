@@ -1,0 +1,766 @@
+{
+  "baselineCommit": "c6d622197e823654f8a41fa146c819f3f4b62e47",
+  "physics": "existing fixed-clock landing-motion-browser-qa; GPU draws at checkpoints only",
+  "cases": [
+    {
+      "id": "pc-observation-moon",
+      "body": "moon",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-mercury",
+      "body": "mercury",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-io",
+      "body": "io",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-europa",
+      "body": "europa",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-ganymede",
+      "body": "ganymede",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-callisto",
+      "body": "callisto",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-enceladus",
+      "body": "enceladus",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-pluto",
+      "body": "pluto",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-charon",
+      "body": "charon",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-earth",
+      "body": "earth",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-mars",
+      "body": "mars",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-titan",
+      "body": "titan",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-phobos",
+      "body": "phobos",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-deimos",
+      "body": "deimos",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-venus",
+      "body": "venus",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-jupiter",
+      "body": "jupiter",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-saturn",
+      "body": "saturn",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-uranus",
+      "body": "uranus",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-observation-neptune",
+      "body": "neptune",
+      "origin": "observation",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-moon",
+      "body": "moon",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-mercury",
+      "body": "mercury",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-io",
+      "body": "io",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-europa",
+      "body": "europa",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-ganymede",
+      "body": "ganymede",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-callisto",
+      "body": "callisto",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-enceladus",
+      "body": "enceladus",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-pluto",
+      "body": "pluto",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-charon",
+      "body": "charon",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-earth",
+      "body": "earth",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-mars",
+      "body": "mars",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-titan",
+      "body": "titan",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-phobos",
+      "body": "phobos",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-deimos",
+      "body": "deimos",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-venus",
+      "body": "venus",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-jupiter",
+      "body": "jupiter",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-saturn",
+      "body": "saturn",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-uranus",
+      "body": "uranus",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "pc-flight-neptune",
+      "body": "neptune",
+      "origin": "flight",
+      "viewport": "pc",
+      "width": 1280,
+      "height": 720,
+      "deploy": false,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-moon",
+      "body": "moon",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-mercury",
+      "body": "mercury",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-io",
+      "body": "io",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-europa",
+      "body": "europa",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-ganymede",
+      "body": "ganymede",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-callisto",
+      "body": "callisto",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-enceladus",
+      "body": "enceladus",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-pluto",
+      "body": "pluto",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-charon",
+      "body": "charon",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-earth",
+      "body": "earth",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-mars",
+      "body": "mars",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-titan",
+      "body": "titan",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-phobos",
+      "body": "phobos",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-deimos",
+      "body": "deimos",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-venus",
+      "body": "venus",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-jupiter",
+      "body": "jupiter",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-saturn",
+      "body": "saturn",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-uranus",
+      "body": "uranus",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-observation-neptune",
+      "body": "neptune",
+      "origin": "observation",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-moon",
+      "body": "moon",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-mercury",
+      "body": "mercury",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-io",
+      "body": "io",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-europa",
+      "body": "europa",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-ganymede",
+      "body": "ganymede",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-callisto",
+      "body": "callisto",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-enceladus",
+      "body": "enceladus",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-pluto",
+      "body": "pluto",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-charon",
+      "body": "charon",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-earth",
+      "body": "earth",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-mars",
+      "body": "mars",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-titan",
+      "body": "titan",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-phobos",
+      "body": "phobos",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-deimos",
+      "body": "deimos",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-venus",
+      "body": "venus",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-jupiter",
+      "body": "jupiter",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-saturn",
+      "body": "saturn",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-uranus",
+      "body": "uranus",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    },
+    {
+      "id": "mobile-flight-neptune",
+      "body": "neptune",
+      "origin": "flight",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "deploy": true,
+      "shot": 5
+    }
+  ]
+}

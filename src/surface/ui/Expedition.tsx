@@ -11,6 +11,7 @@ import { Pad, usePilot } from './controls/Pad';
 import { StudyKit, toolCost, type Tool } from './tools/StudyKit';
 import { Planet, duration, Sheet } from './Chrome';
 import './expedition.css';
+import { graphicsEnabled } from '../../graphics/config.js';
 import { recordDescent } from '../../landing/landing-journal';
 
 import { matchesGasHandoff, crossedPressure, descentComplete, PRESSURE_STAGES, PRESSURE_CUES, type GasLandingHandoff } from './probe-handoff';
@@ -325,7 +326,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
     const pose=track?{x:0,y:map.height(0,7),z:7,headingDeg:0}:mount.current?
       {x:initial.poseM[0],y:initial.poseM[1],z:initial.poseM[2],headingDeg:initial.headingDeg}:undefined;
     try {
-      screen=createSurfaceStage(canvas.current!,{reducedMotion:reduced,forceFlat:flat,onFallback:reason=>{notify(reason);chooseView('flat');}});
+      screen=createSurfaceStage(canvas.current!,{reducedMotion:reduced,forceFlat:flat,cloudHandoff:landingProbe?.cloudHandoff,onFallback:reason=>{notify(reason);chooseView('flat');}});
       stage.current=screen;
       screen.mount(card,site,map,vehicle);
     } catch {
@@ -448,6 +449,7 @@ function Field({card,site,terrain,initial,reduced,forceFallback,onExit,returnLab
         인계 직전 {landingProbe.state?fmt(landingProbe.state.speed)+' m/s':'속도 자료 없음'} → 측정 시작 {state?fmt(state.speed):'—'} m/s. 측정 구간은 질량 300 kg · 유효 저항 면적 34 m²의 교육용 모형입니다. 20 bar에서 마지막 신호를 받습니다.
       </small></div>:<div><strong>{sim?.finished?'20 bar에서 마지막 자료를 받았어요':'기압 측정 · 고체 지표 없음'}</strong>
         <small>{sim?.finished?'탐사정은 상승하지 않아요. 복귀하면 모선의 자료 수신 시점에서 원래 화면으로 전환해요.':PRESSURE_CUES[pressureStages.at(-1)??1]}</small></div>}
+      {card.bodyId==='jupiter'&&graphicsEnabled('cloudFlow',card.bodyId)&&<small>대적점 흐름 모형 · 실제 풍속이나 통과 경로를 뜻하지 않아요.</small>}
       <div className="sx-pressure-steps">{PRESSURE_STAGES.map(bar=><span key={bar} data-reached={pressureStages.includes(bar)}>{bar} bar</span>)}</div>
       {sim?.finished&&<small role="status">{descentRecord==='saving'?'자료 기록 중…':descentRecord==='saved'?'강하 기록 저장 완료':descentRecord==='unsaved'?'자료 수신 완료 · 기록은 이번 접속에서만 확인할 수 있어요.':'자료 요약'} · {fmt((state?.depthM??0)/1000)} km · {duration(sim.time)}</small>}
     </aside>}

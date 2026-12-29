@@ -5,6 +5,11 @@ import * as C from './atmosphere';
 import { CONTACT_SECONDS } from './flow';
 import { groundShadow } from '../../surface/stage/ground';
 import { loadImages, drawMiniMap } from './maps.js';
+import { graphicsEnabled } from '../../graphics/config.js';
+import { skyPhaseGLSL, atmosphereProfile } from '../../graphics/atmosphere.js';
+import { venusCloudDensity, phaseAt } from '../../graphics/clouds.js';
+import { createCloudVolume } from '../../graphics/cloud-volume.js';
+import { gradeMaterial } from '../../graphics/grade.js';
 
 const DEG = Math.PI / 180;
 const EXAG = 25;                                  // 궤도 지구본의 높이 과장 배율
@@ -39,13 +44,18 @@ function makeTerrainHeight(kind, slab) {
 }
 
 // ── 공용 재료 ───────────────────────────────────────────────────────
-function skyDome(radius) {
+function skyDome(radius, directional=false) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, bottom: { value: new THREE.Color() } },
+    uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, sun: {value:new THREE.Vector3(3,10,4).normalize()}, scatterG:{value:atmosphereProfile('venus').g} },
+    defines:directional?{DIRECTIONAL_SKY:1}:{},
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom,sun;uniform float scatterG; varying vec3 vDir;
+      ${skyPhaseGLSL}
       void main(){ float y = vDir.y; vec3 c = y > 0.0 ? mix(horizon, top, pow(y, 0.6)) : mix(horizon, bottom, pow(-y, 0.5));
+        #ifdef DIRECTIONAL_SKY
+          if(y>0.) c=scatterSky(normalize(vDir),sun,scatterG,top,horizon);
+        #endif
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -73,6 +83,7 @@ export function skyModel(z, day) {
   return { top: col(1), horizon: col(2), bottom: col(3), light: (a[4] + (b[4] - a[4]) * f) * (0.2 + 0.8 * day), vis: a[5] + (b[5] - a[5]) * f };
 }
 function cloudDensity(z) {   // 구름 알갱이 그림의 진하기 (교육용 모형: 아래·가운데·위 구름층)
+  if(graphicsEnabled('cloudVolume','venus')||graphicsEnabled('scattering','venus'))return venusCloudDensity(z,C.CLOUDS);
   if (z >= 47.5 && z < 50.5) return 0.85;
   if (z >= 50.5 && z < 56.5) return 0.62;
   if (z >= 56.5 && z < 68) return 0.42;
@@ -189,6 +200,8 @@ export async function createView3D(canvas, { signal=new AbortController().signal
   const gl=renderer.getContext(), debug=gl.getExtension('WEBGL_debug_renderer_info');
   const software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)??''));
   const light = software || innerWidth < 760 || navigator.hardwareConcurrency <= 4;
+  const directionalSky=!light&&graphicsEnabled('scattering','venus');
+  let volume=null;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1.25 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -402,7 +415,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
     bg.add(stars);
     const sunB = new THREE.DirectionalLight('#fff1da', 2.2); sunB.position.set(0.9, 0.35, -0.5); bg.add(sunB); bg.add(new THREE.AmbientLight('#3a3f55', 0.5));
     // 앞 장면
-    const sky = skyDome(20000); scene.add(sky);
+    const sky = skyDome(20000,directionalSky); scene.add(sky);
     const hemi = new THREE.HemisphereLight('#fff3df', '#4a3a28', 1.2), key = new THREE.DirectionalLight('#ffffff', 1.3); key.position.set(-3, 5, 4); scene.add(hemi, key);
     const cap = equipment('entry',['shield'],makeCapsule); scene.add(cap);
     const plasma = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), new THREE.ShaderMaterial({
@@ -507,23 +520,23 @@ export async function createView3D(canvas, { signal=new AbortController().signal
   // ── ④ 풍선과 ⑤ 강하: 구름 속 장면 ────────────────────────────────────
   function makeCloudField(scene, count) {
     if(light) count=Math.ceil(count/2);
-    const mats = [], sprites = [];
+    const sprites = [];
     for (let i = 0; i < count; i++) {
       const m = new THREE.SpriteMaterial({ map: puff, color: '#ffffff', transparent: true, depthWrite: false, fog: true, opacity: 0.5 });
       const s = new THREE.Sprite(m);
       s.userData = { zc: 44 + hash(i, 3, 21) * 26, x: (hash(i, 4, 21) - 0.5) * 7000, y0: 0, z: (hash(i, 5, 21) - 0.5) * 7000, size: 380 + hash(i, 6, 21) * 900 };
       s.scale.setScalar(s.userData.size);
-      scene.add(s); sprites.push(s); mats.push(m);
+      scene.add(s); sprites.push(s);
     }
     return {
       update(zView, shearDt, tint) {
         for (const s of sprites) {
           const u = s.userData, dy = (u.zc - zView) * 1000;
-          u.x += (C.wind(u.zc) - C.wind(zView)) * shearDt;
+          u.x += (C.wind(u.zc) - C.wind(zView)) * (reduced&&graphicsEnabled('scattering','venus')?0:shearDt);
           if (u.x > 3500) u.x -= 7000; if (u.x < -3500) u.x += 7000;
           s.position.set(u.x, dy, u.z);
           const d = cloudDensity(u.zc);
-          s.material.opacity = d * 0.8 * Math.max(0, 1 - Math.abs(dy) / 4500);
+          s.material.opacity = d * (scene.userData.volumeVisible ? .52 : .8) * Math.max(0, 1 - Math.abs(dy) / 4500);
           s.material.color.copy(tint).multiplyScalar(0.8 + 0.32 * hash(u.size | 0, 7, 3));
           s.visible = s.material.opacity > 0.01;
         }
@@ -532,7 +545,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
   }
   function makeBalloonScene() {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 20000);
-    const sky = skyDome(15000); scene.add(sky);
+    const sky = skyDome(15000,directionalSky); scene.add(sky);
     scene.fog = new THREE.Fog('#ffffff', 60, 4000);
     const hemi = new THREE.HemisphereLight('#ffffff', '#ccbb99', 1.4), sunL = new THREE.DirectionalLight('#fff6e6', 1.2); sunL.position.set(3, 10, 4);
     scene.add(hemi, sunL);
@@ -558,6 +571,9 @@ export async function createView3D(canvas, { signal=new AbortController().signal
         const B = S.balloon, hour = C.localSolarHour(B.lon, C.subsolarLon(B.hours, B.sub0));
         const elev = Math.sin((hour - 6) / 12 * Math.PI), day = smooth(-0.15, 0.22, elev);
         const sk = skyModel(B.z, day);
+        const sunDir=sky.material.uniforms.sun.value;
+        sunDir.set(Math.cos((hour-6)/12*Math.PI),elev,.45).normalize();
+        if(directionalSky)sunL.position.copy(sunDir);
         sky.material.uniforms.top.value.copy(sk.top); sky.material.uniforms.horizon.value.copy(sk.horizon); sky.material.uniforms.bottom.value.copy(sk.bottom);
         scene.fog.color.copy(sk.horizon); scene.fog.far = sk.vis * (0.6 + 0.4 * day) + 600; scene.fog.near = 40;
         hemi.color.copy(sk.top); hemi.groundColor.copy(sk.bottom); hemi.intensity = 0.25 + 1.35 * sk.light;
@@ -568,7 +584,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
           const u = sp.userData, dy = ((u.off - B.z * 1000) % 3000 + 3000) % 3000 - 1500;
           sp.position.set(u.x, dy, u.z);
           const d = cloudDensity(B.z + dy / 1000);
-          sp.material.opacity = Math.min(0.9, d * 1.1 * (1 - Math.abs(dy) / 1500) * (1 - u.r / 1250));
+          sp.material.opacity = Math.min(0.9, d * (scene.userData.volumeVisible ? .72 : 1.1) * (1 - Math.abs(dy) / 1500) * (1 - u.r / 1250));
           if (day > 0.5) sp.material.color.copy(sk.horizon).lerp(new THREE.Color('#fffdf6'), 0.3).multiplyScalar(u.shade);
           else sp.material.color.copy(sk.horizon).lerp(new THREE.Color('#6f7a96'), 0.55).multiplyScalar(u.shade);
           sp.visible = sp.material.opacity > 0.02;
@@ -618,6 +634,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
       m4.compose(new THREE.Vector3(x, hf(x, z) + s * 0.15, z), q, new THREE.Vector3(s * 1.3, s * (kind === 'plains' ? 0.32 : 0.6), s));
       rocks.setMatrixAt(i, m4);
     }
+    gradeMaterial(mesh.material,'venus',true,!light);gradeMaterial(rocks.material,'venus',true,!light);
     const g = new THREE.Group(); g.add(mesh, rocks); g.userData.height = hf;
     const ring=Array.from({length:16},(_,i)=>hf(1.15*Math.cos(i*Math.PI/8),1.15*Math.sin(i*Math.PI/8)));
     canvas.dataset.ringGap=String(Math.max(...ring)-Math.min(...ring));
@@ -629,7 +646,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
   }
   function makeDescentScene() {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(52, W / H, 0.1, 30000);
-    const sky = skyDome(20000); scene.add(sky);
+    const sky = skyDome(20000,directionalSky); scene.add(sky);
     scene.fog = new THREE.Fog('#ffffff', 50, 4000);
     const hemi = new THREE.HemisphereLight('#ffffff', '#887766', 1.3), key = new THREE.DirectionalLight('#fff0dc', 1.0); key.position.set(4, 10, 2);
     scene.add(hemi, key);
@@ -656,6 +673,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
         const sk = skyModel(D.z, 1);
         sky.material.uniforms.top.value.copy(sk.top); sky.material.uniforms.horizon.value.copy(sk.horizon); sky.material.uniforms.bottom.value.copy(sk.bottom);
         scene.fog.color.copy(sk.horizon); scene.fog.far = sk.vis + 300;
+        if(directionalSky)sky.material.uniforms.sun.value.copy(key.position).normalize();
         hemi.color.copy(sk.top); hemi.groundColor.copy(sk.bottom); hemi.intensity = 0.3 + 1.2 * sk.light; key.intensity = 0.9 * sk.light;
         clouds.update(D.z, 0, sk.horizon.clone().lerp(new THREE.Color('#ffffff'), 0.4));
         const above = Math.max(0,(D.z - zG) * 1000);
@@ -664,7 +682,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
         scene.fog.near=50*(1-approach)+9*approach;
         scene.fog.far=Math.max(220,sk.vis+300);
         chute.visible = D.t < 120; chute.position.set(2, 12 + D.t * 0.35, -1); chute.material.opacity = Math.max(0, 1 - D.t / 120);
-        const v = C.descentSpeed(D.z), pa = dustGeo.attributes.position.array, rise = dt * Math.min(60, v * 0.6) * (S.fastForward ? 3 : 1);
+        const v = C.descentSpeed(D.z), pa = dustGeo.attributes.position.array, rise = (reduced&&graphicsEnabled('scattering','venus')?0:dt) * Math.min(60, v * 0.6) * (S.fastForward ? 3 : 1);
         for (let i = 0; i < 500; i++) { let y = pa[i * 3 + 1] + rise; if (y > 60) y -= 120; pa[i * 3 + 1] = y; }
         dustGeo.attributes.position.needsUpdate = true;
         dust.material.opacity = (0.25 + 0.4 * Math.min(1, D.z < 48 ? 1 : 0.4))*(1-.75*contact);
@@ -690,7 +708,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
   // ── ⑥ 땅 ───────────────────────────────────────────────────────
   function makeSurfaceScene() {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, W / H, 0.05, 3000);
-    const sky = skyDome(2000); scene.add(sky);
+    const sky = skyDome(2000,directionalSky); scene.add(sky);
     const shadow = groundShadow();
     scene.add(shadow);
     scene.fog = new THREE.Fog('#b47a3e', 25, 520);
@@ -816,6 +834,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
   return {
     kind: '3d',
     dispose(){
+      volume?.dispose();volume=null;
       for(const sc of Object.values(scenes)){release(sc?.scene);release(sc?.bg)}
       for(const tex of [radarTex,cloudTex,heightTex,groundTex,puff,glow,dustGlow])tex.dispose();
       models?.dispose();
@@ -825,6 +844,7 @@ export async function createView3D(canvas, { signal=new AbortController().signal
       stageName = name;
       for (const sc of Object.values(scenes)) if (sc?.ctl) sc.ctl.enabled = false;
       const previous=current;
+      volume?.dispose();volume=null;previous.scene.userData.volumeVisible=false;
       current = sceneFor(name);
       current.enter?.(S,previous);
       paintNext=true;resize();
@@ -840,6 +860,23 @@ export async function createView3D(canvas, { signal=new AbortController().signal
       renderer.clear();
       if (current.bg && current.useBg !== false) { renderer.render(current.bg, current.bgCamera); renderer.clearDepth(); }
       renderer.render(current.scene, current.camera);
+      // Canopy & entry scenes retain sorted billboards. The opaque
+      // balloon and post-release lander can use conservative scene depth.
+      const z=stageName==='balloon'?S.balloon.z:stageName==='descent'?S.descent.z:NaN;
+      const inLayer=z>=C.CLOUDS.hazeBottom-.5&&z<=C.CLOUDS.top+.5;
+      const hasDepthSafeCraft=stageName==='balloon'||(stageName==='descent'&&S.descent.t>=120);
+      const highVolume=!light&&!reduced&&W>768&&!matchMedia('(pointer:coarse)').matches&&
+        inLayer&&hasDepthSafeCraft&&graphicsEnabled('cloudVolume','venus');
+      if(highVolume){
+        volume??=createCloudVolume(renderer);
+        current.scene.userData.volumeVisible=volume.render(current.scene,current.camera,{
+          density:cloudDensity(z), tint:current.scene.fog.color, distance:1000,scale:.005,
+          phase:phaseAt(stageName==='balloon'?S.balloon.hours*.2:S.descent.t*.03),
+          layer:[(C.CLOUDS.hazeBottom-.5-z)*1000,(C.CLOUDS.top+.5-z)*1000]
+        });
+      }else{
+        volume?.dispose();volume=null;current.scene.userData.volumeVisible=false;
+      }
       if(models && canvas.dataset.drawnCount!==String(models.drawn.size)){
         canvas.dataset.drawnCount=String(models.drawn.size);
         canvas.dataset.drawn=[...models.drawn].join(',');

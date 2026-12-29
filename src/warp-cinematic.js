@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { SHIP_LENGTH } from './flight.js';
 import { sampleWarp, warpAU, warpGates, WARP_TIMES } from './warp-timeline.js';
 import { createWarpVisuals } from './warp-visuals.js';
+import { graphicsEnabled } from './graphics/config.js';
+import { createSpeedBlur, warpBlurAmount } from './graphics/speed.js';
 
 const smooth = t => THREE.MathUtils.smoothstep(t, 0, 1);
 
@@ -35,9 +37,12 @@ export function createWarpQuality() {
 
 // One existing animation loop owns both the flight clock and this presentation.
 // The only authoritative change of position is the controller's commit.
-export function createWarpCinematic({ scene, renderer, shipView, flight, sun, audio }) {
+export function createWarpCinematic({ scene, renderer, shipView, flight, sun, audio, allowBlur=()=>false }) {
   const quality = createWarpQuality();
   const fx = createWarpVisuals();
+  const blur=graphicsEnabled('speedBlur')?createSpeedBlur(renderer):null;
+  const blurCenter=new THREE.Vector2(.5,.5);
+  const blurDirection=new THREE.Vector3();
   fx.root.scale.setScalar(SHIP_LENGTH);
   scene.add(fx.root);
   const rig = shipView.ship;
@@ -61,7 +66,7 @@ export function createWarpCinematic({ scene, renderer, shipView, flight, sun, au
   }
   function reset() {
     shot = current = ui = display = drawnAt = null;
-    fx.clear();
+    fx.clear();blur?.release();
   }
   function prepare(simple, reducedMotion) {
     reset();
@@ -180,7 +185,16 @@ export function createWarpCinematic({ scene, renderer, shipView, flight, sun, au
     try {
       if (autoReset) renderer.info.reset();
       renderer.info.autoReset = false;
-      if (veil < 1) renderer.render(scene, view);
+      if (veil < 1) {
+        let done=false;
+        if(blur && !options.simple && !options.lowStreaks && options.view!==4 && allowBlur()){
+          const amount=warpBlurAmount(t)*weight;
+          blurDirection.set(0,0,-1).applyQuaternion(attitude).add(view.position).project(view);
+          blurCenter.set(.5+.5*THREE.MathUtils.clamp(blurDirection.x,-.7,.7),.5+.5*THREE.MathUtils.clamp(blurDirection.y,-.7,.7));
+          done=blur.draw(scene,view,amount,blurCenter);
+        } else blur?.release();
+        if(!done)renderer.render(scene, view);
+      }
       fx.drawVeil(renderer, veil);
       renderer.autoClear = false;
       // Three clears a color background even with autoClear disabled.

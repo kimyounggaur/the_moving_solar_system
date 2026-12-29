@@ -83,7 +83,7 @@ function plumeMaterial(time, core) {
   });
 }
 
-export function createShipThrusters({ ship, reduceMotion = false }) {
+export function createShipThrusters({ ship, reduceMotion = false, onPower }) {
   const output = createThrusterOutput();
   const root = new THREE.Group();
   root.name = 'Ship plasma thrusters';
@@ -193,6 +193,7 @@ export function createShipThrusters({ ship, reduceMotion = false }) {
       firing ||= plume.visible;
     }
     root.visible = firing;
+    onPower?.(power);
   }
 
   return {

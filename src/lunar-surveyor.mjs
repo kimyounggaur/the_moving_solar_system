@@ -424,6 +424,11 @@ export function createLunarSurveyor({
 
   return {
     setMode, startAssets, update, setOptical, shutter, renderCockpit,
+    setSunLight(visibility, localDirection) {
+      keyLight.intensity = 2 * THREE.MathUtils.clamp(visibility, 0, 1);
+      if (localDirection?.lengthSq() > 0) keyLight.position.copy(localDirection).normalize().multiplyScalar(4);
+      else keyLight.position.set(-2, 4, 2);
+    },
     async requestExterior() {
       // Borrow the flight model without switching the pilot's view.
       requestMode('exterior-near');

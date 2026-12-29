@@ -11,6 +11,9 @@ import { makeCloudField, makeGlobe, makeSky } from './sky.js';
 import { makeSurveyor, drapeGuide } from '../remaster/rig-gear.js';
 import { makeProbeAssembly, makeEntryChute } from '../remaster/rig-entry.js';
 import { makeGasClouds } from '../remaster/rig-clouds.js';
+import { graphicsEnabled } from '../../graphics/config.js';
+import { atmosphereProfile } from '../../graphics/atmosphere.js';
+import { aboveTerrainSun } from '../../graphics/local-sun.js';
 
 const rad = THREE.MathUtils.degToRad;
 const up = new THREE.Vector3(0,1,0);
@@ -142,13 +145,14 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
   const canopy=card.atmosphere?(remaster?makeEntryChute(vessel,body,remaster):makeParachute(vessel)):null;
   const thrusters=remaster?rig?.engines:!probe?createShipThrusters({ship:body}):null;
   if (!remaster) thrusters?.setPortsVisible(!ship);
-  const cloud=remaster && probe ? makeGasClouds(surface,card.id,mobile) :
+  const cloud=probe && (remaster || graphicsEnabled('cloudFlow',card.id)) ? makeGasClouds(surface,card.id,mobile) :
     card.atmosphere?makeCloudField(surface,card,mobile):null;
   if(card.atmosphere){
     const density=card.atmosphere.sky.fogDensity??.001;
-    surface.fog=new THREE.FogExp2(card.atmosphere.sky.horizon,Math.min(probe?.007:.008,Math.max(.0003,density)));
+    const factor=graphicsEnabled('scattering',card.id)?atmosphereProfile(card.id).fogMultiplier:1;
+    surface.fog=new THREE.FogExp2(card.atmosphere.sky.horizon,Math.min(probe?.007:.008,Math.max(.0003,density))*factor);
   }
-  const localSky=makeSky(card,earthMap), orbitSky=makeSky(card,earthMap,true);
+  const localSky=makeSky(card,earthMap,false,mobile), orbitSky=makeSky(card,earthMap,true,mobile);
   // Light the distant visual independently of its large camera-centred
   // transform; no texture for Mars/Jupiter is borrowed from the wrong body.
   surface.add(localSky.dome);orbit.add(orbitSky.dome);
@@ -206,6 +210,7 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
         orbit.fog=orbitalFog;
         orbitalFog.density=surface.fog.density*card.radius*atmosphere;
         orbitSky.stars.visible=atmosphere<.4;
+        orbitSky.setAtmosphere(atmosphere);
         if (remaster && probe) globe.group.visible=atmosphere<.92;
       }
       // A distinct capsule detaches from the carrier during the early
@@ -246,6 +251,13 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
     canopy?.update(view);
     if (cockpit) cockpit.update(view,aspect);
     if(!flying)effects?.update(view);
+    if(!flying&&terrain&&graphicsEnabled('sunVisibility',card.id)){
+      const sun=localSky.solar;
+      // Keep the Titan scattering policy; terrain depth still clips partial
+      // disks while this rejects a fully hidden source behind a local ridge.
+      if(card.id!=='titan'||!graphicsEnabled('scattering',card.id))
+        sun.visible=aboveTerrainSun(camera.position,sun.position,terrain.heightAt,sun.geometry.parameters.radius,120)>.001;
+    }
     sky.dome.position.copy(camera.position);sky.dome.scale.setScalar(flying?5:40000);
     camera.updateMatrixWorld(true);
     active.updateMatrixWorld(true);
@@ -265,10 +277,10 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
       if(new THREE.Vector3().subVectors(camera.position,target).dot(axis)<=0)site.visible=false;
     }
     return {earth:sky.feature?project(sky.feature.getWorldPosition(new THREE.Vector3())):center,
-      sun:sky.solar.visible?project(sky.solar.getWorldPosition(new THREE.Vector3())):center,earthRing:center,site};
+      sun:sky.solar.visible?project(sky.solar.getWorldPosition(new THREE.Vector3())):{...center,visible:false},earthRing:center,site};
   }
   let disposed=false;
-  return {render,ready:Promise.resolve(),dispose(){
+  return {render,ready:Promise.resolve(),cloudSnapshot:()=>cloud?.cloudSnapshot?.(),dispose(){
     if(disposed)return;disposed=true;
     if (cockpit) cockpit.dispose();
     effects?.dispose();thrusters?.dispose();cloud?.dispose();globe.dispose();

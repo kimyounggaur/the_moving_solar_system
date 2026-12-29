@@ -133,9 +133,11 @@ export function createSky(earthMap, cloudMap) {
 
   const sun = new THREE.Mesh(new THREE.PlaneGeometry(.32, .32), new THREE.ShaderMaterial({
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    uniforms:{terrainVisibility:{value:1}},
     vertexShader: sphereVertex,
     fragmentShader: `
       varying vec2 tex;
+      uniform float terrainVisibility;
       void main() {
         vec2 p = (tex - .5) * .32;
         float r = length(p);
@@ -143,7 +145,7 @@ export function createSky(earthMap, cloudMap) {
         float corona = .84 * exp(-r * 93.) + .22 * exp(-r * 22.);
         float rays = pow(abs(cos(5. * atan(p.y, p.x))), 48.) * exp(-r * 30.) * .35;
         gl_FragColor = vec4(mix(vec3(1., .82, .53), vec3(1.), disk),
-                            (disk + corona + rays) * (1. - smoothstep(.095, .16, r)));
+                            (disk + (corona + rays)*terrainVisibility) * (1. - smoothstep(.095, .16, r)));
       }
     `,
   }));

@@ -1,3 +1,5 @@
+import { graphicsEnabled } from '../graphics/config.js';
+import { LABS } from './light-lab/model';
 import { NATIVE_BODY_SEARCH_ENTRIES as nativeBodies } from '../body-search-catalog.js';
 import { BODIES, ARROKOTH_BODY, INSTRUMENTS, SOURCES } from '../exploration/catalog';
 import { recommendedActivity, otherLessons } from '../exploration/activity-routing';
@@ -734,6 +736,9 @@ const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission
 ]));
 
 export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
+  ...(graphicsEnabled('lightLab') ? LABS.map(lab => feature(['light-lab', lab.title], [
+    'light-lab-' + lab.id, lab.title, lab.aliases,
+  ])) : []),
   ...(import.meta.env.VITE_NASA_REMASTER_ENABLED !== '0' ? [feature(['nasa-observation','실제 자료와 3D 지형 전시'], ['nasa-observation','실제 우주 관측 자료',['NASA','베스타','누미시아','레아실비아','스노맨','Block Island','아폴로 8호','바이킹','스타더스트','스피처','테라','스위프트','수자쿠','TDRS']])] : []),
   ...(import.meta.env.VITE_MARS_SURFACE_ENABLED !== '0' ? [
     feature(['mars-surface','화성에서 주행 시작하고 복귀하기'],['mars-surface-start','화성 표면 주행',['예제로','화성 주행','로버','퍼서비어런스','Perseverance','Jezero','주행 수업','예제로 탐사 시작','우주선으로 복귀']]),
