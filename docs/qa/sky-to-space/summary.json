@@ -1,0 +1,933 @@
+{
+  "method": "Summary of recorded QA files. No real-device performance gate is inferred.",
+  "counts": {
+    "passed": 13,
+    "failed": 0,
+    "partial": 0,
+    "recorded": 0,
+    "missing": 0,
+    "unreadable": 0
+  },
+  "realDeviceGate": "not assessed by this script",
+  "reports": [
+    {
+      "name": "profile",
+      "path": "/tmp/sky-profile-qa/profile-report.json",
+      "status": "passed",
+      "detail": "5/5 checks, 10801 samples"
+    },
+    {
+      "name": "scene",
+      "path": "/tmp/sky-scene-qa/report.json",
+      "status": "passed",
+      "detail": "16/16 framebuffer samples, 0 errors, 10 repeated disposals recorded"
+    },
+    {
+      "name": "lesson S0",
+      "path": "/tmp/sky-lesson-S0/report.json",
+      "status": "passed",
+      "detail": "2/2 viewport groups reported, 2 passed step labels, 0 groups with errors"
+    },
+    {
+      "name": "lesson S1",
+      "path": "/tmp/sky-lesson-S1/report.json",
+      "status": "passed",
+      "detail": "2/2 viewport groups reported, 10 passed step labels, 0 groups with errors"
+    },
+    {
+      "name": "lesson S2",
+      "path": "/tmp/sky-lesson-S2/report.json",
+      "status": "passed",
+      "detail": "2/2 viewport groups reported, 10 passed step labels, 0 groups with errors"
+    },
+    {
+      "name": "lesson S3",
+      "path": "/tmp/sky-lesson-S3/report.json",
+      "status": "passed",
+      "detail": "2/2 viewport groups reported, 10 passed step labels, 0 groups with errors"
+    },
+    {
+      "name": "lesson S4",
+      "path": "/tmp/sky-lesson-S4/report.json",
+      "status": "passed",
+      "detail": "2/2 viewport groups reported, 2 passed step labels, 0 groups with errors"
+    },
+    {
+      "name": "lesson S5",
+      "path": "/tmp/sky-lesson-S5/report.json",
+      "status": "passed",
+      "detail": "2/2 viewport groups reported, 10 passed step labels, 0 groups with errors"
+    },
+    {
+      "name": "matrix S2",
+      "path": "/tmp/sky-landing-S2/matrix-report.json",
+      "status": "passed",
+      "detail": "76/76 unique routes, 4/4 groups, 0 failing routes, 0 invalid groups"
+    },
+    {
+      "name": "matrix S3",
+      "path": "/tmp/sky-landing-S3/matrix-report.json",
+      "status": "passed",
+      "detail": "76/76 unique routes, 4/4 groups, 0 failing routes, 0 invalid groups"
+    },
+    {
+      "name": "compare S2",
+      "path": "/tmp/sky-compare-S2/summary.json",
+      "status": "passed",
+      "detail": "48/48 captures, 24/24 pairs, 2 identical pairs (review), automated checks only"
+    },
+    {
+      "name": "compare S3",
+      "path": "/tmp/sky-compare-S3/summary.json",
+      "status": "passed",
+      "detail": "48/48 captures, 24/24 pairs, 2 identical pairs (review), automated checks only"
+    },
+    {
+      "name": "failures",
+      "path": "/tmp/sky-failures/report.json",
+      "status": "passed",
+      "detail": "3/3 fault scenarios, 0 errors"
+    }
+  ],
+  "baseline": "d2f252a0b3478d0ead48dcb0aef7438b9b0ed31c",
+  "implementationTree": "ccacb8bba87d2b0c414f57e95074e20af5d41e43",
+  "date": "2026-12-30",
+  "unitBuilds": {
+    "default": {
+      "node": 787,
+      "vitest": 741,
+      "failed": 0,
+      "typecheck": "pass",
+      "build": "pass"
+    },
+    "S3": {
+      "node": 787,
+      "vitest": 743,
+      "failed": 0,
+      "typecheck": "pass",
+      "build": "pass"
+    }
+  },
+  "landingAssets": {
+    "glb": 120,
+    "preview": 60,
+    "manifest": 19,
+    "result": "pass"
+  },
+  "previousFailures": [
+    "Initial S2 lesson run: missing fallback element ID; corrected, both viewport groups rerun and passed.",
+    "Initial flags-on Vitest: unillustrated rulebook sections; added 13 local WebP illustrations, flags-on full check rerun and passed.",
+    "Initial follow-up rulebook asset test was executed before its illustrations were all written; reran 9/9 after assets existed."
+  ],
+  "landingRoutes": {
+    "S2": [
+      {
+        "viewport": "pc",
+        "origin": "observation",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      },
+      {
+        "viewport": "pc",
+        "origin": "flight",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      },
+      {
+        "viewport": "mobile",
+        "origin": "observation",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      },
+      {
+        "viewport": "mobile",
+        "origin": "flight",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      }
+    ],
+    "S3": [
+      {
+        "viewport": "pc",
+        "origin": "observation",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      },
+      {
+        "viewport": "pc",
+        "origin": "flight",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      },
+      {
+        "viewport": "mobile",
+        "origin": "observation",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      },
+      {
+        "viewport": "mobile",
+        "origin": "flight",
+        "exit": 0,
+        "passedIds": [
+          "moon",
+          "mercury",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "enceladus",
+          "pluto",
+          "charon",
+          "earth",
+          "mars",
+          "titan",
+          "phobos",
+          "deimos",
+          "venus",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "failed": [],
+        "errors": []
+      }
+    ]
+  },
+  "S3Note": "PC groups sequential; two mobile groups equivalent parallel executions. Duplicate mobile re-run cancelled after 4 unique groups finished; no missing routes.",
+  "comparisons": {
+    "S2": {
+      "captures": 48,
+      "errors": [],
+      "pairs": [
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E01",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "94db406c5309152c81e1e552c9cf35f9cc3a13f655a166618f9241756cad6944",
+          "offSha256": "fe046b16f763e5045083dbd8c380bf8fa8e76c2856a0b95d4eb67c48c4f25562"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E02",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "2c352ea1a19ee329172d05876627df0613036a909cbf7c16a5f5afc009810830",
+          "offSha256": "2c124e6d85870ec6d059fc9a2c473901a5e256aae93e23c19e87df18c1f462cc"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E03",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "ef014bb23c1244b217fb08b79ce7de4f28ed25cac642aff3745f279635f2d8eb",
+          "offSha256": "c97e48dc3b9856b892b4b2256540af1f664d6db02f73c97967ac640763f113f1"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E04",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "ef2ef86c074fa59275425c9daf709d56394af5d66cb61373a23f4045cf2dcaf2",
+          "offSha256": "d73a1aea1c79b1f3986174107d55c12afe720f37112027ef230030be106c295c"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E05",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "6867fae7cb00e92d94c8673646022710f2a42abebb075422b8cdd1d93e38fdbe",
+          "offSha256": "ca0fbdb7b29794a2d782cd192d379fb05123f6e20b7431c0d9ba2f491dbf4c99"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E06",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "4050b954e09c3abdfc6791096ee715d5e1f688e201e0939c063d604ed5e90f21",
+          "offSha256": "db3fe7970859c87d11ae9b053f98a90515b4c3660b3b58ce3e128ff79adb737c"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E07",
+          "numerical": "pass",
+          "identical": true,
+          "onSha256": "bdebfc63fecfdccd57f60ac44e30cb56ef14b4c2abe7a62cdcba7782ef05699d",
+          "offSha256": "bdebfc63fecfdccd57f60ac44e30cb56ef14b4c2abe7a62cdcba7782ef05699d"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E08",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "558b1a7a233af1506d243c6c387eac33db7df0b968d9094f5e5ac6ac9a7a7ee7",
+          "offSha256": "b5cdb525fdc281ae414182ad4a16932eef3caba890643382cdc11a54c7834823"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E09",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "bdebfc63fecfdccd57f60ac44e30cb56ef14b4c2abe7a62cdcba7782ef05699d",
+          "offSha256": "6a0abc5bbb30153af244c6162f73e4e45ae41a467e3a475175cb709a4caec5a6"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E10",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "84a040bf01711c701105cd54ccbbde658f6930fc27a4726df70eccf2f67aaf0a",
+          "offSha256": "8d393b427c4b608e708676f45440a1673b6c6fd2de8c3e4d1e463f69df178cd9"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E11",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "a3249ea4437405153dd175e82996ba3f60897ed4d4e5d77b65a715f60fa3500c",
+          "offSha256": "f37a7dca4f40fc49aff632abd5bbdc6f76415830e2732eeb23c6d67f5d431cd1"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E12",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "b318a26d71c14578d3d2aa2d2372e88af1404090451c5b31963869c5ffec434a",
+          "offSha256": "bf798e0a5ae6412002532f07b533600d0d42f184491eaa1a8c3edd3c84fa6649"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E01",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "f65b49946ff99ead7d0cb8cc0249aa3b94815bb44fdcb24474a29886b0ed5ee1",
+          "offSha256": "c61e5238a9ab08831078d3bec33f72cec0c1284bc595774c060bb99225f2ea35"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E02",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "c69937e5c526e7c83bd2c9e99830870f4f2566753698475331c96f469a8bb0cf",
+          "offSha256": "435fded68bfb559c06a296be26ecf2c67fb300cceb42850715d2fa774c23cd48"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E03",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "e852ba30f2c2cb7cde1439e39e6e5ce25cf7c47b7526ecb1be02888898701461",
+          "offSha256": "53da57a79adea579a42fc9252ed0d7a55a06b140ab64021fcac0da7b2409da97"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E04",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "ccf74f957f046d4c0c3a04958050c4167455edfb213f9a76b85de94ed73c015e",
+          "offSha256": "f98b1ae573017acba3479d1ea3b304c4c64b568b37db5dbaff01e3efebc164be"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E05",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "7ccf1021e27ea78feacb0cfeacd2afaea40ddc49888cba81f6cfd284b71fc90a",
+          "offSha256": "56be2c66c6124e26c065955d2f36905456d337e1d107b58c0c6d7a82faafd464"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E06",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "ac06dc6b26209142dfd8cf3fb955ea9b410d57934b51a7dd5d80995ffff2851e",
+          "offSha256": "54fbb44577b44b85610f44e7f9bf6fc1578e48ccb9a5aa5b10eca0e0b01fc94a"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E07",
+          "numerical": "pass",
+          "identical": true,
+          "onSha256": "60e4d90b757a284047d2143ff2196e4c7b4fa60941140da4a393e85144758169",
+          "offSha256": "60e4d90b757a284047d2143ff2196e4c7b4fa60941140da4a393e85144758169"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E08",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "77918b2f094b891afc9e6ff418649246270e59201080f2fd1476f51e9c8b13fa",
+          "offSha256": "e0b3d6a730ab30917c7dedb98e16a3e0a1244c9ce11a28fb32d06969817f517e"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E09",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "60e4d90b757a284047d2143ff2196e4c7b4fa60941140da4a393e85144758169",
+          "offSha256": "4ef0857364d2ad916be8e35d2e6d9edfa6526dd57a367f7c096f583f74e302e3"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E10",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "61e12e8b7f70ec20182e539c98f016d56db2da15f3ac20dd0fb031b48d709f04",
+          "offSha256": "2110dad895edfa6788ba5f74849bb1125dff14445d78d3e61fc9bde2b2db7c84"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E11",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "f2e66d55b96af7f608db33c2eda3cf7c0cb91156232fedccf5c7727916a29477",
+          "offSha256": "1f2b1b6a4196c98b5122194d1913b025fb083557b216e835704bf81103fccb0e"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E12",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "ffde84b692927d6674b792f4bb5c0fb87fe7a8d8f13c311b44f701b09f1f5f47",
+          "offSha256": "332b420cb5fe5953ff1fc7305c0a9815889cf8bdd80eb6cbca08dd9e9cf49b01"
+        }
+      ],
+      "metrics": {
+        "390": {
+          "drawCalls": 8,
+          "triangles": 8482,
+          "volumePixels": 0
+        },
+        "1280": {
+          "drawCalls": 11,
+          "triangles": 24292,
+          "volumePixels": 0
+        }
+      }
+    },
+    "S3": {
+      "captures": 48,
+      "errors": [],
+      "pairs": [
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E01",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "0150cb7793b6839e7c4d0f8a0ad76c90400553704b5888a7775f0113366f36b3",
+          "offSha256": "237ac773172d1f082d23e277b0cf48fd9dd2421cbb51cbcae3b6bd0060c77fa6"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E02",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "0dac65bf7a354d2c5c63a6445a1ef95ee635492841841c244efe5cc0f9234c9f",
+          "offSha256": "b3dad0f92e8cdaa596ac0daa147cc9fd546ae1b9e87e741ce27aa2af23c6eb95"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E03",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "461fc70cc00f33206e9bb19865e441db39cc19056e06800d0f73b5ef13e6b471",
+          "offSha256": "ce626ba5b87bcd31897588bc2185805fa14cfbc20d514af0f3d0a0cd3c9ff1e3"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E04",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "2d3cf5c787878cf53b205749e0de49d49c500d9370767816b3c5649055866fc4",
+          "offSha256": "2706c59e2362d2a6214bf340a8b0ef775fb2f34ace6d3442f9a91f984b7b3533"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E05",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "8a713a7b35defdc7bda97de4bfcc16674170da292c5eaba4b74c59424fad41d5",
+          "offSha256": "19502ff9f173b41c946c7d3029709ef983afa899feccf54cd2f7994b5594988c"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E06",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "7efa4ad8eab4f83212a338dac1aa53de48da9b17df2678a28003a24e0276efaa",
+          "offSha256": "cf66768c0aefd27f131e2a0be527f909d9362cf34049222ee9978b7c20f235cb"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E07",
+          "numerical": "pass",
+          "identical": true,
+          "onSha256": "65103dcdcdc78395b2ff51b671bcb2277bc0875e097ead3218e8c7a506d38be2",
+          "offSha256": "65103dcdcdc78395b2ff51b671bcb2277bc0875e097ead3218e8c7a506d38be2"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E08",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "c9ed83bfb000b916899c135e7397bff5cba0bc8e06903da2750ba39a7e6683fc",
+          "offSha256": "d51cc0abe62731b1158433c3d23b5acf8db2b8d55e9d7e0337b80939f7b5242a"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E09",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "65103dcdcdc78395b2ff51b671bcb2277bc0875e097ead3218e8c7a506d38be2",
+          "offSha256": "c866112ca98facfd6dcb62f5d38a5c5d9ae44e0094d5f4c41482a398928e9abf"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E10",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "4e6382e04e15c49129fe8aacb0eb445d5ef29d7c39ae757d62271314ebea07c4",
+          "offSha256": "5c1a37368a06a8db18d5f56816fa136bfd078b5d919fba71df0004374a76ecb6"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E11",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "449698986dcb51ffabe0d71143ba5fa09ad87322dbefad9afc054368bfe08d32",
+          "offSha256": "e39371d96e914987f22e9ed347673055091a1e29c69d0b5588bc35b7c1346f05"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "id": "E12",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "09befdeda453f2956422d0615132bdcfcb0ec130cb7ef9a1bc4ab3df4d24bcd5",
+          "offSha256": "a20aa337b4771a70873415d7a5fde6ab7274d0c0371e6e10a437d2aa24b4496c"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E01",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "5f8e7f90750a8d44f8fcb19247992ff629e18ec885763cfe0ec42050f479ccf4",
+          "offSha256": "85f5871332d2d89fb1d7291e215bc58e73aab5aca87875ef80eeb3e551d60f64"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E02",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "e9201d40f5003923d9902deee2158dc29a905c6a62c31d411bbb7732c5f32efb",
+          "offSha256": "da133b70c88e9eff24817577d64f71398686ea9cb8bac017a493759c4829cbe9"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E03",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "3f28b7124924074ef67cdd057594811bc34afe02d965fa814a992ed8a73be9bd",
+          "offSha256": "53da57a79adea579a42fc9252ed0d7a55a06b140ab64021fcac0da7b2409da97"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E04",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "ca4fc03a8fae26e04b816e52d505adb9026c106a540136592779939a477aa1ea",
+          "offSha256": "55da5ed955e8c48825424c41147914b7292a5137910fe8eda9063b4aaab4ee39"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E05",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "d4593d474260a93a934c7976b4581f85088ff1c75613251502c3f973b10b6ebb",
+          "offSha256": "273e3ec3bc55719169172a84d3adabaee5a7cf78c1636a094f6e67b1a65278d7"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E06",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "de2e23324b7f4d5750d809dd2ee3bf6e83050796b9db10235b0ce8cbe76cc2d7",
+          "offSha256": "c23d31300a0866ae0f1eedcc323664854c9d403ec827bc779850716a4eca2027"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E07",
+          "numerical": "pass",
+          "identical": true,
+          "onSha256": "743194ebf2f0b2be35f12f474f05be9e2b7216bd7075b668fb165fb47a70e84a",
+          "offSha256": "743194ebf2f0b2be35f12f474f05be9e2b7216bd7075b668fb165fb47a70e84a"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E08",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "08a865de0a996c9479a3ffee817d0ce908a1bdcda224d741b733e902f4e9d1fd",
+          "offSha256": "2486dd153f947425ac05494fcc298d3ba9351f202c6db5b3e828874a2e942a0e"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E09",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "743194ebf2f0b2be35f12f474f05be9e2b7216bd7075b668fb165fb47a70e84a",
+          "offSha256": "4ef0857364d2ad916be8e35d2e6d9edfa6526dd57a367f7c096f583f74e302e3"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E10",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "fb48fbd09bf52e503df8c1c48f9ee70594449a3344fa0530a2e50750f7035f36",
+          "offSha256": "66db5af487dd81efef2c7d202f986876cab0e4b13001c21c4fe5c3b4977b07a1"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E11",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "5bc84e957e40fa6e98393d8a1065307ab6441bcda3ffe0c6638017ff8002d327",
+          "offSha256": "cef521bf5feb1234e0f83803470c78962c2702aced607669c8960eae55690614"
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "id": "E12",
+          "numerical": "pass",
+          "identical": false,
+          "onSha256": "32cade162ee9c2f94295ca33d51a4188b5db5aa5e5d727a6a90a21509b181370",
+          "offSha256": "119d3597264fe5c644631010ce2e0fc0bb007cdcfe947d205a85e9a7d6aeea8c"
+        }
+      ],
+      "metrics": {
+        "390": {
+          "drawCalls": 9,
+          "triangles": 12548,
+          "volumePixels": 46136
+        },
+        "1280": {
+          "drawCalls": 12,
+          "triangles": 31430,
+          "volumePixels": 230400
+        }
+      }
+    }
+  },
+  "faults": {
+    "method": "Chromium SwiftShader, actual WebGL context loss, injected draw failure and missing renderer",
+    "passed": [
+      "missing WebGL · reduced motion · static SVG · exact sun geometry · rotation/resize · reentry · abort",
+      "injected renderer exception · fallback navigation · shared renderer restoration",
+      "real WebGL context loss · offline comparison · shared canvas restored while context lost"
+    ],
+    "errors": []
+  },
+  "profile": {
+    "method": "deterministic pure profile at 120Hz, no GPU or hardware measurements",
+    "checks": [
+      {
+        "id": "T01 trajectory at 120Hz",
+        "status": "passed"
+      },
+      {
+        "id": "T01 all profile waypoints",
+        "status": "passed"
+      },
+      {
+        "id": "T02 fixed sun disk heights",
+        "status": "passed"
+      },
+      {
+        "id": "T02 sunset versus fixed laboratory",
+        "status": "passed"
+      },
+      {
+        "id": "E11 exposure time constants at 30, 60 and 120 Hz",
+        "status": "passed"
+      }
+    ],
+    "sampleCount": 10801,
+    "solar": [
+      {
+        "hM": 0,
+        "timeS": 0,
+        "dipDeg": 0,
+        "fraction": 0,
+        "expected": 0
+      },
+      {
+        "hM": 3000,
+        "timeS": 19.000000000010004,
+        "dipDeg": 1.7579611101770707,
+        "fraction": 0,
+        "expected": 0
+      },
+      {
+        "hM": 9000,
+        "timeS": 30.000000000013642,
+        "dipDeg": 3.043684356892989,
+        "fraction": 0,
+        "expected": 0
+      },
+      {
+        "hM": 17443.309181250712,
+        "timeS": 40.54283162345655,
+        "dipDeg": 4.234999999999928,
+        "fraction": 0,
+        "expected": 0
+      },
+      {
+        "hM": 19700.39653408192,
+        "timeS": 43.53553901003124,
+        "dipDeg": 4.50000000000001,
+        "fraction": 0.5000000000000229,
+        "expected": 0.5
+      },
+      {
+        "hM": 22095.8869975482,
+        "timeS": 46.31918832823885,
+        "dipDeg": 4.765000000000039,
+        "fraction": 1,
+        "expected": 1
+      },
+      {
+        "hM": 100000,
+        "timeS": 68.60836028006361,
+        "dipDeg": 10.085856962503106,
+        "fraction": 1,
+        "expected": 1
+      },
+      {
+        "hM": 400000,
+        "timeS": 90,
+        "dipDeg": 19.79259653114418,
+        "fraction": 1,
+        "expected": 1
+      }
+    ],
+    "exposures": [
+      {
+        "fps": 30,
+        "up": 0.4500000000000001,
+        "down": 0.04999999999999998
+      },
+      {
+        "fps": 60,
+        "up": 0.4500000000000001,
+        "down": 0.049999999999999815
+      },
+      {
+        "fps": 120,
+        "up": 0.44999999999999973,
+        "down": 0.04999999999999993
+      }
+    ]
+  }
+}

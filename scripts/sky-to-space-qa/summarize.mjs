@@ -9,7 +9,7 @@ const expectations=[
   ['scene','/tmp/sky-scene-qa/report.json'],
   ...['S0','S1','S2','S3','S4','S5'].map(v=>['lesson '+v,'/tmp/sky-lesson-'+v+'/report.json']),
   ...['S2','S3'].map(v=>['matrix '+v,'/tmp/sky-landing-'+v+'/matrix-report.json']),
-  ...['S2','S3'].map(v=>['compare '+v,'/tmp/sky-compare-'+v+'/report.json']),
+  ...['S2','S3'].map(v=>['compare '+v,'/tmp/sky-compare-'+v+'/summary.json']),
   ['failures','/tmp/sky-failures/report.json']
 ];
 const args=process.argv.slice(2);
@@ -51,6 +51,16 @@ function summarize(report){
     const repeat=report.results.find(r=>r.name==='390-844-repeat10'&&r.released?.geometries===0&&r.released?.textures===0);
     return {status:failures?'failed':frames.length===16&&repeat?'passed':'partial',
       detail:`${frames.length}/16 framebuffer samples, ${failures} errors, ${repeat?'10 repeated disposals recorded':'repeat disposal not recorded'}`};
+  }
+  if(Array.isArray(report.pairs)&&Number.isInteger(report.captures)){
+    const same=report.pairs.filter(p=>p.sameImage).length;
+    const passed=report.captures===48&&report.pairs.length===24&&report.passed===true&&!issueCount(report);
+    return {status:passed?'passed':issueCount(report)?'failed':'partial',
+      detail:`${report.captures}/48 captures, ${report.pairs.length}/24 pairs, ${same} identical pairs (review), automated checks only`};
+  }
+  if(Array.isArray(report.passed)&&Array.isArray(report.errors)&&report.method?.includes('actual WebGL context loss')){
+    return {status:report.errors.length?'failed':report.passed.length===3?'passed':'partial',
+      detail:`${report.passed.length}/3 fault scenarios, ${report.errors.length} errors`};
   }
   // Keep other report shapes visible without interpreting undeclared counters.
   return {status:issueCount(report)?'failed':'recorded',detail:'Additional evidence present, inspect source report for its exact checks.'};
