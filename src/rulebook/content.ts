@@ -1,3 +1,5 @@
+import { skyFlags } from '../sky-to-space/config.js';
+import { TERMS } from '../sky-to-space/terms.js';
 import { graphicsEnabled } from '../graphics/config.js';
 import { LABS, type LabId } from './light-lab/model';
 import { COMET_ESCORT_SOURCE_IDS } from '../exploration/comet-escort-texts';
@@ -1680,6 +1682,18 @@ export const RULEBOOK_CHAPTERS: readonly RulebookChapter[] = [
       },
     ],
   },
+  ...(skyFlags.active ? [{
+    id: 'earth-ascent', title: '지구에서 우주까지',
+    subtitle: '가상 해안의 0~400km 상승 모형. 90초는 압축한 수업 시간이에요.',
+    sections: [{
+      title: '노을에서 우주까지 시작하기',
+      paragraphs: ['천체 선택 → 지구 → 노을에서 우주까지. 자동 보기, 직접 조종, 높이만 바꾸기 중 선택하세요.',
+        '2km 이후 태양 방향을 고정합니다. 지구 반지름 6,371km를 사용하면 약 19.7km에서 태양 중심을 다시 볼 수 있습니다. 대기의 굴절과 지형은 생략했고 궤도 진입의 계산은 아닙니다.',
+        '동작 줄이기에서는 정지 장면으로 비교할 수 있어요. 수업 종료 후 원래 관측으로 돌아가며 방문·착륙 기록에는 추가되지 않아요.',
+        ...(graphicsEnabled('lightLab')?['관련 롤북 실험: 같은 태양, 다른 하늘 · 구름층 통과 · 분사와 이동 · 태양이 가려질 때.']:[])],
+      illustrations:[diagram('sky-to-space/overview','가상 해안에서 출발하는 노을 상승 체험','수업 장면 · 가상 해안과 우주선')],
+    },...TERMS.map(term=>({title:term.ko,paragraphs:[term.question,term.summary,'용어: '+term.en+' · '+term.offState+'와 비교해 보세요. 저성능 기기에서는 '+term.fallbackText+'를 사용해요.'],illustrations:[diagram('sky-to-space/'+term.id.toLowerCase(),term.ko+'의 수업용 예시',term.id==='E07'?'400km에서 지평선이 내려가는 기하 · 구면 단면':'효과 대표 장면 · 교육용 모형')]}))],
+  }] : []),
   ...(graphicsEnabled('lightLab') ? [{
     id: 'light-lab', title: '빛과 대기 실험실',
     subtitle: '이 화면에서 바꾼 조건은 게임의 탐사 기록에 남지 않아요.',

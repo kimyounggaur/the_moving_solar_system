@@ -1,3 +1,4 @@
+import { skyFlags } from './sky-to-space/config.js';
 import { createCelestialTravel } from './celestial-travel.js';
 import { resolveFraming, framingRect, travelObstacles } from './celestial-framing.js';
 import { planTravel, advanceTravel, checkTravelSegment, cameraMargin } from './celestial-travel-path.js';
@@ -1937,7 +1938,7 @@ function setSurfaceCap(maxTexturePx = Infinity) {
 }
 let previousDeviceClass = isHandheld();
 function resizeSurface() {
-  if (document.body.matches('.landing-active,.escort-active')) return;
+  if (document.body.matches('.landing-active,.escort-active,.earth-ascent-active')) return;
   const ratio = resolveRenderDpr();
   if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
   if (previousDeviceClass !== isHandheld()) {
@@ -2944,6 +2945,78 @@ async function landForCard(card, button, origin = 'observation') {
     }
   }
 }
+// Separate educational session. It may borrow the exterior and renderer, never flight state.
+async function openEarthAscent(button) {
+  if (!skyFlags.active || !explorationEnabled || !exploring || currentId!=='earth' ||
+      isFlightView() || !button?.isConnected || button.disabled || button.hidden ||
+      landingBlocked() || landingOpticalOpen('earth') || habitableUI?.isDialogOpen() ||
+      document.querySelector('dialog[open], #kbd-help.show')) return;
+  const ui=document.getElementById('ui'), experience=document.getElementById('experience');
+  const c=new AbortController(), events={signal:c.signal};
+  const canvas=renderer.domElement;
+  const saved={ui:ui.inert,experience:experience.inert,labels:labLayer.hidden,dpr:renderer.getPixelRatio(),
+    ratio:renderer.getSize(new THREE.Vector2()),target:renderer.getRenderTarget(),
+    viewport:renderer.getViewport(new THREE.Vector4()),scissor:renderer.getScissor(new THREE.Vector4()),
+    scissorTest:renderer.getScissorTest(),autoClear:renderer.autoClear,color:renderer.getClearColor(new THREE.Color()),
+    alpha:renderer.getClearAlpha(),toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,space:renderer.outputColorSpace,
+    parent:canvas.parentNode,next:canvas.nextSibling};
+  const start=performance.now(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const unlock=governor.lock();
+  const cover=document.createElement('dialog');cover.id='earth-ascent-loading';
+  cover.setAttribute('aria-label','노을에서 우주까지 준비');
+  cover.innerHTML='<p role="status">지구에서 우주까지 갈 준비를 하고 있어요.</p><button type="button">취소</button>';
+  document.body.append(cover);
+  const cancel=()=>c.abort();
+  const cancelled=new Promise(resolve=>c.signal.addEventListener('abort',()=>resolve(null),{once:true}));
+  let pending=true, timeout, shipTimeout, retry=false, error=null;
+  cover.oncancel=e=>{e.preventDefault();cancel();};cover.querySelector('button').onclick=cancel;
+  cover.addEventListener('keydown',e=>e.stopPropagation(),events);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)cancel();},events);
+  window.addEventListener('pagehide',cancel,events);
+  canvas.addEventListener('webglcontextlost',()=>{if(pending)cancel();},events);
+  shipUI?.clearInput(); pauseKuiper('earth-ascent',true);renderer.setAnimationLoop(null);
+  ui.inert=experience.inert=true;labLayer.hidden=true;document.body.classList.add('earth-ascent-active');
+  try{
+    cover.showModal();
+    const exterior=Promise.race([Promise.resolve().then(()=>shipView?.requestExterior()).catch(()=>null),
+      new Promise(resolve=>{shipTimeout=setTimeout(()=>resolve(null),4000);})]);
+    timeout=setTimeout(()=>{
+      cover.querySelector('p').textContent='장면 준비에 시간이 걸려요.';
+      const b=document.createElement('button');b.type='button';b.textContent='다시 시도';b.onclick=()=>{retry=true;cancel();};cover.append(b);
+    },8000);
+    const assets=await Promise.race([cancelled,Promise.all([import('./sky-to-space/session.js'),exterior])]);
+    if(!assets||c.signal.aborted||document.hidden||contextLost)return;
+    clearTimeout(timeout);clearTimeout(shipTimeout);pending=false;cover.close();
+    await assets[0].runSkyLesson({renderer,ship:assets[1],signal:c.signal,reduced,mobile:isHandheld(),
+      qualityLevel:shotLevel(),flags:skyFlags,audio,origin:'observation'});
+  }catch(cause){if(!c.signal.aborted){error=cause;console.warn('지구 상승 수업 준비 실패',cause);}}
+  finally{
+    clearTimeout(timeout);clearTimeout(shipTimeout);c.abort();cover.remove();
+    if(canvas.parentNode!==saved.parent&&saved.parent){
+      saved.parent.insertBefore(canvas,saved.next?.parentNode===saved.parent?saved.next:null);
+    }
+    renderer.autoClear=saved.autoClear;renderer.toneMapping=saved.toneMapping;renderer.toneMappingExposure=saved.exposure;
+    renderer.outputColorSpace=saved.space;
+    if(!contextLost){
+      try{renderer.setRenderTarget(saved.target);renderer.setPixelRatio(saved.dpr);renderer.setSize(saved.ratio.x,saved.ratio.y);
+      renderer.setViewport(saved.viewport);renderer.setScissor(saved.scissor);renderer.setScissorTest(saved.scissorTest);renderer.setClearColor(saved.color,saved.alpha);}
+      catch(cause){console.warn('수업 복귀 렌더 상태 복원',cause);}
+    }
+    document.body.classList.remove('earth-ascent-active');ui.inert=saved.ui;experience.inert=saved.experience;labLayer.hidden=saved.labels;
+    if(camAnim)camAnim.t0+=performance.now()-start;
+    unlock();pauseKuiper('earth-ascent',false);shipUI?.clearInput();flight?.resetSamples();
+    if(!contextLost){
+      window.dispatchEvent(new Event('resize'));
+      if(exploring&&!explorationActive&&!nativeRulebookActive)renderer.setAnimationLoop(frame);
+      if(!document.hidden)try{renderFlightScene(activeCamera());}catch(cause){console.warn('관측 복귀 렌더 실패',cause);}
+    }
+    const destination=button.isConnected&&!button.hidden?button:document.getElementById('viewport');
+    destination?.focus({preventScroll:true});
+    if(retry)queueMicrotask(()=>void openEarthAscent(button));
+    else if(error)showError('노을에서 우주까지 수업을 시작할 수 없어요.',()=>openEarthAscent(button));
+  }
+}
+
 // The escort is a separate, lazy-loaded lesson. No flight position, orbit
 // clock or navigation target is ever written by this scene.
 async function openCometEscort({ classroom = false, roundLimit = 4 } = {}) {
@@ -3346,7 +3419,7 @@ function loadExploration() {
 // The survey owns its own lesson scene while the original simulation is
 // suspended. Retain the original flight, preset, clock and camera for return.
 async function openExploration(intent = null, origin = null, stage = null) {
-  if (kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (kuiperPauses.has('earth-ascent') || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if ((!explorationEnabled && intent?.activityId !== 'kuiper-map') || (!exploring && !stage) || explorationActive || explorationLoading || nativeRulebookActive) return;
   if (statusEl.dataset.introNotice) { delete statusEl.dataset.introNotice; clearStatus(); }
   const button = document.getElementById('exploration-open');
@@ -3420,7 +3493,7 @@ async function openExploration(intent = null, origin = null, stage = null) {
 }
 
 async function openNativeRulebook(trigger, requestedSection) {
-  if (kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (kuiperPauses.has('earth-ascent') || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (!exploring || nativeRulebookActive || explorationActive || explorationLoading || captureMode) return;
   nativeRulebookActive = true;
   updateTravelPauses(performance.now());
@@ -4427,6 +4500,9 @@ function syncUI(cfg) {
   const landingCard = cfg?.id && Object.hasOwn(LANDING_CARDS, cfg.id) ? LANDING_CARDS[cfg.id] : null;
   selectedLanding.hidden = !explorationEnabled || captureMode || !landingCard;
   selectedLanding.onclick = null;
+  const ascentButton=document.getElementById('earth-ascent-open');
+  ascentButton.hidden=!(skyFlags.active&&explorationEnabled&&!captureMode&&cfg?.id==='earth'&&!isFlightView());
+  ascentButton.onclick=()=>void openEarthAscent(ascentButton);
   if (!selectedLanding.hidden && landingCard) {
     const action = landingCard.vehicle === 'venus' ? '원격 샛별호 체험'
       : landingCard.mode === 'probe' ? '원격 대기 강하 체험'
@@ -4949,6 +5025,7 @@ const navOverview = document.getElementById('navOverview');
 const navBodies = document.getElementById('navBodies');
 const navSettings = document.getElementById('navSettings');
 function setNavStates() {
+  document.getElementById('earth-ascent-open').hidden=!(skyFlags.active&&explorationEnabled&&!captureMode&&currentId==='earth'&&!isFlightView());
   if (celestialTravelEnabled && travelUI) travelUI.sync({targetId: flight?.targetId ?? null, anchored:!!flight?.anchorId});
   syncNextEvent(!captureMode && !isFlightView() && !currentId && !windState.overviewActive);
   showcase?.refresh();
@@ -5142,7 +5219,7 @@ addEventListener('keydown', event => {
     if (!realSkyReturn.ready && event.key === 'Escape') endRealSkyObservation();
     return;
   }
-  if (habitableUI?.isDialogOpen() || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
+  if (habitableUI?.isDialogOpen() || remasterActive || explorationActive || nativeRulebookActive || kuiperPauses.has('earth-ascent') || kuiperPauses.has('escort') || kuiperPauses.has('warp') || (kuiperPauses.has('phobos-dialog') || kuiperPauses.has('deimos-dialog'))) return;
   if (explorationEnabled && exploring && event.code === 'KeyI' && !event.repeat &&
       !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest?.('input, select, textarea, [contenteditable], [role="dialog"]')) {
@@ -5887,12 +5964,12 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   deimosOptics?.invalidateAssessment();
   resetFrameClock();
   if (captureMode) renderStill(simOrbit);
-  else if (exploring && !explorationActive && !nativeRulebookActive && !kuiperPauses.has('escort')) renderer.setAnimationLoop(frame);
+  else if (exploring && !explorationActive && !nativeRulebookActive && !kuiperPauses.has('escort') && !kuiperPauses.has('earth-ascent')) renderer.setAnimationLoop(frame);
 });
 
 /* ================= resize ================= */
 addEventListener('resize', () => {
-  if (kuiperPauses.has('escort')) return;
+  if (kuiperPauses.has('escort') || kuiperPauses.has('earth-ascent')) return;
   if (!(innerWidth > 0 && innerHeight > 0)) { resetFrameClock(); return; }
   resizeSurface();
   if (travel.active) travelLayoutDirty = true;

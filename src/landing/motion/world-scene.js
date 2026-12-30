@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createShipModel } from '../../ship-model.js';
 import { createShipThrusters } from '../../ship-thrusters.js';
 import { fov } from '../landing-core.js';
-import { frameHeight, impactCompression, sampleApproach, smooth01 } from './path.js';
+import { frameHeight, impactCompression, samplePathFrame, smooth01 } from './path.js';
 import { HULL_HEIGHT, keepAboveGround, makeCockpit, orientSite, portraitLens, makeOrbitPoseApplier, makePoseApplier, surfacePose, sunDirection } from './camera.js';
 import { makeLandingRig, makeParachute, makeProbe } from './rig.js';
 import { buildSurface, makeRemotePlume, makeSurfaceEffects } from './terrain.js';
@@ -14,6 +14,8 @@ import { makeGasClouds } from '../remaster/rig-clouds.js';
 import { graphicsEnabled } from '../../graphics/config.js';
 import { atmosphereProfile } from '../../graphics/atmosphere.js';
 import { aboveTerrainSun } from '../../graphics/local-sun.js';
+import { skyFlags } from '../../sky-to-space/config.js';
+import { createEarthSkyAdapter } from './earth-sky.js';
 
 const rad = THREE.MathUtils.degToRad;
 const up = new THREE.Vector3(0,1,0);
@@ -23,8 +25,8 @@ const up = new THREE.Vector3(0,1,0);
 // size lets students retain a readable view of both world and spacecraft.
 export function orbitPose(camera, aspect, vessel, globeRadius, card, view, localEndpoint = surfacePose, sampleSurface = null) {
   const inbound = view.phase === 'approach', end = inbound ? (card.entryHeight ?? card.startHeight) : (view.departureHeight ?? 80);
-  const u = THREE.MathUtils.clamp(inbound ? (view.time??0)/7 : 1-(view.time??0)/3.6,0,1);
-  const point = sampleApproach(u,card,end), angle=rad(card.latitude-point.latitude);
+  const {u,point}=view.pathFrame?.point?view.pathFrame:samplePathFrame(view,card);
+  const angle=rad(card.latitude-point.latitude);
   const radius = 1+(globeRadius-1)*smooth01((u-.15)/.7);
   const R=radius+point.altitude;
   const actualLength=card.mode==='probe'?3.2:10;
@@ -172,6 +174,11 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
   const horizon=card.atmosphere?new THREE.Color(card.atmosphere.sky.horizon):null;
   const spaceColor=new THREE.Color(0x04060c);
   const orbitalFog=horizon?new THREE.FogExp2(horizon,0):null;
+  let earthSky = null;
+  if(card.id==='earth'&&skyFlags.mainEarth){
+    try {earthSky=createEarthSkyAdapter({card,localSky,orbitSky,surface,orbit});}
+    catch(error){console.warn('지구 대기 표현을 기본 장면으로 복원',error);}
+  }
   let mothership;
   if(probe && !remaster){
     mothership=new THREE.Group();mothership.name='mothership releasing probe';
@@ -261,7 +268,19 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
     sky.dome.position.copy(camera.position);sky.dome.scale.setScalar(flying?5:40000);
     camera.updateMatrixWorld(true);
     active.updateMatrixWorld(true);
-    renderer.render(active,camera);
+    if(earthSky){
+      const oldCheck=renderer.debug.checkShaderErrors, oldError=renderer.debug.onShaderError;
+      try{
+        earthSky.update({flying,sky,heightM:flying?info.point.heightM:frameHeight(view),camera,active});
+        renderer.debug.checkShaderErrors=true;
+        renderer.debug.onShaderError=()=>{throw new Error('Earth sky shader unavailable');};
+        renderer.render(active,camera);
+      }catch(error){
+        earthSky.dispose();earthSky=null;
+        console.warn('지구 하늘 기본 표현으로 계속',error);
+        renderer.render(active,camera);
+      }finally{renderer.debug.checkShaderErrors=oldCheck;renderer.debug.onShaderError=oldError;}
+    }else renderer.render(active,camera);
     const center={x:width*.5,y:height*.5,visible:true};
     function project(pos){
       scratch.copy(pos).applyMatrix4(camera.matrixWorldInverse);
@@ -282,6 +301,7 @@ export function createWorldLandingScene({renderer,card,ship,moonMap,earthMap,bod
   let disposed=false;
   return {render,ready:Promise.resolve(),cloudSnapshot:()=>cloud?.cloudSnapshot?.(),dispose(){
     if(disposed)return;disposed=true;
+    earthSky?.dispose();
     if (cockpit) cockpit.dispose();
     effects?.dispose();thrusters?.dispose();cloud?.dispose();globe.dispose();
     remaster?.borrowed?.forEach(resource=>borrowed.add(resource));

@@ -1,6 +1,6 @@
 import { surfaceArrival } from './remaster/arrival.js';
 import { createDescent, advance, speedBand, recommended, gravity, approach, sky, MOON, siteSky, canDeploy, deployParachute, dangerSpeed, sampleMotion } from './landing-core.js';
-import { sampleApproach } from './motion/path.js';
+import { sampleApproach, samplePathFrame } from './motion/path.js';
 import { createLandingScene, createPlanetLandingScene } from './landing-scene.js';
 import { attachGear } from './landing-gear.js';
 import { snapshot, dissolve, qualityMonitor } from './landing-transition.js';
@@ -234,7 +234,8 @@ export async function runLanding(options) {
     dialog.querySelector('.ld-flat-note').hidden = false;
     if (!view.phase) enter(posterOnly ? 'poster' : reduced ? 'descent' : 'approach');
     else if (view.phase === 'surface') enter('surface');
-    if (motion) { motion = null; view.motion = null; dialog.dataset.motion = ''; view.visualHeight = undefined; view.canopy01 = state.parachute ? 1 : 0; }
+    if (motion) { motion = null; view.motion = null; dialog.dataset.motion = ''; view.visualHeight = undefined;
+    view.pathFrame = undefined; view.canopy01 = state.parachute ? 1 : 0; }
     if (ui('pin')) ui('pin').hidden = true;
     updateCamera();
   }
@@ -283,6 +284,7 @@ export async function runLanding(options) {
       : '고정되지 않았어요. 25 m에서 다시 접근해요.';
     if (sampled.done) {
       motion = null; view.motion = null; dialog.dataset.motion = ''; view.visualHeight = undefined;
+    view.pathFrame = undefined;
       syncDescentView(); meter(ui, state);
       ui('auto').disabled = false;
     } else for (const key of ['auto','thrust','forward','chute']) if (ui(key)) ui(key).disabled = true;
@@ -301,6 +303,7 @@ export async function runLanding(options) {
     view.motion = null;
     dialog.dataset.motion = '';
     view.visualHeight = undefined;
+    view.pathFrame = undefined;
     view.phase = dialog.dataset.phase = phase;
     view.time = 0;
     stage.replaceChildren();
@@ -479,7 +482,9 @@ export async function runLanding(options) {
     if (view.phase === 'approach' || view.phase === 'departure') {
       const inbound = view.phase === 'approach';
       const u = inbound ? view.time / 7 : 1 - view.time / 3.6;
-      const { heightKm } = sampleApproach(u, card, inbound ? undefined : view.departureHeight);
+      const path = samplePathFrame(view,card);
+      view.pathFrame = path;
+      const { heightKm } = path.point;
       ui('height').textContent = (card.mode === 'probe' ? '1 bar까지 ' : '고도 ') + (heightKm < 1 ? (heightKm * 1000).toFixed(1) + ' m' : heightKm.toFixed(heightKm < 10 ? 1 : 0) + ' km');
       if (view.shot === 4) freeLook(dt);
       if (inbound && u >= 1) transition('descent');

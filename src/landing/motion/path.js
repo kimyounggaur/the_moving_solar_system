@@ -15,6 +15,17 @@ export function sampleApproach(u, card, joinHeight = card.entryHeight ?? card.st
   return { ...raw, altitude: heightM / card.radius, heightM, heightKm: heightM / 1000, progress: t };
 }
 
+// Use the same sample for the instructional altitude and the orbit camera.
+export function samplePathFrame(view,card) {
+  if(view.phase==='approach'||view.phase==='departure'){
+    const inbound=view.phase==='approach';
+    const u=clamp(inbound?(view.time??0)/7:1-(view.time??0)/3.6,0,1);
+    const point=sampleApproach(u,card,inbound?undefined:view.departureHeight??80);
+    return {u,point,heightM:point.heightM};
+  }
+  return {heightM:frameHeight(view)};
+}
+
 export function frameHeight(view) {
   const h = view.visualHeight ?? view.height;
   return Number.isFinite(h) ? Math.max(0, h) : 0;
