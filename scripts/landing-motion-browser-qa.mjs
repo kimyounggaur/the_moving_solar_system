@@ -22,7 +22,7 @@ const report={deploy,remaster,metrics:{},productionTravel,venusMode:process.env.
 let browser,server;
 await mkdir(out,{recursive:true});
 try {
-  server=await createServer({cacheDir:'node_modules/.vite-motion-qa-'+width+'-'+origins.length,server:{host:'127.0.0.1',hmr:false,watch:null},optimizeDeps:{include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom/client','three','three/addons/utils/BufferGeometryUtils.js']}});
+  server=await createServer({cacheDir:'node_modules/.vite-motion-qa-'+width+'-'+origins.length+'-'+(process.env.QA_SKY_VARIANT??'base').replace(/[^a-zA-Z0-9_-]/g,''),server:{host:'127.0.0.1',hmr:false,watch:null},optimizeDeps:{include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom/client','three','three/addons/utils/BufferGeometryUtils.js']}});
   await server.listen();
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   report.browser=browser.version();

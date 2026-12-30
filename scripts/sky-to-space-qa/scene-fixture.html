@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>Sky lesson WebGL QA</title>
+<style>html,body{margin:0;overflow:hidden;background:#000;}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {createAscentScene} from '../../src/sky-to-space/scene.js';
+import {sampleSky} from '../../src/sky-to-space/profile.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+document.body.append(renderer.domElement);
+let scene,asset;
+window.createScene=async({mobile,borrow})=>{
+  scene?.dispose();
+  if(borrow && !asset)asset=(await new GLTFLoader().loadAsync('/assets/ship/lunar-surveyor/exterior-near.glb')).scene;
+  scene=createAscentScene({renderer,ship:borrow?asset:null,mobile});
+  scene.resize(innerWidth,innerHeight,1);
+};
+const effects=Array.from({length:12},(_,i)=>'E'+String(i+1).padStart(2,'0'));
+window.drawHeight=(input={})=>{
+  const frame={...sampleSky({source:'heightLab',hM:input.hM??0,sunElevationDeg:input.sunElevationDeg??-4.5,visualTimeS:3}),x:0,
+    effects:new Set(effects.filter(id=>!input.off?.includes(id))),throttle01:.8,coneAgeS:-1,quality:1,
+    cloudScale:.5,viewSteps:16,lightSteps:3,exposureEV:.1,...input};
+  scene.render(frame);
+  return {scene:scene.diagnostics(),glError:renderer.getContext().getError(),exposure:renderer.toneMappingExposure};
+};
+window.disposeScene=()=>{scene?.dispose();scene=null;return {geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}};
+window.ready=true;
+</script>

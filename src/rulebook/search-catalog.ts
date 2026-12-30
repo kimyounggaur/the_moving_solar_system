@@ -1,3 +1,5 @@
+import { skyFlags } from '../sky-to-space/config.js';
+import { TERMS } from '../sky-to-space/terms.js';
 import { graphicsEnabled } from '../graphics/config.js';
 import { LABS } from './light-lab/model';
 import { NATIVE_BODY_SEARCH_ENTRIES as nativeBodies } from '../body-search-catalog.js';
@@ -736,6 +738,10 @@ const missions = MISSION_COPY.map(mission => feature(missionDestinations[mission
 ]));
 
 export const RULEBOOK_SEARCH_FEATURES: readonly RulebookSearchFeature[] = [
+  ...(skyFlags.active ? [
+    feature(['earth-ascent','노을에서 우주까지 시작하기'],['earth-ascent-start','노을에서 우주까지',['일몰','해가 다시 뜨는 이유','400km','고도','지평선','로켓','지구 상승']]),
+    ...TERMS.map(term=>feature(['earth-ascent',term.ko],['earth-ascent-'+term.id,term.ko,[term.en,...term.aliases]])),
+  ] : []),
   ...(graphicsEnabled('lightLab') ? LABS.map(lab => feature(['light-lab', lab.title], [
     'light-lab-' + lab.id, lab.title, lab.aliases,
   ])) : []),

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky lesson fault QA</title>
+<div id="original" style="width:180px;height:100px"><span id="after"></span></div>
+<script type="module">
+import * as THREE from 'three';
+import {runSkyLesson} from '../../src/sky-to-space/session.js';
+const original=document.querySelector('#original'),after=document.querySelector('#after');
+let renderer,controller,done;
+const flags={active:true,mainEarth:false,volume:false,disable:new Set()};
+window.start=({gpu=false,reduced=false,fault=false}={})=>{
+  if(gpu&&!renderer){
+    renderer=new THREE.WebGLRenderer({antialias:false});
+    renderer.setPixelRatio(1);renderer.setSize(180,100);
+    renderer.setClearColor(0x123456,.85);renderer.setViewport(3,4,150,80);
+    renderer.setScissor(6,5,130,75);renderer.setScissorTest(true);
+    renderer.domElement.style.border='1px solid red';
+    original.insertBefore(renderer.domElement,after);
+  }
+  if(fault)renderer.render=()=>{throw Error('QA injected draw failure');};
+  controller=new AbortController();
+  done=runSkyLesson({renderer:gpu?renderer:null,mobile:true,reduced,qualityLevel:1,flags,signal:controller.signal});
+  // Catch now so asynchronous failures are reported, not unhandled.
+  done.catch(error=>console.error(error));
+};
+window.waitDone=()=>done;
+window.abortLesson=()=>controller.abort();
+window.lose=()=>{
+  const ext=renderer.getContext().getExtension('WEBGL_lose_context');
+  if(!ext)return false;
+  ext.loseContext();return true;
+};
+window.restore=()=>renderer.getContext().getExtension('WEBGL_lose_context')?.restoreContext();
+window.isLost=()=>renderer.getContext().isContextLost();
+window.canvasState=()=>({
+  parent:renderer.domElement.parentElement?.id||renderer.domElement.parentElement?.className,
+  next:renderer.domElement.nextElementSibling?.id??null,
+  hidden:renderer.domElement.hidden,style:renderer.domElement.getAttribute('style'),
+  size:renderer.getSize(new THREE.Vector2()).toArray(),dpr:renderer.getPixelRatio(),
+  viewport:renderer.getViewport(new THREE.Vector4()).toArray(),scissor:renderer.getScissor(new THREE.Vector4()).toArray(),
+  scissorTest:renderer.getScissorTest(),clearColor:renderer.getClearColor(new THREE.Color()).getHex(),clearAlpha:renderer.getClearAlpha()
+});
+window.ready=true;
+</script>
